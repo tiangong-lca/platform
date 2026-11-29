@@ -1,4 +1,7 @@
 export default {
+  'pages.form.validationFailedWithSections': 'Please complete required fields or fix validation errors in {sections} before continuing.',
+  'pages.form.validationFailed': 'Please check the highlighted form fields before continuing.',
+
   'pages.datasetDetail.unavailable': 'This version is unavailable.',
   'pages.datasetDetail.failed': 'Failed to load this version.',
   'pages.datasetDetail.retry': 'Retry',

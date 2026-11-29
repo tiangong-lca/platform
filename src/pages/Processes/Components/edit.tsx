@@ -1,4 +1,9 @@
 /* istanbul ignore file -- process editor orchestration is covered by behavioral tests; remaining misses are UI scheduling only */
+import {
+  useDeferredDraftSubmit,
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
 import AISuggestion from '@/components/AISuggestion';
 import LoadingDisabledActionGroup from '@/components/LoadingDisabledActionGroup';
 import { showValidationIssueModal } from '@/components/ValidationIssueModal';
@@ -214,6 +219,26 @@ const ProcessEdit: FC<Props> = ({
   const [showRules, setShowRules] = useState<boolean>(false);
   const [autoCheckTriggered, setAutoCheckTriggered] = useState(false);
   const intl = useIntl();
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'process data set',
+    validTabs: [
+      'processInformation',
+      'modellingAndValidation',
+      'administrativeInformation',
+      'exchanges',
+      'validation',
+      'complianceDeclarations',
+      'lciaResults',
+    ],
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefEdit,
+    intl,
+    message,
+    open: drawerVisible,
+  });
+  const submitDraft = useDeferredDraftSubmit({ showRules, setShowRules, formRef: formRefEdit });
+
   const [refCheckData, setRefCheckData] = useState<RefCheckType[]>([]);
   const [validationIssueTabNames, setValidationIssueTabNames] = useState<string[]>([]);
   const [refCheckContextValue, setRefCheckContextValue] = useState<{
@@ -516,117 +541,118 @@ const ProcessEdit: FC<Props> = ({
     options?: { silent?: boolean; langIntent?: 'save' | 'validation' },
   ): Promise<HandleSubmitResult> => {
     const silent = options?.silent ?? false;
-    if (closeDrawer) setSpinning(true);
-    const currentData = getCurrentProcessData();
-    if (!currentData) {
-      if (closeDrawer) {
-        setSpinning(false);
+    try {
+      if (closeDrawer) setSpinning(true);
+      const currentData = getCurrentProcessData();
+      if (!currentData) {
+        return;
       }
-      return;
-    }
-    const processData = await updateReferenceDescription(currentData);
-    const problems = await verifyAllocationProductProblems(
-      processData.exchanges.exchange as ProcessExchangeData[],
-    );
-    setAllocationProblems(problems);
-    const retainDraft =
-      problems.length > 0 &&
-      options?.langIntent !== 'validation' &&
-      !problems.some((problem) => problem.code === 'unverified') &&
-      canRetainAllocationDraft(
-        initData?.exchanges?.exchange as ProcessExchangeData[] | undefined,
+      const processData = await updateReferenceDescription(currentData);
+      const problems = await verifyAllocationProductProblems(
         processData.exchanges.exchange as ProcessExchangeData[],
       );
-    if (problems.length && !retainDraft) {
-      if (!silent)
-        message.error(
-          allocationProblemText(
-            problems,
-            processData.exchanges.exchange as ProcessExchangeData[],
-            lang,
-            intl,
-          ),
+      setAllocationProblems(problems);
+      const retainDraft =
+        problems.length > 0 &&
+        options?.langIntent !== 'validation' &&
+        !problems.some((problem) => problem.code === 'unverified') &&
+        canRetainAllocationDraft(
+          initData?.exchanges?.exchange as ProcessExchangeData[] | undefined,
+          processData.exchanges.exchange as ProcessExchangeData[],
         );
-      setSpinning(false);
-      return;
-    }
+      if (problems.length && !retainDraft) {
+        if (!silent)
+          message.error(
+            allocationProblemText(
+              problems,
+              processData.exchanges.exchange as ProcessExchangeData[],
+              lang,
+              intl,
+            ),
+          );
+        return;
+      }
 
-    const nextProcessData = {
-      ...processData,
-    };
-    const langOptions = retainDraft
-      ? { allocationDraft: true }
-      : options?.langIntent
-        ? { intent: options.langIntent }
-        : undefined;
-    const updateResult = langOptions
-      ? await updateProcess(id, version, nextProcessData, undefined, langOptions)
-      : await updateProcess(id, version, nextProcessData);
-    if (updateResult?.data) {
-      if (retainDraft && !silent)
-        message.warning(
-          intl.formatMessage({
-            id: 'pages.process.allocation.draftRetained',
-            defaultMessage:
-              'Saved as a draft with existing allocation issues. Repair these before validation, review or calculation.',
-          }),
-        );
-      if (!closeDrawer) {
-        const dataSet = genProcessFromData(updateResult.data[0]?.json?.processDataSet ?? {});
-        const nextData = {
-          ...dataSet,
-          id,
-          stateCode: updateResult.data[0]?.state_code,
-          ruleVerification: updateResult.data[0]?.rule_verification,
-        } as FormProcessWithDatas;
-        setInitData(nextData);
-        applyProcessData(nextData);
-      }
-      updateNodeCb({
-        '@refObjectId': id,
-        '@version': version,
-        '@type': 'process data set',
-      });
-      if (!silent) {
-        message.success(
-          intl.formatMessage({
-            id: 'pages.button.save.success',
-            defaultMessage: 'Saved successfully!',
-          }),
-        );
-      }
-      if (closeDrawer) {
-        setSpinning(false);
-        setDrawerVisible(false);
-        setViewDrawerVisible(false);
-        actionRef?.current?.reload();
-      }
-    } else {
-      if (!silent) {
-        if (updateResult?.error?.state_code === 100) {
-          message.error(
+      const nextProcessData = {
+        ...processData,
+      };
+      const langOptions = retainDraft
+        ? { allocationDraft: true }
+        : options?.langIntent
+          ? { intent: options.langIntent }
+          : undefined;
+      const updateResult = langOptions
+        ? await updateProcess(id, version, nextProcessData, undefined, langOptions)
+        : await updateProcess(id, version, nextProcessData);
+      if (updateResult?.data) {
+        if (retainDraft && !silent)
+          message.warning(
             intl.formatMessage({
-              id: 'pages.review.openData',
-              defaultMessage: 'This data is open data, save failed',
+              id: 'pages.process.allocation.draftRetained',
+              defaultMessage:
+                'Saved as a draft with existing allocation issues. Repair these before validation, review or calculation.',
             }),
           );
-        } else if (updateResult?.error?.state_code === 20) {
-          message.error(
+        if (!closeDrawer) {
+          const dataSet = genProcessFromData(updateResult.data[0]?.json?.processDataSet ?? {});
+          const nextData = {
+            ...dataSet,
+            id,
+            stateCode: updateResult.data[0]?.state_code,
+            ruleVerification: updateResult.data[0]?.rule_verification,
+          } as FormProcessWithDatas;
+          setInitData(nextData);
+          applyProcessData(nextData);
+        }
+        updateNodeCb({
+          '@refObjectId': id,
+          '@version': version,
+          '@type': 'process data set',
+        });
+        if (!silent) {
+          message.success(
             intl.formatMessage({
-              id: 'pages.review.underReview',
-              defaultMessage: 'Data is under review, save failed',
+              id: 'pages.button.save.success',
+              defaultMessage: 'Saved successfully!',
             }),
           );
-        } else {
-          message.error(updateResult?.error?.message);
+        }
+        if (closeDrawer) {
+          setDrawerVisible(false);
+          setViewDrawerVisible(false);
+          actionRef?.current?.reload();
+        }
+      } else {
+        if (!silent) {
+          if (updateResult?.error?.state_code === 100) {
+            message.error(
+              intl.formatMessage({
+                id: 'pages.review.openData',
+                defaultMessage: 'This data is open data, save failed',
+              }),
+            );
+          } else if (updateResult?.error?.state_code === 20) {
+            message.error(
+              intl.formatMessage({
+                id: 'pages.review.underReview',
+                defaultMessage: 'Data is under review, save failed',
+              }),
+            );
+          } else {
+            message.error(resolveActionErrorMessage(updateResult?.error, intl));
+          }
         }
       }
+      if (!closeDrawer) {
+        return updateResult;
+      }
+      return undefined;
+    } catch (err) {
+      if (!silent) message.error(resolveActionErrorMessage(err, intl));
+      return undefined;
+    } finally {
       if (closeDrawer) setSpinning(false);
     }
-    if (!closeDrawer) {
-      return updateResult;
-    }
-    return undefined;
   };
 
   const toSavedProcessCheckTarget = useCallback((updateResult?: HandleSubmitResult) => {
@@ -1004,6 +1030,7 @@ const ProcessEdit: FC<Props> = ({
     setSpinning(true);
     try {
       const updateResult = await handleSubmit(false, { langIntent: 'validation' });
+      if (!updateResult?.data) return;
       const validationTarget = await resolveProcessCheckTarget(updateResult);
       const updatedProcess = toSavedProcessCheckTarget(updateResult);
 
@@ -1279,13 +1306,7 @@ const ProcessEdit: FC<Props> = ({
               <FormattedMessage id="pages.button.reset" defaultMessage="Reset" />
             </Button> */}
 
-              <Button
-                onClick={() => {
-                  setShowRules(false);
-                  formRefEdit.current?.submit();
-                }}
-                type='primary'
-              >
+              <Button onClick={submitDraft} type='primary'>
                 <FormattedMessage id='pages.button.save' defaultMessage='Save' />
               </Button>
             </Space>
@@ -1338,6 +1359,7 @@ const ProcessEdit: FC<Props> = ({
                   return [];
                 },
               }}
+              onFinishFailed={onFinishFailed}
               onFinish={async () => {
                 await handleSubmit(true);
                 return true;

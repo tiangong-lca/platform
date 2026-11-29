@@ -1,4 +1,6 @@
 // @ts-nocheck
+let mockFeedbackLocale = 'en-US';
+let mockReviewForm: any;
 import ReviewProcessDetail from '@/pages/Review/Components/reviewProcess';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
@@ -21,7 +23,21 @@ jest.mock('umi', () => ({
   __esModule: true,
   FormattedMessage: ({ defaultMessage, id }: any) => defaultMessage ?? id,
   useIntl: () => ({
-    formatMessage: ({ defaultMessage, id }: any) => defaultMessage ?? id,
+    locale: mockFeedbackLocale,
+    formatMessage: ({ defaultMessage, id }: any, values: any = {}) => {
+      const messages =
+        mockFeedbackLocale === 'zh-CN'
+          ? {
+              ...jest.requireActual('@/locales/zh-CN/pages_general').default,
+              ...jest.requireActual('@/locales/zh-CN/pages_process').default,
+              ...jest.requireActual('@/locales/zh-CN/pages_model').default,
+            }
+          : {};
+      return Object.entries(values).reduce(
+        (text: string, [key, value]) => text.replace(`{${key}}`, String(value)),
+        messages[id] ?? defaultMessage ?? id,
+      );
+    },
   }),
 }));
 
@@ -104,7 +120,15 @@ jest.mock('antd', () => {
   };
 });
 
-const ProFormMock = ({ children, formRef, onFinish, onValuesChange, submitter }: any) => {
+const ProFormMock = ({
+  children,
+  formRef,
+  onFinish,
+  onFinishFailed,
+  onValuesChange,
+  submitter,
+}: any) => {
+  mockReviewForm = { formRef, onFinishFailed };
   if (!proFormApi) {
     proFormApi = {
       submit: jest.fn(),
@@ -158,8 +182,8 @@ jest.mock('@/pages/Review/Components/RejectReview', () => ({
 
 jest.mock('@/pages/Review/Components/reviewProcess/tabsDetail', () => ({
   __esModule: true,
-  TabsDetail: ({ rejectedComments, onData, onExchangeData, onTabChange }: any) => (
-    <div data-testid='tabs-detail'>
+  TabsDetail: ({ rejectedComments, onData, onExchangeData, onTabChange, activeTabKey }: any) => (
+    <div data-testid='tabs-detail' data-active-tab={activeTabKey}>
       {JSON.stringify(rejectedComments)}
       <button type='button' data-testid='trigger-on-data' onClick={() => onData?.()}>
         trigger-on-data
@@ -244,6 +268,7 @@ describe('ReviewProcessDetail component', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFeedbackLocale = 'en-US';
     proFormApi = null;
     mockRejectHandler = null;
     mockTemporarySaveHandler = null;
@@ -294,6 +319,40 @@ describe('ReviewProcessDetail component', () => {
 
     return { actionRef };
   };
+
+  it.each(['validation', 'complianceDeclarations'])(
+    'focuses failed review fields on %s with localized feedback',
+    async (tab) => {
+      mockFeedbackLocale = 'zh-CN';
+      renderComponent();
+      fireEvent.click(screen.getAllByRole('button')[0]);
+      await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalled());
+      jest.useFakeTimers();
+      try {
+        const scrollToField = jest.fn();
+        mockReviewForm.formRef.current.scrollToField = scrollToField;
+        await act(async () => {
+          mockReviewForm.onFinishFailed({
+            errorFields: [
+              { name: ['modellingAndValidation', tab, 'review'], errors: ['Required'] },
+            ],
+          });
+        });
+        expect(screen.getByTestId('tabs-detail')).toHaveAttribute('data-active-tab', tab);
+        expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+          expect.stringContaining('请先完善'),
+        );
+        expect(scrollToField).not.toHaveBeenCalled();
+        mockReviewForm.formRef.current.scrollToField = scrollToField;
+        act(() => jest.advanceTimersByTime(0));
+        expect(scrollToField).toHaveBeenCalledWith(['modellingAndValidation', tab, 'review'], {
+          focus: true,
+        });
+      } finally {
+        jest.useRealTimers();
+      }
+    },
+  );
 
   it('temporarily saves review comment drafts through the comment command boundary', async () => {
     const { actionRef } = renderComponent();
@@ -380,7 +439,7 @@ describe('ReviewProcessDetail component', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalled());
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Submit Review' }));
     });
 
     expect(mockGetAllRefObj).toHaveBeenCalled();
@@ -433,7 +492,7 @@ describe('ReviewProcessDetail component', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalled());
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Submit Review' }));
     });
 
     await waitFor(() => expect(consoleSpy).toHaveBeenCalledWith(expect.any(Error)));
@@ -506,7 +565,7 @@ describe('ReviewProcessDetail component', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalled());
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Submit Review' }));
     });
 
     expect(mockSubmitReviewCommentApi).not.toHaveBeenCalled();
@@ -854,7 +913,7 @@ describe('ReviewProcessDetail component', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalled());
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Submit Review' }));
     });
 
     expect(mockSubmitReviewCommentApi).toHaveBeenCalledWith('review-1', {
@@ -884,7 +943,7 @@ describe('ReviewProcessDetail component', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalled());
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Submit Review' }));
     });
 
     expect(mockSubmitReviewCommentApi).not.toHaveBeenCalled();
@@ -913,7 +972,7 @@ describe('ReviewProcessDetail component', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalled());
 
     expect(screen.getByText('View Review')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Submit Review' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Temporary Save' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reject Stub' })).not.toBeInTheDocument();
   });
@@ -1177,7 +1236,7 @@ describe('ReviewProcessDetail component', () => {
         },
       );
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Submit Review' }));
     });
     expect(proFormApi.setFields).toHaveBeenCalledWith([
       { name: ['modellingAndValidation', 'validation'], errors: ['Invalid review'] },
@@ -1283,7 +1342,7 @@ describe('ReviewProcessDetail component', () => {
     fireEvent.click(screen.getByTestId('trigger-on-exchange-data'));
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Submit Review' }));
     });
 
     await waitFor(() =>
@@ -1363,7 +1422,7 @@ describe('ReviewProcessDetail component', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalled());
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Submit Review' }));
     });
 
     expect(mockSubmitReviewCommentApi).not.toHaveBeenCalled();
@@ -1383,7 +1442,7 @@ describe('ReviewProcessDetail component', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalled());
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Submit Review' }));
     });
 
     expect(consoleSpy).toHaveBeenCalledWith(expect.any(Error));

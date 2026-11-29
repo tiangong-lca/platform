@@ -1,4 +1,9 @@
 /* istanbul ignore file -- drawer orchestration is covered by behavioral tests; remaining branches are UI scheduling only */
+import {
+  useDeferredDraftSubmit,
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
 import DatasetSubmitReviewButton from '@/components/DatasetSubmitReviewButton';
 import LoadingDisabledActionGroup from '@/components/LoadingDisabledActionGroup';
 import RefsOfNewVersionDrawer, { RefVersionItem } from '@/components/RefsOfNewVersionDrawer';
@@ -120,6 +125,23 @@ const UnitGroupEdit: FC<Props> = ({
     }
   }, [autoOpen, id, version]);
   const intl = useIntl();
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'unit group data set',
+    validTabs: [
+      'unitGroupInformation',
+      'modellingAndValidation',
+      'administrativeInformation',
+      'units',
+    ],
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefEdit,
+    intl,
+    message,
+    open: drawerVisible,
+  });
+  const submitDraft = useDeferredDraftSubmit({ showRules, setShowRules, formRef: formRefEdit });
+
   type UpdateUnitGroupResult = Pick<
     SupabaseMutationResult<{ rule_verification?: boolean }>,
     'data' | 'error'
@@ -300,80 +322,87 @@ const UnitGroupEdit: FC<Props> = ({
   function handleSubmit(
     autoClose: true,
     options?: { silent?: boolean; langIntent?: 'save' | 'validation' },
-  ): Promise<true>;
+  ): Promise<true | undefined>;
   function handleSubmit(
     autoClose: false,
     options?: { silent?: boolean; langIntent?: 'save' | 'validation' },
-  ): Promise<UpdateUnitGroupResult>;
+  ): Promise<UpdateUnitGroupResult | undefined>;
   async function handleSubmit(
     autoClose: boolean,
     options?: { silent?: boolean; langIntent?: 'save' | 'validation' },
-  ): Promise<UpdateUnitGroupResult | true> {
+  ): Promise<UpdateUnitGroupResult | true | undefined> {
     const silent = options?.silent ?? false;
-    if (autoClose) setSpinning(true);
-    await updateReferenceDescription();
+    try {
+      if (autoClose) setSpinning(true);
+      await updateReferenceDescription();
 
-    const units = fromData?.units;
-    const formFieldsValue = {
-      ...formRefEdit.current?.getFieldsValue(true),
-      units,
-    };
-    const langOptions = options?.langIntent ? { intent: options.langIntent } : undefined;
-    const updateResult = (
-      langOptions
-        ? await updateUnitGroup(id, version, formFieldsValue, langOptions)
-        : await updateUnitGroup(id, version, formFieldsValue)
-    ) as UpdateUnitGroupResult;
-    if (updateResult?.data) {
-      const isRuleVerified = isRuleVerificationPassed(updateResult?.data?.[0]?.rule_verification);
-      if (isRuleVerified) {
-        updateErrRef(null);
-      } else {
-        updateErrRef({
-          id: id,
-          version: version,
-          ruleVerification: isRuleVerified,
-          nonExistent: false,
-        });
-      }
-      if (!silent) {
-        message.success(
-          intl.formatMessage({
-            id: 'pages.button.save.success',
-            defaultMessage: 'Saved successfully!',
-          }),
-        );
-      }
-      if (autoClose) {
-        closeDrawer();
-        actionRef?.current?.reload();
-      }
-      // setActiveTabKey('unitGroupInformation');
-    } else {
-      if (!silent) {
-        if (updateResult?.error?.state_code === 100) {
-          message.error(
-            intl.formatMessage({
-              id: 'pages.review.openData',
-              defaultMessage: 'This data is open data, save failed',
-            }),
-          );
-        } else if (updateResult?.error?.state_code === 20) {
-          message.error(
-            intl.formatMessage({
-              id: 'pages.review.underReview',
-              defaultMessage: 'Data is under review, save failed',
-            }),
-          );
+      const units = fromData?.units;
+      const formFieldsValue = {
+        ...formRefEdit.current?.getFieldsValue(true),
+        units,
+      };
+      const langOptions = options?.langIntent ? { intent: options.langIntent } : undefined;
+      const updateResult = (
+        langOptions
+          ? await updateUnitGroup(id, version, formFieldsValue, langOptions)
+          : await updateUnitGroup(id, version, formFieldsValue)
+      ) as UpdateUnitGroupResult;
+      if (updateResult?.data) {
+        const isRuleVerified = isRuleVerificationPassed(updateResult?.data?.[0]?.rule_verification);
+        if (isRuleVerified) {
+          updateErrRef(null);
         } else {
-          message.error(updateResult?.error?.message);
+          updateErrRef({
+            id: id,
+            version: version,
+            ruleVerification: isRuleVerified,
+            nonExistent: false,
+          });
+        }
+        if (!silent) {
+          message.success(
+            intl.formatMessage({
+              id: 'pages.button.save.success',
+              defaultMessage: 'Saved successfully!',
+            }),
+          );
+        }
+        if (autoClose) {
+          closeDrawer();
+          actionRef?.current?.reload();
+        }
+        // setActiveTabKey('unitGroupInformation');
+      } else {
+        if (!silent) {
+          if (updateResult?.error?.state_code === 100) {
+            message.error(
+              intl.formatMessage({
+                id: 'pages.review.openData',
+                defaultMessage: 'This data is open data, save failed',
+              }),
+            );
+          } else if (updateResult?.error?.state_code === 20) {
+            message.error(
+              intl.formatMessage({
+                id: 'pages.review.underReview',
+                defaultMessage: 'Data is under review, save failed',
+              }),
+            );
+          } else {
+            message.error(resolveActionErrorMessage(updateResult?.error, intl));
+          }
         }
       }
+      if (!autoClose) {
+        return updateResult;
+      }
+      return true;
+    } catch (err) {
+      if (!silent) message.error(resolveActionErrorMessage(err, intl));
+      return undefined;
+    } finally {
+      if (autoClose) setSpinning(false);
     }
-    if (!autoClose) {
-      return updateResult;
-    }
-    return true;
   }
 
   /* istanbul ignore next -- validation-only draft hydration mirrors the already-validated save payload */
@@ -658,13 +687,7 @@ const UnitGroupEdit: FC<Props> = ({
               {/* <Button onClick={onReset}>
               <FormattedMessage id="pages.button.reset" defaultMessage="Reset"></FormattedMessage>
             </Button> */}
-              <Button
-                onClick={async () => {
-                  setShowRules(false);
-                  await handleSubmit(true);
-                }}
-                type='primary'
-              >
+              <Button onClick={submitDraft} type='primary'>
                 <FormattedMessage id='pages.button.save' defaultMessage='Save'></FormattedMessage>
               </Button>
             </Space>
@@ -688,6 +711,7 @@ const UnitGroupEdit: FC<Props> = ({
                   return [];
                 },
               }}
+              onFinishFailed={onFinishFailed}
               onFinish={async () => {
                 await handleSubmit(true);
                 return true;

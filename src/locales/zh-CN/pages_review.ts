@@ -1,4 +1,6 @@
 export default {
+  'pages.review.button.submitReview': '提交审核意见',
+
   'pages.review.title': '审核管理',
 
   'pages.review.tabs.unassigned': '待分配任务',

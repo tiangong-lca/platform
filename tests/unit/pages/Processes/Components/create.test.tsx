@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { act as actFeedback, fireEvent as fireFeedback } from '@testing-library/react';
+let mockFeedbackForm: any;
 import ProcessCreate from '@/pages/Processes/Components/create';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
@@ -129,10 +131,12 @@ jest.mock('@ant-design/pro-components', () => {
     formRef,
     initialValues = {},
     onFinish,
+    onFinishFailed,
     onValuesChange,
     submitter,
     children,
   }: any) => {
+    mockFeedbackForm = { onFinish, onFinishFailed, formRef };
     const valuesRef = React.useRef({ ...initialValues });
 
     const buildApi = React.useCallback(() => {
@@ -257,6 +261,65 @@ describe('ProcessCreate component', () => {
     mockCreateProcess.mockResolvedValue({ data: { id: 'generated-id' } });
     mockCreateProcessVersion.mockResolvedValue({ data: { id: 'generated-id' } });
   });
+
+  it('reports form validation failures and scrolls to the invalid field', async () => {
+    mockFeedbackForm = undefined;
+    render(<ProcessCreate {...baseProps} />);
+    fireFeedback.click(screen.getByRole('button', { name: 'create' }));
+    await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await actFeedback(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            {
+              name: ['administrativeInformation', 'publicationAndOwnership'],
+              errors: ['Required'],
+            },
+          ],
+        });
+      });
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      actFeedback(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['administrativeInformation', 'publicationAndOwnership'],
+        { focus: true },
+      );
+      expect(mockCreateProcess).not.toHaveBeenCalled();
+      expect(latestProcessFormProps.activeTabKey).toBe('administrativeInformation');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Save interrupted  '), {}])(
+    'handles unexpected save errors and releases loading: %j',
+    async (error) => {
+      mockCreateProcess.mockRejectedValueOnce(error);
+      mockFeedbackForm = undefined;
+      render(<ProcessCreate {...baseProps} />);
+      fireFeedback.click(screen.getByRole('button', { name: 'create' }));
+      await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+      let result;
+      await actFeedback(async () => {
+        result = await mockFeedbackForm.onFinish();
+      });
+      expect(result).toBe(false);
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        error instanceof Error ? 'Save interrupted' : 'Action failed',
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+      expect(mockCreateProcess).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('submits new process and normalizes allocations when no fraction is set', async () => {
     render(<ProcessCreate {...baseProps} />);
@@ -729,7 +792,7 @@ describe('ProcessCreate component', () => {
         }),
       ),
     );
-    expect(mockAntdMessage.error).toHaveBeenCalledWith('Error');
+    expect(mockAntdMessage.error).toHaveBeenCalledWith('Action failed');
   });
 
   it('shows the backend error message when createProcess fails without a duplicate error', async () => {

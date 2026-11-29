@@ -1,4 +1,8 @@
 import {
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
+import {
   createFlowproperties,
   createFlowpropertiesVersion,
   getFlowpropertyDetail,
@@ -85,6 +89,17 @@ const FlowpropertiesCreate: FC<CreateProps> = ({
   const [fromData, setFromData] = useState<FormFlowProperty & { id?: string }>();
   const [spinning, setSpinning] = useState<boolean>(false);
   const intl = useIntl();
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'flow property data set',
+    validTabs: ['flowPropertiesInformation', 'modellingAndValidation', 'administrativeInformation'],
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefCreate,
+    intl,
+    message,
+    open: drawerVisible,
+  });
+
   const importedId = getImportedId(importData?.[0]);
 
   const reloadFromFirstPage = useCallback(async () => {
@@ -274,6 +289,7 @@ const FlowpropertiesCreate: FC<CreateProps> = ({
                 return [];
               },
             }}
+            onFinishFailed={onFinishFailed}
             onFinish={async () => {
               setSpinning(true);
               try {
@@ -302,10 +318,13 @@ const FlowpropertiesCreate: FC<CreateProps> = ({
                           id: 'pages.button.create.error.duplicateId',
                           defaultMessage: 'Data with the same ID and version already exists.',
                         })
-                      : (result.error?.message ?? 'Error'),
+                      : resolveActionErrorMessage(result.error, intl),
                   );
                 }
                 return true;
+              } catch (err) {
+                message.error(resolveActionErrorMessage(err, intl));
+                return false;
               } finally {
                 setSpinning(false);
               }

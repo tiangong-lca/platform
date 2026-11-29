@@ -18,9 +18,9 @@ checkPaths:
   - docs/agents/data_audit_instruction.md
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-11-12
-lastReviewedCommit: d31a71161ea3de5be6e8a3ce4b16c93d9f64f955
-lastReviewedNote: 'Limited author-stage exclusions to the current dataset reviewer subtrees and preserved supplied Process review-report reference validation.'
+lastReviewedAt: 2026-11-28
+lastReviewedCommit: 2ff0ce0279c1efaedcccef65142465941bec2875
+lastReviewedNote: 'Platform #1596 reviewed dedicated review-submission labels, ReviewerProfile validation/error feedback, and review drawer onFinishFailed wiring.'
 ---
 
 # Audit Status Reference

@@ -1,4 +1,6 @@
 export default {
+  'pages.review.button.submitReview': 'Prüfkommentare einreichen',
+
   'pages.review.title': 'Prüfverwaltung',
   'pages.review.tabs.unassigned': 'Nicht zugewiesene Aufgaben',
   'pages.review.tabs.assigned': 'Zugewiesene Aufgaben',

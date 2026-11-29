@@ -1,3 +1,7 @@
+import {
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
 import { createFlows, createFlowsVersion, getFlowDetail } from '@/services/flows/api';
 import { genFlowFromData } from '@/services/flows/util';
 import {
@@ -72,6 +76,22 @@ const FlowsCreate: FC<CreateProps> = ({
   const [flowType, setFlowType] = useState<string | undefined>(undefined);
 
   const intl = useIntl();
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'flow data set',
+    validTabs: [
+      'flowInformation',
+      'modellingAndValidation',
+      'administrativeInformation',
+      'flowProperties',
+    ],
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefCreate,
+    intl,
+    message,
+    open: drawerVisible,
+  });
+
   const importedId = getImportedId(importData?.[0]);
 
   const reloadFromFirstPage = useCallback(async () => {
@@ -329,15 +349,10 @@ const FlowsCreate: FC<CreateProps> = ({
                 [activeTabKey]: allValues[activeTabKey] ?? {},
               } as FormFlow);
             }}
+            onFinishFailed={onFinishFailed}
             onFinish={async () => {
               setSpinning(true);
               try {
-                try {
-                  await formRefCreate.current?.validateFields();
-                } catch (err) {
-                  console.log('err', err);
-                  return false;
-                }
                 const paramsId = actionType === 'createVersion' ? id! : (importedId ?? v4());
                 const fieldsValue = formRefCreate.current?.getFieldsValue(true);
                 const flowProperties = fromData?.flowProperties;
@@ -393,10 +408,13 @@ const FlowsCreate: FC<CreateProps> = ({
                           id: 'pages.button.create.error.duplicateId',
                           defaultMessage: 'Data with the same ID and version already exists.',
                         })
-                      : (result.error?.message ?? 'Error'),
+                      : resolveActionErrorMessage(result.error, intl),
                   );
                 }
                 return true;
+              } catch (err) {
+                message.error(resolveActionErrorMessage(err, intl));
+                return false;
               } finally {
                 setSpinning(false);
               }

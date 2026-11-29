@@ -11,6 +11,7 @@ const mockResetFields = jest.fn();
 const mockSetFieldsValue = jest.fn();
 const mockGetFieldsValue = jest.fn(() => ({ form: 'values' }));
 const mockValidateFields = jest.fn();
+const mockScrollToField = jest.fn();
 let mockProvideFormRef = true;
 
 jest.mock('@/services/reviewerContacts/api', () => ({
@@ -52,6 +53,7 @@ jest.mock('@ant-design/pro-components', () => ({
         setFieldsValue: mockSetFieldsValue,
         getFieldsValue: mockGetFieldsValue,
         validateFields: mockValidateFields,
+        scrollToField: mockScrollToField,
       };
     }
     return (
@@ -87,9 +89,8 @@ jest.mock('@/pages/Contacts/Components/form', () => ({
 jest.mock('antd', () => {
   const React = require('react');
   const Button = ({ children, onClick, icon, loading: _loading, ...props }: any) => {
-    void _loading;
     return (
-      <button type='button' onClick={onClick} {...props}>
+      <button type='button' onClick={onClick} data-loading={String(Boolean(_loading))} {...props}>
         {icon}
         {children}
       </button>
@@ -183,6 +184,130 @@ describe('ReviewerProfile', () => {
     mockGenContactFromData.mockReturnValue({ persisted: 'form-data' });
     mockActivateReviewerContact.mockResolvedValue({ data: { ok: true }, error: null });
   });
+
+  it.each([
+    [
+      { error: { message: '  Backend failure  ' }, data: { ok: false, message: 'Other failure' } },
+      'Backend failure',
+    ],
+    [
+      { error: { message: '   ' }, data: { ok: false, message: '  Command failure  ' } },
+      'Command failure',
+    ],
+    [{ error: { message: '' }, data: { ok: false, message: '   ' } }, 'Action failed'],
+    [{ error: { message: 42 }, data: null }, 'Action failed'],
+  ])('normalizes activation response errors: %j', async (response, expected) => {
+    mockActivateReviewerContact.mockResolvedValueOnce(response);
+    const onRefresh = jest.fn();
+    render(
+      <ReviewerProfile status={missingStatus} loading={false} error={null} onRefresh={onRefresh} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /pages.review.reviewerProfile.create/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /pages.review.reviewerProfile.validateAndPublish/ }),
+    );
+    await waitFor(() => expect(mockModalConfirm).toHaveBeenCalled());
+    await act(async () => {
+      await latestConfirm().onOk();
+    });
+    expect(mockMessageError).toHaveBeenCalledWith(expected);
+    expect(mockMessageSuccess).not.toHaveBeenCalled();
+    expect(onRefresh).not.toHaveBeenCalled();
+  });
+
+  it('preserves successful publication when the subsequent refresh rejects', async () => {
+    const onRefresh = jest.fn().mockRejectedValueOnce(new Error('Refresh unavailable'));
+    render(
+      <ReviewerProfile status={missingStatus} loading={false} error={null} onRefresh={onRefresh} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /pages.review.reviewerProfile.create/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /pages.review.reviewerProfile.validateAndPublish/ }),
+    );
+    await waitFor(() => expect(mockModalConfirm).toHaveBeenCalled());
+    await act(async () => {
+      await latestConfirm().onOk();
+    });
+    expect(mockMessageSuccess).toHaveBeenCalledTimes(1);
+    expect(mockMessageError).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('drawer')).not.toBeInTheDocument();
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps validation failures out of the confirmation flow and selects the invalid section', async () => {
+    mockValidateFields.mockRejectedValueOnce({
+      errorFields: [{ name: ['administrativeInformation', 'version'], errors: ['Required'] }],
+    });
+    render(
+      <ReviewerProfile status={missingStatus} loading={false} error={null} onRefresh={jest.fn()} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /pages.review.reviewerProfile.create/ }));
+    jest.useFakeTimers();
+    try {
+      await act(async () => {
+        fireEvent.click(
+          screen.getByRole('button', { name: /pages.review.reviewerProfile.validateAndPublish/ }),
+        );
+      });
+      expect(mockMessageError).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(screen.getByTestId('contact-form')).toHaveAttribute(
+        'data-active-tab',
+        'administrativeInformation',
+      );
+      expect(mockScrollToField).not.toHaveBeenCalled();
+      act(() => jest.advanceTimersByTime(0));
+      expect(mockScrollToField).toHaveBeenCalledWith(['administrativeInformation', 'version'], {
+        focus: true,
+      });
+      expect(mockModalConfirm).not.toHaveBeenCalled();
+      expect(mockActivateReviewerContact).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Publish interrupted  '), {}])(
+    'reports unexpected activation errors and releases saving: %j',
+    async (error) => {
+      render(
+        <ReviewerProfile
+          status={missingStatus}
+          loading={false}
+          error={null}
+          onRefresh={jest.fn()}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: /pages.review.reviewerProfile.create/ }));
+      const publish = screen.getByRole('button', {
+        name: /pages.review.reviewerProfile.validateAndPublish/,
+      });
+      fireEvent.click(publish);
+      await waitFor(() => expect(mockModalConfirm).toHaveBeenCalled());
+      let finish;
+      mockActivateReviewerContact.mockImplementationOnce(
+        () =>
+          new Promise((_resolve, reject) => {
+            finish = () => reject(error);
+          }),
+      );
+      let activation;
+      await act(async () => {
+        activation = latestConfirm().onOk();
+      });
+      expect(publish).toHaveAttribute('data-loading', 'true');
+      await act(async () => {
+        finish();
+        await activation;
+      });
+      expect(mockMessageError).toHaveBeenCalledWith(
+        error instanceof Error ? 'Publish interrupted' : 'Action failed',
+      );
+      expect(publish).toHaveAttribute('data-loading', 'false');
+      expect(screen.getByTestId('drawer')).toBeInTheDocument();
+    },
+  );
 
   it('renders loading and retry states', async () => {
     const onRefresh = jest.fn();

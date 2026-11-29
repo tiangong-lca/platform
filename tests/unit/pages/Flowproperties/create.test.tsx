@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { act as actFeedback, fireEvent as fireFeedback } from '@testing-library/react';
+let mockFeedbackForm: any;
 import FlowpropertiesCreate from '@/pages/Flowproperties/Components/create';
 import userEvent from '@testing-library/user-event';
 import { act, renderWithProviders, screen, waitFor } from '../../../helpers/testUtils';
@@ -147,10 +149,12 @@ jest.mock('@ant-design/pro-components', () => {
     formRef,
     initialValues = {},
     onFinish,
+    onFinishFailed,
     children,
     submitter,
     onValuesChange,
   }: any) => {
+    mockFeedbackForm = { onFinish, onFinishFailed, formRef };
     const [values, setValues] = React.useState<any>(initialValues ?? {});
 
     const setFieldValue = React.useCallback((path: any[], value: any) => {
@@ -281,6 +285,68 @@ describe('FlowpropertiesCreate', () => {
       data: [{ id: 'fp-created', version: '1.0.0' }],
     });
   });
+
+  it('reports form validation failures and scrolls to the invalid field', async () => {
+    mockFeedbackForm = undefined;
+    renderWithProviders(
+      <FlowpropertiesCreate lang='en' actionRef={{ current: { reload: jest.fn() } }} />,
+    );
+    fireFeedback.click(screen.getByRole('button', { name: /create/i }));
+    await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await actFeedback(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            {
+              name: ['administrativeInformation', 'publicationAndOwnership'],
+              errors: ['Required'],
+            },
+          ],
+        });
+      });
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      actFeedback(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['administrativeInformation', 'publicationAndOwnership'],
+        { focus: true },
+      );
+      expect(mockCreateFlowproperties).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Save interrupted  '), {}])(
+    'handles unexpected save errors and releases loading: %j',
+    async (error) => {
+      mockCreateFlowproperties.mockRejectedValueOnce(error);
+      mockFeedbackForm = undefined;
+      renderWithProviders(
+        <FlowpropertiesCreate lang='en' actionRef={{ current: { reload: jest.fn() } }} />,
+      );
+      fireFeedback.click(screen.getByRole('button', { name: /create/i }));
+      await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+      let result;
+      await actFeedback(async () => {
+        result = await mockFeedbackForm.onFinish();
+      });
+      expect(result).toBe(false);
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        error instanceof Error ? 'Save interrupted' : 'Action failed',
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+      expect(mockCreateFlowproperties).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('creates a flow property and reloads table on success', async () => {
     const actionRef: any = { current: { reload: jest.fn() } };
@@ -542,7 +608,7 @@ describe('FlowpropertiesCreate', () => {
     await userEvent.click(screen.getByRole('button', { name: /save/i }));
 
     const { message } = jest.requireMock('antd');
-    await waitFor(() => expect(message.error).toHaveBeenCalledWith('Error'));
+    await waitFor(() => expect(message.error).toHaveBeenCalledWith('Action failed'));
     expect(actionRef.current.reload).not.toHaveBeenCalled();
   });
 });

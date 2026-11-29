@@ -1,3 +1,7 @@
+import {
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
 import ToolBarButton from '@/components/ToolBarButton';
 import { initVersion } from '@/services/general/data';
 import {
@@ -75,6 +79,17 @@ const SourceCreate: FC<CreateProps> = ({
   const [loadFiles, setLoadFiles] = useState<RcFile[]>([]);
   const [spinning, setSpinning] = useState<boolean>(false);
   const intl = useIntl();
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'source data set',
+    validTabs: ['sourceInformation', 'administrativeInformation'],
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefCreate,
+    intl,
+    message,
+    open: drawerVisible,
+  });
+
   const importedId = getImportedId(importData?.[0]);
 
   type FilePath = { '@uri': string };
@@ -110,7 +125,7 @@ const SourceCreate: FC<CreateProps> = ({
         if (removalKeys.length > 0) {
           const { error } = await removeFile(removalKeys);
           if (error) {
-            message.error(error.message);
+            message.error(resolveActionErrorMessage(error, intl));
           }
         }
       }
@@ -176,10 +191,13 @@ const SourceCreate: FC<CreateProps> = ({
                 id: 'pages.button.create.error.duplicateId',
                 defaultMessage: 'Data with the same ID and version already exists.',
               })
-            : (result.error?.message ?? 'Error'),
+            : resolveActionErrorMessage(result.error, intl),
         );
       }
       return true;
+    } catch (err) {
+      message.error(resolveActionErrorMessage(err, intl));
+      return false;
     } finally {
       setSpinning(false);
     }
@@ -372,6 +390,7 @@ const SourceCreate: FC<CreateProps> = ({
                 return [];
               },
             }}
+            onFinishFailed={onFinishFailed}
             onFinish={onSubmit}
           >
             <SourceForm

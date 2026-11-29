@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { act as actFeedback, fireEvent as fireFeedback } from '@testing-library/react';
+let mockFeedbackForm: any;
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import FlowsCreate from '@/pages/Flows/Components/create';
@@ -23,7 +25,6 @@ const mockFormatDateTime = jest.fn(() => 'formatted-time');
 const mockGetImportedId = jest.fn();
 const mockIsSupabaseDuplicateKeyError = jest.fn();
 let mockUuid = 0;
-let mockValidateFieldsShouldReject = false;
 
 const mockSetFlowFormProps = jest.fn();
 const mockFlowFormActions: Record<string, () => void> = {};
@@ -95,7 +96,15 @@ jest.mock('antd', () => {
 
 jest.mock('@ant-design/pro-components', () => {
   const React = require('react');
-  const ProForm = ({ formRef, onValuesChange, onFinish, submitter, children }: any) => {
+  const ProForm = ({
+    formRef,
+    onValuesChange,
+    onFinish,
+    onFinishFailed,
+    submitter,
+    children,
+  }: any) => {
+    mockFeedbackForm = { onFinish, onFinishFailed, formRef };
     const instance = {
       values: {},
       setFieldsValue: jest.fn((vals: any) => {
@@ -105,11 +114,7 @@ jest.mock('@ant-design/pro-components', () => {
       resetFields: jest.fn(() => {
         instance.values = {};
       }),
-      validateFields: jest.fn(() =>
-        mockValidateFieldsShouldReject
-          ? Promise.reject(new Error('validation failed'))
-          : Promise.resolve(true),
-      ),
+      validateFields: jest.fn(),
       submit: jest.fn(() => onFinish?.()),
       setFieldValue: jest.fn(),
     };
@@ -208,7 +213,6 @@ describe('FlowsCreate (src/pages/Flows/Components/create.tsx)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUuid = 0;
-    mockValidateFieldsShouldReject = false;
     mockFormatDateTime.mockReturnValue('formatted-time');
     mockGetImportedId.mockReturnValue(undefined);
     mockIsSupabaseDuplicateKeyError.mockReturnValue(false);
@@ -228,6 +232,69 @@ describe('FlowsCreate (src/pages/Flows/Components/create.tsx)', () => {
     );
     return { actionRef, onClose, ...utils };
   };
+
+  it('reports form validation failures and scrolls to the invalid field', async () => {
+    mockFeedbackForm = undefined;
+    renderComponent();
+    fireFeedback.click(screen.getByText('Create'));
+    await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await actFeedback(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            {
+              name: ['administrativeInformation', 'publicationAndOwnership'],
+              errors: ['Required'],
+            },
+          ],
+        });
+      });
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      actFeedback(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['administrativeInformation', 'publicationAndOwnership'],
+        { focus: true },
+      );
+      expect(mockCreateFlows).not.toHaveBeenCalled();
+      expect(mockSetFlowFormProps.mock.calls.at(-1)[0].activeTabKey).toBe(
+        'administrativeInformation',
+      );
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Save interrupted  '), {}])(
+    'handles unexpected save errors and releases loading: %j',
+    async (error) => {
+      mockCreateFlows.mockRejectedValueOnce(error);
+      mockFeedbackForm = undefined;
+      renderComponent();
+      fireFeedback.click(screen.getByText('Create'));
+      await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+      const validateFields = mockFeedbackForm.formRef.current.validateFields;
+      let result;
+      await actFeedback(async () => {
+        result = await mockFeedbackForm.onFinish();
+      });
+      expect(result).toBe(false);
+      expect(validateFields).not.toHaveBeenCalled();
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        error instanceof Error ? 'Save interrupted' : 'Action failed',
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+      expect(mockCreateFlows).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('opens drawer for create flow and seeds default data, then cleans on close', async () => {
     const { onClose } = renderComponent();
@@ -485,7 +552,7 @@ describe('FlowsCreate (src/pages/Flows/Components/create.tsx)', () => {
     fireEvent.click(screen.getByText('Save'));
 
     await waitFor(() => {
-      expect(mockMessage.error).toHaveBeenCalledWith('Error');
+      expect(mockMessage.error).toHaveBeenCalledWith('Action failed');
     });
   });
 
@@ -531,24 +598,19 @@ describe('FlowsCreate (src/pages/Flows/Components/create.tsx)', () => {
     });
   });
 
-  it('returns false without creating when form validation fails', async () => {
-    mockValidateFieldsShouldReject = true;
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-
+  it('reports validation failure before submission without starting creation', async () => {
     renderComponent();
-
     fireEvent.click(screen.getByText('Create'));
-    await waitFor(() => {
-      expect(screen.getByTestId('drawer')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('drawer')).toBeInTheDocument());
+    await actFeedback(async () => {
+      mockFeedbackForm.onFinishFailed({
+        errorFields: [{ name: ['unmapped'], errors: ['Required'] }],
+      });
     });
-
-    fireEvent.click(screen.getByText('Save'));
-
-    await waitFor(() => {
-      expect(consoleSpy).toHaveBeenCalledWith('err', expect.any(Error));
-    });
+    expect(mockMessage.error).toHaveBeenCalledWith(
+      'Please check the highlighted form fields before continuing.',
+    );
     expect(mockCreateFlows).not.toHaveBeenCalled();
-
-    consoleSpy.mockRestore();
+    expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
   });
 });
