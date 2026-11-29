@@ -1,4 +1,9 @@
 /* istanbul ignore file -- drawer orchestration is covered by behavioral tests; remaining branches are UI scheduling only */
+import {
+  useDeferredDraftSubmit,
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
 import DatasetSubmitReviewButton from '@/components/DatasetSubmitReviewButton';
 import LoadingDisabledActionGroup from '@/components/LoadingDisabledActionGroup';
 import RefsOfNewVersionDrawer, { RefVersionItem } from '@/components/RefsOfNewVersionDrawer';
@@ -99,6 +104,18 @@ const SourceEdit: FC<Props> = ({
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [loadFiles, setLoadFiles] = useState<RcFile[]>([]);
   const [showRules, setShowRules] = useState<boolean>(false);
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'source data set',
+    validTabs: ['sourceInformation', 'administrativeInformation'],
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefEdit,
+    intl,
+    message,
+    open: drawerVisible,
+  });
+  const submitDraft = useDeferredDraftSubmit({ showRules, setShowRules, formRef: formRefEdit });
+
   const [sdkValidationDetails, setSdkValidationDetails] = useState<ValidationIssueSdkDetail[]>([]);
   const [sdkValidationFocus, setSdkValidationFocus] = useState<ValidationIssueSdkDetail | null>(
     null,
@@ -263,112 +280,120 @@ const SourceEdit: FC<Props> = ({
     options?: { silent?: boolean; langIntent?: 'save' | 'validation' },
   ): Promise<UpdateSourceResult | undefined> => {
     const silent = options?.silent ?? false;
-    if (autoClose) setSpinning(true);
-    await updateReferenceDescription();
-    if (fileList0.length > 0) {
-      const nonExistentFiles = fileList0.filter(
-        (file0) => !fileList.some((file) => file.uid === file0.uid),
-      );
-      const removalKeys = getManagedFileRemovalKeys(
-        nonExistentFiles.map((file) => file.uid),
-        supabaseStorageBucket,
-      );
-      if (removalKeys.length > 0) {
-        const { error } = await removeFile(removalKeys);
-        if (error && !silent) {
-          message.error(error.message);
+    try {
+      if (autoClose) setSpinning(true);
+      await updateReferenceDescription();
+      if (fileList0.length > 0) {
+        const nonExistentFiles = fileList0.filter(
+          (file0) => !fileList.some((file) => file.uid === file0.uid),
+        );
+        const removalKeys = getManagedFileRemovalKeys(
+          nonExistentFiles.map((file) => file.uid),
+          supabaseStorageBucket,
+        );
+        if (removalKeys.length > 0) {
+          const { error } = await removeFile(removalKeys);
+          if (error && !silent) {
+            message.error(resolveActionErrorMessage(error, intl));
+          }
         }
       }
-    }
 
-    const filePaths: FilePath[] = [];
-    let fileListWithUUID: FileWithUid[] = [];
-    if (fileList.length > 0) {
-      fileListWithUUID = fileList.map((file) => {
-        const isInFileList0 = fileList0.some((file0) => file0.uid === file.uid);
-        if (isInFileList0) {
-          filePaths.push({ '@uri': file.uid });
-          return file;
-        } else {
-          const fileExtension = path.extname(file.name);
-          const newUid = `../${supabaseStorageBucket}/${v4()}${fileExtension}`;
-          filePaths.push({ '@uri': newUid });
-          return { ...file, newUid: newUid };
-        }
-      });
-    }
-    const fieldsValue = formRefEdit.current?.getFieldsValue(true);
-    const nextSourceData = {
-      ...fieldsValue,
-      sourceInformation: {
-        ...fromData?.sourceInformation,
-        dataSetInformation: {
-          ...fromData?.sourceInformation?.dataSetInformation,
-          referenceToDigitalFile: filePaths,
-        },
-      },
-    };
-    const langOptions = options?.langIntent ? { intent: options.langIntent } : undefined;
-    const result: UpdateSourceResult | undefined = langOptions
-      ? await updateSource(id, version, nextSourceData, langOptions)
-      : await updateSource(id, version, nextSourceData);
-
-    if (result?.data) {
-      const isRuleVerified = isRuleVerificationPassed(result?.data?.[0]?.rule_verification);
-      if (isRuleVerified) {
-        updateErrRef(null);
-      } else {
-        updateErrRef({
-          id: id,
-          version: version,
-          ruleVerification: isRuleVerified,
-          nonExistent: false,
-        });
-      }
-      if (fileListWithUUID.length > 0) {
-        fileListWithUUID.forEach(async (file) => {
-          if (file.newUid) {
-            const thisFile = loadFiles.find((f) => f.uid === file.uid);
-            await uploadFile(file.newUid.replace(`../${supabaseStorageBucket}/`, ''), thisFile);
+      const filePaths: FilePath[] = [];
+      let fileListWithUUID: FileWithUid[] = [];
+      if (fileList.length > 0) {
+        fileListWithUUID = fileList.map((file) => {
+          const isInFileList0 = fileList0.some((file0) => file0.uid === file.uid);
+          if (isInFileList0) {
+            filePaths.push({ '@uri': file.uid });
+            return file;
+          } else {
+            const fileExtension = path.extname(file.name);
+            const newUid = `../${supabaseStorageBucket}/${v4()}${fileExtension}`;
+            filePaths.push({ '@uri': newUid });
+            return { ...file, newUid: newUid };
           }
         });
       }
-      message.success(
-        intl.formatMessage({
-          id: 'page.options.savesuccess',
-          defaultMessage: 'Data saved successfully.',
-        }),
-      );
-      if (autoClose) {
-        formRefEdit.current?.resetFields();
-        closeDrawer();
-        reload();
-        return undefined;
+      const fieldsValue = formRefEdit.current?.getFieldsValue(true);
+      const nextSourceData = {
+        ...fieldsValue,
+        sourceInformation: {
+          ...fromData?.sourceInformation,
+          dataSetInformation: {
+            ...fromData?.sourceInformation?.dataSetInformation,
+            referenceToDigitalFile: filePaths,
+          },
+        },
+      };
+      const langOptions = options?.langIntent ? { intent: options.langIntent } : undefined;
+      const result: UpdateSourceResult | undefined = langOptions
+        ? await updateSource(id, version, nextSourceData, langOptions)
+        : await updateSource(id, version, nextSourceData);
+
+      if (result?.data) {
+        const isRuleVerified = isRuleVerificationPassed(result?.data?.[0]?.rule_verification);
+        if (isRuleVerified) {
+          updateErrRef(null);
+        } else {
+          updateErrRef({
+            id: id,
+            version: version,
+            ruleVerification: isRuleVerified,
+            nonExistent: false,
+          });
+        }
+        if (fileListWithUUID.length > 0) {
+          fileListWithUUID.forEach(async (file) => {
+            if (file.newUid) {
+              const thisFile = loadFiles.find((f) => f.uid === file.uid);
+              await uploadFile(file.newUid.replace(`../${supabaseStorageBucket}/`, ''), thisFile);
+            }
+          });
+        }
+        if (!silent) {
+          message.success(
+            intl.formatMessage({
+              id: 'page.options.savesuccess',
+              defaultMessage: 'Data saved successfully.',
+            }),
+          );
+        }
+        if (autoClose) {
+          formRefEdit.current?.resetFields();
+          closeDrawer();
+          reload();
+          return undefined;
+        }
+      } else if (!silent) {
+        if (result?.error?.state_code === 100) {
+          message.error(
+            intl.formatMessage({
+              id: 'pages.review.openData',
+              defaultMessage: 'This data is open data, save failed',
+            }),
+          );
+        } else if (result?.error?.state_code === 20) {
+          message.error(
+            intl.formatMessage({
+              id: 'pages.review.underReview',
+              defaultMessage: 'Data is under review, save failed',
+            }),
+          );
+        } else {
+          message.error(resolveActionErrorMessage(result?.error, intl));
+        }
       }
-    } else {
-      if (result?.error?.state_code === 100) {
-        message.error(
-          intl.formatMessage({
-            id: 'pages.review.openData',
-            defaultMessage: 'This data is open data, save failed',
-          }),
-        );
-      } else if (result?.error?.state_code === 20) {
-        message.error(
-          intl.formatMessage({
-            id: 'pages.review.underReview',
-            defaultMessage: 'Data is under review, save failed',
-          }),
-        );
-      } else {
-        message.error(result?.error?.message);
+      if (!autoClose) {
+        return result;
       }
+      return undefined;
+    } catch (err) {
+      if (!silent) message.error(resolveActionErrorMessage(err, intl));
+      return undefined;
+    } finally {
+      if (autoClose) setSpinning(false);
     }
-    if (autoClose) setSpinning(false);
-    if (!autoClose) {
-      return result;
-    }
-    return undefined;
   };
 
   /* istanbul ignore next -- validation-only draft hydration mirrors the already-validated save payload */
@@ -640,13 +665,7 @@ const SourceEdit: FC<Props> = ({
               {/* <Button onClick={onReset}>
               <FormattedMessage id="pages.button.reset" defaultMessage="Reset" />
             </Button> */}
-              <Button
-                onClick={async () => {
-                  setShowRules(false);
-                  await handleSubmit(true);
-                }}
-                type='primary'
-              >
+              <Button onClick={submitDraft} type='primary'>
                 <FormattedMessage id='pages.button.save' defaultMessage='Save' />
               </Button>
             </Space>
@@ -670,6 +689,7 @@ const SourceEdit: FC<Props> = ({
                   return [];
                 },
               }}
+              onFinishFailed={onFinishFailed}
               onFinish={async () => {
                 await handleSubmit(true);
                 return true;

@@ -1,4 +1,7 @@
 // @ts-nocheck
+const mockDraftSubmitRules: boolean[] = [];
+import { act as actFeedback, fireEvent as fireFeedback } from '@testing-library/react';
+let mockFeedbackForm: any;
 import ProcessEdit, {
   normalizeQuantitativeReferenceSelection,
 } from '@/pages/Processes/Components/edit';
@@ -17,6 +20,7 @@ const toText = (node: any): string => {
 let proFormApi: any = null;
 let triggerValuesChange: ((_: any, values: any) => void) | null = null;
 let latestProcessFormProps: any = null;
+const mockReadDraftRules = () => latestProcessFormProps?.showRules;
 let latestRefsDrawerProps: any = null;
 let mockValidateFields = jest.fn();
 let mockLatestAISuggestionJson: any = {
@@ -308,15 +312,20 @@ jest.mock('@ant-design/pro-components', () => {
     formRef,
     initialValues = {},
     onFinish,
+    onFinishFailed,
     onValuesChange,
     submitter,
     children,
   }: any) => {
+    mockFeedbackForm = { onFinish, onFinishFailed, formRef };
     const valuesRef = React.useRef({ ...initialValues });
 
     React.useLayoutEffect(() => {
       const api = {
-        submit: async () => onFinish?.(),
+        submit: async () => {
+          mockDraftSubmitRules.push(mockReadDraftRules());
+          return onFinish?.();
+        },
         resetFields: () => {
           valuesRef.current = { ...initialValues };
         },
@@ -484,6 +493,82 @@ describe('ProcessEdit component', () => {
     mockValidateDatasetWithSdk.mockReturnValue({ success: true, issues: [] });
     mockValidateEnhanced.mockReturnValue({ success: true });
   });
+
+  it('submits the first draft Save after Data Check has committed hidden rules', async () => {
+    render(<ProcessEdit {...baseProps} />);
+    fireEvent.click(screen.getByRole('button'));
+    await waitFor(() => expect(latestProcessFormProps?.showRules).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: /^data check$/i }));
+    await waitFor(() => expect(latestProcessFormProps.showRules).toBe(true));
+    await waitFor(() => {
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    });
+    mockUpdateProcess.mockClear();
+    mockDraftSubmitRules.length = 0;
+    fireEvent.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateProcess).toHaveBeenCalledTimes(1));
+    expect(mockDraftSubmitRules).toEqual([false]);
+  });
+
+  it('reports form validation failures and scrolls to the invalid field', async () => {
+    mockFeedbackForm = undefined;
+    render(<ProcessEdit {...baseProps} />);
+    fireFeedback.click(screen.getByRole('button'));
+    await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await actFeedback(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            {
+              name: ['administrativeInformation', 'publicationAndOwnership'],
+              errors: ['Required'],
+            },
+          ],
+        });
+      });
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      actFeedback(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['administrativeInformation', 'publicationAndOwnership'],
+        { focus: true },
+      );
+      expect(mockUpdateProcess).not.toHaveBeenCalled();
+      expect(latestProcessFormProps.activeTabKey).toBe('administrativeInformation');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Save interrupted  '), {}])(
+    'handles unexpected save errors and releases loading: %j',
+    async (error) => {
+      mockUpdateProcess.mockRejectedValueOnce(error);
+      mockFeedbackForm = undefined;
+      render(<ProcessEdit {...baseProps} />);
+      fireFeedback.click(screen.getByRole('button'));
+      await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+      let result;
+      await actFeedback(async () => {
+        result = await mockFeedbackForm.onFinish();
+      });
+      expect(result).toBe(true);
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        error instanceof Error ? 'Save interrupted' : 'Action failed',
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+      expect(mockUpdateProcess).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('loads process data and submits updates successfully', async () => {
     render(<ProcessEdit {...baseProps} />);
@@ -890,6 +975,13 @@ describe('ProcessEdit component', () => {
     expect(mockAntdMessage.error).toHaveBeenCalledWith(
       expect.stringContaining('Each share must be a number from 0 to 100.'),
     );
+    mockAntdMessage.success.mockClear();
+    mockCheckReferences.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Submit for Review' }));
+    await waitFor(() => expect(screen.queryByTestId('spin')).not.toBeInTheDocument());
+    expect(mockSubmitDatasetReview).not.toHaveBeenCalled();
+    expect(mockCheckReferences).not.toHaveBeenCalled();
+    expect(mockAntdMessage.success).not.toHaveBeenCalled();
   });
 
   it('rejects malformed allocation shares without replacing them with a default', async () => {
@@ -1443,7 +1535,7 @@ describe('ProcessEdit component', () => {
     expect(mockUpdateProcess).not.toHaveBeenCalled();
   });
 
-  it('continues review validation when the background save fails', async () => {
+  it('stops review validation when the background save fails', async () => {
     mockUpdateProcess.mockResolvedValue({
       error: { message: 'save failed before review' },
     });
@@ -1458,7 +1550,8 @@ describe('ProcessEdit component', () => {
     await waitFor(() =>
       expect(mockAntdMessage.error).toHaveBeenCalledWith('save failed before review'),
     );
-    expect(mockValidateDatasetWithSdk).toHaveBeenCalled();
+    expect(mockValidateDatasetWithSdk).not.toHaveBeenCalled();
+    expect(mockAntdMessage.success).not.toHaveBeenCalled();
     expect(mockSubmitDatasetReview).not.toHaveBeenCalled();
   });
 
@@ -2372,6 +2465,9 @@ describe('ProcessEdit component', () => {
       expect(mockAntdMessage.error).toHaveBeenCalledWith('save failed before review'),
     );
     expect(mockSubmitDatasetReview).not.toHaveBeenCalled();
+    expect(mockCheckReferences).not.toHaveBeenCalled();
+    expect(mockValidateDatasetWithSdk).not.toHaveBeenCalled();
+    expect(mockAntdMessage.success).not.toHaveBeenCalled();
   });
 
   it('passes process identity for the shared LCIA panel to the process form', async () => {

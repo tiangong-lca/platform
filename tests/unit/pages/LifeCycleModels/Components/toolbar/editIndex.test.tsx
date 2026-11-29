@@ -830,6 +830,43 @@ describe('ToolbarEdit', () => {
     await waitFor(() => expect(screen.queryByTestId('spin')).not.toBeInTheDocument());
   };
 
+  it.each([new Error('  Save interrupted  '), {}])(
+    'reports unexpected model save failures and releases loading: %j',
+    async (error) => {
+      await renderVisibleToolbarEdit();
+      mockToolbarUpdateReferenceDescription.mockRejectedValueOnce(error);
+      await userEvent.click(screen.getByRole('button', { name: 'save-icon' }));
+      await waitFor(() =>
+        expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+          error instanceof Error ? 'Save interrupted' : 'Action failed',
+        ),
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+    },
+  );
+
+  it('discards unexpected save errors after the editor session has changed', async () => {
+    let rejectSave: (error: unknown) => void;
+    mockToolbarUpdateReferenceDescription.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectSave = reject;
+        }),
+    );
+    const { rerender } = render(<ToolbarEdit {...baseProps} drawerVisible />);
+    await waitFor(() => expect(screen.queryByTestId('spin')).not.toBeInTheDocument());
+    await userEvent.click(screen.getByRole('button', { name: 'save-icon' }));
+    await waitFor(() => expect(mockToolbarUpdateReferenceDescription).toHaveBeenCalled());
+    rerender(<ToolbarEdit {...baseProps} />);
+    rerender(<ToolbarEdit {...baseProps} id='model-2' version='2.0' drawerVisible />);
+    await waitFor(() => expect(screen.queryByTestId('spin')).not.toBeInTheDocument());
+    await act(async () => {
+      rejectSave(new Error('Old save failed'));
+    });
+    expect(jest.requireMock('antd').message.error).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+  });
+
   it('does not recover one Model save from a different editor session', async () => {
     const operation = { modelId: 'model-1', version: '1.0', operationId: 'first-operation' };
     mockUpdateLifeCycleModel.mockResolvedValueOnce({
@@ -2582,7 +2619,7 @@ describe('ToolbarEdit', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'save-icon' }));
 
-    await waitFor(() => expect(antMessage.error).toHaveBeenCalledWith('Error'));
+    await waitFor(() => expect(antMessage.error).toHaveBeenCalledWith('Action failed'));
   });
 
   it('shows a localized missing-reference-process error when create save throws', async () => {

@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { act as actFeedback, fireEvent as fireFeedback } from '@testing-library/react';
+let mockFeedbackForm: any;
 import SourceCreate from '@/pages/Sources/Components/create';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor, within } from '../../../helpers/testUtils';
@@ -186,9 +188,11 @@ jest.mock('@ant-design/pro-components', () => {
     initialValues = {},
     onValuesChange,
     onFinish,
+    onFinishFailed,
     submitter,
     children,
   }: any) => {
+    mockFeedbackForm = { onFinish, onFinishFailed, formRef };
     const initialRef = React.useRef(initialValues);
     const [values, setValues] = React.useState<any>(initialValues ?? {});
     const pendingChangeRef = React.useRef<any>(null);
@@ -413,6 +417,66 @@ describe('SourceCreate component', () => {
     Object.values(getMockAntdMessage()).forEach((fn) => fn.mockClear());
   });
 
+  it('reports form validation failures and scrolls to the invalid field', async () => {
+    mockFeedbackForm = undefined;
+    renderWithProviders(<SourceCreate lang='en' actionRef={{ current: { reload: jest.fn() } }} />);
+    fireFeedback.click(screen.getByRole('button', { name: 'Create' }));
+    await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await actFeedback(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            {
+              name: ['administrativeInformation', 'publicationAndOwnership'],
+              errors: ['Required'],
+            },
+          ],
+        });
+      });
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      actFeedback(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['administrativeInformation', 'publicationAndOwnership'],
+        { focus: true },
+      );
+      expect(mockCreateSource).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Save interrupted  '), {}])(
+    'handles unexpected save errors and releases loading: %j',
+    async (error) => {
+      mockCreateSource.mockRejectedValueOnce(error);
+      mockFeedbackForm = undefined;
+      renderWithProviders(
+        <SourceCreate lang='en' actionRef={{ current: { reload: jest.fn() } }} />,
+      );
+      fireFeedback.click(screen.getByRole('button', { name: 'Create' }));
+      await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+      let result;
+      await actFeedback(async () => {
+        result = await mockFeedbackForm.onFinish();
+      });
+      expect(result).toBe(false);
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        error instanceof Error ? 'Save interrupted' : 'Action failed',
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+      expect(mockCreateSource).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('submits new source and triggers reload', async () => {
     const user = userEvent.setup();
     const actionRef = { current: { reload: jest.fn() } };
@@ -607,7 +671,7 @@ describe('SourceCreate component', () => {
     const drawer = await screen.findByRole('dialog', { name: 'Create Source' });
     await user.click(within(drawer).getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(getMockAntdMessage().error).toHaveBeenCalledWith('Error'));
+    await waitFor(() => expect(getMockAntdMessage().error).toHaveBeenCalledWith('Action failed'));
   });
 
   it('opens in copy mode and closes from both header and footer actions', async () => {
@@ -789,36 +853,42 @@ describe('SourceCreate component', () => {
     },
   );
 
-  it('removes deleted original files and surfaces storage removal errors', async () => {
-    const user = userEvent.setup();
-    mockGetThumbFileUrls.mockResolvedValueOnce([
-      {
-        uid: '../sources/old.pdf',
-        name: 'old.pdf',
-        url: '../sources/old.pdf',
-      },
-    ]);
-    mockRemoveFile.mockResolvedValueOnce({ error: { message: 'remove failed' } });
+  it.each([
+    ['remove failed', 'remove failed'],
+    ['   ', 'Action failed'],
+  ])(
+    'removes deleted original files and normalizes storage errors: %s',
+    async (backendMessage, expected) => {
+      const user = userEvent.setup();
+      mockGetThumbFileUrls.mockResolvedValueOnce([
+        {
+          uid: '../sources/old.pdf',
+          name: 'old.pdf',
+          url: '../sources/old.pdf',
+        },
+      ]);
+      mockRemoveFile.mockResolvedValueOnce({ error: { message: backendMessage } });
 
-    renderWithProviders(
-      <SourceCreate
-        lang='en'
-        actionRef={{ current: { reload: jest.fn() } } as any}
-        actionType='copy'
-        id='source-1'
-        version='1.0.0'
-      />,
-    );
+      renderWithProviders(
+        <SourceCreate
+          lang='en'
+          actionRef={{ current: { reload: jest.fn() } } as any}
+          actionType='copy'
+          id='source-1'
+          version='1.0.0'
+        />,
+      );
 
-    await user.click(screen.getByRole('button', { name: 'Copy' }));
-    const drawer = await screen.findByRole('dialog', { name: 'Copy Source' });
-    await user.click(within(drawer).getByRole('button', { name: 'clear-files' }));
-    await user.click(within(drawer).getByRole('button', { name: 'Save' }));
+      await user.click(screen.getByRole('button', { name: 'Copy' }));
+      const drawer = await screen.findByRole('dialog', { name: 'Copy Source' });
+      await user.click(within(drawer).getByRole('button', { name: 'clear-files' }));
+      await user.click(within(drawer).getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(mockRemoveFile).toHaveBeenCalledWith(['old.pdf']));
-    expect(getMockAntdMessage().error).toHaveBeenCalledWith('remove failed');
-    expect(mockCreateSource).toHaveBeenCalledTimes(1);
-  });
+      await waitFor(() => expect(mockRemoveFile).toHaveBeenCalledWith(['old.pdf']));
+      expect(getMockAntdMessage().error).toHaveBeenCalledWith(expected);
+      expect(mockCreateSource).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('syncs the active tab back into form state when the child requests it', async () => {
     const user = userEvent.setup();

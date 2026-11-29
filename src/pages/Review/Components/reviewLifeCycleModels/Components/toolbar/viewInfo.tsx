@@ -1,3 +1,4 @@
+import { useFormValidationFeedback } from '@/pages/Utils/validation/formFeedback';
 import TidasRepeatedField from '@/components/TidasRepeatedField';
 import { mapTidasRepeated } from '@/services/general/tidasRepeatedFields';
 import LangTextItemDescription from '@/components/LangTextItem/description';
@@ -108,6 +109,23 @@ const ToolbarViewInfo: FC<Props> = ({
   const [spinning, setSpinning] = useState(false);
   const [refCheckData, setRefCheckData] = useState<RefCheckType[]>([]);
   const formRef = useRef<ProFormInstance>(undefined);
+  const onFinishFailed = useFormValidationFeedback({
+    activeTabKey,
+    setActiveTabKey,
+    formRef,
+    datasetType: 'lifeCycleModel data set',
+    validTabs: [
+      'lifeCycleModelInformation',
+      'modellingAndValidation',
+      'administrativeInformation',
+      'validation',
+      'complianceDeclarations',
+    ],
+    intl,
+    message,
+    open: drawerVisible,
+  });
+
   const mutationPendingRef = useRef(false);
   const onTabChange = (key: string) => {
     setActiveTabKey(key);
@@ -1825,7 +1843,10 @@ const ToolbarViewInfo: FC<Props> = ({
                 <FormattedMessage id='pages.button.temporarySave' defaultMessage='Temporary Save' />
               </Button>
               <Button onClick={() => formRef.current?.submit()} type='primary' disabled={spinning}>
-                <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+                <FormattedMessage
+                  id='pages.review.button.submitReview'
+                  defaultMessage='Submit Review'
+                />
               </Button>
             </Space>
           ) : null
@@ -1847,6 +1868,7 @@ const ToolbarViewInfo: FC<Props> = ({
                     return [];
                   },
                 }}
+                onFinishFailed={onFinishFailed}
                 onFinish={async () => {
                   if (mutationPendingRef.current) return false;
                   mutationPendingRef.current = true;

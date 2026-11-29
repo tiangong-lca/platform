@@ -1,3 +1,7 @@
+import {
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
 import { ContactForm } from '@/pages/Contacts/Components/form';
 import type { ContactDataSetObjectKeys, FormContact } from '@/services/contacts/data';
 import { genContactFromData } from '@/services/contacts/util';
@@ -29,6 +33,17 @@ const ReviewerProfile = ({ status, loading, error, onRefresh }: Props) => {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [activeTabKey, setActiveTabKey] = useState<ContactDataSetObjectKeys>('contactInformation');
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'contact data set',
+    validTabs: ['contactInformation', 'administrativeInformation'],
+    activeTabKey,
+    setActiveTabKey,
+    formRef,
+    intl,
+    message,
+    open,
+  });
+
   const [formData, setFormData] = useState<FormContact>();
   const creatingVersion = Boolean(status?.contact);
   const contactId = useMemo(() => status?.contact?.['@refObjectId'] ?? v4(), [status?.contact]);
@@ -103,9 +118,12 @@ const ReviewerProfile = ({ status, loading, error, onRefresh }: Props) => {
       });
       if (result.error || result.data?.ok === false) {
         message.error(
-          result.error?.message ??
-            result.data?.message ??
-            intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
+          resolveActionErrorMessage(
+            typeof result.error?.message === 'string' && result.error.message.trim()
+              ? result.error
+              : result.data,
+            intl,
+          ),
         );
         return;
       }
@@ -120,14 +138,26 @@ const ReviewerProfile = ({ status, loading, error, onRefresh }: Props) => {
         }),
       );
       setOpen(false);
-      await onRefresh();
+    } catch (err) {
+      message.error(resolveActionErrorMessage(err, intl));
+      return;
     } finally {
       setSaving(false);
+    }
+    try {
+      await onRefresh();
+    } catch {
+      return;
     }
   };
 
   const submit = async () => {
-    await formRef.current?.validateFields();
+    try {
+      await formRef.current?.validateFields();
+    } catch (errorInfo) {
+      onFinishFailed(errorInfo);
+      return;
+    }
     if (creatingVersion) {
       modal.confirm({
         closable: false,
@@ -276,6 +306,7 @@ const ReviewerProfile = ({ status, loading, error, onRefresh }: Props) => {
             formRef={formRef}
             initialValues={formData}
             submitter={false}
+            onFinishFailed={onFinishFailed}
             onValuesChange={(_, values) => setFormData(values as FormContact)}
           >
             <ContactForm

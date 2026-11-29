@@ -1,4 +1,7 @@
 // @ts-nocheck
+const mockDraftSubmitRules: boolean[] = [];
+let mockMetadataRules = false;
+let mockFeedbackForm: any;
 import ToolbarEditInfo from '@/pages/LifeCycleModels/Components/toolbar/eidtInfo';
 import { act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -47,6 +50,7 @@ jest.mock('@/pages/LifeCycleModels/Components/form', () => {
     __esModule: true,
     LifeCycleModelForm: ({
       children,
+      showRules,
       onTabChange,
       onData,
       formRef,
@@ -57,6 +61,10 @@ jest.mock('@/pages/LifeCycleModels/Components/form', () => {
       <div data-testid='life-cycle-model-form'>
         {children}
         <div data-testid='active-tab'>{activeTabKey}</div>
+        {(() => {
+          mockMetadataRules = showRules;
+          return null;
+        })()}
         <div data-testid='validation-focus'>{sdkValidationFocus?.fieldPath}</div>
         <div data-testid='invalid-tabs'>
           {JSON.stringify(sdkValidationDetails?.map((detail: any) => detail.tabName))}
@@ -265,9 +273,11 @@ jest.mock('@ant-design/pro-components', () => {
     initialValues = {},
     onValuesChange,
     onFinish,
+    onFinishFailed,
     submitter,
     children,
   }: any) => {
+    mockFeedbackForm = { formRef, onFinishFailed };
     const valuesRef = React.useRef({ ...initialValues });
 
     const setValue = (namePath: any[], value: any) => {
@@ -277,7 +287,10 @@ jest.mock('@ant-design/pro-components', () => {
     };
 
     const api = {
-      submit: async () => onFinish?.({ ...valuesRef.current }),
+      submit: async () => {
+        mockDraftSubmitRules.push(mockMetadataRules);
+        return onFinish?.({ ...valuesRef.current });
+      },
       resetFields: () => {
         valuesRef.current = { ...initialValues };
       },
@@ -595,6 +608,75 @@ describe('ToolbarEditInfo', () => {
       ruleVerification: [],
       ...overrides,
     },
+  });
+
+  it('commits hidden metadata rules before the first draft Save submits', async () => {
+    const ref = React.createRef<any>();
+    mockGetLifeCycleModelDetail.mockResolvedValue(createModelDetail());
+    mockGetProcessDetail.mockResolvedValue({});
+    mockCheckReferences.mockResolvedValue({ findProblemNodes: () => [] });
+    mockValidateDatasetWithSdk.mockReturnValue({
+      success: false,
+      issues: [
+        {
+          code: 'required_missing',
+          path: [
+            'lifeCycleModelDataSet',
+            'lifeCycleModelInformation',
+            'dataSetInformation',
+            'name',
+            'baseName',
+          ],
+        },
+      ],
+    });
+    render(<ToolbarEditInfo ref={ref} {...baseProps} />);
+    await act(async () => {
+      await ref.current.handleCheckData(
+        'checkData',
+        [{ data: { quantitativeReference: '1', id: 'proc-1', version: '1.0' } }],
+        [],
+      );
+    });
+    await screen.findByRole('dialog', { name: 'Model base information' });
+    expect(mockMetadataRules).toBe(true);
+    mockDraftSubmitRules.length = 0;
+    await userEvent.click(screen.getByRole('button', { name: /^save$/i }));
+    expect(mockDraftSubmitRules).toEqual([false]);
+    expect(baseProps.onData).toHaveBeenCalled();
+  });
+
+  it('reports failed metadata form validation and selects its nested validation tab', async () => {
+    const ref = React.createRef<any>();
+    render(<ToolbarEditInfo ref={ref} {...baseProps} />);
+    await userEvent.click(screen.getByRole('button', { name: 'info-icon' }));
+    await waitFor(() => expect(mockFeedbackForm).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await act(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            { name: ['modellingAndValidation', 'validation', 'review'], errors: ['Required'] },
+          ],
+        });
+      });
+      expect(mockAntdMessage.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(screen.getByTestId('active-tab')).toHaveTextContent('validation');
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      act(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['modellingAndValidation', 'validation', 'review'],
+        { focus: true },
+      );
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('validates missing nodes when checking data', async () => {

@@ -1,4 +1,8 @@
 /* istanbul ignore file -- lifecycle edit drawer orchestration is covered by tests; remaining misses are UI-only branches */
+import {
+  useDeferredDraftSubmit,
+  useFormValidationFeedback,
+} from '@/pages/Utils/validation/formFeedback';
 import styles from '@/style/custom.less';
 import { CloseOutlined, InfoOutlined } from '@ant-design/icons';
 import { ProForm, ProFormInstance } from '@ant-design/pro-components';
@@ -169,6 +173,24 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
       });
     }, [refCheckData, parentRefCheckContext]);
     const intl = useIntl();
+    const onFinishFailed = useFormValidationFeedback({
+      datasetType: 'lifeCycleModel data set',
+      validTabs: [
+        'lifeCycleModelInformation',
+        'modellingAndValidation',
+        'administrativeInformation',
+        'validation',
+        'complianceDeclarations',
+      ],
+      activeTabKey,
+      setActiveTabKey,
+      formRef: formRefEdit,
+      intl,
+      message,
+      open: drawerVisible,
+    });
+    const submitDraft = useDeferredDraftSubmit({ showRules, setShowRules, formRef: formRefEdit });
+
     const modelDetailRef = useRef<LifeCycleModelDetailData | undefined>(undefined);
 
     useEffect(() => {
@@ -821,13 +843,7 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
                   defaultMessage='Cancel'
                 ></FormattedMessage>
               </Button>
-              <Button
-                onClick={() => {
-                  setShowRules(false);
-                  formRefEdit.current?.submit();
-                }}
-                type='primary'
-              >
+              <Button onClick={submitDraft} type='primary'>
                 <FormattedMessage id='pages.button.save' defaultMessage='Save'></FormattedMessage>
               </Button>
             </Space>
@@ -869,6 +885,7 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
                     return [];
                   },
                 }}
+                onFinishFailed={onFinishFailed}
                 onFinish={async () => {
                   // if (!checkResult) {
                   //   await setActiveTabKey(tabName);

@@ -1,4 +1,8 @@
 import {
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
+import {
   canRetainAllocationDraft,
   nextExchangeId,
   type AllocationProblem,
@@ -92,6 +96,25 @@ const ProcessCreate: FC<CreateProps> = ({
   }, [exchangeDataSource]);
   const [spinning, setSpinning] = useState<boolean>(false);
   const intl = useIntl();
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'process data set',
+    validTabs: [
+      'processInformation',
+      'modellingAndValidation',
+      'administrativeInformation',
+      'exchanges',
+      'validation',
+      'complianceDeclarations',
+      'lciaResults',
+    ],
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefCreate,
+    intl,
+    message,
+    open: drawerVisible,
+  });
+
   const importedId = getImportedId(importData?.[0]);
 
   const handletFromData = async () => {
@@ -346,73 +369,79 @@ const ProcessCreate: FC<CreateProps> = ({
                 return [];
               },
             }}
+            onFinishFailed={onFinishFailed}
             onFinish={async () => {
               setSpinning(true);
-              const paramsId = actionType === 'createVersion' ? (id ?? '') : (importedId ?? v4());
-              const problems = await verifyAllocationProductProblems(exchangeDataSource);
-              setAllocationProblems(problems);
-              const retainDraft =
-                problems.length > 0 &&
-                !problems.some((problem) => problem.code === 'unverified') &&
-                canRetainAllocationDraft(
-                  initData?.exchanges?.exchange as ProcessExchangeData[] | undefined,
-                  exchangeDataSource,
-                );
-              if (problems.length && !retainDraft) {
-                message.error(allocationProblemText(problems, exchangeDataSource, lang, intl));
-                setSpinning(false);
-                return;
-              }
+              try {
+                const paramsId = actionType === 'createVersion' ? (id ?? '') : (importedId ?? v4());
+                const problems = await verifyAllocationProductProblems(exchangeDataSource);
+                setAllocationProblems(problems);
+                const retainDraft =
+                  problems.length > 0 &&
+                  !problems.some((problem) => problem.code === 'unverified') &&
+                  canRetainAllocationDraft(
+                    initData?.exchanges?.exchange as ProcessExchangeData[] | undefined,
+                    exchangeDataSource,
+                  );
+                if (problems.length && !retainDraft) {
+                  message.error(allocationProblemText(problems, exchangeDataSource, lang, intl));
+                  return;
+                }
 
-              const processPayload = {
-                ...fromData,
-              };
-              const result =
-                actionType === 'createVersion'
-                  ? retainDraft
-                    ? await createProcessVersion(
-                        id ?? '',
-                        version ?? '',
-                        processPayload,
-                        undefined,
-                        { allocationDraft: true },
-                      )
-                    : await createProcessVersion(id ?? '', version ?? '', processPayload)
-                  : retainDraft
-                    ? await createProcess(paramsId, processPayload, undefined, {
-                        allocationDraft: true,
-                      })
-                    : await createProcess(paramsId, processPayload);
-              if (result.data) {
-                if (retainDraft)
-                  message.warning(
+                const processPayload = {
+                  ...fromData,
+                };
+                const result =
+                  actionType === 'createVersion'
+                    ? retainDraft
+                      ? await createProcessVersion(
+                          id ?? '',
+                          version ?? '',
+                          processPayload,
+                          undefined,
+                          { allocationDraft: true },
+                        )
+                      : await createProcessVersion(id ?? '', version ?? '', processPayload)
+                    : retainDraft
+                      ? await createProcess(paramsId, processPayload, undefined, {
+                          allocationDraft: true,
+                        })
+                      : await createProcess(paramsId, processPayload);
+                if (result.data) {
+                  if (retainDraft)
+                    message.warning(
+                      intl.formatMessage({
+                        id: 'pages.process.allocation.draftRetained',
+                        defaultMessage:
+                          'Saved as a draft with existing allocation issues. Repair these before validation, review or calculation.',
+                      }),
+                    );
+                  message.success(
                     intl.formatMessage({
-                      id: 'pages.process.allocation.draftRetained',
-                      defaultMessage:
-                        'Saved as a draft with existing allocation issues. Repair these before validation, review or calculation.',
+                      id: 'pages.button.create.success',
+                      defaultMessage: 'Created successfully!',
                     }),
                   );
-                message.success(
-                  intl.formatMessage({
-                    id: 'pages.button.create.success',
-                    defaultMessage: 'Created successfully!',
-                  }),
-                );
-                formRefCreate.current?.resetFields();
-                setDrawerVisible(false);
-                await reloadFromFirstPage();
-              } else {
-                message.error(
-                  isSupabaseDuplicateKeyError(result.error)
-                    ? intl.formatMessage({
-                        id: 'pages.button.create.error.duplicateId',
-                        defaultMessage: 'Data with the same ID and version already exists.',
-                      })
-                    : (result.error?.message ?? 'Error'),
-                );
+                  formRefCreate.current?.resetFields();
+                  setDrawerVisible(false);
+                  await reloadFromFirstPage();
+                } else {
+                  message.error(
+                    isSupabaseDuplicateKeyError(result.error)
+                      ? intl.formatMessage({
+                          id: 'pages.button.create.error.duplicateId',
+                          defaultMessage: 'Data with the same ID and version already exists.',
+                        })
+                      : resolveActionErrorMessage(result.error, intl),
+                  );
+                }
+                return true;
+              } catch (err) {
+                message.error(resolveActionErrorMessage(err, intl));
+                return false;
+              } finally {
+                setSpinning(false);
               }
-              setSpinning(false);
-              return true;
             }}
           >
             <AllocationIssues

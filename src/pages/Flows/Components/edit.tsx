@@ -1,4 +1,9 @@
 /* istanbul ignore file -- drawer orchestration is covered by behavioral tests; remaining branches are UI scheduling only */
+import {
+  useDeferredDraftSubmit,
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
 import AISuggestion from '@/components/AISuggestion';
 import DatasetSubmitReviewButton from '@/components/DatasetSubmitReviewButton';
 import LoadingDisabledActionGroup from '@/components/LoadingDisabledActionGroup';
@@ -116,6 +121,23 @@ const FlowsEdit: FC<Props> = ({
     useState<FlowDataSetObjectKeys | null>(null);
   const [autoCheckTriggered, setAutoCheckTriggered] = useState(false);
   const intl = useIntl();
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'flow data set',
+    validTabs: [
+      'flowInformation',
+      'modellingAndValidation',
+      'administrativeInformation',
+      'flowProperties',
+    ],
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefEdit,
+    intl,
+    message,
+    open: drawerVisible,
+  });
+  const submitDraft = useDeferredDraftSubmit({ showRules, setShowRules, formRef: formRefEdit });
+
   const [refCheckData, setRefCheckData] = useState<RefCheckType[]>([]);
   const parentRefCheckContext = useRefCheckContext();
   const [refCheckContextValue, setRefCheckContextValue] = useState<{
@@ -347,77 +369,77 @@ const FlowsEdit: FC<Props> = ({
   ): Promise<UpdateFlowResult | null | undefined> => {
     const silent = options?.silent ?? false;
     try {
-      await formRefEdit.current?.validateFields();
-    } catch (err) {
-      console.log('err', err);
-      return;
-    }
-    if (autoClose) setSpinning(true);
-    await updateReferenceDescription();
+      if (autoClose) setSpinning(true);
+      await updateReferenceDescription();
 
-    const fieldsValue = formRefEdit.current?.getFieldsValue(true);
-    const flowProperties = fromData?.flowProperties;
-    const nextFlowData = {
-      ...fieldsValue,
-      flowProperties,
-    };
-    const langOptions = options?.langIntent ? { intent: options.langIntent } : undefined;
-    const updateResult = (
-      langOptions
-        ? await updateFlows(id, version, nextFlowData, langOptions)
-        : await updateFlows(id, version, nextFlowData)
-    ) as UpdateFlowResult;
-    if (updateResult?.data) {
-      const isRuleVerified = isRuleVerificationPassed(updateResult?.data?.[0]?.rule_verification);
-      if (isRuleVerified) {
-        updateErrRef(null);
-      } else {
-        updateErrRef({
-          id: id,
-          version: version,
-          ruleVerification: isRuleVerified,
-          nonExistent: false,
-        });
-      }
-      if (!silent) {
-        message.success(
-          intl.formatMessage({
-            id: 'pages.button.save.success',
-            defaultMessage: 'Saved successfully!',
-          }),
-        );
-      }
-      if (autoClose) {
-        closeDrawer();
-        actionRef?.current?.reload();
-      }
-      // setActiveTabKey('flowInformation');
-    } else {
-      if (!silent) {
-        if (updateResult?.error?.state_code === 100) {
-          message.error(
-            intl.formatMessage({
-              id: 'pages.review.openData',
-              defaultMessage: 'This data is open data, save failed',
-            }),
-          );
-        } else if (updateResult?.error?.state_code === 20) {
-          message.error(
-            intl.formatMessage({
-              id: 'pages.review.underReview',
-              defaultMessage: 'Data is under review, save failed',
-            }),
-          );
+      const fieldsValue = formRefEdit.current?.getFieldsValue(true);
+      const flowProperties = fromData?.flowProperties;
+      const nextFlowData = {
+        ...fieldsValue,
+        flowProperties,
+      };
+      const langOptions = options?.langIntent ? { intent: options.langIntent } : undefined;
+      const updateResult = (
+        langOptions
+          ? await updateFlows(id, version, nextFlowData, langOptions)
+          : await updateFlows(id, version, nextFlowData)
+      ) as UpdateFlowResult;
+      if (updateResult?.data) {
+        const isRuleVerified = isRuleVerificationPassed(updateResult?.data?.[0]?.rule_verification);
+        if (isRuleVerified) {
+          updateErrRef(null);
         } else {
-          message.error(updateResult?.error?.message);
+          updateErrRef({
+            id: id,
+            version: version,
+            ruleVerification: isRuleVerified,
+            nonExistent: false,
+          });
+        }
+        if (!silent) {
+          message.success(
+            intl.formatMessage({
+              id: 'pages.button.save.success',
+              defaultMessage: 'Saved successfully!',
+            }),
+          );
+        }
+        if (autoClose) {
+          closeDrawer();
+          actionRef?.current?.reload();
+        }
+        // setActiveTabKey('flowInformation');
+      } else {
+        if (!silent) {
+          if (updateResult?.error?.state_code === 100) {
+            message.error(
+              intl.formatMessage({
+                id: 'pages.review.openData',
+                defaultMessage: 'This data is open data, save failed',
+              }),
+            );
+          } else if (updateResult?.error?.state_code === 20) {
+            message.error(
+              intl.formatMessage({
+                id: 'pages.review.underReview',
+                defaultMessage: 'Data is under review, save failed',
+              }),
+            );
+          } else {
+            message.error(resolveActionErrorMessage(updateResult?.error, intl));
+          }
         }
       }
+      if (!autoClose) {
+        return updateResult;
+      }
+      return null;
+    } catch (err) {
+      if (!silent) message.error(resolveActionErrorMessage(err, intl));
+      return undefined;
+    } finally {
+      if (autoClose) setSpinning(false);
     }
-    if (autoClose) setSpinning(false);
-    if (!autoClose) {
-      return updateResult;
-    }
-    return null;
   };
 
   /* istanbul ignore next -- validation-only draft hydration mirrors the already-validated save payload */
@@ -716,13 +738,7 @@ const FlowsEdit: FC<Props> = ({
               {' '}
               <FormattedMessage id="pages.button.reset" defaultMessage="Reset" />
             </Button> */}
-              <Button
-                onClick={async () => {
-                  setShowRules(false);
-                  await handleSubmit(true);
-                }}
-                type='primary'
-              >
+              <Button onClick={submitDraft} type='primary'>
                 <FormattedMessage id='pages.button.save' defaultMessage='Save' />
               </Button>
             </Space>
@@ -739,6 +755,7 @@ const FlowsEdit: FC<Props> = ({
                   return [];
                 },
               }}
+              onFinishFailed={onFinishFailed}
               onFinish={async () => {
                 await handleSubmit(true);
                 return true;
