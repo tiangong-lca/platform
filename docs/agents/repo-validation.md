@@ -47,8 +47,8 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-11-28
-lastReviewedCommit: 2ff0ce0279c1efaedcccef65142465941bec2875
+lastReviewedAt: 2026-11-29
+lastReviewedCommit: 92f9add4df3c17209adbf72a262a4343f5d7cdbd
 lastReviewedNote: 'Platform #1596 reviewed dedicated review-submission labels, lifecycle-safe validation feedback and deferred draft submission across dataset editors/creators, and refreshed locale artifacts.'
 related:
   - ../AGENTS.md
