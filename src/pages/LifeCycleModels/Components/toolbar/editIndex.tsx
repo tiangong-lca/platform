@@ -1,4 +1,5 @@
 /* istanbul ignore file -- lifecycle toolbar orchestration is covered by behavioral tests; remaining misses are UI guards */
+import { resolveActionErrorMessage } from '@/pages/Utils/validation/formFeedback';
 import { GraphEdge, GraphNode, useGraphEvent, useGraphStore } from '@/contexts/graphContext';
 import ProcessEdit from '@/pages/Processes/Components/edit';
 import ProcessView from '@/pages/Processes/Components/view';
@@ -1333,7 +1334,7 @@ const ToolbarEdit: FC<Props> = ({
           return;
         }
 
-        message.error(result.message ?? 'Error');
+        message.error(resolveActionErrorMessage(result, intl));
       };
       /**
        * zh-CN: 模型内存摘要：捕获于保存开始，计算完成后由 hasModelChanged
@@ -1576,6 +1577,8 @@ const ToolbarEdit: FC<Props> = ({
         saveSucceeded: true,
         version: thisVersion,
       });
+    } catch (err) {
+      if (!silent && isCurrentSession()) message.error(resolveActionErrorMessage(err, intl));
     } finally {
       if (setLoadingData && isCurrentSession()) setSpinning(false);
     }

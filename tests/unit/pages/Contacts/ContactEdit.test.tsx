@@ -1,4 +1,7 @@
 // @ts-nocheck
+const mockDraftSubmitRules: boolean[] = [];
+import { act as actFeedback, fireEvent as fireFeedback } from '@testing-library/react';
+let mockFeedbackForm: any;
 import ContactEdit from '@/pages/Contacts/Components/edit';
 import userEvent from '@testing-library/user-event';
 import {
@@ -30,6 +33,7 @@ const createDeferred = <T,>() => {
 
 let mockLatestRefsDrawerProps: any = null;
 let latestContactFormProps: any = null;
+const mockReadDraftRules = () => latestContactFormProps?.showRules;
 let mockValidateFieldsCallCount = 0;
 let mockSdkValidationRenderValidateCallCounts: number[] = [];
 const mockGetRefsOfCurrentVersion = jest.fn(async () => ({ oldRefs: [] }));
@@ -186,16 +190,21 @@ jest.mock('@ant-design/pro-components', () => {
     initialValues = {},
     onValuesChange,
     onFinish,
+    onFinishFailed,
     submitter,
     children,
   }: any) => {
+    mockFeedbackForm = { onFinish, onFinishFailed, formRef };
     const valuesRef = React.useRef({ ...initialValues });
     const [, forceUpdate] = React.useReducer((x: number) => x + 1, 0);
 
     React.useEffect(() => {
       if (formRef) {
         formRef.current = {
-          submit: async () => onFinish?.(),
+          submit: async () => {
+            mockDraftSubmitRules.push(mockReadDraftRules());
+            return onFinish?.();
+          },
           resetFields: () => {
             valuesRef.current = { ...initialValues };
             forceUpdate();
@@ -567,6 +576,121 @@ describe('ContactEdit component', () => {
     mockPublishDatasetApi.mockResolvedValue({ data: [{ state_code: 100 }], error: null });
     Object.values(getMockAntdMessage()).forEach((fn) => fn.mockClear());
   });
+
+  it('submits the first draft Save after Data Check has committed hidden rules', async () => {
+    renderWithProviders(
+      <ContactEdit id='contact-123' version='01.00.000' buttonType='icon' lang='en' />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await waitFor(() => expect(latestContactFormProps?.showRules).toBe(false));
+    await userEvent.click(screen.getByRole('button', { name: /^data check$/i }));
+    await waitFor(() => expect(latestContactFormProps.showRules).toBe(true));
+    await waitFor(() => {
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    });
+    mockUpdateContact.mockClear();
+    mockDraftSubmitRules.length = 0;
+    await userEvent.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateContact).toHaveBeenCalledTimes(1));
+    expect(mockDraftSubmitRules).toEqual([false]);
+  });
+
+  it('keeps unexpected silent saves quiet and releases validation loading', async () => {
+    mockUpdateContact.mockRejectedValueOnce(new Error('Save interrupted'));
+    renderWithProviders(
+      <ContactEdit
+        id='contact-123'
+        version='01.00.000'
+        buttonType='icon'
+        lang='en'
+        autoOpen
+        autoCheckRequired
+      />,
+    );
+    await waitFor(() => expect(mockUpdateContact).toHaveBeenCalledTimes(1));
+    await waitFor(() => {
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    });
+    expect(jest.requireMock('antd').message.error).not.toHaveBeenCalled();
+    expect(jest.requireMock('antd').message.success).not.toHaveBeenCalled();
+  });
+
+  it('reports form validation failures and scrolls to the invalid field', async () => {
+    mockFeedbackForm = undefined;
+    renderWithProviders(
+      <ContactEdit
+        id='contact-123'
+        version='01.00.000'
+        buttonType='icon'
+        lang='en'
+        actionRef={{ current: { reload: jest.fn() } }}
+      />,
+    );
+    fireFeedback.click(screen.getByRole('button', { name: 'Edit' }));
+    await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await actFeedback(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            {
+              name: ['administrativeInformation', 'publicationAndOwnership'],
+              errors: ['Required'],
+            },
+          ],
+        });
+      });
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      actFeedback(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['administrativeInformation', 'publicationAndOwnership'],
+        { focus: true },
+      );
+      expect(mockUpdateContact).not.toHaveBeenCalled();
+      expect(latestContactFormProps.activeTabKey).toBe('administrativeInformation');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Save interrupted  '), {}])(
+    'handles unexpected save errors and releases loading: %j',
+    async (error) => {
+      mockUpdateContact.mockRejectedValueOnce(error);
+      mockFeedbackForm = undefined;
+      renderWithProviders(
+        <ContactEdit
+          id='contact-123'
+          version='01.00.000'
+          buttonType='icon'
+          lang='en'
+          actionRef={{ current: { reload: jest.fn() } }}
+        />,
+      );
+      fireFeedback.click(screen.getByRole('button', { name: 'Edit' }));
+      await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+      let result;
+      await actFeedback(async () => {
+        result = await mockFeedbackForm.onFinish();
+      });
+      expect(result).toBe(true);
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        error instanceof Error ? 'Save interrupted' : 'Action failed',
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+      expect(mockUpdateContact).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('loads detail and saves updates', async () => {
     const user = userEvent.setup();

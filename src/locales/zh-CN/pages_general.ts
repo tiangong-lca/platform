@@ -1,4 +1,7 @@
 export default {
+  'pages.form.validationFailedWithSections': '请先完善 {sections} 中的必填项或修正校验错误后再继续。',
+  'pages.form.validationFailed': '请检查表单中标红的校验错误后再继续。',
+
   'pages.datasetDetail.unavailable': '当前无法查看此版本。',
   'pages.datasetDetail.failed': '加载此版本失败。',
   'pages.datasetDetail.retry': '重试',

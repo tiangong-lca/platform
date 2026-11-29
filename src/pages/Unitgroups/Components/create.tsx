@@ -1,3 +1,7 @@
+import {
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
 import ToolBarButton from '@/components/ToolBarButton';
 import { initVersion } from '@/services/general/data';
 import {
@@ -77,6 +81,22 @@ const UnitGroupCreate: FC<CreateProps> = ({
   const [unitDataSource, setUnitDataSource] = useState<UnitItem[]>([]);
   const [spinning, setSpinning] = useState<boolean>(false);
   const intl = useIntl();
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'unit group data set',
+    validTabs: [
+      'unitGroupInformation',
+      'modellingAndValidation',
+      'administrativeInformation',
+      'units',
+    ],
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefCreate,
+    intl,
+    message,
+    open: drawerVisible,
+  });
+
   const importedId = getImportedId(importData?.[0]);
 
   const reloadFromFirstPage = useCallback(async () => {
@@ -306,6 +326,7 @@ const UnitGroupCreate: FC<CreateProps> = ({
                 return [];
               },
             }}
+            onFinishFailed={onFinishFailed}
             onFinish={async () => {
               setSpinning(true);
               try {
@@ -336,10 +357,13 @@ const UnitGroupCreate: FC<CreateProps> = ({
                           id: 'pages.button.create.error.duplicateId',
                           defaultMessage: 'Data with the same ID and version already exists.',
                         })
-                      : (result.error?.message ?? 'Error'),
+                      : resolveActionErrorMessage(result.error, intl),
                   );
                 }
                 return true;
+              } catch (err) {
+                message.error(resolveActionErrorMessage(err, intl));
+                return false;
               } finally {
                 setSpinning(false);
               }

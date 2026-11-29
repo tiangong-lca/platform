@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { act as actFeedback, fireEvent as fireFeedback } from '@testing-library/react';
+let mockFeedbackForm: any;
 import ContactCreate from '@/pages/Contacts/Components/create';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders, screen, waitFor, within } from '../../../helpers/testUtils';
@@ -180,9 +182,11 @@ jest.mock('@ant-design/pro-components', () => {
     initialValues = {},
     onValuesChange,
     onFinish,
+    onFinishFailed,
     submitter,
     children,
   }: any) => {
+    mockFeedbackForm = { onFinish, onFinishFailed, formRef };
     const initialRef = React.useRef(initialValues);
     const [values, setValues] = React.useState<any>(initialValues ?? {});
     const pendingChangeRef = React.useRef<any>(null);
@@ -354,6 +358,66 @@ describe('ContactCreate component', () => {
     mockIsSupabaseDuplicateKeyError.mockReturnValue(false);
     Object.values(getMockAntdMessage()).forEach((fn) => fn.mockClear());
   });
+
+  it('reports form validation failures and scrolls to the invalid field', async () => {
+    mockFeedbackForm = undefined;
+    renderWithProviders(<ContactCreate lang='en' actionRef={{ current: { reload: jest.fn() } }} />);
+    fireFeedback.click(screen.getByRole('button', { name: 'Create' }));
+    await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await actFeedback(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            {
+              name: ['administrativeInformation', 'publicationAndOwnership'],
+              errors: ['Required'],
+            },
+          ],
+        });
+      });
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      actFeedback(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['administrativeInformation', 'publicationAndOwnership'],
+        { focus: true },
+      );
+      expect(mockCreateContact).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Save interrupted  '), {}])(
+    'handles unexpected save errors and releases loading: %j',
+    async (error) => {
+      mockCreateContact.mockRejectedValueOnce(error);
+      mockFeedbackForm = undefined;
+      renderWithProviders(
+        <ContactCreate lang='en' actionRef={{ current: { reload: jest.fn() } }} />,
+      );
+      fireFeedback.click(screen.getByRole('button', { name: 'Create' }));
+      await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+      let result;
+      await actFeedback(async () => {
+        result = await mockFeedbackForm.onFinish();
+      });
+      expect(result).toBe(false);
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        error instanceof Error ? 'Save interrupted' : 'Action failed',
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+      expect(mockCreateContact).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('submits new contact and triggers reload', async () => {
     const user = userEvent.setup();
@@ -649,7 +713,7 @@ describe('ContactCreate component', () => {
     await user.click(within(drawer).getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
-      expect(getMockAntdMessage().error).toHaveBeenCalledWith('Error');
+      expect(getMockAntdMessage().error).toHaveBeenCalledWith('Action failed');
     });
   });
 });

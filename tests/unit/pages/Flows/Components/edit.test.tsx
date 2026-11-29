@@ -1,4 +1,7 @@
 // @ts-nocheck
+const mockDraftSubmitRules: boolean[] = [];
+import { act as actFeedback, fireEvent as fireFeedback } from '@testing-library/react';
+let mockFeedbackForm: any;
 import FlowsEdit from '@/pages/Flows/Components/edit';
 import userEvent from '@testing-library/user-event';
 import {
@@ -39,6 +42,7 @@ const mockJsonToList = jest.fn((value: any) => {
   return Array.isArray(value) ? value : [value];
 });
 let latestFlowFormProps: any = null;
+const mockReadDraftRules = () => latestFlowFormProps?.showRules;
 let mockLatestRefCheckProviderValue: any = null;
 
 const flowTypeOfDatasetIssuePath = [
@@ -181,10 +185,12 @@ jest.mock('@ant-design/pro-components', () => {
     formRef,
     initialValues = {},
     onFinish,
+    onFinishFailed,
     onValuesChange,
     submitter,
     children,
   }: any) => {
+    mockFeedbackForm = { onFinish, onFinishFailed, formRef };
     const [values, setValues] = React.useState<any>(initialValues ?? {});
     const initialValuesSerialized = JSON.stringify(initialValues ?? {});
 
@@ -200,6 +206,7 @@ jest.mock('@ant-design/pro-components', () => {
       if (!formRef) return;
       formRef.current = {
         submit: async () => {
+          mockDraftSubmitRules.push(mockReadDraftRules());
           await onFinish?.();
         },
         validateFields: async () => values,
@@ -528,6 +535,142 @@ describe('FlowsEdit', () => {
       return Array.isArray(value) ? value : [value];
     });
   });
+
+  it('saves for Data Check without validating visible form rules or showing form failure feedback', async () => {
+    renderWithProviders(<FlowsEdit id='flow-1' version='1.0.0' buttonType='text' lang='en' />);
+    await userEvent.click(screen.getByRole('button', { name: /edit/i }));
+    await screen.findByTestId('flow-form');
+    const validateFields = jest.fn(() => {
+      throw new Error('Form rules must not gate Data Check saving');
+    });
+    mockFeedbackForm.formRef.current.validateFields = validateFields;
+    await userEvent.click(screen.getByRole('button', { name: /^data check$/i }));
+    await waitFor(() =>
+      expect(mockUpdateFlows).toHaveBeenCalledWith('flow-1', '1.0.0', expect.anything(), {
+        intent: 'validation',
+      }),
+    );
+    expect(validateFields).not.toHaveBeenCalled();
+    expect(mockAntdMessage.error).not.toHaveBeenCalledWith(
+      expect.stringContaining('Please complete required fields'),
+    );
+    expect(mockAntdMessage.error).not.toHaveBeenCalledWith(
+      'Please check the highlighted form fields before continuing.',
+    );
+  });
+
+  it('submits the first draft Save after Data Check has committed hidden rules', async () => {
+    renderWithProviders(<FlowsEdit id='flow-1' version='1.0.0' buttonType='text' lang='en' />);
+    await userEvent.click(screen.getByRole('button', { name: /edit/i }));
+    await waitFor(() => expect(latestFlowFormProps?.showRules).toBe(false));
+    await userEvent.click(screen.getByRole('button', { name: /^data check$/i }));
+    await waitFor(() => expect(latestFlowFormProps.showRules).toBe(true));
+    await waitFor(() => {
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    });
+    mockUpdateFlows.mockClear();
+    mockDraftSubmitRules.length = 0;
+    await userEvent.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateFlows).toHaveBeenCalledTimes(1));
+    expect(mockDraftSubmitRules).toEqual([false]);
+  });
+
+  it('keeps unexpected silent saves quiet and releases validation loading', async () => {
+    mockUpdateFlows.mockRejectedValueOnce(new Error('Save interrupted'));
+    renderWithProviders(
+      <FlowsEdit
+        id='flow-1'
+        version='1.0.0'
+        buttonType='text'
+        lang='en'
+        autoOpen
+        autoCheckRequired
+      />,
+    );
+    await waitFor(() => expect(mockUpdateFlows).toHaveBeenCalledTimes(1));
+    await waitFor(() => {
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    });
+    expect(jest.requireMock('antd').message.error).not.toHaveBeenCalled();
+    expect(jest.requireMock('antd').message.success).not.toHaveBeenCalled();
+  });
+
+  it('reports form validation failures and scrolls to the invalid field', async () => {
+    mockFeedbackForm = undefined;
+    renderWithProviders(
+      <FlowsEdit
+        id='flow-1'
+        version='1.0.0'
+        buttonType='text'
+        lang='en'
+        actionRef={{ current: { reload: jest.fn() } }}
+      />,
+    );
+    fireFeedback.click(screen.getByRole('button', { name: /edit/i }));
+    await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await actFeedback(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            {
+              name: ['administrativeInformation', 'publicationAndOwnership'],
+              errors: ['Required'],
+            },
+          ],
+        });
+      });
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      actFeedback(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['administrativeInformation', 'publicationAndOwnership'],
+        { focus: true },
+      );
+      expect(mockUpdateFlows).not.toHaveBeenCalled();
+      expect(latestFlowFormProps.activeTabKey).toBe('administrativeInformation');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Save interrupted  '), {}])(
+    'handles unexpected save errors and releases loading: %j',
+    async (error) => {
+      mockUpdateFlows.mockRejectedValueOnce(error);
+      mockFeedbackForm = undefined;
+      renderWithProviders(
+        <FlowsEdit
+          id='flow-1'
+          version='1.0.0'
+          buttonType='text'
+          lang='en'
+          actionRef={{ current: { reload: jest.fn() } }}
+        />,
+      );
+      fireFeedback.click(screen.getByRole('button', { name: /edit/i }));
+      await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+      let result;
+      await actFeedback(async () => {
+        result = await mockFeedbackForm.onFinish();
+      });
+      expect(result).toBe(true);
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        error instanceof Error ? 'Save interrupted' : 'Action failed',
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+      expect(mockUpdateFlows).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('loads flow detail and saves successfully', async () => {
     const actionRef = { current: { reload: jest.fn() } };
@@ -1200,32 +1343,19 @@ describe('FlowsEdit', () => {
     );
   });
 
-  it('stops before saving when form validation fails', async () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-
-    renderWithProviders(
-      <FlowsEdit
-        id='flow-1'
-        version='1.0.0'
-        buttonType='text'
-        lang='en'
-        updateErrRef={jest.fn()}
-      />,
-    );
-
+  it('reports ProForm failure without calling the save API', async () => {
+    renderWithProviders(<FlowsEdit id='flow-1' version='1.0.0' buttonType='text' lang='en' />);
     await userEvent.click(screen.getByRole('button', { name: /edit/i }));
     await screen.findByTestId('flow-form');
-
-    latestFlowFormProps.formRef.current.validateFields = jest
-      .fn()
-      .mockRejectedValueOnce(new Error('invalid'));
-
-    await userEvent.click(screen.getByRole('button', { name: /save/i }));
-
-    await waitFor(() => expect(consoleLogSpy).toHaveBeenCalledWith('err', expect.any(Error)));
+    await actFeedback(async () => {
+      mockFeedbackForm.onFinishFailed({
+        errorFields: [{ name: ['unmapped'], errors: ['Required'] }],
+      });
+    });
+    expect(mockAntdMessage.error).toHaveBeenCalledWith(
+      'Please check the highlighted form fields before continuing.',
+    );
     expect(mockUpdateFlows).not.toHaveBeenCalled();
-
-    consoleLogSpy.mockRestore();
   });
 
   it('hydrates form state from AI suggestions when the assistant panel closes', async () => {

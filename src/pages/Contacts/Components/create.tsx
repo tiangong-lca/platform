@@ -1,3 +1,7 @@
+import {
+  useFormValidationFeedback,
+  resolveActionErrorMessage,
+} from '@/pages/Utils/validation/formFeedback';
 import ToolBarButton from '@/components/ToolBarButton';
 import { createContact, createContactVersion, getContactDetail } from '@/services/contacts/api';
 import {
@@ -67,6 +71,17 @@ const ContactCreate: FC<CreateProps> = ({
   const [activeTabKey, setActiveTabKey] = useState<ContactDataSetObjectKeys>('contactInformation');
   const [spinning, setSpinning] = useState<boolean>(false);
   const intl = useIntl();
+  const onFinishFailed = useFormValidationFeedback({
+    datasetType: 'contact data set',
+    validTabs: ['contactInformation', 'administrativeInformation'],
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefCreate,
+    intl,
+    message,
+    open: drawerVisible,
+  });
+
   const importedId = getImportedId(importData?.[0]);
 
   const handletFromData = () => {
@@ -237,6 +252,7 @@ const ContactCreate: FC<CreateProps> = ({
                 return [];
               },
             }}
+            onFinishFailed={onFinishFailed}
             onFinish={async () => {
               setSpinning(true);
               try {
@@ -263,10 +279,13 @@ const ContactCreate: FC<CreateProps> = ({
                           id: 'pages.button.create.error.duplicateId',
                           defaultMessage: 'Data with the same ID and version already exists.',
                         })
-                      : (result.error?.message ?? 'Error'),
+                      : resolveActionErrorMessage(result.error, intl),
                   );
                 }
                 return true;
+              } catch (err) {
+                message.error(resolveActionErrorMessage(err, intl));
+                return false;
               } finally {
                 setSpinning(false);
               }

@@ -1,4 +1,7 @@
 // @ts-nocheck
+const mockDraftSubmitRules: boolean[] = [];
+import { act as actFeedback, fireEvent as fireFeedback } from '@testing-library/react';
+let mockFeedbackForm: any;
 import UnitGroupEdit from '@/pages/Unitgroups/Components/edit';
 import { fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -16,6 +19,7 @@ const toText = (node: any): string => {
 
 let latestRefsDrawerProps: any = null;
 let latestUnitGroupFormProps: any = null;
+const mockReadDraftRules = () => latestUnitGroupFormProps?.showRules;
 const mockParentRefCheckContext = { refCheckData: [] as any[] };
 let mockProblemNodes: any = [];
 const mockIntl = {
@@ -129,9 +133,11 @@ jest.mock('@ant-design/pro-components', () => {
     initialValues = {},
     onValuesChange,
     onFinish,
+    onFinishFailed,
     submitter,
     children,
   }: any) => {
+    mockFeedbackForm = { onFinish, onFinishFailed, formRef };
     const [values, setValues] = React.useState<any>(initialValues ?? {});
     const initialValuesSerialized = JSON.stringify(initialValues ?? {});
     const renderedSubmitter = submitter?.render?.();
@@ -147,6 +153,10 @@ jest.mock('@ant-design/pro-components', () => {
     React.useEffect(() => {
       if (!formRef) return;
       formRef.current = {
+        submit: async () => {
+          mockDraftSubmitRules.push(mockReadDraftRules());
+          return onFinish?.();
+        },
         validateFields: async () => values,
         getFieldsValue: () => values,
         setFieldsValue: (next: any) => {
@@ -384,6 +394,130 @@ describe('UnitGroupEdit', () => {
     mockCheckData.mockImplementation(async () => undefined);
     mockGetErrRefTab.mockImplementation(() => null);
   });
+
+  it('submits the first draft Save after Data Check has committed hidden rules', async () => {
+    renderWithProviders(
+      <UnitGroupEdit
+        id='unitgroup-1'
+        version='1.0.0'
+        buttonType=''
+        lang='en'
+        setViewDrawerVisible={jest.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /edit/i }));
+    await waitFor(() => expect(latestUnitGroupFormProps?.showRules).toBe(false));
+    await userEvent.click(screen.getByRole('button', { name: /^data check$/i }));
+    await waitFor(() => expect(latestUnitGroupFormProps.showRules).toBe(true));
+    await waitFor(() => {
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    });
+    mockUpdateUnitGroup.mockClear();
+    mockDraftSubmitRules.length = 0;
+    await userEvent.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateUnitGroup).toHaveBeenCalledTimes(1));
+    expect(mockDraftSubmitRules).toEqual([false]);
+  });
+
+  it('keeps unexpected silent saves quiet and releases validation loading', async () => {
+    mockUpdateUnitGroup.mockRejectedValueOnce(new Error('Save interrupted'));
+    renderWithProviders(
+      <UnitGroupEdit
+        id='unitgroup-1'
+        version='1.0.0'
+        buttonType=''
+        lang='en'
+        autoOpen
+        autoCheckRequired
+        setViewDrawerVisible={jest.fn()}
+      />,
+    );
+    await waitFor(() => expect(mockUpdateUnitGroup).toHaveBeenCalledTimes(1));
+    await waitFor(() => {
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    });
+    expect(jest.requireMock('antd').message.error).not.toHaveBeenCalled();
+    expect(jest.requireMock('antd').message.success).not.toHaveBeenCalled();
+  });
+
+  it('reports form validation failures and scrolls to the invalid field', async () => {
+    mockFeedbackForm = undefined;
+    renderWithProviders(
+      <UnitGroupEdit
+        id='unitgroup-1'
+        version='1.0.0'
+        buttonType=''
+        lang='en'
+        actionRef={{ current: { reload: jest.fn() } }}
+        setViewDrawerVisible={jest.fn()}
+      />,
+    );
+    fireFeedback.click(screen.getByRole('button', { name: /edit/i }));
+    await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await actFeedback(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            {
+              name: ['administrativeInformation', 'publicationAndOwnership'],
+              errors: ['Required'],
+            },
+          ],
+        });
+      });
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      actFeedback(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['administrativeInformation', 'publicationAndOwnership'],
+        { focus: true },
+      );
+      expect(mockUpdateUnitGroup).not.toHaveBeenCalled();
+      expect(latestUnitGroupFormProps.activeTabKey).toBe('administrativeInformation');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Save interrupted  '), {}])(
+    'handles unexpected save errors and releases loading: %j',
+    async (error) => {
+      mockUpdateUnitGroup.mockRejectedValueOnce(error);
+      mockFeedbackForm = undefined;
+      renderWithProviders(
+        <UnitGroupEdit
+          id='unitgroup-1'
+          version='1.0.0'
+          buttonType=''
+          lang='en'
+          actionRef={{ current: { reload: jest.fn() } }}
+          setViewDrawerVisible={jest.fn()}
+        />,
+      );
+      fireFeedback.click(screen.getByRole('button', { name: /edit/i }));
+      await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+      let result;
+      await actFeedback(async () => {
+        result = await mockFeedbackForm.onFinish();
+      });
+      expect(result).toBe(true);
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        error instanceof Error ? 'Save interrupted' : 'Action failed',
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+      expect(mockUpdateUnitGroup).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('opens the drawer and loads existing unit group data', async () => {
     renderWithProviders(

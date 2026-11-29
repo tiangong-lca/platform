@@ -1,3 +1,4 @@
+import { useFormValidationFeedback } from '@/pages/Utils/validation/formFeedback';
 import { RefCheckContext, RefCheckType } from '@/contexts/refCheckContext';
 import {
   checkReferences,
@@ -177,6 +178,25 @@ const ReviewProcessDetail: FC<Props> = ({
   const [mutationPending, setMutationPending] = useState(false);
   const intl = useIntl();
   const { message } = App.useApp();
+  const onFinishFailed = useFormValidationFeedback({
+    activeTabKey,
+    setActiveTabKey,
+    formRef: formRefEdit,
+    datasetType: 'process data set',
+    validTabs: [
+      'processInformation',
+      'modellingAndValidation',
+      'administrativeInformation',
+      'exchanges',
+      'validation',
+      'complianceDeclarations',
+      'lciaResults',
+    ],
+    intl,
+    message,
+    open: drawerVisible,
+  });
+
   const [refCheckData, setRefCheckData] = useState<any[]>([]);
   const [rejectedComments, setRejectedComments] = useState<any>([]);
   const mutationPendingRef = useRef(false);
@@ -514,7 +534,10 @@ const ReviewProcessDetail: FC<Props> = ({
                 onClick={() => formRefEdit.current?.submit()}
                 disabled={mutationPending}
               >
-                <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+                <FormattedMessage
+                  id='pages.review.button.submitReview'
+                  defaultMessage='Submit Review'
+                />
               </Button>
             </Space>
           ) : null
@@ -533,6 +556,7 @@ const ReviewProcessDetail: FC<Props> = ({
                   return [];
                 },
               }}
+              onFinishFailed={onFinishFailed}
               onFinish={async () => {
                 if (mutationPendingRef.current) return false;
                 mutationPendingRef.current = true;

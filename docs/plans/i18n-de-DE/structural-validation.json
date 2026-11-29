@@ -3,8 +3,8 @@
   "locale": "de-DE",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "8d961799844825474e00f28c6b5c00ca20193241ee842119db9edd56bd57e5b4",
-    "validatedMessageCount": 3698,
+    "auditedInputDigest": "a66c16d22016823fd0d36950e7ae4fc25b11693a23d6fda9c60ec52f7ff51f92",
+    "validatedMessageCount": 3701,
     "validatedModules": [
       "$entry",
       "component",
@@ -39,12 +39,12 @@
       "settings",
       "validator"
     ],
-    "highRiskMessageCount": 1753,
-    "highRiskMessageDigest": "386028777de028d7349a3b71d4f191cf9beec528620fba21d6d26692a9ef2877",
-    "catalogDigest": "c5edc73aa022ca03e1a89b3bf4152c6d522c457f088f45be3dc2f0a66ede21ad",
-    "dossierDigest": "336eec131cc7a9b36cf55fae864a1c5e37b9ee576731edd282a898f2e1e9bb80",
+    "highRiskMessageCount": 1756,
+    "highRiskMessageDigest": "807add801a764c23bdbaf16ad1e43a7888f0ae876ff2df5cd1676bd6a6fc3ab7",
+    "catalogDigest": "24a03e260f39b19c4c54bede37d5230d49a2d19cca793af19af557fd625827a4",
+    "dossierDigest": "812f5c0a14f03fb5dfc5e4357cee32c9310c8f5a84b704daf787d947c77ca663",
     "typedContentDossierDigest": "3d7e2672b67b20ef5b25fd6d3bbc0bd1c5cfcf2c39d33a3fdec372de137582d3",
-    "routeEvidenceDigest": "4a02a66cc38df2f53806bfefeed27f228897922acb2d5ac797e58358e7f9d0c1",
+    "routeEvidenceDigest": "4a3c6bf23f4870fd4769ea2d0f9e8e41c664d4aee62be9951d9307c6c8d0a6cf",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -94,11 +94,11 @@
       ],
       "executionEvidence": {
         "executor": "scripts/i18n/locale-delivery.mjs#executeStructuralValidationLane",
-        "messageCount": 3698,
-        "messageDigest": "51fb317c17f2da1cb094d3c15a5853a2c97147433b5120c3cce386837aa128e2",
-        "highRiskMessageCount": 1753,
-        "highRiskMessageDigest": "386028777de028d7349a3b71d4f191cf9beec528620fba21d6d26692a9ef2877",
-        "dossierDigest": "336eec131cc7a9b36cf55fae864a1c5e37b9ee576731edd282a898f2e1e9bb80",
+        "messageCount": 3701,
+        "messageDigest": "9bc659010519bbe4d467eb9608ce604426acbde36042fa410ffe238e623d33c3",
+        "highRiskMessageCount": 1756,
+        "highRiskMessageDigest": "807add801a764c23bdbaf16ad1e43a7888f0ae876ff2df5cd1676bd6a6fc3ab7",
+        "dossierDigest": "812f5c0a14f03fb5dfc5e4357cee32c9310c8f5a84b704daf787d947c77ca663",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "078bd9a836bf6fbf915b53cfa9021e7e45082d58f2dc4f70aa936ba8833a232f"
+  "validationDigest": "00b101698bf7341baafcbe7b6662bc3d26059e6ab62dc93c658717a8f167a910"
 }

@@ -1,4 +1,6 @@
 export default {
+  'pages.review.button.submitReview': 'Soumettre la revue',
+
   'pages.review.title': 'Gestion des revues',
   'pages.review.tabs.unassigned': 'Tâches non attribuées',
   'pages.review.tabs.assigned': 'Tâches attribuées',

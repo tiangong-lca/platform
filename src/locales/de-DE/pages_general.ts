@@ -1,4 +1,7 @@
 export default {
+  'pages.form.validationFailedWithSections': 'Bitte vervollständigen Sie die Pflichtfelder oder beheben Sie Validierungsfehler in {sections}, bevor Sie fortfahren.',
+  'pages.form.validationFailed': 'Bitte prüfen Sie die markierten Formularfelder, bevor Sie fortfahren.',
+
   'pages.datasetDetail.unavailable': 'Diese Version ist nicht verfügbar.',
   'pages.datasetDetail.failed': 'Diese Version konnte nicht geladen werden.',
   'pages.datasetDetail.retry': 'Erneut versuchen',

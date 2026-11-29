@@ -1,4 +1,6 @@
 // @ts-nocheck
+let mockFeedbackLocale = 'en-US';
+let mockReviewForm: any;
 import ToolbarViewInfo from '@/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -25,8 +27,21 @@ jest.mock('umi', () => ({
   __esModule: true,
   FormattedMessage: ({ defaultMessage, id }: any) => <span>{defaultMessage ?? id}</span>,
   useIntl: () => ({
-    locale: 'en-US',
-    formatMessage: ({ defaultMessage, id }: any) => defaultMessage ?? id,
+    locale: mockFeedbackLocale,
+    formatMessage: ({ defaultMessage, id }: any, values: any = {}) => {
+      const messages =
+        mockFeedbackLocale === 'zh-CN'
+          ? {
+              ...jest.requireActual('@/locales/zh-CN/pages_general').default,
+              ...jest.requireActual('@/locales/zh-CN/pages_process').default,
+              ...jest.requireActual('@/locales/zh-CN/pages_model').default,
+            }
+          : {};
+      return Object.entries(values).reduce(
+        (text: string, [key, value]) => text.replace(`{${key}}`, String(value)),
+        messages[id] ?? defaultMessage ?? id,
+      );
+    },
   }),
 }));
 
@@ -306,7 +321,15 @@ jest.mock('@ant-design/pro-components', () => {
   const getNestedValue = (source: any, path: any[]) =>
     path.reduce((acc: any, key: string) => (acc ? acc[key] : undefined), source);
 
-  const ProForm = ({ initialValues = {}, formRef, children, onFinish, submitter }: any) => {
+  const ProForm = ({
+    initialValues = {},
+    formRef,
+    children,
+    onFinish,
+    onFinishFailed,
+    submitter,
+  }: any) => {
+    mockReviewForm = { formRef, onFinishFailed };
     const valuesRef = React.useRef<any>(JSON.parse(JSON.stringify(initialValues ?? {})));
 
     const api = React.useMemo(() => {
@@ -419,6 +442,7 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFeedbackLocale = 'en-US';
     proFormApi = null;
     mockRejectHandler = null;
     mockTemporarySaveHandler = null;
@@ -438,6 +462,43 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     mockSaveReviewCommentDraftApi.mockResolvedValue({ data: [{}], error: null });
     mockSubmitReviewCommentApi.mockResolvedValue({ data: [{}], error: null });
   });
+
+  it.each(['validation', 'complianceDeclarations'])(
+    'focuses failed review fields on %s with localized feedback',
+    async (tab) => {
+      mockFeedbackLocale = 'zh-CN';
+      renderComponent();
+      await userEvent.click(screen.getByRole('button', { name: /info/i }));
+      jest.useFakeTimers();
+      try {
+        const scrollToField = jest.fn();
+        mockReviewForm.formRef.current.scrollToField = scrollToField;
+        await act(async () => {
+          mockReviewForm.onFinishFailed({
+            errorFields: [
+              { name: ['modellingAndValidation', tab, 'review'], errors: ['Required'] },
+            ],
+          });
+        });
+        expect(
+          screen.getByRole('button', {
+            name: tab === 'validation' ? 'Validation' : 'Compliance declarations',
+          }),
+        ).toHaveAttribute('data-active', 'true');
+        expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+          expect.stringContaining('请先完善'),
+        );
+        expect(scrollToField).not.toHaveBeenCalled();
+        mockReviewForm.formRef.current.scrollToField = scrollToField;
+        act(() => jest.advanceTimersByTime(0));
+        expect(scrollToField).toHaveBeenCalledWith(['modellingAndValidation', tab, 'review'], {
+          focus: true,
+        });
+      } finally {
+        jest.useRealTimers();
+      }
+    },
+  );
 
   it('renders mapped option labels across view tabs', async () => {
     renderComponent({ type: 'view', tabType: 'assigned' });
@@ -729,7 +790,7 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
         },
       );
     const submittedFormApi = proFormApi;
-    await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
     expect(submittedFormApi.setFields).toHaveBeenCalledWith([
       { name: ['modellingAndValidation', 'validation'], errors: ['Invalid review'] },
     ]);
@@ -741,7 +802,7 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     const { actionRef } = renderComponent();
 
     await userEvent.click(screen.getByRole('button', { name: /info/i }));
-    await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
 
     await waitFor(() => expect(mockGetAllRefObj).toHaveBeenCalled());
     await waitFor(() => expect(mockGetUserTeamId).toHaveBeenCalled());
@@ -770,7 +831,7 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     const { actionRef, onReviewComplete } = renderComponent();
 
     await userEvent.click(screen.getByRole('button', { name: /info/i }));
-    await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
 
     await waitFor(() => expect(mockMessage.error).toHaveBeenCalledWith('Action failed'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -806,7 +867,7 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     renderComponent();
 
     await userEvent.click(screen.getByRole('button', { name: /info/i }));
-    await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
 
     await waitFor(() => expect(mockCheckReferences).toHaveBeenCalled());
     expect(mockSubmitReviewCommentApi).not.toHaveBeenCalled();
@@ -828,7 +889,7 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     renderComponent();
 
     await userEvent.click(screen.getByRole('button', { name: /info/i }));
-    await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
 
     await waitFor(() => expect(mockCheckReferences).toHaveBeenCalled());
     expect(mockSubmitReviewCommentApi).not.toHaveBeenCalled();
@@ -840,7 +901,7 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     mockCheckReferences.mockResolvedValueOnce(undefined);
 
     await userEvent.click(screen.getByRole('button', { name: /info/i }));
-    await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
 
     await waitFor(() => expect(mockCheckReferences).toHaveBeenCalled());
     expect(mockSubmitReviewCommentApi).toHaveBeenCalledWith(
@@ -871,7 +932,7 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
       within(footer)
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual(['Reject Review', 'Temporary Save', 'Save']);
+    ).toEqual(['Reject Review', 'Temporary Save', 'Submit Review']);
     expect(within(footer).queryByRole('button', { name: /^Cancel$/i })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getAllByRole('button', { name: 'close' })[0]);
@@ -1011,7 +1072,7 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     const { actionRef } = renderComponent();
 
     await userEvent.click(screen.getByRole('button', { name: /info/i }));
-    await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
 
     await waitFor(() => expect(mockSubmitReviewCommentApi).toHaveBeenCalled());
     expect(actionRef.current.reload).toHaveBeenCalled();
@@ -1032,7 +1093,7 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     renderComponent();
 
     await userEvent.click(screen.getByRole('button', { name: /info/i }));
-    await userEvent.click(screen.getByRole('button', { name: /^Save$/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
 
     await waitFor(() => expect(mockCheckReferences).toHaveBeenCalled());
     expect(mockSubmitReviewCommentApi).not.toHaveBeenCalled();
@@ -1046,6 +1107,6 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
 
     expect(screen.queryByRole('button', { name: /^Cancel$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Temporary Save' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Save$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Submit Review$/i })).not.toBeInTheDocument();
   });
 });

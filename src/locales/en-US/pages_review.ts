@@ -1,4 +1,6 @@
 export default {
+  'pages.review.button.submitReview': 'Submit Review',
+
   'pages.review.title': 'Review Management',
   'pages.review.tabs.unassigned': 'Unassigned Task',
   'pages.review.tabs.assigned': 'Assigned Task',

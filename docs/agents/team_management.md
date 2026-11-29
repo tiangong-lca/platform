@@ -19,9 +19,9 @@ checkPaths:
   - src/pages/Teams/**
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-11-12
-lastReviewedCommit: d31a71161ea3de5be6e8a3ce4b16c93d9f64f955
-lastReviewedNote: 'Reviewed the narrowed author-stage filter; team permissions and reviewer role boundaries remain unchanged.'
+lastReviewedAt: 2026-11-28
+lastReviewedCommit: 2ff0ce0279c1efaedcccef65142465941bec2875
+lastReviewedNote: 'Platform #1596 reviewed ReviewerProfile validation/error feedback and review submission label updates; team permissions and reviewer role boundaries remain unchanged.'
 ---
 
 # Team Management Reference

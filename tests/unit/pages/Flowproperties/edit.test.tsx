@@ -1,4 +1,7 @@
 // @ts-nocheck
+const mockDraftSubmitRules: boolean[] = [];
+import { act as actFeedback, fireEvent as fireFeedback } from '@testing-library/react';
+let mockFeedbackForm: any;
 import FlowpropertiesEdit from '@/pages/Flowproperties/Components/edit';
 import userEvent from '@testing-library/user-event';
 import {
@@ -29,6 +32,7 @@ const mockIntl = {
 };
 let latestRefsDrawerProps: any = null;
 let latestFlowpropertyFormProps: any = null;
+const mockReadDraftRules = () => latestFlowpropertyFormProps?.showRules;
 const mockGetRefsOfCurrentVersion = jest.fn(async () => ({ oldRefs: [] }));
 const mockGetRefsOfNewVersion = jest.fn(async () => ({ newRefs: [], oldRefs: [] }));
 const mockUpdateRefsData = jest.fn((data: any) => data);
@@ -164,10 +168,12 @@ jest.mock('@ant-design/pro-components', () => {
     formRef,
     initialValues = {},
     onFinish,
+    onFinishFailed,
     onValuesChange,
     submitter,
     children,
   }: any) => {
+    mockFeedbackForm = { onFinish, onFinishFailed, formRef };
     const [values, setValues] = React.useState<any>(initialValues ?? {});
 
     const setFieldValue = React.useCallback(
@@ -185,6 +191,7 @@ jest.mock('@ant-design/pro-components', () => {
       if (!formRef) return;
       formRef.current = {
         submit: async () => {
+          mockDraftSubmitRules.push(mockReadDraftRules());
           await onFinish?.();
         },
         setFieldsValue: (next: any) => {
@@ -415,6 +422,121 @@ describe('FlowpropertiesEdit', () => {
     mockValidateEnhanced.mockReturnValue({ success: true });
     mockValidateDatasetWithSdk.mockReturnValue({ success: true, issues: [] });
   });
+
+  it('submits the first draft Save after Data Check has committed hidden rules', async () => {
+    renderWithProviders(
+      <FlowpropertiesEdit id='fp-1' version='1.0.0' buttonType='text' lang='en' />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /edit/i }));
+    await waitFor(() => expect(latestFlowpropertyFormProps?.showRules).toBe(false));
+    await userEvent.click(screen.getByRole('button', { name: /^data check$/i }));
+    await waitFor(() => expect(latestFlowpropertyFormProps.showRules).toBe(true));
+    await waitFor(() => {
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    });
+    mockUpdateFlowproperties.mockClear();
+    mockDraftSubmitRules.length = 0;
+    await userEvent.click(screen.getByRole('button', { name: /^save$/i }));
+    await waitFor(() => expect(mockUpdateFlowproperties).toHaveBeenCalledTimes(1));
+    expect(mockDraftSubmitRules).toEqual([false]);
+  });
+
+  it('keeps unexpected silent saves quiet and releases validation loading', async () => {
+    mockUpdateFlowproperties.mockRejectedValueOnce(new Error('Save interrupted'));
+    renderWithProviders(
+      <FlowpropertiesEdit
+        id='fp-1'
+        version='1.0.0'
+        buttonType='text'
+        lang='en'
+        autoOpen
+        autoCheckRequired
+      />,
+    );
+    await waitFor(() => expect(mockUpdateFlowproperties).toHaveBeenCalledTimes(1));
+    await waitFor(() => {
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+    });
+    expect(jest.requireMock('antd').message.error).not.toHaveBeenCalled();
+    expect(jest.requireMock('antd').message.success).not.toHaveBeenCalled();
+  });
+
+  it('reports form validation failures and scrolls to the invalid field', async () => {
+    mockFeedbackForm = undefined;
+    renderWithProviders(
+      <FlowpropertiesEdit
+        id='fp-1'
+        version='1.0.0'
+        buttonType='text'
+        lang='en'
+        actionRef={{ current: { reload: jest.fn() } }}
+      />,
+    );
+    fireFeedback.click(screen.getByRole('button', { name: /edit/i }));
+    await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+    jest.useFakeTimers();
+    try {
+      const scrollToField = jest.fn();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      await actFeedback(async () => {
+        mockFeedbackForm.onFinishFailed({
+          errorFields: [
+            { name: ['unmapped'], errors: ['Required'] },
+            {
+              name: ['administrativeInformation', 'publicationAndOwnership'],
+              errors: ['Required'],
+            },
+          ],
+        });
+      });
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        expect.stringContaining('Please complete required fields'),
+      );
+      expect(scrollToField).not.toHaveBeenCalled();
+      mockFeedbackForm.formRef.current.scrollToField = scrollToField;
+      actFeedback(() => jest.advanceTimersByTime(0));
+      expect(scrollToField).toHaveBeenCalledWith(
+        ['administrativeInformation', 'publicationAndOwnership'],
+        { focus: true },
+      );
+      expect(mockUpdateFlowproperties).not.toHaveBeenCalled();
+      expect(latestFlowpropertyFormProps.activeTabKey).toBe('administrativeInformation');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it.each([new Error('  Save interrupted  '), {}])(
+    'handles unexpected save errors and releases loading: %j',
+    async (error) => {
+      mockUpdateFlowproperties.mockRejectedValueOnce(error);
+      mockFeedbackForm = undefined;
+      renderWithProviders(
+        <FlowpropertiesEdit
+          id='fp-1'
+          version='1.0.0'
+          buttonType='text'
+          lang='en'
+          actionRef={{ current: { reload: jest.fn() } }}
+        />,
+      );
+      fireFeedback.click(screen.getByRole('button', { name: /edit/i }));
+      await waitFor(() => expect(mockFeedbackForm?.formRef.current).toBeTruthy());
+      let result;
+      await actFeedback(async () => {
+        result = await mockFeedbackForm.onFinish();
+      });
+      expect(result).toBe(true);
+      expect(jest.requireMock('antd').message.error).toHaveBeenCalledWith(
+        error instanceof Error ? 'Save interrupted' : 'Action failed',
+      );
+      expect(screen.queryByTestId('spin')).not.toBeInTheDocument();
+      expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+      expect(mockUpdateFlowproperties).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('updates flow property and reloads list on success', async () => {
     const actionRef = { current: { reload: jest.fn() } };
