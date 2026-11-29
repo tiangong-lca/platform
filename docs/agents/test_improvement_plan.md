@@ -46,8 +46,8 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-11-28
-lastReviewedCommit: 2ff0ce0279c1efaedcccef65142465941bec2875
+lastReviewedAt: 2026-11-29
+lastReviewedCommit: 92f9add4df3c17209adbf72a262a4343f5d7cdbd
 lastReviewedNote: 'Platform #1596 reviewed unit test updates and coverage alignment across formFeedback, ReviewerProfile, review drawers, and dataset editors/creators.'
 ---
 
