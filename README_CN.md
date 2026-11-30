@@ -16,13 +16,16 @@ checkPaths:
   - README.md
   - README_CN.md
   - AGENTS.md
-lastReviewedAt: 2026-04-23
-lastReviewedCommit: eb445ef00ab1d07b76a46d471e54377801117ee7
+lastReviewedAt: 2026-11-29
+lastReviewedCommit: 140920df29c0fdbf3fab934b44e3f184a0aba494
+lastReviewedNote: 'Platform #1603：修复 README/README_CN 中失效的旧版 docs.tiangong.earth 文档链接，并补充天工 LCA 数据库门户与知识库入口链接。'
 ---
 
 # 天工LCA数据平台
 
 [English](https://github.com/tiangong-lca/platform/blob/main/README.md) | [中文](https://github.com/tiangong-lca/platform/blob/main/README_CN.md)
+
+[天工 LCA 数据库](https://www.tiangong.earth/zh-CN/lca-database) | [天工 LCA 知识库](https://prism.tiangong.earth/) | [天工 LCA 文档](https://docs.tiangong.earth/)
 
 天工LCA数据平台是**完全开源🚀**的生命周期评估(LCA)数据管理平台，提供**免费💰**的云端服务与私有化部署方案。通过本平台，您可以：
 
@@ -30,12 +33,17 @@ lastReviewedCommit: eb445ef00ab1d07b76a46d471e54377801117ee7
 立即开启您的LCA之旅：<a href="https://lca.tiangong.earth" target="_blank">https://lca.tiangong.earth</a>
 
 🐳 **私有化部署方案**  
-支持Docker本地化部署，详见<a href="https://docs.tiangong.earth/deploy/local-deploy" target="_blank">私有部署指南</a>
+支持Docker本地化部署，详见<a href="https://docs.tiangong.earth/zh/docs/deploy-and-dev/local-deploy/" target="_blank">私有部署指南</a>
 
 ## 📖 <a href="https://docs.tiangong.earth/" target="_blank">说明文档</a>
 
-- <a href="https://docs.tiangong.earth/category/quick-start" target="_blank">5分钟快速上手</a>
-- <a href="https://docs.tiangong.earth/category/user-guide" target="_blank">用户操作手册</a>
-- <a href="https://docs.tiangong.earth/category/faq" target="_blank">常见问题解答</a>
-- <a href="https://docs.tiangong.earth/category/deloyment" target="_blank">部署方案详解</a>
-- <a href="https://docs.tiangong.earth/category/contributing--development" target="_blank">贡献者指南</a>
+- <a href="https://docs.tiangong.earth/zh/docs/quick-start/" target="_blank">5分钟快速上手</a>
+- <a href="https://docs.tiangong.earth/zh/docs/user-guide/" target="_blank">用户操作手册</a>
+- <a href="https://docs.tiangong.earth/zh/docs/faq/" target="_blank">常见问题解答</a>
+- <a href="https://docs.tiangong.earth/zh/docs/deploy-and-dev/" target="_blank">部署与开发</a>
+- <a href="https://docs.tiangong.earth/zh/docs/deploy-and-dev/dev-env/" target="_blank">开发环境配置指南</a>
+
+## 🌍 公开资源
+
+- <a href="https://www.tiangong.earth/zh-CN/lca-database" target="_blank">天工 LCA 数据库（门户）</a>
+- <a href="https://prism.tiangong.earth/" target="_blank">天工 LCA 知识库（Prism）</a>

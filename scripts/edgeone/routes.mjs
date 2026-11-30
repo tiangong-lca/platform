@@ -11,9 +11,8 @@
  * rewrites, and the shape of every entry. This module only:
  *
  *   1. stages that bundle layout from the built site,
- *   2. corrects the one erroneous entry — the CLI's terminal fallback, which serves the 404 document
- *      with a 200 status, or the application shell when the deployment is classified as an SPA —
- *      into an explicit `dest: /404.html` with `status: 404`,
+ *   2. makes the authored OAuth consent rewrite explicit before the CLI's terminal fallback and
+ *      makes that fallback serve `dest: /404.html` with `status: 404`,
  *   3. verifies the corrected table before it is deployed.
  *
  * Everything else the CLI emitted is preserved byte for byte, so no provider glob or wildcard
@@ -37,11 +36,18 @@ const FALLBACK_TARGETS = new Set([NOT_FOUND_DOCUMENT, SHELL_DOCUMENT]);
 /** Routing files the pinned CLI derives from the assets; they must not survive into a new build. */
 const DERIVED_BUNDLE_PATHS = Object.freeze([ROUTES_RELATIVE_PATH]);
 const FUNCTION_MARKERS = Object.freeze(['module', 'server-name']);
+const CONSENT_SOURCE = '/oauth/consent';
+const CONSENT_DOCUMENT = '/oauth-consent-bridge.html';
+const CONSENT_ROUTE = Object.freeze({
+  src: '^/oauth/consent$',
+  dest: CONSENT_DOCUMENT,
+  'server-name': 'file',
+});
 export const REQUIRED_ARTIFACTS = Object.freeze([
   NOT_FOUND_DOCUMENT,
   SHELL_DOCUMENT,
   '/robots.txt',
-  '/oauth-consent-bridge.html',
+  CONSENT_DOCUMENT,
 ]);
 const CATCH_ALL = new Set([FALLBACK_PATTERN, '^/.*$', '^/(.*)$']);
 
@@ -61,12 +67,12 @@ export function serializeRouteTable(table) {
 export const isCatchAll = (route) => typeof route?.src === 'string' && CATCH_ALL.has(route.src);
 
 /**
- * Apply the bounded correction: exactly one *terminal* catch-all must serve the 404 document with a
+ * Apply the bounded corrections: exactly one *terminal* catch-all must serve the 404 document with a
  * real 404 status. Anything else — several catch-alls, a catch-all that is not last, one that reaches
  * a server function, or one that targets some other document — is refused rather than rewritten, so
- * a shape we do not understand can never be silently deployed. Every other entry, including the
- * CLI's compiled filesystem pattern, its `server-name` marker and the embedded `conf` block, is
- * preserved exactly as generated.
+ * a shape we do not understand can never be silently deployed. The OAuth consent entry explicitly
+ * serves the existing bridge before that catch-all. The CLI's compiled filesystem pattern and the
+ * embedded `conf` block are preserved exactly as generated.
  */
 export function correctRouteTable(table) {
   if (!table || typeof table !== 'object' || Array.isArray(table))
@@ -98,11 +104,13 @@ export function correctRouteTable(table) {
   const previous = { dest: route.dest, status: route.status };
   const corrected = JSON.parse(JSON.stringify(table));
   corrected.routes[index] = { ...route, dest: NOT_FOUND_DOCUMENT, status: 404 };
+  const hasConsentRoute = corrected.routes.some((entry) => entry?.src === CONSENT_ROUTE.src);
+  if (!hasConsentRoute) corrected.routes.splice(index, 0, CONSENT_ROUTE);
   return {
     table: corrected,
     corrected: JSON.stringify(corrected) !== JSON.stringify(table),
     previous,
-    index,
+    index: corrected.routes.length - 1,
   };
 }
 
@@ -134,10 +142,20 @@ export function verifyRouteTable(table, { requiredPaths = REQUIRED_ARTIFACTS } =
   const terminal = routes.filter(isCatchAll).at(-1);
   if (!terminal) problems.push('no terminal catch-all route');
   else {
+    if (routes.at(-1) !== terminal) problems.push('the catch-all must be the last route');
     if (terminal.dest !== NOT_FOUND_DOCUMENT)
       problems.push(`terminal catch-all serves ${terminal.dest}`);
     if (terminal.status !== 404) problems.push(`terminal catch-all status is ${terminal.status}`);
   }
+  const consentRoutes = routes.filter((route) => route?.src === CONSENT_ROUTE.src);
+  const [consentRoute] = consentRoutes;
+  if (
+    consentRoutes.length !== 1 ||
+    routes.at(-2) !== consentRoute ||
+    Object.keys(CONSENT_ROUTE).length !== Object.keys(consentRoute).length ||
+    !Object.entries(CONSENT_ROUTE).every(([key, value]) => consentRoute[key] === value)
+  )
+    problems.push('the exact OAuth consent file route must precede the terminal 404');
   const configuration = table?.conf;
   if (!configuration || typeof configuration !== 'object')
     problems.push('the embedded conf block is missing');
@@ -145,6 +163,13 @@ export function verifyRouteTable(table, { requiredPaths = REQUIRED_ARTIFACTS } =
     if (!Array.isArray(configuration.headers) || configuration.headers.length === 0)
       problems.push('conf.headers is empty');
     if (!Array.isArray(configuration.rewrites)) problems.push('conf.rewrites is missing');
+    else {
+      const consentRewrites = configuration.rewrites.filter(
+        (rule) => rule?.source === CONSENT_SOURCE,
+      );
+      if (consentRewrites.length !== 1 || consentRewrites[0].destination !== CONSENT_DOCUMENT)
+        problems.push('conf.rewrites must preserve the authored OAuth consent rewrite');
+    }
   }
   if (handlers.length === 1 && typeof handlers[0].src === 'string')
     for (const pathname of requiredPaths)
