@@ -85,7 +85,7 @@ describe('EdgeOne deploy bundle routing', () => {
     });
   });
 
-  it('corrects only the terminal fallback and preserves everything the CLI generated', () => {
+  it('routes consent to the static bridge before the real 404 and preserves generated entries', () => {
     const result = correctRouteTable(generated);
     expect(result.corrected).toBe(true);
     expect(result.previous).toEqual({ dest: NOT_FOUND_DOCUMENT, status: undefined });
@@ -95,10 +95,19 @@ describe('EdgeOne deploy bundle routing', () => {
       status: 404,
       'server-name': 'file',
     });
-    // Every other entry and the embedded configuration are byte-identical to the CLI output.
-    expect(result.table.routes.slice(0, result.index)).toEqual(
-      generated.routes.slice(0, result.index),
-    );
+    expect(result.table.routes.slice(0, result.index - 1)).toEqual(generated.routes.slice(0, -1));
+    const firstMatch = (table: RouteTable, request: string) =>
+      table.routes.find(
+        (route) => route.src && new RegExp(route.src, 'u').test(new URL(request).pathname),
+      );
+    const consent = 'https://example.test/oauth/consent?authorization_id=opaque';
+    expect(firstMatch(generated, consent)?.dest).toBe(NOT_FOUND_DOCUMENT);
+    expect(firstMatch(result.table, consent)).toEqual({
+      src: '^/oauth/consent$',
+      dest: '/oauth-consent-bridge.html',
+      'server-name': 'file',
+    });
+    expect(firstMatch(result.table, 'https://example.test/oauth/consent-extra')?.status).toBe(404);
     expect(result.table.conf).toEqual(generated.conf);
     expect(correctRouteTable(result.table).corrected).toBe(false);
   });
@@ -138,10 +147,25 @@ describe('EdgeOne deploy bundle routing', () => {
 
   it('checks that the compiled pattern really covers the boundary documents', () => {
     const { table } = correctRouteTable(generated);
-    expect(verifyRouteTable(table)).toMatchObject({ routes: 2, headers: 4, rewrites: 1 });
+    expect(verifyRouteTable(table)).toMatchObject({ routes: 3, headers: 4, rewrites: 1 });
     expect(() =>
       verifyRouteTable(table, { requiredPaths: ['/definitely-not-an-asset.txt'] }),
     ).toThrow(/does not cover/u);
+  });
+
+  it('refuses a missing or substituted consent file route and a missing authored rewrite', () => {
+    const { table } = correctRouteTable(generated);
+    const missingRoute = clone(table);
+    missingRoute.routes.splice(-2, 1);
+    expect(() => verifyRouteTable(missingRoute)).toThrow(/exact OAuth consent file route/u);
+
+    const substitutedRoute = clone(table);
+    substitutedRoute.routes[substitutedRoute.routes.length - 2].dest = '/index.html';
+    expect(() => verifyRouteTable(substitutedRoute)).toThrow(/exact OAuth consent file route/u);
+
+    const missingRewrite = clone(table);
+    if (missingRewrite.conf) missingRewrite.conf.rewrites = [];
+    expect(() => verifyRouteTable(missingRewrite)).toThrow(/authored OAuth consent rewrite/u);
   });
 
   it('corrects a bundle once, then verifies it without further writes', () => {
@@ -262,15 +286,11 @@ describe('EdgeOne deploy bundle routing', () => {
 
   it('regenerates the trunk when a second build renames hashed assets, and rejects a stale table', () => {
     const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'edgeone-stale-'));
-    const table = (compiled: string) =>
-      JSON.stringify({
-        version: 3,
-        routes: [
-          { handle: 'filesystem', src: compiled },
-          { src: FALLBACK_PATTERN, dest: NOT_FOUND_DOCUMENT, status: 404, 'server-name': 'file' },
-        ],
-        conf: { headers: [{ source: '/', headers: [] }], redirects: [], rewrites: [], caches: [] },
-      });
+    const table = (compiled: string) => {
+      const result = clone(generated);
+      result.routes[0].src = compiled;
+      return result;
+    };
     try {
       const dist = path.join(temporary, 'dist');
       const bundle = path.join(temporary, 'bundle');
@@ -285,12 +305,12 @@ describe('EdgeOne deploy bundle routing', () => {
 
       // First build: a table that covers build one's assets verifies.
       stageBundle({ distDir: dist, bundleDir: bundle, configPath });
-      fs.writeFileSync(
-        routesPath,
+      const firstBuild = correctRouteTable(
         table(
           '^/assets/(app\\.aaaa1111\\.js|delete-me\\.html)$|^/(404|index|oauth-consent-bridge)\\.html$|^/robots\\.txt$',
         ),
       );
+      fs.writeFileSync(routesPath, JSON.stringify(firstBuild.table));
       expect(prepareBundle({ bundleDir: bundle, check: true })).toMatchObject({ checked: true });
 
       // Second build renames one hashed asset and drops another. Staging must invalidate the derived
@@ -302,23 +322,13 @@ describe('EdgeOne deploy bundle routing', () => {
       expect(fs.existsSync(routesPath)).toBe(false);
 
       // If a stale table ever survived, verification must refuse it: the renamed file is not covered.
-      fs.writeFileSync(
-        routesPath,
-        table(
-          '^/assets/(app\\.aaaa1111\\.js|delete-me\\.html)$|^/(404|index|oauth-consent-bridge)\\.html$|^/robots\\.txt$',
-        ),
-      );
+      fs.writeFileSync(routesPath, JSON.stringify(firstBuild.table));
       expect(() => prepareBundle({ bundleDir: bundle, check: true })).toThrow(/app\.bbbb2222\.js/u);
 
       // A table generated for the current build is accepted, and the correction then applies to it.
-      const current = JSON.parse(
-        table(
-          '^/assets/app\\.bbbb2222\\.js$|^/(404|index|oauth-consent-bridge)\\.html$|^/robots\\.txt$',
-        ),
-      ) as {
-        routes: { status?: number }[];
-      };
-      delete current.routes[1].status;
+      const current = table(
+        '^/assets/app\\.bbbb2222\\.js$|^/(404|index|oauth-consent-bridge)\\.html$|^/robots\\.txt$',
+      );
       fs.writeFileSync(routesPath, JSON.stringify(current));
       expect(prepareBundle({ bundleDir: bundle })).toMatchObject({ changed: true });
       expect(prepareBundle({ bundleDir: bundle, check: true })).toMatchObject({ checked: true });
