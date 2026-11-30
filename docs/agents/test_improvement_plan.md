@@ -46,9 +46,9 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-11-29
-lastReviewedCommit: 92f9add4df3c17209adbf72a262a4343f5d7cdbd
-lastReviewedNote: 'Platform #1596 reviewed unit test updates and coverage alignment across formFeedback, ReviewerProfile, review drawers, and dataset editors/creators.'
+lastReviewedAt: 2026-11-30
+lastReviewedCommit: 7a7323a4c253874b5ba8478515c329b94bf21d98
+lastReviewedNote: 'Reviewed the targeted EdgeOne routing regression within the existing test plan.'
 ---
 
 # Testing Strategy

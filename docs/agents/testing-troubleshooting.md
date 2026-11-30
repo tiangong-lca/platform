@@ -43,9 +43,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-11-29
-lastReviewedCommit: 92f9add4df3c17209adbf72a262a4343f5d7cdbd
-lastReviewedNote: 'Platform #1596 reviewed unit test updates and coverage alignment across formFeedback, ReviewerProfile, review drawers, and dataset editors/creators.'
+lastReviewedAt: 2026-11-30
+lastReviewedCommit: 7a7323a4c253874b5ba8478515c329b94bf21d98
+lastReviewedNote: 'Reviewed routing artifact diagnostics and the production consent bridge readback.'
 ---
 
 # Testing Troubleshooting

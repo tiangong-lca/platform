@@ -47,9 +47,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-11-29
-lastReviewedCommit: 92f9add4df3c17209adbf72a262a4343f5d7cdbd
-lastReviewedNote: 'Platform #1596 reviewed dedicated review-submission labels, lifecycle-safe validation feedback and deferred draft submission across dataset editors/creators, and refreshed locale artifacts.'
+lastReviewedAt: 2026-11-30
+lastReviewedCommit: 7a7323a4c253874b5ba8478515c329b94bf21d98
+lastReviewedNote: 'Reviewed the lint, production build, generated route table and focused OAuth tests.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
