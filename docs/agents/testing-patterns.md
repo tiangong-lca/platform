@@ -46,8 +46,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-11-30
-lastReviewedCommit: 49b335c89892f534ec29ddf960c05ed8cb5c4a46
+lastReviewedAt: 2026-12-01
+lastReviewedCommit: 99addb23dac336d5e962a519c7228f69ce7fd10d
 lastReviewedNote: 'Reviewed the pinned EdgeOne fixture and the generated-bundle check for the consent route.'
 ---
 

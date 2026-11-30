@@ -46,8 +46,8 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-11-30
-lastReviewedCommit: 49b335c89892f534ec29ddf960c05ed8cb5c4a46
+lastReviewedAt: 2026-12-01
+lastReviewedCommit: 99addb23dac336d5e962a519c7228f69ce7fd10d
 lastReviewedNote: 'Updated the deployment bundle verification and live consent route readback guidance.'
 ---
 
