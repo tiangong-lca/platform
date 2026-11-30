@@ -1,7 +1,7 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-11-30"
-lastReviewedCommit: "49b335c89892f534ec29ddf960c05ed8cb5c4a46"
+lastReviewedAt: "2026-12-01"
+lastReviewedCommit: "99addb23dac336d5e962a519c7228f69ce7fd10d"
 lastReviewedNote: 'Reviewed the OAuth consent deployment route and the existing bootstrap and testing rule coverage.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
