@@ -48,7 +48,7 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-11-30
-lastReviewedCommit: 7a7323a4c253874b5ba8478515c329b94bf21d98
+lastReviewedCommit: 49b335c89892f534ec29ddf960c05ed8cb5c4a46
 lastReviewedNote: 'Reviewed the lint, production build, generated route table and focused OAuth tests.'
 related:
   - ../AGENTS.md
