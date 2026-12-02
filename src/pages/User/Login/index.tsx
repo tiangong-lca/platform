@@ -1,5 +1,10 @@
 import { AtlasLoginIntroduction } from '@/components/BrandPresentation';
 import { login, signUp } from '@/services/auth';
+import {
+  getPasswordStrength,
+  getWeakPasswordErrorMessage,
+  PASSWORD_VALIDATION_PATTERN,
+} from '@/services/auth/passwordPolicy';
 import { useAntdAppApi } from '@/contexts/AntdAppContext';
 import { AntdThemeSync } from '@/contexts/AntdThemeSync';
 import { LockOutlined, MailOutlined } from '@ant-design/icons';
@@ -72,6 +77,34 @@ const getPasswordLoginErrorMessage = (
       return formatMessage({
         id: 'pages.login.failure',
         defaultMessage: 'Login failed, please try again!',
+      });
+  }
+};
+
+const getSignUpErrorMessage = (
+  errorCode: string | undefined,
+  weakPasswordReasons: string[] | undefined,
+  formatMessage: (descriptor: { id: string; defaultMessage: string }) => string,
+) => {
+  switch (errorCode) {
+    case 'weak_password':
+      return getWeakPasswordErrorMessage(weakPasswordReasons, formatMessage);
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return formatMessage({
+        id: 'pages.login.signUp.rateLimited',
+        defaultMessage: 'Too many sign-up attempts. Wait a moment and try again.',
+      });
+    case 'email_address_invalid':
+      return formatMessage({
+        id: 'pages.login.signUp.invalidEmail',
+        defaultMessage:
+          'This email address is invalid or not supported. Please check and try again.',
+      });
+    default:
+      return formatMessage({
+        id: 'pages.login.signUp.errorMessage',
+        defaultMessage: 'Validation email failed to send.',
       });
   }
 };
@@ -190,7 +223,7 @@ const Login: React.FC = () => {
   };
 
   const splitLogin = brandProfile.presentation?.login === 'split';
-  const { status, type: loginType, errorCode } = userLoginState;
+  const { status, type: loginType, errorCode, weakPasswordReasons } = userLoginState;
   const brandTheme = getBrandTheme(isDarkMode);
   const appTitle =
     getLocalizedAppTitle(intl.locale) ??
@@ -318,10 +351,11 @@ const Login: React.FC = () => {
                 )}
                 {status === 'error' && loginType === 'register' && (
                   <LoginMessage
-                    content={intl.formatMessage({
-                      id: 'pages.login.signUp.errorMessage',
-                      defaultMessage: 'Validation email failed to send.',
-                    })}
+                    content={getSignUpErrorMessage(
+                      errorCode,
+                      weakPasswordReasons,
+                      intl.formatMessage,
+                    )}
                   />
                 )}
                 {type === 'login' && (
@@ -451,17 +485,8 @@ const Login: React.FC = () => {
                           />
                         ),
                         statusRender: (value) => {
-                          const getStatus = () => {
-                            if (value && value.length > 12) {
-                              return 'ok';
-                            }
-                            if (value && value.length > 8) {
-                              return 'pass';
-                            }
-                            return 'poor';
-                          };
-                          const pwdStatus = getStatus();
-                          if (pwdStatus === 'pass') {
+                          const pwdStatus = getPasswordStrength(value);
+                          if (pwdStatus === 'medium') {
                             return (
                               <div style={{ color: token.colorWarning }}>
                                 <FormattedMessage
@@ -471,7 +496,7 @@ const Login: React.FC = () => {
                               </div>
                             );
                           }
-                          if (pwdStatus === 'ok') {
+                          if (pwdStatus === 'strong') {
                             return (
                               <div style={{ color: token.colorSuccess }}>
                                 <FormattedMessage
@@ -506,8 +531,7 @@ const Login: React.FC = () => {
                           ),
                         },
                         {
-                          pattern:
-                            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?])[a-zA-Z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]{8,}$/,
+                          pattern: PASSWORD_VALIDATION_PATTERN,
                           message: (
                             <FormattedMessage
                               id='pages.login.password.validation'

@@ -47,9 +47,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-12-01
-lastReviewedCommit: 99addb23dac336d5e962a519c7228f69ce7fd10d
-lastReviewedNote: 'Reviewed the lint, production build, generated route table and focused OAuth tests.'
+lastReviewedAt: 2026-12-02
+lastReviewedCommit: 6bb7e57b7b7e6eaaf8088779b9a7f59832777c5d
+lastReviewedNote: 'Platform #1612: reviewed focused auth/passwordPolicy/Login/Account Jest coverage, four-locale audits, lint, build, and docpact verification; backend auth/HIBP policy remains Supabase-owned.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml

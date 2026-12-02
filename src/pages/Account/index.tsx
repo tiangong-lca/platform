@@ -1,6 +1,11 @@
 import accountPageStyles from '@/components/AccountPage/index.less';
 import { resolveBrandMessage } from '@/locales/brandMessages';
 import { changeEmail, changePassword, getAccountProfile, setProfile } from '@/services/auth';
+import {
+  getPasswordStrength,
+  getWeakPasswordErrorMessage,
+  PASSWORD_VALIDATION_PATTERN,
+} from '@/services/auth/passwordPolicy';
 import { useAntdAppApi } from '@/contexts/AntdAppContext';
 import {
   BankOutlined,
@@ -233,7 +238,8 @@ const Profile: FC = () => {
 
   const renderPasswordStrength = (value?: string) => {
     const getStatus = () => {
-      if (value && value.length > 12) {
+      const strength = getPasswordStrength(value);
+      if (strength === 'strong') {
         return {
           color: token.colorSuccess,
           label: intl.formatMessage({
@@ -243,7 +249,7 @@ const Profile: FC = () => {
           percent: 100,
         };
       }
-      if (value && value.length > 8) {
+      if (strength === 'medium') {
         return {
           color: token.colorWarning,
           label: intl.formatMessage({
@@ -325,7 +331,18 @@ const Profile: FC = () => {
                 }),
               );
             } else if (msg.status === 'error') {
-              if (msg.message === 'User not found') {
+              if (msg.errorCode === 'weak_password') {
+                message.error(
+                  getWeakPasswordErrorMessage(msg.weakPasswordReasons, intl.formatMessage),
+                );
+              } else if (msg.errorCode === 'same_password') {
+                message.error(
+                  intl.formatMessage({
+                    id: 'pages.account.newPassword.sameAsOld',
+                    defaultMessage: 'New password should be different from the current password.',
+                  }),
+                );
+              } else if (msg.message === 'User not found') {
                 message.error(
                   intl.formatMessage({
                     id: 'pages.account.userNotFound',
@@ -340,7 +357,14 @@ const Profile: FC = () => {
                   }),
                 );
               } else {
-                message.error(msg.message);
+                message.error(
+                  msg.message ||
+                    intl.formatMessage({
+                      id: 'pages.account.password.changeError',
+                      defaultMessage:
+                        'A system error occurred while changing the password. Please try again later.',
+                    }),
+                );
               }
             }
           } catch (error) {
@@ -423,8 +447,7 @@ const Profile: FC = () => {
                   ),
                 },
                 {
-                  pattern:
-                    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?])[a-zA-Z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]{8,}$/,
+                  pattern: PASSWORD_VALIDATION_PATTERN,
                   message: (
                     <FormattedMessage
                       id='pages.account.newPassword.validation'

@@ -71,6 +71,7 @@ type AuthResponse = {
   message?: string;
   errorCode?: string;
   errorStatus?: number;
+  weakPasswordReasons?: string[];
 };
 
 type LoginBody = {
@@ -269,6 +270,38 @@ describe('Login workflow integration', () => {
 
     await waitFor(() => expect(mockSignUp).toHaveBeenCalledTimes(1));
     expect(await screen.findByRole('alert')).toHaveTextContent('Validation email failed to send.');
+    expect(getSignUpSubmit()).not.toBeDisabled();
+  });
+
+  it('surfaces inline weak-password feedback when sign-up is rejected by password policy', async () => {
+    mockSignUp.mockResolvedValue({
+      status: 'error',
+      type: 'register',
+      errorCode: 'weak_password',
+      errorStatus: 422,
+      weakPasswordReasons: ['pwned'],
+    });
+
+    renderWithProviders(<Login />);
+
+    openSignUpForm();
+
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'new@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: '1234Qwe!' },
+    });
+    fireEvent.change(screen.getByLabelText('Confirm Password'), {
+      target: { value: '1234Qwe!' },
+    });
+
+    fireEvent.click(getSignUpSubmit());
+
+    await waitFor(() => expect(mockSignUp).toHaveBeenCalledTimes(1));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This password is too common or has appeared in a known data breach. Please choose a different password.',
+    );
     expect(getSignUpSubmit()).not.toBeDisabled();
   });
 

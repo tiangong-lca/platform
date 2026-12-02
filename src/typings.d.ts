@@ -54,6 +54,7 @@ declare namespace Auth {
     message?: string;
     errorCode?: string;
     errorStatus?: number;
+    weakPasswordReasons?: string[];
   };
 
   type LoginParams = {
