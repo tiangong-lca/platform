@@ -1,5 +1,6 @@
 import { supabase } from '@/services/supabase';
 import { buildAuthCallbackUrl } from '@/utils/appUrl';
+import { extractAuthErrorMeta } from './passwordPolicy';
 import { completePasswordRecovery, getPasswordRecoveryUser } from './recovery';
 
 /**
@@ -19,11 +20,13 @@ export async function changePassword(body: Auth.PasswordChangeParams): Promise<A
       password: body.confirmNewPassword ?? '',
     });
     if (error) {
+      const errorMeta = extractAuthErrorMeta(error);
       return {
         status: 'error',
-        message: 'User not found',
+        ...(errorMeta.errorCode ? {} : { message: 'User not found' }),
         type: body.type,
         currentAuthority: 'guest',
+        ...errorMeta,
       };
     } else {
       return { status: 'ok', type: body.type, currentAuthority: data.user.role };
@@ -63,8 +66,7 @@ export async function setPassword(body: Auth.PasswordChangeParams): Promise<Auth
       status: 'error',
       type: body.type,
       currentAuthority: 'guest',
-      errorCode: error.code,
-      errorStatus: error.status,
+      ...extractAuthErrorMeta(error),
     };
   }
 
@@ -88,8 +90,7 @@ export async function forgotPasswordSendEmail(body: Auth.LoginParams): Promise<A
       status: 'error',
       type: body.type,
       currentAuthority: 'guest',
-      errorCode: error.code,
-      errorStatus: error.status,
+      ...extractAuthErrorMeta(error),
     };
   }
   return { status: 'ok', type: body.type, currentAuthority: 'guest' };

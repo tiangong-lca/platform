@@ -25,6 +25,18 @@ export {
 } from './oauth';
 export type { OAuthAuthorizationResult, OAuthServiceResponse } from './oauth';
 export { changePassword, forgotPasswordSendEmail, setPassword } from './password';
+export {
+  extractAuthErrorMeta,
+  getPasswordStrength,
+  getWeakPasswordErrorMessage,
+  PASSWORD_VALIDATION_PATTERN,
+} from './passwordPolicy';
+export type {
+  AuthErrorLike,
+  AuthErrorMeta,
+  FormatMessageFn,
+  PasswordStrengthLevel,
+} from './passwordPolicy';
 export { changeEmail, getAccountProfile, setProfile } from './profile';
 export {
   completePasswordRecovery,

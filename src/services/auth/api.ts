@@ -1,4 +1,5 @@
 import { supabase } from '@/services/supabase';
+import { extractAuthErrorMeta } from './passwordPolicy';
 import { bindTaskCenterOwner } from './taskCenters';
 
 /**
@@ -90,7 +91,12 @@ export async function signUp(body: Auth.LoginParams): Promise<Auth.LoginResult> 
   });
 
   if (!data || error) {
-    return { status: 'error', type: body.type, currentAuthority: 'guest' };
+    return {
+      status: 'error',
+      type: body.type,
+      currentAuthority: 'guest',
+      ...extractAuthErrorMeta(error),
+    };
   }
   if (data.user?.role === '') {
     return { status: 'existed', type: body.type, currentAuthority: 'guest' };

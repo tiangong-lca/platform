@@ -2,6 +2,11 @@ import { Footer } from '@/components';
 import { useAntdAppApi } from '@/contexts/AntdAppContext';
 import { AntdThemeSync } from '@/contexts/AntdThemeSync';
 import { getPasswordRecoveryUser, setPassword } from '@/services/auth';
+import {
+  getPasswordStrength,
+  getWeakPasswordErrorMessage,
+  PASSWORD_VALIDATION_PATTERN,
+} from '@/services/auth/passwordPolicy';
 
 import { LockOutlined, MailOutlined } from '@ant-design/icons';
 import { LoginForm, ProConfigProvider, ProFormText, ProLayout } from '@ant-design/pro-components';
@@ -61,6 +66,19 @@ const PasswordSet: FC = () => {
           duration: 3,
         });
         history.push('/user/login');
+        return;
+      }
+      if (msg.errorCode === 'weak_password') {
+        messageApi.error(getWeakPasswordErrorMessage(msg.weakPasswordReasons, intl.formatMessage));
+        return;
+      }
+      if (msg.errorCode === 'same_password') {
+        messageApi.error(
+          intl.formatMessage({
+            id: 'pages.account.newPassword.sameAsOld',
+            defaultMessage: 'New password should be different from the current password.',
+          }),
+        );
         return;
       }
       const defaultResetFailureMessage = intl.formatMessage({
@@ -216,17 +234,8 @@ const PasswordSet: FC = () => {
                         />
                       ),
                       statusRender: (value) => {
-                        const getStatus = () => {
-                          if (value && value.length > 12) {
-                            return 'ok';
-                          }
-                          if (value && value.length > 8) {
-                            return 'pass';
-                          }
-                          return 'poor';
-                        };
-                        const pwdStatus = getStatus();
-                        if (pwdStatus === 'pass') {
+                        const pwdStatus = getPasswordStrength(value);
+                        if (pwdStatus === 'medium') {
                           return (
                             <div style={{ color: token.colorWarning }}>
                               <FormattedMessage
@@ -236,7 +245,7 @@ const PasswordSet: FC = () => {
                             </div>
                           );
                         }
-                        if (pwdStatus === 'ok') {
+                        if (pwdStatus === 'strong') {
                           return (
                             <div style={{ color: token.colorSuccess }}>
                               <FormattedMessage
@@ -271,8 +280,7 @@ const PasswordSet: FC = () => {
                         ),
                       },
                       {
-                        pattern:
-                          /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?])[a-zA-Z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]{8,}$/,
+                        pattern: PASSWORD_VALIDATION_PATTERN,
                         message: (
                           <FormattedMessage
                             id='pages.login.password.validation'

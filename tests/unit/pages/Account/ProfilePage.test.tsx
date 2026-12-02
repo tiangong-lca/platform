@@ -796,6 +796,47 @@ describe('Account profile page (unit)', () => {
     await waitFor(() => expect(message.error).toHaveBeenCalledWith('Password policy rejected'));
   });
 
+  it.each([
+    [
+      { status: 'error', errorCode: 'weak_password', weakPasswordReasons: ['pwned'] },
+      'This password is too common or has appeared in a known data breach. Please choose a different password.',
+    ],
+    [
+      { status: 'error', errorCode: 'weak_password', weakPasswordReasons: ['characters'] },
+      'Password strength is insufficient. Please choose a stronger password.',
+    ],
+    [
+      { status: 'error', errorCode: 'same_password' },
+      'New password should be different from the current password.',
+    ],
+    [
+      { status: 'error' },
+      'A system error occurred while changing the password. Please try again later.',
+    ],
+  ])(
+    'maps password change error response %o to localized feedback',
+    async (response, expectedMessage) => {
+      mockChangePassword.mockResolvedValueOnce(response as any);
+
+      const user = userEvent.setup();
+
+      renderWithProviders(<Profile />);
+
+      await waitFor(() => expect(mockGetCurrentUser).toHaveBeenCalledTimes(1));
+
+      await user.click(screen.getByRole('button', { name: 'Change Password' }));
+
+      await user.type(screen.getByLabelText('Current Password'), 'Abcdefg1!');
+      await user.type(screen.getByLabelText('New Password'), 'Abcdefg2!');
+      await user.type(screen.getByLabelText('Confirm New Password'), 'Abcdefg2!');
+
+      const submitButtons = screen.getAllByTestId('pro-form-submit');
+      await user.click(submitButtons[0]);
+
+      await waitFor(() => expect(message.error).toHaveBeenCalledWith(expectedMessage));
+    },
+  );
+
   it('shows a generic error when password change throws unexpectedly', async () => {
     mockChangePassword.mockRejectedValueOnce(new Error('password change failed'));
 
@@ -1025,10 +1066,15 @@ describe('Account profile page (unit)', () => {
     expect(screen.getByRole('progressbar')).not.toHaveAttribute('data-segment-width');
 
     const newPassword = screen.getByLabelText('New Password');
-    await user.type(newPassword, 'Abcdefg1!');
+    await user.type(newPassword, '123456789');
+    expect(screen.getByRole('status')).toHaveTextContent('Weak');
+
+    await user.clear(newPassword);
+    await user.type(newPassword, '1234Qwe!');
     expect(screen.getByRole('status')).toHaveTextContent('Medium');
 
-    await user.type(newPassword, 'More1!');
+    await user.clear(newPassword);
+    await user.type(newPassword, 'Abcdefg1More!');
     expect(screen.getByRole('status')).toHaveTextContent('Strong');
   });
 

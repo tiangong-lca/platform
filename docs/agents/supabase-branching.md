@@ -24,9 +24,9 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-11-28
-lastReviewedCommit: 3e77c80d073de62c56718b388000aed4aeb8b546
-lastReviewedNote: 'Platform #1587 reviewed read-only Process Data Check (#1528), schema-defined common:other roundtrip (#1326), and bounded fail-closed reference metadata queries (#1327).'
+lastReviewedAt: 2026-12-02
+lastReviewedCommit: 6bb7e57b7b7e6eaaf8088779b9a7f59832777c5d
+lastReviewedNote: 'Platform #1612: reviewed frontend Supabase auth error metadata extraction (weak_password/pwned, rate limits, invalid email); database/Auth password policy ownership remains in database-engine/Supabase.'
 ---
 
 # Supabase Environment And Database Workflow

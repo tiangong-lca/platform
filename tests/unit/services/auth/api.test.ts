@@ -275,6 +275,83 @@ describe('Auth API service (src/services/auth/api.ts)', () => {
       expect(result).toEqual({ status: 'error', type: 'register', currentAuthority: 'guest' });
     });
 
+    it('propagates weak_password metadata and reasons when signUp is rejected', async () => {
+      authMock.signUp.mockResolvedValueOnce({
+        data: { user: null, session: null },
+        error: {
+          code: 'weak_password',
+          status: 422,
+          message: 'Password is known to be weak and easy to guess, please choose a different one.',
+          reasons: ['pwned'],
+        },
+      });
+
+      const result = await signUp({
+        email: 'user@example.com',
+        confirmPassword: 'Password123!',
+        type: 'register',
+      });
+
+      expect(result).toEqual({
+        status: 'error',
+        type: 'register',
+        currentAuthority: 'guest',
+        errorCode: 'weak_password',
+        errorStatus: 422,
+        weakPasswordReasons: ['pwned'],
+      });
+    });
+
+    it('infers weak_password and pwned from 422 message when Supabase error code is empty', async () => {
+      authMock.signUp.mockResolvedValueOnce({
+        data: { user: null, session: null },
+        error: {
+          status: 422,
+          message: 'Password is known to be weak and easy to guess, please choose a different one.',
+        },
+      });
+
+      const result = await signUp({
+        email: 'user@example.com',
+        confirmPassword: 'Password123!',
+        type: 'register',
+      });
+
+      expect(result).toEqual({
+        status: 'error',
+        type: 'register',
+        currentAuthority: 'guest',
+        errorCode: 'weak_password',
+        errorStatus: 422,
+        weakPasswordReasons: ['pwned'],
+      });
+    });
+
+    it('propagates rate-limit error codes on signUp', async () => {
+      authMock.signUp.mockResolvedValueOnce({
+        data: { user: null, session: null },
+        error: {
+          code: 'over_email_send_rate_limit',
+          status: 429,
+          message: 'Email rate limit exceeded',
+        },
+      });
+
+      const result = await signUp({
+        email: 'user@example.com',
+        confirmPassword: 'Password123!',
+        type: 'register',
+      });
+
+      expect(result).toEqual({
+        status: 'error',
+        type: 'register',
+        currentAuthority: 'guest',
+        errorCode: 'over_email_send_rate_limit',
+        errorStatus: 429,
+      });
+    });
+
     it('uses empty password fallback when confirmPassword is missing', async () => {
       authMock.signUp.mockResolvedValueOnce({
         data: { user: { role: 'authenticated' } },

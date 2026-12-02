@@ -289,6 +289,39 @@ describe('PasswordReset page (src/pages/User/Login/password_reset.tsx)', () => {
     expect(mockHistory.push).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [
+      'weak_password',
+      ['pwned'],
+      'This password is too common or has appeared in a known data breach. Please choose a different password.',
+    ],
+    [
+      'weak_password',
+      ['characters'],
+      'Password strength is insufficient. Please choose a stronger password.',
+    ],
+    ['same_password', undefined, 'New password should be different from the current password.'],
+  ])(
+    'maps password reset error code %s to a specific message',
+    async (errorCode, weakPasswordReasons, expectedMessage) => {
+      mockSetPassword.mockResolvedValueOnce({
+        status: 'error',
+        errorCode,
+        weakPasswordReasons,
+      });
+
+      render(<PasswordReset />);
+
+      fireEvent.click(screen.getByTestId('submit'));
+
+      await waitFor(() => {
+        expect(mockMessageApi.error).toHaveBeenCalledWith(expectedMessage);
+      });
+      expect(mockMessageApi.open).not.toHaveBeenCalled();
+      expect(mockHistory.push).not.toHaveBeenCalled();
+    },
+  );
+
   it('shows error toast when submit throws', async () => {
     mockSetPassword.mockRejectedValueOnce(new Error('boom'));
 
@@ -309,7 +342,8 @@ describe('PasswordReset page (src/pages/User/Login/password_reset.tsx)', () => {
 
     const statusRender = mockLatestPasswordFields.newPassword.fieldProps.statusRender;
     expect(toText(statusRender('Ab1!'))).toContain('Strength: Weak');
-    expect(toText(statusRender('Abcdefg1!'))).toContain('Strength: Medium');
+    expect(toText(statusRender('123456789'))).toContain('Strength: Weak');
+    expect(toText(statusRender('1234Qwe!'))).toContain('Strength: Medium');
     expect(toText(statusRender('Abcdefghijk1!'))).toContain('Strength: Strong');
   });
 

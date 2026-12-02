@@ -540,6 +540,52 @@ describe('Login page', () => {
     expect(mockMessageApi.open).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [
+      'weak_password',
+      ['pwned'],
+      'This password is too common or has appeared in a known data breach. Please choose a different password.',
+    ],
+    [
+      'weak_password',
+      ['characters'],
+      'Password strength is insufficient. Please choose a stronger password.',
+    ],
+    [
+      'over_email_send_rate_limit',
+      undefined,
+      'Too many sign-up attempts. Wait a moment and try again.',
+    ],
+    [
+      'over_request_rate_limit',
+      undefined,
+      'Too many sign-up attempts. Wait a moment and try again.',
+    ],
+    [
+      'email_address_invalid',
+      undefined,
+      'This email address is invalid or not supported. Please check and try again.',
+    ],
+  ])(
+    'maps sign-up error code %s to a clear inline message',
+    async (errorCode, weakPasswordReasons, expectedMessage) => {
+      mockSignUp.mockResolvedValueOnce({
+        status: 'error',
+        type: 'register',
+        errorCode,
+        weakPasswordReasons,
+      });
+
+      render(<LoginPage />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(expectedMessage);
+      expect(mockMessageApi.open).not.toHaveBeenCalled();
+    },
+  );
+
   it('shows a generic login failure toast when the login request throws', async () => {
     mockLogin.mockRejectedValueOnce(new Error('network down'));
 
@@ -592,10 +638,9 @@ describe('Login page', () => {
     const passwordField = mockPasswordFields.password;
 
     expect(toText(passwordField.fieldProps.statusRender('short'))).toContain('Strength: Weak');
-    expect(toText(passwordField.fieldProps.statusRender('123456789'))).toContain(
-      'Strength: Medium',
-    );
-    expect(toText(passwordField.fieldProps.statusRender('1234567890123'))).toContain(
+    expect(toText(passwordField.fieldProps.statusRender('123456789'))).toContain('Strength: Weak');
+    expect(toText(passwordField.fieldProps.statusRender('1234Qwe!'))).toContain('Strength: Medium');
+    expect(toText(passwordField.fieldProps.statusRender('1234567890Aa!'))).toContain(
       'Strength: Strong',
     );
   });
