@@ -97,6 +97,37 @@ describe('Auth password helpers (src/services/auth/password.ts)', () => {
       });
     });
 
+    it('propagates structured weak_password metadata when updateUser rejects the password', async () => {
+      authMock.signInWithPassword.mockResolvedValueOnce({
+        data: { user: { role: 'member' } },
+        error: null,
+      });
+      authMock.updateUser.mockResolvedValueOnce({
+        error: {
+          code: 'weak_password',
+          status: 422,
+          message: 'Password is known to be weak and easy to guess, please choose a different one.',
+          reasons: ['pwned'],
+        },
+      });
+
+      const result = await changePassword({
+        email: 'user@example.com',
+        currentPassword: 'CurrentPass1!',
+        confirmNewPassword: 'NewPass2@',
+        type: 'changePassword',
+      });
+
+      expect(result).toEqual({
+        status: 'error',
+        type: 'changePassword',
+        currentAuthority: 'guest',
+        errorCode: 'weak_password',
+        errorStatus: 422,
+        weakPasswordReasons: ['pwned'],
+      });
+    });
+
     it('returns a password incorrect error when credentials are invalid', async () => {
       authMock.signInWithPassword.mockResolvedValueOnce({
         data: { user: null },
@@ -184,6 +215,35 @@ describe('Auth password helpers (src/services/auth/password.ts)', () => {
         currentAuthority: 'guest',
         errorCode: 'same_password',
         errorStatus: 422,
+      });
+      expect(completePasswordRecovery).not.toHaveBeenCalled();
+      expect(authMock.signOut).not.toHaveBeenCalled();
+    });
+
+    it('propagates weak_password reasons when password reset fails password policy', async () => {
+      authMock.updateUser.mockResolvedValueOnce({
+        data: null,
+        error: {
+          message: 'Password is known to be weak and easy to guess, please choose a different one.',
+          code: 'weak_password',
+          status: 422,
+          reasons: ['pwned'],
+        },
+      });
+
+      const result = await setPassword({
+        email: 'user@example.com',
+        confirmNewPassword: '1234Qwe!',
+        type: 'reset',
+      });
+
+      expect(result).toEqual({
+        status: 'error',
+        type: 'reset',
+        currentAuthority: 'guest',
+        errorCode: 'weak_password',
+        errorStatus: 422,
+        weakPasswordReasons: ['pwned'],
       });
       expect(completePasswordRecovery).not.toHaveBeenCalled();
       expect(authMock.signOut).not.toHaveBeenCalled();

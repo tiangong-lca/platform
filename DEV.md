@@ -46,9 +46,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-01
-lastReviewedCommit: 99addb23dac336d5e962a519c7228f69ce7fd10d
-lastReviewedNote: 'Updated the deployment bundle verification and live consent route readback guidance.'
+lastReviewedAt: 2026-12-02
+lastReviewedCommit: 6bb7e57b7b7e6eaaf8088779b9a7f59832777c5d
+lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
 ---
 
 # Development Bootstrap

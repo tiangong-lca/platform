@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-01
-lastReviewedCommit: 99addb23dac336d5e962a519c7228f69ce7fd10d
-lastReviewedNote: 'Platform #1596 reviewed dedicated review-submission labels, lifecycle-safe validation feedback and deferred draft submission across dataset editors/creators, and refreshed locale artifacts.'
+lastReviewedAt: 2026-12-02
+lastReviewedCommit: 6bb7e57b7b7e6eaaf8088779b9a7f59832777c5d
+lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
