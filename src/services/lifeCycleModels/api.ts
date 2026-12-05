@@ -1502,6 +1502,9 @@ export async function getLifeCycleModelDetail(
   version: string,
   guarded = false,
 ): Promise<LifeCycleModelDetailResponse> {
+  if (!id?.trim() || !version?.trim()) {
+    return { data: {}, success: false };
+  }
   if (guarded) {
     const observed = await readGuardedModel(id, version);
     if (!observed.ok || !('snapshot' in observed) || !observed.snapshot) {

@@ -42,6 +42,7 @@ import {
   listToJson,
   mergeLangArrays,
   normalizeLangPayloadBeforeSave,
+  normalizeLangPayloadForReadOnlyValidation,
   removeEmptyObjects,
   toAmountNumber,
   validatePasswordStrength,
@@ -2277,3 +2278,63 @@ it.each(['de', 'fr'])(
     expect(mixed.supplementedEnglishPlaceholderPaths).toEqual([]);
   },
 );
+
+describe('read-only language validation normalization', () => {
+  it.each(['zh', 'de', 'fr'])(
+    'supplements English locally for %s and is stable across checks',
+    async (language) => {
+      const input = {
+        name: [{ '@xml:lang': language, '#text': ' meaningful text ' }],
+        emptyOptional: [{ '@xml:lang': 'de', '#text': ' ' }],
+        emptyObject: {},
+        connections: { outputExchange: { downstreamProcess: {} } },
+      };
+      const original = structuredClone(input);
+      const first = await normalizeLangPayloadForReadOnlyValidation(input);
+      expect(first).toStrictEqual({
+        name: [{ '@xml:lang': language, '#text': 'meaningful text' }, { '@xml:lang': 'en' }],
+        connections: { outputExchange: { downstreamProcess: {} } },
+      });
+      expect(await normalizeLangPayloadForReadOnlyValidation(first)).toStrictEqual(first);
+      expect(input).toStrictEqual(original);
+    },
+  );
+
+  it('preserves language order, explicit English placeholders and meaningful English', async () => {
+    const result = await normalizeLangPayloadForReadOnlyValidation({
+      name: [
+        { '@xml:lang': 'fr', '#text': 'Nom' },
+        { '@xml:lang': 'en', '#text': ' ' },
+        { '@xml:lang': 'de', '#text': 'Name' },
+      ],
+      english: { '@xml:lang': 'en', '#text': ' Name ' },
+      mixed: [
+        { '@xml:lang': 'de', '#text': 'Name' },
+        { '@xml:lang': 'zh', '#text': '名称' },
+      ],
+    });
+    expect(result.name).toStrictEqual([
+      { '@xml:lang': 'fr', '#text': 'Nom' },
+      { '@xml:lang': 'en' },
+      { '@xml:lang': 'de', '#text': 'Name' },
+    ]);
+    expect(result.english).toStrictEqual({ '@xml:lang': 'en', '#text': 'Name' });
+    expect(result.mixed).toContainEqual({ '@xml:lang': 'en' });
+    expect(await normalizeLangPayloadForReadOnlyValidation(undefined)).toBeUndefined();
+    expect(await normalizeLangPayloadForReadOnlyValidation({ empty: {} })).toStrictEqual({});
+  });
+
+  it('keeps the broader supplementation opt-in limited to validation', async () => {
+    const payload = { name: { '@xml:lang': 'de', '#text': 'Name' } };
+    const saved = await normalizeLangPayloadBeforeSave(payload, {
+      supplementMissingEnglishForAnyLanguage: true,
+    });
+    expect(saved.issues).toContainEqual(expect.objectContaining({ code: 'missing_en' }));
+    expect(saved.payload).toStrictEqual(payload);
+    const empty = await normalizeLangPayloadBeforeSave(
+      { name: { '@xml:lang': 'de', '#text': '' } },
+      { intent: 'validation', supplementMissingEnglishForAnyLanguage: true },
+    );
+    expect(empty.supplementedEnglishPlaceholderPaths).toEqual([]);
+  });
+});

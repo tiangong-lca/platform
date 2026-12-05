@@ -103,7 +103,9 @@ import {
   type EditorGraphHydrationBaseline,
   hydrateEditorEdges,
   hydrateEditorNodes,
-  normalizePastedReferenceCells,
+  pruneDanglingEdgesFromGraph,
+  sanitizePastedCells,
+  selectCopyableCells,
   reconcileHydratedEditorGraphForPersistence,
   withoutEditorLayout,
   resolveDeleteSelection,
@@ -667,14 +669,8 @@ const ToolbarEdit: FC<Props> = ({
     [inputFlowTool, lang, nonRefTool, outputFlowTool, refTool, token],
   );
 
-  const normalizePastedCells = useCallback(
-    (cells: Array<X6Node | X6Edge>) =>
-      normalizePastedReferenceCells(cells, buildNodeTools, nodeTemplateWidth),
-    [buildNodeTools],
-  );
-
   const copySelection = useCallback(() => {
-    const selectedCells = graph!.getSelectedCells();
+    const selectedCells = selectCopyableCells(graph!.getSelectedCells());
     if (selectedCells.length === 0) {
       return;
     }
@@ -700,13 +696,31 @@ const ToolbarEdit: FC<Props> = ({
           return;
         }
 
-        normalizePastedCells(pastedCells as Array<X6Node | X6Edge>);
+        const { validCells, removedInvalidEdges } = sanitizePastedCells({
+          graph,
+          cells: pastedCells as Array<X6Node | X6Edge>,
+          buildNodeTools,
+          fallbackWidth: nodeTemplateWidth,
+        });
+        if (removedInvalidEdges) {
+          if (validCells.length > 0) {
+            graph.copy(validCells, { deep: true, useLocalStorage: false });
+          } else {
+            graph.cleanClipboard?.();
+          }
+        }
         graph.cleanSelection();
-        graph.select(pastedCells);
+        if (validCells.length > 0) graph.select(validCells);
         markModelDirty();
         setMultiProviderConflictNodeIds(
           collectMultiProviderConflictNodeIds(
-            nodes,
+            graph
+              .getNodes()
+              .map((node: X6Node | LifeCycleModelGraphNode) =>
+                typeof (node as X6Node).toJSON === 'function'
+                  ? ((node as X6Node).toJSON() as LifeCycleModelGraphNode)
+                  : (node as LifeCycleModelGraphNode),
+              ),
             graph
               .getEdges()
               .map((edge: X6Edge) =>
@@ -720,7 +734,7 @@ const ToolbarEdit: FC<Props> = ({
 
       syncGraphSnapshot();
     },
-    [graph, markModelDirty, normalizePastedCells, syncGraphSnapshot],
+    [buildNodeTools, graph, markModelDirty, syncGraphSnapshot],
   );
 
   const duplicateSelection = useCallback(() => {
@@ -728,7 +742,7 @@ const ToolbarEdit: FC<Props> = ({
       return;
     }
 
-    const selectedCells = graph.getSelectedCells();
+    const selectedCells = selectCopyableCells(graph.getSelectedCells());
     if (selectedCells.length === 0) {
       return;
     }
@@ -746,6 +760,7 @@ const ToolbarEdit: FC<Props> = ({
     }
 
     graph.undo();
+    pruneDanglingEdgesFromGraph(graph);
     syncGraphSnapshot();
   }, [graph, syncGraphSnapshot]);
 
@@ -755,6 +770,7 @@ const ToolbarEdit: FC<Props> = ({
     }
 
     graph.redo();
+    pruneDanglingEdgesFromGraph(graph);
     syncGraphSnapshot();
   }, [graph, syncGraphSnapshot]);
 
@@ -887,9 +903,19 @@ const ToolbarEdit: FC<Props> = ({
     setSpinning(true);
     getProcessDetailByIdAndVersion(processes).then((result: ProcessDetailByVersionResponse) => {
       if (result && result.data) {
+        const existingNodes = graph
+          ? graph
+              .getNodes()
+              .map((node: X6Node | LifeCycleModelGraphNode) =>
+                typeof (node as X6Node).toJSON === 'function'
+                  ? ((node as X6Node).toJSON() as LifeCycleModelGraphNode)
+                  : (node as LifeCycleModelGraphNode),
+              )
+          : (nodes as LifeCycleModelGraphNode[]);
         const newNodes = buildProcessNodesFromDetails({
           details: result.data,
           nodeCount,
+          existingNodes,
           nodeTemplate,
           portsTemplate: ports,
           createId: v4,
@@ -941,6 +967,21 @@ const ToolbarEdit: FC<Props> = ({
 
   const deleteCell = useCallback(() => {
     const { selectedNodeIds, selectedEdgeIds } = resolveDeleteSelection(nodes, edges);
+    const nodeIds = new Set(selectedNodeIds);
+    const edgeIds = new Set(selectedEdgeIds);
+    (graph?.getSelectedCells?.() ?? []).forEach((cell: X6Node | X6Edge) => {
+      if (cell.isNode()) {
+        nodeIds.add(cell.id);
+        (graph!.getConnectedEdges?.(cell) ?? []).forEach((edge: X6Edge) => edgeIds.add(edge.id));
+      } else {
+        edgeIds.add(cell.id);
+      }
+    });
+    selectedNodeIds.forEach((nodeId) => {
+      (graph?.getConnectedEdges?.(nodeId) ?? []).forEach((edge: X6Edge) => edgeIds.add(edge.id));
+    });
+    selectedNodeIds.splice(0, selectedNodeIds.length, ...nodeIds);
+    selectedEdgeIds.splice(0, selectedEdgeIds.length, ...edgeIds);
 
     if (selectedNodeIds.length === 0 && selectedEdgeIds.length === 0) {
       return;
@@ -1940,7 +1981,15 @@ const ToolbarEdit: FC<Props> = ({
         nodeAttrs,
         portsGroups: ports.groups,
       });
-      const initEdges = hydrateEditorEdges(model?.edges ?? [], token, edgeLabelText);
+      const initEdgeValidNodeIds = new Set(
+        initNodes.map((node) => node.id).filter((id): id is string => Boolean(id)),
+      );
+      const initEdges = hydrateEditorEdges(
+        model?.edges ?? [],
+        token,
+        edgeLabelText,
+        initEdgeValidNodeIds,
+      );
 
       modelData({
         nodes: initNodes,
@@ -2007,7 +2056,15 @@ const ToolbarEdit: FC<Props> = ({
             nodeAttrs,
             portsGroups: ports.groups,
           });
-          const initEdges = hydrateEditorEdges(model?.edges ?? [], token, edgeLabelText);
+          const initEdgeValidNodeIds = new Set(
+            initNodes.map((node) => node.id).filter((id): id is string => Boolean(id)),
+          );
+          const initEdges = hydrateEditorEdges(
+            model?.edges ?? [],
+            token,
+            edgeLabelText,
+            initEdgeValidNodeIds,
+          );
           editorGraphHydrationBaselineRef.current = {
             storedGraph: {
               nodes: storedJsonTg.xflow?.nodes ?? [],

@@ -523,6 +523,7 @@ export type LangValidationIssue = {
 
 type LangValidationOptions = {
   intent?: LangNormalizationIntent;
+  supplementMissingEnglishForAnyLanguage?: boolean;
   translateZhToEn?: (text: string, path: string) => Promise<string | undefined>;
 };
 
@@ -702,7 +703,11 @@ async function normalizeLangEntries(
     orderedLangCodes.length > 0 &&
     orderedLangCodes.every((langCode) => isChineseLangCode(langCode));
   const shouldSupplementEnglishPlaceholder =
-    (options.intent ?? 'save') === 'validation' && hasOnlyChineseMeaningfulTexts && !englishEntry;
+    (options.intent ?? 'save') === 'validation' &&
+    !englishEntry &&
+    (options.supplementMissingEnglishForAnyLanguage
+      ? orderedLangCodes.length > 0
+      : hasOnlyChineseMeaningfulTexts);
 
   if (!englishEntry) {
     const translatedEnglish = await getValidEnglishTranslation(chineseEntry?.[TEXT_KEY]);
@@ -858,6 +863,14 @@ export async function normalizeLangPayloadBeforeSave(
     supplementedEnglishPlaceholderPaths: metadata.supplementedEnglishPlaceholderPaths,
     translatedPaths: metadata.translatedPaths,
   };
+}
+
+export async function normalizeLangPayloadForReadOnlyValidation(payload: any) {
+  const normalized = await normalizeLangPayloadBeforeSave(payload, {
+    intent: 'validation',
+    supplementMissingEnglishForAnyLanguage: true,
+  });
+  return removeEmptyObjects(normalized.payload);
 }
 
 const getLangValidationLocaleMessages = (locale: string) => {
