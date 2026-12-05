@@ -610,6 +610,8 @@ beforeEach(() => {
     getSelectedCells: jest.fn(() => []),
     isClipboardEmpty: jest.fn(() => true),
     paste: jest.fn(() => []),
+    removeEdge: jest.fn(),
+    getConnectedEdges: jest.fn(() => []),
     redo: jest.fn(),
     select: jest.fn(),
     undo: jest.fn(),
@@ -1306,7 +1308,7 @@ describe('ToolbarEdit', () => {
   });
 
   it('duplicates selected cells from the control actions and syncs graph state', async () => {
-    const selectedCell = { id: 'node-1' };
+    const selectedCell = { id: 'node-1', isNode: () => true };
     const pastedReferenceNode = {
       id: 'node-copy',
       isEdge: () => false,
@@ -1350,9 +1352,12 @@ describe('ToolbarEdit', () => {
   });
 
   it('copies selected cells and skips non-node or non-reference clipboard pastes', async () => {
-    const selectedCell = { id: 'node-1' };
+    const selectedCell = { id: 'node-1', isNode: () => true };
     const pastedEdge = {
+      id: 'dangling',
       isNode: () => false,
+      getSourceCellId: () => '',
+      getTargetCellId: () => '',
     };
     const pastedNonReferenceNode = {
       isEdge: () => false,
@@ -1406,7 +1411,106 @@ describe('ToolbarEdit', () => {
     expect(pastedNonReferenceNode.setData).not.toHaveBeenCalled();
     expect(pastedNonReferenceNode.addTools).not.toHaveBeenCalled();
     expect(mockGraph.cleanSelection).toHaveBeenCalled();
-    expect(mockGraph.select).toHaveBeenCalledWith([pastedEdge, pastedNonReferenceNode]);
+    expect(mockGraph.select).toHaveBeenCalledWith([pastedNonReferenceNode]);
+    expect(mockGraph.removeEdge).toHaveBeenCalledWith(pastedEdge, { ignoreHistory: true });
+    expect(mockGraph.copy).toHaveBeenLastCalledWith([pastedNonReferenceNode], {
+      deep: true,
+      useLocalStorage: false,
+    });
+  });
+
+  it('copies and duplicates only edges whose selected endpoints are both present', async () => {
+    const a = { id: 'a', isNode: () => true };
+    const b = { id: 'b', isNode: () => true };
+    const makeEdge = (id, source, target) => ({
+      id,
+      isNode: () => false,
+      getSourceCellId: () => source,
+      getTargetCellId: () => target,
+    });
+    const valid = makeEdge('valid', 'a', 'b');
+    mockGraph.getSelectedCells.mockReturnValue([
+      a,
+      b,
+      valid,
+      makeEdge('loop', 'a', 'a'),
+      makeEdge('outside', 'a', 'other'),
+    ]);
+    await renderVisibleToolbarEdit();
+    const copy = mockGraph.bindKey.mock.calls.find(([keys]) => keys.includes('meta+c'))[1];
+    act(() => copy({ preventDefault: jest.fn() }));
+    expect(mockGraph.copy).toHaveBeenLastCalledWith([a, b, valid], {
+      deep: true,
+      useLocalStorage: false,
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'control-duplicate' }));
+    expect(mockGraph.copy).toHaveBeenLastCalledWith([a, b, valid], {
+      deep: true,
+      useLocalStorage: false,
+    });
+    mockGraph.copy.mockClear();
+    mockGraph.getSelectedCells.mockReturnValue([valid]);
+    act(() => copy({ preventDefault: jest.fn() }));
+    await userEvent.click(screen.getByRole('button', { name: 'control-duplicate' }));
+    expect(mockGraph.copy).not.toHaveBeenCalled();
+  });
+
+  it('clears the clipboard after an entirely invalid edge paste', async () => {
+    const dangling = {
+      id: 'dangling',
+      isNode: () => false,
+      getSourceCellId: () => '',
+      getTargetCellId: () => '',
+    };
+    mockGraph.isClipboardEmpty.mockReturnValue(false);
+    mockGraph.paste.mockReturnValue([dangling]);
+    await renderVisibleToolbarEdit();
+    mockGraph.cleanClipboard.mockClear();
+    await userEvent.click(screen.getByRole('button', { name: 'control-paste' }));
+    expect(mockGraph.removeEdge).toHaveBeenCalledWith(dangling, { ignoreHistory: true });
+    expect(mockGraph.cleanClipboard).toHaveBeenCalledTimes(1);
+    expect(mockGraph.select).not.toHaveBeenCalled();
+  });
+
+  it('prunes invalid edges after both undo and redo before synchronizing', async () => {
+    const dangling = {
+      id: 'dangling',
+      getSourceCellId: () => 'missing',
+      getTargetCellId: () => 'node-2',
+    };
+    mockGraph.canUndo.mockReturnValue(true);
+    mockGraph.canRedo.mockReturnValue(true);
+    mockGraph.getEdges.mockReturnValue([dangling]);
+    mockGraph.getCellById.mockReturnValue(undefined);
+    await renderVisibleToolbarEdit();
+    await userEvent.click(screen.getByRole('button', { name: 'control-undo' }));
+    await userEvent.click(screen.getByRole('button', { name: 'control-redo' }));
+    expect(mockGraph.removeEdge).toHaveBeenCalledTimes(2);
+    expect(mockGraph.removeEdge).toHaveBeenCalledWith(dangling, { ignoreHistory: true });
+    const removes = mockGraph.removeEdge.mock.invocationCallOrder;
+    const syncs = mockSyncGraphData.mock.invocationCallOrder;
+    expect(removes[0]).toBeLessThan(syncs[0]);
+    expect(removes[1]).toBeLessThan(syncs[1]);
+  });
+
+  it('merges live node and edge selections and connected edges with the stored selection', async () => {
+    mockGraphStoreState.nodes[0].selected = true;
+    const liveNode = { id: 'live-node', isNode: () => true };
+    mockGraph.getSelectedCells.mockReturnValue([
+      liveNode,
+      { id: 'live-selected-edge', isNode: () => false },
+    ]);
+    mockGraph.getConnectedEdges.mockImplementation((cell) =>
+      cell === liveNode ? [{ id: 'live-connected' }] : [{ id: 'stored-connected' }],
+    );
+    render(<ToolbarEdit {...baseProps} />);
+    await userEvent.click(screen.getByRole('button', { name: 'delete-icon' }));
+    expect(mockRemoveNodes).toHaveBeenCalledWith(['node-1', 'live-node']);
+    expect(mockRemoveEdges).toHaveBeenCalledWith([
+      'live-connected',
+      'live-selected-edge',
+      'stored-connected',
+    ]);
   });
 
   it('executes undo and redo when history commands are available', async () => {
@@ -2281,11 +2385,17 @@ describe('ToolbarEdit', () => {
       },
     ];
 
+    mockGraph.getNodes.mockReturnValue([
+      { toJSON: () => ({ id: 'live-existing', x: 200, y: 100, width: 350, height: 80 }) },
+    ]);
     render(<ToolbarEdit {...baseProps} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'add-processes' }));
 
     await waitFor(() => expect(mockAddNodes).toHaveBeenCalledTimes(1));
+    expect(mockAddNodes.mock.calls[0][0][0]).toEqual(expect.objectContaining({ x: 200, y: 220 }));
+    const positions = mockAddNodes.mock.calls[0][0].map(({ x, y }) => `${x}:${y}`);
+    expect(new Set(positions).size).toBe(positions.length);
     expect(mockAddNodes).toHaveBeenCalledWith(
       expect.arrayContaining([
         expect.objectContaining({
@@ -2757,6 +2867,7 @@ describe('ToolbarEdit', () => {
     });
     mockGenLifeCycleModelData.mockReturnValue({
       nodes: [
+        { id: 'imported-upstream' },
         {
           id: 'imported-node',
           size: { width: 360 },
@@ -2782,6 +2893,7 @@ describe('ToolbarEdit', () => {
       edges: [
         {
           id: 'imported-edge',
+          source: { cell: 'imported-upstream' },
           target: { cell: 'imported-node', x: 1, y: 2 },
           data: { connection: { unbalancedAmount: 5, exchangeAmount: 6 } },
         },
@@ -2813,9 +2925,6 @@ describe('ToolbarEdit', () => {
             expect.objectContaining({
               id: 'imported-edge',
               labels: [expect.anything()],
-            }),
-            expect.objectContaining({
-              id: 'imported-edge-without-target',
             }),
           ]),
         }),
@@ -2941,7 +3050,7 @@ describe('ToolbarEdit', () => {
     );
   });
 
-  it('hydrates loaded graph ports and keeps edges without targets unchanged', async () => {
+  it('hydrates loaded graph ports and excludes edges without targets', async () => {
     mockGetLifeCycleModelDetail.mockResolvedValue({
       success: true,
       data: {
@@ -2964,6 +3073,7 @@ describe('ToolbarEdit', () => {
     });
     mockGenLifeCycleModelData.mockReturnValue({
       nodes: [
+        { id: 'loaded-upstream' },
         {
           id: 'loaded-node',
           size: { width: 280 },
@@ -2992,6 +3102,7 @@ describe('ToolbarEdit', () => {
       edges: [
         {
           id: 'loaded-edge',
+          source: { cell: 'loaded-upstream' },
           target: { cell: 'loaded-node', x: 10, y: 20 },
           data: { connection: { unbalancedAmount: 1, exchangeAmount: 2 } },
         },
@@ -3035,10 +3146,6 @@ describe('ToolbarEdit', () => {
               },
               target: { cell: 'loaded-node' },
               labels: [expect.anything()],
-            }),
-            expect.objectContaining({
-              id: 'loaded-edge-without-target',
-              selected: false,
             }),
           ]),
         }),

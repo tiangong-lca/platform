@@ -853,6 +853,36 @@ describe('review utilities', () => {
     expect((path.children[0] as any).versionUnderReview).toBeUndefined();
   });
 
+  it('skips empty reference parts and trims valid reference parts', async () => {
+    await checkVersions(
+      new Set([
+        ':01:flow data set',
+        ' \t :01:flow data set',
+        'flow::flow data set',
+        'flow: \n :flow data set',
+        'flow:01:',
+        'flow:01: \t ',
+      ]),
+    );
+    expect(mockGetRefDataByIds).not.toHaveBeenCalled();
+    mockGetRefDataByIds.mockResolvedValue({ data: [], success: true });
+    await checkVersions(new Set([' flow : 01 : flow data set ']));
+    expect(mockGetRefDataByIds).toHaveBeenCalledWith(['flow'], 'flows');
+  });
+
+  it('does not flag a released record whose version is absent', async () => {
+    mockGetRefDataByIds.mockResolvedValue({
+      success: true,
+      data: [{ id: 'flow', version: '', state_code: 100 }],
+    });
+    const path = new ReffPath(
+      { '@type': 'flow data set', '@refObjectId': 'flow', '@version': '1' },
+      true,
+    );
+    await checkVersions(new Set(['flow:1:flow data set']), path);
+    expect(path.findProblemNodes('review')).toEqual([]);
+  });
+
   it('fails checkVersions when a reference metadata query is unsuccessful', async () => {
     const queryError = { message: 'metadata unavailable' };
     mockGetRefDataByIds.mockResolvedValue({

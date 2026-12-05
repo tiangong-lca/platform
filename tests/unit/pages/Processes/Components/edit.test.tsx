@@ -120,6 +120,12 @@ jest.mock('@/services/processes/api', () => ({
 }));
 
 const mockGenProcessFromData = jest.fn();
+const mockNormalizeReadOnly = jest.fn(async (payload: any) => payload);
+jest.mock('@/services/general/util', () => ({
+  ...jest.requireActual('@/services/general/util'),
+  normalizeLangPayloadForReadOnlyValidation: (...args: any[]) => mockNormalizeReadOnly(...args),
+}));
+
 const mockGenProcessJsonOrdered = jest.fn();
 
 jest.mock('@/services/processes/util', () => ({
@@ -473,6 +479,7 @@ describe('ProcessEdit component', () => {
       },
     });
     mockGenProcessFromData.mockReturnValue({ ...processDataset });
+    mockNormalizeReadOnly.mockReset().mockImplementation(async (payload: any) => payload);
     mockGenProcessJsonOrdered.mockReset();
     mockGenProcessJsonOrdered.mockImplementation((_processId, processDetail) => ({
       processDataSet: processDetail,
@@ -2019,6 +2026,28 @@ describe('ProcessEdit component', () => {
     );
     expect(mockUpdateProcess).not.toHaveBeenCalled();
   });
+
+  it.each([false, true])(
+    'uses local normalized Process validation input with raw fallback=%s',
+    async (fallback) => {
+      const raw = { processDataSet: { original: true } };
+      const normalized = { processDataSet: { normalized: true } };
+      mockGenProcessJsonOrdered.mockReturnValue(raw);
+      mockNormalizeReadOnly.mockResolvedValue(fallback ? undefined : normalized);
+      render(<ProcessEdit {...baseProps} />);
+      fireEvent.click(screen.getByRole('button'));
+      await screen.findByRole('dialog', { name: 'Edit process' });
+      fireEvent.click(screen.getByRole('button', { name: 'Data Check' }));
+      await waitFor(() =>
+        expect(mockValidateDatasetWithSdk).toHaveBeenCalledWith(
+          'process data set',
+          fallback ? raw : normalized,
+        ),
+      );
+      expect(mockNormalizeReadOnly).toHaveBeenCalledWith(raw);
+      expect(mockUpdateProcess).not.toHaveBeenCalled();
+    },
+  );
 
   it('dismisses changed sdk field messages for the current process validation run', async () => {
     mockGenProcessJsonOrdered.mockImplementation((_id, processDetail) => ({

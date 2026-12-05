@@ -17,7 +17,7 @@ import type {
   ProcessExchangeData,
 } from '@/services/processes/data';
 import { genProcessFromData, genProcessNameJson } from '@/services/processes/util';
-import type { Edge as X6Edge, Node as X6Node } from '@antv/x6';
+import type { Graph, Edge as X6Edge, Node as X6Node } from '@antv/x6';
 import { getEdgeLabel, type EdgeLabelText } from './edge';
 import {
   getPortLabelWithAllocation,
@@ -194,6 +194,87 @@ export const normalizePastedReferenceCells = (
   });
 };
 
+export const selectCopyableCells = (cells: Array<X6Node | X6Edge>) => {
+  const selectedNodeIds = new Set(cells.filter((cell) => cell.isNode()).map((cell) => cell.id));
+  return cells.filter((cell) => {
+    if (cell.isNode()) return true;
+    const edge = cell as X6Edge;
+    const sourceId = edge.getSourceCellId();
+    const targetId = edge.getTargetCellId();
+    return sourceId !== targetId && selectedNodeIds.has(sourceId) && selectedNodeIds.has(targetId);
+  });
+};
+
+type EdgeValidationGraph = Pick<Graph, 'getCellById' | 'removeEdge' | 'getEdges'>;
+
+const isValidGraphEdge = (graph: EdgeValidationGraph, edge: X6Edge) => {
+  const sourceId = edge.getSourceCellId();
+  const targetId = edge.getTargetCellId();
+  if (!sourceId?.trim() || !targetId?.trim() || sourceId === targetId) return false;
+  const source = graph.getCellById(sourceId);
+  const target = graph.getCellById(targetId);
+  if (!source?.isNode() || !target?.isNode()) return false;
+  const sourcePortId = edge.getSourcePortId();
+  const targetPortId = edge.getTargetPortId();
+  return (
+    (!sourcePortId || typeof source.hasPort !== 'function' || source.hasPort(sourcePortId)) &&
+    (!targetPortId || typeof target.hasPort !== 'function' || target.hasPort(targetPortId))
+  );
+};
+
+const removeGraphEdge = (graph: EdgeValidationGraph, edge: X6Edge) =>
+  graph.removeEdge(edge, { ignoreHistory: true });
+
+export const sanitizePastedCells = ({
+  graph,
+  cells,
+  buildNodeTools,
+  fallbackWidth,
+}: {
+  graph: EdgeValidationGraph;
+  cells: Array<X6Node | X6Edge>;
+  buildNodeTools: Parameters<typeof normalizePastedReferenceCells>[1];
+  fallbackWidth: number;
+}) => {
+  normalizePastedReferenceCells(cells, buildNodeTools, fallbackWidth);
+  let removedInvalidEdges = false;
+  const validCells = cells.filter((cell) => {
+    if (cell.isNode()) return true;
+    const edge = cell as X6Edge;
+    if (!isValidGraphEdge(graph, edge)) {
+      removeGraphEdge(graph, edge);
+      removedInvalidEdges = true;
+      return false;
+    }
+    edge.setLabels([], { ignoreHistory: true });
+    const edgeData = edge.getData() as LifeCycleModelGraphEdge['data'];
+    edge.setData(
+      {
+        ...edgeData,
+        node: {
+          ...edgeData?.node,
+          sourceNodeID: edge.getSourceCellId(),
+          targetNodeID: edge.getTargetCellId(),
+        },
+      },
+      { ignoreHistory: true },
+    );
+    return true;
+  });
+  return { validCells, removedInvalidEdges };
+};
+
+export const pruneDanglingEdgesFromGraph = (graph: EdgeValidationGraph) => {
+  const removedIds: string[] = [];
+  graph.getEdges().forEach((edge) => {
+    if (!isValidGraphEdge(graph, edge)) {
+      removeGraphEdge(graph, edge);
+      removedIds.push(edge.id);
+    }
+  });
+  return removedIds;
+};
+
 export const resolveDeleteSelection = (
   nodes: GraphNodeLike[],
   edges: GraphEdgeLike[],
@@ -315,6 +396,35 @@ export const buildPortSelectionUpdate = ({
   };
 };
 
+const PROCESS_NODE_ROWS_PER_COLUMN = 5;
+const PROCESS_NODE_ROW_GAP = 40;
+const PROCESS_NODE_COL_GAP = 60;
+const PROCESS_NODE_COLLISION_PADDING = 12;
+
+type ProcessNodeBounds = { x: number; y: number; width: number; height: number };
+
+export const resolveNextProcessNodePosition = (
+  occupiedBounds: ProcessNodeBounds[],
+  nodeWidth: number,
+  nodeHeight: number,
+  baseX: number,
+  baseY: number,
+) => {
+  for (let index = 0; ; index += 1) {
+    const x =
+      baseX + Math.floor(index / PROCESS_NODE_ROWS_PER_COLUMN) * (nodeWidth + PROCESS_NODE_COL_GAP);
+    const y = baseY + (index % PROCESS_NODE_ROWS_PER_COLUMN) * (nodeHeight + PROCESS_NODE_ROW_GAP);
+    const collides = occupiedBounds.some(
+      (bounds) =>
+        x < bounds.x + bounds.width + PROCESS_NODE_COLLISION_PADDING &&
+        x + nodeWidth + PROCESS_NODE_COLLISION_PADDING > bounds.x &&
+        y < bounds.y + bounds.height + PROCESS_NODE_COLLISION_PADDING &&
+        y + nodeHeight + PROCESS_NODE_COLLISION_PADDING > bounds.y,
+    );
+    if (!collides) return { x, y };
+  }
+};
+
 export const buildProcessNodesFromDetails = ({
   details,
   nodeCount,
@@ -327,14 +437,28 @@ export const buildProcessNodesFromDetails = ({
   outputFlowTool,
   token,
   lang,
+  existingNodes = [],
 }: ToolbarToolContext & {
   details: ProcessDetailByVersionItem[];
   nodeCount: number;
   nodeTemplate: LifeCycleModelGraphNode;
   portsTemplate: LifeCycleModelGraphNode['ports'];
   createId: () => string;
-}) =>
-  details.map((data, index) => {
+  existingNodes?: LifeCycleModelGraphNode[];
+}) => {
+  const nodeWidth = getNodeWidth(nodeTemplate, 350);
+  const nodeHeight = nodeTemplate.size?.height ?? nodeTemplate.height ?? 80;
+  const templatePosition = nodeTemplate.position as { x?: number; y?: number } | undefined;
+  const occupiedBounds = existingNodes.map((node) => {
+    const position = node.position as { x?: number; y?: number } | undefined;
+    return {
+      x: position?.x ?? node.x ?? 0,
+      y: position?.y ?? node.y ?? 0,
+      width: getNodeWidth(node, nodeWidth),
+      height: node.size?.height ?? node.height ?? nodeHeight,
+    };
+  });
+  return details.map((data, index) => {
     const exchange = (genProcessFromData(data?.json?.processDataSet ?? {})?.exchanges?.exchange ??
       []) as ProcessExchangeData[];
     const refExchange = exchange.find((item) => item?.quantitativeReference === true);
@@ -386,8 +510,18 @@ export const buildProcessNodesFromDetails = ({
       quantitativeReference: isReference ? '1' : '0',
     };
 
+    const position = resolveNextProcessNodePosition(
+      occupiedBounds,
+      nodeWidth,
+      nodeHeight,
+      templatePosition?.x ?? nodeTemplate.x ?? 200,
+      templatePosition?.y ?? nodeTemplate.y ?? 100,
+    );
+    occupiedBounds.push({ ...position, width: nodeWidth, height: nodeHeight });
     return {
       ...nodeTemplate,
+      ...position,
+      ...(templatePosition ? { position } : {}),
       id: createId(),
       data: nodeData,
       tools: buildProcessNodeTools({
@@ -408,6 +542,7 @@ export const buildProcessNodesFromDetails = ({
       },
     } satisfies LifeCycleModelGraphNode;
   });
+};
 
 export const buildUpdatedNodeReferencePayload = ({
   node,
@@ -783,37 +918,51 @@ export const hydrateEditorEdges = (
   edges: LifeCycleModelGraphEdge[],
   token: LifeCycleModelThemeToken,
   edgeLabelText?: EdgeLabelText,
+  validNodeIds?: Set<string>,
 ) =>
-  edges.map((edge) => {
-    if (edge.target) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { x, y, ...targetRest } = edge.target as { [key: string]: unknown };
-      const label = getEdgeLabel(
-        token,
-        edge?.data?.connection?.unbalancedAmount as number,
-        edge?.data?.connection?.exchangeAmount as number,
-        edgeLabelText,
+  edges
+    .filter((edge) => {
+      if (!validNodeIds) return true;
+      const sourceId = edge.source?.cell;
+      const targetId = edge.target?.cell;
+      return Boolean(
+        sourceId &&
+        targetId &&
+        sourceId !== targetId &&
+        validNodeIds.has(sourceId) &&
+        validNodeIds.has(targetId),
       );
+    })
+    .map((edge) => {
+      if (edge.target) {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { x, y, ...targetRest } = edge.target as { [key: string]: unknown };
+        const label = getEdgeLabel(
+          token,
+          edge?.data?.connection?.unbalancedAmount as number,
+          edge?.data?.connection?.exchangeAmount as number,
+          edgeLabelText,
+        );
+
+        return {
+          ...edge,
+          selected: false,
+          labels: [label],
+          attrs: {
+            line: {
+              stroke: token.colorPrimary,
+              strokeWidth: 1,
+            },
+          },
+          target: targetRest,
+        };
+      }
 
       return {
         ...edge,
         selected: false,
-        labels: [label],
-        attrs: {
-          line: {
-            stroke: token.colorPrimary,
-            strokeWidth: 1,
-          },
-        },
-        target: targetRest,
       };
-    }
-
-    return {
-      ...edge,
-      selected: false,
-    };
-  });
+    });
 
 export const buildEmptyCreateInfoData = ({
   currentDateTime,

@@ -52,7 +52,6 @@ import {
 import { formatDataCheckErrorWithSections } from '@/pages/Utils/validation/feedbackMessages';
 import { validateVisibleFormFields } from '@/pages/Utils/validation/formSupport';
 import { formatDatasetTabLabel } from '@/pages/Utils/validation/tabMessages';
-import { normalizeLangPayloadForSave } from '@/services/general/api';
 import { getLifeCycleModelDetail } from '@/services/lifeCycleModels/api';
 import type {
   LifeCycleModelCheckDataOptions,
@@ -66,7 +65,7 @@ import type {
   LifeCycleModelValidationIssue,
 } from '@/services/lifeCycleModels/data';
 import { genLifeCycleModelJsonOrdered } from '@/services/lifeCycleModels/util';
-import { jsonToList } from '@/services/general/util';
+import { jsonToList, normalizeLangPayloadForReadOnlyValidation } from '@/services/general/util';
 import { getProcessDetail } from '@/services/processes/api';
 import { getUserTeamId } from '@/services/roles/api';
 
@@ -98,20 +97,14 @@ type ValidationPayload = LifeCycleModelFormState & {
 const buildSdkValidationDataset = async ({
   modelId,
   payload,
-  skipLangNormalization = false,
 }: {
   modelId: string;
   payload: ValidationPayload;
-  skipLangNormalization?: boolean;
 }) => {
   const rawLifeCycleModelJsonOrdered = genLifeCycleModelJsonOrdered(modelId, payload);
-  const normalizedLifeCycleModelJsonOrdered = skipLangNormalization
-    ? rawLifeCycleModelJsonOrdered
-    : ((
-        await normalizeLangPayloadForSave(rawLifeCycleModelJsonOrdered, {
-          intent: 'validation',
-        })
-      )?.payload ?? rawLifeCycleModelJsonOrdered);
+  const normalizedLifeCycleModelJsonOrdered =
+    (await normalizeLangPayloadForReadOnlyValidation(rawLifeCycleModelJsonOrdered)) ??
+    rawLifeCycleModelJsonOrdered;
 
   return normalizedLifeCycleModelJsonOrdered;
 };
@@ -350,6 +343,10 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
       const validationSnapshot = options?.validationSnapshot;
       const validationModelId = validationSnapshot?.modelId ?? data.id ?? '';
       const validationVersion = validationSnapshot?.version ?? data.version ?? '';
+      const hasPersistedModelIdentity =
+        action !== 'create' &&
+        Boolean(validationModelId.trim()) &&
+        Boolean(validationVersion.trim());
       setSpinning(true);
       onProcessInstanceValidationChange([]);
       if (validationSnapshot?.payload) {
@@ -394,10 +391,9 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
       const nonExistentRef: refDataType[] = [];
       const allRefs = new Set<string>();
 
-      const modelDetailResp: LifeCycleModelDetailResponse = await getLifeCycleModelDetail(
-        validationModelId,
-        validationVersion,
-      );
+      const modelDetailResp: LifeCycleModelDetailResponse = hasPersistedModelIdentity
+        ? await getLifeCycleModelDetail(validationModelId, validationVersion)
+        : { data: {}, success: false };
       const currentModelDetail = modelDetailResp.success ? modelDetailResp.data : undefined;
       modelDetailRef.current = currentModelDetail;
       if (
@@ -440,7 +436,6 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
       const orderedValidationDataset = await buildSdkValidationDataset({
         modelId: validationModelId,
         payload: sdkValidationSource,
-        skipLangNormalization: Boolean(validationSnapshot?.payload),
       });
       const sdkValidation = validateDatasetWithSdk(
         'lifeCycleModel data set',
@@ -547,12 +542,21 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
           rootRef,
         },
       );
-      allRefs.add(`${validationModelId}:${validationVersion}:lifeCycleModel data set`);
+      if (hasPersistedModelIdentity) {
+        allRefs.add(`${validationModelId}:${validationVersion}:lifeCycleModel data set`);
+      }
       if (sameProcressWithModel) {
         allRefs.add(`${primaryRef!.id}:${primaryRef!.version}:process data set`);
       }
       const versionCheck = await checkVersions(allRefs, path);
-      if (versionCheck?.success === false) {
+      const hasVersionCheckFailure = versionCheck?.success === false;
+      const hasCollectedValidationIssues =
+        !currentDatasetValid ||
+        issues.length > 0 ||
+        sdkIssueDetails.length > 0 ||
+        nonExistentRef.length > 0 ||
+        unRuleVerification.length > 0;
+      if (hasVersionCheckFailure && !hasCollectedValidationIssues) {
         if (!silent) {
           message.error(
             intl.formatMessage({
@@ -613,6 +617,7 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
         });
       }
       if (
+        !hasVersionCheckFailure &&
         currentDatasetValid &&
         nonExistentRef?.length === 0 &&
         unRuleVerification.length === 0 &&
