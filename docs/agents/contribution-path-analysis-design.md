@@ -20,8 +20,8 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-11-22
-lastReviewedCommit: 667189da891fb045e816205a3641e9b482279e23
+lastReviewedAt: 2026-12-05
+lastReviewedCommit: f33109b56ec22634c02a42dea448587a670df1b9
 lastReviewedNote: 'Platform #1559. Reviewed the distinction between canvas navigation and contribution-path computation.'
 ---
 

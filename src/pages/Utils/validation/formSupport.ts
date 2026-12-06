@@ -1,4 +1,5 @@
 import type { ValidationIssueSdkDetail } from '@/pages/Utils/review';
+import { REQUIRED_CONTENT_LANGUAGES } from '@/services/general/contentLanguageRegistry';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { useEffect, useMemo, useRef } from 'react';
 import {
@@ -139,6 +140,42 @@ const stringifySdkFormName = (name?: Array<string | number>) => {
   return name.map(String).join('.');
 };
 
+const normalizeContentLang = (value: unknown) =>
+  typeof value === 'string' ? value.trim().toLowerCase() : '';
+
+export const resolveSdkValidationTargetFieldName = (
+  formInstance: ProFormInstance | undefined,
+  fieldName: Array<string | number>,
+  validationCode?: string,
+) => {
+  if (
+    validationCode === 'required_missing' &&
+    fieldName.length >= 2 &&
+    fieldName[fieldName.length - 1] === '#text' &&
+    fieldName[fieldName.length - 2] === 0 &&
+    typeof formInstance?.getFieldValue === 'function'
+  ) {
+    const listPath = fieldName.slice(0, -2);
+    const listValue = formInstance.getFieldValue(listPath);
+    if (Array.isArray(listValue) && listValue.length > 1) {
+      const firstLanguage = normalizeContentLang(listValue[0]?.['@xml:lang']);
+      if (
+        firstLanguage &&
+        !REQUIRED_CONTENT_LANGUAGES.some((language) => language === firstLanguage)
+      ) {
+        const requiredIndex = listValue.findIndex((item) => {
+          const itemLanguage = normalizeContentLang(item?.['@xml:lang']);
+          return REQUIRED_CONTENT_LANGUAGES.some((language) => language === itemLanguage);
+        });
+        if (requiredIndex > 0) {
+          return [...listPath, requiredIndex, '#text'];
+        }
+      }
+    }
+  }
+  return fieldName;
+};
+
 export const useDatasetSdkValidationFormSupport = ({
   activeTabKey,
   formRef,
@@ -247,7 +284,31 @@ export const useDatasetSdkValidationFormSupport = ({
     }
 
     const previousEntries = rootSdkFieldMessagesRef.current;
-    const nextEntries = sdkRootFieldMessages;
+    const nextEntries = new Map<
+      string,
+      { entries: SdkFieldMessageEntry[]; name: Array<string | number> }
+    >();
+    sdkRootFieldMessages.forEach(({ entries, name }) => {
+      entries.forEach((entry) => {
+        const fieldName = resolveSdkValidationTargetFieldName(
+          formInstance,
+          name,
+          entry.validationCode,
+        );
+        const key = stringifySdkFormName(fieldName);
+        const resolved = nextEntries.get(key);
+        if (!resolved) {
+          nextEntries.set(key, { entries: [entry], name: fieldName });
+        } else if (
+          !resolved.entries.some(
+            (existing) =>
+              existing.text === entry.text && existing.validationCode === entry.validationCode,
+          )
+        ) {
+          resolved.entries.push(entry);
+        }
+      });
+    });
     const changedFieldData = new Set<string>();
     const fieldStates: Array<{ errors: string[]; name: Array<string | number> }> = [];
     const appliedEntries = new Map<
@@ -357,7 +418,14 @@ export const useDatasetSdkValidationFormSupport = ({
     }
 
     const timer = window.setTimeout(() => {
-      formInstance.scrollToField(fieldName, { focus: true });
+      formInstance.scrollToField(
+        resolveSdkValidationTargetFieldName(
+          formInstance,
+          fieldName,
+          sdkValidationFocus.validationCode,
+        ),
+        { focus: true },
+      );
     }, 0);
 
     return () => {
