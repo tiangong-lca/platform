@@ -44,7 +44,7 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-06
-lastReviewedCommit: 52cc7fdd8ae4c935801be8c115a8e2eff95fb192
+lastReviewedCommit: 66f65ecc191dd3f76ccc45098fe8a9bf1796213c
 lastReviewedNote: 'Reviewed routing artifact diagnostics and the production consent bridge readback.'
 ---
 

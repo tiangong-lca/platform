@@ -6,6 +6,10 @@ import {
 } from '@/pages/Utils/validation/sdkDetails';
 import { resolveContentLanguage } from '@/services/general/contentLanguageRegistry';
 import { getLangText } from '@/services/general/util';
+import type {
+  LifeCycleModelGraphEdge,
+  LifeCycleModelGraphNode,
+} from '@/services/lifeCycleModels/data';
 
 const LIFECYCLEMODEL_REQUIRED_LANG_TEXT_FIELDS = new Set<string>([
   'lifeCycleModelInformation.dataSetInformation.name.baseName',
@@ -52,6 +56,8 @@ const LIFECYCLEMODEL_PROCESS_INSTANCE_PATH_PREFIX = [
   'processes',
   'processInstance',
 ] as const;
+
+const MULTIPLICATION_FACTOR_KEY = '@multiplicationFactor';
 
 const normalizeString = (value?: string | null) =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined;
@@ -220,6 +226,155 @@ export const normalizeLifeCycleModelProcessInstanceSdkValidationDetails = (
     const normalizedDetail = toProcessInstanceFieldDetail(detail, orderedJson, locale);
 
     return normalizedDetail ? [normalizedDetail] : [];
+  });
+};
+
+export const collectConnectedProcessInstanceInternalIds = (
+  nodes: LifeCycleModelGraphNode[] = [],
+  edges: LifeCycleModelGraphEdge[] = [],
+): Set<string> => {
+  const validNodeIds = new Set<string>();
+  const nodeById = new Map<string, LifeCycleModelGraphNode>();
+  const queue: string[] = [];
+
+  nodes.forEach((node) => {
+    const nodeId = normalizeString(node?.id);
+    if (!nodeId) {
+      return;
+    }
+    validNodeIds.add(nodeId);
+    nodeById.set(nodeId, node);
+    if (node?.data?.quantitativeReference === '1') {
+      queue.push(nodeId);
+    }
+  });
+
+  if (queue.length === 0) {
+    return new Set<string>();
+  }
+
+  const adjacency = new Map<string, string[]>();
+  const addNeighbor = (fromId: string, toId: string) => {
+    const neighbors = adjacency.get(fromId);
+    if (neighbors) {
+      neighbors.push(toId);
+    } else {
+      adjacency.set(fromId, [toId]);
+    }
+  };
+
+  edges.forEach((edge) => {
+    const sourceId = normalizeString(edge?.source?.cell);
+    const targetId = normalizeString(edge?.target?.cell);
+    if (!sourceId || !targetId || sourceId === targetId) {
+      return;
+    }
+    if (!validNodeIds.has(sourceId) || !validNodeIds.has(targetId)) {
+      return;
+    }
+    addNeighbor(sourceId, targetId);
+    addNeighbor(targetId, sourceId);
+  });
+
+  const visited = new Set<string>(queue);
+  for (let head = 0; head < queue.length; head += 1) {
+    const currentId = queue[head];
+    const neighbors = adjacency.get(currentId) ?? [];
+    neighbors.forEach((neighborId) => {
+      if (!visited.has(neighborId)) {
+        visited.add(neighborId);
+        queue.push(neighborId);
+      }
+    });
+  }
+
+  const connectedInternalIds = new Set<string>();
+  visited.forEach((nodeId) => {
+    const node = nodeById.get(nodeId);
+    const rawIndex = node?.data?.index;
+    const internalId = normalizeString(
+      rawIndex === undefined || rawIndex === null ? undefined : String(rawIndex),
+    );
+    if (internalId) {
+      connectedInternalIds.add(internalId);
+    }
+  });
+
+  return connectedInternalIds;
+};
+
+const resolveProcessInstanceForMultiplicationFactorIssue = (
+  issuePath: PropertyKey[] | string | undefined,
+  processInstances: any[],
+) => {
+  const rawPath = toPathArray(issuePath);
+  const segments = rawPath[0] === 'lifeCycleModelDataSet' ? rawPath.slice(1) : rawPath;
+  const hasPrefix = LIFECYCLEMODEL_PROCESS_INSTANCE_PATH_PREFIX.every(
+    (segment, index) => segments[index] === segment,
+  );
+  if (!hasPrefix) {
+    return undefined;
+  }
+
+  if (
+    segments.length === 6 &&
+    typeof segments[4] === 'number' &&
+    segments[5] === MULTIPLICATION_FACTOR_KEY
+  ) {
+    return processInstances[segments[4]];
+  }
+
+  if (
+    segments.length === 5 &&
+    segments[4] === MULTIPLICATION_FACTOR_KEY &&
+    processInstances.length === 1
+  ) {
+    return processInstances[0];
+  }
+
+  return undefined;
+};
+
+export const filterConnectedUncalculatedMultiplicationFactorIssues = <
+  T extends { path?: PropertyKey[] | string },
+>(
+  issues: T[],
+  orderedJson: any,
+  graph: { nodes?: LifeCycleModelGraphNode[]; edges?: LifeCycleModelGraphEdge[] } = {},
+): T[] => {
+  const connectedInternalIds = collectConnectedProcessInstanceInternalIds(graph.nodes, graph.edges);
+  if (connectedInternalIds.size === 0) {
+    return issues;
+  }
+
+  const processInstances = toProcessInstanceList(
+    orderedJson?.lifeCycleModelDataSet?.lifeCycleModelInformation?.technology?.processes
+      ?.processInstance,
+  );
+
+  return issues.filter((issue) => {
+    const processInstance = resolveProcessInstanceForMultiplicationFactorIssue(
+      issue?.path,
+      processInstances,
+    );
+    if (!processInstance) {
+      return true;
+    }
+
+    const factor = processInstance[MULTIPLICATION_FACTOR_KEY];
+    const isMissingFactor =
+      factor === undefined ||
+      factor === null ||
+      (typeof factor === 'string' && factor.trim() === '');
+    if (!isMissingFactor) {
+      return true;
+    }
+
+    const rawInternalId = processInstance['@dataSetInternalID'];
+    const internalId = normalizeString(
+      rawInternalId === undefined || rawInternalId === null ? undefined : String(rawInternalId),
+    );
+    return !(internalId && connectedInternalIds.has(internalId));
   });
 };
 

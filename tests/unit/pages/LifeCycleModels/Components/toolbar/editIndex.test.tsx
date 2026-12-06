@@ -4346,4 +4346,133 @@ describe('ToolbarEdit', () => {
     expect(mockUpdateLifeCycleModel).not.toHaveBeenCalled();
     expect(mockCreateLifeCycleModel).not.toHaveBeenCalled();
   });
+
+  it('syncs saved processInstance multipliers on save and recovery and preserves hydrated node indices in currentValidationSnapshot', async () => {
+    const syncedProcessInstances = [{ '@dataSetInternalID': '5', '@multiplicationFactor': '1.25' }];
+    mockGenLifeCycleModelData.mockReturnValueOnce({
+      nodes: [{ id: 'node-1', data: { index: '5', id: 'proc-1', version: '1.0' } }],
+      edges: [],
+    });
+    mockGetLifeCycleModelDetail.mockResolvedValueOnce({
+      success: true,
+      data: {
+        id: 'model-1',
+        version: '1.0',
+        json: { lifeCycleModelDataSet: {} },
+        json_tg: {
+          xflow: {
+            nodes: [{ id: 'node-1', data: { index: '5', id: 'proc-1', version: '1.0' } }],
+            edges: [],
+          },
+        },
+      },
+    });
+    mockUpdateLifeCycleModel
+      .mockResolvedValueOnce({
+        ok: true,
+        modelId: 'model-1',
+        version: '1.0',
+        bundleRevision: 'rev-1',
+        lifecycleModel: {
+          id: 'model-1',
+          version: '1.0',
+          json: {
+            lifeCycleModelDataSet: {
+              lifeCycleModelInformation: {
+                technology: { processes: { processInstance: syncedProcessInstances } },
+              },
+            },
+          },
+          json_tg: { xflow: { nodes: [], edges: [] } },
+        },
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'SAVE_STATUS_UNKNOWN',
+        message: 'Unknown save',
+        pendingBundleOperation: { modelId: 'model-1', version: '1.0', operationId: 'op-1' },
+      });
+
+    const recoveredProcessInstances = [
+      { '@dataSetInternalID': '5', '@multiplicationFactor': '2.5' },
+    ];
+    mockRecoverLifecycleModelSave.mockResolvedValueOnce({
+      ok: true,
+      modelId: 'model-1',
+      version: '1.0',
+      bundleRevision: 'rev-2',
+      lifecycleModel: {
+        id: 'model-1',
+        version: '1.0',
+        json: {
+          lifeCycleModelDataSet: {
+            lifeCycleModelInformation: {
+              technology: { processes: { processInstance: recoveredProcessInstances } },
+            },
+          },
+        },
+      },
+    });
+
+    await renderVisibleToolbarEdit();
+    await userEvent.click(screen.getByRole('button', { name: 'save-icon' }));
+    await userEvent.click(screen.getByRole('button', { name: 'check-icon' }));
+
+    await waitFor(() =>
+      expect(mockToolbarHandleCheckData).toHaveBeenLastCalledWith(
+        'checkData',
+        expect.any(Array),
+        expect.any(Array),
+        expect.objectContaining({
+          validationSnapshot: expect.objectContaining({
+            payload: expect.objectContaining({
+              lifeCycleModelInformation: expect.objectContaining({
+                technology: expect.objectContaining({
+                  processes: expect.objectContaining({
+                    processInstance: syncedProcessInstances,
+                  }),
+                }),
+              }),
+              model: expect.objectContaining({
+                nodes: expect.arrayContaining([
+                  expect.objectContaining({
+                    id: 'node-1',
+                    data: expect.objectContaining({ index: '5' }),
+                  }),
+                ]),
+              }),
+            }),
+          }),
+        }),
+      ),
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'save-icon' }));
+    await waitFor(() => expect(mockUpdateLifeCycleModel).toHaveBeenCalledTimes(2));
+
+    await userEvent.click(screen.getByRole('button', { name: 'save-icon' }));
+    await waitFor(() => expect(mockRecoverLifecycleModelSave).toHaveBeenCalledTimes(1));
+
+    await userEvent.click(screen.getByRole('button', { name: 'check-icon' }));
+    await waitFor(() =>
+      expect(mockToolbarHandleCheckData).toHaveBeenLastCalledWith(
+        'checkData',
+        expect.any(Array),
+        expect.any(Array),
+        expect.objectContaining({
+          validationSnapshot: expect.objectContaining({
+            payload: expect.objectContaining({
+              lifeCycleModelInformation: expect.objectContaining({
+                technology: expect.objectContaining({
+                  processes: expect.objectContaining({
+                    processInstance: recoveredProcessInstances,
+                  }),
+                }),
+              }),
+            }),
+          }),
+        }),
+      ),
+    );
+  });
 });

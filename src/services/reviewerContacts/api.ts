@@ -3,6 +3,7 @@ import { genContactJsonOrdered } from '@/services/contacts/util';
 import { getTeamIdByUserId, normalizeLangPayloadForSave } from '@/services/general/api';
 import { supabase } from '@/services/supabase';
 import { FunctionRegion } from '@supabase/supabase-js';
+import { v4 as uuidv4 } from 'uuid';
 
 export type ReviewerContactStatus = {
   status: 'missing' | 'invalid' | 'ready';
@@ -25,6 +26,13 @@ export async function getReviewerContactStatus(): Promise<{
   if (result.error) return { data: null, error: result.error };
   if (result.data?.ok === false) return { data: null, error: result.data };
   return { data: result.data?.data ?? null, error: null };
+}
+
+function createReviewerContactOperationId(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID();
+  }
+  return uuidv4();
 }
 
 export async function activateReviewerContact(input: {
@@ -84,7 +92,7 @@ export async function activateReviewerContact(input: {
       jsonOrdered,
       bind: input.bind,
       expectedContact: input.expectedContact,
-      operationId: crypto.randomUUID(),
+      operationId: createReviewerContactOperationId(),
     },
     region: FunctionRegion.UsEast1,
   });

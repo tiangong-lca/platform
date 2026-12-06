@@ -1,4 +1,6 @@
 import {
+  collectConnectedProcessInstanceInternalIds,
+  filterConnectedUncalculatedMultiplicationFactorIssues,
   getLifeCycleModelSdkIssueTabName,
   lifeCycleModelSdkValidationTestUtils,
   normalizeLifeCycleModelProcessInstanceSdkValidationDetails,
@@ -555,5 +557,240 @@ describe('LifeCycleModels sdkValidation', () => {
         processInstanceLabel: 'node-3',
       }),
     ]);
+  });
+
+  it('collects connected process instance internal ids from reference nodes across undirected valid edges', () => {
+    expect(collectConnectedProcessInstanceInternalIds()).toEqual(new Set());
+
+    expect(
+      collectConnectedProcessInstanceInternalIds([
+        { id: '  ', data: { quantitativeReference: '1', index: '0' } } as any,
+        { id: 'n-nonref', data: { quantitativeReference: '0', index: '1' } } as any,
+      ]),
+    ).toEqual(new Set());
+
+    const connected = collectConnectedProcessInstanceInternalIds(
+      [
+        { id: 'ref-a', data: { quantitativeReference: '1', index: '0' } } as any,
+        { id: 'proc-b', data: { quantitativeReference: '0', index: '1' } } as any,
+        { id: 'proc-c', data: { quantitativeReference: '0', index: 2 } } as any,
+        { id: 'proc-no-idx', data: { quantitativeReference: '0', index: null } } as any,
+        { id: 'isolated-d', data: { quantitativeReference: '0', index: '4' } } as any,
+      ],
+      [
+        { source: { cell: '' }, target: { cell: 'proc-b' } } as any,
+        { source: { cell: 'ref-a' }, target: { cell: '' } } as any,
+        { source: { cell: 'ref-a' }, target: { cell: 'ref-a' } } as any,
+        { source: { cell: 'missing' }, target: { cell: 'proc-b' } } as any,
+        { source: { cell: 'ref-a' }, target: { cell: 'missing' } } as any,
+        { source: { cell: 'ref-a' }, target: { cell: 'proc-b' } } as any,
+        { source: { cell: 'proc-c' }, target: { cell: 'ref-a' } } as any,
+        { source: { cell: 'proc-b' }, target: { cell: 'proc-c' } } as any,
+        { source: { cell: 'proc-b' }, target: { cell: 'proc-no-idx' } } as any,
+      ],
+    );
+
+    expect(connected).toEqual(new Set(['0', '1', '2']));
+  });
+
+  it('filters missing @multiplicationFactor issues only for connected nodes with uncalculated factors', () => {
+    const baseIssues = [
+      undefined,
+      {
+        code: 'required_missing',
+        path: [
+          'lifeCycleModelDataSet',
+          'lifeCycleModelInformation',
+          'dataSetInformation',
+          'name',
+          'baseName',
+        ],
+      },
+      {
+        code: 'required_missing',
+        path: [
+          'lifeCycleModelInformation',
+          'technology',
+          'processes',
+          'processInstance',
+          0,
+          '@multiplicationFactor',
+        ],
+      },
+      {
+        code: 'required_missing',
+        path: [
+          'lifeCycleModelDataSet',
+          'lifeCycleModelInformation',
+          'technology',
+          'processes',
+          'processInstance',
+          1,
+          '@multiplicationFactor',
+        ],
+      },
+      {
+        code: 'invalid_type',
+        path: [
+          'lifeCycleModelDataSet',
+          'lifeCycleModelInformation',
+          'technology',
+          'processes',
+          'processInstance',
+          2,
+          '@multiplicationFactor',
+        ],
+      },
+      {
+        code: 'required_missing',
+        path: [
+          'lifeCycleModelDataSet',
+          'lifeCycleModelInformation',
+          'technology',
+          'processes',
+          'processInstance',
+          3,
+          '@multiplicationFactor',
+        ],
+      },
+      {
+        code: 'required_missing',
+        path: [
+          'lifeCycleModelDataSet',
+          'lifeCycleModelInformation',
+          'technology',
+          'processes',
+          'processInstance',
+          4,
+          '@multiplicationFactor',
+        ],
+      },
+      {
+        code: 'required_missing',
+        path: [
+          'lifeCycleModelDataSet',
+          'lifeCycleModelInformation',
+          'technology',
+          'processes',
+          'processInstance',
+          'referenceToProcess',
+        ],
+      },
+    ];
+
+    expect(filterConnectedUncalculatedMultiplicationFactorIssues(baseIssues as any, {})).toBe(
+      baseIssues,
+    );
+
+    const orderedJson = {
+      lifeCycleModelDataSet: {
+        lifeCycleModelInformation: {
+          technology: {
+            processes: {
+              processInstance: [
+                { '@dataSetInternalID': '0', '@multiplicationFactor': undefined },
+                { '@dataSetInternalID': '1', '@multiplicationFactor': '   ' },
+                { '@dataSetInternalID': '2', '@multiplicationFactor': 'not-a-number' },
+                { '@dataSetInternalID': '9', '@multiplicationFactor': null },
+                { '@dataSetInternalID': null, '@multiplicationFactor': undefined },
+              ],
+            },
+          },
+        },
+      },
+    };
+    const graph = {
+      nodes: [
+        { id: 'n0', data: { quantitativeReference: '1', index: '0' } } as any,
+        { id: 'n1', data: { quantitativeReference: '0', index: '1' } } as any,
+        { id: 'n2', data: { quantitativeReference: '0', index: '2' } } as any,
+      ],
+      edges: [
+        { source: { cell: 'n0' }, target: { cell: 'n1' } } as any,
+        { source: { cell: 'n0' }, target: { cell: 'n2' } } as any,
+      ],
+    };
+
+    const remaining = filterConnectedUncalculatedMultiplicationFactorIssues(
+      baseIssues as any,
+      orderedJson,
+      graph,
+    );
+    expect(remaining.map((issue) => (issue as any)?.path)).toEqual([
+      undefined,
+      [
+        'lifeCycleModelDataSet',
+        'lifeCycleModelInformation',
+        'dataSetInformation',
+        'name',
+        'baseName',
+      ],
+      [
+        'lifeCycleModelDataSet',
+        'lifeCycleModelInformation',
+        'technology',
+        'processes',
+        'processInstance',
+        2,
+        '@multiplicationFactor',
+      ],
+      [
+        'lifeCycleModelDataSet',
+        'lifeCycleModelInformation',
+        'technology',
+        'processes',
+        'processInstance',
+        3,
+        '@multiplicationFactor',
+      ],
+      [
+        'lifeCycleModelDataSet',
+        'lifeCycleModelInformation',
+        'technology',
+        'processes',
+        'processInstance',
+        4,
+        '@multiplicationFactor',
+      ],
+      [
+        'lifeCycleModelDataSet',
+        'lifeCycleModelInformation',
+        'technology',
+        'processes',
+        'processInstance',
+        'referenceToProcess',
+      ],
+    ]);
+
+    const singletonJson = {
+      lifeCycleModelDataSet: {
+        lifeCycleModelInformation: {
+          technology: {
+            processes: {
+              processInstance: { '@dataSetInternalID': '0' },
+            },
+          },
+        },
+      },
+    };
+    const singletonIssues = [
+      {
+        code: 'required_missing',
+        path: [
+          'lifeCycleModelDataSet',
+          'lifeCycleModelInformation',
+          'technology',
+          'processes',
+          'processInstance',
+          '@multiplicationFactor',
+        ],
+      },
+    ];
+    expect(
+      filterConnectedUncalculatedMultiplicationFactorIssues(singletonIssues, singletonJson, {
+        nodes: [{ id: 'n0', data: { quantitativeReference: '1', index: '0' } } as any],
+        edges: [],
+      }),
+    ).toEqual([]);
   });
 });

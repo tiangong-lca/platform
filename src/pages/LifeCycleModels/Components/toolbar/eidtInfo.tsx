@@ -18,6 +18,7 @@ import {
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'umi';
 import {
+  filterConnectedUncalculatedMultiplicationFactorIssues,
   getLifeCycleModelSdkIssueTabName,
   normalizeLifeCycleModelProcessInstanceSdkValidationDetails,
   normalizeLifeCycleModelSdkValidationDetails,
@@ -441,8 +442,23 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
         'lifeCycleModel data set',
         orderedValidationDataset,
       );
-      const issues: LifeCycleModelValidationIssue[] = sdkValidation.issues;
-      let currentDatasetValid = sdkValidation.success;
+      const validationGraph = validationSnapshot?.payload?.model
+        ? validationSnapshot.payload.model
+        : nodes?.length
+          ? { nodes, edges }
+          : sdkValidationSource?.model;
+      const effectiveSdkIssues =
+        from === 'checkData'
+          ? filterConnectedUncalculatedMultiplicationFactorIssues(
+              sdkValidation.issues,
+              orderedValidationDataset,
+              validationGraph,
+            )
+          : sdkValidation.issues;
+      const suppressedAllSdkIssues =
+        sdkValidation.issues.length > 0 && effectiveSdkIssues.length === 0;
+      const issues: LifeCycleModelValidationIssue[] = effectiveSdkIssues;
+      let currentDatasetValid = sdkValidation.success || suppressedAllSdkIssues;
       let processInstanceValid = true;
       const errTabNames: string[] = [];
       const currentDatasetTabNames: string[] = [];
