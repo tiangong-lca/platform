@@ -28,7 +28,7 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-06
-lastReviewedCommit: 9889b6133f042e63f0c0ae24338ef67adb4acffb
+lastReviewedCommit: 66f65ecc191dd3f76ccc45098fe8a9bf1796213c
 lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
 related:
   - ../AGENTS.md
