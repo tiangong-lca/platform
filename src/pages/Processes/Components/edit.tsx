@@ -1318,6 +1318,13 @@ const ProcessEdit: FC<Props> = ({
         <span
           aria-hidden='true'
           data-auto-check-required={autoCheckRequired ? 'required' : 'optional'}
+          data-auto-check-state={
+            !autoCheckRequired
+              ? 'not-required'
+              : autoCheckTriggered && showRules && !spinning
+                ? 'settled'
+                : 'pending'
+          }
           data-detail-ready={initData && !spinning ? 'true' : 'false'}
           data-route-mode='edit'
           data-testid='process-deep-link-state'
