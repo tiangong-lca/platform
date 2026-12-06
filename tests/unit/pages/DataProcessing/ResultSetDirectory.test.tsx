@@ -47,7 +47,7 @@ test('native pagination renders 50 rows, preserves query scope and supports open
   expect(screen.getByText(/61 records loaded/)).toBeInTheDocument();
   expect(screen.getAllByRole('button', { name: /^Calculation / })).toHaveLength(50);
   expect(screen.queryByRole('button', { name: 'Calculation 00' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByTitle('2'));
+  fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
   expect(screen.getAllByRole('button', { name: /^Calculation / })).toHaveLength(11);
   expect(screen.getByTestId('query')).toHaveTextContent('keep=yes&rsPage=2&rsSize=50');
   fireEvent.click(screen.getByRole('button', { name: 'Calculation 00' }));

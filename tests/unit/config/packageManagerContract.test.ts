@@ -95,7 +95,7 @@ describe('pnpm package-manager contract', () => {
     expect(workspace).toMatch(/es5-ext:\s+false/u);
     expect(workspace).toMatch(/'@parcel\/watcher':\s+false/u);
     expect(workspace).toMatch(/unrs-resolver:\s+false/u);
-    expect(workspace).toContain("'@umijs/max>antd': 6.6.6");
+    expect(workspace).toContain("'@umijs/max>antd': 6.7.2");
     expect(workspace).toContain("'@umijs/plugins>@ant-design/pro-components': 3.1.14-6");
     expect(workspace).toContain("'@umijs/preset-umi>react': 19.3.1");
     expect(workspace).toContain("'@umijs/preset-umi>react-dom': 19.3.1");
@@ -114,12 +114,12 @@ describe('pnpm package-manager contract', () => {
     expect(packageJson.dependencies).toMatchObject({
       '@ant-design/icons': '6.3.4',
       '@ant-design/pro-components': '3.1.14-6',
-      antd: '6.6.6',
+      antd: '6.7.2',
       react: '19.3.1',
       'react-dom': '19.3.1',
     });
     expect(packageJson.devDependencies).toMatchObject({
-      '@types/react': '19.3.0',
+      '@types/react': '19.3.1',
       '@types/react-dom': '19.3.0',
       '@umijs/max': '4.7.33',
       '@umijs/max-plugin-openapi': '2.0.3',
@@ -147,7 +147,7 @@ describe('pnpm package-manager contract', () => {
       '@jest/test-sequencer': '^30.5.2',
       '@testing-library/jest-dom': '^7.0.1',
       '@types/jest': '^30.0.0',
-      electron: '^44.1.0',
+      electron: '^44.9.1',
       jest: '^30.5.2',
       'jest-environment-jsdom': '^30.5.2',
       'npm-check-updates': '^23.1.0',

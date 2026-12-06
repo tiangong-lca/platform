@@ -3,7 +3,7 @@
   "locale": "en-US",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "215e688356ce6852a591565705c63efe17fcc80e0ce3d0626b60cf39047342ca",
+    "auditedInputDigest": "8e11f8b42ee850b3a13a8797429dc7eb567715d0ecdd18a8f1c84fc01bcf4749",
     "validatedMessageCount": 3705,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1760,
     "highRiskMessageDigest": "8c6d7a2110446c3894fe78df1207544ce25cf6c2d143319bb40e63d99ff8e399",
     "catalogDigest": "8847a3b7a0e9d3edf44f7a4bd5879c60dfbcd54c4576b02ae0665add9f841fbc",
-    "dossierDigest": "1e5f8321bb3248d8cca5ae017f7eb13d1ab5764a5cab715aff14fa850568fea9",
+    "dossierDigest": "d6004a1dc0fb42eceabd8b3e7eb44da77616f0b8ac65e2c82162f766c3aba79c",
     "typedContentDossierDigest": "93ff72bef2323e7a766f111c3945669da9e0f3fc6c961dfebe977787d5d8b158",
-    "routeEvidenceDigest": "a25acd19663f6cab78870544dd9b85cef0d1e214c3b49a10f6f76474aaf688b5",
+    "routeEvidenceDigest": "2b43c8455269f58e5f5e27988b44153b1d1a8297bd91f24213641d9569a6beeb",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "89747cc4b9a297a4ee8c3c7f1bc3467dd18e184aa798e7de3c0b1e745bcaf75e",
         "highRiskMessageCount": 1760,
         "highRiskMessageDigest": "8c6d7a2110446c3894fe78df1207544ce25cf6c2d143319bb40e63d99ff8e399",
-        "dossierDigest": "1e5f8321bb3248d8cca5ae017f7eb13d1ab5764a5cab715aff14fa850568fea9",
+        "dossierDigest": "d6004a1dc0fb42eceabd8b3e7eb44da77616f0b8ac65e2c82162f766c3aba79c",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "35c900de11405a3c428abb0415f34692c458784e83ecb27a949f013ef79e3119"
+  "validationDigest": "283f16127b9b41f6bb4b4adeb5b71012e44b0876429361026f66c70937391662"
 }

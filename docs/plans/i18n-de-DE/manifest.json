@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "215e688356ce6852a591565705c63efe17fcc80e0ce3d0626b60cf39047342ca",
+    "auditedInputDigest": "8e11f8b42ee850b3a13a8797429dc7eb567715d0ecdd18a8f1c84fc01bcf4749",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },

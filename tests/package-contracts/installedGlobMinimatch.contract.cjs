@@ -4,7 +4,6 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { test } = require('node:test');
-const vm = require('node:vm');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { onePackage, packageFromParent } = require('./auditPackageResolution.cjs');
@@ -17,11 +16,11 @@ const globCopies = [
 const minimatchCopies = globCopies.map((copy) => packageFromParent(copy, 'minimatch'));
 assert.deepEqual(
   globCopies.map((copy) => copy.manifest.version),
-  ['9.3.5', '10.5.0', '13.0.6'],
+  ['14.0.7', '14.0.7', '14.0.7'],
 );
 assert.deepEqual(
   minimatchCopies.map((copy) => copy.manifest.version),
-  ['8.0.7', '9.0.9', '10.2.5'],
+  ['11.0.10', '11.0.10', '11.0.10'],
 );
 
 function endpoint(copy, mode, raw = false) {
@@ -44,31 +43,42 @@ function optimizerBranches(prototype, configurable) {
       throw new Error('unexpected optimizer split');
     },
   };
-  prototype.firstPhasePreProcess.call({ options: {}, preserveMultipleSlashes: false }, collection);
+  assert.throws(
+    () =>
+      prototype.firstPhasePreProcess.call(
+        { options: {}, preserveMultipleSlashes: false },
+        collection,
+      ),
+    RangeError,
+  );
   assert.equal(pushes, 0);
   assert.deepEqual(row, ['**', '..', 'a', 'b']);
   let comparisons = 0;
-  const set = { length: 1001, 0: ['x'], 1: ['y'] };
+  const set = Array.from({ length: 350 }, (_, index) => ['*', `x${index}`]);
   assert.equal(
     prototype.secondPhasePreProcess.call(
       {
+        options: { dot: false },
         partsMatch() {
           comparisons++;
           throw new Error('unexpected dedup comparison');
         },
       },
       set,
-    ),
-    set,
+    ).length,
+    350,
   );
   assert.equal(comparisons, 0);
   if (configurable) {
     const small = [['**', '..', 'a', 'b', '**', '..', 'c', 'd']];
-    prototype.firstPhasePreProcess.call(
-      { options: { braceExpandMax: 2 }, preserveMultipleSlashes: false },
-      small,
+    assert.throws(
+      () =>
+        prototype.firstPhasePreProcess.call(
+          { options: { braceExpandMax: 2 }, preserveMultipleSlashes: false },
+          small,
+        ),
+      RangeError,
     );
-    assert.equal(small.length, 2);
   }
 }
 
@@ -96,10 +106,15 @@ for (const copy of minimatchCopies) {
         assert.equal(match(value, pattern, { ...options, ...extra }), expected, pattern);
       const mm = new api.Minimatch('**/*.js', options);
       assert(mm.set.some((parts) => parts.includes(api.GLOBSTAR)));
-      assert(mm.set.some((parts) => parts.some((part) => part instanceof RegExp)));
-      assert.equal(typeof mm.makeRe, 'function');
-      assert(mm.makeRe() instanceof RegExp);
+      assert(
+        mm.set.some((parts) =>
+          parts.some(
+            (part) => part instanceof RegExp || (typeof part === 'object' && part !== null),
+          ),
+        ),
+      );
       assert.equal(mm.match('a/x.js'), true);
+      assert.equal(mm.match('a/x.txt'), false);
       const split = new api.Minimatch('**/../a/b/**/../c/d', options);
       assert.equal(split.set.length, 4);
       assert.equal(split.match('../a/b/../c/d'), true);
@@ -107,11 +122,12 @@ for (const copy of minimatchCopies) {
       const dedup = new api.Minimatch('{x,*}/{0..3}', options);
       assert.equal(dedup.set.length, 4);
       assert.equal(dedup.match('y/3'), true);
-      optimizerBranches(api.Minimatch.prototype, copy.manifest.version.startsWith('10.'));
-      if (copy.manifest.version.startsWith('10.')) {
-        assert.equal(
-          new api.Minimatch('**/../a/b/**/../c/d', { ...options, braceExpandMax: 2 }).set.length,
-          2,
+      const minimatchMajor = Number(copy.manifest.version.split('.')[0]);
+      optimizerBranches(api.Minimatch.prototype, minimatchMajor >= 10);
+      if (minimatchMajor >= 10) {
+        assert.throws(
+          () => new api.Minimatch('**/../a/b/**/../c/d', { ...options, braceExpandMax: 2 }),
+          RangeError,
         );
       }
     });
@@ -176,21 +192,9 @@ for (const aliasKind of ['root', 'ancestor']) {
   });
 }
 
-test('glob10 unchanged published CLI retains executable mode and starts natively', (t) => {
-  const cwd = fixture(t);
+test('glob14 upstream override omits the retired standalone CLI binary', () => {
   const copy = globCopies[1];
-  assert.equal(copy.manifest.bin, './dist/esm/bin.mjs');
-  const bin = path.resolve(copy.directory, copy.manifest.bin);
-  if (process.platform !== 'win32') assert.equal(fs.statSync(bin).mode & 0o7777, 0o755);
-  const result = spawnSync(
-    process.platform === 'win32' ? process.execPath : bin,
-    process.platform === 'win32' ? [bin, '--help'] : ['--help'],
-    { cwd, encoding: 'utf8', timeout: 3000 },
-  );
-  assert.equal(result.error, undefined);
-  assert.equal(result.signal, null);
-  assert.equal(result.status, 0);
-  assert.match(result.stdout, /glob/);
+  assert.equal(copy.manifest.bin, undefined);
 });
 function countedFS(controller) {
   const counters = { reads: 0, afterAbort: 0, settled: 0 };
@@ -224,9 +228,9 @@ async function collect(stream) {
   for await (const value of stream) values.push(value);
   return values.sort();
 }
-for (const copy of globCopies) {
+for (const [index, copy] of globCopies.entries()) {
   for (const mode of ['require', 'import']) {
-    for (const raw of copy.manifest.version.startsWith('13.') ? [false, true] : [false]) {
+    for (const raw of index === 2 ? [false, true] : [false]) {
       test(
         `glob ${copy.manifest.version} ${mode} ${raw ? 'raw' : 'default'}: ordinary and finite abort/stream consumers`,
         { timeout: 4000 },
@@ -365,22 +369,14 @@ for (const copy of globCopies) {
 }
 
 for (const mode of ['require', 'import']) {
-  test(`glob13 ${mode}: actual embedded optimizer method branch controls`, () => {
-    const text = fs.readFileSync(endpoint(globCopies[2], mode), 'utf8');
-    const first = text.slice(
-      text.indexOf('firstPhasePreProcess(t){'),
-      text.indexOf('secondPhasePreProcess(t){'),
+  test(`glob14 ${mode}: actual embedded optimizer enforces braceExpandMax ceiling`, async (t) => {
+    const cwd = fixture(t);
+    const api = await load(globCopies[2], mode);
+    assert.throws(
+      () => new api.Glob('**/../a/b/**/../c/d', { cwd, braceExpandMax: 2 }),
+      /too many patterns|braceExpandMax|RangeError/u,
     );
-    const second = text.slice(
-      text.indexOf('secondPhasePreProcess(t){'),
-      text.indexOf('partsMatch(t,e,s='),
-    );
-    assert(
-      first.startsWith('firstPhasePreProcess(t){') &&
-        second.startsWith('secondPhasePreProcess(t){'),
-    );
-    const methods = vm.runInNewContext(`({${first},${second}})`, {}, { timeout: 1000 });
-    optimizerBranches(methods, true);
+    assert.deepEqual(new api.Glob('a/*.js', { cwd }).walkSync(), ['a/x.js']);
   });
 }
 
@@ -440,7 +436,11 @@ test('app-builder actual FileMatcher consumer retains matcher representation and
   const parsed = [];
   matcher.computeParsedPatterns(parsed);
   assert.equal(parsed.length, 2);
-  assert(parsed[0].set.some((parts) => parts.some((part) => part instanceof RegExp)));
+  assert(
+    parsed[0].set.some((parts) =>
+      parts.some((part) => part instanceof RegExp || (typeof part === 'object' && part !== null)),
+    ),
+  );
   const filter = matcher.createFilter();
   assert.equal(filter(path.join(cwd, 'a/x.js'), fs.statSync(path.join(cwd, 'a/x.js'))), true);
   assert.equal(filter(path.join(cwd, 'a/y.ts'), fs.statSync(path.join(cwd, 'a/y.ts'))), false);

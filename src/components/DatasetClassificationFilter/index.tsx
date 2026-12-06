@@ -278,7 +278,7 @@ export default function DatasetClassificationFilter({
               ),
           }}
           status={failed ? 'error' : undefined}
-          {...(loading ? { suffixIcon: <LoadingOutlined /> } : {})}
+          {...(loading ? { suffix: <LoadingOutlined /> } : {})}
           notFoundContent={
             failed ? (
               <Space orientation='vertical'>

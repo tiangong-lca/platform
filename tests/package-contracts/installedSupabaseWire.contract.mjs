@@ -15,7 +15,7 @@ globalThis.WebSocket = class extends NativeWebSocket {
 const require = createRequire(path.join(root, 'package.json'));
 const sdk = require('@supabase/supabase-js');
 const metadata = require('@supabase/supabase-js/package.json');
-assert.equal(metadata.version, '2.118.0');
+assert.equal(metadata.version, '2.120.0');
 const base = 'https://platform1315.invalid';
 const key = 'sb_publishable_platform1315_synthetic';
 const actor = '11111111-1111-4111-8111-111111111111';
@@ -152,7 +152,9 @@ try {
   });
   assert.equal(
     blobType,
-    metadata.version === '2.118.0' ? 'application/x-platform1315' : 'application/octet-stream',
+    /^2\.(?:11[89]|1[2-9]\d)\./u.test(metadata.version)
+      ? 'application/x-platform1315'
+      : 'application/octet-stream',
   );
   mark('functions-blob-capability', { contentType: blobType, expectedVersionedFix: true });
   handler = async () =>
@@ -259,7 +261,9 @@ try {
   );
   assert.deepEqual(
     providedOrder,
-    metadata.version === '2.118.0' ? ['cacheControl', ''] : ['', 'cacheControl'],
+    /^2\.(?:11[89]|1[2-9]\d)\./u.test(metadata.version)
+      ? ['cacheControl', '']
+      : ['', 'cacheControl'],
   );
   mark('provided-formdata-capability', { fieldOrder: providedOrder, expectedVersionedFix: true });
   handler = async (req) => {

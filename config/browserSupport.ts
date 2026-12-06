@@ -4,9 +4,9 @@ export const browserSupport = {
   nextReviewBy: '2027-02-16',
   qualification: 'pending-exact-browser-validation',
   electron: {
-    version: '44.1.0',
-    chromium: '152.0.7977.65',
-    source: 'https://releases.electronjs.org/release/v44.1.0',
+    version: '44.12.1',
+    chromium: '152.0.7977.169',
+    source: 'https://releases.electronjs.org/release/v44.12.1',
   },
   browsers: {
     chrome: {

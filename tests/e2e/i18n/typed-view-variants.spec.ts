@@ -683,15 +683,10 @@ async function expectProcessDeepLinkMountSettled(input: {
   await expect(drawer).toHaveCount(1);
   await expect(drawer).toBeVisible();
 
-  if (required === 'required') {
-    await expect
-      .poll(readTrappedValidationDrafts)
-      .toBeGreaterThan(trappedValidationDraftsBeforeMount);
-  }
+  const expectedAutoCheckState = required === 'required' ? 'settled' : 'not-required';
+  await expect(state).toHaveAttribute('data-auto-check-state', expectedAutoCheckState);
   await expect(state).toHaveAttribute('data-detail-ready', 'true');
-  if (required === 'optional') {
-    expect(readTrappedValidationDrafts()).toBe(trappedValidationDraftsBeforeMount);
-  }
+  expect(readTrappedValidationDrafts()).toBe(trappedValidationDraftsBeforeMount);
 }
 
 test('Process edit and view deep links survive locale switches and reloads', async ({
@@ -788,9 +783,8 @@ PROCESS_REQUIRED_VARIANTS.forEach(({ assertionId, required }) => {
         request: route.request(),
       });
       trappedValidationDrafts += 1;
-      // `required=1` intentionally invokes the product's save-before-validation flow. This
-      // dedicated test trap proves the exact ledger-controlled request and terminates it locally;
-      // the production mutation allowlist remains unchanged and no request reaches the backend.
+      // Data Check is read-only (#1587); keep this fail-closed trap active so any regression
+      // attempting to save a validation draft is validated against the ledger and aborted locally.
       await route.abort('blockedbyclient');
     });
     const readTrappedValidationDrafts = () => trappedValidationDrafts;
@@ -853,8 +847,7 @@ PROCESS_REQUIRED_VARIANTS.forEach(({ assertionId, required }) => {
 
       expect(initialNavigationCount).toBe(1);
       expect(reloadProofCount).toBe(APP_LOCALES.length);
-      const expectedTrappedValidationDrafts = required === 'required' ? APP_LOCALES.length + 1 : 0;
-      expect(trappedValidationDrafts).toBe(expectedTrappedValidationDrafts);
+      expect(trappedValidationDrafts).toBe(0);
     } finally {
       // Stop mounted auto-validation effects while the exact local trap is still active.
       await page.close();

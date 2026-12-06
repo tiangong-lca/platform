@@ -3,7 +3,7 @@
   "locale": "zh-CN",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "215e688356ce6852a591565705c63efe17fcc80e0ce3d0626b60cf39047342ca",
+    "auditedInputDigest": "8e11f8b42ee850b3a13a8797429dc7eb567715d0ecdd18a8f1c84fc01bcf4749",
     "validatedMessageCount": 3705,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1760,
     "highRiskMessageDigest": "8c6d7a2110446c3894fe78df1207544ce25cf6c2d143319bb40e63d99ff8e399",
     "catalogDigest": "acaea5abd9faf4e057fb918a76a202f263eedd88a1612e0e3f8c5401fc8010f0",
-    "dossierDigest": "ad1db3742d216e9d9f669008d1f0cf2263a32856b47a3901b6ca7c77f64c6d6c",
+    "dossierDigest": "8cc8113855138860902b253edda89b0a078ff59b9d8becb858f35d2eee4fb0d0",
     "typedContentDossierDigest": "cea189a77b03f66042197c8383d684813c09e3a0356684d325e62eaf73af4c99",
-    "routeEvidenceDigest": "a25acd19663f6cab78870544dd9b85cef0d1e214c3b49a10f6f76474aaf688b5",
+    "routeEvidenceDigest": "2b43c8455269f58e5f5e27988b44153b1d1a8297bd91f24213641d9569a6beeb",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "89747cc4b9a297a4ee8c3c7f1bc3467dd18e184aa798e7de3c0b1e745bcaf75e",
         "highRiskMessageCount": 1760,
         "highRiskMessageDigest": "8c6d7a2110446c3894fe78df1207544ce25cf6c2d143319bb40e63d99ff8e399",
-        "dossierDigest": "ad1db3742d216e9d9f669008d1f0cf2263a32856b47a3901b6ca7c77f64c6d6c",
+        "dossierDigest": "8cc8113855138860902b253edda89b0a078ff59b9d8becb858f35d2eee4fb0d0",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "37bab6570ea88c4702f2ed72be375210eebe254e4ab8aae7eb2e69683a1f0a1f"
+  "validationDigest": "e5158419259c73d6d2dbdfaf173b39fc7585534bfaf039ac09c3ae03ad21a506"
 }

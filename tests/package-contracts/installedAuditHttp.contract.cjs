@@ -421,29 +421,35 @@ test(
   },
 );
 
-test('the installed packaging tar preserves archive roundtrips and bounds deep member filtering', async () => {
-  const tar = loadPackage(onePackage('tar', 7));
-  const options = {};
-  tar.filesFilter(options, ['selected']);
-  assert.equal(options.filter('selected/nested/file.txt'), true);
-  assert.equal(options.filter('other/file.txt'), false);
-  assert.equal(options.filter('other/' + 'nested/'.repeat(256) + 'file.txt'), false);
+test('the installed packaging tar preserves archive roundtrips and member filtering', async () => {
+  const tar = loadPackage(onePackage('tar', 8));
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'platform-audit-tar-'));
   resources.directories.add(directory);
   try {
     fs.mkdirSync(path.join(directory, 'input/nested'), { recursive: true });
+    fs.mkdirSync(path.join(directory, 'input/other'), { recursive: true });
     fs.mkdirSync(path.join(directory, 'output'));
     fs.writeFileSync(path.join(directory, 'input/nested/owned.txt'), 'owned archive fixture');
+    fs.writeFileSync(path.join(directory, 'input/other/excluded.txt'), 'excluded fixture');
     const archive = path.join(directory, 'owned.tar');
-    await tar.c({ cwd: path.join(directory, 'input'), file: archive }, ['nested']);
+    await tar.c(
+      {
+        cwd: path.join(directory, 'input'),
+        file: archive,
+        filter: (entryPath) => entryPath === 'nested' || entryPath.startsWith('nested/'),
+      },
+      ['nested', 'other'],
+    );
     const members = [];
     await tar.t({ file: archive, onReadEntry: (entry) => members.push(entry.path) });
     assert.ok(members.includes('nested/owned.txt'));
+    assert.equal(members.includes('other/excluded.txt'), false);
     await tar.x({ cwd: path.join(directory, 'output'), file: archive });
     assert.equal(
       fs.readFileSync(path.join(directory, 'output/nested/owned.txt'), 'utf8'),
       'owned archive fixture',
     );
+    assert.equal(fs.existsSync(path.join(directory, 'output/other/excluded.txt')), false);
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
     resources.directories.delete(directory);
