@@ -46,8 +46,8 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-02
-lastReviewedCommit: 2879f65ca5a49d994c4e69174385c43764b3af37
+lastReviewedAt: 2026-12-05
+lastReviewedCommit: f33109b56ec22634c02a42dea448587a670df1b9
 lastReviewedNote: 'Reviewed the targeted EdgeOne routing regression within the existing test plan.'
 ---
 

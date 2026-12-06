@@ -1281,9 +1281,12 @@ export const checkVersions = async (refs: Set<string>, path?: ReffPath) => {
   refs.forEach((ref) => {
     const parts = ref.split(':');
     if (parts.length >= 3) {
-      const id = parts[0];
-      const version = parts[1];
-      const type = parts[2];
+      const id = parts[0].trim();
+      const version = parts[1].trim();
+      const type = parts[2].trim();
+      if (!id || !version || !type) {
+        return;
+      }
 
       if (!refsRecord[type]) {
         refsRecord[type] = [];

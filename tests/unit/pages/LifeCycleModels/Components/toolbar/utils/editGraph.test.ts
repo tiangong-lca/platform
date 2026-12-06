@@ -9,6 +9,10 @@ import {
   hydrateEditorEdges,
   hydrateEditorNodes,
   normalizePastedReferenceCells,
+  selectCopyableCells,
+  sanitizePastedCells,
+  pruneDanglingEdgesFromGraph,
+  resolveNextProcessNodePosition,
   reconcileHydratedEditorGraphForPersistence,
   resolveDeleteSelection,
   withoutEditorLayout,
@@ -1515,5 +1519,216 @@ describe('toolbar/utils/editGraph', () => {
         }),
       }),
     );
+  });
+});
+
+describe('graph topology and process placement', () => {
+  const node = (id: string, hasPort?: (id: string) => boolean) => ({
+    id,
+    isNode: () => true,
+    getData: () => ({}),
+    hasPort,
+  });
+  const edge = (
+    id: string,
+    source: string | undefined,
+    target: string | undefined,
+    sourcePort: string | undefined = 'out',
+    targetPort: string | undefined = 'in',
+    data?: any,
+  ) => ({
+    id,
+    isNode: () => false,
+    getSourceCellId: () => source,
+    getTargetCellId: () => target,
+    getSourcePortId: () => sourcePort,
+    getTargetPortId: () => targetPort,
+    getData: () => data,
+    setData: jest.fn(),
+    setLabels: jest.fn(),
+  });
+
+  it('copies only selected nodes and non-self-loop edges wholly inside the selection', () => {
+    const a = node('a');
+    const b = node('b');
+    const internal = edge('internal', 'a', 'b');
+    expect(
+      selectCopyableCells([
+        a,
+        b,
+        internal,
+        edge('loop', 'a', 'a'),
+        edge('incoming', 'other', 'b'),
+        edge('outgoing', 'a', 'other'),
+      ] as any),
+    ).toEqual([a, b, internal]);
+    expect(selectCopyableCells([internal] as any)).toEqual([]);
+  });
+
+  it('sanitizes all invalid endpoint and port shapes and rebinds valid pasted edge metadata', () => {
+    const a = node('a', (id) => id === 'out');
+    const b = node('b', (id) => id === 'in');
+    const loose = node('loose');
+    const cellsById = new Map<string, any>([
+      ['a', a],
+      ['b', b],
+      ['loose', loose],
+      ['edge', { isNode: () => false }],
+    ]);
+    const graph = {
+      getCellById: (id: string) => cellsById.get(id),
+      removeEdge: jest.fn(),
+      getEdges: jest.fn(),
+    };
+    const valid = edge('valid', 'a', 'b', 'out', 'in', {
+      node: { sourceNodeID: 'old-a', targetNodeID: 'old-b', keep: true },
+      connection: { amount: 2 },
+    });
+    const noData = edge('no-data', 'loose', 'a', undefined, 'out');
+    const noPortChecks = edge('no-checks', 'a', 'loose', 'out', undefined, {});
+    const noSourcePort = edge('no-source-port', 'a', 'b', '', 'in');
+    const noTargetPort = edge('no-target-port', 'a', 'b', 'out', '');
+    const invalid = [
+      edge('no-source', undefined, 'b'),
+      edge('blank-source', ' ', 'b'),
+      edge('no-target', 'a', undefined),
+      edge('blank-target', 'a', ' '),
+      edge('loop', 'a', 'a'),
+      edge('missing-source', 'missing', 'b'),
+      edge('source-edge', 'edge', 'b'),
+      edge('missing-target', 'a', 'missing'),
+      edge('target-edge', 'a', 'edge'),
+      edge('bad-source-port', 'a', 'b', 'bad', 'in'),
+      edge('bad-target-port', 'a', 'b', 'out', 'bad'),
+    ];
+    const result = sanitizePastedCells({
+      graph,
+      cells: [a, valid, noData, noPortChecks, noSourcePort, noTargetPort, ...invalid],
+      buildNodeTools: jest.fn(),
+      fallbackWidth: 350,
+    } as any);
+    expect(result).toEqual({
+      validCells: [a, valid, noData, noPortChecks, noSourcePort, noTargetPort],
+      removedInvalidEdges: true,
+    });
+    expect(graph.removeEdge.mock.calls).toEqual(
+      invalid.map((item) => [item, { ignoreHistory: true }]),
+    );
+    expect(valid.setLabels).toHaveBeenCalledWith([], { ignoreHistory: true });
+    expect(valid.setData).toHaveBeenCalledWith(
+      { node: { sourceNodeID: 'a', targetNodeID: 'b', keep: true }, connection: { amount: 2 } },
+      { ignoreHistory: true },
+    );
+    expect(noData.setData).toHaveBeenCalledWith(
+      { node: { sourceNodeID: 'loose', targetNodeID: 'a' } },
+      { ignoreHistory: true },
+    );
+    graph.removeEdge.mockClear();
+    graph.getEdges.mockReturnValue([valid, ...invalid]);
+    expect(pruneDanglingEdgesFromGraph(graph as any)).toEqual(invalid.map((item) => item.id));
+    expect(graph.removeEdge).toHaveBeenCalledTimes(invalid.length);
+    expect(
+      sanitizePastedCells({
+        graph,
+        cells: [valid],
+        buildNodeTools: jest.fn(),
+        fallbackWidth: 350,
+      } as any).removedInvalidEdges,
+    ).toBe(false);
+  });
+
+  it('filters dangling and self-loop hydration edges only when valid nodes are provided', () => {
+    const edges = [
+      { id: 'valid', source: { cell: 'a' }, target: { cell: 'b' } },
+      { id: 'no-source', target: { cell: 'b' } },
+      { id: 'no-target', source: { cell: 'a' } },
+      { id: 'loop', source: { cell: 'a' }, target: { cell: 'a' } },
+      { id: 'missing-source', source: { cell: 'missing' }, target: { cell: 'b' } },
+      { id: 'missing-target', source: { cell: 'a' }, target: { cell: 'missing' } },
+    ];
+    expect(
+      hydrateEditorEdges(edges as any, {} as any, undefined, new Set(['a', 'b'])).map(
+        (item) => item.id,
+      ),
+    ).toEqual(['valid']);
+    expect(hydrateEditorEdges(edges as any, {} as any).map((item) => item.id)).toHaveLength(
+      edges.length,
+    );
+  });
+
+  it('places nodes in five rows per column with collision padding in both axes', () => {
+    const occupied: Array<{ x: number; y: number; width: number; height: number }> = [];
+    const positions = Array.from({ length: 6 }, () => {
+      const position = resolveNextProcessNodePosition(occupied, 100, 80, 200, 100);
+      occupied.push({ ...position, width: 100, height: 80 });
+      return position;
+    });
+    expect(positions).toEqual([
+      { x: 200, y: 100 },
+      { x: 200, y: 220 },
+      { x: 200, y: 340 },
+      { x: 200, y: 460 },
+      { x: 200, y: 580 },
+      { x: 360, y: 100 },
+    ]);
+    expect(
+      resolveNextProcessNodePosition(
+        [{ x: 301, y: 100, width: 40, height: 80 }],
+        100,
+        80,
+        200,
+        100,
+      ),
+    ).toEqual({ x: 200, y: 220 });
+    expect(
+      resolveNextProcessNodePosition(
+        [
+          { x: -100, y: 100, width: 10, height: 80 },
+          { x: 200, y: -100, width: 100, height: 10 },
+        ],
+        100,
+        80,
+        200,
+        100,
+      ),
+    ).toEqual({ x: 200, y: 100 });
+  });
+
+  it('uses existing live bounds and reserves each new process position in the same batch', () => {
+    mockGenProcessFromData.mockReturnValue({});
+    const context: any = {
+      details: [{ id: 'p' }, { id: 'q' }],
+      nodeCount: 1,
+      nodeTemplate: { x: 10, y: 20, width: 100, height: 80 },
+      existingNodes: [
+        { position: { x: 10, y: 20 }, size: { width: 100, height: 80 } },
+        { x: 500, y: 500, width: 50, height: 60 },
+        {},
+      ],
+      portsTemplate: {},
+      createId: () => 'id',
+      refTool: {},
+      nonRefTool: {},
+      inputFlowTool: {},
+      outputFlowTool: {},
+      token: {},
+      lang: 'en',
+      nodeTemplateWidth: 100,
+    };
+    const nodes = buildProcessNodesFromDetails(context);
+    expect(nodes.map(({ x, y }) => ({ x, y }))).toEqual([
+      { x: 10, y: 140 },
+      { x: 10, y: 260 },
+    ]);
+    expect(
+      buildProcessNodesFromDetails({
+        ...context,
+        existingNodes: [],
+        nodeTemplate: { position: { x: 40, y: 50 }, size: { width: 120, height: 90 } },
+      })[0],
+    ).toEqual(expect.objectContaining({ x: 40, y: 50 }));
+    expect(
+      buildProcessNodesFromDetails({ ...context, existingNodes: [], nodeTemplate: {} })[0],
+    ).toEqual(expect.objectContaining({ x: 200, y: 100 }));
   });
 });

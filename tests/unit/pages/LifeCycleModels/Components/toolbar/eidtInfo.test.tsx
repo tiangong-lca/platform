@@ -472,6 +472,7 @@ jest.mock('@/services/processes/api', () => ({
   getProcessDetail: (...args: any[]) => mockGetProcessDetail(...args),
 }));
 
+const mockNormalizeLangPayloadForReadOnlyValidation = jest.fn();
 const mockNormalizeLangPayloadForSave = jest.fn();
 jest.mock('@/services/general/api', () => ({
   __esModule: true,
@@ -500,6 +501,8 @@ const mockGetLangText = jest.fn((langTexts: any, lang: string) => {
   return langTexts?.['#text'] ?? '-';
 });
 jest.mock('@/services/general/util', () => ({
+  normalizeLangPayloadForReadOnlyValidation: (...args: any[]) =>
+    mockNormalizeLangPayloadForReadOnlyValidation(...args),
   jsonToList: (value: any) =>
     value === null || value === undefined ? [] : Array.isArray(value) ? value : [value],
   __esModule: true,
@@ -562,6 +565,9 @@ beforeEach(() => {
   mockValidateDatasetWithSdk.mockReset().mockReturnValue({ success: true, issues: [] });
   mockGetLifeCycleModelDetail.mockReset();
   mockGetProcessDetail.mockReset();
+  mockNormalizeLangPayloadForReadOnlyValidation
+    .mockReset()
+    .mockImplementation(async (payload: any) => payload);
   mockNormalizeLangPayloadForSave.mockReset().mockImplementation(async (payload: any) => ({
     payload,
   }));
@@ -1082,12 +1088,83 @@ describe('ToolbarEditInfo', () => {
       result = await ref.current?.handleCheckData('checkData', nodes, [{}]);
     });
 
-    expect(mockGetLifeCycleModelDetail).toHaveBeenCalledWith('', '');
+    expect(mockGetLifeCycleModelDetail).not.toHaveBeenCalled();
     expect(mockGenLifeCycleModelJsonOrdered).toHaveBeenCalledWith('', expect.any(Object));
-    expect(mockGetProcessDetail).toHaveBeenCalledWith('model-1', '1.0');
+    expect(mockGetProcessDetail).not.toHaveBeenCalled();
     expect(mockCheckReferences).toHaveBeenCalledTimes(1);
     expect(result.checkResult).toBe(true);
   });
+
+  it.each([
+    ['create', '', '', undefined],
+    ['create', 'source-model', '1.0', 'copy'],
+    ['create', 'source-model', '1.0', 'createVersion'],
+    ['edit', '   ', '1.0', undefined],
+    ['edit', 'model', '   ', undefined],
+  ])(
+    'checks a draft without querying or registering a persisted identity (%s, %s, %s, %s)',
+    async (action, id, version, actionType) => {
+      const ref = React.createRef<any>();
+      mockCheckReferences.mockResolvedValue({ findProblemNodes: () => [] });
+      const raw = { lifeCycleModelDataSet: { draft: true } };
+      mockGenLifeCycleModelJsonOrdered.mockReturnValue(raw);
+      mockNormalizeLangPayloadForReadOnlyValidation.mockResolvedValue(undefined);
+      render(
+        <ToolbarEditInfo
+          ref={ref}
+          {...baseProps}
+          action={action}
+          actionType={actionType}
+          data={{ id, version }}
+        />,
+      );
+      await act(async () => {
+        await ref.current.handleCheckData(
+          'checkData',
+          [{ data: { quantitativeReference: '1' } }],
+          [],
+        );
+      });
+      expect(mockGetLifeCycleModelDetail).not.toHaveBeenCalled();
+      expect([...mockCheckVersions.mock.calls[0][0]]).toEqual([]);
+      expect(mockValidateDatasetWithSdk).toHaveBeenCalledWith('lifeCycleModel data set', raw);
+      expect(mockNormalizeLangPayloadForSave).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([false, true])(
+    'preserves collected validation issues on version-check failure (issues=%s)',
+    async (withIssues) => {
+      const ref = React.createRef<any>();
+      mockGetLifeCycleModelDetail.mockResolvedValue(createModelDetail());
+      mockGetProcessDetail.mockResolvedValue({});
+      mockCheckReferences.mockResolvedValue({ findProblemNodes: () => [] });
+      mockCheckVersions.mockResolvedValue({ success: false });
+      const issues = withIssues
+        ? [
+            {
+              path: 'lifeCycleModelDataSet.lifeCycleModelInformation.dataSetInformation.name.baseName',
+              message: 'Required',
+            },
+          ]
+        : [];
+      mockValidateDatasetWithSdk.mockReturnValue({ success: !withIssues, issues });
+      mockBuildValidationIssues.mockReturnValue(withIssues ? [{ key: 'sdk', kind: 'sdk' }] : []);
+      render(<ToolbarEditInfo ref={ref} {...baseProps} />);
+      let result;
+      await act(async () => {
+        result = await ref.current.handleCheckData(
+          'checkData',
+          [{ data: { quantitativeReference: '1' } }],
+          [],
+        );
+      });
+      expect(result.checkResult).toBe(false);
+      expect(mockAntdMessage.success).not.toHaveBeenCalled();
+      expect(mockBuildValidationIssues).toHaveBeenCalledTimes(withIssues ? 1 : 0);
+      expect(mockShowValidationIssueModal).toHaveBeenCalledTimes(withIssues ? 1 : 0);
+    },
+  );
 
   it('prefers the saved validation snapshot when building sdk validation input', async () => {
     const ref = React.createRef<any>();
@@ -1151,6 +1228,7 @@ describe('ToolbarEditInfo', () => {
       'model-saved',
       validationSnapshot.payload,
     );
+    expect(mockNormalizeLangPayloadForReadOnlyValidation).toHaveBeenCalledWith(rawOrderedJson);
     expect(mockNormalizeLangPayloadForSave).not.toHaveBeenCalled();
     expect(mockGenLifeCycleModelProcesses).not.toHaveBeenCalled();
     expect(mockGenReferenceToResultingProcess).not.toHaveBeenCalled();
@@ -2054,7 +2132,7 @@ describe('ToolbarEditInfo', () => {
     });
   });
 
-  it('falls back to an empty version when secondary submodels are added from a versionless model', async () => {
+  it('does not load secondary submodels from a versionless draft', async () => {
     const ref = React.createRef<any>();
     mockGetLifeCycleModelDetail.mockResolvedValue(
       createModelDetail({
@@ -2075,13 +2153,8 @@ describe('ToolbarEditInfo', () => {
       result = await ref.current?.handleCheckData('checkData', nodes, [{}]);
     });
 
-    expect(result.unReview).toEqual([
-      {
-        '@refObjectId': 'secondary-1',
-        '@type': 'process data set',
-        '@version': '',
-      },
-    ]);
+    expect(result.unReview).toEqual([]);
+    expect(mockGetLifeCycleModelDetail).not.toHaveBeenCalled();
   });
 
   it('closes the drawer from the icon button, header close, cancel action, and refs cancel', async () => {

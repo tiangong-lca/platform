@@ -6,6 +6,7 @@ import { act } from 'react';
 
 import {
   resolveDataCheckFeedbackState,
+  resolveSdkValidationTargetFieldName,
   useDatasetSdkValidationFormSupport,
   validateVisibleFormFields,
 } from '@/pages/Utils/validation/formSupport';
@@ -638,5 +639,98 @@ describe('useDatasetSdkValidationFormSupport', () => {
     expect(scrollToField).not.toHaveBeenCalled();
 
     jest.useRealTimers();
+  });
+});
+
+describe('English-required SDK form targeting', () => {
+  const name = ['name', 0, '#text'];
+  const english = { '@xml:lang': 'en', '#text': '' };
+  const german = { '@xml:lang': 'de', '#text': 'Name' };
+
+  it.each([
+    ['custom', name, [german, english], true],
+    ['required_missing', ['#text'], [german, english], true],
+    ['required_missing', ['name', 0, 'other'], [german, english], true],
+    ['required_missing', ['name', 1, '#text'], [german, english], true],
+    ['required_missing', name, [german, english], false],
+    ['required_missing', name, undefined, true],
+    ['required_missing', name, {}, true],
+    ['required_missing', name, [german], true],
+    ['required_missing', name, [undefined, english], true],
+    ['required_missing', name, [{ '@xml:lang': 42 }, english], true],
+    ['required_missing', name, [{ '@xml:lang': ' ' }, english], true],
+    ['required_missing', name, [english, german], true],
+    ['required_missing', name, [german, undefined, { '@xml:lang': 'fr' }], true],
+  ])('preserves paths outside the missing-English case %#', (code, path, value, withGetter) => {
+    const form = (withGetter ? { getFieldValue: () => value } : {}) as unknown as ProFormInstance;
+    expect(
+      resolveSdkValidationTargetFieldName(form, path as Array<string | number>, code as string),
+    ).toBe(path);
+  });
+
+  it('handles absent form instances and optional codes', () => {
+    expect(resolveSdkValidationTargetFieldName(undefined, name, 'required_missing')).toBe(name);
+    expect(resolveSdkValidationTargetFieldName(undefined, name)).toBe(name);
+  });
+
+  it.each(['zh', 'de', 'fr', ' ZH '])('targets a later English row after %s', (language) => {
+    const requiredRow = language === ' ZH ' ? { '@xml:lang': ' EN ', '#text': '' } : english;
+    const getFieldValue = jest.fn(() => [{ '@xml:lang': language }, undefined, requiredRow]);
+    expect(
+      resolveSdkValidationTargetFieldName(
+        { getFieldValue } as unknown as ProFormInstance,
+        name,
+        'required_missing',
+      ),
+    ).toEqual(['name', 2, '#text']);
+    expect(getFieldValue).toHaveBeenCalledWith(['name']);
+  });
+
+  it('regroups per-code targets, deduplicates messages and clears the actual previous row', () => {
+    jest.useFakeTimers();
+    try {
+      const { formRef, errorMap, scrollToField } = createFormRef({
+        'name.0.#text': ['Local error'],
+      });
+      let list = [german, english];
+      formRef.current!.getFieldValue = jest.fn(() => list);
+      const detail = createSdkDetail({
+        key: 'required',
+        fieldPath: 'name.0.#text',
+        formName: name,
+        validationCode: 'required_missing',
+        tabName: 'info',
+      });
+      const duplicate = { ...detail, key: 'duplicate', formName: ['name', 1, '#text'] };
+      const custom = { ...detail, key: 'custom', validationCode: 'custom' };
+      const { rerender, unmount } = renderHook(
+        ({ details, focus }) =>
+          useDatasetSdkValidationFormSupport({
+            activeTabKey: 'info',
+            formRef,
+            intl,
+            sdkValidationDetails: details,
+            sdkValidationFocus: focus,
+          }),
+        { initialProps: { details: [detail, duplicate, custom], focus: detail } },
+      );
+      act(() => jest.runOnlyPendingTimers());
+      expect(scrollToField).toHaveBeenLastCalledWith(['name', 1, '#text'], { focus: true });
+      expect(errorMap.get('name.1.#text')).toEqual(['Fill in this field']);
+      expect(errorMap.get('name.0.#text')).toEqual(['Local error', 'Check and fix this field']);
+
+      errorMap.set('name.0.#text', ['Check and fix this field']);
+      list = [english, german];
+      rerender({ details: [{ ...detail }], focus: { ...detail } });
+      act(() => jest.runOnlyPendingTimers());
+      expect(scrollToField).toHaveBeenLastCalledWith(name, { focus: true });
+      expect(errorMap.get('name.1.#text')).toEqual([]);
+      expect(errorMap.get('name.0.#text')).toEqual(['Fill in this field']);
+      rerender({ details: [], focus: undefined as any });
+      expect(errorMap.get('name.0.#text')).toEqual([]);
+      unmount();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

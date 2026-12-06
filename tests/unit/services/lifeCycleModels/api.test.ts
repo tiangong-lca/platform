@@ -735,6 +735,26 @@ describe('getLifeCycleModelTableAll', () => {
 });
 
 describe('getLifeCycleModelDetail', () => {
+  it.each([false, true])(
+    'skips missing identities before any read (guarded=%s)',
+    async (guarded) => {
+      for (const [id, version] of [
+        ['', '1'],
+        [' \t ', '1'],
+        ['id', ''],
+        ['id', ' \n '],
+        [undefined, '1'],
+        ['id', undefined],
+      ]) {
+        await expect(
+          lifeCycleModelsApi.getLifeCycleModelDetail(id as string, version as string, guarded),
+        ).resolves.toEqual({ data: {}, success: false });
+      }
+      expect(mockFrom).not.toHaveBeenCalled();
+      expect(mockRpc).not.toHaveBeenCalled();
+      expect(mockFunctionsInvoke).not.toHaveBeenCalled();
+    },
+  );
   it('returns the lifecycle model detail payload', async () => {
     mockFrom.mockReturnValueOnce(
       createQueryBuilder({

@@ -42,7 +42,7 @@ import { formatDatasetTabLabel } from '@/pages/Utils/validation/tabMessages';
 import { getFlowDetail } from '@/services/flows/api';
 import { genFlowFromData, genFlowNameJson } from '@/services/flows/util';
 import { hasLangNormalizationDraftChanges } from '@/services/general/api';
-import { jsonToList } from '@/services/general/util';
+import { jsonToList, normalizeLangPayloadForReadOnlyValidation } from '@/services/general/util';
 import { LCIAResultTable } from '@/services/lciaMethods/data';
 import { getProcessDetail, updateProcess } from '@/services/processes/api';
 import {
@@ -811,7 +811,9 @@ const ProcessEdit: FC<Props> = ({
       '@version': processDetail.version,
       '@type': 'process data set',
     } satisfies refDataType;
-    const orderedJson = genProcessJsonOrdered(processDetail.id, processDetail);
+    const rawOrderedJson = genProcessJsonOrdered(processDetail.id, processDetail);
+    const orderedJson =
+      (await normalizeLangPayloadForReadOnlyValidation(rawOrderedJson)) ?? rawOrderedJson;
     const sdkValidation = validateDatasetWithSdk('process data set', orderedJson);
     const sdkIssues = sdkValidation.issues;
     const sdkIssueDetails = normalizeProcessSdkValidationDetails(sdkIssues, orderedJson);
