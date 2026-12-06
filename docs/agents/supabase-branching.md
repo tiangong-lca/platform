@@ -24,8 +24,8 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-05
-lastReviewedCommit: f33109b56ec22634c02a42dea448587a670df1b9
+lastReviewedAt: 2026-12-06
+lastReviewedCommit: 9889b6133f042e63f0c0ae24338ef67adb4acffb
 lastReviewedNote: 'Platform #1612: reviewed frontend Supabase auth error metadata extraction (weak_password/pwned, rate limits, invalid email); database/Auth password policy ownership remains in database-engine/Supabase.'
 ---
 

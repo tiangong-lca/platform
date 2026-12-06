@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "3dda95a172a226223387fd50a11ae4a9c48a2e68e6a9266032a8c6313e700bb5",
+    "auditedInputDigest": "215e688356ce6852a591565705c63efe17fcc80e0ce3d0626b60cf39047342ca",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -50387,7 +50387,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 846,
+          "line": 862,
           "column": 17,
           "symbol": "ToolbarEditInfo",
           "defaultMessage": "Cancel",
@@ -50657,7 +50657,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 846,
+              "line": 862,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -50848,7 +50848,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 2518,
+          "line": 2547,
           "column": 18,
           "symbol": "ToolbarEdit",
           "defaultMessage": "Data Check",
@@ -50908,7 +50908,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 2518,
+              "line": 2547,
               "column": 18,
               "kind": "FormattedMessage"
             },
@@ -51021,7 +51021,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 562,
+          "line": 578,
           "column": 13,
           "symbol": "handleCheckData",
           "defaultMessage": "Data check failed, please check the data!",
@@ -51030,7 +51030,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 639,
+          "line": 655,
           "column": 28,
           "symbol": "validationHint",
           "defaultMessage": "Data check failed, please check the data!",
@@ -51099,13 +51099,13 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 562,
+              "line": 578,
               "column": 13,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 639,
+              "line": 655,
               "column": 28,
               "kind": "formatMessage"
             },
@@ -51307,7 +51307,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 629,
+          "line": 645,
           "column": 13,
           "symbol": "handleCheckData",
           "defaultMessage": "Data validation passed.",
@@ -51367,7 +51367,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 629,
+              "line": 645,
               "column": 13,
               "kind": "formatMessage"
             },
@@ -52220,7 +52220,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1350,
+          "line": 1374,
           "column": 13,
           "symbol": "showMutationError",
           "defaultMessage": "Data with the same ID and version already exists.",
@@ -52280,7 +52280,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 1350,
+              "line": 1374,
               "column": 13,
               "kind": "formatMessage"
             },
@@ -54619,7 +54619,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 268,
+          "line": 270,
           "column": 12,
           "symbol": "edgeLabelText",
           "defaultMessage": "Input",
@@ -54628,7 +54628,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 317,
+          "line": 319,
           "column": 24,
           "symbol": "inputFlowTool",
           "defaultMessage": "Input",
@@ -54670,13 +54670,13 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 268,
+              "line": 270,
               "column": 12,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 317,
+              "line": 319,
               "column": 24,
               "kind": "formatMessage"
             },
@@ -55581,7 +55581,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 2453,
+          "line": 2482,
           "column": 13,
           "symbol": "ToolbarEdit",
           "defaultMessage": "Delete element",
@@ -55596,7 +55596,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 2453,
+              "line": 2482,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -55806,7 +55806,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 256,
+          "line": 258,
           "column": 15,
           "symbol": "edgeLabelText",
           "defaultMessage": "Bal",
@@ -55830,7 +55830,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 256,
+              "line": 258,
               "column": 15,
               "kind": "formatMessage"
             },
@@ -55904,7 +55904,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 260,
+          "line": 262,
           "column": 14,
           "symbol": "edgeLabelText",
           "defaultMessage": "Def",
@@ -55928,7 +55928,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 260,
+              "line": 262,
               "column": 14,
               "kind": "formatMessage"
             },
@@ -56002,7 +56002,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 264,
+          "line": 266,
           "column": 14,
           "symbol": "edgeLabelText",
           "defaultMessage": "Sur",
@@ -56026,7 +56026,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 264,
+              "line": 266,
               "column": 14,
               "kind": "formatMessage"
             },
@@ -56159,7 +56159,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 775,
+          "line": 791,
           "column": 13,
           "symbol": "ToolbarEditInfo",
           "defaultMessage": "Basic information",
@@ -56192,7 +56192,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 775,
+              "line": 791,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -56595,7 +56595,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 419,
+          "line": 421,
           "column": 24,
           "symbol": "refTool",
           "defaultMessage": "Reference node",
@@ -56628,7 +56628,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 419,
+              "line": 421,
               "column": 24,
               "kind": "formatMessage"
             },
@@ -56851,7 +56851,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 2472,
+          "line": 2501,
           "column": 18,
           "symbol": "ToolbarEdit",
           "defaultMessage": "Save data",
@@ -56866,7 +56866,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 2472,
+              "line": 2501,
               "column": 18,
               "kind": "FormattedMessage"
             }
@@ -56934,7 +56934,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 461,
+          "line": 463,
           "column": 24,
           "symbol": "nonRefTool",
           "defaultMessage": "Set as reference",
@@ -56949,7 +56949,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 461,
+              "line": 463,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -57590,7 +57590,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 272,
+          "line": 274,
           "column": 13,
           "symbol": "edgeLabelText",
           "defaultMessage": "Output",
@@ -57599,7 +57599,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 363,
+          "line": 365,
           "column": 24,
           "symbol": "outputFlowTool",
           "defaultMessage": "Output",
@@ -57641,13 +57641,13 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 272,
+              "line": 274,
               "column": 13,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 363,
+              "line": 365,
               "column": 24,
               "kind": "formatMessage"
             },
@@ -58018,7 +58018,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 2531,
+          "line": 2560,
           "column": 20,
           "symbol": "ToolbarEdit",
           "defaultMessage": "Submit for Review",
@@ -58042,7 +58042,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 2531,
+              "line": 2560,
               "column": 20,
               "kind": "FormattedMessage"
             },
@@ -58206,7 +58206,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 852,
+          "line": 868,
           "column": 17,
           "symbol": "ToolbarEditInfo",
           "defaultMessage": "Save",
@@ -58371,7 +58371,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 852,
+              "line": 868,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -59343,7 +59343,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 2439,
+          "line": 2468,
           "column": 13,
           "symbol": "ToolbarEdit",
           "defaultMessage": "Update Reference",
@@ -59352,7 +59352,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 832,
+          "line": 848,
           "column": 21,
           "symbol": "ToolbarEditInfo",
           "defaultMessage": "Update Reference",
@@ -59448,13 +59448,13 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 2439,
+              "line": 2468,
               "column": 13,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 832,
+              "line": 848,
               "column": 21,
               "kind": "FormattedMessage"
             },
@@ -95672,7 +95672,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 793,
+          "line": 809,
           "column": 13,
           "symbol": "ToolbarEditInfo",
           "defaultMessage": "Model base information",
@@ -95705,7 +95705,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 793,
+              "line": 809,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -129136,7 +129136,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 2100,
+          "line": 2124,
           "column": 39,
           "symbol": "ToolbarEdit",
           "defaultMessage": "Automatically generated",
@@ -129151,7 +129151,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 2100,
+              "line": 2124,
               "column": 39,
               "kind": "formatMessage"
             }
@@ -140257,7 +140257,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1076,
+          "line": 1078,
           "column": 18,
           "symbol": "errorModal",
           "defaultMessage": null,
@@ -145604,7 +145604,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1134,
+          "line": 1136,
           "column": 17,
           "symbol": "errorModal",
           "defaultMessage": null,
@@ -145673,7 +145673,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 2575,
+          "line": 2604,
           "column": 16,
           "symbol": "ToolbarEdit",
           "defaultMessage": null,
@@ -145742,7 +145742,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1140,
+          "line": 1142,
           "column": 21,
           "symbol": "errorModal",
           "defaultMessage": null,
@@ -145811,7 +145811,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1113,
+          "line": 1115,
           "column": 26,
           "symbol": "errorModal",
           "defaultMessage": null,
@@ -145998,7 +145998,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1673,
+          "line": 1697,
           "column": 11,
           "symbol": "ToolbarEdit",
           "defaultMessage": null,
@@ -146952,7 +146952,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1099,
+          "line": 1101,
           "column": 33,
           "symbol": "errorModal",
           "defaultMessage": null,
@@ -147080,7 +147080,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1094,
+          "line": 1096,
           "column": 27,
           "symbol": "errorModal",
           "defaultMessage": null,
@@ -147149,7 +147149,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1090,
+          "line": 1092,
           "column": 27,
           "symbol": "errorModal",
           "defaultMessage": null,
@@ -147336,7 +147336,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 2567,
+          "line": 2596,
           "column": 18,
           "symbol": "ToolbarEdit",
           "defaultMessage": null,
@@ -147405,7 +147405,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1295,
+          "line": 1319,
           "column": 13,
           "symbol": "showMutationError",
           "defaultMessage": null,
@@ -147474,7 +147474,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1483,
+          "line": 1507,
           "column": 17,
           "symbol": "saveData",
           "defaultMessage": null,
@@ -147483,7 +147483,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1559,
+          "line": 1583,
           "column": 17,
           "symbol": "saveData",
           "defaultMessage": null,
@@ -147635,7 +147635,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1302,
+          "line": 1326,
           "column": 13,
           "symbol": "showMutationError",
           "defaultMessage": null,
@@ -147704,7 +147704,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1128,
+          "line": 1130,
           "column": 16,
           "symbol": "errorModal",
           "defaultMessage": null,
@@ -147773,7 +147773,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 636,
+          "line": 638,
           "column": 9,
           "symbol": "cancelActiveCalculation",
           "defaultMessage": null,
@@ -147842,7 +147842,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1329,
+          "line": 1353,
           "column": 13,
           "symbol": "showMutationError",
           "defaultMessage": null,
@@ -147911,7 +147911,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1315,
+          "line": 1339,
           "column": 13,
           "symbol": "showMutationError",
           "defaultMessage": null,
@@ -147980,7 +147980,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1170,
+          "line": 1186,
           "column": 13,
           "symbol": "saveData",
           "defaultMessage": null,
@@ -147989,7 +147989,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1477,
+          "line": 1501,
           "column": 15,
           "symbol": "saveData",
           "defaultMessage": null,
@@ -147998,7 +147998,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1553,
+          "line": 1577,
           "column": 15,
           "symbol": "saveData",
           "defaultMessage": null,
@@ -148067,7 +148067,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 407,
+          "line": 408,
           "column": 13,
           "symbol": "handleCheckData",
           "defaultMessage": "This data set is under review and cannot be validated",
@@ -148082,7 +148082,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 407,
+              "line": 408,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -148150,7 +148150,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1339,
+          "line": 1363,
           "column": 13,
           "symbol": "showMutationError",
           "defaultMessage": "The model is missing reference process information. Complete or rebind the reference process, then try again.",
@@ -148165,7 +148165,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 1339,
+              "line": 1363,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -148233,7 +148233,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1322,
+          "line": 1346,
           "column": 13,
           "symbol": "showMutationError",
           "defaultMessage": null,
@@ -148302,7 +148302,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 2018,
+          "line": 2042,
           "column": 15,
           "symbol": "ToolbarEdit",
           "defaultMessage": "Model is not public",
@@ -148317,7 +148317,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 2018,
+              "line": 2042,
               "column": 15,
               "kind": "formatMessage"
             }
@@ -148444,7 +148444,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 678,
+          "line": 694,
           "column": 28,
           "symbol": "handleCheckData",
           "defaultMessage": "Please complete the main product process data in the model results",
@@ -148459,7 +148459,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 678,
+              "line": 694,
               "column": 28,
               "kind": "formatMessage"
             }
@@ -148527,7 +148527,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 656,
+          "line": 672,
           "column": 26,
           "symbol": "handleCheckData",
           "defaultMessage": "Please complete the process instance data",
@@ -148542,7 +148542,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 656,
+              "line": 672,
               "column": 26,
               "kind": "formatMessage"
             }
@@ -148610,7 +148610,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 2292,
+          "line": 2321,
           "column": 9,
           "symbol": "handelSubmitReview",
           "defaultMessage": "Save your changes before submitting for review.",
@@ -148625,7 +148625,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 2292,
+              "line": 2321,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -148693,7 +148693,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 683,
+          "line": 699,
           "column": 28,
           "symbol": "handleCheckData",
           "defaultMessage": "Please complete the sub product process data in the model results",
@@ -148708,7 +148708,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 683,
+              "line": 699,
               "column": 28,
               "kind": "formatMessage"
             }
@@ -148776,7 +148776,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 724,
+          "line": 740,
           "column": 36,
           "symbol": "fallbackErrorMessage",
           "defaultMessage": "Submit review failed",
@@ -148791,7 +148791,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 724,
+              "line": 740,
               "column": 36,
               "kind": "formatMessage"
             }
@@ -150237,7 +150237,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 363,
+          "line": 364,
           "column": 15,
           "symbol": "handleCheckData",
           "defaultMessage": "Please select a node as reference",
@@ -150252,7 +150252,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 363,
+              "line": 364,
               "column": 15,
               "kind": "formatMessage"
             }
@@ -150320,7 +150320,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 375,
+          "line": 376,
           "column": 13,
           "symbol": "handleCheckData",
           "defaultMessage": "Please add node",
@@ -150335,7 +150335,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 375,
+              "line": 376,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -196404,7 +196404,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-          "line": 748,
+          "line": 764,
           "column": 11,
           "symbol": "submitReview",
           "defaultMessage": "Review submitted successfully",
@@ -196434,7 +196434,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx",
-              "line": 748,
+              "line": 764,
               "column": 11,
               "kind": "formatMessage"
             },
@@ -247577,7 +247577,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1360,
+          "line": 1384,
           "column": 13,
           "symbol": "showMutationError",
           "defaultMessage": "This data is open data, save failed",
@@ -247643,7 +247643,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 1360,
+              "line": 1384,
               "column": 13,
               "kind": "formatMessage"
             },
@@ -260195,7 +260195,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-          "line": 1370,
+          "line": 1394,
           "column": 13,
           "symbol": "showMutationError",
           "defaultMessage": "Data is under review, save failed",
@@ -260261,7 +260261,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-              "line": 1370,
+              "line": 1394,
               "column": 13,
               "kind": "formatMessage"
             },
@@ -303816,7 +303816,7 @@
       "count": 1,
       "file": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
       "expression": "CALCULATION_ERROR_MESSAGE_IDS[result.code] ?? CALCULATION_ERROR_MESSAGE_IDS.CALCULATION_FAILED",
-      "locations": ["1056:28"],
+      "locations": ["1058:28"],
       "category": "active-dynamic",
       "family": "lifecycleModelCalculationErrors",
       "reviewStatus": "reviewed"
@@ -303826,7 +303826,7 @@
       "count": 1,
       "file": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
       "expression": "getAllocationRepairMessageId(item.issue)",
-      "locations": ["1120:26"],
+      "locations": ["1122:26"],
       "category": "active-dynamic",
       "family": "lifecycleModelAllocationRepair",
       "reviewStatus": "reviewed"

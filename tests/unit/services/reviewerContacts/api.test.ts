@@ -210,4 +210,44 @@ describe('reviewerContacts api', () => {
       ],
     ).toEqual(expect.objectContaining({ '@version': '01.00.000' }));
   });
+
+  it('falls back to uuid v4 when globalThis.crypto.randomUUID is unavailable in HTTP contexts', async () => {
+    const originalCryptoDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+    const originalCrypto = originalCryptoDescriptor?.value;
+    const nodeCrypto = require('node:crypto');
+    Object.defineProperty(globalThis, 'crypto', {
+      configurable: true,
+      value: {
+        ...(originalCrypto ?? {}),
+        getRandomValues: (arr: Uint8Array) => nodeCrypto.randomFillSync(arr),
+        randomUUID: undefined,
+      },
+    });
+
+    try {
+      const raw = contactPayload();
+      mockGenContactJsonOrdered.mockReturnValue(raw);
+      mockNormalizeLangPayloadForSave.mockResolvedValue({ payload: raw, validationError: null });
+
+      const result = await activateReviewerContact(input);
+
+      expect(result).toEqual({ data: { ok: true }, error: null });
+      expect(mockInvoke).toHaveBeenCalledWith(
+        'app_review_contact_activate',
+        expect.objectContaining({
+          body: expect.objectContaining({
+            operationId: expect.stringMatching(
+              /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+            ),
+          }),
+        }),
+      );
+    } finally {
+      if (originalCryptoDescriptor) {
+        Object.defineProperty(globalThis, 'crypto', originalCryptoDescriptor);
+      } else {
+        delete (globalThis as any).crypto;
+      }
+    }
+  });
 });

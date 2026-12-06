@@ -20,8 +20,8 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-05
-lastReviewedCommit: f33109b56ec22634c02a42dea448587a670df1b9
+lastReviewedAt: 2026-12-06
+lastReviewedCommit: 9889b6133f042e63f0c0ae24338ef67adb4acffb
 lastReviewedNote: 'Platform #1559. Reviewed the boundary between detail read failures and computed analysis displays.'
 ---
 

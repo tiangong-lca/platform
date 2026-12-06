@@ -8,6 +8,7 @@ import {
   buildUpdatedNodeReferencePayload,
   hydrateEditorEdges,
   hydrateEditorNodes,
+  mergeSavedLifeCycleModelProcessInstances,
   normalizePastedReferenceCells,
   selectCopyableCells,
   sanitizePastedCells,
@@ -1730,5 +1731,69 @@ describe('graph topology and process placement', () => {
     expect(
       buildProcessNodesFromDetails({ ...context, existingNodes: [], nodeTemplate: {} })[0],
     ).toEqual(expect.objectContaining({ x: 200, y: 100 }));
+  });
+
+  it('merges saved process instances into payload while preserving sibling fields', () => {
+    const basePayload = {
+      id: 'model-1',
+      version: '01.00.000',
+      model: { nodes: [], edges: [] },
+    } as any;
+
+    expect(mergeSavedLifeCycleModelProcessInstances(basePayload)).toBe(basePayload);
+    expect(mergeSavedLifeCycleModelProcessInstances(basePayload, { json: {} } as any)).toBe(
+      basePayload,
+    );
+
+    const mergedFromMinimal = mergeSavedLifeCycleModelProcessInstances(basePayload, {
+      json: {
+        lifeCycleModelDataSet: {
+          lifeCycleModelInformation: {
+            technology: {
+              processes: {
+                processInstance: [{ '@dataSetInternalID': '0', '@multiplicationFactor': '2' }],
+              },
+            },
+          },
+        },
+      },
+    } as any);
+    expect(
+      mergedFromMinimal.lifeCycleModelInformation?.technology?.processes?.processInstance,
+    ).toEqual([{ '@dataSetInternalID': '0', '@multiplicationFactor': '2' }]);
+
+    const richPayload = {
+      ...basePayload,
+      lifeCycleModelInformation: {
+        dataSetInformation: { name: 'Model' },
+        technology: {
+          referenceToDiagram: 'diagram-1',
+          processes: { extra: 'keep-me', processInstance: [] },
+        },
+      },
+    };
+    const mergedFromRich = mergeSavedLifeCycleModelProcessInstances(richPayload, {
+      json: {
+        lifeCycleModelDataSet: {
+          lifeCycleModelInformation: {
+            technology: {
+              processes: {
+                processInstance: [{ '@dataSetInternalID': '0', '@multiplicationFactor': '1' }],
+              },
+            },
+          },
+        },
+      },
+    } as any);
+    expect(mergedFromRich.lifeCycleModelInformation).toEqual({
+      dataSetInformation: { name: 'Model' },
+      technology: {
+        referenceToDiagram: 'diagram-1',
+        processes: {
+          extra: 'keep-me',
+          processInstance: [{ '@dataSetInternalID': '0', '@multiplicationFactor': '1' }],
+        },
+      },
+    });
   });
 });
