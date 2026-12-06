@@ -251,12 +251,12 @@ describe('NationalCarbonDashboard access guard', () => {
     const table = await screen.findByRole('table');
     expect(within(table).getByText('Unit 10')).toBeInTheDocument();
     expect(within(table).queryByText('Unit 11')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTitle('2'));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
     expect(within(table).getByText('Unit 11')).toBeInTheDocument();
     const row = within(table).getByText('Unit 11').closest<HTMLElement>('[role="row"]')!;
     expect(within(row).getAllByRole('cell')[5]).toHaveTextContent('10');
     expect(within(table).queryByText('Unit 1')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTitle('3'));
+    fireEvent.click(screen.getByRole('button', { name: 'Page 3' }));
     expect(within(table).getByText('Unit 23')).toBeInTheDocument();
     expect(mockGetOrganizationContributionSnapshot).toHaveBeenCalledTimes(1);
   });

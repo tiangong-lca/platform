@@ -15,13 +15,13 @@ const {
 
 const expectedCohorts = {
   'fast-uri': ['3.1.9'],
-  'brace-expansion': ['1.1.21', '2.1.7', '5.0.12'],
+  'brace-expansion': ['5.0.12'],
   undici: ['6.29.1', '7.30.1'],
   hono: ['4.13.14'],
   'js-yaml': ['3.15.2', '4.3.2'],
   '@hono/node-server': ['1.19.17'],
   svgo: ['2.8.4'],
-  tar: ['7.5.22'],
+  tar: ['8.1.3'],
   browserslist: ['4.29.5'],
   colord: ['2.10.0'],
   'baseline-browser-mapping': ['2.11.37'],

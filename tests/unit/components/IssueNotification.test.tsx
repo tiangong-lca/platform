@@ -421,7 +421,7 @@ describe('IssueNotification Component', () => {
       expect(screen.getByText('Items 1-10 of 25')).toBeInTheDocument();
     });
 
-    const nextButton = await screen.findByTitle('Next Page');
+    const nextButton = await screen.findByRole('button', { name: 'Next Page' });
     fireEvent.click(nextButton);
 
     await waitFor(() => {
@@ -447,7 +447,7 @@ describe('IssueNotification Component', () => {
       expect(onDataLoadedMock).toHaveBeenCalledTimes(1);
     });
     expect(screen.queryByText('process-1')).not.toBeInTheDocument();
-    expect(screen.queryByTitle('Next Page')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next Page' })).not.toBeInTheDocument();
   });
 
   it('logs fetch failures and tolerates unsuccessful responses', async () => {

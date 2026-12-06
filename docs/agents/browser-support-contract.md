@@ -23,7 +23,7 @@ checkPaths:
   - tests/unit/config/protocolBabel.test.ts
   - docs/agents/browser-support-contract.md
 lastReviewedAt: 2026-12-06
-lastReviewedCommit: 66f65ecc191dd3f76ccc45098fe8a9bf1796213c
+lastReviewedCommit: 27d06a457d54eb903c8f1ff385965773743bd779
 lastReviewedNote: 'Platform #1576 reviewed exchange editing, effective LCIA amounts, coverage evidence and the installed SDK contract.'
 related:
   - ../../AGENTS.md

@@ -116,14 +116,14 @@ function bindSources(root, head, tree) {
   const antd = fs.realpathSync(path.dirname(req.resolve('antd/package.json')));
   const ar = createRequire(path.join(antd, 'package.json'));
   const packages = [
-    ['antd', '6.6.6', antd],
+    ['antd', '6.7.2', antd],
     ['react', '19.3.1', path.dirname(req.resolve('react/package.json'))],
     ['react-dom', '19.3.1', path.dirname(req.resolve('react-dom/package.json'))],
     ...[
-      ['select', '1.10.1'],
-      ['input-number', '1.6.2'],
+      ['select', '1.12.1'],
+      ['input-number', '1.8.1'],
       ['dialog', '1.10.0'],
-      ['table', '1.11.1'],
+      ['table', '1.12.0'],
     ].map(([name, version]) => [
       '@rc-component/' + name,
       version,

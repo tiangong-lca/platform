@@ -479,7 +479,7 @@ describe('DataNotification Component', () => {
       </ConfigProvider>,
     );
 
-    const nextButton = await screen.findByTitle('Next Page');
+    const nextButton = await screen.findByRole('button', { name: 'Next Page' });
     fireEvent.click(nextButton);
 
     await waitFor(() => {
@@ -914,7 +914,7 @@ describe('DataNotification Component', () => {
       expect(onDataLoadedMock).toHaveBeenCalledTimes(1);
     });
 
-    const nextButton = await screen.findByTitle('Next Page');
+    const nextButton = await screen.findByRole('button', { name: 'Next Page' });
     fireEvent.click(nextButton);
 
     await waitFor(() => {

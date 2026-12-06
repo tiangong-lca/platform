@@ -19,8 +19,8 @@ checkPaths:
   - scripts/e2e/resource-command.cjs
   - scripts/e2e/release-e2e.cjs
   - scripts/qualification/supabase-browser-resources.cjs
-lastReviewedAt: 2026-11-19
-lastReviewedCommit: 16fe119589303764bc420c1abec74b24be9fac90
+lastReviewedAt: 2026-12-06
+lastReviewedCommit: 27d06a457d54eb903c8f1ff385965773743bd779
 lastReviewedNote: 'Platform #1543 reviewed the Playwright and Jest source identities, pinned Node and Corepack image assembly, and browser gates on the Dev compiler toolchain delivered in #1542.'
 related:
   - ../../AGENTS.md
