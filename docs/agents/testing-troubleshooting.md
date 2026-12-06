@@ -43,8 +43,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-05
-lastReviewedCommit: f33109b56ec22634c02a42dea448587a670df1b9
+lastReviewedAt: 2026-12-06
+lastReviewedCommit: 52cc7fdd8ae4c935801be8c115a8e2eff95fb192
 lastReviewedNote: 'Reviewed routing artifact diagnostics and the production consent bridge readback.'
 ---
 
