@@ -4873,3 +4873,92 @@ describe('Lifecycle Model hybrid visibility context', () => {
     );
   });
 });
+
+describe('Guarded model save operationId HTTP fallback', () => {
+  it('falls back to uuid v4 when globalThis.crypto.randomUUID is unavailable in HTTP contexts', async () => {
+    const originalCryptoDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+    const originalCrypto = originalCryptoDescriptor?.value;
+    const nodeCrypto = require('node:crypto');
+    Object.defineProperty(globalThis, 'crypto', {
+      configurable: true,
+      value: {
+        ...(originalCrypto ?? {}),
+        getRandomValues: (arr: Uint8Array) => nodeCrypto.randomFillSync(arr),
+        randomUUID: undefined,
+      },
+    });
+
+    try {
+      const raw = buildLifecycleModelJsonOrdered();
+      mockGenLifeCycleModelJsonOrdered.mockReturnValue(raw);
+      mockGenLifeCycleModelProcesses.mockResolvedValue({
+        lifeCycleModelProcesses: [],
+        up2DownEdges: [],
+      });
+      mockAuthGetSession.mockResolvedValue({
+        data: { session: { access_token: 'access-token', user: { id: 'user-1' } } },
+      });
+      let currentRevision: string | null = null;
+      mockFunctionsInvoke.mockImplementation(async (_name, { body }) => {
+        if (body.action === 'inspect') {
+          return {
+            data: {
+              ok: true,
+              modelId: body.modelId,
+              version: body.version,
+              protocol: 'model-bundle.v1',
+              status: 'observed',
+              snapshot: {
+                model: currentRevision
+                  ? {
+                      id: sampleModelId,
+                      version: sampleVersion,
+                      json_ordered: raw,
+                      json_tg: {},
+                      rule_verification: true,
+                    }
+                  : null,
+                revision: currentRevision,
+              },
+            },
+          };
+        }
+        currentRevision = 'rev-1';
+        return {
+          data: {
+            ok: true,
+            modelId: body.modelId,
+            version: body.version,
+            operationId: body.operationId,
+            protocol: 'model-bundle.v1',
+            status: 'committed',
+            revision: currentRevision,
+          },
+        };
+      });
+
+      const result = await lifeCycleModelsApi.createLifeCycleModel(
+        {
+          id: sampleModelId,
+          version: sampleVersion,
+          model: { nodes: [], edges: [] },
+        },
+        { guardedSave: { revision: null } },
+      );
+
+      expect(result).toMatchObject({ ok: true, modelId: sampleModelId });
+      const saveCall = mockFunctionsInvoke.mock.calls.find(
+        ([, options]) => options?.body?.action === 'save',
+      );
+      expect(saveCall?.[1]?.body?.operationId).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+      );
+    } finally {
+      if (originalCryptoDescriptor) {
+        Object.defineProperty(globalThis, 'crypto', originalCryptoDescriptor);
+      } else {
+        delete (globalThis as any).crypto;
+      }
+    }
+  });
+});

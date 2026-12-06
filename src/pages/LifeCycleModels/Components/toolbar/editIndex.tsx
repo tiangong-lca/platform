@@ -23,6 +23,7 @@ import type {
   LifeCycleModelGraphNode,
   LifeCycleModelImportData,
   LifeCycleModelJsonTg,
+  LifeCycleModelMutationRecord,
   LifeCycleModelMutationResult,
   LifeCycleModelPortItem,
   LifeCycleModelProcessInstance,
@@ -103,6 +104,7 @@ import {
   type EditorGraphHydrationBaseline,
   hydrateEditorEdges,
   hydrateEditorNodes,
+  mergeSavedLifeCycleModelProcessInstances,
   pruneDanglingEdgesFromGraph,
   sanitizePastedCells,
   selectCopyableCells,
@@ -1166,6 +1168,20 @@ const ToolbarEdit: FC<Props> = ({
           setThisAction('edit');
           setThisId(recovered.modelId);
           setThisVersion(recovered.version);
+          if (recovered.lifecycleModel) {
+            setInfoData((prev) => {
+              const nextRecoveredPayload = mergeSavedLifeCycleModelProcessInstances(
+                {
+                  ...prev,
+                  id: recovered.modelId,
+                  version: recovered.version,
+                },
+                recovered.lifecycleModel,
+              );
+              savedFormRef.current = nextRecoveredPayload;
+              return nextRecoveredPayload;
+            });
+          }
           message.success(
             intl.formatMessage({ id: 'pages.lifecyclemodel.calculation.status.saveSucceeded' }),
           );
@@ -1244,7 +1260,9 @@ const ToolbarEdit: FC<Props> = ({
         result: Pick<
           LifeCycleModelMutationResult,
           'langSupplementedPlaceholderPaths' | 'langTranslatedPaths' | 'normalizedJsonOrdered'
-        >,
+        > & {
+          lifecycleModel?: LifeCycleModelMutationRecord;
+        },
         modelId: string,
         version: string,
       ) => {
@@ -1252,22 +1270,28 @@ const ToolbarEdit: FC<Props> = ({
           !hasLangNormalizationDraftChanges(result) ||
           !result?.normalizedJsonOrdered?.lifeCycleModelDataSet
         ) {
-          return {
-            ...newData,
-            id: modelId,
-            version,
-          };
+          return mergeSavedLifeCycleModelProcessInstances(
+            {
+              ...newData,
+              id: modelId,
+              version,
+            },
+            result?.lifecycleModel,
+          );
         }
 
-        return {
-          ...genLifeCycleModelInfoFromData(result.normalizedJsonOrdered.lifeCycleModelDataSet),
-          id: modelId,
-          version,
-          model: {
-            nodes: currentNodes,
-            edges: currentEdges,
-          },
-        } as LifeCycleModelEditorFormState;
+        return mergeSavedLifeCycleModelProcessInstances(
+          {
+            ...genLifeCycleModelInfoFromData(result.normalizedJsonOrdered.lifeCycleModelDataSet),
+            id: modelId,
+            version,
+            model: {
+              nodes: currentNodes,
+              edges: currentEdges,
+            },
+          } as LifeCycleModelEditorFormState,
+          result?.lifecycleModel,
+        );
       };
       const buildSaveResult = ({
         payload,
@@ -2252,7 +2276,12 @@ const ToolbarEdit: FC<Props> = ({
       validationSnapshot: {
         modelId: thisId,
         version: thisVersion,
-        payload: buildSavePayload(infoData, currentNodes, currentEdges),
+        payload: buildSavePayload(
+          infoData,
+          currentNodes,
+          currentEdges,
+          editorGraphHydrationBaselineRef.current?.hydratedGraph.nodes,
+        ),
       },
     };
   };

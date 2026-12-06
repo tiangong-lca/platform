@@ -2259,4 +2259,176 @@ describe('ToolbarEditInfo', () => {
     expect(screen.queryByRole('button', { name: 'Update Reference' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
   });
+
+  it('suppresses missing @multiplicationFactor issues only for connected nodes during checkData, but blocks isolated nodes and review submissions', async () => {
+    const ref = React.createRef<any>();
+    const orderedPayload = {
+      lifeCycleModelDataSet: {
+        lifeCycleModelInformation: {
+          technology: {
+            processes: {
+              processInstance: [
+                {
+                  '@dataSetInternalID': '0',
+                  referenceToProcess: {
+                    '@refObjectId': 'proc-1',
+                    'common:shortDescription': [{ '@xml:lang': 'en', '#text': 'Ref Process' }],
+                  },
+                },
+                {
+                  '@dataSetInternalID': '1',
+                  referenceToProcess: {
+                    '@refObjectId': 'proc-2',
+                    'common:shortDescription': [
+                      { '@xml:lang': 'en', '#text': 'Connected Process' },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+    const factorIssues = [
+      {
+        code: 'invalid_type',
+        path: [
+          'lifeCycleModelDataSet',
+          'lifeCycleModelInformation',
+          'technology',
+          'processes',
+          'processInstance',
+          0,
+          '@multiplicationFactor',
+        ],
+      },
+      {
+        code: 'invalid_type',
+        path: [
+          'lifeCycleModelDataSet',
+          'lifeCycleModelInformation',
+          'technology',
+          'processes',
+          'processInstance',
+          1,
+          '@multiplicationFactor',
+        ],
+      },
+    ];
+    mockGenLifeCycleModelJsonOrdered.mockReturnValue(orderedPayload);
+    mockGetLifeCycleModelDetail.mockResolvedValue(createModelDetail());
+    mockGetProcessDetail.mockResolvedValue({});
+    mockCheckReferences.mockResolvedValue({ findProblemNodes: () => [] });
+
+    const onProcessInstanceValidationChange = jest.fn();
+    render(
+      <ToolbarEditInfo
+        ref={ref}
+        {...baseProps}
+        onProcessInstanceValidationChange={onProcessInstanceValidationChange}
+      />,
+    );
+
+    const connectedNodes = [
+      { id: 'n0', data: { quantitativeReference: '1', id: 'proc-1', version: '1.0', index: '0' } },
+      { id: 'n1', data: { quantitativeReference: '0', id: 'proc-2', version: '1.0', index: '1' } },
+    ];
+    const connectedEdges = [{ source: { cell: 'n0' }, target: { cell: 'n1' } }];
+
+    mockValidateDatasetWithSdk.mockReturnValueOnce({ success: false, issues: factorIssues });
+    let connectedCheckResult: any;
+    await act(async () => {
+      connectedCheckResult = await ref.current?.handleCheckData(
+        'checkData',
+        connectedNodes,
+        connectedEdges,
+      );
+    });
+    expect(connectedCheckResult.checkResult).toBe(true);
+    expect(onProcessInstanceValidationChange).toHaveBeenLastCalledWith([]);
+    expect(mockAntdMessage.error).not.toHaveBeenCalled();
+
+    mockValidateDatasetWithSdk.mockReturnValueOnce({ success: false, issues: factorIssues });
+    let isolatedCheckResult: any;
+    await act(async () => {
+      isolatedCheckResult = await ref.current?.handleCheckData('checkData', connectedNodes, []);
+    });
+    expect(isolatedCheckResult.checkResult).toBe(false);
+    expect(onProcessInstanceValidationChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ processInstanceInternalId: '1' }),
+    ]);
+
+    mockValidateDatasetWithSdk.mockReturnValueOnce({ success: false, issues: factorIssues });
+    let reviewCheckResult: any;
+    await act(async () => {
+      reviewCheckResult = await ref.current?.handleCheckData(
+        'review',
+        connectedNodes,
+        connectedEdges,
+      );
+    });
+    expect(reviewCheckResult.checkResult).toBe(false);
+    expect(onProcessInstanceValidationChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ processInstanceInternalId: '0' }),
+      expect.objectContaining({ processInstanceInternalId: '1' }),
+    ]);
+  });
+
+  it('uses validationSnapshot graph model when connectedNodes are passed only via validationSnapshot', async () => {
+    const ref = React.createRef<any>();
+    const orderedPayload = {
+      lifeCycleModelDataSet: {
+        lifeCycleModelInformation: {
+          technology: {
+            processes: {
+              processInstance: { '@dataSetInternalID': '0' },
+            },
+          },
+        },
+      },
+    };
+    const issue = [
+      {
+        code: 'invalid_type',
+        path: [
+          'lifeCycleModelDataSet',
+          'lifeCycleModelInformation',
+          'technology',
+          'processes',
+          'processInstance',
+          '@multiplicationFactor',
+        ],
+      },
+    ];
+    mockGenLifeCycleModelJsonOrdered.mockReturnValue(orderedPayload);
+    mockValidateDatasetWithSdk.mockReturnValueOnce({ success: false, issues: issue });
+    mockGetLifeCycleModelDetail.mockResolvedValue(createModelDetail());
+    mockGetProcessDetail.mockResolvedValue({});
+    mockCheckReferences.mockResolvedValue({ findProblemNodes: () => [] });
+
+    render(<ToolbarEditInfo ref={ref} {...baseProps} />);
+
+    let res: any;
+    await act(async () => {
+      res = await ref.current?.handleCheckData(
+        'checkData',
+        [{ data: { quantitativeReference: '1', id: 'proc-1', version: '1.0' } }],
+        [],
+        {
+          validationSnapshot: {
+            modelId: 'model-1',
+            version: '1.0',
+            payload: {
+              model: {
+                nodes: [{ id: 'n0', data: { quantitativeReference: '1', index: '0' } }],
+                edges: [],
+              },
+            },
+          },
+        },
+      );
+    });
+    expect(res.checkResult).toBe(true);
+  });
 });

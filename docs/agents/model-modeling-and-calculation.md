@@ -17,8 +17,8 @@ checkPaths:
   - src/services/lifeCycleModels/**
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
-lastReviewedAt: 2026-12-05
-lastReviewedCommit: f33109b56ec22634c02a42dea448587a670df1b9
+lastReviewedAt: 2026-12-06
+lastReviewedCommit: 9889b6133f042e63f0c0ae24338ef67adb4acffb
 lastReviewedNote: 'Platform #1559. Reviewed linked Process and Model identities used by canvas navigation.'
 related:
   - ./util_calculate.md

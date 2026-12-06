@@ -5,6 +5,7 @@ import type {
   LifeCycleModelGraphData,
   LifeCycleModelGraphEdge,
   LifeCycleModelGraphNode,
+  LifeCycleModelMutationRecord,
   LifeCycleModelPortItem,
   LifeCycleModelSelectedPortPayload,
   LifeCycleModelThemeToken,
@@ -706,6 +707,32 @@ export const buildSavePayload = (
     model: {
       nodes,
       edges,
+    },
+  };
+};
+
+export const mergeSavedLifeCycleModelProcessInstances = (
+  payload: LifeCycleModelEditorFormState,
+  savedModel?: Pick<LifeCycleModelMutationRecord, 'json'> | null,
+): LifeCycleModelEditorFormState => {
+  const savedProcessInstances =
+    savedModel?.json?.lifeCycleModelDataSet?.lifeCycleModelInformation?.technology?.processes
+      ?.processInstance;
+  if (savedProcessInstances === undefined) {
+    return payload;
+  }
+
+  return {
+    ...payload,
+    lifeCycleModelInformation: {
+      ...payload.lifeCycleModelInformation,
+      technology: {
+        ...payload.lifeCycleModelInformation?.technology,
+        processes: {
+          ...payload.lifeCycleModelInformation?.technology?.processes,
+          processInstance: savedProcessInstances,
+        },
+      },
     },
   };
 };

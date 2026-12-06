@@ -23,6 +23,7 @@ import { publicEntity } from '@/services/supabase/public';
 import { isRuleVerificationPassed } from '@/utils/ruleVerification';
 import { FunctionRegion } from '@supabase/supabase-js';
 import type { SortOrder } from 'antd/es/table/interface';
+import { v4 as uuidv4 } from 'uuid';
 import { getCachedClassificationData } from '../classifications/cache';
 import {
   mapDatasetUuidMentionRowsToListRows,
@@ -563,6 +564,13 @@ export async function recoverLifecycleModelSave(
   return verifyGuardedModelSave(operation, reply);
 }
 
+function createModelBundleOperationId(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID();
+  }
+  return uuidv4();
+}
+
 async function saveGuardedModel(
   plan: LifeCycleModelPersistencePlan,
   revision: string | null,
@@ -571,7 +579,7 @@ async function saveGuardedModel(
   if (!version || (plan.mode === 'update' && !revision)) {
     return buildMutationError('MODEL_BUNDLE_CONFLICT', 'Reload the Model before saving');
   }
-  const operationId = crypto.randomUUID();
+  const operationId = createModelBundleOperationId();
   const target = { protocol: guardedBundleProtocol, modelId: plan.modelId, version, operationId };
   const reply = await invokeLifecycleModelBundleFunction('save_lifecycle_model_bundle', {
     ...target,

@@ -48,7 +48,7 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-06
-lastReviewedCommit: 52cc7fdd8ae4c935801be8c115a8e2eff95fb192
+lastReviewedCommit: 9889b6133f042e63f0c0ae24338ef67adb4acffb
 lastReviewedNote: 'Platform #1612: reviewed focused auth/passwordPolicy/Login/Account Jest coverage, four-locale audits, lint, build, and docpact verification; backend auth/HIBP policy remains Supabase-owned.'
 related:
   - ../AGENTS.md
