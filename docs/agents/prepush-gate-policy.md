@@ -46,8 +46,8 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-05
-lastReviewedCommit: f33109b56ec22634c02a42dea448587a670df1b9
+lastReviewedAt: 2026-12-06
+lastReviewedCommit: 52cc7fdd8ae4c935801be8c115a8e2eff95fb192
 lastReviewedNote: 'Reviewed the existing checked-push requirements for the EdgeOne OAuth routing regression.'
 ---
 

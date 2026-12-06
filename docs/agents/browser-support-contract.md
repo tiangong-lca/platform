@@ -22,8 +22,8 @@ checkPaths:
   - pnpm-workspace.yaml
   - tests/unit/config/protocolBabel.test.ts
   - docs/agents/browser-support-contract.md
-lastReviewedAt: 2026-12-02
-lastReviewedCommit: 2879f65ca5a49d994c4e69174385c43764b3af37
+lastReviewedAt: 2026-12-06
+lastReviewedCommit: 52cc7fdd8ae4c935801be8c115a8e2eff95fb192
 lastReviewedNote: 'Platform #1576 reviewed exchange editing, effective LCIA amounts, coverage evidence and the installed SDK contract.'
 related:
   - ../../AGENTS.md
