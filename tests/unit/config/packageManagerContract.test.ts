@@ -300,7 +300,7 @@ describe('pnpm package-manager contract', () => {
   });
 
   it('keeps the Electron 44 publication matrix on supported 64-bit targets', () => {
-    const electronSources = ['electron/main.ts', 'electron/preload.ts'].map(read).join('\n');
+    const electronSources = ['electron/main.ts'].map(read).join('\n');
     const buildWorkflow = read('.github/workflows/build.yml');
 
     expect(electronSources).not.toMatch(

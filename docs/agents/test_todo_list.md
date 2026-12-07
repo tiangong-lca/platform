@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-06
-lastReviewedCommit: 27d06a457d54eb903c8f1ff385965773743bd779
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 8998e87556f24d27a78a98e45214eceeb52db9c6
 lastReviewedNote: 'Reviewed the current artifact and OAuth bridge test coverage for the explicit file route.'
 ---
 

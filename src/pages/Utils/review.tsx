@@ -25,6 +25,7 @@ export class ConcurrencyController {
   private maxConcurrency: number;
   private running: number = 0;
   private queue: (() => Promise<any>)[] = [];
+  private idleResolvers: (() => void)[] = [];
 
   constructor(maxConcurrency: number = 5) {
     this.maxConcurrency = maxConcurrency;
@@ -48,6 +49,9 @@ export class ConcurrencyController {
       } finally {
         this.running--;
         this.processQueue();
+        if (this.running === 0 && this.queue.length === 0) {
+          this.idleResolvers.splice(0).forEach((resolve) => resolve());
+        }
       }
     };
     this.queue.push(wrappedTask);
@@ -57,20 +61,19 @@ export class ConcurrencyController {
 
   private processQueue() {
     while (this.running < this.maxConcurrency && this.queue.length > 0) {
-      const task = this.queue.shift();
-      if (task) {
-        this.running++;
-        task();
-      }
+      const task = this.queue.shift()!;
+      this.running++;
+      task();
     }
   }
 
   async waitForAll(): Promise<void> {
-    while (this.running > 0 || this.queue.length > 0) {
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 10);
-      });
+    if (this.running === 0 && this.queue.length === 0) {
+      return;
     }
+    await new Promise<void>((resolve) => {
+      this.idleResolvers.push(resolve);
+    });
   }
 }
 
@@ -1382,9 +1385,12 @@ export const checkReferences = async (
     rootRef?: refDataType | null;
   } = {},
 ): Promise<ReffPath | undefined> => {
-  let currentPath: ReffPath | undefined;
   const requestKeys = requestKeysSet || new Set<string>();
-  const handelSameModelWithProcress = async (ref: refDataType, requestKeys: Set<string>) => {
+  const handelSameModelWithProcress = async (
+    ref: refDataType,
+    requestKeys: Set<string>,
+    currentPath?: ReffPath,
+  ) => {
     if (ref['@type'] === 'process data set') {
       const { data: sameModelWithProcress, success } = await getLifeCycleModelDetail(
         ref['@refObjectId'],
@@ -1426,14 +1432,15 @@ export const checkReferences = async (
     }
     if (refMaps.has(`${ref['@refObjectId']}:${ref['@version']}:${ref['@type']}`)) {
       const refData = refMaps.get(`${ref['@refObjectId']}:${ref['@version']}:${ref['@type']}`);
+      let currentPath: ReffPath | undefined;
 
       if (refData?.stateCode !== 100 && refData?.stateCode !== 200) {
-        const currentPath = new ReffPath(ref, refData?.ruleVerification, false);
+        currentPath = new ReffPath(ref, refData?.ruleVerification, false);
         if (parentPath) {
           parentPath.addChild(currentPath);
         }
       }
-      await handelSameModelWithProcress(ref, requestKeys);
+      await handelSameModelWithProcress(ref, requestKeys, currentPath);
       return;
     }
     const refResult = await getRefData(
@@ -1447,6 +1454,7 @@ export const checkReferences = async (
     );
     refMaps.set(`${ref['@refObjectId']}:${ref['@version']}:${ref['@type']}`, refResult?.data);
 
+    let currentPath: ReffPath | undefined;
     if (refResult.success && refResult?.data) {
       const refData = refResult?.data;
       if (refData?.stateCode !== 100 && refData?.stateCode !== 200) {
@@ -1506,7 +1514,7 @@ export const checkReferences = async (
           options,
         );
       }
-      await handelSameModelWithProcress(ref, requestKeys);
+      await handelSameModelWithProcress(ref, requestKeys, currentPath);
     } else {
       currentPath = new ReffPath(ref, true, true);
       if (parentPath) {
@@ -1525,15 +1533,16 @@ export const checkReferences = async (
   };
 
   const controller = new ConcurrencyController(5);
+  const tasks: Promise<void>[] = [];
   for (const ref of refs) {
     const key = `${ref['@refObjectId']}:${ref['@version']}:${ref['@type']}`;
     if (!requestKeys.has(key)) {
       requestKeys.add(key);
-      controller.add(() => processRef(ref));
+      tasks.push(controller.add(() => processRef(ref)));
     }
   }
 
-  await controller.waitForAll();
+  await Promise.all(tasks);
   return parentPath;
 };
 

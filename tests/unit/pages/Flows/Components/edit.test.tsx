@@ -254,19 +254,22 @@ jest.mock('@ant-design/pro-components', () => {
 
 jest.mock('@/components/AISuggestion', () => ({
   __esModule: true,
-  default: ({ onClose, onLatestJsonChange }: any) => (
+  default: ({ onApply, onClose }: any) => (
     <div>
       <button
         type='button'
         onClick={() =>
-          onLatestJsonChange?.({
+          onApply?.({
             flowDataSet: {
               ai: true,
             },
           })
         }
       >
-        set-ai-json
+        apply-ai-json
+      </button>
+      <button type='button' onClick={() => onApply?.({})}>
+        apply-empty-ai-json
       </button>
       <button type='button' onClick={() => onClose?.()}>
         ai-suggestion
@@ -1403,8 +1406,10 @@ describe('FlowsEdit', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /edit/i }));
     await screen.findByTestId('flow-form');
-    await userEvent.click(screen.getByRole('button', { name: /set-ai-json/i }));
     await userEvent.click(screen.getByRole('button', { name: /ai-suggestion/i }));
+    expect(flowUtils.genFlowFromData).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByRole('button', { name: /apply-ai-json/i }));
 
     await waitFor(() => expect(screen.getByTestId('property-count')).toHaveTextContent('2'));
     expect(flowUtils.genFlowFromData).toHaveBeenCalledWith({ ai: true });
@@ -1649,9 +1654,11 @@ describe('FlowsEdit', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /edit/i }));
     await screen.findByTestId('flow-form');
+    const callsBeforeClose = flowUtils.genFlowFromData.mock.calls.length;
     await userEvent.click(screen.getByRole('button', { name: /ai-suggestion/i }));
+    await userEvent.click(screen.getByRole('button', { name: /apply-empty-ai-json/i }));
 
-    expect(flowUtils.genFlowFromData).toHaveBeenLastCalledWith({});
+    expect(flowUtils.genFlowFromData).toHaveBeenCalledTimes(callsBeforeClose);
   });
 
   it('falls back to the default edit label when buttonType is empty', async () => {

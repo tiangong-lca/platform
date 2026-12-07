@@ -21,8 +21,8 @@ checkPaths:
   - src/services/lciaMethods/**
   - src/components/LcaTaskCenter/**
   - src/pages/Processes/Analysis/**
-lastReviewedAt: 2026-12-06
-lastReviewedCommit: 9889b6133f042e63f0c0ae24338ef67adb4acffb
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 8998e87556f24d27a78a98e45214eceeb52db9c6
 lastReviewedNote: 'Platform #1559. Reviewed exact dataset identity in viewer navigation against the calculation utility boundary.'
 ---
 

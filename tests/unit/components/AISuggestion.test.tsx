@@ -186,11 +186,16 @@ describe('AISuggestion Component', () => {
     fireEvent.click(button);
 
     await waitFor(() => {
-      expect(mockGetAISuggestion).toHaveBeenCalledWith('{}', 'process', {
-        outputDiffSummary: true,
-        outputDiffHTML: true,
-        maxRetries: 1,
-      });
+      expect(mockGetAISuggestion).toHaveBeenCalledWith(
+        '{}',
+        'process',
+        {
+          outputDiffSummary: true,
+          outputDiffHTML: true,
+          maxRetries: 1,
+        },
+        { signal: expect.any(AbortSignal) },
+      );
     });
   });
 
@@ -265,11 +270,16 @@ describe('AISuggestion Component', () => {
     fireEvent.click(button);
 
     await waitFor(() => {
-      expect(mockGetAISuggestion).toHaveBeenCalledWith('{}', 'flow', {
-        outputDiffSummary: true,
-        outputDiffHTML: true,
-        maxRetries: 1,
-      });
+      expect(mockGetAISuggestion).toHaveBeenCalledWith(
+        '{}',
+        'flow',
+        {
+          outputDiffSummary: true,
+          outputDiffHTML: true,
+          maxRetries: 1,
+        },
+        { signal: expect.any(AbortSignal) },
+      );
     });
   });
 
@@ -293,21 +303,27 @@ describe('AISuggestion Component', () => {
   });
 
   it('should handle service error gracefully', async () => {
+    const messageErrorSpy = jest.spyOn(message, 'error').mockImplementation(() => ({}) as any);
     mockGetAISuggestion.mockRejectedValue(new Error('Service error'));
 
-    render(
-      <ConfigProvider>
-        <AISuggestion {...defaultProps} />
-      </ConfigProvider>,
-    );
+    try {
+      render(
+        <ConfigProvider>
+          <AISuggestion {...defaultProps} />
+        </ConfigProvider>,
+      );
 
-    const button = screen.getByRole('button');
-    fireEvent.click(button);
+      const button = screen.getByRole('button');
+      fireEvent.click(button);
 
-    await waitFor(() => {
-      expect(screen.getByText('component.aiSuggestion.modal.title')).toBeInTheDocument();
-    });
-    expect(consoleErrorSpy).toHaveBeenCalled();
+      await waitFor(() => {
+        expect(screen.getByText('component.aiSuggestion.modal.title')).toBeInTheDocument();
+      });
+      expect(consoleErrorSpy).toHaveBeenCalled();
+      expect(messageErrorSpy).toHaveBeenCalledWith('pages.action.error');
+    } finally {
+      messageErrorSpy.mockRestore();
+    }
   });
 
   it('should handle empty AI response', async () => {
@@ -1164,5 +1180,139 @@ describe('AISuggestion Component', () => {
 
     const button = screen.getByRole('button');
     expect(button).toBeInTheDocument();
+  });
+
+  it('does not invoke onClose or onApply on initial mount or cancel, and aborts in-flight polling on close', async () => {
+    const onApply = jest.fn();
+    const onClose = jest.fn();
+    let capturedSignal: AbortSignal | undefined;
+    let resolveRequest!: (value: any) => void;
+    mockGetAISuggestion.mockImplementationOnce(
+      (_json: string, _type: string, _opts: any, pollingOpts: { signal?: AbortSignal }) => {
+        capturedSignal = pollingOpts?.signal;
+        return new Promise((resolve) => {
+          resolveRequest = resolve;
+        });
+      },
+    );
+
+    render(
+      <ConfigProvider>
+        <AISuggestion {...defaultProps} onApply={onApply} onClose={onClose} />
+      </ConfigProvider>,
+    );
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onApply).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button'));
+    await screen.findByText('component.aiSuggestion.modal.title');
+    expect(capturedSignal?.aborted).toBe(false);
+
+    const confirmButton = screen.getByRole('button', { name: /pages\.button\.confirm/i });
+    expect(confirmButton).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: /pages\.button\.cancel/i }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(capturedSignal?.aborted).toBe(true);
+    expect(onApply).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // Late resolution after abort should be ignored without updating state or alerting.
+    resolveRequest({ data: { processDataSet: { id: 'late' } } });
+    await Promise.resolve();
+    expect(onApply).not.toHaveBeenCalled();
+  });
+
+  it('suppresses error toast when an in-flight AI request rejects after modal cancellation', async () => {
+    const messageErrorSpy = jest.spyOn(message, 'error').mockImplementation(() => ({}) as any);
+    let rejectRequest!: (error: Error) => void;
+    mockGetAISuggestion.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          rejectRequest = reject;
+        }),
+    );
+
+    try {
+      render(
+        <ConfigProvider>
+          <AISuggestion {...defaultProps} />
+        </ConfigProvider>,
+      );
+
+      await userEvent.click(screen.getByRole('button'));
+      await screen.findByText('component.aiSuggestion.modal.title');
+      await userEvent.click(screen.getByRole('button', { name: /pages\.button\.cancel/i }));
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+
+      rejectRequest(new Error('ai_poll_aborted'));
+      await Promise.resolve();
+      expect(messageErrorSpy).not.toHaveBeenCalled();
+    } finally {
+      messageErrorSpy.mockRestore();
+    }
+  });
+
+  it('calls onApply only when accepted changes are explicitly confirmed, and supports default onApply', async () => {
+    const onApply = jest.fn();
+    mockDiffResult = {
+      processDataSet: {
+        name: ['Test Process', 'AI Suggested Process'],
+      },
+    };
+
+    const { unmount } = render(
+      <ConfigProvider>
+        <AISuggestion {...defaultProps} onApply={onApply} />
+      </ConfigProvider>,
+    );
+
+    await userEvent.click(screen.getByRole('button'));
+    await screen.findByText('component.aiSuggestion.modal.title');
+
+    const confirmButton = screen.getByRole('button', { name: /pages\.button\.confirm/i });
+    expect(confirmButton).toBeDisabled();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: /component\.aiSuggestion\.button\.acceptAll/i }),
+    );
+    expect(confirmButton).not.toBeDisabled();
+
+    await userEvent.click(confirmButton);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(onApply).toHaveBeenCalledWith({
+      processDataSet: {
+        id: 'test-process',
+        name: 'AI Suggested Process',
+      },
+    });
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+
+    unmount();
+
+    // Exercise default onApply handler when prop is omitted.
+    render(
+      <ConfigProvider>
+        <AISuggestion {...defaultProps} />
+      </ConfigProvider>,
+    );
+    await userEvent.click(screen.getByRole('button'));
+    await screen.findByText('component.aiSuggestion.modal.title');
+    await userEvent.click(
+      screen.getByRole('button', { name: /component\.aiSuggestion\.button\.acceptAll/i }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: /pages\.button\.confirm/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });

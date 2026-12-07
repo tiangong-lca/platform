@@ -673,6 +673,54 @@ describe('LCIA Methods Utility Functions', () => {
       await expect(getVerifiedDecompressedMethodEntry('list.json')).resolves.toBeNull();
       expect(global.fetch).toHaveBeenCalledTimes(1);
     });
+
+    it('deduplicates concurrent loads (singleflight) and serves subsequent reads from in-memory cache', async () => {
+      const bytes = readFileSync(resolve(process.cwd(), 'public/lciamethods/flow_factors.json.gz'));
+      const arrayBuffer = bytes.buffer.slice(
+        bytes.byteOffset,
+        bytes.byteOffset + bytes.byteLength,
+      ) as ArrayBuffer;
+      Object.defineProperty(globalThis, 'crypto', { configurable: true, value: webcrypto });
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        arrayBuffer: jest.fn().mockResolvedValue(arrayBuffer),
+      });
+      const stringifySpy = jest.spyOn(JSON, 'stringify');
+      const openSpy = global.indexedDB.open as jest.Mock;
+
+      try {
+        const [first, second, third] = await Promise.all([
+          getVerifiedDecompressedMethodEntry('flow_factors.json.gz'),
+          getVerifiedDecompressedMethodEntry('flow_factors.json.gz'),
+          getVerifiedDecompressedMethodEntry('flow_factors.json.gz'),
+        ]);
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        expect(first).toBe(second);
+        expect(second).toBe(third);
+        expect(first?.sha256).toBe(STATIC_LCIA_CACHE_MANIFEST.files.factors.sha256);
+
+        // Passing decompressedText.length skips re-stringifying the parsed object in putCachedJsonEntry.
+        expect(stringifySpy.mock.calls.some(([arg]) => (arg as any)?.name === 'Test Method')).toBe(
+          true,
+        );
+        // Only the MockResponse.text() call invoked JSON.stringify; putCachedJsonEntry used precomputed length.
+        expect(stringifySpy).toHaveBeenCalledTimes(1);
+
+        const openCallsBeforeMemoryHit = openSpy.mock.calls.length;
+        const fourth = await getVerifiedDecompressedMethodEntry('flow_factors.json.gz');
+        expect(fourth).toBe(first);
+        expect(openSpy).toHaveBeenCalledTimes(openCallsBeforeMemoryHit);
+
+        // clearCache invalidates the in-memory cache so the next call re-reads IndexedDB / fetches again.
+        await clearCache();
+        const reloaded = await getVerifiedDecompressedMethodEntry('flow_factors.json.gz');
+        expect(global.fetch).toHaveBeenCalledTimes(2);
+        expect(reloaded?.sha256).toBe(STATIC_LCIA_CACHE_MANIFEST.files.factors.sha256);
+      } finally {
+        stringifySpy.mockRestore();
+      }
+    });
   });
 
   describe('getCacheManifest', () => {

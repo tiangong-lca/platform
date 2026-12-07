@@ -16,6 +16,7 @@ interface AISuggestionProps {
   onAcceptChange?: (path: string, value: any) => void;
   onRejectChange?: (path: string) => void;
   onLatestJsonChange?: (latestJson: any) => void;
+  onApply?: (latestJson: any) => void;
   onClose?: () => void;
 }
 
@@ -47,6 +48,7 @@ const AISuggestion: React.FC<AISuggestionProps> = ({
   onAcceptChange,
   onRejectChange,
   onLatestJsonChange,
+  onApply = () => {},
   onClose = () => {},
 }) => {
   const { message } = useAntdAppApi();
@@ -115,7 +117,7 @@ const AISuggestion: React.FC<AISuggestionProps> = ({
     }
   };
 
-  const getSuggestData = async () => {
+  const getSuggestData = async (signal: AbortSignal) => {
     const datasetName = `${type}DataSet`;
     if (!originJson?.[datasetName]) {
       setAIJson(originJson ?? null);
@@ -131,26 +133,48 @@ const AISuggestion: React.FC<AISuggestionProps> = ({
         return;
       }
 
-      const suggestResult = await getAISuggestion(tidasData.toJSONString(2), type, {
-        outputDiffSummary: true,
-        outputDiffHTML: true,
-        maxRetries: 1,
-      });
+      const suggestResult = await getAISuggestion(
+        tidasData.toJSONString(2),
+        type,
+        {
+          outputDiffSummary: true,
+          outputDiffHTML: true,
+          maxRetries: 1,
+        },
+        { signal },
+      );
+      if (signal.aborted) {
+        return;
+      }
       setAIJson(suggestResult?.data ?? {});
     } catch (error) {
+      if (signal.aborted) {
+        return;
+      }
       console.error(error);
+      message.error(
+        intl.formatMessage({
+          id: 'pages.action.error',
+          defaultMessage: 'Action failed',
+        }),
+      );
     } finally {
-      setLoading(false);
+      if (!signal.aborted) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    if (modalVisible) {
-      getSuggestData();
-    }
     if (!modalVisible) {
-      onClose();
+      return;
     }
+    const controller = new AbortController();
+    void getSuggestData(controller.signal);
+
+    return () => {
+      controller.abort();
+    };
   }, [modalVisible]);
 
   const diffpatcher = useMemo(() => {
@@ -348,11 +372,23 @@ const AISuggestion: React.FC<AISuggestionProps> = ({
     setModalVisible(true);
   };
 
-  const handleModalClose = () => {
+  const resetModalState = () => {
     setModalVisible(false);
+    setLoading(false);
+    setAIJson(null);
     setAcceptedChanges(new Set());
     setRejectedChanges(new Set());
     setOperationHistory([]);
+  };
+
+  const handleModalClose = () => {
+    resetModalState();
+    onClose();
+  };
+
+  const handleApply = () => {
+    onApply(latestJson);
+    resetModalState();
   };
 
   const handleUndo = () => {
@@ -1382,9 +1418,12 @@ const AISuggestion: React.FC<AISuggestionProps> = ({
         }
         open={modalVisible}
         onCancel={handleModalClose}
-        footer={null}
+        onOk={handleApply}
+        okText={intl.formatMessage({ id: 'pages.button.confirm', defaultMessage: 'Confirm' })}
+        cancelText={intl.formatMessage({ id: 'pages.button.cancel', defaultMessage: 'Cancel' })}
         width={1200}
         okButtonProps={{
+          disabled: loading || acceptedChanges.size === 0,
           style: { backgroundColor: token.colorPrimary },
         }}
         cancelButtonProps={{
