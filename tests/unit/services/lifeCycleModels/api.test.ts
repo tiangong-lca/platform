@@ -4637,7 +4637,7 @@ describe('contributeLifeCycleModel', () => {
     const result = await lifeCycleModelsApi.contributeLifeCycleModel(sampleModelId, sampleVersion);
 
     expect(result).toMatchObject({
-      success: true,
+      success: false,
       needContribute: [
         expect.objectContaining({ id: 'process-ref-a', type: 'process data set' }),
         expect.objectContaining({ id: 'source-ref-c', type: 'source data set' }),
@@ -4665,6 +4665,64 @@ describe('contributeLifeCycleModel', () => {
     expect(consoleSpy).toHaveBeenCalledWith('Error fetching ref data:', expect.any(Error));
     expect(consoleSpy).toHaveBeenCalledWith('Error contributing data:', expect.any(Error));
     consoleSpy.mockRestore();
+  });
+
+  it('propagates contributeSource error responses instead of masking them as success', async () => {
+    const publishedError = {
+      code: 'DATA_ALREADY_PUBLISHED',
+      message: 'Published data cannot be reassigned to another team',
+    };
+    mockFrom.mockReturnValueOnce(
+      createQueryBuilder({
+        data: [
+          {
+            json: { id: 'detail-json' },
+            json_tg: { submodels: [] },
+            state_code: 0,
+            rule_verification: true,
+            team_id: 'team-1',
+          },
+        ],
+        error: null,
+      }),
+    );
+    mockGetAllRefObj.mockReturnValueOnce([]);
+    mockContributeSource.mockResolvedValueOnce({
+      data: null,
+      error: publishedError,
+      count: null,
+      status: 400,
+      statusText: 'DATA_ALREADY_PUBLISHED',
+    });
+
+    const result = await lifeCycleModelsApi.contributeLifeCycleModel(sampleModelId, sampleVersion);
+
+    expect(result).toEqual({
+      success: false,
+      needContribute: [
+        {
+          id: sampleModelId,
+          version: sampleVersion,
+          type: 'lifeCycleModel data set',
+        },
+      ],
+      contributeResults: [
+        {
+          success: false,
+          error: publishedError,
+          data: {
+            data: null,
+            error: publishedError,
+            count: null,
+            status: 400,
+            statusText: 'DATA_ALREADY_PUBLISHED',
+          },
+          id: sampleModelId,
+          version: sampleVersion,
+          type: 'lifeCycleModel data set',
+        },
+      ],
+    });
   });
 });
 

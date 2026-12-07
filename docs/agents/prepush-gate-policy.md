@@ -47,7 +47,7 @@ checkPaths:
   - scripts/reference-data/**
   - .github/workflows/**
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: da93e1a3ac4d7c960eca05a981bf3c395d4019b8
+lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
 lastReviewedNote: 'Reviewed the existing checked-push requirements for the EdgeOne OAuth routing regression.'
 ---
 

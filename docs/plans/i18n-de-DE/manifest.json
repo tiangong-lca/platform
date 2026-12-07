@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "feedc0e67c0a1a61decdb9cdb6d7164be44aab9e9372c45f5ab635d2e84370e3",
+    "auditedInputDigest": "8c38ba1f7cd8b57caa89cf12c08238c2ac7ab0c05f289cbabc0090c77a17ab63",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -71,11 +71,11 @@
     "localeLeafModuleCounts": { "en-US": 31, "zh-CN": 31, "de-DE": 31, "fr-FR": 31 },
     "localeUniqueKeyCounts": { "en-US": 3705, "zh-CN": 3705, "de-DE": 3705, "fr-FR": 3705 },
     "canonicalCandidateKeyCount": 3705,
-    "activeStaticKeyCount": 2478,
+    "activeStaticKeyCount": 2474,
     "activeDynamicKeyCount": 323,
-    "reservedKeyCount": 904,
-    "productionSourceFileCount": 550,
-    "literalReferenceCount": 4530,
+    "reservedKeyCount": 908,
+    "productionSourceFileCount": 546,
+    "literalReferenceCount": 4524,
     "dynamicCallsiteCount": 38,
     "dynamicCallsiteSummaryCount": 38,
     "registeredDynamicCallsiteCount": 38,
@@ -1301,7 +1301,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 292,
+          "line": 291,
           "column": 13,
           "symbol": "layout",
           "defaultMessage": "Navigation Mode",
@@ -1310,7 +1310,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 497,
+          "line": 496,
           "column": 9,
           "symbol": "layout",
           "defaultMessage": "Navigation Mode",
@@ -1323,8 +1323,8 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
-            { "path": "src/app.tsx", "line": 292, "column": 13, "kind": "formatMessage" },
-            { "path": "src/app.tsx", "line": 497, "column": 9, "kind": "formatMessage" }
+            { "path": "src/app.tsx", "line": 291, "column": 13, "kind": "formatMessage" },
+            { "path": "src/app.tsx", "line": 496, "column": 9, "kind": "formatMessage" }
           ]
         }
       ]
@@ -1448,7 +1448,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 420,
+          "line": 419,
           "column": 102,
           "symbol": "layout",
           "defaultMessage": "Page style setting",
@@ -1457,7 +1457,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 423,
+          "line": 422,
           "column": 99,
           "symbol": "layout",
           "defaultMessage": "Page style setting",
@@ -1470,8 +1470,8 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
-            { "path": "src/app.tsx", "line": 420, "column": 102, "kind": "formatMessage" },
-            { "path": "src/app.tsx", "line": 423, "column": 99, "kind": "formatMessage" }
+            { "path": "src/app.tsx", "line": 419, "column": 102, "kind": "formatMessage" },
+            { "path": "src/app.tsx", "line": 422, "column": 99, "kind": "formatMessage" }
           ]
         }
       ]
@@ -3896,7 +3896,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 420,
+          "line": 419,
           "column": 30,
           "symbol": "layout",
           "defaultMessage": "Close",
@@ -3909,7 +3909,7 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
-            { "path": "src/app.tsx", "line": 420, "column": 30, "kind": "formatMessage" }
+            { "path": "src/app.tsx", "line": 419, "column": 30, "kind": "formatMessage" }
           ]
         }
       ]
@@ -4564,7 +4564,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 423,
+          "line": 422,
           "column": 29,
           "symbol": "layout",
           "defaultMessage": "Open",
@@ -4577,7 +4577,7 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
-            { "path": "src/app.tsx", "line": 423, "column": 29, "kind": "formatMessage" }
+            { "path": "src/app.tsx", "line": 422, "column": 29, "kind": "formatMessage" }
           ]
         }
       ]
@@ -15740,7 +15740,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 383,
+          "line": 382,
           "column": 16,
           "symbol": "layout",
           "defaultMessage": "OpenAPI documentation",
@@ -15753,7 +15753,7 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
-            { "path": "src/app.tsx", "line": 383, "column": 16, "kind": "formatMessage" }
+            { "path": "src/app.tsx", "line": 382, "column": 16, "kind": "formatMessage" }
           ]
         }
       ]
@@ -18931,51 +18931,13 @@
           "symbol": "AssignmentReview",
           "defaultMessage": null,
           "defaultMessageExpression": null
-        },
-        {
-          "kind": "formatMessage",
-          "path": "src/requestErrorConfig.ts",
-          "line": 104,
-          "column": 13,
-          "symbol": "errorConfig",
-          "defaultMessage": "Request failed. Please try again.",
-          "defaultMessageExpression": null
-        },
-        {
-          "kind": "formatMessage",
-          "path": "src/requestErrorConfig.ts",
-          "line": 132,
-          "column": 13,
-          "symbol": "errorConfig",
-          "defaultMessage": "Request failed. Please try again.",
-          "defaultMessageExpression": null
         }
       ],
-      "defaultMessages": [
-        {
-          "value": "Request failed. Please try again.",
-          "argumentSignature": [],
-          "placeholders": [],
-          "locations": [
-            {
-              "path": "src/requestErrorConfig.ts",
-              "line": 104,
-              "column": 13,
-              "kind": "formatMessage"
-            },
-            {
-              "path": "src/requestErrorConfig.ts",
-              "line": 132,
-              "column": 13,
-              "kind": "formatMessage"
-            }
-          ]
-        }
-      ]
+      "defaultMessages": []
     },
     {
       "id": "component.request.noResponse",
-      "category": "active-static",
+      "category": "reserved",
       "dynamicFamilies": [],
       "moduleOwnership": {
         "en-US": ["globalHeader"],
@@ -19029,36 +18991,12 @@
           }
         }
       },
-      "references": [
-        {
-          "kind": "formatMessage",
-          "path": "src/requestErrorConfig.ts",
-          "line": 94,
-          "column": 13,
-          "symbol": "errorConfig",
-          "defaultMessage": "No response. Please try again.",
-          "defaultMessageExpression": null
-        }
-      ],
-      "defaultMessages": [
-        {
-          "value": "No response. Please try again.",
-          "argumentSignature": [],
-          "placeholders": [],
-          "locations": [
-            {
-              "path": "src/requestErrorConfig.ts",
-              "line": 94,
-              "column": 13,
-              "kind": "formatMessage"
-            }
-          ]
-        }
-      ]
+      "references": [],
+      "defaultMessages": []
     },
     {
       "id": "component.request.responseStatus",
-      "category": "active-static",
+      "category": "reserved",
       "dynamicFamilies": [],
       "moduleOwnership": {
         "en-US": ["globalHeader"],
@@ -19112,32 +19050,8 @@
           }
         }
       },
-      "references": [
-        {
-          "kind": "formatMessage",
-          "path": "src/requestErrorConfig.ts",
-          "line": 79,
-          "column": 13,
-          "symbol": "errorConfig",
-          "defaultMessage": "Response status: {status}",
-          "defaultMessageExpression": null
-        }
-      ],
-      "defaultMessages": [
-        {
-          "value": "Response status: {status}",
-          "argumentSignature": [{ "name": "status", "type": "simple" }],
-          "placeholders": ["status"],
-          "locations": [
-            {
-              "path": "src/requestErrorConfig.ts",
-              "line": 79,
-              "column": 13,
-              "kind": "formatMessage"
-            }
-          ]
-        }
-      ]
+      "references": [],
+      "defaultMessages": []
     },
     {
       "id": "component.systemMaintenance.description",
@@ -27738,7 +27652,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 352,
+          "line": 351,
           "column": 33,
           "symbol": "layout",
           "defaultMessage": "Account Center",
@@ -27751,7 +27665,7 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
-            { "path": "src/app.tsx", "line": 352, "column": 33, "kind": "formatMessage" }
+            { "path": "src/app.tsx", "line": 351, "column": 33, "kind": "formatMessage" }
           ]
         }
       ]
@@ -29161,7 +29075,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 306,
+          "line": 305,
           "column": 25,
           "symbol": "layout",
           "defaultMessage": "Data Dashboard",
@@ -29170,7 +29084,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 313,
+          "line": 312,
           "column": 20,
           "symbol": "layout",
           "defaultMessage": "Data Dashboard",
@@ -29183,8 +29097,8 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
-            { "path": "src/app.tsx", "line": 306, "column": 25, "kind": "formatMessage" },
-            { "path": "src/app.tsx", "line": 313, "column": 20, "kind": "formatMessage" }
+            { "path": "src/app.tsx", "line": 305, "column": 25, "kind": "formatMessage" },
+            { "path": "src/app.tsx", "line": 312, "column": 20, "kind": "formatMessage" }
           ]
         }
       ]
@@ -29308,7 +29222,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 326,
+          "line": 325,
           "column": 25,
           "symbol": "layout",
           "defaultMessage": "Data Processing",
@@ -29317,7 +29231,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 333,
+          "line": 332,
           "column": 20,
           "symbol": "layout",
           "defaultMessage": "Data Processing",
@@ -29330,8 +29244,8 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
-            { "path": "src/app.tsx", "line": 326, "column": 25, "kind": "formatMessage" },
-            { "path": "src/app.tsx", "line": 333, "column": 20, "kind": "formatMessage" }
+            { "path": "src/app.tsx", "line": 325, "column": 25, "kind": "formatMessage" },
+            { "path": "src/app.tsx", "line": 332, "column": 20, "kind": "formatMessage" }
           ]
         }
       ]
@@ -33537,7 +33451,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 442,
+          "line": 441,
           "column": 26,
           "symbol": "layout",
           "defaultMessage": "Supporting Data",
@@ -33550,7 +33464,7 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
-            { "path": "src/app.tsx", "line": 442, "column": 26, "kind": "formatMessage" }
+            { "path": "src/app.tsx", "line": 441, "column": 26, "kind": "formatMessage" }
           ]
         }
       ]
@@ -49893,7 +49807,7 @@
     },
     {
       "id": "pages.admin.subPage.title",
-      "category": "active-static",
+      "category": "reserved",
       "dynamicFamilies": [],
       "moduleOwnership": {
         "en-US": ["pages"],
@@ -49947,27 +49861,8 @@
           }
         }
       },
-      "references": [
-        {
-          "kind": "formatMessage",
-          "path": "src/pages/Admin.tsx",
-          "line": 11,
-          "column": 16,
-          "symbol": "Admin",
-          "defaultMessage": "This page can only be viewed by Admin",
-          "defaultMessageExpression": null
-        }
-      ],
-      "defaultMessages": [
-        {
-          "value": "This page can only be viewed by Admin",
-          "argumentSignature": [],
-          "placeholders": [],
-          "locations": [
-            { "path": "src/pages/Admin.tsx", "line": 11, "column": 16, "kind": "formatMessage" }
-          ]
-        }
-      ]
+      "references": [],
+      "defaultMessages": []
     },
     {
       "id": "pages.button.add",
@@ -157121,7 +157016,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app.tsx",
-          "line": 240,
+          "line": 239,
           "column": 5,
           "symbol": "appTitle",
           "defaultMessage": null,
@@ -290194,7 +290089,7 @@
     },
     {
       "id": "pages.welcome.alertMessage",
-      "category": "active-static",
+      "category": "reserved",
       "dynamicFamilies": [],
       "moduleOwnership": {
         "en-US": ["pages"],
@@ -290248,27 +290143,8 @@
           }
         }
       },
-      "references": [
-        {
-          "kind": "formatMessage",
-          "path": "src/pages/Admin.tsx",
-          "line": 18,
-          "column": 18,
-          "symbol": "Admin",
-          "defaultMessage": "Faster and stronger heavy-duty components have been released.",
-          "defaultMessageExpression": null
-        }
-      ],
-      "defaultMessages": [
-        {
-          "value": "Faster and stronger heavy-duty components have been released.",
-          "argumentSignature": [],
-          "placeholders": [],
-          "locations": [
-            { "path": "src/pages/Admin.tsx", "line": 18, "column": 18, "kind": "formatMessage" }
-          ]
-        }
-      ]
+      "references": [],
+      "defaultMessages": []
     },
     {
       "id": "pages.welcome.carbonFootprintGuide.actions.browsePublicData",

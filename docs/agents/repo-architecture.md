@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: da93e1a3ac4d7c960eca05a981bf3c395d4019b8
-lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
+lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
+lastReviewedNote: 'Platform #1634: removed retired config/oneapi.json and src/requestErrorConfig.ts references from the path map and reviewed unified team-contribution helper and dead scaffold removals.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -47,10 +47,10 @@ This repo is a Umi `4.7.33` React 19 SPA on one native Ant Design `6.6.6` / ProC
 | `config/routes.ts` | route tree and route-family entrypoints |
 | `config/config.ts` | Umi runtime config |
 | `config/browserSupport.ts`, `config/plugins/babelTargets.ts` | frozen browser policy, shared Electron-compatible targets and nested Babel target forwarding |
-| `config/defaultSettings.ts`, `config/branding.ts`, `config/proxy.ts`, `config/oneapi.json` | app-shell defaults, branding, dev proxy, and support config |
+| `config/defaultSettings.ts`, `config/branding.ts`, `config/proxy.ts` | app-shell defaults, branding, and dev proxy config |
 | `config/supabaseEnv.ts` | frontend env selection; standard Dev replaces Umi-preloaded values that exactly match main-file defaults with `.env.development*`, distinct explicit build values retain priority, and qualification selects a fixed non-production profile |
 | `src/app.tsx` | runtime layout, auth redirect, cache monitors, and Umi-global antd 6 ConfigProvider/App theme synchronization |
-| `src/access.ts`, `src/global.tsx`, `src/requestErrorConfig.ts`, `src/contexts/**` | app-shell access control, request behavior, shared runtime state, and the global App feedback registrar used by non-component callers |
+| `src/access.ts`, `src/global.tsx`, `src/contexts/**` | app-shell access control, shared runtime state, and the global App feedback registrar used by non-component callers |
 | `src/pages/**` | route-level product pages |
 | `src/pages/*/sdkValidation.ts`, `src/pages/Utils/validation/**` | page-level SDK-code adapters plus shared localized validation messages, detail mapping, and form-support helpers |
 | `src/components/**` | shared UI and reusable flows |

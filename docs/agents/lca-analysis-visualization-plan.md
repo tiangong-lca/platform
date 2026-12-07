@@ -21,7 +21,7 @@ checkPaths:
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: 8998e87556f24d27a78a98e45214eceeb52db9c6
+lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
 lastReviewedNote: 'Platform #1559. Reviewed the boundary between detail read failures and computed analysis displays.'
 ---
 

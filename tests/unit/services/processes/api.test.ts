@@ -4790,12 +4790,54 @@ describe('contributeProcess', () => {
     const result = await processesApi.contributeProcess(testId, testVersion);
 
     // Assert
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
     expect(result.contributeResults).toBeDefined();
     expect(result.contributeResults).toHaveLength(2);
     expect(result.contributeResults![0].success).toBe(false);
     expect(result.contributeResults![0].error).toBeDefined();
     expect(result.contributeResults![1].success).toBe(true);
+  });
+
+  it('should propagate error envelopes returned by contributeSource without masking success', async () => {
+    mockGetCurrentUser.mockResolvedValue({ userid: testUserId });
+
+    const mockProcessDetail = {};
+    const mockBuilder = createQueryBuilder({ data: [mockProcessDetail], error: null });
+    mockFrom.mockReturnValue(mockBuilder);
+
+    mockGetAllRefObj.mockReturnValue([]);
+    mockGetRefTableName.mockReturnValue('processes');
+    const underReviewError = {
+      code: 'DATA_UNDER_REVIEW',
+      message: 'Data is under review and cannot be reassigned',
+    };
+    mockContributeSource.mockResolvedValue({
+      data: null,
+      error: underReviewError,
+      count: null,
+      status: 400,
+      statusText: 'DATA_UNDER_REVIEW',
+    });
+
+    const result = await processesApi.contributeProcess(testId, testVersion);
+
+    expect(result.success).toBe(false);
+    expect(result.contributeResults).toEqual([
+      {
+        success: false,
+        error: underReviewError,
+        data: {
+          data: null,
+          error: underReviewError,
+          count: null,
+          status: 400,
+          statusText: 'DATA_UNDER_REVIEW',
+        },
+        id: testId,
+        version: testVersion,
+        type: 'process data set',
+      },
+    ]);
   });
 
   it('should handle invalid table name during contribution', async () => {
@@ -4815,7 +4857,7 @@ describe('contributeProcess', () => {
     const result = await processesApi.contributeProcess(testId, testVersion);
 
     // Assert
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
     expect(result.contributeResults).toBeDefined();
     expect(result.contributeResults).toHaveLength(1);
     expect(result.contributeResults![0].success).toBe(false);
