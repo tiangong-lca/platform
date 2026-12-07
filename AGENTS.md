@@ -50,7 +50,7 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: 8998e87556f24d27a78a98e45214eceeb52db9c6
+lastReviewedCommit: da93e1a3ac4d7c960eca05a981bf3c395d4019b8
 lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
 related:
   - .docpact/config.yaml
