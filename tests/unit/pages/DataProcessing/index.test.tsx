@@ -2587,7 +2587,7 @@ describe('DataProcessing page', () => {
     expect(screen.queryByRole('link', { name: 'Process without version' })).not.toBeInTheDocument();
     expect(screen.getByTitle('2')).toHaveClass('ant-pagination-item-active');
 
-    fireEvent.click(screen.getByRole('button', { name: 'right' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next Page' }));
     await waitFor(() =>
       expect(mockPreviewLciaResultPackage).toHaveBeenLastCalledWith({
         packageId: 'package-1',
@@ -2598,7 +2598,7 @@ describe('DataProcessing page', () => {
     );
     await waitFor(() => expect(screen.getByTitle('3')).toHaveClass('ant-pagination-item-active'));
 
-    fireEvent.click(screen.getByRole('button', { name: 'left' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Previous Page' }));
     await waitFor(() =>
       expect(mockPreviewLciaResultPackage).toHaveBeenLastCalledWith({
         packageId: 'package-1',
@@ -4252,7 +4252,7 @@ describe('DataProcessing page', () => {
     expect(screen.queryByText('Previous version unavailable')).not.toBeInTheDocument();
     mockPreviewLciaResultPackage.mockClear();
     // Paging inherits the loaded version's method rather than the previous route.
-    fireEvent.click(screen.getByRole('button', { name: 'right' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next Page' }));
     await waitFor(() =>
       expect(mockPreviewLciaResultPackage).toHaveBeenCalledWith(
         expect.objectContaining({

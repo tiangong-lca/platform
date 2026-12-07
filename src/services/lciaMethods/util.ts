@@ -35,6 +35,25 @@ export interface LciaCacheManifest {
 export type CachedLciaMethod<T = unknown> =
   import('@/services/general/browserResourceCache').CachedJsonEntry<T>;
 
+const verifiedEntryCacheByFactory = new WeakMap<
+  IDBFactory,
+  Map<string, CachedLciaMethod<unknown>>
+>();
+const inFlightVerifiedEntryByFactory = new WeakMap<
+  IDBFactory,
+  Map<string, Promise<CachedLciaMethod<unknown> | null>>
+>();
+
+const getFactoryCacheMap = <V>(weakMap: WeakMap<IDBFactory, Map<string, V>>): Map<string, V> => {
+  const factory = globalThis.indexedDB;
+  let map = weakMap.get(factory);
+  if (!map) {
+    map = new Map<string, V>();
+    weakMap.set(factory, map);
+  }
+  return map;
+};
+
 /**
  * Initialize IndexedDB for storing decompressed LCIA methods
  */
@@ -61,8 +80,9 @@ const storeDecompressedMethod = async (
   filename: string,
   data: unknown,
   sha256?: string,
+  size?: number,
 ): Promise<void> => {
-  return putCachedJsonEntry(db, CACHE_STORE_NAME, filename, data, { sha256 });
+  return putCachedJsonEntry(db, CACHE_STORE_NAME, filename, data, { sha256, size });
 };
 
 const expectedCacheFile = (filename: string) => {
@@ -120,17 +140,20 @@ export const cacheAndDecompressMethod = async (filename: string): Promise<boolea
     }
 
     let data: unknown;
+    let rawTextLength: number;
     if (filename.endsWith('.json.gz')) {
       const decompressedText = await decompressGzip(arrayBuffer);
+      rawTextLength = decompressedText.length;
       data = JSON.parse(decompressedText);
     } else {
       const text = new TextDecoder().decode(arrayBuffer);
+      rawTextLength = text.length;
       data = JSON.parse(text);
     }
 
     // Store in IndexedDB
     const db = await initDB();
-    await storeDecompressedMethod(db, filename, data, sha256);
+    await storeDecompressedMethod(db, filename, data, sha256, rawTextLength);
 
     return true;
   } catch (error) {
@@ -150,26 +173,51 @@ export const getVerifiedDecompressedMethodEntry = async <T>(
   if (!expected) {
     return null;
   }
-  let entry = await getDecompressedMethodEntry<T>(filename);
-  if (entry?.sha256 === expected.sha256) {
-    return entry;
+
+  const memoryCache = getFactoryCacheMap(verifiedEntryCacheByFactory);
+  const cached = memoryCache.get(filename);
+  if (cached) {
+    return cached as CachedLciaMethod<T>;
   }
 
-  try {
-    const db = await initDB();
-    if (entry) {
-      await deleteCachedJsonEntry(db, CACHE_STORE_NAME, filename);
+  const inFlight = getFactoryCacheMap(inFlightVerifiedEntryByFactory);
+  const existingPromise = inFlight.get(filename);
+  if (existingPromise) {
+    return (await existingPromise) as CachedLciaMethod<T> | null;
+  }
+
+  const loadPromise = (async (): Promise<CachedLciaMethod<T> | null> => {
+    let entry = await getDecompressedMethodEntry<T>(filename);
+    if (entry?.sha256 === expected.sha256) {
+      memoryCache.set(filename, entry);
+      return entry;
     }
-  } catch (error) {
-    console.warn(`Failed to evict stale LCIA cache entry ${filename}:`, error);
-    return null;
-  }
 
-  if (!(await cacheAndDecompressMethod(filename))) {
+    try {
+      const db = await initDB();
+      if (entry) {
+        await deleteCachedJsonEntry(db, CACHE_STORE_NAME, filename);
+      }
+    } catch (error) {
+      console.warn(`Failed to evict stale LCIA cache entry ${filename}:`, error);
+      return null;
+    }
+
+    if (!(await cacheAndDecompressMethod(filename))) {
+      return null;
+    }
+    entry = await getDecompressedMethodEntry<T>(filename);
+    if (entry?.sha256 === expected.sha256) {
+      memoryCache.set(filename, entry);
+      return entry;
+    }
     return null;
-  }
-  entry = await getDecompressedMethodEntry<T>(filename);
-  return entry?.sha256 === expected.sha256 ? entry : null;
+  })().finally(() => {
+    inFlight.delete(filename);
+  });
+
+  inFlight.set(filename, loadPromise);
+  return loadPromise;
 };
 
 /**
@@ -233,6 +281,8 @@ export const clearCache = async (): Promise<boolean> => {
   try {
     // Clear localStorage
     localStorage.removeItem(CACHE_KEY);
+    getFactoryCacheMap(verifiedEntryCacheByFactory).clear();
+    getFactoryCacheMap(inFlightVerifiedEntryByFactory).clear();
 
     // Clear IndexedDB
     const db = await initDB();

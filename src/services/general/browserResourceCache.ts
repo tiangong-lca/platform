@@ -59,7 +59,7 @@ export const putCachedJsonEntry = async (
   storeName: string,
   filename: string,
   data: unknown,
-  metadata: { revision?: string; sha256?: string } = {},
+  metadata: { revision?: string; sha256?: string; size?: number } = {},
 ): Promise<void> => {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction([storeName], 'readwrite');
@@ -68,7 +68,7 @@ export const putCachedJsonEntry = async (
     const cachedEntry: CachedJsonEntry = {
       filename,
       data,
-      size: JSON.stringify(data).length,
+      size: metadata.size ?? JSON.stringify(data).length,
       cachedAt: Date.now(),
       ...(metadata.sha256 ? { sha256: metadata.sha256 } : {}),
       ...(metadata.revision ? { revision: metadata.revision } : {}),

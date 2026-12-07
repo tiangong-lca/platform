@@ -1150,19 +1150,20 @@ export async function getRefData(
     });
   }
 
-  let query = publicEntity(table)
-    .select('id,version,state_code,json,rule_verification,user_id,team_id')
-    .eq('id', id);
+  const createQuery = () =>
+    publicEntity(table)
+      .select('id,version,state_code,json,rule_verification,user_id,team_id')
+      .eq('id', id);
 
   let result: any = {};
 
   if (version && version.length === 9) {
-    result = await query.eq('version', version);
+    result = await createQuery().eq('version', version);
     if ((!result?.data || result.data.length === 0) && options.fallbackToLatest !== false) {
-      result = await query.order('version', { ascending: false }).range(0, 0);
+      result = await createQuery().order('version', { ascending: false }).range(0, 0);
     }
   } else {
-    result = await query.order('version', { ascending: false }).range(0, 0);
+    result = await createQuery().order('version', { ascending: false }).range(0, 0);
   }
 
   if (result?.data && result.data.length > 0) {

@@ -1,6 +1,7 @@
 import {
   verifyAllocationProducts,
   verifyAllocationProductProblems,
+  verifyAllocationProductProblemsBatch,
 } from '@/services/processes/allocationTargets';
 type ProcessExchangeData = import('@/services/processes/data').ProcessExchangeData;
 
@@ -88,4 +89,39 @@ it('distinguishes a failed lookup from a confirmed missing target', async () => 
   expect((await verifyAllocationProductProblems(fixture()))[0].code).toBe('unverified');
   mockGetFlowProperties.mockResolvedValue({ data: [], error: null });
   expect((await verifyAllocationProductProblems(fixture()))[0].code).toBe('target');
+});
+
+it('batches allocation target flow lookups across multiple processes in one deduplicated query', async () => {
+  const processA = fixture();
+  const processB: ProcessExchangeData[] = [
+    {
+      '@dataSetInternalID': '10',
+      exchangeDirection: 'Output',
+      referenceToFlowDataSet: { '@refObjectId': 'flow-b', '@version': '1' },
+    },
+    {
+      '@dataSetInternalID': '11',
+      exchangeDirection: 'Input',
+      allocations: {
+        allocation: { '@internalReferenceToCoProduct': '10', '@allocatedFraction': '100' },
+      },
+    },
+  ];
+  const processA2 = fixture();
+  mockGetFlowProperties.mockResolvedValue({
+    success: true,
+    data: [
+      { id: 'flow', version: '1', typeOfDataSet: 'Product flow' },
+      { id: 'flow-b', version: '1', typeOfDataSet: 'Product flow' },
+    ],
+  });
+
+  const results = await verifyAllocationProductProblemsBatch([processA, processB, processA2, []]);
+
+  expect(results).toEqual([[], [], [], []]);
+  expect(mockGetFlowProperties).toHaveBeenCalledTimes(1);
+  expect(mockGetFlowProperties).toHaveBeenCalledWith([
+    { id: 'flow', version: '1' },
+    { id: 'flow-b', version: '1' },
+  ]);
 });

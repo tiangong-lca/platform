@@ -56,8 +56,8 @@ checkPaths:
   - .github/workflows/i18n-semantic-e2e.yml
   - .github/workflows/build.yml
   - package.json
-lastReviewedAt: 2026-12-05
-lastReviewedCommit: f33109b56ec22634c02a42dea448587a670df1b9
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: f2b191351fe64aff887c9ac2e37fc3f24ba861ae
 lastReviewedNote: 'Platform #1572. Reviewed responsive team-title language selection against the default translation rows and duplicate-language rule.'
 baselineObservedAt: 2026-07-18
 related:

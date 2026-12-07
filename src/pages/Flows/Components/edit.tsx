@@ -106,7 +106,6 @@ const FlowsEdit: FC<Props> = ({
   const [initData, setInitData] = useState<FormFlowWithId>();
   const [detailStateCode, setDetailStateCode] = useState<number>();
   const [originJson, setOriginJson] = useState<FlowDetailData['json'] | null>(null);
-  const aiSuggestionDataRef = useRef<Record<string, unknown> | null>(null);
   const [flowType, setFlowType] = useState<string>();
   const [spinning, setSpinning] = useState(false);
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
@@ -644,13 +643,12 @@ const FlowsEdit: FC<Props> = ({
     setAutoCheckTriggered(true);
     void handleCheckData({ silent: true });
   }, [autoCheckRequired, autoCheckTriggered, drawerVisible, fromData, handleCheckData, spinning]);
-  const handleLatestJsonChange = (latestJson: Record<string, unknown>) => {
-    aiSuggestionDataRef.current = latestJson;
-  };
-  const handleAISuggestionClose = () => {
-    const dataSet = genFlowFromData(
-      (aiSuggestionDataRef.current as { flowDataSet?: unknown } | null)?.flowDataSet ?? {},
-    );
+  const handleAISuggestionApply = (latestJson?: Record<string, unknown>) => {
+    const flowDataSet = (latestJson as { flowDataSet?: unknown } | null)?.flowDataSet;
+    if (!flowDataSet) {
+      return;
+    }
+    const dataSet = genFlowFromData(flowDataSet);
     setFromData({ ...dataSet, id: id });
     setPropertyDataSource(toFlowPropertyList(dataSet?.flowProperties?.flowProperty));
     formRefEdit.current?.resetFields();
@@ -698,12 +696,7 @@ const FlowsEdit: FC<Props> = ({
         footer={
           <LoadingDisabledActionGroup loading={spinning || reviewSubmitting || !initData}>
             <Space size={'middle'} className={styles.footer_right}>
-              <AISuggestion
-                type='flow'
-                onLatestJsonChange={handleLatestJsonChange}
-                onClose={handleAISuggestionClose}
-                originJson={originJson}
-              />
+              <AISuggestion type='flow' onApply={handleAISuggestionApply} originJson={originJson} />
               <Button onClick={() => void handleCheckData()}>
                 <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
               </Button>

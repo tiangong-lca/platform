@@ -156,109 +156,127 @@ const createSupabaseProcesses = () => [
   {
     id: 'procA',
     version: '1',
-    exchange: [
-      {
-        '@dataSetInternalID': 'exA_in',
-        exchangeDirection: 'INPUT',
-        referenceToFlowDataSet: {
-          '@refObjectId': 'flow-B-to-A',
-        },
-        meanAmount: '2',
-        resultingAmount: '2',
+    processDataSet: {
+      exchanges: {
+        exchange: [
+          {
+            '@dataSetInternalID': 'exA_in',
+            exchangeDirection: 'INPUT',
+            referenceToFlowDataSet: {
+              '@refObjectId': 'flow-B-to-A',
+            },
+            meanAmount: '2',
+            resultingAmount: '2',
+          },
+          {
+            '@dataSetInternalID': 'exA_out',
+            exchangeDirection: 'OUTPUT',
+            referenceToFlowDataSet: {
+              '@refObjectId': 'flow-A-final',
+              'common:shortDescription': [
+                { '@xml:lang': 'en', '#text': 'A final' },
+                { '@xml:lang': 'zh', '#text': 'A终' },
+              ],
+            },
+            meanAmount: '5',
+            resultingAmount: '5',
+          },
+        ],
       },
-      {
-        '@dataSetInternalID': 'exA_out',
-        exchangeDirection: 'OUTPUT',
-        referenceToFlowDataSet: {
-          '@refObjectId': 'flow-A-final',
-          'common:shortDescription': [
-            { '@xml:lang': 'en', '#text': 'A final' },
-            { '@xml:lang': 'zh', '#text': 'A终' },
-          ],
+      processInformation: {
+        quantitativeReference: {
+          referenceToReferenceFlow: 'exA_out',
         },
-        meanAmount: '5',
-        resultingAmount: '5',
       },
-    ],
-    quantitativeReference: {
-      referenceToReferenceFlow: 'exA_out',
     },
   },
   {
     id: 'procB',
     version: '1',
-    exchange: [
-      {
-        '@dataSetInternalID': 'exB_out_toA',
-        exchangeDirection: 'OUTPUT',
-        referenceToFlowDataSet: {
-          '@refObjectId': 'flow-B-to-A',
-        },
-        meanAmount: '3',
-        resultingAmount: '3',
-        allocations: {
-          allocation: {
-            '@allocatedFraction': '60%',
+    processDataSet: {
+      exchanges: {
+        exchange: [
+          {
+            '@dataSetInternalID': 'exB_out_toA',
+            exchangeDirection: 'OUTPUT',
+            referenceToFlowDataSet: {
+              '@refObjectId': 'flow-B-to-A',
+            },
+            meanAmount: '3',
+            resultingAmount: '3',
+            allocations: {
+              allocation: {
+                '@allocatedFraction': '60%',
+              },
+            },
           },
-        },
-      },
-      {
-        '@dataSetInternalID': 'exB_out_toC',
-        exchangeDirection: 'OUTPUT',
-        referenceToFlowDataSet: {
-          '@refObjectId': 'flow-B-to-C',
-        },
-        meanAmount: '4',
-        resultingAmount: '4',
-        allocations: {
-          allocation: {
-            '@allocatedFraction': '40%',
+          {
+            '@dataSetInternalID': 'exB_out_toC',
+            exchangeDirection: 'OUTPUT',
+            referenceToFlowDataSet: {
+              '@refObjectId': 'flow-B-to-C',
+            },
+            meanAmount: '4',
+            resultingAmount: '4',
+            allocations: {
+              allocation: {
+                '@allocatedFraction': '40%',
+              },
+            },
           },
+          {
+            '@dataSetInternalID': 'exB_in',
+            exchangeDirection: 'INPUT',
+            referenceToFlowDataSet: {
+              '@refObjectId': 'flow-raw',
+            },
+            meanAmount: '7',
+            resultingAmount: '7',
+          },
+        ],
+      },
+      processInformation: {
+        quantitativeReference: {
+          referenceToReferenceFlow: 'exB_out_toA',
         },
       },
-      {
-        '@dataSetInternalID': 'exB_in',
-        exchangeDirection: 'INPUT',
-        referenceToFlowDataSet: {
-          '@refObjectId': 'flow-raw',
-        },
-        meanAmount: '7',
-        resultingAmount: '7',
-      },
-    ],
-    quantitativeReference: {
-      referenceToReferenceFlow: 'exB_out_toA',
     },
   },
   {
     id: 'procC',
     version: '1',
-    exchange: [
-      {
-        '@dataSetInternalID': 'exC_in',
-        exchangeDirection: 'INPUT',
-        referenceToFlowDataSet: {
-          '@refObjectId': 'flow-B-to-C',
-        },
-        meanAmount: '1',
-        resultingAmount: '1',
+    processDataSet: {
+      exchanges: {
+        exchange: [
+          {
+            '@dataSetInternalID': 'exC_in',
+            exchangeDirection: 'INPUT',
+            referenceToFlowDataSet: {
+              '@refObjectId': 'flow-B-to-C',
+            },
+            meanAmount: '1',
+            resultingAmount: '1',
+          },
+          {
+            '@dataSetInternalID': 'exC_out',
+            exchangeDirection: 'OUTPUT',
+            referenceToFlowDataSet: {
+              '@refObjectId': 'flow-C-final',
+              'common:shortDescription': [
+                { '@xml:lang': 'en', '#text': 'C Product' },
+                { '@xml:lang': 'zh', '#text': 'C产品' },
+              ],
+            },
+            meanAmount: '1',
+            resultingAmount: '1',
+          },
+        ],
       },
-      {
-        '@dataSetInternalID': 'exC_out',
-        exchangeDirection: 'OUTPUT',
-        referenceToFlowDataSet: {
-          '@refObjectId': 'flow-C-final',
-          'common:shortDescription': [
-            { '@xml:lang': 'en', '#text': 'C Product' },
-            { '@xml:lang': 'zh', '#text': 'C产品' },
-          ],
+      processInformation: {
+        quantitativeReference: {
+          referenceToReferenceFlow: 'exC_out',
         },
-        meanAmount: '1',
-        resultingAmount: '1',
       },
-    ],
-    quantitativeReference: {
-      referenceToReferenceFlow: 'exC_out',
     },
   },
 ];
@@ -296,7 +314,7 @@ describe('genLifeCycleModelProcesses (matrix calculation)', () => {
   it('saves one open primary inventory while retaining allocated Process instances', async () => {
     const rows = createSupabaseProcesses();
     for (const row of rows) {
-      for (const exchange of row.exchange)
+      for (const exchange of row.processDataSet.exchanges.exchange)
         Object.assign(exchange.referenceToFlowDataSet, { '@version': '01.00.000' });
     }
     mockSelect.mockImplementation(() => ({
@@ -387,9 +405,7 @@ describe('genLifeCycleModelProcesses (matrix calculation)', () => {
     ).rejects.toMatchObject({ code: 'INVALID_REFERENCE_EXCHANGE' });
 
     expect(mockFrom).toHaveBeenCalledWith('processes');
-    expect(mockSelect).toHaveBeenCalledWith(
-      expect.stringContaining('json->processDataSet->processInformation->quantitativeReference'),
-    );
+    expect(mockSelect).toHaveBeenCalledWith('id,version,json->processDataSet');
   });
 
   it('returns INVALID_REFERENCE when supabase omits the data payload', async () => {
@@ -441,7 +457,8 @@ describe('genLifeCycleModelProcesses (matrix calculation)', () => {
       { '@xml:lang': 'fr', '#text': 'Processus de référence' },
     );
     const databaseProcesses = createSupabaseProcesses();
-    const secondaryReferenceFlow = databaseProcesses[2].exchange[1].referenceToFlowDataSet as any;
+    const secondaryReferenceFlow = databaseProcesses[2].processDataSet.exchanges.exchange[1]
+      .referenceToFlowDataSet as any;
     secondaryReferenceFlow['common:shortDescription'].push(
       { '@xml:lang': 'de', '#text': 'C-Produkt' },
       { '@xml:lang': 'fr', '#text': 'Produit C' },
@@ -717,44 +734,56 @@ describe('genLifeCycleModelProcesses (matrix calculation)', () => {
         {
           id: 'procA',
           version: '1',
-          exchange: [
-            {
-              '@dataSetInternalID': 'exA_out',
-              exchangeDirection: 'OUTPUT',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-A-to-B' },
-              meanAmount: '1',
-              resultingAmount: '1',
+          processDataSet: {
+            exchanges: {
+              exchange: [
+                {
+                  '@dataSetInternalID': 'exA_out',
+                  exchangeDirection: 'OUTPUT',
+                  referenceToFlowDataSet: { '@refObjectId': 'flow-A-to-B' },
+                  meanAmount: '1',
+                  resultingAmount: '1',
+                },
+                {
+                  '@dataSetInternalID': 'exA_in',
+                  exchangeDirection: 'INPUT',
+                  referenceToFlowDataSet: { '@refObjectId': 'flow-B-to-A' },
+                  meanAmount: '0.2',
+                  resultingAmount: '0.2',
+                },
+              ],
             },
-            {
-              '@dataSetInternalID': 'exA_in',
-              exchangeDirection: 'INPUT',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-B-to-A' },
-              meanAmount: '0.2',
-              resultingAmount: '0.2',
+            processInformation: {
+              quantitativeReference: { referenceToReferenceFlow: 'exA_out' },
             },
-          ],
-          quantitativeReference: { referenceToReferenceFlow: 'exA_out' },
+          },
         },
         {
           id: 'procB',
           version: '1',
-          exchange: [
-            {
-              '@dataSetInternalID': 'exB_out',
-              exchangeDirection: 'OUTPUT',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-B-to-A' },
-              meanAmount: '1',
-              resultingAmount: '1',
+          processDataSet: {
+            exchanges: {
+              exchange: [
+                {
+                  '@dataSetInternalID': 'exB_out',
+                  exchangeDirection: 'OUTPUT',
+                  referenceToFlowDataSet: { '@refObjectId': 'flow-B-to-A' },
+                  meanAmount: '1',
+                  resultingAmount: '1',
+                },
+                {
+                  '@dataSetInternalID': 'exB_in',
+                  exchangeDirection: 'INPUT',
+                  referenceToFlowDataSet: { '@refObjectId': 'flow-A-to-B' },
+                  meanAmount: '0.1',
+                  resultingAmount: '0.1',
+                },
+              ],
             },
-            {
-              '@dataSetInternalID': 'exB_in',
-              exchangeDirection: 'INPUT',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-A-to-B' },
-              meanAmount: '0.1',
-              resultingAmount: '0.1',
+            processInformation: {
+              quantitativeReference: { referenceToReferenceFlow: 'exB_out' },
             },
-          ],
-          quantitativeReference: { referenceToReferenceFlow: 'exB_out' },
+          },
         },
       ]),
     });
@@ -807,9 +836,9 @@ describe('genLifeCycleModelProcesses worker-run mapping', () => {
 
   it('treats exchanges without amount fields as invalid amounts', async () => {
     const databaseProcesses = clone(createSupabaseProcesses()) as any[];
-    delete databaseProcesses[0].exchange[0].meanAmount;
-    delete databaseProcesses[0].exchange[0].resultingAmount;
-    delete databaseProcesses[0].exchange[0].meanValue;
+    delete databaseProcesses[0].processDataSet.exchanges.exchange[0].meanAmount;
+    delete databaseProcesses[0].processDataSet.exchanges.exchange[0].resultingAmount;
+    delete databaseProcesses[0].processDataSet.exchanges.exchange[0].meanValue;
     mockOr.mockResolvedValue({ data: databaseProcesses });
 
     await expect(
@@ -860,7 +889,7 @@ describe('genLifeCycleModelProcesses worker-run mapping', () => {
 
   it('treats a missing quantitative reference on a database process as invalid', async () => {
     const databaseProcesses = clone(createSupabaseProcesses()) as any[];
-    delete databaseProcesses[1].quantitativeReference;
+    delete databaseProcesses[1].processDataSet.processInformation.quantitativeReference;
     mockOr.mockResolvedValue({ data: databaseProcesses });
 
     await expect(
@@ -953,9 +982,9 @@ describe('genLifeCycleModelProcesses worker-run mapping', () => {
 
   it('flags exchanges with no amount fields at all', async () => {
     const databaseProcesses = clone(createSupabaseProcesses()) as any[];
-    delete databaseProcesses[0].exchange[0].meanAmount;
-    delete databaseProcesses[0].exchange[0].resultingAmount;
-    delete databaseProcesses[0].exchange[0].meanValue;
+    delete databaseProcesses[0].processDataSet.exchanges.exchange[0].meanAmount;
+    delete databaseProcesses[0].processDataSet.exchanges.exchange[0].resultingAmount;
+    delete databaseProcesses[0].processDataSet.exchanges.exchange[0].meanValue;
     mockOr.mockResolvedValue({ data: databaseProcesses });
 
     await expect(
@@ -970,8 +999,8 @@ describe('genLifeCycleModelProcesses worker-run mapping', () => {
 
   it('resolves unparseable exchange amounts to validation errors', async () => {
     const databaseProcesses = clone(createSupabaseProcesses()) as any[];
-    databaseProcesses[0].exchange[0].meanAmount = 'not-a-number';
-    databaseProcesses[0].exchange[0].resultingAmount = '';
+    databaseProcesses[0].processDataSet.exchanges.exchange[0].meanAmount = 'not-a-number';
+    databaseProcesses[0].processDataSet.exchanges.exchange[0].resultingAmount = '';
     mockOr.mockResolvedValue({ data: databaseProcesses });
 
     await expect(
@@ -1057,56 +1086,68 @@ describe('genLifeCycleModelProcesses sparse payload branches', () => {
         {
           id: 'procA',
           version: '1',
-          exchange: [
-            {
-              '@dataSetInternalID': 'exA_out',
-              exchangeDirection: 'OUTPUT',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-A-to-B' },
-              meanAmount: '1',
-              resultingAmount: '1',
+          processDataSet: {
+            exchanges: {
+              exchange: [
+                {
+                  '@dataSetInternalID': 'exA_out',
+                  exchangeDirection: 'OUTPUT',
+                  referenceToFlowDataSet: { '@refObjectId': 'flow-A-to-B' },
+                  meanAmount: '1',
+                  resultingAmount: '1',
+                },
+                {
+                  '@dataSetInternalID': 'exA_in',
+                  exchangeDirection: 'INPUT',
+                  referenceToFlowDataSet: { '@refObjectId': 'flow-B-final' },
+                  meanAmount: '0.5',
+                  resultingAmount: '0.5',
+                },
+              ],
             },
-            {
-              '@dataSetInternalID': 'exA_in',
-              exchangeDirection: 'INPUT',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-B-final' },
-              meanAmount: '0.5',
-              resultingAmount: '0.5',
+            processInformation: {
+              quantitativeReference: { referenceToReferenceFlow: 'exA_out' },
             },
-          ],
-          quantitativeReference: { referenceToReferenceFlow: 'exA_out' },
+          },
         },
         {
           id: 'procB',
           version: '1',
-          exchange: [
-            {
-              '@dataSetInternalID': 'exB_in',
-              exchangeDirection: 'INPUT',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-A-to-B' },
-              meanAmount: '1',
-              resultingAmount: '1',
+          processDataSet: {
+            exchanges: {
+              exchange: [
+                {
+                  '@dataSetInternalID': 'exB_in',
+                  exchangeDirection: 'INPUT',
+                  referenceToFlowDataSet: { '@refObjectId': 'flow-A-to-B' },
+                  meanAmount: '1',
+                  resultingAmount: '1',
+                },
+                {
+                  '@dataSetInternalID': 'exB_out',
+                  exchangeDirection: 'OUTPUT',
+                  referenceToFlowDataSet: { '@refObjectId': 'flow-B-final' },
+                  meanAmount: '1',
+                  resultingAmount: '1',
+                  allocations: { allocation: { '@allocatedFraction': '100%' } },
+                },
+                {
+                  // 缺方向/内部ID/流引用的交换：规整为空流引用、数量 0，被编译忽略
+                  meanValue: '1',
+                  allocations: { allocation: { '@allocatedFraction': '0%' } },
+                },
+                {
+                  '@dataSetInternalID': 'exB_in_aux',
+                  exchangeDirection: 'INPUT',
+                  referenceToFlowDataSet: { '@refObjectId': 'flow-aux' },
+                  meanValue: '1',
+                },
+              ],
             },
-            {
-              '@dataSetInternalID': 'exB_out',
-              exchangeDirection: 'OUTPUT',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-B-final' },
-              meanAmount: '1',
-              resultingAmount: '1',
-              allocations: { allocation: { '@allocatedFraction': '100%' } },
+            processInformation: {
+              quantitativeReference: { referenceToReferenceFlow: 'exB_out' },
             },
-            {
-              // 缺方向/内部ID/流引用的交换：规整为空流引用、数量 0，被编译忽略
-              meanValue: '1',
-              allocations: { allocation: { '@allocatedFraction': '0%' } },
-            },
-            {
-              '@dataSetInternalID': 'exB_in_aux',
-              exchangeDirection: 'INPUT',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-aux' },
-              meanValue: '1',
-            },
-          ],
-          quantitativeReference: { referenceToReferenceFlow: 'exB_out' },
+          },
         },
       ]),
     });
@@ -1232,7 +1273,9 @@ describe('genLifeCycleModelProcesses operation cancellation', () => {
 
 it('rejects invalid inherited allocations before solving and identifies the source exchange', async () => {
   const rows = createSupabaseProcesses();
-  (rows[1].exchange[1] as any).allocations.allocation['@allocatedFraction'] = '20%';
+  (rows[1].processDataSet.exchanges.exchange[1] as any).allocations.allocation[
+    '@allocatedFraction'
+  ] = '20%';
   mockOr.mockResolvedValue({ data: rows });
   await expect(
     genLifeCycleModelProcesses(
@@ -1312,8 +1355,12 @@ describe('Worker allocation materialization contract', () => {
             {
               id: processId,
               version,
-              exchange: rows,
-              quantitativeReference: { referenceToReferenceFlow: '1' },
+              processDataSet: {
+                exchanges: { exchange: rows },
+                processInformation: {
+                  quantitativeReference: { referenceToReferenceFlow: '1' },
+                },
+              },
             },
           ],
         });
@@ -1407,5 +1454,149 @@ describe('Worker allocation materialization contract', () => {
     } finally {
       timestamp.mockRestore();
     }
+  });
+});
+
+describe('genLifeCycleModelProcesses batching, error propagation, and allocation batch lookup', () => {
+  it('propagates process query errors instead of misreporting INVALID_REFERENCE_EXCHANGE', async () => {
+    const dbError = { message: 'RLS denied', code: '42501' };
+    mockOr.mockResolvedValueOnce({ data: null, error: dbError });
+
+    await expect(
+      genLifeCycleModelProcesses(
+        'model-query-error',
+        createIndexedModelNodes() as any,
+        createLifeCycleModelData(),
+        [],
+      ),
+    ).rejects.toEqual(dbError);
+  });
+
+  it('deduplicates process keys, chunks process lookups into batches of 50, and batches allocation target verification', async () => {
+    const version = '01.00.000';
+    const flowIdA = '33333333-3333-4333-8333-000000000001';
+    const flowIdB = '33333333-3333-4333-8333-000000000002';
+    const flowIdRaw = '33333333-3333-4333-8333-000000000099';
+    const uniqueProcessCount = 55;
+    const processInstances: any[] = [];
+    const modelNodes: any[] = [];
+
+    for (let i = 0; i < uniqueProcessCount; i += 1) {
+      const pid = `proc-${i}`;
+      processInstances.push({
+        '@dataSetInternalID': `node-${i}`,
+        referenceToProcess: { '@refObjectId': pid, '@version': version },
+      });
+      modelNodes.push({
+        id: `graph-${i}`,
+        data: {
+          index: `node-${i}`,
+          ...(i === 0 ? { quantitativeReference: '1', targetAmount: 1 } : {}),
+        },
+      });
+    }
+    // Add duplicate instances referencing proc-0 and proc-1 to verify deduplication.
+    processInstances.push({
+      '@dataSetInternalID': 'node-dup-0',
+      referenceToProcess: { '@refObjectId': 'proc-0', '@version': version },
+    });
+    processInstances.push({
+      '@dataSetInternalID': 'node-dup-1',
+      referenceToProcess: { '@refObjectId': 'proc-1', '@version': version },
+    });
+
+    const buildAllocatedProcessRow = (id: string, targetFlowId: string) => ({
+      id,
+      version,
+      processDataSet: {
+        exchanges: {
+          exchange: [
+            {
+              '@dataSetInternalID': '1',
+              exchangeDirection: 'OUTPUT',
+              meanAmount: '1',
+              resultingAmount: '1',
+              referenceToFlowDataSet: { '@refObjectId': targetFlowId, '@version': version },
+            },
+            {
+              '@dataSetInternalID': '2',
+              exchangeDirection: 'INPUT',
+              meanAmount: '1',
+              resultingAmount: '1',
+              referenceToFlowDataSet: { '@refObjectId': flowIdRaw, '@version': version },
+              allocations: {
+                allocation: {
+                  '@internalReferenceToCoProduct': '1',
+                  '@allocatedFraction': '100',
+                },
+              },
+            },
+          ],
+        },
+        processInformation: {
+          quantitativeReference: { referenceToReferenceFlow: '1' },
+        },
+      },
+    });
+
+    const mockFlowOrder = jest.fn().mockResolvedValue({
+      data: [
+        { id: flowIdA, version, typeOfDataSet: 'Product flow' },
+        { id: flowIdB, version, typeOfDataSet: 'Product flow' },
+      ],
+    });
+    const mockFlowIn = jest.fn(() => ({ order: mockFlowOrder }));
+    const mockFlowSelect = jest.fn(() => ({
+      in: mockFlowIn,
+      eq: () => ({
+        in: (_column: string, ids: string[]) =>
+          Promise.resolve({ data: ids.map((id) => ({ id, typeOfDataSet: 'Elementary flow' })) }),
+      }),
+    }));
+    mockFrom.mockImplementation((table: string) =>
+      table === 'flows' ? { select: mockFlowSelect } : { select: mockSelect },
+    );
+
+    mockOr.mockImplementation(async (orFilter: string) => {
+      const ids = Array.from(orFilter.matchAll(/id\.eq\.([^,]+)/g)).map((match) => match[1]);
+      return {
+        data: ids.map((id, idx) => buildAllocatedProcessRow(id, idx % 2 === 0 ? flowIdA : flowIdB)),
+        error: null,
+      };
+    });
+    mockLCIAResultCalculation.mockResolvedValue([]);
+
+    const data = {
+      lifeCycleModelDataSet: {
+        lifeCycleModelInformation: {
+          quantitativeReference: { referenceToReferenceProcess: 'node-0' },
+          dataSetInformation: {
+            name: { baseName: [{ '@xml:lang': 'en', '#text': 'Batched model' }] },
+          },
+          technology: {
+            processes: {
+              processInstance: processInstances,
+            },
+          },
+        },
+      },
+    };
+
+    const { lifeCycleModelProcesses } = await genLifeCycleModelProcesses(
+      'batched-model',
+      modelNodes as any,
+      data,
+      [],
+      { primaryOnly: true },
+    );
+
+    expect(lifeCycleModelProcesses.length).toBeGreaterThan(0);
+    // 55 unique process keys (duplicates collapsed) -> 2 batches: 50 + 5.
+    expect(mockOr).toHaveBeenCalledTimes(2);
+    expect(mockOr.mock.calls[0][0].split('and(').length - 1).toBe(50);
+    expect(mockOr.mock.calls[1][0].split('and(').length - 1).toBe(5);
+    expect(mockSelect).toHaveBeenCalledWith('id,version,json->processDataSet');
+    // All 55 allocated processes verified in ONE batched flows lookup instead of 55 N+1 queries.
+    expect(mockFlowIn).toHaveBeenCalledTimes(1);
   });
 });

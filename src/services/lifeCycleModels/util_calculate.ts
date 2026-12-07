@@ -1,4 +1,4 @@
-import { verifyAllocationProductProblems } from '../processes/allocationTargets';
+import { verifyAllocationProductProblemsBatch } from '../processes/allocationTargets';
 import { v4 } from 'uuid';
 import { CONTENT_LANGUAGE_REGISTRY } from '../general/contentLanguageRegistry';
 import { jsonToList, mergeLangArrays, removeEmptyObjects } from '../general/util';
@@ -185,35 +185,53 @@ export async function genLifeCycleModelProcesses(
     },
   );
 
-  // 查询 exact Process 数据（与既有加载路径一致），随后填充交换负载
-  const orConditions = processKeys
-    .filter((k) => k.id && k.version)
-    .map((k) => `and(id.eq.${k.id},version.eq.${k.version})`)
-    .join(',');
-  const dbProcesses =
-    orConditions.length === 0
-      ? []
-      : ((
-          await publicEntity('processes')
-            .select(
-              `
-      id,
-      version,
-      json->processDataSet->processInformation->quantitativeReference,
-      json->processDataSet->exchanges->exchange,
-      json->processDataSet
-      `,
-            )
-            .or(orConditions)
-        )?.data ?? []);
+  // 按精确 id@version 去重并按 50 条分批查询，只拉取一次 json->processDataSet
+  const uniqueProcessKeys = Array.from(
+    new Map(
+      processKeys.filter((k) => k.id && k.version).map((k) => [`${k.id}@${k.version}`, k] as const),
+    ).values(),
+  );
+  const PROCESS_QUERY_BATCH_SIZE = 50;
+  const dbProcesses: any[] = [];
+  for (
+    let batchStart = 0;
+    batchStart < uniqueProcessKeys.length;
+    batchStart += PROCESS_QUERY_BATCH_SIZE
+  ) {
+    const batch = uniqueProcessKeys.slice(batchStart, batchStart + PROCESS_QUERY_BATCH_SIZE);
+    const orConditions = batch.map((k) => `and(id.eq.${k.id},version.eq.${k.version})`).join(',');
+    const result = await publicEntity('processes')
+      .select('id,version,json->processDataSet')
+      .or(orConditions);
+    if (result?.error) {
+      throw result.error;
+    }
+    if (result?.data) {
+      dbProcesses.push(...result.data);
+    }
+  }
+
+  const parsedProcesses = (dbProcesses as any[]).map((p) => {
+    const exchanges = jsonToList(p?.processDataSet?.exchanges?.exchange);
+    const refExchangeId =
+      p?.processDataSet?.processInformation?.quantitativeReference?.referenceToReferenceFlow;
+    return {
+      process: p,
+      exchanges,
+      allocationExchanges: exchanges.filter(
+        (exchange: any) => toMatrixExchangePayload(exchange).flowId,
+      ),
+      refExchangeInternalId: refExchangeId ? String(refExchangeId) : '',
+    };
+  });
+
+  const batchAllocationProblems = await verifyAllocationProductProblemsBatch(
+    parsedProcesses.map((entry) => entry.allocationExchanges),
+  );
 
   const dbProcessMap = new Map<string, { exchanges: any[]; refExchangeInternalId: string }>();
-  for (const p of dbProcesses as any[]) {
-    const exchanges = jsonToList(p?.exchange);
-    const refExchangeId = p?.quantitativeReference?.referenceToReferenceFlow;
-    const allocationProblems = await verifyAllocationProductProblems(
-      exchanges.filter((exchange: any) => toMatrixExchangePayload(exchange).flowId),
-    );
+  parsedProcesses.forEach(({ process: p, exchanges, refExchangeInternalId }, index) => {
+    const allocationProblems = batchAllocationProblems[index];
     if (allocationProblems.length) {
       throw new CalculationError(
         'INVALID_ALLOCATION',
@@ -232,9 +250,9 @@ export async function genLifeCycleModelProcesses(
     }
     dbProcessMap.set(`${p?.id}@${p?.version}`, {
       exchanges,
-      refExchangeInternalId: refExchangeId ? String(refExchangeId) : '',
+      refExchangeInternalId,
     });
-  }
+  });
 
   for (const instance of matrixInstances) {
     const dbProcess = dbProcessMap.get(`${instance.processId}@${instance.processVersion}`);

@@ -184,13 +184,10 @@ describe('typed Process required-state read-only trap contract', () => {
     expect(generatedCases).toContain('await page.reload({ waitUntil:');
     expect(generatedCases).toContain('expect(initialNavigationCount).toBe(1);');
     expect(generatedCases).toContain('expect(reloadProofCount).toBe(APP_LOCALES.length);');
-    expect(generatedCases).toContain("required === 'required' ? APP_LOCALES.length + 1 : 0");
-    expect(generatedCases).toContain(
-      'expect(trappedValidationDrafts).toBe(expectedTrappedValidationDrafts);',
-    );
+    expect(generatedCases).toContain('expect(trappedValidationDrafts).toBe(0);');
   });
 
-  it('defines readiness as authenticated shell, exact deep link, trapped required save, and settled drawer', () => {
+  it('defines readiness as authenticated shell, exact deep link, settled read-only check, and zero draft saves', () => {
     const source = readFileSync(
       path.join(REPOSITORY_ROOT, 'tests/e2e/i18n/typed-view-variants.spec.ts'),
       'utf8',
@@ -205,7 +202,7 @@ describe('typed Process required-state read-only trap contract', () => {
     expect(readiness).toContain("page.locator('.tg-global-language-selector')");
     expect(readiness).toContain("page.getByTestId('process-deep-link-state')");
     expect(readiness).toContain("toHaveAttribute('data-auto-check-required', required)");
-    expect(readiness).toContain('.toBeGreaterThan(trappedValidationDraftsBeforeMount);');
+    expect(readiness).toContain("toHaveAttribute('data-auto-check-state', expectedAutoCheckState)");
     expect(readiness).toContain("toHaveAttribute('data-detail-ready', 'true')");
     expect(readiness).toContain(
       'expect(readTrappedValidationDrafts()).toBe(trappedValidationDraftsBeforeMount);',

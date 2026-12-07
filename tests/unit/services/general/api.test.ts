@@ -710,15 +710,31 @@ describe('getRefData', () => {
   });
 
   it('should return failure when no reference rows are found after querying', async () => {
-    const builder = createQueryBuilder({ data: [], error: null });
-    mockFrom.mockReturnValueOnce(builder);
+    const exactBuilder = createQueryBuilder({ data: [], error: null });
+    const fallbackBuilder = createQueryBuilder({ data: [], error: null });
+    mockFrom.mockReturnValueOnce(exactBuilder).mockReturnValueOnce(fallbackBuilder);
 
     const result = await generalApi.getRefData(sampleId, sampleVersion, 'flows');
 
+    expect(mockFrom).toHaveBeenCalledTimes(2);
+    expect(exactBuilder.eq).toHaveBeenCalledWith('version', sampleVersion);
+    expect(fallbackBuilder.eq).not.toHaveBeenCalledWith('version', sampleVersion);
     expect(result).toEqual({
       data: null,
       success: false,
     });
+  });
+
+  it('should skip fallback query when fallbackToLatest is false', async () => {
+    const exactBuilder = createQueryBuilder({ data: [], error: null });
+    mockFrom.mockReturnValueOnce(exactBuilder);
+
+    const result = await generalApi.getRefData(sampleId, sampleVersion, 'flows', undefined, {
+      fallbackToLatest: false,
+    });
+
+    expect(mockFrom).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ data: null, success: false });
   });
 });
 
@@ -2351,40 +2367,58 @@ describe('Edge Cases and Error Handling', () => {
       expect(result.data?.json).toEqual({ data: 'latest' });
     });
 
-    it('should fallback to latest version when requested version has no data', async () => {
-      const firstPayload = { data: [] };
-      const fallbackPayload = {
-        data: [
-          {
-            state_code: 300,
-            json: { data: 'fallback-by-version' },
-            rule_verification: 'passed',
-            user_id: 'user-3',
+    it('should fallback to latest version with a fresh query builder when requested version has no data', async () => {
+      const rows = [
+        {
+          id: sampleId,
+          version: '02.00.000',
+          state_code: 300,
+          json: { data: 'fallback-by-version' },
+          rule_verification: 'passed',
+          user_id: 'user-3',
+          team_id: undefined,
+        },
+      ];
+      // Simulate real @supabase/postgrest-js filter accumulation in place on each query builder.
+      const createStatefulBuilder = () => {
+        const filters: Array<[string, any]> = [];
+        const builder: any = {
+          select: jest.fn().mockReturnThis(),
+          eq: jest.fn((column: string, value: any) => {
+            filters.push([column, value]);
+            return builder;
+          }),
+          order: jest.fn().mockReturnThis(),
+          range: jest.fn().mockReturnThis(),
+          then: (resolve: any, reject?: any) => {
+            const matched = rows.filter((row: Record<string, any>) =>
+              filters.every(([column, value]) => row[column] === value),
+            );
+            return Promise.resolve({ data: matched, error: null }).then(resolve, reject);
           },
-        ],
+        };
+        return builder;
       };
-      let callIndex = 0;
-      const builder: any = {
-        select: jest.fn().mockReturnThis(),
-        eq: jest.fn().mockReturnThis(),
-        order: jest.fn().mockReturnThis(),
-        range: jest.fn().mockReturnThis(),
-        then: (resolve: any, reject?: any) =>
-          Promise.resolve(callIndex++ === 0 ? firstPayload : fallbackPayload).then(resolve, reject),
-      };
-      mockFrom.mockReturnValueOnce(builder);
+      const exactBuilder = createStatefulBuilder();
+      const fallbackBuilder = createStatefulBuilder();
+      mockFrom.mockReturnValueOnce(exactBuilder).mockReturnValueOnce(fallbackBuilder);
 
       const result = await generalApi.getRefData(sampleId, sampleVersion, 'flows');
 
-      expect(builder.eq).toHaveBeenCalledWith('version', sampleVersion);
-      expect(builder.order).toHaveBeenCalledWith('version', { ascending: false });
-      expect(builder.range).toHaveBeenCalledWith(0, 0);
+      expect(mockFrom).toHaveBeenCalledTimes(2);
+      expect(exactBuilder.eq).toHaveBeenCalledWith('version', sampleVersion);
+      expect(fallbackBuilder.eq).not.toHaveBeenCalledWith('version', sampleVersion);
+      expect(fallbackBuilder.order).toHaveBeenCalledWith('version', { ascending: false });
+      expect(fallbackBuilder.range).toHaveBeenCalledWith(0, 0);
       expect(result).toEqual({
         data: {
+          id: sampleId,
+          version: '02.00.000',
           stateCode: 300,
           json: { data: 'fallback-by-version' },
           ruleVerification: 'passed',
           userId: 'user-3',
+          teamId: undefined,
         },
         success: true,
       });

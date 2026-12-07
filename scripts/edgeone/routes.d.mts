@@ -61,4 +61,7 @@ export declare function stageBundle(options: {
   bundleDir: string;
   configPath: string;
 }): { assets: string; staged: number };
-export declare function prepareBundle(options: { bundleDir: string; check?: boolean }): PrepareResult;
+export declare function prepareBundle(options: {
+  bundleDir: string;
+  check?: boolean;
+}): PrepareResult;

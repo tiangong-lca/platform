@@ -171,6 +171,39 @@ describe('browserResourceCache', () => {
     );
   });
 
+  it('uses an explicit precomputed size without re-stringifying large payloads', async () => {
+    const request: any = {};
+    const put = jest.fn(() => request);
+    const transaction: any = { objectStore: () => ({ put }) };
+    const db: any = {
+      transaction: jest.fn(() => transaction),
+    };
+    const stringifySpy = jest.spyOn(JSON, 'stringify');
+
+    try {
+      const promise = putCachedJsonEntry(
+        db,
+        'cache-store',
+        'flow_factors.json.gz',
+        { huge: true },
+        { sha256: 'b'.repeat(64), size: 62571421 },
+      );
+      transaction.oncomplete();
+      await promise;
+
+      expect(stringifySpy).not.toHaveBeenCalled();
+      expect(put).toHaveBeenCalledWith(
+        expect.objectContaining({
+          filename: 'flow_factors.json.gz',
+          size: 62571421,
+          sha256: 'b'.repeat(64),
+        }),
+      );
+    } finally {
+      stringifySpy.mockRestore();
+    }
+  });
+
   it('rejects when the IndexedDB write transaction aborts', async () => {
     const request: any = {};
     const put = jest.fn(() => request);

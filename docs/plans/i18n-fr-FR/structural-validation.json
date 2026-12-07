@@ -3,7 +3,7 @@
   "locale": "fr-FR",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "215e688356ce6852a591565705c63efe17fcc80e0ce3d0626b60cf39047342ca",
+    "auditedInputDigest": "feedc0e67c0a1a61decdb9cdb6d7164be44aab9e9372c45f5ab635d2e84370e3",
     "validatedMessageCount": 3705,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1760,
     "highRiskMessageDigest": "8c6d7a2110446c3894fe78df1207544ce25cf6c2d143319bb40e63d99ff8e399",
     "catalogDigest": "a90c6df0e6c3e5a2cabdfdba1a9821be2530188eb68245dac00989a12a33b7f6",
-    "dossierDigest": "a9423700048e43973ade9c2f5443afb8635e4267612d18883a3546b54400ebb7",
+    "dossierDigest": "45b0571458fd405a437cc76b75ec84ad03ce7456b5248c2ddcc4060720295ca8",
     "typedContentDossierDigest": "381b7b7af87d349151ab51d77de2402d93629029efa5ff964e45d5e00cddf454",
-    "routeEvidenceDigest": "a25acd19663f6cab78870544dd9b85cef0d1e214c3b49a10f6f76474aaf688b5",
+    "routeEvidenceDigest": "52a896621b96125c2686c17e524808cc4e728319a9f7bcf9f3cccfbc652139d2",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "89747cc4b9a297a4ee8c3c7f1bc3467dd18e184aa798e7de3c0b1e745bcaf75e",
         "highRiskMessageCount": 1760,
         "highRiskMessageDigest": "8c6d7a2110446c3894fe78df1207544ce25cf6c2d143319bb40e63d99ff8e399",
-        "dossierDigest": "a9423700048e43973ade9c2f5443afb8635e4267612d18883a3546b54400ebb7",
+        "dossierDigest": "45b0571458fd405a437cc76b75ec84ad03ce7456b5248c2ddcc4060720295ca8",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "80d49aa1c352f3ae9a87e8b2609b1f5b9bf5e8945b3c5255123826bbdaac80b9"
+  "validationDigest": "5155f8db7e6e2f667f182874d7f5ad50caa1646a828322684902b16be211a63a"
 }
