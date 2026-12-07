@@ -71,7 +71,9 @@ const Profile: FC = () => {
   const { message } = useAntdAppApi();
   const [activeTabKey, setActiveTabKey] = useState('baseInfo');
   const [spinning, setSpinning] = useState(false);
-  const formRefEdit = useRef<ProFormInstance | undefined>(undefined);
+  const profileFormRef = useRef<ProFormInstance | undefined>(undefined);
+  const passwordFormRef = useRef<ProFormInstance | undefined>(undefined);
+  const emailFormRef = useRef<ProFormInstance | undefined>(undefined);
   const [initData, setInitData] = useState<Auth.CurrentUser | null>(null);
   const [roleValue, setRoleValue] = useState<string>('');
   const intl = useIntl();
@@ -118,7 +120,7 @@ const Profile: FC = () => {
         </div>
       </div>
       <ProForm
-        formRef={formRefEdit}
+        formRef={profileFormRef}
         layout='vertical'
         submitter={{
           resetButtonProps: false,
@@ -136,7 +138,7 @@ const Profile: FC = () => {
             const msg = await setProfile(values);
             if (msg.status === 'ok') {
               const organization = values.organization?.trim() ?? '';
-              formRefEdit.current?.setFieldsValue({ organization });
+              profileFormRef.current?.setFieldsValue({ organization });
               setInitData((current) =>
                 current ? { ...current, ...values, organization } : current,
               );
@@ -297,7 +299,7 @@ const Profile: FC = () => {
     >
       <ProForm
         className={styles.passwordForm}
-        formRef={formRefEdit}
+        formRef={passwordFormRef}
         layout='vertical'
         submitter={{
           searchConfig: {
@@ -323,7 +325,7 @@ const Profile: FC = () => {
           try {
             const msg = await changePassword(value);
             if (msg.status === 'ok') {
-              formRefEdit.current?.resetFields();
+              passwordFormRef.current?.resetFields();
               message.success(
                 intl.formatMessage({
                   id: 'pages.account.password.changed.success',
@@ -457,7 +459,8 @@ const Profile: FC = () => {
                 },
                 {
                   validator: (_, value) => {
-                    const currentPassword = formRefEdit.current?.getFieldValue('currentPassword');
+                    const currentPassword =
+                      passwordFormRef.current?.getFieldValue('currentPassword');
                     if (value && value === currentPassword) {
                       return Promise.reject(
                         new Error(
@@ -502,7 +505,7 @@ const Profile: FC = () => {
                 },
                 {
                   validator: (_, value) => {
-                    if (!value || formRefEdit.current?.getFieldValue('newPassword') === value) {
+                    if (!value || passwordFormRef.current?.getFieldValue('newPassword') === value) {
                       return Promise.resolve();
                     }
                     return Promise.reject(
@@ -580,7 +583,7 @@ const Profile: FC = () => {
       <div className={styles.emailLayout}>
         <ProForm
           className={styles.emailForm}
-          formRef={formRefEdit}
+          formRef={emailFormRef}
           layout='vertical'
           submitter={{
             searchConfig: {
@@ -606,7 +609,7 @@ const Profile: FC = () => {
             try {
               const msg = await changeEmail(value);
               if (msg.status === 'ok') {
-                formRefEdit.current?.resetFields();
+                emailFormRef.current?.resetFields();
                 message.success(
                   intl.formatMessage({
                     id: 'pages.account.email.changed.success',
@@ -694,7 +697,7 @@ const Profile: FC = () => {
                 },
                 {
                   validator: (_, value) => {
-                    if (!value || formRefEdit.current?.getFieldValue('newEmail') === value) {
+                    if (!value || emailFormRef.current?.getFieldValue('newEmail') === value) {
                       return Promise.resolve();
                     }
                     return Promise.reject(
@@ -798,7 +801,7 @@ const Profile: FC = () => {
         setInitData(res);
         const localizedRole = formatAccountRole(intl, res?.role);
         setRoleValue(localizedRole);
-        formRefEdit.current?.setFieldsValue({
+        profileFormRef.current?.setFieldsValue({
           ...res,
           role: localizedRole,
         });

@@ -49,8 +49,8 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-06
-lastReviewedCommit: 27d06a457d54eb903c8f1ff385965773743bd779
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 8998e87556f24d27a78a98e45214eceeb52db9c6
 lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
 related:
   - .docpact/config.yaml

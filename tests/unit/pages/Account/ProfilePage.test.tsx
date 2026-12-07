@@ -15,6 +15,7 @@ import { renderWithProviders, screen, waitFor } from '../../../helpers/testUtils
 
 const mockSetInitialState = jest.fn();
 const mockFormShouldUpdate = jest.fn();
+let mockKeepMountedTabs = false;
 
 const mockIntl = {
   locale: 'en-US',
@@ -301,18 +302,44 @@ jest.mock('antd', () => {
   Input.Password = Password;
   Input.TextArea = TextArea;
 
-  const Tabs = ({ items = [], activeKey, onChange }: any) => (
-    <div data-testid='tabs'>
-      {items.map((item: any) => (
-        <div key={item.key}>
-          <button type='button' onClick={() => onChange?.(item.key)}>
-            {toText(item.label)}
-          </button>
-          {item.key === activeKey ? <div>{item.children}</div> : null}
-        </div>
-      ))}
-    </div>
-  );
+  const Tabs = ({ items = [], activeKey, onChange }: any) => {
+    const [mountedKeys, setMountedKeys] = React.useState<string[]>(() =>
+      activeKey ? [activeKey] : [],
+    );
+
+    React.useEffect(() => {
+      if (activeKey && !mountedKeys.includes(activeKey)) {
+        setMountedKeys((prev: string[]) => [...prev, activeKey]);
+      }
+    }, [activeKey, mountedKeys]);
+
+    return (
+      <div data-testid='tabs'>
+        {items.map((item: any) => {
+          const isActive = item.key === activeKey;
+          const shouldRender = mockKeepMountedTabs
+            ? isActive || mountedKeys.includes(item.key)
+            : isActive;
+
+          return (
+            <div key={item.key}>
+              <button type='button' onClick={() => onChange?.(item.key)}>
+                {toText(item.label)}
+              </button>
+              {shouldRender ? (
+                <div
+                  data-testid={`tab-panel-${item.key}`}
+                  style={isActive ? undefined : { display: 'none' }}
+                >
+                  {item.children}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   const Spin = ({ spinning, children }: any) => (
     <div data-testid='spin' data-spinning={spinning ? 'true' : 'false'}>
@@ -385,16 +412,29 @@ jest.mock('@ant-design/pro-components', () => {
   const ProForm = ({ formRef, onFinish, submitter, children }: any) => {
     const internalFormRef = React.useRef<any>(null);
 
-    React.useEffect(() => {
-      if (formRef) {
-        formRef.current = internalFormRef.current;
-      }
-    });
+    const stableFormProxy = React.useRef<any>(null);
+    if (!stableFormProxy.current) {
+      stableFormProxy.current = {
+        validateFields: () => internalFormRef.current?.validateFields?.(),
+        resetFields: () => internalFormRef.current?.resetFields?.(),
+        setFieldsValue: (vals: any) => internalFormRef.current?.setFieldsValue?.(vals),
+        getFieldValue: (key: string) => internalFormRef.current?.getFieldValue?.(key),
+      };
+    }
+
+    React.useEffect(
+      () => {
+        if (formRef) {
+          formRef.current = mockKeepMountedTabs ? stableFormProxy.current : internalFormRef.current;
+        }
+      },
+      mockKeepMountedTabs ? [] : undefined,
+    );
 
     const handleSubmit = async (event?: any) => {
       event?.preventDefault?.();
       try {
-        if (formRef) {
+        if (formRef && !mockKeepMountedTabs) {
           formRef.current = internalFormRef.current;
         }
         const values = (await internalFormRef.current?.validateFields?.()) ?? {};
@@ -503,6 +543,7 @@ describe('Account profile page (unit)', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockKeepMountedTabs = false;
     mockSetInitialState.mockReset();
 
     mockGetAccountProfile.mockResolvedValue({
@@ -1121,5 +1162,46 @@ describe('Account profile page (unit)', () => {
     await user.click(screen.getByRole('button', { name: 'Connected apps' }));
     expect(screen.getByTestId('oauth-connections')).toHaveTextContent('Connected applications');
     expect(screen.queryByRole('button', { name: 'Generate API Key' })).not.toBeInTheDocument();
+  });
+
+  it('keeps independent form refs across mounted tabs when switching between password and email', async () => {
+    mockKeepMountedTabs = true;
+    const user = userEvent.setup();
+
+    renderWithProviders(<Profile />);
+    await waitFor(() => expect(mockGetAccountProfile).toHaveBeenCalledTimes(1));
+
+    await user.click(screen.getByRole('button', { name: 'Change Password' }));
+    await user.click(screen.getByRole('button', { name: 'Change Email' }));
+    await user.click(screen.getByRole('button', { name: 'Change Password' }));
+
+    await user.type(screen.getByLabelText('Current Password'), 'Abcdefg1!');
+    await user.type(screen.getByLabelText('New Password'), 'Abcdefg2!');
+    await user.type(screen.getByLabelText('Confirm New Password'), 'Abcdefg2!');
+    await user.click(screen.getByRole('button', { name: 'Update password' }));
+
+    await waitFor(() =>
+      expect(mockChangePassword).toHaveBeenCalledWith(
+        expect.objectContaining({
+          currentPassword: 'Abcdefg1!',
+          newPassword: 'Abcdefg2!',
+          confirmNewPassword: 'Abcdefg2!',
+        }),
+      ),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Change Email' }));
+    await user.type(screen.getByLabelText('New Email'), 'alice.next@example.com');
+    await user.type(screen.getByLabelText('Confirm New Email'), 'alice.next@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send verification email' }));
+
+    await waitFor(() =>
+      expect(mockChangeEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          newEmail: 'alice.next@example.com',
+          confirmNewEmail: 'alice.next@example.com',
+        }),
+      ),
+    );
   });
 });

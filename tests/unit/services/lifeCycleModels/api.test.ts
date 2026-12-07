@@ -1748,6 +1748,182 @@ describe('createLifeCycleModel', () => {
     expect(result).toEqual(edgePayload);
   });
 
+  it('hydrates bundleRevision after guarded createVersion so a subsequent save succeeds', async () => {
+    const rawJson = buildLifecycleModelJsonOrdered();
+    const initialVersion = '01.00.001';
+    const hydratedRevision = 'a'.repeat(64);
+    const updatedRevision = 'b'.repeat(64);
+    const createdModel = {
+      id: sampleModelId,
+      version: initialVersion,
+      json_ordered: rawJson,
+      json_tg: { submodels: [], resultPolicy: 'single-primary-v1' },
+      rule_verification: true,
+      state_code: 0,
+    };
+    const createEdgePayload = buildSaveResult({
+      version: initialVersion,
+      lifecycleModel: {
+        id: sampleModelId,
+        version: initialVersion,
+        json: rawJson,
+        json_tg: { submodels: [] },
+        ruleVerification: true,
+      },
+    });
+
+    mockGenLifeCycleModelJsonOrdered.mockReturnValue(rawJson);
+    mockNormalizeLangPayloadForSave.mockResolvedValue({
+      payload: rawJson,
+      validationError: undefined,
+    });
+    mockGetTeamIdByUserId.mockResolvedValue(undefined);
+    mockGenLifeCycleModelProcesses.mockResolvedValue({
+      lifeCycleModelProcesses: [],
+      up2DownEdges: [],
+    });
+
+    mockFunctionsInvoke
+      .mockResolvedValueOnce(createMockEdgeFunctionResponse(createEdgePayload))
+      .mockResolvedValueOnce(
+        createMockEdgeFunctionResponse({
+          ok: true,
+          protocol: 'model-bundle.v1',
+          status: 'observed',
+          snapshot: {
+            revision: hydratedRevision,
+            model: createdModel,
+          },
+        }),
+      );
+
+    const created = await lifeCycleModelsApi.createLifeCycleModel(
+      {
+        id: sampleModelId,
+        model: { nodes: [], edges: [] },
+      },
+      { guardedSave: { revision: null } },
+      { sourceVersion: '01.00.000' },
+    );
+
+    expect(created).toMatchObject({
+      ok: true,
+      modelId: sampleModelId,
+      version: initialVersion,
+      bundleRevision: hydratedRevision,
+    });
+    expect(mockFunctionsInvoke).toHaveBeenNthCalledWith(
+      2,
+      'save_lifecycle_model_bundle',
+      expect.objectContaining({
+        body: {
+          protocol: 'model-bundle.v1',
+          action: 'inspect',
+          modelId: sampleModelId,
+          version: initialVersion,
+        },
+      }),
+    );
+
+    mockFrom.mockReturnValueOnce(
+      createQueryBuilder({
+        data: [
+          {
+            id: sampleModelId,
+            json: rawJson,
+            submodels: [],
+            resultPolicy: 'single-primary-v1',
+          },
+        ],
+        error: null,
+      }),
+    );
+
+    mockFunctionsInvoke.mockImplementationOnce(async (_name, opts) =>
+      createMockEdgeFunctionResponse({
+        ok: true,
+        protocol: 'model-bundle.v1',
+        status: 'committed',
+        modelId: sampleModelId,
+        version: initialVersion,
+        operationId: opts.body.operationId,
+        revision: updatedRevision,
+      }),
+    );
+    mockFunctionsInvoke.mockResolvedValueOnce(
+      createMockEdgeFunctionResponse({
+        ok: true,
+        protocol: 'model-bundle.v1',
+        status: 'observed',
+        snapshot: {
+          revision: updatedRevision,
+          model: createdModel,
+        },
+      }),
+    );
+
+    const updated = await lifeCycleModelsApi.updateLifeCycleModel(
+      {
+        id: sampleModelId,
+        version: initialVersion,
+        model: { nodes: [], edges: [] },
+      },
+      {
+        guardedSave: { revision: created.ok ? (created.bundleRevision ?? null) : null },
+      },
+    );
+
+    expect(updated).toMatchObject({
+      ok: true,
+      modelId: sampleModelId,
+      version: initialVersion,
+      bundleRevision: updatedRevision,
+    });
+  });
+
+  it('skips inspect when guarded createVersion already returns bundleRevision or fails', async () => {
+    const rawJson = buildLifecycleModelJsonOrdered();
+    const withRevisionPayload = {
+      ...buildSaveResult({ version: '01.00.002' }),
+      bundleRevision: 'c'.repeat(64),
+    };
+    mockGenLifeCycleModelJsonOrdered.mockReturnValue(rawJson);
+    mockNormalizeLangPayloadForSave.mockResolvedValue({
+      payload: rawJson,
+      validationError: undefined,
+    });
+    mockGetTeamIdByUserId.mockResolvedValue(undefined);
+    mockGenLifeCycleModelProcesses.mockResolvedValue({
+      lifeCycleModelProcesses: [],
+      up2DownEdges: [],
+    });
+    mockFunctionsInvoke.mockResolvedValueOnce(createMockEdgeFunctionResponse(withRevisionPayload));
+
+    const alreadyHydrated = await lifeCycleModelsApi.createLifeCycleModel(
+      { id: sampleModelId, model: { nodes: [], edges: [] } },
+      { guardedSave: { revision: null } },
+      { sourceVersion: '01.00.001' },
+    );
+
+    expect(alreadyHydrated).toMatchObject({ ok: true, bundleRevision: 'c'.repeat(64) });
+    expect(mockFunctionsInvoke).toHaveBeenCalledTimes(1);
+
+    mockFunctionsInvoke.mockResolvedValueOnce(
+      createMockEdgeFunctionResponse({
+        ok: false,
+        code: 'VERSION_CONFLICT',
+        message: 'Conflict',
+      }),
+    );
+    const failedCreate = await lifeCycleModelsApi.createLifeCycleModel(
+      { id: sampleModelId, model: { nodes: [], edges: [] } },
+      { guardedSave: { revision: null } },
+      { sourceVersion: '01.00.001' },
+    );
+    expect(failedCreate).toMatchObject({ ok: false, code: 'VERSION_CONFLICT' });
+    expect(mockFunctionsInvoke).toHaveBeenCalledTimes(2);
+  });
+
   it('reports CALCULATION_CANCELLED and skips persistence when the create operation is cancelled', async () => {
     const rawJson = buildLifecycleModelJsonOrdered();
     mockGenLifeCycleModelJsonOrdered.mockReturnValueOnce(rawJson);

@@ -194,7 +194,6 @@ const ProcessEdit: FC<Props> = ({
   const [fromData, setFromData] = useState<FormProcessWithDatas>();
   const [initData, setInitData] = useState<FormProcessWithDatas>();
   const [originJson, setOriginJson] = useState<ProcessDetailData['json']>({});
-  const aiSuggestionDataRef = useRef<ProcessDetailData['json'] | undefined>(undefined);
   const [exchangeDataSource, setExchangeDataSource] = useState<ProcessExchangeData[]>([]);
   const [allocationProblems, setAllocationProblems] = useState<AllocationProblem[]>([]);
   useEffect(() => {
@@ -321,10 +320,6 @@ const ProcessEdit: FC<Props> = ({
     return currentData;
   }, [activeTabKey, exchangeDataSource, fromData, id, initData]);
 
-  const handleLatestJsonChange = (latestJson: ProcessDetailData['json']) => {
-    aiSuggestionDataRef.current = latestJson;
-  };
-
   const dismissChangedSdkValidationFields = useCallback(
     (changedValues: unknown) => {
       if (!showRules || sdkValidationDetails.length === 0) {
@@ -356,8 +351,11 @@ const ProcessEdit: FC<Props> = ({
     [sdkValidationDetails.length, showRules],
   );
 
-  const handleAISuggestionClose = () => {
-    const dataSet = genProcessFromData(aiSuggestionDataRef.current?.processDataSet ?? {});
+  const handleAISuggestionApply = (latestJson?: ProcessDetailData['json']) => {
+    if (!latestJson?.processDataSet) {
+      return;
+    }
+    const dataSet = genProcessFromData(latestJson.processDataSet);
     applyProcessData({ ...dataSet, id }, { resetFields: true });
   };
   const handletFromData = async () => {
@@ -1267,8 +1265,7 @@ const ProcessEdit: FC<Props> = ({
             <Space size={'middle'} className={styles.footer_right}>
               <AISuggestion
                 type='process'
-                onLatestJsonChange={handleLatestJsonChange}
-                onClose={handleAISuggestionClose}
+                onApply={handleAISuggestionApply}
                 originJson={originJson}
               />
               <Button

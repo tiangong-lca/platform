@@ -772,10 +772,20 @@ export async function createLifeCycleModel(
     }
     options.operation.beginStage('persisting');
   }
-  const result =
+  let result =
     options?.guardedSave && !createVersionOptions
       ? await saveGuardedModel(plan, null)
       : await invokeLifecycleModelBundleFunction('save_lifecycle_model_bundle', savePlan);
+  if (options?.guardedSave && createVersionOptions && result.ok && !result.bundleRevision) {
+    const observed = await readGuardedModel(result.modelId, result.version);
+    const snapshot = 'snapshot' in observed ? observed.snapshot : undefined;
+    if (observed.ok && snapshot?.revision) {
+      result = {
+        ...result,
+        bundleRevision: snapshot.revision,
+      };
+    }
+  }
   return attachLangNormalizationMetadata(
     attachCalculationNotice(result, calculation.lciaIncomplete),
     langMetadata,

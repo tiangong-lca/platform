@@ -66,13 +66,20 @@ jest.mock('@ant-design/icons', () => ({
 
 jest.mock('@/components/AISuggestion', () => ({
   __esModule: true,
-  default: ({ onClose, onLatestJsonChange }: any) => (
+  default: ({ onApply, onClose }: any) => (
     <div>
       suggestion
       <button
         type='button'
         onClick={() => {
-          onLatestJsonChange?.(mockLatestAISuggestionJson);
+          onApply?.(mockLatestAISuggestionJson);
+        }}
+      >
+        apply-suggestion
+      </button>
+      <button
+        type='button'
+        onClick={() => {
           onClose?.();
         }}
       >
@@ -1082,7 +1089,7 @@ describe('ProcessEdit component', () => {
     expect(mockUpdateProcess.mock.calls[0][2].exchanges.exchange[0].allocations).toBeUndefined();
   });
 
-  it('applies the latest AI suggestion payload when the suggestion panel closes', async () => {
+  it('applies the latest AI suggestion payload only when explicitly applied and preserves unsaved edits on cancel', async () => {
     mockLatestAISuggestionJson = {
       processDataSet: {
         processInformation: { name: 'AI applied process' },
@@ -1105,7 +1112,23 @@ describe('ProcessEdit component', () => {
     await screen.findByRole('dialog', { name: 'Edit process' });
 
     await act(async () => {
+      proFormApi?.setFieldsValue({
+        processInformation: { name: 'Unsaved user edit' },
+      });
+    });
+
+    await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'close-suggestion' }));
+    });
+
+    expect(proFormApi?.getFieldsValue()).toEqual(
+      expect.objectContaining({
+        processInformation: { name: 'Unsaved user edit' },
+      }),
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'apply-suggestion' }));
     });
 
     expect(proFormApi?.getFieldsValue()).toEqual(
@@ -1116,7 +1139,7 @@ describe('ProcessEdit component', () => {
     );
   });
 
-  it('falls back to an empty AI suggestion payload when no latest json was stored', async () => {
+  it('does not overwrite unsaved process edits when applying an empty AI suggestion payload', async () => {
     mockLatestAISuggestionJson = undefined;
     mockGenProcessFromData.mockImplementation((payload: any) => {
       if (payload && Object.keys(payload).length > 0) {
@@ -1132,23 +1155,33 @@ describe('ProcessEdit component', () => {
     fireEvent.click(screen.getByRole('button'));
     await screen.findByRole('dialog', { name: 'Edit process' });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'close-suggestion' }));
+      proFormApi?.setFieldsValue({
+        processInformation: { name: 'Unsaved user edit' },
+      });
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'apply-suggestion' }));
     });
 
     expect(proFormApi?.getFieldsValue()).toEqual(
       expect.objectContaining({
         id: 'process-1',
+        processInformation: { name: 'Unsaved user edit' },
       }),
     );
   });
 
-  it('falls back to an empty exchange list when an empty AI suggestion payload is applied', async () => {
-    mockLatestAISuggestionJson = undefined;
+  it('falls back to an empty exchange list when an AI suggestion payload without exchanges is applied', async () => {
+    mockLatestAISuggestionJson = {
+      processDataSet: {
+        processInformation: { name: 'AI process without exchanges' },
+      },
+    };
     mockGenProcessFromData.mockImplementation((payload: any) => {
-      if (payload && Object.keys(payload).length > 0) {
-        return { ...processDataset };
+      if (payload === mockLatestAISuggestionJson.processDataSet) {
+        return {};
       }
-      return {};
+      return { ...processDataset };
     });
 
     render(<ProcessEdit {...baseProps} />);
@@ -1156,7 +1189,7 @@ describe('ProcessEdit component', () => {
     fireEvent.click(screen.getByRole('button'));
     await screen.findByRole('dialog', { name: 'Edit process' });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'close-suggestion' }));
+      fireEvent.click(screen.getByRole('button', { name: 'apply-suggestion' }));
     });
 
     expect(proFormApi?.getFieldsValue()).toEqual(

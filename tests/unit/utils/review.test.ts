@@ -2118,4 +2118,186 @@ describe('review utilities', () => {
 
     expect(getErrRefTab(ref, data)).toBeNull();
   });
+
+  it('resolves waitForAll when in-flight tasks finish without polling', async () => {
+    const controller = new ConcurrencyController(1);
+    let releaseTask!: () => void;
+    const taskPromise = controller.add(
+      () =>
+        new Promise<string>((resolve) => {
+          releaseTask = () => resolve('done');
+        }),
+    );
+
+    const waitPromise = controller.waitForAll();
+    releaseTask();
+
+    await expect(taskPromise).resolves.toBe('done');
+    await expect(waitPromise).resolves.toBeUndefined();
+  });
+
+  it('propagates errors from concurrent reference checks instead of marking datasets rule-verified', async () => {
+    mockGetRefData.mockRejectedValueOnce(new Error('network failure'));
+
+    await expect(
+      validateDatasetRuleVerification(
+        'process data set',
+        {
+          processDataSet: {
+            ref: {
+              '@refObjectId': 'flow-err-1',
+              '@version': '01.00.000',
+              '@type': 'flow data set',
+            },
+          },
+        },
+        'team-1',
+      ),
+    ).rejects.toThrow('network failure');
+  });
+
+  it('keeps currentPath isolated per concurrent branch when attaching same-model subreferences', async () => {
+    const rootRef = {
+      '@refObjectId': 'root-model',
+      '@version': '01.00.000',
+      '@type': 'lifeCycleModel data set',
+    };
+    const processRefA = {
+      '@refObjectId': 'proc-a',
+      '@version': '01.00.000',
+      '@type': 'process data set',
+    };
+    const processRefB = {
+      '@refObjectId': 'proc-b',
+      '@version': '01.00.000',
+      '@type': 'process data set',
+    };
+    const childOfModelA = {
+      '@refObjectId': 'flow-from-model-a',
+      '@version': '01.00.000',
+      '@type': 'flow data set',
+    };
+
+    let releaseModelA!: () => void;
+    const modelADeferred = new Promise<any>((resolve) => {
+      releaseModelA = () =>
+        resolve({
+          success: true,
+          data: {
+            id: 'proc-a',
+            version: '01.00.000',
+            stateCode: 0,
+            ruleVerification: true,
+            json: {
+              nested: childOfModelA,
+            },
+          },
+        });
+    });
+
+    let resolveRefB!: () => void;
+    const refBStarted = new Promise<void>((resolve) => {
+      resolveRefB = resolve;
+    });
+
+    mockGetRefData.mockImplementation(async (id: string) => {
+      if (id === 'proc-a') {
+        return {
+          success: true,
+          data: { id: 'proc-a', version: '01.00.000', stateCode: 30, ruleVerification: true },
+        };
+      }
+      if (id === 'proc-b') {
+        resolveRefB();
+        return {
+          success: true,
+          data: { id: 'proc-b', version: '01.00.000', stateCode: 30, ruleVerification: true },
+        };
+      }
+      return {
+        success: true,
+        data: { id, version: '01.00.000', stateCode: 30, ruleVerification: false },
+      };
+    });
+
+    mockGetLifeCycleModelDetail.mockImplementation(async (id: string) => {
+      if (id === 'proc-a') {
+        await refBStarted;
+        releaseModelA();
+        return modelADeferred;
+      }
+      return { success: false, data: null };
+    });
+
+    const rootPath = new ReffPath(rootRef, true, false);
+    await checkReferences(
+      [processRefA, processRefB],
+      new Map(),
+      'team-1',
+      [],
+      [],
+      [],
+      [],
+      rootPath,
+    );
+
+    const pathA = rootPath.children.find((child) => child['@refObjectId'] === 'proc-a');
+    const pathB = rootPath.children.find((child) => child['@refObjectId'] === 'proc-b');
+
+    expect(pathA?.children.map((child) => child['@refObjectId'])).toEqual(['flow-from-model-a']);
+    expect(pathB?.children).toEqual([]);
+  });
+
+  it('passes the cached node currentPath to handelSameModelWithProcress on refMaps hit', async () => {
+    const rootRef = {
+      '@refObjectId': 'root-model',
+      '@version': '01.00.000',
+      '@type': 'lifeCycleModel data set',
+    };
+    const cachedProcessRef = {
+      '@refObjectId': 'proc-cached',
+      '@version': '01.00.000',
+      '@type': 'process data set',
+    };
+    const modelChildRef = {
+      '@refObjectId': 'flow-from-cached-model',
+      '@version': '01.00.000',
+      '@type': 'flow data set',
+    };
+
+    const refMaps = new Map<string, any>([
+      [
+        'proc-cached:01.00.000:process data set',
+        { id: 'proc-cached', version: '01.00.000', stateCode: 30, ruleVerification: true },
+      ],
+    ]);
+
+    mockGetLifeCycleModelDetail.mockResolvedValueOnce({
+      success: true,
+      data: {
+        id: 'proc-cached',
+        version: '01.00.000',
+        stateCode: 0,
+        ruleVerification: true,
+        json: { child: modelChildRef },
+      },
+    });
+    mockGetRefData.mockResolvedValueOnce({
+      success: true,
+      data: {
+        id: 'flow-from-cached-model',
+        version: '01.00.000',
+        stateCode: 30,
+        ruleVerification: false,
+      },
+    });
+
+    const rootPath = new ReffPath(rootRef, true, false);
+    await checkReferences([cachedProcessRef], refMaps, 'team-1', [], [], [], [], rootPath);
+
+    const cachedNode = rootPath.children.find((child) => child['@refObjectId'] === 'proc-cached');
+    expect(cachedNode?.children.map((child) => child['@refObjectId'])).toEqual([
+      'flow-from-cached-model',
+    ]);
+  });
 });
