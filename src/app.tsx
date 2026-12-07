@@ -58,7 +58,6 @@ import { getBrandTheme } from '../config/branding';
 import defaultSettings, { defaultAppTitle, getLocalizedAppTitle } from '../config/defaultSettings';
 import ClassificationCacheMonitor from './components/ClassificationCacheMonitor';
 import LocationCacheMonitor from './components/LocationCacheMonitor';
-import { errorConfig } from './requestErrorConfig';
 
 const isDev = process.env.NODE_ENV === 'development';
 const dashboardPath = '/dashboard/national-carbon';
@@ -503,13 +502,4 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       ),
     title: brandProfile.presentation?.navigationTitle ?? appTitle,
   };
-};
-
-/**
- * @name request 配置，可以配置错误处理
- * 它基于 axios 和 ahooks 的 useRequest 提供了一套统一的网络请求和错误处理方案。
- * @doc https://umijs.org/docs/max/request#配置
- */
-export const request = {
-  ...errorConfig,
 };

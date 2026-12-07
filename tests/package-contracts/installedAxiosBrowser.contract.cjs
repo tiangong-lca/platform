@@ -232,7 +232,7 @@ for (const name of (process.env.AXIOS_BROWSER_ENGINES || 'chromium,firefox,webki
         );
         await fixturePage.waitForFunction(() => window.__hookDone === true);
         await fixturePage.evaluate(() => window.__unmountHook());
-        // Fresh document/facade instance applies the actual app callbacks before lazy config initialization.
+        // Fresh document/facade instance applies the fixture error callbacks before lazy config initialization.
         await fixturePage.reload();
         await fixturePage.evaluate(() => {
           window.__fixture = { config: {}, feedback: [] };
@@ -243,7 +243,7 @@ for (const name of (process.env.AXIOS_BROWSER_ENGINES || 'chromium,firefox,webki
         await fixturePage.addScriptTag({ url: origin + '/bundle.js' });
         const branches = await fixturePage.evaluate(
           async ({ origin }) => {
-            Object.assign(window.__fixture.config, window.installedFacade.appErrorConfig);
+            Object.assign(window.__fixture.config, window.installedFacade.fixtureErrorConfig);
             for (const route of ['/status', '/network', '/timeout']) {
               try {
                 await window.installedFacade.request(origin + route, { timeout: 40 });

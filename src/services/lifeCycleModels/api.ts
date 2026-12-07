@@ -1,17 +1,11 @@
-import {
-  getAllRefObj,
-  getRefTableName,
-  validateDatasetRuleVerification,
-} from '@/pages/Utils/review';
-import { getCurrentUser } from '@/services/auth';
+import { validateDatasetRuleVerification } from '@/pages/Utils/review';
 import {
   attachLangNormalizationMetadata,
   buildLangNormalizationMetadata,
-  contributeSource,
-  getRefData,
   normalizeLangPayloadForSave,
   type NormalizeLangPayloadForSaveOptions,
 } from '@/services/general/api';
+import { contributeDatasetWithRefs } from '@/services/general/contribute';
 import { type SupportedContentLanguage } from '@/services/general/contentLanguageRegistry';
 import { supabase } from '@/services/supabase';
 import { hasDatasetCatalogFilters, queryMappedDatasetCatalog } from '../datasetCatalog/api';
@@ -1572,136 +1566,10 @@ export async function getLifeCycleModelDetail(
 }
 
 export async function contributeLifeCycleModel(id: string, version: string) {
-  const currentUser = await getCurrentUser();
-  const userid = currentUser?.userid;
-
-  if (!userid) {
-    console.error('Failed to get current user');
-    return { error: true, message: 'Failed to get current user' };
-  }
-
-  const modelDetail = await getLifeCycleModelDetail(id, version);
-  const refs = getAllRefObj(modelDetail);
-
-  const needContributeMap = new Map<string, any>();
-  const processedRefsSet = new Set<string>();
-
-  const modelRefsRecursively = async (refsList: any[]): Promise<void> => {
-    const uniqueRefsMap = new Map<string, any>();
-    refsList.forEach((ref: any) => {
-      const key = `${ref['@refObjectId']}:${ref['@version']}:${ref['@type']}`;
-      if (!processedRefsSet.has(key)) {
-        uniqueRefsMap.set(key, ref);
-        processedRefsSet.add(key);
-      }
-    });
-
-    if (uniqueRefsMap.size === 0) {
-      return;
-    }
-
-    const uniqueRefs = Array.from(uniqueRefsMap.values());
-    const refDataPromises = uniqueRefs.map(async (ref: any) => {
-      const tableName = getRefTableName(ref['@type']);
-
-      if (!tableName) {
-        return null;
-      }
-
-      try {
-        const refData = await getRefData(ref['@refObjectId'], ref['@version'], tableName);
-        return {
-          ref,
-          refData: refData?.data,
-          success: refData?.success,
-        };
-      } catch (error) {
-        console.error('Error fetching ref data:', error);
-        return null;
-      }
-    });
-
-    const refResults = await Promise.all(refDataPromises);
-
-    const nextLevelRefs: any[] = [];
-
-    refResults.forEach((item) => {
-      if (item && item.success && item.refData) {
-        const refKey = `${item.ref['@refObjectId']}:${item.ref['@version']}:${item.ref['@type']}`;
-
-        if (
-          item.refData.stateCode !== 100 &&
-          item.refData.stateCode !== 200 &&
-          item.refData.userId === userid
-        ) {
-          // 上游按 refObjectId+version+type 去重，此处键必然唯一
-          needContributeMap.set(refKey, {
-            type: item.ref['@type'],
-            ...item.refData,
-            id: item.ref['@refObjectId'],
-            version: item.ref['@version'],
-          });
-        }
-
-        if (item.refData.json) {
-          const subRefs = getAllRefObj(item.refData.json);
-          if (subRefs && subRefs.length > 0) {
-            nextLevelRefs.push(...subRefs);
-          }
-        }
-      }
-    });
-
-    if (nextLevelRefs.length > 0) {
-      await modelRefsRecursively(nextLevelRefs);
-    }
-  };
-
-  await modelRefsRecursively(refs);
-
-  const result = Array.from(needContributeMap.values());
-  result.push({
-    id: id,
-    version: version,
-    type: 'lifeCycleModel data set',
+  return contributeDatasetWithRefs({
+    id,
+    version,
+    rootType: 'lifeCycleModel data set',
+    loadDetail: () => getLifeCycleModelDetail(id, version),
   });
-
-  const contributePromises = result.map(async (item) => {
-    const tableName = getRefTableName(item.type);
-    if (!tableName) {
-      return {
-        success: false,
-        error: 'Invalid table name',
-        id: item.id,
-        version: item.version,
-      };
-    }
-
-    try {
-      const contributeResult = await contributeSource(tableName, item.id, item.version);
-      return {
-        success: true,
-        data: contributeResult,
-        id: item.id,
-        version: item.version,
-        type: item.type,
-      };
-    } catch (error) {
-      console.error('Error contributing data:', error);
-      return {
-        success: false,
-        error,
-        id: item.id,
-        version: item.version,
-      };
-    }
-  });
-
-  const contributeResults = await Promise.all(contributePromises);
-
-  return {
-    success: true,
-    needContribute: result,
-    contributeResults,
-  };
 }

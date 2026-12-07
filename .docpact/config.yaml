@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-07"
-lastReviewedCommit: "da93e1a3ac4d7c960eca05a981bf3c395d4019b8"
-lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
+lastReviewedCommit: "06ce710e93017de6a2a016da01e6d115243d79e6"
+lastReviewedNote: 'Platform #1634: reviewed Phase-2 dead scaffold/example file removals (Admin, Lciamethods/example.json, ILCD/Classification.json, antchain, config/oneapi.json, src/requestErrorConfig.ts), removal of 3 unused dependencies, and unified team-contribution error propagation.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.
@@ -688,8 +688,9 @@ rules:
         kind: compiler-policy
       - path: config/defaultSettings.ts
         kind: app-config
+      # Retain the retired path to govern its deletion in the adoption diff.
       - path: config/oneapi.json
-        kind: app-config
+        kind: retired-app-config
       - path: config/proxy.ts
         kind: app-config
       - path: src/app.tsx
@@ -714,8 +715,9 @@ rules:
         kind: ui-locale
       - path: public/tutorials/**
         kind: tutorial-static-resource
+      # Retain the retired path to govern its deletion in the adoption diff.
       - path: src/requestErrorConfig.ts
-        kind: app-runtime
+        kind: retired-app-runtime
       - path: src/service-worker.js
         kind: app-runtime
       - path: src/style/**

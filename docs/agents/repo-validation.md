@@ -48,8 +48,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: da93e1a3ac4d7c960eca05a981bf3c395d4019b8
-lastReviewedNote: 'Platform #1612: reviewed focused auth/passwordPolicy/Login/Account Jest coverage, four-locale audits, lint, build, and docpact verification; backend auth/HIBP policy remains Supabase-owned.'
+lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
+lastReviewedNote: 'Platform #1634: updated maintained Axios contract proof notes for fixture request-config callbacks after removing src/requestErrorConfig.ts and reviewed full lint, coverage, build, locale, and docpact verification.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -364,11 +364,11 @@ For Platform #1378, focused service/component tests cover exact identities, publ
 
 ## Maintained Axios request compatibility
 
-`tests/unit/config/installedAxiosContract.test.ts` launches the parent-bound installed Axios and real generated Umi facade outside Jest's package/service mappers. Native contracts execute the installed PluginManager and actual app error callbacks, isolating only bootstrap registration and UI/localization ports. Verify public declaration consumers with native TypeScript 7 and retain development, test and production generated-import identities. The fixture must not replace Axios, its transport or the generated request implementation.
+`tests/unit/config/installedAxiosContract.test.ts` launches the parent-bound installed Axios and real generated Umi facade outside Jest's package/service mappers. Native contracts execute the installed PluginManager and fixture request-config error callbacks (after retiring the unused `src/requestErrorConfig.ts` scaffold), isolating only bootstrap registration and UI/localization ports. Verify public declaration consumers with native TypeScript 7 and retain development, test and production generated-import identities. The fixture must not replace Axios, its transport or the generated request implementation.
 
 Exercise facade response modes, request/response interceptor order and ejection, error identity and callbacks, cancellation, query/form/body encoding, proxy selection and redirects. Direct `getRequestInstance()` synchronous interceptors require separate rejection/recovery/dispatch-count tests because Umi's asynchronous wrappers cannot enter those paths. Stream limits need small below/above-limit controls for returned `responseType: 'stream'` errors and streamed uploads with `maxRedirects: 0`; buffered/default-redirect requests do not qualify those guards. Bind `beforeRedirect` arguments, response headers, option mutation, thrown cancellation and proxy-before-config ordering to the real installed Node adapter.
 
-`installedAxiosBrowser.contract.cjs` verifies actual XHR and `useRequest` behavior in the supported native browser engines, including app error branches and same/cross-origin XSRF behavior. Node credential-routing tests separately cover same/changed-origin destination headers, proxy authorization and `no_proxy` transitions with dummy credentials. Restore proxy environment variables and verify every owned browser, listener, stream, type fixture and build service is closed. These fixtures do not attest whole-app bootstrap, production endpoints or every Axios option; the unchanged build, complete gate, canonical semantic qualification and actual hosted artifact/resource proof remain required. Preserve baseline differences and the known Umi temporary-interceptor overlap rather than claiming that this update introduces isolation.
+`installedAxiosBrowser.contract.cjs` verifies actual XHR and `useRequest` behavior in the supported native browser engines, including fixture request-config error branches and same/cross-origin XSRF behavior. Node credential-routing tests separately cover same/changed-origin destination headers, proxy authorization and `no_proxy` transitions with dummy credentials. Restore proxy environment variables and verify every owned browser, listener, stream, type fixture and build service is closed. These fixtures do not attest whole-app bootstrap, production endpoints or every Axios option; the unchanged build, complete gate, canonical semantic qualification and actual hosted artifact/resource proof remain required. Preserve baseline differences and the known Umi temporary-interceptor overlap rather than claiming that this update introduces isolation.
 
 ## Maintained MockJS merge compatibility
 

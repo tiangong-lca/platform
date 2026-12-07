@@ -50,9 +50,6 @@ importers:
       '@antv/x6':
         specifier: ^3.1.8
         version: 3.1.8
-      '@antv/x6-react-shape':
-        specifier: ^3.0.1
-        version: 3.0.1(@antv/x6@3.1.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dagrejs/dagre':
         specifier: ^3.1.1
         version: 3.1.1
@@ -98,9 +95,6 @@ importers:
       three:
         specifier: ^0.185.1
         version: 0.185.1
-      topojson-client:
-        specifier: ^3.1.0
-        version: 3.1.0
       uuid:
         specifier: ^14.0.2
         version: 14.0.2
@@ -147,9 +141,6 @@ importers:
       '@types/three':
         specifier: ^0.185.4
         version: 0.185.4
-      '@types/topojson-client':
-        specifier: ^3.1.5
-        version: 3.1.5
       '@umijs/max':
         specifier: 4.7.33
         version: 4.7.33(@babel/core@7.29.7(supports-color@8.1.1))(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.1))(@types/react@19.3.1)(date-fns@2.30.0)(debug@4.4.3(supports-color@8.1.1))(jest@30.5.2(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(supports-color@8.1.1))(jiti@2.7.0)(lightningcss@1.32.0)(moment@2.31.0)(prettier@3.10.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@4.63.1)(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7(supports-color@8.1.1))(babel-plugin-macros@3.1.0)(react@19.3.1))(supports-color@8.1.1)(tsx@4.23.15)(type-fest@0.21.3)(typescript@7.0.2)(webpack@5.108.4(clean-css@5.3.3)(csso@4.2.0)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(lightningcss@1.32.0)(postcss@8.5.26))(yaml@2.9.0)
@@ -402,13 +393,6 @@ packages:
 
   '@antv/vendor@1.0.11':
     resolution: {integrity: sha512-LmhPEQ+aapk3barntaiIxJ5VHno/Tyab2JnfdcPzp5xONh/8VSfed4bo/9xKo5HcUAEydko38vYLfj6lJliLiw==}
-
-  '@antv/x6-react-shape@3.0.1':
-    resolution: {integrity: sha512-zLIJ0NMO6R3sXZGKQJKMUEZmaVwNDBxx3jYUMSXE9cZhKsvWV+P8WuiUCtJYNSVTezBLbxYLzrukA/QdQa/sKg==}
-    peerDependencies:
-      '@antv/x6': ^3.x
-      react: '>=18.0.0'
-      react-dom: '>= 18.0.0'
 
   '@antv/x6@3.1.8':
     resolution: {integrity: sha512-JVGxBRmjnqDr7W7Ql5XWc6FUtFcy+QlFaV31cv0pHIeVIJmyYnB5rHmdzz93CY5lCS/XcNBtOnNIIq6JVgfZ5w==}
@@ -2849,12 +2833,6 @@ packages:
 
   '@types/three@0.185.4':
     resolution: {integrity: sha512-gAsBIC07NIFrxjbf7tH2t71c38uulFfk/RFoC7FNBSjMRAQ8J1x/RBvusX0N5PJouaYFJawXQqfCQ0RKUx/1nA==}
-
-  '@types/topojson-client@3.1.5':
-    resolution: {integrity: sha512-C79rySTyPxnQNNguTZNI1Ct4D7IXgvyAs3p9HPecnl6mNrJ5+UhvGNYcZfpROYV2lMHI48kJPxwR+F9C6c7nmw==}
-
-  '@types/topojson-specification@1.0.5':
-    resolution: {integrity: sha512-C7KvcQh+C2nr6Y2Ub4YfgvWvWCgP2nOQMtfhlnwsRL4pYmmwzBS7HclGiS87eQfDOU/DLQpX6GEscviaz4yLIQ==}
 
   '@types/tough-cookie@4.0.5':
     resolution: {integrity: sha512-/Ad8+nIOV7Rl++6f1BdKxFSMgmoqEoYbHRpPcx3JEfv8VRsQe9Z4mCXeJBzxs7mbHY/XOZZuXlRNfhpVPbs6ZA==}
@@ -8481,10 +8459,6 @@ packages:
     resolution: {integrity: sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==}
     engines: {node: '>=0.6'}
 
-  topojson-client@3.1.0:
-    resolution: {integrity: sha512-605uxS6bcYxGXw9qi62XyrV6Q3xwbndjachmNxu8HWTtVPxZfEJN9fd/SZS1Q54Sn2y0TMyMxFj/cJINqGHrKw==}
-    hasBin: true
-
   tough-cookie@5.1.2:
     resolution: {integrity: sha512-FVDYdxtnj0G6Qm/DhNPSb8Ju59ULcup3tuJxkFb5K8Bv2pUXILbf0xZWU8PX8Ov19OXljbUyveOFwRMwkXzO+A==}
     engines: {node: '>=16'}
@@ -9354,12 +9328,6 @@ snapshots:
       d3-shape: 3.2.0
       d3-time: 3.1.0
       d3-timer: 3.0.1
-
-  '@antv/x6-react-shape@3.0.1(@antv/x6@3.1.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@antv/x6': 3.1.8
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   '@antv/x6@3.1.8':
     dependencies:
@@ -11760,15 +11728,6 @@ snapshots:
       '@types/webxr': 0.5.24
       fflate: 0.8.3
       meshoptimizer: 1.1.1
-
-  '@types/topojson-client@3.1.5':
-    dependencies:
-      '@types/geojson': 7946.0.16
-      '@types/topojson-specification': 1.0.5
-
-  '@types/topojson-specification@1.0.5':
-    dependencies:
-      '@types/geojson': 7946.0.16
 
   '@types/tough-cookie@4.0.5': {}
 
@@ -18576,10 +18535,6 @@ snapshots:
       is-number: 7.0.0
 
   toidentifier@1.0.1: {}
-
-  topojson-client@3.1.0:
-    dependencies:
-      commander: 2.20.3
 
   tough-cookie@5.1.2:
     dependencies:

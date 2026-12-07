@@ -22,7 +22,7 @@ checkPaths:
   - src/components/LcaTaskCenter/**
   - src/pages/Processes/Analysis/**
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: 8998e87556f24d27a78a98e45214eceeb52db9c6
+lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
 lastReviewedNote: 'Platform #1559. Reviewed exact dataset identity in viewer navigation against the calculation utility boundary.'
 ---
 

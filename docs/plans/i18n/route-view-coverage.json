@@ -3095,7 +3095,6 @@
         "sourcePaths": [
           "config/routes.ts",
           "src/app.tsx",
-          "src/requestErrorConfig.ts",
           "src/services/general/publicRoutePolicy.ts",
           "src/wrappers/LoginFlowGuard.tsx",
           "src/pages/User/Login/index.tsx",
@@ -3137,7 +3136,6 @@
         "focusedTests": [
           "tests/unit/pages/User/Login/index.test.tsx",
           "tests/unit/pages/User/Login/Components/LoginTopActions.test.tsx",
-          "tests/unit/requestErrorConfig.test.ts",
           "tests/unit/components/RightContent.test.tsx",
           "tests/unit/wrappers/LoginFlowGuard.test.tsx"
         ],
