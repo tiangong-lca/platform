@@ -1,0 +1,336 @@
+import { useEffect, useState } from 'react';
+import { FormattedMessage } from 'react-intl';
+
+import { useAppLocale } from '@/app/providers/AppIntlProvider';
+import { MultiLangDisplay } from '@/components/shared/MultiLangField';
+import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  AdminInfoViewSection,
+  ComplianceViewSection,
+  ReferenceViewValue,
+} from '@/features/datasets/shared/AdminAndComplianceSections';
+import {
+  DatasetViewShell,
+  FormSectionCard,
+  ViewFieldRow,
+} from '@/features/datasets/shared/DatasetFormShell';
+import { getFlowDetail } from '@/services/flows/api';
+import type { FlowPropertyData } from '@/services/flows/data';
+import { genFlowFromData } from '@/services/flows/util';
+import { classificationToString, getLang, getLangText } from '@/services/general/util';
+
+export interface FlowViewSheetProps {
+  target: { id: string; version: string } | null;
+  onClose: () => void;
+}
+
+export function FlowViewSheet({ target, onClose }: FlowViewSheetProps) {
+  const { locale } = useAppLocale();
+  const lang = getLang(locale);
+  const [activeTab, setActiveTab] = useState('flowInformation');
+  const [loading, setLoading] = useState(false);
+  const [detail, setDetail] = useState<Record<string, any> | null>(null);
+
+  useEffect(() => {
+    if (!target) return;
+    let active = true;
+    setActiveTab('flowInformation');
+    setLoading(true);
+    void getFlowDetail(target.id, target.version)
+      .then((res) => {
+        if (active) {
+          const raw = res?.data?.json?.flowDataSet;
+          setDetail(raw ? (genFlowFromData(raw) as Record<string, any>) : null);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [target]);
+
+  const dataInfo = detail?.flowInformation?.dataSetInformation ?? {};
+  const geography = detail?.flowInformation?.geography ?? {};
+  const technology = detail?.flowInformation?.technology ?? {};
+  const flowType = detail?.modellingAndValidation?.LCIMethod?.typeOfDataSet;
+  const classValues =
+    flowType === 'Elementary flow'
+      ? dataInfo.classificationInformation?.['common:elementaryFlowCategorization']?.[
+          'common:category'
+        ]?.value
+      : dataInfo.classificationInformation?.['common:classification']?.['common:class']?.value;
+  const rawProps = detail?.flowProperties?.flowProperty;
+  const flowProps: FlowPropertyData[] = Array.isArray(rawProps) ? rawProps : [];
+
+  return (
+    <DatasetViewShell
+      open={Boolean(target)}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title={<FormattedMessage id='pages.flow.drawer.title.view' defaultMessage='View Flow' />}
+      id={target?.id}
+      version={target?.version}
+      tableName='flows'
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      loading={loading}
+      tabs={[
+        {
+          id: 'flowInformation',
+          label: (
+            <FormattedMessage
+              id='pages.flow.view.flowInformation'
+              defaultMessage='Flow information'
+            />
+          ),
+          content: (
+            <FormSectionCard
+              title={
+                <FormattedMessage
+                  id='pages.flow.view.flowInformation'
+                  defaultMessage='Flow information'
+                />
+              }
+            >
+              <dl>
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage id='pages.flow.view.flowInformation.id' defaultMessage='ID' />
+                  }
+                  value={dataInfo['common:UUID'] || target?.id}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.baseName'
+                      defaultMessage='Base name'
+                    />
+                  }
+                  value={<MultiLangDisplay value={dataInfo.name?.baseName} />}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.treatmentStandardsRoutes'
+                      defaultMessage='Treatment, standards, routes'
+                    />
+                  }
+                  value={<MultiLangDisplay value={dataInfo.name?.treatmentStandardsRoutes} />}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.mixAndLocationTypes'
+                      defaultMessage='Mix and location types'
+                    />
+                  }
+                  value={<MultiLangDisplay value={dataInfo.name?.mixAndLocationTypes} />}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.synonyms'
+                      defaultMessage='Synonyms'
+                    />
+                  }
+                  value={<MultiLangDisplay value={dataInfo['common:synonyms']} />}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.modellingAndValidation.typeOfDataSet'
+                      defaultMessage='Type of flow'
+                    />
+                  }
+                  value={flowType || '-'}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.classification'
+                      defaultMessage='Classification'
+                    />
+                  }
+                  value={classificationToString(classValues)}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.CASNumber'
+                      defaultMessage='CAS Number'
+                    />
+                  }
+                  value={dataInfo.CASNumber || '-'}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.sumFormula'
+                      defaultMessage='Sum formula'
+                    />
+                  }
+                  value={dataInfo.sumFormula || '-'}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.locationOfSupply'
+                      defaultMessage='Location of supply'
+                    />
+                  }
+                  value={geography.locationOfSupply || '-'}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.generalComment'
+                      defaultMessage='General comment on data set'
+                    />
+                  }
+                  value={<MultiLangDisplay value={dataInfo['common:generalComment']} />}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.technologicalApplicability'
+                      defaultMessage='Technical purpose of product or waste'
+                    />
+                  }
+                  value={<MultiLangDisplay value={technology.technologicalApplicability} />}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.flow.view.flowInformation.referenceToTechnicalSpecification'
+                      defaultMessage='Technical specification'
+                    />
+                  }
+                  value={
+                    <ReferenceViewValue value={technology.referenceToTechnicalSpecification} />
+                  }
+                />
+              </dl>
+            </FormSectionCard>
+          ),
+        },
+        {
+          id: 'modellingAndValidation',
+          label: (
+            <FormattedMessage
+              id='pages.flow.view.modellingAndValidation'
+              defaultMessage='Modelling and validation'
+            />
+          ),
+          content: (
+            <ComplianceViewSection
+              compliance={detail?.modellingAndValidation?.complianceDeclarations?.compliance}
+            />
+          ),
+        },
+        {
+          id: 'administrativeInformation',
+          label: (
+            <FormattedMessage
+              id='pages.flow.view.administrativeInformation'
+              defaultMessage='Administrative information'
+            />
+          ),
+          content: (
+            <AdminInfoViewSection admin={detail?.administrativeInformation} showPersonEntering />
+          ),
+        },
+        {
+          id: 'flowProperties',
+          label: (
+            <FormattedMessage id='pages.flow.view.flowProperties' defaultMessage='Flow property' />
+          ),
+          content: (
+            <FormSectionCard
+              title={
+                <FormattedMessage
+                  id='pages.flow.view.flowProperties'
+                  defaultMessage='Flow property'
+                />
+              }
+            >
+              <div className='border-border overflow-hidden rounded-lg border'>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>#</TableHead>
+                      <TableHead>
+                        <FormattedMessage
+                          id='pages.flow.view.flowProperties.referenceToFlowPropertyDataSet'
+                          defaultMessage='Flow property'
+                        />
+                      </TableHead>
+                      <TableHead>
+                        <FormattedMessage
+                          id='pages.flow.view.flowProperties.meanValue'
+                          defaultMessage='Mean value (of flow property)'
+                        />
+                      </TableHead>
+                      <TableHead>
+                        <FormattedMessage
+                          id='pages.unitgroup.unit.quantitativeReference'
+                          defaultMessage='Quantitative reference'
+                        />
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {flowProps.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className='text-muted-foreground h-16 text-center'>
+                          -
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      flowProps.map((item) => (
+                        <TableRow key={item['@dataSetInternalID']}>
+                          <TableCell className='font-mono text-xs'>
+                            {item['@dataSetInternalID']}
+                          </TableCell>
+                          <TableCell className='font-medium'>
+                            {getLangText(
+                              item.referenceToFlowPropertyDataSet?.['common:shortDescription'],
+                              lang,
+                            )}
+                          </TableCell>
+                          <TableCell className='font-mono text-xs'>{item.meanValue}</TableCell>
+                          <TableCell>
+                            {item.quantitativeReference ? (
+                              <Badge variant='default'>
+                                <FormattedMessage
+                                  id='pages.unitgroup.unit.selected'
+                                  defaultMessage='Selected'
+                                />
+                              </Badge>
+                            ) : (
+                              '-'
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </FormSectionCard>
+          ),
+        },
+      ]}
+    />
+  );
+}

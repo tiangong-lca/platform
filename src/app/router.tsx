@@ -6,6 +6,11 @@ import { useAuthSession } from '@/app/providers/AuthSessionProvider';
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
+import { ContactsPage } from '@/features/datasets/contacts/ContactsPage';
+import { FlowpropertiesPage } from '@/features/datasets/flowproperties/FlowpropertiesPage';
+import { FlowsPage } from '@/features/datasets/flows/FlowsPage';
+import { SourcesPage } from '@/features/datasets/sources/SourcesPage';
+import { UnitgroupsPage } from '@/features/datasets/unitgroups/UnitgroupsPage';
 import { OAuthConsentPage } from '@/features/oauth/OAuthConsentPage';
 import { AccessDeniedPage } from '@/features/system/AccessDeniedPage';
 import { DomainPlaceholderPage } from '@/features/system/DomainPlaceholderPage';
@@ -66,17 +71,11 @@ function buildDatasetScopeRoutes(): RouteObject[] {
             },
           ]
         : []),
-      { path: 'flows', element: <DomainPlaceholderPage title='Flows' phase='Phase 3' /> },
-      {
-        path: 'flowproperties',
-        element: <DomainPlaceholderPage title='Flow Properties' phase='Phase 3' />,
-      },
-      {
-        path: 'unitgroups',
-        element: <DomainPlaceholderPage title='Unit Groups' phase='Phase 3' />,
-      },
-      { path: 'sources', element: <DomainPlaceholderPage title='Sources' phase='Phase 3' /> },
-      { path: 'contacts', element: <DomainPlaceholderPage title='Contacts' phase='Phase 3' /> },
+      { path: 'flows', element: <FlowsPage /> },
+      { path: 'flowproperties', element: <FlowpropertiesPage /> },
+      { path: 'unitgroups', element: <UnitgroupsPage /> },
+      { path: 'sources', element: <SourcesPage /> },
+      { path: 'contacts', element: <ContactsPage /> },
     ],
   }));
 }

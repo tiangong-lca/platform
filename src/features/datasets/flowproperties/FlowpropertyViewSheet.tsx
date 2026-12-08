@@ -1,0 +1,209 @@
+import { useEffect, useState } from 'react';
+import { FormattedMessage } from 'react-intl';
+
+import { MultiLangDisplay } from '@/components/shared/MultiLangField';
+import {
+  AdminInfoViewSection,
+  ComplianceViewSection,
+  ReferenceViewValue,
+} from '@/features/datasets/shared/AdminAndComplianceSections';
+import {
+  DatasetViewShell,
+  FormSectionCard,
+  ViewFieldRow,
+} from '@/features/datasets/shared/DatasetFormShell';
+import { getFlowpropertyDetail } from '@/services/flowproperties/api';
+import { genFlowpropertyFromData } from '@/services/flowproperties/util';
+import { classificationToString } from '@/services/general/util';
+
+export interface FlowpropertyViewSheetProps {
+  target: { id: string; version: string } | null;
+  onClose: () => void;
+}
+
+export function FlowpropertyViewSheet({ target, onClose }: FlowpropertyViewSheetProps) {
+  const [activeTab, setActiveTab] = useState('flowPropertiesInformation');
+  const [loading, setLoading] = useState(false);
+  const [detail, setDetail] = useState<Record<string, any> | null>(null);
+
+  useEffect(() => {
+    if (!target) return;
+    let active = true;
+    setActiveTab('flowPropertiesInformation');
+    setLoading(true);
+    void getFlowpropertyDetail(target.id, target.version)
+      .then((res) => {
+        if (active) {
+          setDetail(
+            genFlowpropertyFromData(res?.data?.json?.flowPropertyDataSet ?? {}) as Record<
+              string,
+              any
+            >,
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [target]);
+
+  const dataInfo = detail?.flowPropertiesInformation?.dataSetInformation ?? {};
+  const quantRef = detail?.flowPropertiesInformation?.quantitativeReference ?? {};
+  const classValues =
+    dataInfo.classificationInformation?.['common:classification']?.['common:class']?.value;
+
+  return (
+    <DatasetViewShell
+      open={Boolean(target)}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title={
+        <FormattedMessage
+          id='pages.flowproperty.drawer.title.view'
+          defaultMessage='View Flow property'
+        />
+      }
+      id={target?.id}
+      version={target?.version}
+      tableName='flowproperties'
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      loading={loading}
+      tabs={[
+        {
+          id: 'flowPropertiesInformation',
+          label: (
+            <FormattedMessage
+              id='pages.FlowProperties.view.flowPropertiesInformation'
+              defaultMessage='Flow property information'
+            />
+          ),
+          content: (
+            <FormSectionCard
+              title={
+                <FormattedMessage
+                  id='pages.FlowProperties.view.flowPropertiesInformation.dataSetInformation'
+                  defaultMessage='Data set information'
+                />
+              }
+            >
+              <dl>
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.FlowProperties.view.flowPropertiesInformation.id'
+                      defaultMessage='ID'
+                    />
+                  }
+                  value={dataInfo['common:UUID'] || target?.id}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.FlowProperties.view.flowPropertiesInformation.name'
+                      defaultMessage='Name of flow property'
+                    />
+                  }
+                  value={<MultiLangDisplay value={dataInfo['common:name']} />}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.FlowProperties.view.flowPropertiesInformation.synonyms'
+                      defaultMessage='Synonyms'
+                    />
+                  }
+                  value={<MultiLangDisplay value={dataInfo['common:synonyms']} />}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.FlowProperties.view.flowPropertiesInformation.classification'
+                      defaultMessage='Classification'
+                    />
+                  }
+                  value={classificationToString(classValues)}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.FlowProperties.view.flowPropertiesInformation.generalComment'
+                      defaultMessage='General comment on data set'
+                    />
+                  }
+                  value={<MultiLangDisplay value={dataInfo['common:generalComment']} />}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.FlowProperties.view.flowPropertiesInformation.referenceToReferenceUnitGroup'
+                      defaultMessage='Reference unit'
+                    />
+                  }
+                  value={<ReferenceViewValue value={quantRef.referenceToReferenceUnitGroup} />}
+                />
+              </dl>
+            </FormSectionCard>
+          ),
+        },
+        {
+          id: 'modellingAndValidation',
+          label: (
+            <FormattedMessage
+              id='pages.FlowProperties.view.modellingAndValidation'
+              defaultMessage='Modelling and validation'
+            />
+          ),
+          content: (
+            <div className='flex flex-col gap-4'>
+              <FormSectionCard
+                title={
+                  <FormattedMessage
+                    id='pages.FlowProperties.view.modellingAndValidation.referenceToDataSource'
+                    defaultMessage='Data source'
+                  />
+                }
+              >
+                <dl>
+                  <ViewFieldRow
+                    label={
+                      <FormattedMessage
+                        id='pages.FlowProperties.view.modellingAndValidation.referenceToDataSource'
+                        defaultMessage='Data source'
+                      />
+                    }
+                    value={
+                      <ReferenceViewValue
+                        value={
+                          detail?.modellingAndValidation?.dataSourcesTreatmentAndRepresentativeness
+                            ?.referenceToDataSource
+                        }
+                      />
+                    }
+                  />
+                </dl>
+              </FormSectionCard>
+              <ComplianceViewSection
+                compliance={detail?.modellingAndValidation?.complianceDeclarations?.compliance}
+              />
+            </div>
+          ),
+        },
+        {
+          id: 'administrativeInformation',
+          label: (
+            <FormattedMessage
+              id='pages.FlowProperties.view.administrativeInformation'
+              defaultMessage='Administrative information'
+            />
+          ),
+          content: <AdminInfoViewSection admin={detail?.administrativeInformation} />,
+        },
+      ]}
+    />
+  );
+}
