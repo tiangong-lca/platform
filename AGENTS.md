@@ -49,9 +49,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1634: reviewed Phase-2 dead scaffold/example file removals, removal of 3 unused dependencies, unified team-contribution helper with error propagation, and four-locale artifact updates.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: 602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5
+lastReviewedNote: 'Platform #1641: reviewed explicit in-drawer linked pending reference selection for Process and Lifecycle Model review submission/rejection, four-locale catalog/artifact updates, and focused Jest coverage.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

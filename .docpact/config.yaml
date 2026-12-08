@@ -1,8 +1,8 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-07"
-lastReviewedCommit: "06ce710e93017de6a2a016da01e6d115243d79e6"
-lastReviewedNote: 'Platform #1634: reviewed Phase-2 dead scaffold/example file removals (Admin, Lciamethods/example.json, ILCD/Classification.json, antchain, config/oneapi.json, src/requestErrorConfig.ts), removal of 3 unused dependencies, and unified team-contribution error propagation.'
+lastReviewedAt: "2026-12-09"
+lastReviewedCommit: "602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5"
+lastReviewedNote: 'Platform #1641: reviewed explicit in-drawer linked pending reference selection for Process and Lifecycle Model review submission/rejection, four-locale updates, and review governance docs.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

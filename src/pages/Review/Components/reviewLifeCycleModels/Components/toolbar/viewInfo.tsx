@@ -33,6 +33,13 @@ import ComplianceItemView from '../../../Compliance/view';
 
 import ReveiwItemForm from '../../../ReviewForm/form';
 import ReviewItemView from '../../../ReviewForm/view';
+import {
+  LinkedReferenceApproveModal,
+  loadEligiblePendingLinkedReferences,
+  notifyLinkedReviewDecisionResult,
+  submitLinkedReferenceDecisions,
+  type LinkedReferenceItem,
+} from '../../../LinkedReferenceDecision';
 import RejectReview from '../../../RejectReview';
 import { validateCommentApproval } from '../../../validateComment';
 
@@ -108,6 +115,12 @@ const ToolbarViewInfo: FC<Props> = ({
   const [activeTabKey, setActiveTabKey] = useState<string>('lifeCycleModelInformation');
   const [spinning, setSpinning] = useState(false);
   const [refCheckData, setRefCheckData] = useState<RefCheckType[]>([]);
+  const [approveModalOpen, setApproveModalOpen] = useState(false);
+  const [pendingApproveJson, setPendingApproveJson] = useState<any>(null);
+  const [approveLinkedItems, setApproveLinkedItems] = useState<LinkedReferenceItem[]>([]);
+  const [approveSelectedIds, setApproveSelectedIds] = useState<string[]>([]);
+  const [approveLinkedLoading, setApproveLinkedLoading] = useState(false);
+  const [approveLinkedLoadError, setApproveLinkedLoadError] = useState(false);
   const formRef = useRef<ProFormInstance>(undefined);
   const onFinishFailed = useFormValidationFeedback({
     activeTabKey,
@@ -1683,7 +1696,7 @@ const ToolbarViewInfo: FC<Props> = ({
     }
   };
 
-  const handleReject = async (reason: string) => {
+  const handleReject = async (reason: string, selectedReferenceReviewIds: string[] = []) => {
     if (mutationPendingRef.current) return false;
     mutationPendingRef.current = true;
     setSpinning(true);
@@ -1701,12 +1714,12 @@ const ToolbarViewInfo: FC<Props> = ({
         -3,
       );
       if (result.error) throw result.error;
-      message.success(
-        intl.formatMessage({
-          id: 'component.rejectReview.success',
-          defaultMessage: 'Rejected successfully!',
-        }),
+      const linkedOutcome = await submitLinkedReferenceDecisions(
+        selectedReferenceReviewIds,
+        'reject',
+        reason,
       );
+      notifyLinkedReviewDecisionResult('reject', linkedOutcome, intl, message);
       setDrawerVisible(false);
       onReviewComplete?.();
       actionRef?.current?.reload();
@@ -1719,6 +1732,56 @@ const ToolbarViewInfo: FC<Props> = ({
         }),
       );
       return false;
+    } finally {
+      mutationPendingRef.current = false;
+      setSpinning(false);
+    }
+  };
+
+  const finalizeApprove = async (approvedJson: any, selectedReferenceReviewIds: string[]) => {
+    const result = await submitReviewCommentApi(reviewId, approvedJson, 1, 'lifeCycleModel');
+    if (result.error) throw result.error;
+    const linkedOutcome = await submitLinkedReferenceDecisions(
+      selectedReferenceReviewIds,
+      'approve',
+    );
+    notifyLinkedReviewDecisionResult('approve', linkedOutcome, intl, message);
+    setApproveModalOpen(false);
+    setPendingApproveJson(null);
+    setDrawerVisible(false);
+    onReviewComplete?.();
+    actionRef?.current?.reload();
+    return true;
+  };
+
+  const handleCancelApproveModal = () => {
+    setApproveModalOpen(false);
+    setPendingApproveJson(null);
+  };
+
+  const handleRetryApproveLinked = async () => {
+    setApproveLinkedLoading(true);
+    setApproveLinkedLoadError(false);
+    const linkedResult = await loadEligiblePendingLinkedReferences(reviewId, 'approve', lang);
+    setApproveLinkedItems(linkedResult.items);
+    setApproveSelectedIds(linkedResult.items.map((item) => item.reviewId));
+    setApproveLinkedLoadError(linkedResult.error);
+    setApproveLinkedLoading(false);
+  };
+
+  const handleConfirmApprove = async () => {
+    if (mutationPendingRef.current) return;
+    mutationPendingRef.current = true;
+    setSpinning(true);
+    try {
+      await finalizeApprove(pendingApproveJson, approveSelectedIds);
+    } catch {
+      message.error(
+        intl.formatMessage({
+          id: 'pages.action.error',
+          defaultMessage: 'Action failed',
+        }),
+      );
     } finally {
       mutationPendingRef.current = false;
       setSpinning(false);
@@ -1836,6 +1899,8 @@ const ToolbarViewInfo: FC<Props> = ({
                 dataVersion={data.version}
                 reviewId={reviewId}
                 actionRef={actionRef}
+                includeLinkedReferences
+                lang={lang}
                 onOk={handleReject}
                 disabled={spinning}
               />
@@ -1904,23 +1969,20 @@ const ToolbarViewInfo: FC<Props> = ({
                     const isRefCheck = await updateCommentJsonRefsToUnderReview(prepared.json);
                     if (!isRefCheck) return false;
 
-                    const result = await submitReviewCommentApi(
+                    const linkedResult = await loadEligiblePendingLinkedReferences(
                       reviewId,
-                      prepared.json,
-                      1,
-                      'lifeCycleModel',
+                      'approve',
+                      lang,
                     );
-                    if (result.error) throw result.error;
-                    message.success(
-                      intl.formatMessage({
-                        id: 'pages.review.ReviewProcessDetail.edit.success',
-                        defaultMessage: 'Review submitted successfully',
-                      }),
-                    );
-                    setDrawerVisible(false);
-                    onReviewComplete?.();
-                    actionRef?.current?.reload();
-                    return true;
+                    if (!linkedResult.error && linkedResult.items.length === 0) {
+                      return await finalizeApprove(prepared.json, []);
+                    }
+                    setPendingApproveJson(prepared.json);
+                    setApproveLinkedItems(linkedResult.items);
+                    setApproveSelectedIds(linkedResult.items.map((item) => item.reviewId));
+                    setApproveLinkedLoadError(linkedResult.error);
+                    setApproveModalOpen(true);
+                    return false;
                   } catch {
                     message.error(
                       intl.formatMessage({
@@ -1945,6 +2007,18 @@ const ToolbarViewInfo: FC<Props> = ({
           </Card>
         </Spin>
       </Drawer>
+      <LinkedReferenceApproveModal
+        open={approveModalOpen}
+        items={approveLinkedItems}
+        selectedIds={approveSelectedIds}
+        loading={approveLinkedLoading}
+        loadError={approveLinkedLoadError}
+        confirmLoading={spinning}
+        onSelectionChange={setApproveSelectedIds}
+        onRetry={handleRetryApproveLinked}
+        onCancel={handleCancelApproveModal}
+        onConfirm={handleConfirmApprove}
+      />
     </>
   );
 };

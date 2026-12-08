@@ -47,9 +47,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1634: updated maintained Axios contract proof notes for fixture request-config callbacks after removing src/requestErrorConfig.ts and reviewed full lint, coverage, build, locale, and docpact verification.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: 602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5
+lastReviewedNote: 'Platform #1641: reviewed 100%-coverage Jest suites for LinkedReferenceDecision, RejectReview, ReviewProcess, and Lifecycle Model viewInfo, plus ReviewWorkflow/AssignmentReview regression suites, four-locale audits, lint, and build.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml

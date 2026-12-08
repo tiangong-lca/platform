@@ -24,6 +24,13 @@ import { App, Button, Drawer, Form, Input, Space, Spin, Tooltip } from 'antd';
 import type { FC } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'umi';
+import {
+  LinkedReferenceApproveModal,
+  loadEligiblePendingLinkedReferences,
+  notifyLinkedReviewDecisionResult,
+  submitLinkedReferenceDecisions,
+  type LinkedReferenceItem,
+} from '../LinkedReferenceDecision';
 import RejectReview from '../RejectReview';
 import { validateCommentApproval } from '../validateComment';
 import { TabsDetail } from './tabsDetail';
@@ -199,6 +206,12 @@ const ReviewProcessDetail: FC<Props> = ({
 
   const [refCheckData, setRefCheckData] = useState<any[]>([]);
   const [rejectedComments, setRejectedComments] = useState<any>([]);
+  const [approveModalOpen, setApproveModalOpen] = useState(false);
+  const [pendingApproveJson, setPendingApproveJson] = useState<any>(null);
+  const [approveLinkedItems, setApproveLinkedItems] = useState<LinkedReferenceItem[]>([]);
+  const [approveSelectedIds, setApproveSelectedIds] = useState<string[]>([]);
+  const [approveLinkedLoading, setApproveLinkedLoading] = useState(false);
+  const [approveLinkedLoadError, setApproveLinkedLoadError] = useState(false);
   const mutationPendingRef = useRef(false);
 
   const handletFromData = () => {
@@ -422,7 +435,7 @@ const ReviewProcessDetail: FC<Props> = ({
     }
   };
 
-  const handleReject = async (reason: string) => {
+  const handleReject = async (reason: string, selectedReferenceReviewIds: string[] = []) => {
     if (mutationPendingRef.current) return false;
     mutationPendingRef.current = true;
     setMutationPending(true);
@@ -440,12 +453,12 @@ const ReviewProcessDetail: FC<Props> = ({
       };
       const result = await submitReviewCommentApi(reviewId, submitData, -3);
       if (result.error) throw result.error;
-      message.success(
-        intl.formatMessage({
-          id: 'component.rejectReview.success',
-          defaultMessage: 'Rejected successfully!',
-        }),
+      const linkedOutcome = await submitLinkedReferenceDecisions(
+        selectedReferenceReviewIds,
+        'reject',
+        reason,
       );
+      notifyLinkedReviewDecisionResult('reject', linkedOutcome, intl, message);
       setDrawerVisible(false);
       actionRef?.current?.reload();
       return true;
@@ -458,6 +471,58 @@ const ReviewProcessDetail: FC<Props> = ({
         }),
       );
       return false;
+    } finally {
+      mutationPendingRef.current = false;
+      setMutationPending(false);
+      setSpinning(false);
+    }
+  };
+
+  const finalizeApprove = async (approvedJson: any, selectedReferenceReviewIds: string[]) => {
+    const result = await submitReviewCommentApi(reviewId, approvedJson);
+    if (result.error) throw result.error;
+    const linkedOutcome = await submitLinkedReferenceDecisions(
+      selectedReferenceReviewIds,
+      'approve',
+    );
+    notifyLinkedReviewDecisionResult('approve', linkedOutcome, intl, message);
+    setApproveModalOpen(false);
+    setPendingApproveJson(null);
+    setDrawerVisible(false);
+    actionRef?.current?.reload();
+    return true;
+  };
+
+  const handleCancelApproveModal = () => {
+    setApproveModalOpen(false);
+    setPendingApproveJson(null);
+  };
+
+  const handleRetryApproveLinked = async () => {
+    setApproveLinkedLoading(true);
+    setApproveLinkedLoadError(false);
+    const linkedResult = await loadEligiblePendingLinkedReferences(reviewId, 'approve', lang);
+    setApproveLinkedItems(linkedResult.items);
+    setApproveSelectedIds(linkedResult.items.map((item) => item.reviewId));
+    setApproveLinkedLoadError(linkedResult.error);
+    setApproveLinkedLoading(false);
+  };
+
+  const handleConfirmApprove = async () => {
+    if (mutationPendingRef.current) return;
+    mutationPendingRef.current = true;
+    setMutationPending(true);
+    try {
+      setSpinning(true);
+      await finalizeApprove(pendingApproveJson, approveSelectedIds);
+    } catch (error) {
+      console.error(error);
+      message.error(
+        intl.formatMessage({
+          id: 'pages.action.error',
+          defaultMessage: 'Action failed',
+        }),
+      );
     } finally {
       mutationPendingRef.current = false;
       setMutationPending(false);
@@ -523,6 +588,8 @@ const ReviewProcessDetail: FC<Props> = ({
                 reviewId={reviewId}
                 key={1}
                 actionRef={actionRef}
+                includeLinkedReferences
+                lang={lang}
                 onOk={handleReject}
                 disabled={mutationPending}
               />
@@ -585,17 +652,20 @@ const ReviewProcessDetail: FC<Props> = ({
                   const isRefCheck = await updateCommentJsonRefsToUnderReview(prepared.json);
                   if (!isRefCheck) return false;
 
-                  const result = await submitReviewCommentApi(reviewId, prepared.json);
-                  if (result.error) throw result.error;
-                  message.success(
-                    intl.formatMessage({
-                      id: 'pages.review.ReviewProcessDetail.edit.success',
-                      defaultMessage: 'Review submitted successfully',
-                    }),
+                  const linkedResult = await loadEligiblePendingLinkedReferences(
+                    reviewId,
+                    'approve',
+                    lang,
                   );
-                  setDrawerVisible(false);
-                  actionRef?.current?.reload();
-                  return true;
+                  if (!linkedResult.error && linkedResult.items.length === 0) {
+                    return await finalizeApprove(prepared.json, []);
+                  }
+                  setPendingApproveJson(prepared.json);
+                  setApproveLinkedItems(linkedResult.items);
+                  setApproveSelectedIds(linkedResult.items.map((item) => item.reviewId));
+                  setApproveLinkedLoadError(linkedResult.error);
+                  setApproveModalOpen(true);
+                  return false;
                 } catch (error) {
                   console.error(error);
                   message.error(
@@ -631,6 +701,18 @@ const ReviewProcessDetail: FC<Props> = ({
           </RefCheckContext.Provider>
         </Spin>
       </Drawer>
+      <LinkedReferenceApproveModal
+        open={approveModalOpen}
+        items={approveLinkedItems}
+        selectedIds={approveSelectedIds}
+        loading={approveLinkedLoading}
+        loadError={approveLinkedLoadError}
+        confirmLoading={mutationPending}
+        onSelectionChange={setApproveSelectedIds}
+        onRetry={handleRetryApproveLinked}
+        onCancel={handleCancelApproveModal}
+        onConfirm={handleConfirmApprove}
+      />
     </>
   );
 };
