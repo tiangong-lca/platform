@@ -454,7 +454,6 @@ const ContactViewer: FC<
   }, [autoOpen, id, version, embeddedInWorkspace, onView]);
 
   const handleClose = () => {
-    if (embeddedInWorkspace) return;
     resolutionEpoch.current += 1;
     setDrawerVisible(false);
     onDrawerClose?.();

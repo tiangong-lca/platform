@@ -1,4 +1,5 @@
 import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import {
   WorkspaceHostProvider,
   WorkspaceSurfaceContext,
@@ -224,6 +225,16 @@ describe('workspace tabs and navigation', () => {
 });
 
 describe('peek and issue navigation', () => {
+  it('uses the canonical authoring language when opening an issue without an active tab', () => {
+    actions.focusIssue({
+      id: 'unopened',
+      entityKey: 'flow:unopened:1',
+      source: 'sdk',
+      severity: 'error',
+      message: 'Fix',
+    });
+    expect(tab('flow:unopened:1')).toMatchObject({ lang: 'en', mode: 'view' });
+  });
   it('replaces, pushes, truncates and closes the preview stack', () => {
     const key = open();
     const root: PeekItem = {
@@ -523,6 +534,13 @@ describe('controllers and saving', () => {
 });
 
 describe('external store and host context', () => {
+  it('uses a stable compact server snapshot independently of browser state', () => {
+    actions.setFormMode('pro');
+    function ServerReader() {
+      return createElement('span', null, useWorkspaceStore().formMode);
+    }
+    expect(renderToString(createElement(ServerReader))).toBe('<span>compact</span>');
+  });
   it('holds stable immutable snapshots and supports unsubscribing', () => {
     const first = getWorkspaceSnapshot();
     expect(getWorkspaceSnapshot()).toBe(first);
@@ -982,6 +1000,144 @@ describe('create drafts', () => {
 });
 
 describe('lifecycle model studio state', () => {
+  it('keeps breadcrumb cycles bounded for entity and create-version tabs', () => {
+    const entity = open('parent');
+    const draftOptions = {
+      type: 'flow' as const,
+      lang: 'en',
+      title: 'Draft',
+      actionType: 'createVersion' as const,
+      sourceId: 'flow',
+      newVersion: '02.00.000',
+    };
+    const draft = actions.openCreateDraft({ ...draftOptions, fromTabKey: entity });
+    actions.openEntity({
+      type: 'process',
+      id: 'parent',
+      version: '01.00.000',
+      lang: 'en',
+      mode: 'view',
+      fromTabKey: draft,
+    });
+    expect(getWorkspaceSnapshot().breadcrumb.map((item) => item.entityKey)).toEqual([entity]);
+    actions.openCreateDraft({ ...draftOptions, fromTabKey: draft });
+    expect(getWorkspaceSnapshot().breadcrumb.map((item) => item.entityKey)).toEqual([draft]);
+    actions.openCreateDraft({ ...draftOptions, fromTabKey: draft });
+    expect(getWorkspaceSnapshot().breadcrumb.map((item) => item.entityKey)).toEqual([draft]);
+    actions.openCreateDraft({ ...draftOptions, fromTabKey: 'missing' });
+    expect(getWorkspaceSnapshot().breadcrumb.map((item) => item.entityKey)).toEqual([draft]);
+    actions.openEntity({
+      type: 'flow',
+      id: 'orphan',
+      version: '1',
+      lang: 'en',
+      mode: 'view',
+      fromTabKey: 'missing',
+    });
+    expect(getWorkspaceSnapshot().breadcrumb).toHaveLength(1);
+  });
+
+  it('completes drafts with issue ownership, inactive tabs and an existing target tab', () => {
+    const first = actions.openCreateDraft({
+      type: 'flow',
+      lang: 'en',
+      title: 'Draft',
+      actionType: 'create',
+    });
+    const issue: WorkspaceIssue = {
+      id: 'issue',
+      entityKey: first,
+      source: 'sdk',
+      severity: 'error',
+      message: 'Fix',
+    };
+    actions.setTabIssues(first, [issue]);
+    const other = open();
+    actions.completeCreateDraft('missing', 'ignored', '1');
+    actions.completeCreateDraft(other, 'ignored', '1');
+    actions.completeCreateDraft(first, 'created', '1');
+    expect(getWorkspaceSnapshot().activeTabKey).toBe(other);
+    expect(tab('flow:created:1').issues).toEqual([{ ...issue, entityKey: 'flow:created:1' }]);
+    const second = actions.openCreateDraft({
+      type: 'flow',
+      lang: 'en',
+      title: 'Second',
+      actionType: 'create',
+      fromTabKey: 'flow:created:1',
+    });
+    actions.completeCreateDraft(second, 'created', '1');
+    expect(getWorkspaceSnapshot().tabs.map((item) => item.key)).toEqual(['flow:created:1', other]);
+    expect(getWorkspaceSnapshot().breadcrumb.map((item) => item.entityKey)).toEqual([
+      'flow:created:1',
+    ]);
+  });
+
+  it('retains an advanced section when there is no visible replacement', () => {
+    const key = open('advanced-only', 'edit');
+    actions.updateTabMeta(key, {
+      activeSection: 'advanced',
+      sections: [{ key: 'advanced', label: 'Advanced', advanced: true }],
+    });
+    actions.setFormMode('compact');
+    expect(tab(key).activeSection).toBe('advanced');
+  });
+
+  it('skips a bulk-save target that became clean during a preceding save', async () => {
+    const first = open('first', 'edit');
+    const second = open('second', 'edit');
+    const saveSecond = jest.fn();
+    actions.registerController(first, {
+      save: async () => {
+        actions.updateTabMeta(second, { dirty: false });
+        return true;
+      },
+    });
+    actions.registerController(second, { save: saveSecond });
+    dirty(first);
+    dirty(second);
+    expect(await actions.saveAllDirtyTabs()).toEqual({ saved: 1, failed: 0 });
+    expect(saveSecond).not.toHaveBeenCalled();
+  });
+
+  it('skips a still-dirty target whose controller was replaced by the preceding save', async () => {
+    const first = open('first', 'edit');
+    const second = open('second', 'edit');
+    const oldSave = jest.fn();
+    const newSave = jest.fn();
+    actions.registerController(first, {
+      save: async () => {
+        actions.registerController(second, { save: newSave });
+        return true;
+      },
+    });
+    actions.registerController(second, { save: oldSave });
+    dirty(first);
+    dirty(second);
+    expect(await actions.saveAllDirtyTabs()).toEqual({ saved: 1, failed: 0 });
+    expect(oldSave).not.toHaveBeenCalled();
+    expect(newSave).not.toHaveBeenCalled();
+    expect(tab(second).dirty).toBe(true);
+  });
+
+  it('uses the canvas default if a Model studio view is cleared', () => {
+    const key = actions.openEntity({
+      type: 'lifecyclemodel',
+      id: 'model',
+      version: '1',
+      lang: 'en',
+      mode: 'edit',
+    });
+    actions.updateTabMeta(key, {
+      studioView: undefined,
+      activeSection: 'advanced',
+      sections: [
+        { key: 'advanced', label: 'Advanced', advanced: true },
+        { key: 'basic', label: 'Basic' },
+      ],
+    });
+    actions.setFormMode('compact');
+    expect(tab(key).activeSection).toBe('advanced');
+  });
   it('defaults Model entity and draft tabs to canvas and preserves their selected view', () => {
     const key = actions.openEntity({
       type: 'lifecyclemodel',

@@ -169,6 +169,17 @@ afterEach(() => {
 });
 
 describe('entity identity and detail cache', () => {
+  it('evicts the oldest of more than fifty recent details and refreshes recency on cache hits', async () => {
+    for (let index = 0; index < 51; index += 1) {
+      await fetchEntityDetailCached('process', String(index), version);
+    }
+    const recent = () => listRecentEntities('process', 'en').map((item) => item.id);
+    expect(recent()).toHaveLength(50);
+    expect(recent()).not.toContain('0');
+    await fetchEntityDetailCached('process', '1', version);
+    expect(recent()[0]).toBe('1');
+    expect(processes.getProcessDetail).toHaveBeenCalledTimes(51);
+  });
   it.each(entries)(
     'round-trips the $type entity key and delegates its detail API',
     async ({ type, fetcher }) => {

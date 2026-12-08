@@ -117,6 +117,25 @@ describe('LocationTextItemForm', () => {
     });
   });
 
+  it('shares a pending language request between mounted fields', async () => {
+    const request = deferred<any>();
+    mockGetILCDLocationAll.mockReturnValueOnce(request.promise);
+    render(
+      <Wrapper>
+        <LocationTextItemForm name='loc' label='Location' lang='en' onData={jest.fn()} />
+        <LocationTextItemForm name='other' label='Other' lang='en' onData={jest.fn()} />
+      </Wrapper>,
+    );
+    expect(mockGetILCDLocationAll).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      request.resolve({
+        success: true,
+        data: [{ location: [{ '@value': 'DE', '#text': 'Germany' }] }],
+      });
+    });
+    expect(screen.getAllByRole('button', { name: 'DE (Germany)' })).toHaveLength(2);
+  });
+
   it('calls onData when selection changes', async () => {
     const onData = jest.fn();
     render(

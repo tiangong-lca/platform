@@ -10,6 +10,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { App, ConfigProvider } from 'antd';
 
 const mockMessages = jest.requireActual('@/locales/en-US/component').default;
+const getComputedStyle = window.getComputedStyle;
 
 jest.mock('umi', () => ({
   useIntl: () => ({
@@ -32,6 +33,10 @@ function renderSwitch(variant?: 'header' | 'workspace') {
 
 describe('WorkspaceUiModeSwitch', () => {
   beforeEach(() => {
+    // JSDOM has no pseudo-element layout; keep real element styles for modal scrollbar probes.
+    jest
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation((element) => getComputedStyle.call(window, element));
     window.localStorage.clear();
     workspaceActions.resetWorkspace();
     resetWorkspaceUiModeForTests();
@@ -46,7 +51,7 @@ describe('WorkspaceUiModeSwitch', () => {
   });
 
   it('switches immediately from classic to workspace and persists preference', async () => {
-    renderSwitch('header');
+    renderSwitch();
 
     const trigger = screen.getByRole('button', {
       name: 'Switch to the new multi-tab Entity Workspace',

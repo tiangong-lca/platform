@@ -8,14 +8,6 @@ import { useInPageToc } from './useInPageToc';
 
 const SectionDepthContext = createContext(0);
 
-const useOptionalFormInstance =
-  typeof Form?.useFormInstance === 'function' ? Form.useFormInstance : () => undefined;
-
-const useOptionalFormWatch: typeof Form.useWatch =
-  typeof Form?.useWatch === 'function'
-    ? Form.useWatch
-    : ((() => undefined) as unknown as typeof Form.useWatch);
-
 export function WorkspaceFormContainer({
   wide = false,
   showToc,
@@ -236,8 +228,8 @@ export function CompositeNamePreview({
   propertiesField?: 'functionalUnitFlowProperties' | 'flowProperties';
 }) {
   const intl = useIntl();
-  const form = useOptionalFormInstance();
-  const watched = useOptionalFormWatch(path, { form, preserve: true });
+  const form = Form.useFormInstance();
+  const watched = Form.useWatch(path, { form, preserve: true });
   const value = watched ?? form?.getFieldValue?.(path);
   const parts = [
     value?.baseName,

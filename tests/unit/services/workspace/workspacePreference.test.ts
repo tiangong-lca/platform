@@ -5,8 +5,12 @@ import {
   resetWorkspaceUiModeForTests,
   setWorkspaceUiMode,
   subscribeWorkspaceUiMode,
+  useWorkspaceUiMode,
   WORKSPACE_UI_MODE_STORAGE_KEY,
 } from '@/services/workspace/workspacePreference';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { act, renderHook } from '@testing-library/react';
 
 describe('workspacePreference', () => {
   const originalEnv = process.env.APP_DEFAULT_UI_MODE;
@@ -45,6 +49,17 @@ describe('workspacePreference', () => {
     resetWorkspaceUiModeForTests();
     expect(getDefaultWorkspaceUiMode()).toBe('classic');
     expect(getWorkspaceUiMode()).toBe('classic');
+  });
+
+  it('subscribes rendered consumers and uses the environment default on the server', () => {
+    const { result, unmount } = renderHook(() => useWorkspaceUiMode());
+    act(() => setWorkspaceUiMode('workspace'));
+    expect(result.current).toBe('workspace');
+    function ServerReader() {
+      return createElement('span', null, useWorkspaceUiMode());
+    }
+    expect(renderToString(createElement(ServerReader))).toBe('<span>classic</span>');
+    unmount();
   });
 
   it('persists explicit selection and notifies subscribers', () => {
@@ -99,5 +114,14 @@ describe('workspacePreference', () => {
     resetWorkspaceUiModeForTests();
     expect(getWorkspaceUiMode()).toBe('classic');
     expect(window.localStorage.getItem(WORKSPACE_UI_MODE_STORAGE_KEY)).toBe('classic');
+  });
+
+  it('falls through invalid hash overrides to a valid search override and restores stored selections', () => {
+    window.history.replaceState({}, '', '/?ui=workspace#/processes?ui=invalid');
+    expect(readUrlWorkspaceUiModeOverride()).toBe('workspace');
+    window.history.replaceState({}, '', '/');
+    window.localStorage.setItem(WORKSPACE_UI_MODE_STORAGE_KEY, 'workspace');
+    resetWorkspaceUiModeForTests();
+    expect(getWorkspaceUiMode()).toBe('workspace');
   });
 });

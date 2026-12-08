@@ -197,6 +197,77 @@ it('discards a stale scope response and recovers after a failed request', async 
   await screen.findByText('Steel production');
 });
 
+it('pages through input-port matches, falls back to row identity, and reloads after creating a process', async () => {
+  (getConnectableProcessesTable as jest.Mock).mockResolvedValue({
+    data: [{ id: 'unnamed', version }],
+    total: 25,
+  });
+  render(
+    <ConfigProvider>
+      <ModelNodeLibraryDock {...props()} mode='connectable' port={{ id: 'INPUT:flow', version }} />
+    </ConfigProvider>,
+  );
+  await screen.findByText('unnamed');
+  expect(screen.getByText('flow', { selector: 'strong' })).toBeVisible();
+  await waitFor(() =>
+    expect(document.querySelector('.ant-pagination-next')).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    ),
+  );
+  fireEvent.click(document.querySelector('.ant-pagination-next button')!);
+  await waitFor(() =>
+    expect(getConnectableProcessesTable).toHaveBeenLastCalledWith(
+      expect.objectContaining({ current: 2 }),
+      {},
+      lang,
+      'tg',
+      '',
+      'INPUT:flow',
+      version,
+    ),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Create process' }));
+  const draft = getWorkspaceSnapshot().tabs[0];
+  const calls = (getConnectableProcessesTable as jest.Mock).mock.calls.length;
+  await act(async () => workspaceActions.getCreateCallbacks(draft.key)?.onCreated?.());
+  await waitFor(() => expect(getConnectableProcessesTable).toHaveBeenCalledTimes(calls + 1));
+});
+
+it.each([undefined, { data: [] }, { success: false }])(
+  'handles empty or failed list envelopes: %j',
+  async (response) => {
+    (getProcessTableAll as jest.Mock).mockResolvedValue(response);
+    render(
+      <ConfigProvider>
+        <ModelNodeLibraryDock {...props()} />
+      </ConfigProvider>,
+    );
+    if (response?.success === false) await screen.findByRole('alert');
+    else await screen.findByText('No data', { selector: '.ant-empty-description' });
+    expect(screen.queryByText('Steel production')).not.toBeInTheDocument();
+  },
+);
+
+it('discards a stale rejected request after a new scope succeeds', async () => {
+  let reject!: (error: Error) => void;
+  (getProcessTableAll as jest.Mock).mockReturnValueOnce(
+    new Promise((_resolve, rejectRequest) => {
+      reject = rejectRequest;
+    }),
+  );
+  render(
+    <ConfigProvider>
+      <ModelNodeLibraryDock {...props()} />
+    </ConfigProvider>,
+  );
+  fireEvent.click(screen.getByRole('radio', { name: 'Mine' }));
+  await screen.findByText('Steel production');
+  await act(async () => reject(new Error('stale')));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.getByText('Steel production')).toBeVisible();
+});
+
 it('preserves read-only browsing without add or creation actions', async () => {
   render(
     <ConfigProvider>

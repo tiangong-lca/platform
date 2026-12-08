@@ -1513,66 +1513,58 @@ const ProcessEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
       workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
   }, [workspaceTabKey, metadataJson]);
 
-  const editorActions = (
-    <LoadingDisabledActionGroup
-      loading={
-        spinning || saving || reviewSubmitting || !initData || (embeddedInWorkspace && disabled)
-      }
+  const editorActionButtons = (
+    <Space
+      wrap={embeddedInWorkspace}
+      size={workspace?.surface === 'peek' ? 'small' : 'middle'}
+      className={embeddedInWorkspace ? undefined : styles.footer_right}
     >
-      <Space
-        wrap={embeddedInWorkspace}
-        size={workspace?.surface === 'peek' ? 'small' : 'middle'}
-        className={embeddedInWorkspace ? undefined : styles.footer_right}
+      <AISuggestion type='process' onApply={handleAISuggestionApply} originJson={originJson} />
+      <Button
+        onClick={async () => {
+          await runCheckData();
+        }}
       >
-        <AISuggestion type='process' onApply={handleAISuggestionApply} originJson={originJson} />
-        <Button
-          onClick={async () => {
-            await runCheckData();
-          }}
-        >
-          <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
-        </Button>
-        <>
-          {!hideReviewButton && (
-            <Button
-              disabled={spinning || reviewSubmitting}
-              onClick={() => {
-                submitReview();
-              }}
-            >
-              <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
-            </Button>
-          )}
+        <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+      </Button>
+      <>
+        {!hideReviewButton && (
           <Button
+            disabled={spinning || reviewSubmitting}
             onClick={() => {
-              handleUpdateReference();
+              submitReview();
             }}
           >
-            <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
-          </Button>
-        </>
-        {!embeddedInWorkspace && (
-          <Button onClick={() => setDrawerVisible(false)}>
-            <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+            <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
           </Button>
         )}
-        {/* <Button onClick={onReset}>
+        <Button
+          onClick={() => {
+            handleUpdateReference();
+          }}
+        >
+          <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
+        </Button>
+      </>
+      {!embeddedInWorkspace && (
+        <Button onClick={() => setDrawerVisible(false)}>
+          <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+        </Button>
+      )}
+      {/* <Button onClick={onReset}>
               {' '}
               <FormattedMessage id="pages.button.reset" defaultMessage="Reset" />
             </Button> */}
 
-        <Button
-          onClick={
-            embeddedInWorkspace
-              ? () => void workspaceActions.saveTab(workspaceTabKey!)
-              : submitDraft
-          }
-          type='primary'
-        >
-          <FormattedMessage id='pages.button.save' defaultMessage='Save' />
-        </Button>
-      </Space>
-    </LoadingDisabledActionGroup>
+      <Button
+        onClick={
+          embeddedInWorkspace ? () => void workspaceActions.saveTab(workspaceTabKey!) : submitDraft
+        }
+        type='primary'
+      >
+        <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+      </Button>
+    </Space>
   );
   const editorContent = (
     <>
@@ -1798,7 +1790,11 @@ const ProcessEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
             <WorkspaceActionBar
               wide={activeTabKey === 'exchanges' || activeTabKey === 'lciaResults'}
             >
-              {editorActions}
+              <LoadingDisabledActionGroup
+                loading={spinning || saving || reviewSubmitting || !initData || disabled}
+              >
+                {editorActionButtons}
+              </LoadingDisabledActionGroup>
             </WorkspaceActionBar>
           ) : (
             <AISuggestion
@@ -1836,7 +1832,11 @@ const ProcessEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
           mask={{ closable: false }}
           open={drawerVisible}
           onClose={() => setDrawerVisible(false)}
-          footer={editorActions}
+          footer={
+            <LoadingDisabledActionGroup loading={spinning || reviewSubmitting || !initData}>
+              {editorActionButtons}
+            </LoadingDisabledActionGroup>
+          }
         >
           {editorContent}
         </Drawer>

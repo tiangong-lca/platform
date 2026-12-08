@@ -1,6 +1,7 @@
 import ModelResultDetail from '@/pages/LifeCycleModels/Components/studio/ModelResultDetail';
 import { CANONICAL_CONTENT_LANGUAGE } from '@/services/general/contentLanguageRegistry';
 import { getProcessDetail } from '@/services/processes/api';
+import { genProcessFromData, genProcessExchangeTableData } from '@/services/processes/util';
 import { getUnitData } from '@/services/general/util';
 import { getWorkspaceSnapshot, workspaceActions } from '@/services/workspace/workspaceStore';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -216,4 +217,112 @@ describe('ModelResultDetail', () => {
     });
     expect(await screen.findByRole('table')).toBeVisible();
   });
+
+  it.each([undefined, {}, { data: {} }])(
+    'renders empty inventory for incomplete successful data: %j',
+    async (form) => {
+      (getProcessDetail as jest.Mock).mockResolvedValueOnce({ data: {} });
+      (genProcessFromData as jest.Mock).mockReturnValueOnce(form);
+      (genProcessExchangeTableData as jest.Mock).mockReturnValueOnce(undefined);
+      render(<ModelResultDetail id='empty' version={version} lang={lang} />);
+      expect(
+        await screen.findByText('No data', { selector: '.ant-empty-description' }),
+      ).toBeVisible();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    },
+  );
+
+  it('renders incomplete exchange metadata, output filtering, mean-amount fallback and reference peek', async () => {
+    (genProcessExchangeTableData as jest.Mock).mockReturnValueOnce([
+      {
+        key: 'bare',
+        referenceToFlowDataSet: '—',
+        typeOfDataSet: '-',
+        exchangeDirection: undefined,
+      },
+      {
+        key: 'reference',
+        quantitativeReference: true,
+        referenceToFlowDataSetId: 'ref-id',
+        meanAmount: '2',
+        typeOfDataSet: 'Custom type',
+        exchangeDirection: 'Output',
+        generalComment: 'Reference comment',
+      },
+      {
+        key: 'name-only',
+        quantitativeReference: true,
+        referenceToFlowDataSet: 'Name without ID',
+        resultingAmount: '0',
+        exchangeDirection: 'Input',
+      },
+    ]);
+    (getUnitData as jest.Mock).mockResolvedValueOnce(undefined);
+    const { container } = render(<ModelResultDetail id='partial' version={version} lang={lang} />);
+    await screen.findByRole('table');
+    expect(container.querySelector('dl')).toHaveTextContent('ref-id2');
+    fireEvent.click(within(container.querySelector('dl')!).getByRole('button', { name: 'ref-id' }));
+    expect(getWorkspaceSnapshot().peekStack[0]).toMatchObject({
+      id: 'ref-id',
+      version: '',
+      label: 'ref-id',
+    });
+    expect(screen.getByText('Custom type')).toBeVisible();
+    fireEvent.click(screen.getByText('Output (2)'));
+    expect(container.querySelectorAll('tbody tr.ant-table-row')).toHaveLength(2);
+    fireEvent.change(screen.getByLabelText('Filter flows'), { target: { value: 'missing' } });
+    expect(screen.getByText('No data', { selector: '.ant-empty-description' })).toBeVisible();
+  });
+
+  it.each([
+    {
+      referenceToFlowDataSet: 'Name only',
+      meanAmount: undefined,
+      refUnitRes: { refUnitName: 'kg' },
+    },
+    { referenceToFlowDataSet: 'Name only', meanAmount: '3' },
+    { referenceToFlowDataSet: '-', meanAmount: undefined },
+  ])('renders reference metrics without optional name, amount or unit: %j', async (row) => {
+    (genProcessExchangeTableData as jest.Mock).mockReturnValueOnce([
+      { key: 'ref', quantitativeReference: true, ...row },
+    ]);
+    (getUnitData as jest.Mock).mockRejectedValueOnce(new Error('units unavailable'));
+    const { container } = render(<ModelResultDetail id='ref' version={version} lang={lang} />);
+    await screen.findByRole('table');
+    expect(container.querySelector('dl')).toHaveTextContent(
+      row.referenceToFlowDataSet === '-' ? '—' : 'Name only',
+    );
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('reports rejected detail reads and retries', async () => {
+    (getProcessDetail as jest.Mock).mockRejectedValueOnce(new Error('offline'));
+    render(<ModelResultDetail id='retry' version={version} lang={lang} />);
+    await screen.findByRole('alert');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByRole('table');
+  });
+
+  it.each(['detail', 'units', 'reject'])(
+    'discards stale %s completion after unmount',
+    async (stage) => {
+      let resolve!: (value: any) => void;
+      let reject!: (value: Error) => void;
+      const pending = new Promise((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      if (stage === 'units') (getUnitData as jest.Mock).mockReturnValueOnce(pending);
+      else (getProcessDetail as jest.Mock).mockReturnValueOnce(pending);
+      const { unmount } = render(<ModelResultDetail id='stale' version={version} lang={lang} />);
+      await act(async () => {});
+      expect(getUnitData).toHaveBeenCalledTimes(stage === 'units' ? 1 : 0);
+      unmount();
+      await act(async () => {
+        if (stage === 'reject') reject(new Error('stale'));
+        else resolve({ data: {} });
+      });
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    },
+  );
 });

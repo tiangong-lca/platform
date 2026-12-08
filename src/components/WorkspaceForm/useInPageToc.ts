@@ -163,9 +163,7 @@ function areEntriesEqual(prev: WorkspaceTocEntry[], next: WorkspaceTocEntry[]): 
 }
 
 function findScrollContainer(el: HTMLElement): HTMLElement | Window {
-  if (typeof window === 'undefined') {
-    return globalThis as unknown as Window;
-  }
+  // Called only by the committed DOM effect; server rendering never enters it.
   let node = el.parentElement;
   while (node) {
     const overflowY = window.getComputedStyle(node).overflowY;
@@ -245,10 +243,8 @@ export function useInPageToc({
 
       let candidateId = currentEntries[0].id;
       for (const entry of currentEntries) {
-        const target = elementMapRef.current.get(entry.id);
-        if (!target) {
-          continue;
-        }
+        // collectEntries synchronously publishes entries and their element map together.
+        const target = elementMapRef.current.get(entry.id)!;
         const offsetTop = target.getBoundingClientRect().top - containerTop;
         if (offsetTop <= 48) {
           candidateId = entry.id;

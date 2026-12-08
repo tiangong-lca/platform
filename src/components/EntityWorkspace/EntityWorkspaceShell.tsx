@@ -734,13 +734,12 @@ export function EntityWorkspaceShell({ children }: { children?: ReactNode }) {
               {isAuthoringMode(active?.mode) && (
                 <span aria-hidden className={styles.headerDivider} />
               )}
-              {showEntityActions && activeController?.runCheck && (
+              {active && showEntityActions && activeController?.runCheck && (
                 <Button
                   icon={<CheckCircleOutlined aria-hidden />}
                   disabled={Boolean(active?.actionState?.busy || active?.saving)}
                   loading={checkingTabKey === active?.key}
                   onClick={async () => {
-                    if (!active) return;
                     setCheckingTabKey(active.key);
                     try {
                       await activeController.runCheck?.();

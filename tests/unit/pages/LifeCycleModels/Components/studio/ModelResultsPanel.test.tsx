@@ -189,3 +189,74 @@ it('ignores outdated language responses and offers retry after failure', async (
     keyword: '',
   });
 });
+
+it('uses fallback titles, raw types and valid modified dates while filtering dash metadata', async () => {
+  (getProcessesByIdAndVersion as jest.Mock).mockResolvedValue({
+    data: [
+      {
+        ...items[0],
+        name: ' — ',
+        typeOfDataSet: 'Unlisted type',
+        location: ' — ',
+        modifiedAt: '2026-01-02T12:00:00Z',
+      },
+      { ...items[1], name: '-', modifiedAt: 'invalid' },
+      { id: 'other', version, modifiedAt: '-' },
+    ],
+  });
+  render(
+    <ConfigProvider>
+      <ModelResultsPanel
+        {...props}
+        items={[{ ...items[0], label: 'Fallback' }, items[1], { id: 'other', version }]}
+      />
+    </ConfigProvider>,
+  );
+  await screen.findByText('Fallback');
+  expect(screen.getByText('Unlisted type · 1/2/2026')).toBeVisible();
+  expect(screen.getByText('sub')).toBeVisible();
+  expect(screen.getByText('other')).toBeVisible();
+});
+
+it.each(['dock', 'page'] as const)(
+  'renders empty search groups and restores results in %s mode',
+  async (variant) => {
+    render(
+      <ConfigProvider>
+        <ModelResultsPanel {...props} variant={variant} />
+      </ConfigProvider>,
+    );
+    await screen.findByText(variant === 'dock' ? 'Main steel' : 'Primary resulting process (1)');
+    (getProcessesByIdAndVersion as jest.Mock).mockResolvedValue(undefined);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search results' }), {
+      target: { value: 'missing' },
+    });
+    await waitFor(() =>
+      expect(getProcessesByIdAndVersion).toHaveBeenLastCalledWith(expect.any(Array), lang, {
+        keyword: 'missing',
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByTestId('model-result-detail')).not.toBeInTheDocument(),
+    );
+    expect(
+      await screen.findAllByText('No data', { selector: '.ant-empty-description' }),
+    ).toHaveLength(variant === 'page' ? 3 : 2);
+  },
+);
+
+it('ignores stale failures after an updated result list succeeds', async () => {
+  let reject!: (error: Error) => void;
+  (getProcessesByIdAndVersion as jest.Mock).mockReturnValueOnce(
+    new Promise((_resolve, rejectRequest) => {
+      reject = rejectRequest;
+    }),
+  );
+  const { rerender } = render(<ModelResultsPanel {...props} />);
+  rerender(<ModelResultsPanel {...props} items={[items[0]]} />);
+  await screen.findByText('Main steel');
+  await act(async () => reject(new Error('stale')));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Primary resulting process: Main steel' }));
+  expect(getWorkspaceSnapshot().tabs[0].mode).toBe('view');
+});

@@ -19,7 +19,6 @@ import {
 import { CopyOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
 import {
   Alert,
-  App,
   Button,
   Collapse,
   Input,
@@ -237,7 +236,6 @@ export function ProcessExchangeGrid({
   disabled = false,
 }: ProcessExchangeGridProps) {
   const intl = useIntl();
-  const { message } = App.useApp();
   const { token } = theme.useToken();
   const state = useWorkspaceStore();
   const tab = state.tabs.find((item) => item.key === processTabKey);
@@ -670,14 +668,7 @@ export function ProcessExchangeGrid({
                 loading={pasting}
                 disabled={readonly}
                 onClick={() => {
-                  void pasteRows().catch(() => {
-                    void message.error(
-                      intl.formatMessage({
-                        id: 'component.entityWorkspace.pasteTsvInvalid',
-                        defaultMessage: 'Could not read the pasted data. Check the column format.',
-                      }),
-                    );
-                  });
+                  void pasteRows();
                 }}
               >
                 {intl.formatMessage({

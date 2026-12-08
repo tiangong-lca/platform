@@ -73,3 +73,30 @@ it('exposes only navigation controls for read-only or unavailable canvases', () 
   expect(screen.queryByText('autoLayoutLR')).not.toBeInTheDocument();
   expect(screen.getByText('zoomToFit')).toBeInTheDocument();
 });
+
+it.each([{ authoring: false }, { authoring: true, disabled: true }, { authoring: true }])(
+  'guards history commands when editing is unavailable: %j',
+  (mode) => {
+    const graph = mockContext.graph;
+    const props = {
+      ...mode,
+      canDuplicate: false,
+      onDuplicate: jest.fn(),
+      onPaste: jest.fn(),
+      markDirty: jest.fn(),
+    };
+    if (mode.authoring && !mode.disabled) mockContext.graph = null as any;
+    try {
+      render(<ModelCanvasControls {...props} />);
+      const actions = (Control as jest.Mock).mock.calls.slice(-1)[0][0].editorActions;
+      actions.undo();
+      actions.redo();
+      fireEvent.click(screen.getByRole('toolbar'));
+      expect(graph.undo).not.toHaveBeenCalled();
+      expect(graph.redo).not.toHaveBeenCalled();
+      expect(props.markDirty).toHaveBeenCalledTimes(mode.authoring && !mode.disabled ? 1 : 0);
+    } finally {
+      mockContext.graph = graph;
+    }
+  },
+);

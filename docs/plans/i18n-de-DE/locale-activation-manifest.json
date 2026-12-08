@@ -3,7 +3,7 @@
   "locale": "de-DE",
   "source": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "sourceManifestDigest": "c6527ff5da390a5d0bccce2598cbaf156c672d19aeeb676adcd5a1487144f004"
+    "sourceManifestDigest": "8aa8877dcab9dbd74f543d8bb982c72a39ee6d9ec2b118d05b7aa723505977ea"
   },
   "registry": {
     "canonicalLocale": "de-DE",
@@ -78,8 +78,8 @@
     "hardcodingAllowlistDigest": "2452b6d6812264a16b6685e23d902a6de3bd100a0f2aa38fce7e59360174fde2"
   },
   "evidence": {
-    "contextDigest": "e6b711a26d5d791665f320c8596c3e779fd3584a5737918b88061daa0857edd8",
-    "qualityDigest": "ebc85ecb580fd41b714d1ddd926818cbe9e2b1a0b16d8d4692d90434c48f57f9",
+    "contextDigest": "b3c5913fdf2933ca439b9ceb3a26e5853918c9dd3fc03752522515c9a8bc270e",
+    "qualityDigest": "6847a2367b8b9600d8c46f06f77231452306020e91f49ac61516f23134f33f47",
     "correctionLedgerDigest": "9d5c420c303c75ea8ea3e62f4a362346e1c06c49eba2412a81a23f5623f855f1",
     "routeViewCoverageDigest": "c98e5d3907c9b7f855ec8fa47141b77bb7e395a5163084297fbd94bcd3240c37",
     "fallbackContractDigest": "94c88648a2bc4fa2b3e3dd2b1db476db5a182e8a5dd9dce2140f6faf2cceabe5",
@@ -125,5 +125,5 @@
       "ownerIssue": "#867"
     }
   ],
-  "activationDigest": "9890f0be2997a99b087704b445e2887badcb1e1cd397601e5f6f06dcb0ddd7f5"
+  "activationDigest": "ab358d84dd73e90c403c4f3ae8a2c572bf8052612d17d427b25141cccb6f8550"
 }

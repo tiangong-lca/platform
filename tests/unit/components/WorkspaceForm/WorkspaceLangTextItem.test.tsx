@@ -435,6 +435,67 @@ describe('WorkspaceLangTextItem', () => {
     Object.keys(fieldRulesByPath).forEach((key) => delete fieldRulesByPath[key]);
   });
 
+  it('switches the active pill and respects removal of a default language during editing', () => {
+    const { formRef, container } = renderLangTextItemForm({
+      rules: [{ required: true }],
+      defaultLanguages: ['zh', 'en'],
+    });
+    const pills = container.querySelectorAll<HTMLButtonElement>('.pillButton');
+    fireEvent.click(pills[1]);
+    expect(pills[1]).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getAllByRole('button', { name: 'remove-entry' })[0]);
+    expect(formRef.current.getFieldValue(['translations'])).toEqual([{ '@xml:lang': 'en' }]);
+    act(() => formRef.current.setFieldValue(['translations', 0, '#text'], 'Retained'));
+    expect(formRef.current.getFieldValue(['translations'])).toEqual([
+      { '@xml:lang': 'en', '#text': 'Retained' },
+    ]);
+  });
+
+  it('creates and focuses a multiline optional translation on first edit', () => {
+    const { formRef } = renderLangTextItemForm();
+    const placeholder = screen.getByRole('textbox', { name: 'Translation' });
+    expect(placeholder.tagName).toBe('TEXTAREA');
+    fireEvent.change(placeholder, { target: { value: 'Long description' } });
+    expect(formRef.current.getFieldValue(['translations'])).toEqual([
+      { '@xml:lang': 'en', '#text': 'Long description' },
+    ]);
+    const input = screen.getByRole('textbox');
+    expect(input).toHaveFocus();
+    expect((input as HTMLTextAreaElement).selectionStart).toBe(16);
+  });
+
+  it.each([true, false])(
+    'supports a React label in an empty optional editor (singleLine=%s)',
+    (singleLine) => {
+      const ref = createFormRef({});
+      render(
+        <Form {...({ formRef: ref } as any)}>
+          <WorkspaceLangTextItem
+            name='translations'
+            label={<span>Label</span>}
+            singleLine={singleLine}
+            formRef={ref}
+          />
+        </Form>,
+      );
+      expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-label');
+    },
+  );
+
+  it('keeps the last required row protected after removing another expanded row', () => {
+    const { formRef } = renderLangTextItemForm({
+      rules: [{ required: true }],
+      defaultLanguages: ['en', 'de'],
+      initialValues: { translations: [{ '@xml:lang': 'en' }, { '@xml:lang': 'de' }] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Show all languages' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'remove-entry' })[1]);
+    const remove = screen.getByRole('button', { name: 'remove-entry' });
+    expect(remove).toHaveStyle({ cursor: 'not-allowed', opacity: '0.35' });
+    fireEvent.click(remove);
+    expect(formRef.current.getFieldValue(['translations'])).toEqual([{ '@xml:lang': 'en' }]);
+  });
+
   it.each<[string, string[]]>([
     ['en-US', ['en']],
     ['zh-CN', ['zh', 'en']],

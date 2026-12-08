@@ -1,4 +1,9 @@
-import { ProcessExchangeGrid } from '@/components/EntityWorkspace/ProcessExchangeGrid';
+import {
+  ProcessExchangeGrid,
+  exchangeDisplayName,
+  normalizeWorkspaceQuantitativeReference,
+  patchWorkspaceExchange,
+} from '@/components/EntityWorkspace/ProcessExchangeGrid';
 import { WorkspacePeekPanel } from '@/components/EntityWorkspace/WorkspacePeekPanel';
 import { getFlowDetail } from '@/services/flows/api';
 import { searchEntitiesQuick } from '@/services/workspace/entityCache';
@@ -8,8 +13,16 @@ import {
   workspaceActions as actions,
 } from '@/services/workspace/workspaceStore';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { App, ConfigProvider } from 'antd';
+import { App, Button, ConfigProvider, InputNumber } from 'antd';
 
+jest.mock('antd', () => {
+  const actual = jest.requireActual('antd');
+  return {
+    ...actual,
+    Button: jest.fn((props) => <actual.Button {...props} />),
+    InputNumber: jest.fn((props) => <actual.InputNumber {...props} />),
+  };
+});
 jest.mock('umi', () => ({
   useIntl: () => ({
     formatMessage: ({ defaultMessage, id }: any, values: any = {}) =>
@@ -404,5 +417,181 @@ it('keeps an inline Flow selector for empty exchanges', async () => {
   const row = screen.getByRole('row', { name: 'Exchanges #3' });
   expect(within(row).getByRole('combobox', { name: 'Flow' })).toBeVisible();
   expect(within(row).queryByRole('button', { name: 'Reselect' })).not.toBeInTheDocument();
+  await act(async () => {});
+});
+
+it('preserves normalization identity when no quantitative reference is selected and handles missing controllers', () => {
+  expect(normalizeWorkspaceQuantitativeReference(exchanges, 'missing')).toBe(exchanges);
+  expect(
+    exchangeDisplayName(
+      {
+        '@dataSetInternalID': '1',
+        referenceToFlowDataSet: {
+          '@refObjectId': 'fallback',
+          'common:shortDescription': [{ '@xml:lang': 'en', '#text': '-' }],
+        },
+      } as any,
+      'en',
+    ),
+  ).toBe('fallback');
+  patchWorkspaceExchange('missing', '1', { meanAmount: '2' });
+  const updateExchange = jest.fn();
+  key = actions.openEntity({ type: 'process', id: 'sparse', version, lang: 'en', mode: 'edit' });
+  actions.registerController(key, { save: async () => true, updateExchange });
+  patchWorkspaceExchange(key, '1', { quantitativeReference: true });
+  expect(updateExchange).toHaveBeenCalledTimes(1);
+  expect(updateExchange).toHaveBeenCalledWith('1', { quantitativeReference: true });
+});
+it('edits a supplied exchange collection and clears optional numeric values', async () => {
+  exchanges[1].allocations = { allocation: { '@allocatedFraction': '100' } };
+  const onChange = jest.fn();
+  render(
+    <ConfigProvider theme={{ token: { motion: false } }}>
+      <App>
+        <ProcessExchangeGrid processTabKey='supplied' exchanges={exchanges} onChange={onChange} />
+      </App>
+    </ConfigProvider>,
+  );
+  fireEvent.change(amount('meanAmount', '1'), { target: { value: '' } });
+  await waitFor(() =>
+    expect(onChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ meanAmount: undefined }),
+      exchanges[1],
+    ]),
+  );
+  fireEvent.change(screen.getByRole('spinbutton', { name: 'Allocated fraction #2' }), {
+    target: { value: '' },
+  });
+  expect(onChange).toHaveBeenLastCalledWith([
+    exchanges[0],
+    expect.objectContaining({ allocations: { allocation: { '@allocatedFraction': undefined } } }),
+  ]);
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Exchange direction #1' }));
+  fireEvent.click(
+    await screen.findByText('Output', { selector: '.ant-select-item-option-content' }),
+  );
+  expect(onChange).toHaveBeenLastCalledWith([
+    expect.objectContaining({ exchangeDirection: 'OUTPUT' }),
+    exchanges[1],
+  ]);
+  fireEvent.click(screen.getByRole('button', { name: 'Add output' }));
+  expect(onChange).toHaveBeenLastCalledWith([
+    ...exchanges,
+    expect.objectContaining({ '@dataSetInternalID': '3', exchangeDirection: 'OUTPUT' }),
+  ]);
+  await act(async () => {});
+});
+it.each(['', 'one', 'WRONG\tSteel\t1', 'INPUT\t \t1', Array(501).fill('1\tnote').join('\n')])(
+  'rejects malformed or oversized paste without writing: %s',
+  async (text) => {
+    const { replaceExchanges } = harness();
+    fireEvent.click(screen.getByRole('button', { name: 'Paste tab-separated data' }));
+    fireEvent.change(
+      screen.getByPlaceholderText('Copy rows from a spreadsheet and paste them here.'),
+      { target: { value: text } },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(
+      await screen.findByText('Could not read the pasted data. Check the column format.'),
+    ).toBeInTheDocument();
+    expect(replaceExchanges).not.toHaveBeenCalled();
+  },
+);
+it('opens rows with Space while ignoring other keys and bubbling input keys', async () => {
+  harness();
+  const row = screen.getByRole('row', { name: 'Exchanges #1' });
+  fireEvent.keyDown(row, { key: 'a' });
+  fireEvent.keyDown(amount('meanAmount', '1'), { key: 'Enter' });
+  expect(getWorkspaceSnapshot().peekStack).toEqual([]);
+  fireEvent.keyDown(row, { key: ' ' });
+  expect(getWorkspaceSnapshot().peekStack[0]).toMatchObject({ kind: 'exchange', internalId: '1' });
+  await act(async () => {});
+});
+it.each(['unmount', 'disabled', 'controller'] as const)(
+  'discards a pending paste after %s',
+  async (reason) => {
+    let finish!: (result: any) => void;
+    (searchEntitiesQuick as jest.Mock).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const view = harness();
+    fireEvent.click(screen.getByRole('button', { name: 'Paste tab-separated data' }));
+    fireEvent.change(
+      screen.getByPlaceholderText('Copy rows from a spreadsheet and paste them here.'),
+      { target: { value: 'OUTPUT\tSteel\t3' } },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    if (reason === 'unmount') view.unmount();
+    else if (reason === 'disabled') act(() => actions.updateTabMeta(key, { disabled: true }));
+    await act(async () => {
+      if (reason === 'controller')
+        actions.registerController(key, { save: async () => true, replaceExchanges: jest.fn() });
+      finish({ success: true, data: [{ id: 'steel', version, name: 'Steel' }] });
+    });
+    expect(view.replaceExchanges).not.toHaveBeenCalled();
+  },
+);
+
+it('ignores late control callbacks after unmount or while read-only', async () => {
+  const onChange = jest.fn();
+  const component = (disabled: boolean) => (
+    <ConfigProvider theme={{ token: { motion: false } }}>
+      <ProcessExchangeGrid
+        processTabKey='standalone'
+        exchanges={exchanges}
+        onChange={onChange}
+        disabled={disabled}
+      />
+    </ConfigProvider>
+  );
+  const view = render(component(false));
+  const add = () =>
+    jest
+      .mocked(Button)
+      .mock.calls.map(([props]) => props)
+      .reverse()
+      .find((props) => props.children === 'Add input')!.onClick!;
+  const oldAdd = add();
+  view.rerender(component(true));
+  const amountChange = jest
+    .mocked(InputNumber)
+    .mock.calls.map(([props]) => props)
+    .reverse()
+    .find((props) => props['aria-label'] === 'Mean amount #1')!.onChange!;
+  act(() => amountChange('4'));
+  act(() => add()({} as any));
+  expect(onChange).not.toHaveBeenCalled();
+  view.unmount();
+  act(() => oldAdd({} as any));
+  expect(onChange).not.toHaveBeenCalled();
+  await act(async () => {});
+});
+it('uses supplied rows when a controller can replace but cannot read exchanges', async () => {
+  key = actions.openEntity({
+    type: 'process',
+    id: 'sparse-controller',
+    version,
+    lang: 'en',
+    mode: 'edit',
+  });
+  const replaceExchanges = jest.fn();
+  actions.registerController(key, { save: async () => true, replaceExchanges });
+  render(
+    <ConfigProvider theme={{ token: { motion: false } }}>
+      <ProcessExchangeGrid processTabKey={key} exchanges={exchanges} />
+    </ConfigProvider>,
+  );
+  fireEvent.change(amount('meanAmount', '1'), { target: { value: '4' } });
+  expect(replaceExchanges).toHaveBeenLastCalledWith([
+    expect.objectContaining({ meanAmount: '4' }),
+    exchanges[1],
+  ]);
+  fireEvent.click(screen.getByRole('button', { name: 'Add input' }));
+  expect(replaceExchanges).toHaveBeenLastCalledWith([
+    ...exchanges,
+    expect.objectContaining({ '@dataSetInternalID': '3' }),
+  ]);
   await act(async () => {});
 });

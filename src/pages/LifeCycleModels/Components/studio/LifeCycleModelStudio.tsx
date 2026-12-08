@@ -352,9 +352,9 @@ function StudioContent({ tab, surface }: EntityRendererProps) {
   const outputFlowTool = makeTool('outputFlow', edgeLabelText.output, '100%', -60, (view) =>
     showPorts(view, 'Output'),
   );
-  const nodeToolsBuilder = useRef<(data: LifeCycleModelGraphNode['data'], width: number) => any[]>(
-    () => [],
-  );
+  const nodeToolsBuilder = useRef<
+    ((data: LifeCycleModelGraphNode['data'], width: number) => any[]) | null
+  >(null);
   const setReferenceNode = (selected: LifeCycleModelGraphNode) => {
     if (!canMutate.current) return;
     graph?.batchUpdate('set-reference', () => {
@@ -363,7 +363,7 @@ function StudioContent({ tab, surface }: EntityRendererProps) {
           ...node.getData(),
           quantitativeReference: node.id === selected.id ? '1' : '0',
         });
-        node.addTools(nodeToolsBuilder.current(node.getData(), node.getSize().width), {
+        node.addTools(nodeToolsBuilder.current!(node.getData(), node.getSize().width), {
           reset: true,
           ...VISUAL_OPTIONS,
         });
@@ -728,7 +728,6 @@ function StudioContent({ tab, surface }: EntityRendererProps) {
 
   const publishIssues = (issues: WorkspaceIssue[]) => {
     if (!alive.current) return;
-    if (surface !== 'tab') return;
     workspaceActions.setTabIssues(tab.key, issues);
     if (issues.length) workspaceActions.setProblemsOpen(true);
   };
@@ -995,9 +994,10 @@ function StudioContent({ tab, surface }: EntityRendererProps) {
         model.edges,
         hydrationBaseline.current?.hydratedGraph.nodes,
       );
-      const persistenceGraph = hydrationBaseline.current
-        ? reconcileHydratedEditorGraphForPersistence(payload.model, hydrationBaseline.current)
-        : undefined;
+      const persistenceGraph = reconcileHydratedEditorGraphForPersistence(
+        payload.model,
+        hydrationBaseline.current!,
+      );
       const layoutOnly = Boolean(
         persistenceGraph &&
         hydrationBaseline.current &&
@@ -1015,7 +1015,7 @@ function StudioContent({ tab, surface }: EntityRendererProps) {
       operation.current = saveOperation;
       const mutationOptions = {
         guardedSave: { revision: bundleRevision.current, ...(layoutOnly ? { layoutOnly } : {}) },
-        ...(persistenceGraph ? { persistenceGraph } : {}),
+        persistenceGraph,
         operation: saveOperation,
         hasModelChanged: () =>
           !alive.current || draftSignature(infoRef.current, readGraph()) !== signatureAtStart,
@@ -1082,8 +1082,8 @@ function StudioContent({ tab, surface }: EntityRendererProps) {
       }
       hydrationBaseline.current = {
         storedGraph: {
-          nodes: saved?.json_tg?.xflow?.nodes ?? persistenceGraph?.nodes ?? model.nodes,
-          edges: saved?.json_tg?.xflow?.edges ?? persistenceGraph?.edges ?? model.edges,
+          nodes: saved?.json_tg?.xflow?.nodes ?? persistenceGraph.nodes,
+          edges: saved?.json_tg?.xflow?.edges ?? persistenceGraph.edges,
         },
         hydratedGraph: readGraph(),
       };
@@ -1205,10 +1205,7 @@ function StudioContent({ tab, surface }: EntityRendererProps) {
         ...entity,
         kind: 'entity',
         entityKey: makeEntityKey(entity.type, entity.id, entity.version),
-        label:
-          genLifeCycleModelNodeName(node.data, lang) ||
-          getLangText(node.data.label, lang) ||
-          entity.id,
+        label: genLifeCycleModelNodeName(node.data, lang) || getLangText(node.data.label, lang),
       });
     else workspaceActions.openEntity({ ...entity, fromTabKey: tab.key });
   };

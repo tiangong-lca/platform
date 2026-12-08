@@ -35,10 +35,14 @@ import {
   workspaceActions as actions,
 } from '@/services/workspace/workspaceStore';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { App, ConfigProvider, Form, Grid, Input, theme } from 'antd';
+import { App, Button, ConfigProvider, Form, Grid, Input, theme } from 'antd';
 import { useEffect, useState } from 'react';
 type WorkspaceTab = import('@/services/workspace/types').WorkspaceTab;
 
+jest.mock('antd', () => {
+  const actual = jest.requireActual('antd');
+  return { ...actual, Button: jest.fn((props) => <actual.Button {...props} />) };
+});
 jest.mock('umi', () => ({
   useIntl: () => ({
     formatMessage: ({ defaultMessage, id }: any, values: any = {}) =>
@@ -1727,4 +1731,186 @@ it('exposes the Classic UI switch button in the shell header and guards dirty dr
   fireEvent.click(screen.getByRole('button', { name: 'Discard and switch' }));
   await waitFor(() => expect(getWorkspaceUiMode()).toBe('classic'));
   expect(getWorkspaceSnapshot().tabs).toHaveLength(0);
+});
+
+it('closes a clean tab directly and resets overflow after the last tab closes', () => {
+  open('Clean');
+  shell();
+  const list = screen.getByRole('tablist');
+  Object.defineProperties(list, {
+    clientWidth: { configurable: true, value: 100 },
+    scrollWidth: { configurable: true, value: 500 },
+  });
+  fireEvent.scroll(list);
+  expect(screen.getByRole('button', { name: 'Scroll tabs right' })).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Close tab: Clean' }));
+  expect(getWorkspaceSnapshot().tabs).toEqual([]);
+  expect(screen.queryByRole('dialog', { name: 'Entity workspace' })).not.toBeInTheDocument();
+});
+
+it('scrolls overflowing tabs with native scrollBy and vertical wheels, preserving horizontal input', async () => {
+  const first = open('Wheel first');
+  const second = open('Wheel second');
+  actions.updateTabMeta(first, { dirty: true });
+  const { container } = shell();
+  const list = screen.getByRole('tablist');
+  fireEvent.wheel(list, { deltaY: 80 });
+  expect(list.scrollLeft).toBe(0);
+  Object.defineProperties(list, {
+    clientWidth: { configurable: true, value: 100 },
+    scrollWidth: { configurable: true, value: 500 },
+  });
+  const scrollBy = jest.fn(({ left }) => {
+    list.scrollLeft += left;
+  });
+  Object.defineProperty(list, 'scrollBy', { configurable: true, value: scrollBy });
+  fireEvent.scroll(list);
+  fireEvent.click(screen.getByRole('button', { name: 'Scroll tabs right' }));
+  expect(scrollBy).toHaveBeenCalledWith({ left: 180, behavior: 'smooth' });
+  fireEvent.wheel(list, { deltaY: 80, deltaX: 90 });
+  expect(list.scrollLeft).toBe(180);
+  fireEvent.wheel(list, { deltaY: 220, deltaX: 0 });
+  expect(list.scrollLeft).toBe(400);
+  expect(list).toHaveClass('tabListFadeLeft');
+  fireEvent.click(screen.getByRole('button', { name: 'Scroll tabs left' }));
+  expect(list.scrollLeft).toBe(220);
+  fireEvent.click(screen.getByRole('button', { name: 'All open tabs' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: /Wheel first/ }));
+  expect(getWorkspaceSnapshot().activeTabKey).toBe(first);
+  expect(container.querySelector('.tabListFadeBoth')).toBe(list);
+  expect(second).not.toBe(first);
+  await act(async () => {});
+});
+
+it('opens header search and saves individual drafts with success or failure feedback', async () => {
+  const key = open('Individual draft');
+  const save = jest.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  actions.registerController(key, { save });
+  actions.updateTabMeta(key, { dirty: true });
+  shell();
+  fireEvent.click(screen.getByRole('button', { name: 'Search datasets (⌘K)' }));
+  expect(getWorkspaceSnapshot().cmdkOpen).toBe(true);
+  fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+  fireEvent.click(screen.getByRole('button', { name: '1 unsaved drafts' }));
+  const draft = await screen.findByRole('button', { name: 'Individual draft' });
+  fireEvent.click(draft);
+  const row = draft.parentElement!.parentElement!;
+  fireEvent.click(within(row).getByRole('button', { name: 'Save' }));
+  expect(await screen.findByText('Could not save. Please retry.')).toBeInTheDocument();
+  expect(getWorkspaceSnapshot().tabs[0].dirty).toBe(true);
+  fireEvent.click(within(row).getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(getWorkspaceSnapshot().tabs[0].dirty).toBe(false));
+});
+
+it('navigates a prior entity through its breadcrumb and keeps model panes mounted while inactive', () => {
+  const unregisterModel = registerEntityRenderer('lifecyclemodel', 'edit', () => (
+    <div>Model info</div>
+  ));
+  try {
+    const model = actions.openEntity({
+      type: 'lifecyclemodel',
+      id: 'model-info',
+      version,
+      lang: 'en',
+      mode: 'edit',
+    });
+    actions.setTabStudioView(model, 'info');
+    const next = actions.openEntity({
+      type: 'process',
+      id: 'Child process',
+      version,
+      lang: 'en',
+      mode: 'edit',
+      fromTabKey: model,
+    });
+    const { container } = shell();
+    const breadcrumb = container.querySelector('.ant-breadcrumb') as HTMLElement;
+    expect(breadcrumb).toBeInTheDocument();
+    const modelPane = document.getElementById(`workspace-pane-${model}`)!;
+    expect(modelPane).toHaveStyle({ display: 'none' });
+    fireEvent.click(within(breadcrumb).getByRole('button', { name: /model-info/ }));
+    expect(getWorkspaceSnapshot().activeTabKey).toBe(model);
+    expect(modelPane).toHaveStyle({ display: 'flex' });
+    expect(next).not.toBe(model);
+  } finally {
+    cleanup();
+    unregisterModel();
+  }
+});
+
+it('keeps the latest tab check busy when an older check finishes', async () => {
+  let finishFirst!: () => void;
+  let finishSecond!: () => void;
+  const first = open('Check first');
+  actions.registerController(first, {
+    save: async () => true,
+    runCheck: () =>
+      new Promise<void>((resolve) => {
+        finishFirst = resolve;
+      }),
+  });
+  const second = open('Check second');
+  actions.registerController(second, {
+    save: async () => true,
+    runCheck: () =>
+      new Promise<void>((resolve) => {
+        finishSecond = resolve;
+      }),
+  });
+  act(() => actions.setActiveTab(first));
+  shell();
+  fireEvent.click(screen.getByRole('button', { name: /Data Check/ }));
+  act(() => actions.setActiveTab(second));
+  fireEvent.click(screen.getByRole('button', { name: /Data Check/ }));
+  await act(async () => finishFirst());
+  expect(screen.getByRole('button', { name: /Data Check/ })).toHaveClass('ant-btn-loading');
+  await act(async () => finishSecond());
+  expect(screen.getByRole('button', { name: /Data Check/ })).not.toHaveClass('ant-btn-loading');
+});
+
+it('ignores a queued tab scroll callback after the workspace unmounts', () => {
+  open('Queued scroll');
+  const view = shell();
+  const list = screen.getByRole('tablist');
+  Object.defineProperties(list, { clientWidth: { value: 100 }, scrollWidth: { value: 500 } });
+  fireEvent.scroll(list);
+  const scroll = jest
+    .mocked(Button)
+    .mock.calls.map(([props]) => props)
+    .reverse()
+    .find((props) => props['aria-label'] === 'Scroll tabs right')!.onClick!;
+  view.unmount();
+  act(() => scroll({} as any));
+  expect(getWorkspaceSnapshot().tabs).toHaveLength(1);
+});
+it('renders an unselected overflow menu and a model with no explicit studio view', async () => {
+  const unregisterModel = registerEntityRenderer('lifecyclemodel', 'view', () => (
+    <span>Default model canvas</span>
+  ));
+  try {
+    const model = actions.openEntity({
+      type: 'lifecyclemodel',
+      id: 'default-canvas',
+      version,
+      lang: 'en',
+      mode: 'view',
+    });
+    actions.updateTabMeta(model, { studioView: undefined });
+    shell();
+    expect(document.getElementById(`workspace-pane-${model}`)).toHaveStyle({ padding: 0 });
+    act(() => {
+      getWorkspaceSnapshot().activeTabKey = null;
+      actions.updateTabMeta(model, { title: 'Unselected model' });
+    });
+    const list = screen.getByRole('tablist');
+    Object.defineProperties(list, { clientWidth: { value: 100 }, scrollWidth: { value: 500 } });
+    fireEvent.scroll(list);
+    fireEvent.click(screen.getByRole('button', { name: 'All open tabs' }));
+    expect(await screen.findByRole('menuitem', { name: /Unselected model/ })).not.toHaveClass(
+      'ant-dropdown-menu-item-selected',
+    );
+  } finally {
+    cleanup();
+    unregisterModel();
+  }
 });

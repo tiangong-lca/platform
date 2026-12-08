@@ -3,7 +3,7 @@
   "locale": "en-US",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "00583d0bc0f84c0374af3f5b73e915630fa830bd9d16755b0fb63c3c8904bca9",
+    "auditedInputDigest": "bc54a9a1673842d4b05f2b15f9c7bfa3843542f2540379483d04f20dc5b2d69f",
     "validatedMessageCount": 3879,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1784,
     "highRiskMessageDigest": "38b39fb7121bfa0cb52a7cd048c7b745fe952d2dacc4f3bacd26773e5cd7394e",
     "catalogDigest": "3b4a41fe6f40a2c81601d65f88c5b1e71501b2bab4f20456315b3ecef31b3907",
-    "dossierDigest": "38e11416fc34807099b5d93ddaf1688bef9841470cf9d86786f36c1994dec7f5",
+    "dossierDigest": "3033d39fd711f05d54a8cc6c6288b5c23fc29009f926ecdf4ace7579c60a71b5",
     "typedContentDossierDigest": "93ff72bef2323e7a766f111c3945669da9e0f3fc6c961dfebe977787d5d8b158",
-    "routeEvidenceDigest": "211e4afb49467d676d015c02ab0238882ea6b3feeb9dba0742083fd44eb6f8ce",
+    "routeEvidenceDigest": "d80da3c34b054ab7211ac4a8c6892b0281ddb8e1acdf1c9dd04dbbfafea0cef6",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "b2c2e3aec705f871d2a0cc816e4755a66113512da4736e6984dd916e36952b1d",
         "highRiskMessageCount": 1784,
         "highRiskMessageDigest": "38b39fb7121bfa0cb52a7cd048c7b745fe952d2dacc4f3bacd26773e5cd7394e",
-        "dossierDigest": "38e11416fc34807099b5d93ddaf1688bef9841470cf9d86786f36c1994dec7f5",
+        "dossierDigest": "3033d39fd711f05d54a8cc6c6288b5c23fc29009f926ecdf4ace7579c60a71b5",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "558733ba95e9dbdef35b567a911aa9ff80d7be65d98fdbe01bc588dc32f8e333"
+  "validationDigest": "f8a39c82756e3830d012f1a2097407c64bdbe530743b0aefa9018f9260e36916"
 }

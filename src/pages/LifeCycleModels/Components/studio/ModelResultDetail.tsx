@@ -63,9 +63,8 @@ const isInputRow = (row: ProcessExchangeTable) =>
     .toUpperCase() === 'INPUT';
 
 const openFlowPeek = (row: ProcessExchangeTable, lang: string) => {
-  const flowId = cleanText(row.referenceToFlowDataSetId);
+  const flowId = cleanText(row.referenceToFlowDataSetId)!;
   const flowVersion = cleanText(row.referenceToFlowDataSetVersion) ?? '';
-  if (!flowId) return;
   workspaceActions.openPeek({
     kind: 'entity',
     entityKey: makeEntityKey('flow', flowId, flowVersion),

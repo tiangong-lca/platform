@@ -144,7 +144,7 @@ const TableList: FC = () => {
 
   useEffect(() => {
     if (dataSource === 'my' && id && version) {
-      const targetKey = `${dataSource}:${id}:${version}:${routeMode ?? ''}`;
+      const targetKey = `${dataSource}:${id}:${version}:${routeMode}`;
       if (handledRouteTargetRef.current === targetKey) {
         return;
       }

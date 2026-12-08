@@ -214,7 +214,7 @@ function ReferenceChipContent({
         kind: 'entity',
         ...entity,
         entityKey,
-        label: text || entity.id,
+        label: text!,
         mode: 'view',
       });
   };
@@ -222,7 +222,7 @@ function ReferenceChipContent({
     if (entity) {
       workspaceActions.openEntity({
         ...entity,
-        title: text || entity.id,
+        title: text!,
         mode,
         canEdit: mode === 'edit' ? (canEdit ?? true) : canEdit,
         fromTabKey: activeTabKey ?? undefined,
@@ -339,7 +339,7 @@ function ReferenceChipContent({
           }),
         );
       }
-    } else await select({ id: entity.id, version: entity.version, name: text || entity.id });
+    } else await select({ id: entity.id, version: entity.version, name: text! });
   };
   const handleClear = () => {
     selectionRevision.current += 1;

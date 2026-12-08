@@ -11,7 +11,6 @@ import {
   BarsOutlined,
   ExperimentOutlined,
   FileTextOutlined,
-  ProfileOutlined,
   SafetyCertificateOutlined,
   SlidersOutlined,
   SwapOutlined,
@@ -50,8 +49,6 @@ function getSectionIcon(key: string) {
   switch (key) {
     case 'modellingAndValidation':
       return <ExperimentOutlined aria-hidden />;
-    case 'administrativeInformation':
-      return <ProfileOutlined aria-hidden />;
     case 'exchanges':
       return <SwapOutlined aria-hidden />;
     case 'lciaResults':

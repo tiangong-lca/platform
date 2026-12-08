@@ -2,14 +2,8 @@
 import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
 import { WorkspaceActionBar } from '@/components/WorkspaceForm';
 import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
-import {
-  extractEntitySummary,
-  invalidateEntityCache,
-  makeEntityKey,
-} from '@/services/workspace/entityCache';
 import { serializeDraftSnapshot } from '@/services/workspace/draftSnapshot';
 import type { DraftController, WorkspaceIssue } from '@/services/workspace/types';
-import { workspaceActions } from '@/services/workspace/workspaceStore';
 import { getSdkSuggestedFixMessage } from '@/pages/Utils/validation/messages';
 import {
   useDeferredDraftSubmit,
@@ -95,6 +89,13 @@ const workspaceSections: SourceDataSetObjectKeys[] = [
   'administrativeInformation',
 ];
 
+type SourceWorkspaceRuntime = {
+  workspaceActions: typeof import('@/services/workspace/workspaceStore').workspaceActions;
+  extractEntitySummary: typeof import('@/services/workspace/entityCache').extractEntitySummary;
+  invalidateEntityCache: typeof import('@/services/workspace/entityCache').invalidateEntityCache;
+  makeEntityKey: typeof import('@/services/workspace/entityCache').makeEntityKey;
+};
+
 const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
   workspace,
   id,
@@ -111,6 +112,27 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
   const { mounted: workspaceMounted } = useWorkspaceHost();
   const embeddedInWorkspace = Boolean(workspace);
   const workspaceTabKey = workspace?.tab.key;
+  const [workspaceRuntime, setWorkspaceRuntime] = useState<SourceWorkspaceRuntime>();
+  useEffect(() => {
+    if (!embeddedInWorkspace && !workspaceMounted) return;
+    let current = true;
+    void Promise.all([
+      import('@/services/workspace/workspaceStore'),
+      import('@/services/workspace/entityCache'),
+    ]).then(([storeModule, cacheModule]) => {
+      if (current) {
+        setWorkspaceRuntime({
+          workspaceActions: storeModule.workspaceActions,
+          extractEntitySummary: cacheModule.extractEntitySummary,
+          invalidateEntityCache: cacheModule.invalidateEntityCache,
+          makeEntityKey: cacheModule.makeEntityKey,
+        });
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [embeddedInWorkspace, workspaceMounted]);
   const baselineRef = useRef('');
   const pendingSaveRef = useRef<{
     promise: Promise<boolean>;
@@ -131,9 +153,10 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
   const setActiveTabKey = useCallback(
     (key: SourceDataSetObjectKeys) => {
       setActiveTabKeyState(key);
-      if (workspaceTabKey) workspaceActions.setActiveSection(workspaceTabKey, key);
+      if (workspaceTabKey)
+        workspaceRuntime?.workspaceActions.setActiveSection(workspaceTabKey, key);
     },
-    [workspaceTabKey],
+    [workspaceTabKey, workspaceRuntime],
   );
 
   const [fromData, setFromData] = useState<FormSource>();
@@ -185,11 +208,40 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
     if (autoOpenedIdentity.current === identity) return;
     autoOpenedIdentity.current = identity;
     if (workspaceMounted) {
-      workspaceActions.openEntity({ type: 'source', id, version, lang, mode: 'edit', disabled });
+      if (workspaceRuntime) {
+        workspaceRuntime.workspaceActions.openEntity({
+          type: 'source',
+          id,
+          version,
+          lang,
+          mode: 'edit',
+          disabled,
+        });
+      } else {
+        void import('@/services/workspace/workspaceStore').then((m) =>
+          m.workspaceActions.openEntity({
+            type: 'source',
+            id,
+            version,
+            lang,
+            mode: 'edit',
+            disabled,
+          }),
+        );
+      }
     } else {
       setDrawerVisible(true);
     }
-  }, [autoOpen, id, version, lang, workspaceMounted, embeddedInWorkspace, disabled]);
+  }, [
+    autoOpen,
+    id,
+    version,
+    lang,
+    workspaceMounted,
+    workspaceRuntime,
+    embeddedInWorkspace,
+    disabled,
+  ]);
 
   useEffect(() => {
     if (
@@ -299,11 +351,31 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
 
   const onEdit = useCallback(() => {
     if (!embeddedInWorkspace && workspaceMounted) {
-      workspaceActions.openEntity({ type: 'source', id, version, lang, mode: 'edit', disabled });
+      if (workspaceRuntime) {
+        workspaceRuntime.workspaceActions.openEntity({
+          type: 'source',
+          id,
+          version,
+          lang,
+          mode: 'edit',
+          disabled,
+        });
+      } else {
+        void import('@/services/workspace/workspaceStore').then((m) =>
+          m.workspaceActions.openEntity({
+            type: 'source',
+            id,
+            version,
+            lang,
+            mode: 'edit',
+            disabled,
+          }),
+        );
+      }
       return;
     }
     setDrawerVisible(true);
-  }, [embeddedInWorkspace, workspaceMounted, id, version, lang, disabled]);
+  }, [embeddedInWorkspace, workspaceMounted, workspaceRuntime, id, version, lang, disabled]);
 
   const closeDrawer = useCallback(() => {
     if (embeddedInWorkspace) return;
@@ -387,7 +459,15 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
         : await updateSource(id, version, nextSourceData);
 
       if (result?.data) {
-        invalidateEntityCache('source', id, version);
+        if (workspaceMounted || embeddedInWorkspace) {
+          if (workspaceRuntime) {
+            workspaceRuntime.invalidateEntityCache('source', id, version);
+          } else {
+            void import('@/services/workspace/entityCache').then((m) =>
+              m.invalidateEntityCache('source', id, version),
+            );
+          }
+        }
         const isRuleVerified = isRuleVerificationPassed(result?.data?.[0]?.rule_verification);
         if (isRuleVerified) {
           updateErrRef(null);
@@ -712,8 +792,9 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
           );
         } else {
           setDetailStateCode(20);
-          if (workspaceTabKey) workspaceActions.updateTabMeta(workspaceTabKey, { disabled: true });
-          invalidateEntityCache('source', id, version);
+          if (workspaceTabKey)
+            workspaceRuntime?.workspaceActions.updateTabMeta(workspaceTabKey, { disabled: true });
+          workspaceRuntime!.invalidateEntityCache('source', id, version);
           message.success(intl.formatMessage({ id: 'pages.process.review.submitSuccess' }));
         }
       } finally {
@@ -735,7 +816,7 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
     },
   };
   useEffect(() => {
-    if (!workspaceTabKey) return;
+    if (!workspaceTabKey || !workspaceRuntime) return;
     const controller: DraftController = {
       save: () => controllerRef.current!.save(),
       runCheck: () => controllerRef.current?.runCheck?.(),
@@ -743,13 +824,16 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
       updateReference: () => controllerRef.current?.updateReference?.(),
       focusIssue: (issue) => controllerRef.current?.focusIssue?.(issue),
     };
-    const unregister = workspaceActions.registerController(workspaceTabKey, controller);
+    const unregister = workspaceRuntime.workspaceActions.registerController(
+      workspaceTabKey,
+      controller,
+    );
     return () => {
       unregister();
       pendingSaveRef.current?.resolve(false);
       pendingSaveRef.current = null;
     };
-  }, [workspaceTabKey]);
+  }, [workspaceTabKey, workspaceRuntime]);
 
   const requestedSection = workspace?.tab.activeSection;
   useEffect(() => {
@@ -761,21 +845,22 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
       onTabChange(requestedSection as SourceDataSetObjectKeys);
     } else if (
       workspaceTabKey &&
+      workspaceRuntime &&
       !workspaceSections.includes(requestedSection as SourceDataSetObjectKeys)
     ) {
-      workspaceActions.setActiveSection(workspaceTabKey, activeTabKey);
+      workspaceRuntime.workspaceActions.setActiveSection(workspaceTabKey, activeTabKey);
     }
-  }, [requestedSection, workspaceTabKey, activeTabKey]);
+  }, [requestedSection, workspaceTabKey, activeTabKey, workspaceRuntime]);
 
   const workspaceMetadata = (() => {
-    if (!workspaceTabKey) return null;
+    if (!workspaceTabKey || !workspaceRuntime) return null;
     const json = initData
       ? genSourceJsonOrdered(id, {
           ...fromData,
           ...formRefEdit.current?.getFieldsValue(true),
         })
       : null;
-    const summary = extractEntitySummary('source', { id, version, json }, lang);
+    const summary = workspaceRuntime.extractEntitySummary('source', { id, version, json }, lang);
     const issues: WorkspaceIssue[] = sdkValidationDetails.map((detail) => ({
       id: `sdk:${detail.key}`,
       entityKey: workspaceTabKey,
@@ -820,7 +905,7 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
               fromData,
             ) || undefined,
           targetEntityKey: reference
-            ? makeEntityKey(reference.type, ref.id, ref.version)
+            ? workspaceRuntime.makeEntityKey(reference.type, ref.id, ref.version)
             : undefined,
           message: intl.formatMessage(
             {
@@ -865,9 +950,9 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
       dependencies: [
         ...new Map(
           summary.references.map((ref) => [
-            makeEntityKey(ref.type, ref.id, ref.version),
+            workspaceRuntime.makeEntityKey(ref.type, ref.id, ref.version),
             {
-              entityKey: makeEntityKey(ref.type, ref.id, ref.version),
+              entityKey: workspaceRuntime.makeEntityKey(ref.type, ref.id, ref.version),
               type: ref.type,
               id: ref.id,
               version: ref.version,
@@ -881,69 +966,73 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
   // Publishing only a changed projection avoids a store/render feedback loop.
   const metadataJson = JSON.stringify(workspaceMetadata);
   useEffect(() => {
-    if (workspaceTabKey && workspaceMetadata)
-      workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
-  }, [workspaceTabKey, metadataJson]);
+    if (workspaceTabKey && workspaceMetadata && workspaceRuntime)
+      workspaceRuntime.workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
+  }, [workspaceTabKey, metadataJson, workspaceRuntime]);
 
-  const editorActions = (
-    <LoadingDisabledActionGroup
-      loading={
-        spinning || saving || reviewSubmitting || !initData || (embeddedInWorkspace && disabled)
-      }
+  const editorActionButtons = (
+    <Space
+      wrap={embeddedInWorkspace}
+      size={workspace?.surface === 'peek' ? 'small' : 'middle'}
+      className={embeddedInWorkspace ? undefined : styles.footer_right}
     >
-      <Space
-        wrap={embeddedInWorkspace}
-        size={workspace?.surface === 'peek' ? 'small' : 'middle'}
-        className={embeddedInWorkspace ? undefined : styles.footer_right}
-      >
-        <Button onClick={() => void handleCheckData()}>
-          <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
-        </Button>
-        {!workspace?.tab.hideReviewButton && (
-          <DatasetSubmitReviewButton
-            table='sources'
-            id={id}
-            version={version}
-            disabled={spinning || reviewSubmitting || detailStateCode !== 0}
-            beforeSubmit={() => handleCheckData({ actionFrom: 'review' })}
-            onSubmittingChange={setReviewSubmitting}
-            onSuccess={() => {
-              setDetailStateCode(20);
-              if (workspaceTabKey)
-                workspaceActions.updateTabMeta(workspaceTabKey, { disabled: true });
-              invalidateEntityCache('source', id, version);
-              reload();
-              closeDrawer();
-            }}
-          />
-        )}
-        <Button
-          onClick={() => {
-            handleUpdateReference();
+      <Button onClick={() => void handleCheckData()}>
+        <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+      </Button>
+      {!workspace?.tab.hideReviewButton && (
+        <DatasetSubmitReviewButton
+          table='sources'
+          id={id}
+          version={version}
+          disabled={spinning || reviewSubmitting || detailStateCode !== 0}
+          beforeSubmit={() => handleCheckData({ actionFrom: 'review' })}
+          onSubmittingChange={setReviewSubmitting}
+          onSuccess={() => {
+            setDetailStateCode(20);
+            if (workspaceTabKey)
+              workspaceRuntime?.workspaceActions.updateTabMeta(workspaceTabKey, {
+                disabled: true,
+              });
+            if (workspaceMounted || embeddedInWorkspace) {
+              if (workspaceRuntime) {
+                workspaceRuntime.invalidateEntityCache('source', id, version);
+              } else {
+                void import('@/services/workspace/entityCache').then((m) =>
+                  m.invalidateEntityCache('source', id, version),
+                );
+              }
+            }
+            reload();
+            closeDrawer();
           }}
-        >
-          <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
+        />
+      )}
+      <Button
+        onClick={() => {
+          handleUpdateReference();
+        }}
+      >
+        <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
+      </Button>
+      {!embeddedInWorkspace && (
+        <Button onClick={closeDrawer}>
+          <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
         </Button>
-        {!embeddedInWorkspace && (
-          <Button onClick={closeDrawer}>
-            <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
-          </Button>
-        )}
-        {/* <Button onClick={onReset}>
+      )}
+      {/* <Button onClick={onReset}>
               <FormattedMessage id="pages.button.reset" defaultMessage="Reset" />
             </Button> */}
-        <Button
-          onClick={
-            embeddedInWorkspace
-              ? () => void workspaceActions.saveTab(workspaceTabKey!)
-              : submitDraft
-          }
-          type='primary'
-        >
-          <FormattedMessage id='pages.button.save' defaultMessage='Save' />
-        </Button>
-      </Space>
-    </LoadingDisabledActionGroup>
+      <Button
+        onClick={
+          embeddedInWorkspace
+            ? () => void workspaceRuntime?.workspaceActions.saveTab(workspaceTabKey!)
+            : submitDraft
+        }
+        type='primary'
+      >
+        <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+      </Button>
+    </Space>
   );
   const editorContent = (
     <Spin spinning={spinning || reviewSubmitting}>
@@ -1057,7 +1146,13 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
         <>
           {editorContent}
           {workspace?.surface === 'peek' && (
-            <WorkspaceActionBar>{editorActions}</WorkspaceActionBar>
+            <WorkspaceActionBar>
+              <LoadingDisabledActionGroup
+                loading={spinning || saving || reviewSubmitting || !initData || disabled}
+              >
+                {editorActionButtons}
+              </LoadingDisabledActionGroup>
+            </WorkspaceActionBar>
           )}
         </>
       ) : (
@@ -1080,7 +1175,11 @@ const SourceEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
           mask={{ closable: false }}
           open={drawerVisible}
           onClose={closeDrawer}
-          footer={editorActions}
+          footer={
+            <LoadingDisabledActionGroup loading={spinning || reviewSubmitting || !initData}>
+              {editorActionButtons}
+            </LoadingDisabledActionGroup>
+          }
         >
           {editorContent}
         </Drawer>

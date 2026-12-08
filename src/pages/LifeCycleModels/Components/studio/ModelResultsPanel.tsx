@@ -43,7 +43,6 @@ const formatModifiedDate = (value: unknown, locale: string) => {
 };
 
 function renderMetaLine(nodes: ReactNode[]) {
-  if (!nodes.length) return null;
   return nodes.map((node, index) => (
     <Fragment key={index}>
       {index > 0 ? ' · ' : null}
@@ -98,7 +97,7 @@ export default function ModelResultsPanel({
   }, [requestKey]);
   const loading = result?.key !== requestKey;
   const rows = loading ? [] : result.rows;
-  const openTab = (item: ModelResultItem, mode: 'view' | 'edit' = 'view') => {
+  const openTab = (item: ModelResultItem, mode: 'view' | 'edit') => {
     workspaceActions.openEntity({
       type: 'process',
       id: item.id,

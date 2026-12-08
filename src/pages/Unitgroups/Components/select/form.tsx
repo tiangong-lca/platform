@@ -195,10 +195,6 @@ const UnitgroupsSelectFrom: FC<Props> = ({
                       <Col flex='auto' style={{ marginRight: '10px' }}>
                         <Form.Item noStyle name={[subField.name, '#text']}>
                           <TextArea
-                            placeholder={intl.formatMessage({
-                              id: 'pages.lang.text.placeholder',
-                              defaultMessage: 'Text',
-                            })}
                             rows={1}
                             disabled={true}
                             style={{ color: token.colorTextDescription }}

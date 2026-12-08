@@ -16,13 +16,13 @@ export function getDefaultWorkspaceUiMode(): WorkspaceUiMode {
 
 export function readUrlWorkspaceUiModeOverride(): WorkspaceUiMode | null {
   if (typeof window === 'undefined') return null;
-  const hash = window.location.hash ?? '';
+  const hash = window.location.hash;
   const hashQueryIndex = hash.indexOf('?');
   if (hashQueryIndex >= 0) {
     const hashMode = parseUiMode(new URLSearchParams(hash.slice(hashQueryIndex + 1)).get('ui'));
     if (hashMode) return hashMode;
   }
-  return parseUiMode(new URLSearchParams(window.location.search ?? '').get('ui'));
+  return parseUiMode(new URLSearchParams(window.location.search).get('ui'));
 }
 
 function resolveInitialUiMode(readBrowser: boolean): WorkspaceUiMode {

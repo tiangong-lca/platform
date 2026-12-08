@@ -14,7 +14,7 @@
 
 import AISuggestion from '@/components/AISuggestion';
 import { getAISuggestion } from '@/services/general/api';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App, ConfigProvider, message } from 'antd';
 
@@ -100,6 +100,23 @@ describe('AISuggestion Component', () => {
 
   afterAll(() => {
     consoleErrorSpy.mockRestore();
+  });
+
+  it('opens through an external trigger, respects disabled and clears the trigger on unmount', async () => {
+    const triggerRef = { current: null as (() => void) | null };
+    const { rerender, unmount } = render(
+      <AISuggestion {...defaultProps} hideTrigger triggerRef={triggerRef} disabled />,
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    act(() => triggerRef.current!());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mockGetAISuggestion).not.toHaveBeenCalled();
+    rerender(<AISuggestion {...defaultProps} hideTrigger triggerRef={triggerRef} />);
+    act(() => triggerRef.current!());
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeVisible());
+    await waitFor(() => expect(mockGetAISuggestion).toHaveBeenCalledTimes(1));
+    unmount();
+    expect(triggerRef.current).toBeNull();
   });
 
   it('should render correctly with given props', () => {

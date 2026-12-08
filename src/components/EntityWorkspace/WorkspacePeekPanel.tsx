@@ -73,15 +73,6 @@ export function WorkspacePeekPanel() {
           dependencies: [],
         }
       : undefined;
-  const promoteToTab = () => {
-    if (item.kind !== 'entity') return;
-    workspaceActions.openEntity({
-      ...item,
-      mode: existing?.mode ?? item.mode,
-      title: item.label,
-      fromTabKey: activeTabKey ?? undefined,
-    });
-  };
   return (
     <aside
       className={styles.peekPanel}
@@ -169,7 +160,18 @@ export function WorkspacePeekPanel() {
       ) : (
         <Space orientation='vertical' style={{ width: '100%' }}>
           <Space wrap>
-            <Button shape='round' icon={<ExportOutlined aria-hidden />} onClick={promoteToTab}>
+            <Button
+              shape='round'
+              icon={<ExportOutlined aria-hidden />}
+              onClick={() =>
+                workspaceActions.openEntity({
+                  ...item,
+                  mode: existing?.mode ?? item.mode,
+                  title: item.label,
+                  fromTabKey: activeTabKey ?? undefined,
+                })
+              }
+            >
               {intl.formatMessage({
                 id: 'component.entityWorkspace.promoteToTab',
                 defaultMessage: 'Open in tab',

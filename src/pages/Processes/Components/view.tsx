@@ -311,12 +311,10 @@ const ProcessViewer: FC<
                 shape='circle'
                 icon={<ProfileOutlined />}
                 size='small'
-                aria-label={
-                  workspaceIntl?.formatMessage({
-                    id: 'component.entityWorkspace.details',
-                    defaultMessage: 'Details',
-                  }) ?? 'Details'
-                }
+                aria-label={workspaceIntl?.formatMessage({
+                  id: 'component.entityWorkspace.details',
+                  defaultMessage: 'Details',
+                })}
                 onClick={() =>
                   workspaceActions.openPeek({
                     kind: 'exchange',

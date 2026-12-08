@@ -1,6 +1,12 @@
 // @ts-nocheck
 import userEvent from '@testing-library/user-event';
-import { act, renderWithProviders, screen, waitFor } from '../../../../../helpers/testUtils';
+import {
+  act,
+  renderWithProviders,
+  screen,
+  waitFor,
+  within,
+} from '../../../../../helpers/testUtils';
 
 let mockLatestDatasetSelectorTableProps: any = null;
 
@@ -13,6 +19,11 @@ const toText = (node: any): string => {
   if (node?.props?.children) return toText(node.props.children);
   return '';
 };
+
+let mockWorkspaceMounted = false;
+jest.mock('@/contexts/workspaceHostContext', () => ({
+  useWorkspaceHost: () => ({ mounted: mockWorkspaceMounted }),
+}));
 
 jest.mock('umi', () => ({
   __esModule: true,
@@ -202,6 +213,11 @@ jest.mock('antd', () => {
     Card,
     ConfigProvider,
     Drawer,
+    Modal: (props: any) => (
+      <div data-testid='workspace-modal'>
+        <Drawer {...props} onClose={props.onCancel} />
+      </div>
+    ),
     Input,
     Space,
     Tooltip,
@@ -297,6 +313,7 @@ describe('UnitgroupsSelectDrawer', () => {
   const UnitgroupsSelectDrawer = require('@/pages/Unitgroups/Components/select/drawer').default;
 
   beforeEach(() => {
+    mockWorkspaceMounted = false;
     jest.clearAllMocks();
   });
   it.each([
@@ -360,6 +377,30 @@ describe('UnitgroupsSelectDrawer', () => {
       expect(mockGetUnitGroupTableAll.mock.calls.at(-1)[3]).toBe(source);
     },
   );
+
+  it('closes an empty selection without sending a reference', async () => {
+    const onData = jest.fn();
+    renderWithProviders(<UnitgroupsSelectDrawer buttonType='text' lang='en' onData={onData} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Select' }));
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Submit' }),
+    );
+    expect(onData).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+  it('uses a body-mounted workspace modal and closes it without selecting a reference', async () => {
+    mockWorkspaceMounted = true;
+    const onData = jest.fn();
+    const Component = require('@/pages/Unitgroups/Components/select/drawer').default;
+    renderWithProviders(<Component buttonType='text' lang='en' onData={onData} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Select' }));
+    expect(screen.getByTestId('workspace-modal')).toContainElement(screen.getByRole('dialog'));
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'close' }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onData).not.toHaveBeenCalled();
+  });
 
   it('keeps submitted keywords independent when switching tabs', async () => {
     renderWithProviders(<UnitgroupsSelectDrawer buttonType='text' lang='en' onData={jest.fn()} />);

@@ -60,6 +60,46 @@ describe('WorkspaceForm primitives', () => {
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
 
+  it('renders grid variants, default actions, heading extras and an empty name preview', () => {
+    const remove = jest.fn();
+    const add = jest.fn();
+    const { container } = render(
+      <>
+        <FormSection extra={<button type='button'>Help</button>}>
+          <FormGrid>
+            <span>Two</span>
+          </FormGrid>
+        </FormSection>
+        <FormSection>
+          <FormGrid columns={3}>
+            <span>Three</span>
+          </FormGrid>
+        </FormSection>
+        <FormGrid paired>
+          <span>Paired</span>
+        </FormGrid>
+        <RepeatableItemCard title='Default removal' onRemove={remove}>
+          <span>Body</span>
+        </RepeatableItemCard>
+        <RepeatableItemCard title='Protected' onRemove={remove} canRemove={false}>
+          <span>Protected body</span>
+        </RepeatableItemCard>
+        <RepeatableAddButton onClick={add} />
+        <Form>
+          <CompositeNamePreview path={['absent']} lang='en' propertiesField='flowProperties' />
+        </Form>
+      </>,
+    );
+    expect(container.querySelector('.grid3')).toHaveTextContent('Three');
+    expect(container.querySelector('.grid2Paired')).toHaveTextContent('Paired');
+    expect(screen.getByRole('button', { name: 'Help' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('composite-name-preview')).not.toBeInTheDocument();
+  });
+
   it('previews composite multilingual names live from form values', async () => {
     let form: any;
     function Harness() {

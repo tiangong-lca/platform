@@ -2,6 +2,8 @@ import ModelContextInspector from '@/pages/LifeCycleModels/Components/studio/Mod
 import { buildPortSelectionUpdate } from '@/pages/LifeCycleModels/Components/toolbar/utils/editGraph';
 import { CANONICAL_CONTENT_LANGUAGE } from '@/services/general/contentLanguageRegistry';
 import { getProcessDetail } from '@/services/processes/api';
+import { getUnitData } from '@/services/general/util';
+import { genLifeCycleModelNodeName } from '@/services/lifeCycleModels/util';
 import { genProcessExchangeTableData, genProcessFromData } from '@/services/processes/util';
 import { getWorkspaceSnapshot, workspaceActions } from '@/services/workspace/workspaceStore';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -13,6 +15,12 @@ jest.mock('umi', () => ({
   useIntl: () => ({ formatMessage: ({ id }: any) => mockMessages[id] ?? id }),
 }));
 jest.mock('@/services/processes/api', () => ({ getProcessDetail: jest.fn() }));
+jest.mock('@/services/lifeCycleModels/util', () => ({
+  ...jest.requireActual('@/services/lifeCycleModels/util'),
+  genLifeCycleModelNodeName: jest.fn(
+    jest.requireActual('@/services/lifeCycleModels/util').genLifeCycleModelNodeName,
+  ),
+}));
 jest.mock('@/services/processes/util', () => ({
   ...jest.requireActual('@/services/processes/util'),
   genProcessFromData: jest.fn((data) => data),
@@ -375,4 +383,156 @@ it('rejects stale process responses after selection changes and reports recovera
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   fireEvent.click(within(screen.getByRole('alert')).getByRole('button', { name: 'Retry' }));
   await screen.findByRole('checkbox', { name: 'water' });
+});
+
+it.each(['Readable label', '-'])(
+  'falls back from unformatted node names to label or identity: %s',
+  (label) => {
+    (genLifeCycleModelNodeName as jest.Mock).mockReturnValueOnce('-');
+    show({
+      nodes: [{ ...node(), data: { ...node().data, label: text(label), version: undefined } }],
+      authoring: false,
+    });
+    expect(screen.getByText(label === '-' ? 'process' : label)).toBeVisible();
+    expect(screen.queryByText(/^v01/)).not.toBeInTheDocument();
+  },
+);
+
+it('normalizes repeated flow references and falls back to flow identity and empty version', async () => {
+  const ref = { '@refObjectId': 'product', 'common:shortDescription': text('-') };
+  (getProcessDetail as jest.Mock).mockResolvedValueOnce({
+    data: {
+      json: {
+        processDataSet: {
+          exchanges: {
+            exchange: [{ ...exchange('product', 'Output', true), referenceToFlowDataSet: [ref] }],
+          },
+        },
+      },
+    },
+  });
+  (getUnitData as jest.Mock).mockResolvedValueOnce(undefined);
+  const { callbacks } = show({ selectedNode: node() });
+  fireEvent.click(await screen.findByRole('button', { name: 'product' }));
+  expect(getWorkspaceSnapshot().peekStack[0]).toMatchObject({
+    id: 'product',
+    version: '',
+    label: 'product',
+  });
+  expect(callbacks.markDirty).not.toHaveBeenCalled();
+});
+
+it.each([undefined, { json: {} }])('recovers from missing process content: %j', async (data) => {
+  (getProcessDetail as jest.Mock).mockResolvedValueOnce({ data });
+  show({ selectedNode: node() });
+  if (!data) {
+    await screen.findByRole('alert');
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByRole('checkbox', { name: 'water' });
+  } else await screen.findByText('No data', { selector: '.ant-empty-description' });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(Boolean(screen.queryByRole('checkbox', { name: 'water' }))).toBe(!data);
+});
+
+it('uses empty target defaults, port-size defaults and sparse exchange metrics', async () => {
+  const sparse = {
+    '@dataSetInternalID': 'water',
+    exchangeDirection: 'Input',
+    referenceToFlowDataSet: undefined,
+  };
+  (getProcessDetail as jest.Mock).mockResolvedValueOnce({
+    data: { json: { processDataSet: { exchanges: { exchange: [sparse] } } } },
+  });
+  (genProcessExchangeTableData as jest.Mock).mockReturnValueOnce([
+    {
+      key: 'water',
+      referenceToFlowDataSetId: 'water',
+      referenceToFlowDataSet: 'water',
+      exchangeDirection: 'Input',
+    },
+  ]);
+  (getUnitData as jest.Mock).mockResolvedValueOnce(undefined);
+  (buildPortSelectionUpdate as jest.Mock).mockReturnValueOnce(null);
+  const selected = { ...node(), width: undefined, height: undefined, ports: undefined };
+  const { callbacks, container } = show({ selectedNode: selected });
+  await screen.findByRole('checkbox', { name: 'water' });
+  expect(screen.getByLabelText('pages.lifeCycleModel.targetAmount')).toHaveValue('');
+  expect(container.querySelector('dl')).toHaveTextContent('pages.lifeCycleModel.originalAmount0');
+  fireEvent.click(screen.getByRole('checkbox', { name: 'water' }));
+  expect(buildPortSelectionUpdate).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      selectedNode: expect.objectContaining({ size: { width: 350, height: 80 } }),
+    }),
+  );
+  expect(callbacks.markDirty).not.toHaveBeenCalled();
+});
+
+it('handles nodes without an identity or process reference and restores a collapsed inspector', async () => {
+  const { callbacks, rerender } = show({ open: false });
+  fireEvent.click(screen.getByRole('button', { name: 'Inspector' }));
+  expect(callbacks.onOpenChange).toHaveBeenCalledWith(true);
+  rerender(
+    <ModelContextInspector {...callbacks} selectedNode={{ id: '', data: undefined }} open />,
+  );
+  expect(getProcessDetail).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse inspector' }));
+  expect(callbacks.onOpenChange).toHaveBeenCalledWith(false);
+});
+
+it.each([undefined, null])(
+  'renders an uncalculated connection with missing endpoint details (%s)',
+  (unbalancedAmount) => {
+    show({
+      selectedEdge: {
+        id: 'edge',
+        data: { connection: { unbalancedAmount: unbalancedAmount as any } },
+      },
+      authoring: false,
+    });
+    expect(screen.getByText('Not calculated')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Delete edge' })).not.toBeInTheDocument();
+    expect(getProcessDetail).not.toHaveBeenCalled();
+  },
+);
+
+it('renders sparse edge exchange cards, surfaces failed endpoint reads and retries', async () => {
+  (getProcessDetail as jest.Mock).mockRejectedValueOnce(new Error('offline'));
+  (genProcessExchangeTableData as jest.Mock).mockReturnValueOnce([]).mockReturnValueOnce([]);
+  const edge = {
+    id: 'edge',
+    data: { node: { sourceProcessId: 'source', targetProcessId: 'target' }, connection: {} },
+  };
+  show({ selectedEdge: edge });
+  await screen.findByRole('alert');
+  fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+  await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  expect(screen.getAllByText('—').length).toBeGreaterThan(1);
+});
+
+it('ignores late rejected exchange reads after unmount', async () => {
+  let reject!: (error: Error) => void;
+  (getProcessDetail as jest.Mock).mockReturnValueOnce(
+    new Promise((_resolve, fail) => {
+      reject = fail;
+    }),
+  );
+  const { unmount } = show({ selectedNode: node() });
+  unmount();
+  await act(async () => reject(new Error('late')));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+it('blocks port mutations without a canvas node id and keeps non-reference view nodes read-only', async () => {
+  const { rerender, callbacks } = show({ selectedNode: { ...node(), id: '' } });
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'water' }));
+  expect(callbacks.markDirty).not.toHaveBeenCalled();
+  rerender(
+    <ModelContextInspector
+      {...callbacks}
+      selectedNode={{ ...node(), data: { ...node().data, quantitativeReference: '0' } }}
+      authoring={false}
+    />,
+  );
+  await screen.findByText('water');
+  expect(screen.queryByText('Reference process')).not.toBeInTheDocument();
 });

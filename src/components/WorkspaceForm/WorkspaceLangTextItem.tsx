@@ -1,6 +1,5 @@
 import { useAntdAppApi } from '@/contexts/AntdAppContext';
 import {
-  CANONICAL_CONTENT_LANGUAGE,
   getAuthoringLanguageOptions,
   getLanguageDisplayName,
   getLanguageShortLabel,
@@ -142,8 +141,8 @@ const WorkspaceLangTextItem: FC<Props> = ({
 
   useEffect(() => {
     if (!pendingFocusRef.current) return;
-    const container = rowsContainerRef.current;
-    if (!container) return;
+    // The wrapper stays mounted and React attaches its ref before this effect.
+    const container = rowsContainerRef.current!;
     const activeInput = container.querySelector<HTMLInputElement | HTMLTextAreaElement>(
       '[data-lang-active="true"] input, [data-lang-active="true"] textarea',
     );
@@ -173,9 +172,7 @@ const WorkspaceLangTextItem: FC<Props> = ({
   });
 
   const primaryEmptyLanguage =
-    effectiveDefaultLanguages[0] ??
-    getDefaultLanguagesForLocale(intl.locale)[0] ??
-    CANONICAL_CONTENT_LANGUAGE;
+    effectiveDefaultLanguages[0] ?? getDefaultLanguagesForLocale(intl.locale)[0];
 
   return (
     <Form.Item>

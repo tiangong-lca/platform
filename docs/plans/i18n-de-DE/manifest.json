@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "00583d0bc0f84c0374af3f5b73e915630fa830bd9d16755b0fb63c3c8904bca9",
+    "auditedInputDigest": "bc54a9a1673842d4b05f2b15f9c7bfa3843542f2540379483d04f20dc5b2d69f",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -75,7 +75,7 @@
     "activeDynamicKeyCount": 323,
     "reservedKeyCount": 922,
     "productionSourceFileCount": 589,
-    "literalReferenceCount": 5319,
+    "literalReferenceCount": 5317,
     "dynamicCallsiteCount": 38,
     "dynamicCallsiteSummaryCount": 38,
     "registeredDynamicCallsiteCount": 38,
@@ -15126,7 +15126,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 625,
+          "line": 623,
           "column": 12,
           "symbol": "ProcessExchangeGrid",
           "defaultMessage": "Add input",
@@ -15141,7 +15141,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 625,
+              "line": 623,
               "column": 12,
               "kind": "formatMessage"
             }
@@ -15209,7 +15209,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 636,
+          "line": 634,
           "column": 12,
           "symbol": "ProcessExchangeGrid",
           "defaultMessage": "Add output",
@@ -15224,7 +15224,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 636,
+              "line": 634,
               "column": 12,
               "kind": "formatMessage"
             }
@@ -15458,7 +15458,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-          "line": 106,
+          "line": 97,
           "column": 25,
           "symbol": "WorkspacePeekPanel",
           "defaultMessage": "Back",
@@ -15467,7 +15467,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-          "line": 112,
+          "line": 103,
           "column": 14,
           "symbol": "WorkspacePeekPanel",
           "defaultMessage": "Back",
@@ -15482,13 +15482,13 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-              "line": 106,
+              "line": 97,
               "column": 25,
               "kind": "formatMessage"
             },
             {
               "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-              "line": 112,
+              "line": 103,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -15674,7 +15674,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-          "line": 138,
+          "line": 129,
           "column": 23,
           "symbol": "WorkspacePeekPanel",
           "defaultMessage": "Close preview",
@@ -15689,7 +15689,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-              "line": 138,
+              "line": 129,
               "column": 23,
               "kind": "formatMessage"
             }
@@ -15982,7 +15982,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspaceOutlineRail.tsx",
-          "line": 121,
+          "line": 118,
           "column": 23,
           "symbol": "toggleLabel",
           "defaultMessage": null,
@@ -16134,7 +16134,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspaceOutlineRail.tsx",
-          "line": 239,
+          "line": 236,
           "column": 14,
           "symbol": "WorkspaceOutlineRail",
           "defaultMessage": "Compact mode shows essential fields. Switch to Pro for all fields.",
@@ -16149,7 +16149,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/WorkspaceOutlineRail.tsx",
-              "line": 239,
+              "line": 236,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -16217,7 +16217,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 683,
+          "line": 674,
           "column": 18,
           "symbol": "ProcessExchangeGrid",
           "defaultMessage": "Confirm",
@@ -16232,7 +16232,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 683,
+              "line": 674,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -16300,7 +16300,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 454,
+          "line": 452,
           "column": 24,
           "symbol": "detailsLabel",
           "defaultMessage": "Details",
@@ -16309,8 +16309,8 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 262,
-          "column": 19,
+          "line": 261,
+          "column": 29,
           "symbol": "propertyColumns",
           "defaultMessage": "Details",
           "defaultMessageExpression": null
@@ -16318,8 +16318,8 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 315,
-          "column": 19,
+          "line": 314,
+          "column": 29,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Details",
           "defaultMessageExpression": null
@@ -16333,20 +16333,20 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 454,
+              "line": 452,
               "column": 24,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 262,
-              "column": 19,
+              "line": 261,
+              "column": 29,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 315,
-              "column": 19,
+              "line": 314,
+              "column": 29,
               "kind": "formatMessage"
             }
           ]
@@ -17003,7 +17003,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 126,
+          "line": 125,
           "column": 19,
           "symbol": "search",
           "defaultMessage": "Flow",
@@ -17012,7 +17012,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 491,
+          "line": 489,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": "Flow",
@@ -17033,13 +17033,13 @@
             },
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 126,
+              "line": 125,
               "column": 19,
               "kind": "formatMessage"
             },
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 491,
+              "line": 489,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -17199,7 +17199,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1498,
+          "line": 1495,
           "column": 9,
           "symbol": "title",
           "defaultMessage": null,
@@ -17614,7 +17614,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 732,
+          "line": 723,
           "column": 34,
           "symbol": "ProcessExchangeGrid",
           "defaultMessage": "Exchanges",
@@ -17629,7 +17629,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 732,
+              "line": 723,
               "column": 34,
               "kind": "formatMessage"
             }
@@ -17697,7 +17697,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspaceOutlineRail.tsx",
-          "line": 121,
+          "line": 118,
           "column": 23,
           "symbol": "toggleLabel",
           "defaultMessage": null,
@@ -17849,7 +17849,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-          "line": 194,
+          "line": 196,
           "column": 17,
           "symbol": "WorkspacePeekPanel",
           "defaultMessage": "Hide full details",
@@ -17864,7 +17864,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-              "line": 194,
+              "line": 196,
               "column": 17,
               "kind": "formatMessage"
             }
@@ -17932,7 +17932,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 709,
+          "line": 700,
           "column": 43,
           "symbol": "ProcessExchangeGrid",
           "defaultMessage": "Inputs",
@@ -17947,7 +17947,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 709,
+              "line": 700,
               "column": 43,
               "kind": "formatMessage"
             }
@@ -18152,7 +18152,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 821,
+          "line": 820,
           "column": 27,
           "symbol": "runCheck",
           "defaultMessage": null,
@@ -18179,7 +18179,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 166,
+          "line": 165,
           "column": 16,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -18188,7 +18188,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 239,
+          "line": 238,
           "column": 18,
           "symbol": "ModelResultsPanel",
           "defaultMessage": null,
@@ -18701,7 +18701,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspaceOutlineRail.tsx",
-          "line": 117,
+          "line": 114,
           "column": 25,
           "symbol": "sectionsTitle",
           "defaultMessage": "Sections",
@@ -18716,7 +18716,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/WorkspaceOutlineRail.tsx",
-              "line": 117,
+              "line": 114,
               "column": 25,
               "kind": "formatMessage"
             }
@@ -18784,7 +18784,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 709,
+          "line": 700,
           "column": 134,
           "symbol": "ProcessExchangeGrid",
           "defaultMessage": "Outputs",
@@ -18799,7 +18799,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 709,
+              "line": 700,
               "column": 134,
               "kind": "formatMessage"
             }
@@ -18867,7 +18867,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 692,
+          "line": 683,
           "column": 14,
           "symbol": "ProcessExchangeGrid",
           "defaultMessage": "Paste tab-separated data",
@@ -18882,7 +18882,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 692,
+              "line": 683,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -18950,7 +18950,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 654,
+          "line": 652,
           "column": 30,
           "symbol": "ProcessExchangeGrid",
           "defaultMessage": "Copy rows from a spreadsheet and paste them here.",
@@ -18965,7 +18965,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 654,
+              "line": 652,
               "column": 30,
               "kind": "formatMessage"
             }
@@ -19033,17 +19033,8 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 662,
+          "line": 660,
           "column": 26,
-          "symbol": "ProcessExchangeGrid",
-          "defaultMessage": "Could not read the pasted data. Check the column format.",
-          "defaultMessageExpression": null
-        },
-        {
-          "kind": "formatMessage",
-          "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 675,
-          "column": 23,
           "symbol": "ProcessExchangeGrid",
           "defaultMessage": "Could not read the pasted data. Check the column format.",
           "defaultMessageExpression": null
@@ -19057,14 +19048,8 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 662,
+              "line": 660,
               "column": 26,
-              "kind": "formatMessage"
-            },
-            {
-              "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 675,
-              "column": 23,
               "kind": "formatMessage"
             }
           ]
@@ -19149,7 +19134,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-          "line": 88,
+          "line": 79,
           "column": 19,
           "symbol": "WorkspacePeekPanel",
           "defaultMessage": "Quick preview",
@@ -19185,7 +19170,7 @@
             },
             {
               "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-              "line": 88,
+              "line": 79,
               "column": 19,
               "kind": "formatMessage"
             }
@@ -19544,7 +19529,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-          "line": 173,
+          "line": 175,
           "column": 16,
           "symbol": "WorkspacePeekPanel",
           "defaultMessage": "Open in tab",
@@ -19577,7 +19562,7 @@
             },
             {
               "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-              "line": 173,
+              "line": 175,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -19870,7 +19855,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspaceOutlineRail.tsx",
-          "line": 256,
+          "line": 253,
           "column": 23,
           "symbol": "WorkspaceOutlineRail",
           "defaultMessage": "Resize sidebar",
@@ -19885,7 +19870,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/WorkspaceOutlineRail.tsx",
-              "line": 256,
+              "line": 253,
               "column": 23,
               "kind": "formatMessage"
             }
@@ -20063,7 +20048,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 169,
+          "line": 168,
           "column": 14,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -20072,7 +20057,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 242,
+          "line": 241,
           "column": 16,
           "symbol": "ModelResultsPanel",
           "defaultMessage": null,
@@ -20223,7 +20208,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/EntityWorkspaceShell.tsx",
-          "line": 786,
+          "line": 785,
           "column": 20,
           "symbol": "EntityWorkspaceShell",
           "defaultMessage": "Save",
@@ -20244,7 +20229,7 @@
             },
             {
               "path": "src/components/EntityWorkspace/EntityWorkspaceShell.tsx",
-              "line": 786,
+              "line": 785,
               "column": 20,
               "kind": "formatMessage"
             }
@@ -21297,7 +21282,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-          "line": 198,
+          "line": 200,
           "column": 17,
           "symbol": "WorkspacePeekPanel",
           "defaultMessage": "Show full details",
@@ -21312,7 +21297,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/WorkspacePeekPanel.tsx",
-              "line": 198,
+              "line": 200,
               "column": 17,
               "kind": "formatMessage"
             }
@@ -21449,7 +21434,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 376,
+          "line": 375,
           "column": 29,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -21646,7 +21631,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1559,
+          "line": 1556,
           "column": 24,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -21981,7 +21966,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1732,
+          "line": 1729,
           "column": 20,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -22335,7 +22320,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 206,
+          "line": 205,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": null,
@@ -22629,7 +22614,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 393,
+          "line": 392,
           "column": 27,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -22638,7 +22623,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 396,
+          "line": 395,
           "column": 28,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -22776,7 +22761,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1565,
+          "line": 1562,
           "column": 22,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -22845,7 +22830,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 321,
+          "line": 320,
           "column": 16,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -23070,7 +23055,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 338,
+          "line": 337,
           "column": 24,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -23226,7 +23211,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 260,
+          "line": 259,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": null,
@@ -23295,7 +23280,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 248,
+          "line": 247,
           "column": 24,
           "symbol": "ModelResultsPanel",
           "defaultMessage": null,
@@ -23580,7 +23565,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1584,
+          "line": 1581,
           "column": 16,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -23708,7 +23693,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 193,
+          "line": 192,
           "column": 14,
           "symbol": "renderHeroAndDetail",
           "defaultMessage": null,
@@ -23786,7 +23771,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 332,
+          "line": 331,
           "column": 26,
           "symbol": "ModelResultsPanel",
           "defaultMessage": null,
@@ -23855,7 +23840,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 325,
+          "line": 324,
           "column": 16,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -23993,7 +23978,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 223,
+          "line": 222,
           "column": 14,
           "symbol": "previousNotice",
           "defaultMessage": null,
@@ -24062,7 +24047,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 121,
+          "line": 120,
           "column": 11,
           "symbol": "heading",
           "defaultMessage": null,
@@ -24140,7 +24125,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 246,
+          "line": 245,
           "column": 18,
           "symbol": "columns",
           "defaultMessage": null,
@@ -24149,7 +24134,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 293,
+          "line": 292,
           "column": 16,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -24230,7 +24215,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 884,
+          "line": 883,
           "column": 11,
           "symbol": "runCheck",
           "defaultMessage": null,
@@ -24404,7 +24389,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 268,
+          "line": 267,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": null,
@@ -24473,7 +24458,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1572,
+          "line": 1569,
           "column": 24,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -24482,7 +24467,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 230,
+          "line": 229,
           "column": 19,
           "symbol": "ModelResultsPanel",
           "defaultMessage": null,
@@ -24610,7 +24595,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1726,
+          "line": 1723,
           "column": 20,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -24619,7 +24604,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1752,
+          "line": 1749,
           "column": 18,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -25111,7 +25096,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 213,
+          "line": 212,
           "column": 19,
           "symbol": "searchInput",
           "defaultMessage": null,
@@ -25120,7 +25105,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 214,
+          "line": 213,
           "column": 20,
           "symbol": "searchInput",
           "defaultMessage": null,
@@ -25189,7 +25174,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 120,
+          "line": 119,
           "column": 11,
           "symbol": "heading",
           "defaultMessage": null,
@@ -25621,7 +25606,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 276,
+          "line": 275,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": null,
@@ -25818,7 +25803,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1553,
+          "line": 1550,
           "column": 25,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -25946,7 +25931,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/WorkspaceOutlineRail.tsx",
-          "line": 245,
+          "line": 242,
           "column": 14,
           "symbol": "WorkspaceOutlineRail",
           "defaultMessage": "Switch to Pro",
@@ -25961,7 +25946,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/WorkspaceOutlineRail.tsx",
-              "line": 245,
+              "line": 242,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -29266,7 +29251,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-          "line": 158,
+          "line": 157,
           "column": 28,
           "symbol": "addLanguageLabel",
           "defaultMessage": "Add language",
@@ -29281,7 +29266,7 @@
           "locations": [
             {
               "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-              "line": 158,
+              "line": 157,
               "column": 28,
               "kind": "formatMessage"
             }
@@ -29349,7 +29334,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-          "line": 170,
+          "line": 169,
           "column": 28,
           "symbol": "collapseAllLabel",
           "defaultMessage": "Single-language view",
@@ -29364,7 +29349,7 @@
           "locations": [
             {
               "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-              "line": 170,
+              "line": 169,
               "column": 28,
               "kind": "formatMessage"
             }
@@ -29432,7 +29417,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-          "line": 166,
+          "line": 165,
           "column": 26,
           "symbol": "expandAllLabel",
           "defaultMessage": "Show all languages",
@@ -29447,7 +29432,7 @@
           "locations": [
             {
               "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-              "line": 166,
+              "line": 165,
               "column": 26,
               "kind": "formatMessage"
             }
@@ -29515,7 +29500,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-          "line": 162,
+          "line": 161,
           "column": 31,
           "symbol": "removeLanguageLabel",
           "defaultMessage": "Remove language",
@@ -29530,7 +29515,7 @@
           "locations": [
             {
               "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-              "line": 162,
+              "line": 161,
               "column": 31,
               "kind": "formatMessage"
             }
@@ -40185,7 +40170,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/index.tsx",
-          "line": 258,
+          "line": 250,
           "column": 10,
           "symbol": "CompositeNamePreview",
           "defaultMessage": "Full name preview",
@@ -40200,7 +40185,7 @@
           "locations": [
             {
               "path": "src/components/WorkspaceForm/index.tsx",
-              "line": 258,
+              "line": 250,
               "column": 10,
               "kind": "formatMessage"
             }
@@ -40268,7 +40253,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/index.tsx",
-          "line": 50,
+          "line": 42,
           "column": 27,
           "symbol": "onThisPageLabel",
           "defaultMessage": "On this page",
@@ -40283,7 +40268,7 @@
           "locations": [
             {
               "path": "src/components/WorkspaceForm/index.tsx",
-              "line": 50,
+              "line": 42,
               "column": 27,
               "kind": "formatMessage"
             }
@@ -51314,7 +51299,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 436,
+          "line": 516,
           "column": 13,
           "symbol": "handleSubmit",
           "defaultMessage": "Data saved successfully.",
@@ -51329,7 +51314,7 @@
           "locations": [
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 436,
+              "line": 516,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -54662,7 +54647,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 352,
+          "line": 348,
           "column": 9,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Short description",
@@ -54677,7 +54662,7 @@
           "locations": [
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 352,
+              "line": 348,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -54745,7 +54730,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 331,
+          "line": 327,
           "column": 16,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Type",
@@ -54760,7 +54745,7 @@
           "locations": [
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 331,
+              "line": 327,
               "column": 16,
               "kind": "FormattedMessage"
             }
@@ -54828,7 +54813,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 338,
+          "line": 334,
           "column": 16,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "URI",
@@ -54843,7 +54828,7 @@
           "locations": [
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 338,
+              "line": 334,
               "column": 16,
               "kind": "FormattedMessage"
             }
@@ -64409,9 +64394,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/edit.tsx",
-          "line": 1059,
-          "column": 13,
-          "symbol": "editorActions",
+          "line": 1054,
+          "column": 11,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Cancel",
           "defaultMessageExpression": null
         },
@@ -64436,9 +64421,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/edit.tsx",
-          "line": 887,
-          "column": 13,
-          "symbol": "editorActions",
+          "line": 882,
+          "column": 11,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Cancel",
           "defaultMessageExpression": null
         },
@@ -64463,9 +64448,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/edit.tsx",
-          "line": 1063,
-          "column": 13,
-          "symbol": "editorActions",
+          "line": 1058,
+          "column": 11,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Cancel",
           "defaultMessageExpression": null
         },
@@ -64562,9 +64547,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1560,
-          "column": 13,
-          "symbol": "editorActions",
+          "line": 1551,
+          "column": 11,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Cancel",
           "defaultMessageExpression": null
         },
@@ -64634,9 +64619,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 929,
-          "column": 13,
-          "symbol": "editorActions",
+          "line": 1019,
+          "column": 11,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Cancel",
           "defaultMessageExpression": null
         },
@@ -64661,9 +64646,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/edit.tsx",
-          "line": 976,
-          "column": 13,
-          "symbol": "editorActions",
+          "line": 971,
+          "column": 11,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Cancel",
           "defaultMessageExpression": null
         },
@@ -64739,8 +64724,8 @@
             },
             {
               "path": "src/pages/Contacts/Components/edit.tsx",
-              "line": 1059,
-              "column": 13,
+              "line": 1054,
+              "column": 11,
               "kind": "FormattedMessage"
             },
             {
@@ -64757,8 +64742,8 @@
             },
             {
               "path": "src/pages/Flowproperties/Components/edit.tsx",
-              "line": 887,
-              "column": 13,
+              "line": 882,
+              "column": 11,
               "kind": "FormattedMessage"
             },
             {
@@ -64775,8 +64760,8 @@
             },
             {
               "path": "src/pages/Flows/Components/edit.tsx",
-              "line": 1063,
-              "column": 13,
+              "line": 1058,
+              "column": 11,
               "kind": "FormattedMessage"
             },
             {
@@ -64841,8 +64826,8 @@
             },
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1560,
-              "column": 13,
+              "line": 1551,
+              "column": 11,
               "kind": "FormattedMessage"
             },
             {
@@ -64883,8 +64868,8 @@
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 929,
-              "column": 13,
+              "line": 1019,
+              "column": 11,
               "kind": "FormattedMessage"
             },
             {
@@ -64901,8 +64886,8 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/edit.tsx",
-              "line": 976,
-              "column": 13,
+              "line": 971,
+              "column": 11,
               "kind": "FormattedMessage"
             },
             {
@@ -64987,7 +64972,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/EntityWorkspaceShell.tsx",
-          "line": 752,
+          "line": 751,
           "column": 20,
           "symbol": "EntityWorkspaceShell",
           "defaultMessage": "Data Check",
@@ -64996,34 +64981,34 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/edit.tsx",
-          "line": 1022,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 1017,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Data Check",
           "defaultMessageExpression": null
         },
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/edit.tsx",
-          "line": 857,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 852,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Data Check",
           "defaultMessageExpression": null
         },
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/edit.tsx",
-          "line": 1033,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 1028,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Data Check",
           "defaultMessageExpression": null
         },
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1605,
+          "line": 1602,
           "column": 16,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -65041,27 +65026,27 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1537,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 1528,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Data Check",
           "defaultMessageExpression": null
         },
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 900,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 980,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Data Check",
           "defaultMessageExpression": null
         },
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/edit.tsx",
-          "line": 947,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 942,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Data Check",
           "defaultMessageExpression": null
         }
@@ -65074,26 +65059,26 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/EntityWorkspaceShell.tsx",
-              "line": 752,
+              "line": 751,
               "column": 20,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/Contacts/Components/edit.tsx",
-              "line": 1022,
-              "column": 11,
+              "line": 1017,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Flowproperties/Components/edit.tsx",
-              "line": 857,
-              "column": 11,
+              "line": 852,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Flows/Components/edit.tsx",
-              "line": 1033,
-              "column": 11,
+              "line": 1028,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -65104,20 +65089,20 @@
             },
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1537,
-              "column": 11,
+              "line": 1528,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 900,
-              "column": 11,
+              "line": 980,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Unitgroups/Components/edit.tsx",
-              "line": 947,
-              "column": 11,
+              "line": 942,
+              "column": 9,
               "kind": "FormattedMessage"
             }
           ]
@@ -65211,7 +65196,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 804,
+          "line": 803,
           "column": 30,
           "symbol": "runCheck",
           "defaultMessage": null,
@@ -65220,7 +65205,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 860,
+          "line": 859,
           "column": 27,
           "symbol": "runCheck",
           "defaultMessage": null,
@@ -65265,7 +65250,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 640,
+          "line": 720,
           "column": 13,
           "symbol": "validationHint",
           "defaultMessage": "Data check failed, please check the data!",
@@ -65331,7 +65316,7 @@
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 640,
+              "line": 720,
               "column": 13,
               "kind": "formatMessage"
             },
@@ -65542,7 +65527,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 627,
+          "line": 707,
           "column": 11,
           "symbol": "handleCheckData",
           "defaultMessage": "Data validation passed.",
@@ -65596,7 +65581,7 @@
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 627,
+              "line": 707,
               "column": 11,
               "kind": "formatMessage"
             },
@@ -65724,7 +65709,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 324,
+          "line": 320,
           "column": 15,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Clear",
@@ -65769,7 +65754,7 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 324,
+              "line": 320,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -67104,7 +67089,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/index.tsx",
-          "line": 186,
+          "line": 178,
           "column": 5,
           "symbol": "resolvedRemoveLabel",
           "defaultMessage": "Delete",
@@ -67494,7 +67479,7 @@
             },
             {
               "path": "src/components/WorkspaceForm/index.tsx",
-              "line": 186,
+              "line": 178,
               "column": 5,
               "kind": "formatMessage"
             },
@@ -68486,7 +68471,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/edit.tsx",
-          "line": 1163,
+          "line": 1155,
           "column": 27,
           "symbol": "ContactEditor",
           "defaultMessage": "Edit",
@@ -68495,7 +68480,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/edit.tsx",
-          "line": 1174,
+          "line": 1166,
           "column": 13,
           "symbol": "ContactEditor",
           "defaultMessage": "Edit",
@@ -68504,7 +68489,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/view.tsx",
-          "line": 552,
+          "line": 551,
           "column": 17,
           "symbol": "ContactViewer",
           "defaultMessage": "Edit",
@@ -68513,7 +68498,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/edit.tsx",
-          "line": 992,
+          "line": 984,
           "column": 25,
           "symbol": "FlowpropertiesEditor",
           "defaultMessage": "Edit",
@@ -68522,7 +68507,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/edit.tsx",
-          "line": 1003,
+          "line": 995,
           "column": 15,
           "symbol": "FlowpropertiesEditor",
           "defaultMessage": "Edit",
@@ -68531,7 +68516,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/view.tsx",
-          "line": 557,
+          "line": 556,
           "column": 17,
           "symbol": "FlowpropertyViewer",
           "defaultMessage": "Edit",
@@ -68540,7 +68525,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/edit.tsx",
-          "line": 1177,
+          "line": 1169,
           "column": 25,
           "symbol": "FlowsEditor",
           "defaultMessage": "Edit",
@@ -68549,7 +68534,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/edit.tsx",
-          "line": 1188,
+          "line": 1180,
           "column": 15,
           "symbol": "FlowsEditor",
           "defaultMessage": "Edit",
@@ -68558,7 +68543,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/edit.tsx",
-          "line": 1215,
+          "line": 1211,
           "column": 18,
           "symbol": "FlowsEditor",
           "defaultMessage": "Edit",
@@ -68585,7 +68570,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 957,
+          "line": 955,
           "column": 17,
           "symbol": "FlowsViewer",
           "defaultMessage": "Edit",
@@ -68621,7 +68606,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 185,
+          "line": 184,
           "column": 16,
           "symbol": "renderHeroAndDetail",
           "defaultMessage": null,
@@ -68630,7 +68615,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultsPanel.tsx",
-          "line": 323,
+          "line": 322,
           "column": 28,
           "symbol": "ModelResultsPanel",
           "defaultMessage": null,
@@ -68639,7 +68624,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1782,
+          "line": 1770,
           "column": 27,
           "symbol": "ProcessEditor",
           "defaultMessage": "Edit",
@@ -68648,7 +68633,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1793,
+          "line": 1781,
           "column": 17,
           "symbol": "ProcessEditor",
           "defaultMessage": "Edit",
@@ -68693,7 +68678,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 2203,
+          "line": 2201,
           "column": 17,
           "symbol": "ProcessViewer",
           "defaultMessage": "Edit",
@@ -68702,7 +68687,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 1041,
+          "line": 1130,
           "column": 27,
           "symbol": "SourceEditor",
           "defaultMessage": "Edit",
@@ -68711,7 +68696,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 1052,
+          "line": 1141,
           "column": 13,
           "symbol": "SourceEditor",
           "defaultMessage": "Edit",
@@ -68720,7 +68705,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/view.tsx",
-          "line": 547,
+          "line": 546,
           "column": 17,
           "symbol": "SourceViewer",
           "defaultMessage": "Edit",
@@ -68729,7 +68714,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/edit.tsx",
-          "line": 1089,
+          "line": 1081,
           "column": 15,
           "symbol": "UnitGroupEditor",
           "defaultMessage": "Edit",
@@ -68738,7 +68723,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/edit.tsx",
-          "line": 1102,
+          "line": 1094,
           "column": 13,
           "symbol": "UnitGroupEditor",
           "defaultMessage": "Edit",
@@ -68765,7 +68750,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/view.tsx",
-          "line": 660,
+          "line": 659,
           "column": 17,
           "symbol": "UnitGroupViewer",
           "defaultMessage": "Edit",
@@ -68795,55 +68780,55 @@
             },
             {
               "path": "src/pages/Contacts/Components/edit.tsx",
-              "line": 1163,
+              "line": 1155,
               "column": 27,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Contacts/Components/edit.tsx",
-              "line": 1174,
+              "line": 1166,
               "column": 13,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Contacts/Components/view.tsx",
-              "line": 552,
+              "line": 551,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Flowproperties/Components/edit.tsx",
-              "line": 992,
+              "line": 984,
               "column": 25,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Flowproperties/Components/edit.tsx",
-              "line": 1003,
+              "line": 995,
               "column": 15,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Flowproperties/Components/view.tsx",
-              "line": 557,
+              "line": 556,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Flows/Components/edit.tsx",
-              "line": 1177,
+              "line": 1169,
               "column": 25,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Flows/Components/edit.tsx",
-              "line": 1188,
+              "line": 1180,
               "column": 15,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Flows/Components/edit.tsx",
-              "line": 1215,
+              "line": 1211,
               "column": 18,
               "kind": "FormattedMessage"
             },
@@ -68861,7 +68846,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 957,
+              "line": 955,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -68879,13 +68864,13 @@
             },
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1782,
+              "line": 1770,
               "column": 27,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1793,
+              "line": 1781,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -68915,37 +68900,37 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 2203,
+              "line": 2201,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 1041,
+              "line": 1130,
               "column": 27,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 1052,
+              "line": 1141,
               "column": 13,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Sources/Components/view.tsx",
-              "line": 547,
+              "line": 546,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Unitgroups/Components/edit.tsx",
-              "line": 1089,
+              "line": 1081,
               "column": 15,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Unitgroups/Components/edit.tsx",
-              "line": 1102,
+              "line": 1094,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -68963,7 +68948,7 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/view.tsx",
-              "line": 660,
+              "line": 659,
               "column": 17,
               "kind": "FormattedMessage"
             }
@@ -69114,7 +69099,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 416,
+          "line": 414,
           "column": 14,
           "symbol": "directionOptions",
           "defaultMessage": "Input",
@@ -69210,7 +69195,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 416,
+              "line": 414,
               "column": 14,
               "kind": "formatMessage"
             },
@@ -69332,7 +69317,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/components/WorkspaceForm/index.tsx",
-          "line": 223,
+          "line": 215,
           "column": 19,
           "symbol": "RepeatableAddButton",
           "defaultMessage": "Add",
@@ -69449,7 +69434,7 @@
             },
             {
               "path": "src/components/WorkspaceForm/index.tsx",
-              "line": 223,
+              "line": 215,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -71095,7 +71080,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1733,
+          "line": 1721,
           "column": 15,
           "symbol": "ProcessEditor",
           "defaultMessage": "Process information",
@@ -71104,7 +71089,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 2126,
+          "line": 2124,
           "column": 15,
           "symbol": "ProcessViewer",
           "defaultMessage": "Process information",
@@ -71119,13 +71104,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1733,
+              "line": 1721,
               "column": 15,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 2126,
+              "line": 2124,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -71416,7 +71401,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1752,
+          "line": 1740,
           "column": 15,
           "symbol": "ProcessEditor",
           "defaultMessage": "Model Results",
@@ -71425,7 +71410,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1768,
+          "line": 1756,
           "column": 15,
           "symbol": "ProcessEditor",
           "defaultMessage": "Model Results",
@@ -71434,7 +71419,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 2145,
+          "line": 2143,
           "column": 15,
           "symbol": "ProcessViewer",
           "defaultMessage": "Model Results",
@@ -71461,19 +71446,19 @@
             },
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1752,
+              "line": 1740,
               "column": 15,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1768,
+              "line": 1756,
               "column": 15,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 2145,
+              "line": 2143,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -72289,7 +72274,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 420,
+          "line": 418,
           "column": 14,
           "symbol": "directionOptions",
           "defaultMessage": "Output",
@@ -72385,7 +72370,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 420,
+              "line": 418,
               "column": 14,
               "kind": "formatMessage"
             },
@@ -72548,7 +72533,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 214,
+          "line": 213,
           "column": 16,
           "symbol": "FlowCell",
           "defaultMessage": "Reselect",
@@ -72602,7 +72587,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 288,
+          "line": 284,
           "column": 27,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Reselect",
@@ -72617,7 +72602,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 214,
+              "line": 213,
               "column": 16,
               "kind": "formatMessage"
             },
@@ -72653,7 +72638,7 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 288,
+              "line": 284,
               "column": 27,
               "kind": "FormattedMessage"
             }
@@ -72721,9 +72706,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/edit.tsx",
-          "line": 892,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 887,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Reset",
           "defaultMessageExpression": null
         }
@@ -72736,8 +72721,8 @@
           "locations": [
             {
               "path": "src/pages/Flowproperties/Components/edit.tsx",
-              "line": 892,
-              "column": 11,
+              "line": 887,
+              "column": 9,
               "kind": "FormattedMessage"
             }
           ]
@@ -72813,7 +72798,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1616,
+          "line": 1613,
           "column": 18,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -72831,9 +72816,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1547,
-          "column": 15,
-          "symbol": "editorActions",
+          "line": 1538,
+          "column": 13,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Submit for Review",
           "defaultMessageExpression": null
         }
@@ -72858,8 +72843,8 @@
             },
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1547,
-              "column": 15,
+              "line": 1538,
+              "column": 13,
               "kind": "FormattedMessage"
             }
           ]
@@ -72962,9 +72947,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/edit.tsx",
-          "line": 1073,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 1066,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Save",
           "defaultMessageExpression": null
         },
@@ -72980,9 +72965,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/edit.tsx",
-          "line": 902,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 895,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Save",
           "defaultMessageExpression": null
         },
@@ -72998,9 +72983,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/edit.tsx",
-          "line": 1078,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 1071,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Save",
           "defaultMessageExpression": null
         },
@@ -73052,9 +73037,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1576,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 1565,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Save",
           "defaultMessageExpression": null
         },
@@ -73088,9 +73073,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 943,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 1033,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Save",
           "defaultMessageExpression": null
         },
@@ -73106,9 +73091,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/edit.tsx",
-          "line": 990,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 983,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Save",
           "defaultMessageExpression": null
         },
@@ -73163,8 +73148,8 @@
             },
             {
               "path": "src/pages/Contacts/Components/edit.tsx",
-              "line": 1073,
-              "column": 11,
+              "line": 1066,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -73175,8 +73160,8 @@
             },
             {
               "path": "src/pages/Flowproperties/Components/edit.tsx",
-              "line": 902,
-              "column": 11,
+              "line": 895,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -73187,8 +73172,8 @@
             },
             {
               "path": "src/pages/Flows/Components/edit.tsx",
-              "line": 1078,
-              "column": 11,
+              "line": 1071,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -73223,8 +73208,8 @@
             },
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1576,
-              "column": 11,
+              "line": 1565,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -73247,8 +73232,8 @@
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 943,
-              "column": 11,
+              "line": 1033,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -73259,8 +73244,8 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/edit.tsx",
-              "line": 990,
-              "column": 11,
+              "line": 983,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -73482,7 +73467,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 131,
+          "line": 130,
           "column": 20,
           "symbol": "search",
           "defaultMessage": "Select",
@@ -73587,7 +73572,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 131,
+              "line": 130,
               "column": 20,
               "kind": "formatMessage"
             },
@@ -73972,9 +73957,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/edit.tsx",
-          "line": 1029,
-          "column": 13,
-          "symbol": "editorActions",
+          "line": 1024,
+          "column": 11,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Sync to Open Data",
           "defaultMessageExpression": null
         }
@@ -73993,8 +73978,8 @@
             },
             {
               "path": "src/pages/Contacts/Components/edit.tsx",
-              "line": 1029,
-              "column": 13,
+              "line": 1024,
+              "column": 11,
               "kind": "FormattedMessage"
             }
           ]
@@ -74168,9 +74153,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/edit.tsx",
-          "line": 1055,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 1050,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Update Reference",
           "defaultMessageExpression": null
         },
@@ -74186,9 +74171,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/edit.tsx",
-          "line": 882,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 877,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Update Reference",
           "defaultMessageExpression": null
         },
@@ -74204,9 +74189,9 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/edit.tsx",
-          "line": 1058,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 1053,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Update Reference",
           "defaultMessageExpression": null
         },
@@ -74222,7 +74207,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1596,
+          "line": 1593,
           "column": 16,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -74249,18 +74234,18 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1555,
-          "column": 13,
-          "symbol": "editorActions",
+          "line": 1546,
+          "column": 11,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Update Reference",
           "defaultMessageExpression": null
         },
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 925,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 1015,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Update Reference",
           "defaultMessageExpression": null
         },
@@ -74276,16 +74261,16 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/edit.tsx",
-          "line": 972,
-          "column": 11,
-          "symbol": "editorActions",
+          "line": 967,
+          "column": 9,
+          "symbol": "editorActionButtons",
           "defaultMessage": "Update Reference",
           "defaultMessageExpression": null
         },
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 299,
+          "line": 295,
           "column": 15,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Update Reference",
@@ -74306,8 +74291,8 @@
             },
             {
               "path": "src/pages/Contacts/Components/edit.tsx",
-              "line": 1055,
-              "column": 11,
+              "line": 1050,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -74318,8 +74303,8 @@
             },
             {
               "path": "src/pages/Flowproperties/Components/edit.tsx",
-              "line": 882,
-              "column": 11,
+              "line": 877,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -74330,8 +74315,8 @@
             },
             {
               "path": "src/pages/Flows/Components/edit.tsx",
-              "line": 1058,
-              "column": 11,
+              "line": 1053,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -74354,14 +74339,14 @@
             },
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1555,
-              "column": 13,
+              "line": 1546,
+              "column": 11,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 925,
-              "column": 11,
+              "line": 1015,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -74372,13 +74357,13 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/edit.tsx",
-              "line": 972,
-              "column": 11,
+              "line": 967,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 299,
+              "line": 295,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -74529,7 +74514,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/view.tsx",
-          "line": 526,
+          "line": 525,
           "column": 31,
           "symbol": "ContactViewer",
           "defaultMessage": "View",
@@ -74538,7 +74523,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/view.tsx",
-          "line": 533,
+          "line": 532,
           "column": 13,
           "symbol": "ContactViewer",
           "defaultMessage": "View",
@@ -74547,7 +74532,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/view.tsx",
-          "line": 525,
+          "line": 524,
           "column": 31,
           "symbol": "FlowpropertyViewer",
           "defaultMessage": "View",
@@ -74556,7 +74541,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/view.tsx",
-          "line": 532,
+          "line": 531,
           "column": 13,
           "symbol": "FlowpropertyViewer",
           "defaultMessage": "View",
@@ -74583,7 +74568,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 931,
+          "line": 929,
           "column": 31,
           "symbol": "FlowsViewer",
           "defaultMessage": "View",
@@ -74592,7 +74577,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 938,
+          "line": 936,
           "column": 13,
           "symbol": "FlowsViewer",
           "defaultMessage": "View",
@@ -74646,7 +74631,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 2161,
+          "line": 2159,
           "column": 31,
           "symbol": "ProcessViewer",
           "defaultMessage": "View",
@@ -74655,7 +74640,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 2175,
+          "line": 2173,
           "column": 32,
           "symbol": "ProcessViewer",
           "defaultMessage": "View",
@@ -74664,7 +74649,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 2179,
+          "line": 2177,
           "column": 32,
           "symbol": "ProcessViewer",
           "defaultMessage": "View",
@@ -74673,7 +74658,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 2184,
+          "line": 2182,
           "column": 13,
           "symbol": "ProcessViewer",
           "defaultMessage": "View",
@@ -74682,7 +74667,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/view.tsx",
-          "line": 522,
+          "line": 521,
           "column": 31,
           "symbol": "SourceViewer",
           "defaultMessage": "View",
@@ -74691,7 +74676,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/view.tsx",
-          "line": 529,
+          "line": 528,
           "column": 13,
           "symbol": "SourceViewer",
           "defaultMessage": "View",
@@ -74727,7 +74712,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/view.tsx",
-          "line": 627,
+          "line": 626,
           "column": 17,
           "symbol": "UnitGroupViewer",
           "defaultMessage": "View",
@@ -74736,7 +74721,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/view.tsx",
-          "line": 635,
+          "line": 634,
           "column": 13,
           "symbol": "UnitGroupViewer",
           "defaultMessage": "View",
@@ -74760,25 +74745,25 @@
           "locations": [
             {
               "path": "src/pages/Contacts/Components/view.tsx",
-              "line": 526,
-              "column": 31,
-              "kind": "FormattedMessage"
-            },
-            {
-              "path": "src/pages/Contacts/Components/view.tsx",
-              "line": 533,
-              "column": 13,
-              "kind": "FormattedMessage"
-            },
-            {
-              "path": "src/pages/Flowproperties/Components/view.tsx",
               "line": 525,
               "column": 31,
               "kind": "FormattedMessage"
             },
             {
-              "path": "src/pages/Flowproperties/Components/view.tsx",
+              "path": "src/pages/Contacts/Components/view.tsx",
               "line": 532,
+              "column": 13,
+              "kind": "FormattedMessage"
+            },
+            {
+              "path": "src/pages/Flowproperties/Components/view.tsx",
+              "line": 524,
+              "column": 31,
+              "kind": "FormattedMessage"
+            },
+            {
+              "path": "src/pages/Flowproperties/Components/view.tsx",
+              "line": 531,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -74796,13 +74781,13 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 931,
+              "line": 929,
               "column": 31,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 938,
+              "line": 936,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -74832,37 +74817,37 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 2161,
+              "line": 2159,
               "column": 31,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 2175,
+              "line": 2173,
               "column": 32,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 2179,
+              "line": 2177,
               "column": 32,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 2184,
+              "line": 2182,
               "column": 13,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Sources/Components/view.tsx",
-              "line": 522,
+              "line": 521,
               "column": 31,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Sources/Components/view.tsx",
-              "line": 529,
+              "line": 528,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -74886,13 +74871,13 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/view.tsx",
-              "line": 627,
+              "line": 626,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Unitgroups/Components/view.tsx",
-              "line": 635,
+              "line": 634,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -75424,7 +75409,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 523,
+          "line": 603,
           "column": 11,
           "symbol": "handleCheckData",
           "defaultMessage": "This data set is under review and cannot be validated",
@@ -75466,7 +75451,7 @@
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 523,
+              "line": 603,
               "column": 11,
               "kind": "formatMessage"
             },
@@ -78189,7 +78174,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/edit.tsx",
-          "line": 1190,
+          "line": 1188,
           "column": 13,
           "symbol": "ContactEditor",
           "defaultMessage": "Edit Contact",
@@ -78204,7 +78189,7 @@
           "locations": [
             {
               "path": "src/pages/Contacts/Components/edit.tsx",
-              "line": 1190,
+              "line": 1188,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -78355,7 +78340,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Contacts/Components/view.tsx",
-          "line": 561,
+          "line": 560,
           "column": 13,
           "symbol": "ContactViewer",
           "defaultMessage": "View Contact",
@@ -78370,7 +78355,7 @@
           "locations": [
             {
               "path": "src/pages/Contacts/Components/view.tsx",
-              "line": 561,
+              "line": 560,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -81875,7 +81860,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 345,
+          "line": 341,
           "column": 16,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Version",
@@ -81914,7 +81899,7 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 345,
+              "line": 341,
               "column": 16,
               "kind": "FormattedMessage"
             }
@@ -110021,7 +110006,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 968,
+          "line": 966,
           "column": 18,
           "symbol": "FlowsViewer",
           "defaultMessage": "View Flow",
@@ -110036,7 +110021,7 @@
           "locations": [
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 968,
+              "line": 966,
               "column": 18,
               "kind": "FormattedMessage"
             }
@@ -111664,7 +111649,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1445,
+          "line": 1443,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Data set format(s)",
@@ -111688,7 +111673,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1445,
+              "line": 1443,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -113472,7 +113457,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 643,
+          "line": 641,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Data entry by",
@@ -113502,7 +113487,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 643,
+              "line": 641,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -113585,7 +113570,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 719,
+          "line": 717,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Data set version",
@@ -113660,7 +113645,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 719,
+              "line": 717,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -113773,7 +113758,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 763,
+          "line": 761,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Permanent data set URI",
@@ -113830,7 +113815,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 763,
+              "line": 761,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -114014,7 +113999,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 705,
+          "line": 703,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Publication and ownership",
@@ -114044,7 +114029,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 705,
+              "line": 703,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -114127,7 +114112,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 678,
+          "line": 676,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Data set format(s)",
@@ -114157,7 +114142,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 678,
+              "line": 676,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -114240,7 +114225,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 788,
+          "line": 786,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Owner of data set",
@@ -114270,7 +114255,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 788,
+              "line": 786,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -114353,7 +114338,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 693,
+          "line": 691,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Data entry by:",
@@ -114383,7 +114368,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 693,
+              "line": 691,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -114457,7 +114442,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 742,
+          "line": 740,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Preceding data set version",
@@ -114472,7 +114457,7 @@
           "locations": [
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 742,
+              "line": 740,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -114549,7 +114534,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 657,
+          "line": 655,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Time stamp (last saved)",
@@ -114579,7 +114564,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 657,
+              "line": 655,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -114775,7 +114760,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 456,
+          "line": 454,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "CAS Number",
@@ -114805,7 +114790,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 456,
+              "line": 454,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -114888,7 +114873,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 512,
+          "line": 510,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "EC Number",
@@ -114918,7 +114903,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 512,
+              "line": 510,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -115010,7 +114995,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 337,
+          "line": 335,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Base name",
@@ -115064,7 +115049,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 337,
+              "line": 335,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -115218,7 +115203,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 391,
+          "line": 389,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Category and classification information",
@@ -115248,7 +115233,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 391,
+              "line": 389,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -115340,7 +115325,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 369,
+          "line": 367,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Quantitative flow properties",
@@ -115385,7 +115370,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 369,
+              "line": 367,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -115483,7 +115468,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 495,
+          "line": 493,
           "column": 11,
           "symbol": "contentList",
           "defaultMessage": "General comment on data set",
@@ -115537,7 +115522,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 495,
+              "line": 493,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -115632,7 +115617,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 531,
+          "line": 529,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Geography",
@@ -115662,7 +115647,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 531,
+              "line": 529,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -115736,7 +115721,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 318,
+          "line": 316,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "ID",
@@ -115751,7 +115736,7 @@
           "locations": [
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 318,
+              "line": 316,
               "column": 17,
               "kind": "FormattedMessage"
             }
@@ -115828,7 +115813,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 541,
+          "line": 539,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Location of supply",
@@ -115858,7 +115843,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 541,
+              "line": 539,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -115950,7 +115935,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 359,
+          "line": 357,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Mix and location types",
@@ -115995,7 +115980,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 359,
+              "line": 357,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -116075,7 +116060,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 333,
+          "line": 331,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Name",
@@ -116090,7 +116075,7 @@
           "locations": [
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 333,
+              "line": 331,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -116167,7 +116152,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 571,
+          "line": 569,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Technical specification",
@@ -116197,7 +116182,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 571,
+              "line": 569,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -116280,7 +116265,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 479,
+          "line": 477,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "Sum formula",
@@ -116310,7 +116295,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 479,
+              "line": 477,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -116402,7 +116387,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 379,
+          "line": 377,
           "column": 11,
           "symbol": "contentList",
           "defaultMessage": "Synonyms",
@@ -116447,7 +116432,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 379,
+              "line": 377,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -116545,7 +116530,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 560,
+          "line": 558,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Technical purpose of product or waste",
@@ -116590,7 +116575,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 560,
+              "line": 558,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -116679,7 +116664,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 553,
+          "line": 551,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Technological representativeness",
@@ -116709,7 +116694,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 553,
+              "line": 551,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -116801,7 +116786,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 347,
+          "line": 345,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Treatment, standards, routes",
@@ -116846,7 +116831,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 347,
+              "line": 345,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -119534,7 +119519,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 618,
+          "line": 616,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "Approval of overall compliance",
@@ -119564,7 +119549,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 618,
+              "line": 616,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -119955,7 +119940,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 602,
+          "line": 600,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Compliance system name",
@@ -119985,7 +119970,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 602,
+              "line": 600,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -120068,7 +120053,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flows/Components/view.tsx",
-          "line": 405,
+          "line": 403,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Type of flow",
@@ -120098,7 +120083,7 @@
             },
             {
               "path": "src/pages/Flows/Components/view.tsx",
-              "line": 405,
+              "line": 403,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -121744,7 +121729,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/edit.tsx",
-          "line": 1020,
+          "line": 1018,
           "column": 13,
           "symbol": "FlowpropertiesEditor",
           "defaultMessage": "Edit Flow property",
@@ -121768,7 +121753,7 @@
           "locations": [
             {
               "path": "src/pages/Flowproperties/Components/edit.tsx",
-              "line": 1020,
+              "line": 1018,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -121925,7 +121910,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Flowproperties/Components/view.tsx",
-          "line": 567,
+          "line": 566,
           "column": 13,
           "symbol": "FlowpropertyViewer",
           "defaultMessage": "View Flow property",
@@ -121940,7 +121925,7 @@
           "locations": [
             {
               "path": "src/pages/Flowproperties/Components/view.tsx",
-              "line": 567,
+              "line": 566,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -143761,7 +143746,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-          "line": 304,
+          "line": 301,
           "column": 27,
           "symbol": "shortLabel",
           "defaultMessage": "Select a language",
@@ -143770,7 +143755,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-          "line": 535,
+          "line": 532,
           "column": 33,
           "symbol": "WorkspaceLangTextItem",
           "defaultMessage": "Select a language",
@@ -143806,13 +143791,13 @@
             },
             {
               "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-              "line": 304,
+              "line": 301,
               "column": 27,
               "kind": "formatMessage"
             },
             {
               "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-              "line": 535,
+              "line": 532,
               "column": 33,
               "kind": "FormattedMessage"
             },
@@ -143922,16 +143907,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 198,
-          "column": 42,
-          "symbol": "UnitgroupsSelectFrom",
-          "defaultMessage": "Text",
-          "defaultMessageExpression": null
-        },
-        {
-          "kind": "formatMessage",
-          "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 378,
+          "line": 374,
           "column": 38,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Text",
@@ -143940,7 +143916,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 430,
+          "line": 426,
           "column": 40,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Text",
@@ -143997,19 +143973,13 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 198,
-              "column": 42,
-              "kind": "formatMessage"
-            },
-            {
-              "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 378,
+              "line": 374,
               "column": 38,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 430,
+              "line": 426,
               "column": 40,
               "kind": "formatMessage"
             },
@@ -163349,7 +163319,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 775,
+          "line": 774,
           "column": 11,
           "symbol": "runCheck",
           "defaultMessage": null,
@@ -163358,7 +163328,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1256,
+          "line": 1253,
           "column": 11,
           "symbol": "connected",
           "defaultMessage": null,
@@ -163908,7 +163878,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 946,
+          "line": 945,
           "column": 9,
           "symbol": "showSaveFailure",
           "defaultMessage": null,
@@ -165299,7 +165269,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 936,
+          "line": 935,
           "column": 9,
           "symbol": "showSaveFailure",
           "defaultMessage": null,
@@ -165308,7 +165278,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 1626,
+          "line": 1623,
           "column": 18,
           "symbol": "StudioContent",
           "defaultMessage": null,
@@ -165482,7 +165452,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 826,
+          "line": 825,
           "column": 13,
           "symbol": "runCheck",
           "defaultMessage": null,
@@ -165574,7 +165544,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 950,
+          "line": 949,
           "column": 9,
           "symbol": "showSaveFailure",
           "defaultMessage": null,
@@ -167679,7 +167649,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 763,
+          "line": 762,
           "column": 11,
           "symbol": "runCheck",
           "defaultMessage": null,
@@ -167771,7 +167741,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx",
-          "line": 754,
+          "line": 753,
           "column": 11,
           "symbol": "runCheck",
           "defaultMessage": null,
@@ -179414,7 +179384,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/edit.tsx",
-          "line": 1824,
+          "line": 1816,
           "column": 13,
           "symbol": "ProcessEditor",
           "defaultMessage": "Edit process",
@@ -179429,7 +179399,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/edit.tsx",
-              "line": 1824,
+              "line": 1816,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -179497,7 +179467,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 2217,
+          "line": 2215,
           "column": 13,
           "symbol": "ProcessViewer",
           "defaultMessage": "View process",
@@ -179512,7 +179482,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 2217,
+              "line": 2215,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -180079,7 +180049,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 213,
+          "line": 212,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": null,
@@ -180088,7 +180058,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 380,
+          "line": 379,
           "column": 29,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -180124,7 +180094,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1778,
+          "line": 1776,
           "column": 22,
           "symbol": "contentList",
           "defaultMessage": "Input",
@@ -180175,7 +180145,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1778,
+              "line": 1776,
               "column": 22,
               "kind": "FormattedMessage"
             },
@@ -180255,7 +180225,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 425,
+          "line": 423,
           "column": 9,
           "symbol": "amountLabel",
           "defaultMessage": "Mean amount",
@@ -180288,7 +180258,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 425,
+              "line": 423,
               "column": 9,
               "kind": "formatMessage"
             },
@@ -180368,7 +180338,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 213,
+          "line": 212,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": null,
@@ -180377,7 +180347,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 384,
+          "line": 383,
           "column": 29,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -180413,7 +180383,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1859,
+          "line": 1857,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "Output",
@@ -180464,7 +180434,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1859,
+              "line": 1857,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -180544,7 +180514,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 572,
+          "line": 570,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": "Quantitative reference",
@@ -180553,7 +180523,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 580,
+          "line": 578,
           "column": 26,
           "symbol": "columns",
           "defaultMessage": "Quantitative reference",
@@ -180631,13 +180601,13 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 572,
+              "line": 570,
               "column": 14,
               "kind": "formatMessage"
             },
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 580,
+              "line": 578,
               "column": 26,
               "kind": "formatMessage"
             },
@@ -180747,7 +180717,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 429,
+          "line": 427,
           "column": 9,
           "symbol": "amountLabel",
           "defaultMessage": "Resulting amount",
@@ -180780,7 +180750,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 429,
+              "line": 427,
               "column": 9,
               "kind": "formatMessage"
             },
@@ -214242,7 +214212,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 717,
+          "line": 798,
           "column": 27,
           "symbol": "SourceEditor",
           "defaultMessage": null,
@@ -228310,7 +228280,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1393,
+          "line": 1391,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Data set generator / modeller",
@@ -228358,7 +228328,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1393,
+              "line": 1391,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -228462,7 +228432,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1756,
+          "line": 1754,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Access and use restrictions",
@@ -228516,7 +228486,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1756,
+              "line": 1754,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -228611,7 +228581,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1695,
+          "line": 1693,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Copyright?",
@@ -228650,7 +228620,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1695,
+              "line": 1693,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -228905,7 +228875,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1410,
+          "line": 1408,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Data entry by",
@@ -228944,7 +228914,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1410,
+              "line": 1408,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -229033,7 +229003,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1543,
+          "line": 1541,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Data set version",
@@ -229072,7 +229042,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1543,
+              "line": 1541,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -229161,7 +229131,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1517,
+          "line": 1515,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Date of last revision",
@@ -229200,7 +229170,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1517,
+              "line": 1515,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -229298,7 +229268,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1377,
+          "line": 1375,
           "column": 11,
           "symbol": "contentList",
           "defaultMessage": "Intended applications",
@@ -229352,7 +229322,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1377,
+              "line": 1375,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -229447,7 +229417,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1737,
+          "line": 1735,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "License type",
@@ -229486,7 +229456,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1737,
+              "line": 1735,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -229990,7 +229960,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1572,
+          "line": 1570,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Permanent data set URI",
@@ -230029,7 +229999,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1572,
+              "line": 1570,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -230210,7 +230180,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1365,
+          "line": 1363,
           "column": 11,
           "symbol": "contentList",
           "defaultMessage": "Project",
@@ -230264,7 +230234,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1365,
+              "line": 1363,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -230359,7 +230329,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1503,
+          "line": 1501,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Publication and ownership",
@@ -230398,7 +230368,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1503,
+              "line": 1501,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -230487,7 +230457,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1352,
+          "line": 1350,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Commissioner of data set",
@@ -230526,7 +230496,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1352,
+              "line": 1350,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -230615,7 +230585,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1460,
+          "line": 1458,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Converted original data set from:",
@@ -230654,7 +230624,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1460,
+              "line": 1458,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -230841,7 +230811,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1490,
+          "line": 1488,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Official approval of data set by producer/operator:",
@@ -230880,7 +230850,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1490,
+              "line": 1488,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -230969,7 +230939,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1716,
+          "line": 1714,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Entities or persons with exclusive access to this data set",
@@ -231008,7 +230978,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1716,
+              "line": 1714,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -231097,7 +231067,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1674,
+          "line": 1672,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Owner of data set",
@@ -231136,7 +231106,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1674,
+              "line": 1672,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -231225,7 +231195,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1475,
+          "line": 1473,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Data entry by:",
@@ -231264,7 +231234,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1475,
+              "line": 1473,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -231353,7 +231323,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1633,
+          "line": 1631,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Registration authority",
@@ -231392,7 +231362,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1633,
+              "line": 1631,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -231481,7 +231451,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1618,
+          "line": 1616,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Unchanged re-publication of:",
@@ -231520,7 +231490,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1618,
+              "line": 1616,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -231609,7 +231579,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1654,
+          "line": 1652,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Registration number",
@@ -231648,7 +231618,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1654,
+              "line": 1652,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -231737,7 +231707,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1424,
+          "line": 1422,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Time stamp (last saved)",
@@ -231776,7 +231746,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1424,
+              "line": 1422,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -231865,7 +231835,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1598,
+          "line": 1596,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Workflow and publication status",
@@ -231904,7 +231874,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1598,
+              "line": 1596,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -232648,7 +232618,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 342,
+          "line": 341,
           "column": 24,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -232666,7 +232636,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 2059,
+          "line": 2057,
           "column": 19,
           "symbol": "metadataJson",
           "defaultMessage": null,
@@ -233081,7 +233051,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 508,
+          "line": 506,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": "Allocated fraction",
@@ -233090,7 +233060,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 537,
+          "line": 535,
           "column": 34,
           "symbol": "columns",
           "defaultMessage": "Allocated fraction",
@@ -233123,13 +233093,13 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 508,
+              "line": 506,
               "column": 14,
               "kind": "formatMessage"
             },
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 537,
+              "line": 535,
               "column": 34,
               "kind": "formatMessage"
             },
@@ -233209,7 +233179,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 561,
+          "line": 559,
           "column": 18,
           "symbol": "columns",
           "defaultMessage": "Allocation",
@@ -233260,7 +233230,7 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 561,
+              "line": 559,
               "column": 18,
               "kind": "formatMessage"
             },
@@ -233608,7 +233578,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 460,
+          "line": 458,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": "Exchange direction",
@@ -233617,7 +233587,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-          "line": 481,
+          "line": 479,
           "column": 26,
           "symbol": "columns",
           "defaultMessage": "Exchange direction",
@@ -233686,13 +233656,13 @@
           "locations": [
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 460,
+              "line": 458,
               "column": 14,
               "kind": "formatMessage"
             },
             {
               "path": "src/components/EntityWorkspace/ProcessExchangeGrid.tsx",
-              "line": 481,
+              "line": 479,
               "column": 26,
               "kind": "formatMessage"
             },
@@ -237092,7 +237062,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 342,
+          "line": 341,
           "column": 24,
           "symbol": "ModelResultDetail",
           "defaultMessage": null,
@@ -242127,7 +242097,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1170,
+          "line": 1168,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Annual supply or production volume",
@@ -242181,7 +242151,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1170,
+              "line": 1168,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -242276,7 +242246,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1243,
+          "line": 1241,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Completeness",
@@ -242315,7 +242285,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1243,
+              "line": 1241,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -242668,7 +242638,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1281,
+          "line": 1279,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Completeness elementary flows, per topic",
@@ -242707,7 +242677,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1281,
+              "line": 1279,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -242796,7 +242766,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1295,
+          "line": 1293,
           "column": 25,
           "symbol": "contentList",
           "defaultMessage": "completeness type",
@@ -242835,7 +242805,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1295,
+              "line": 1293,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -242924,7 +242894,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1318,
+          "line": 1316,
           "column": 25,
           "symbol": "contentList",
           "defaultMessage": "value",
@@ -242963,7 +242933,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1318,
+              "line": 1316,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -243061,7 +243031,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1336,
+          "line": 1334,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Completeness other problem field(s)",
@@ -243115,7 +243085,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1336,
+              "line": 1334,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -243210,7 +243180,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1257,
+          "line": 1255,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Completeness product model",
@@ -243249,7 +243219,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1257,
+              "line": 1255,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -245028,7 +244998,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1194,
+          "line": 1192,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Data collection period",
@@ -245082,7 +245052,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1194,
+              "line": 1192,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -245186,7 +245156,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1045,
+          "line": 1043,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Data cut-off and completeness principles",
@@ -245240,7 +245210,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1045,
+              "line": 1043,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -245344,7 +245314,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1069,
+          "line": 1067,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Data selection and combination principles",
@@ -245398,7 +245368,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1069,
+              "line": 1067,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -245493,7 +245463,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1038,
+          "line": 1036,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Data sources, treatment, and representativeness",
@@ -245532,7 +245502,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1038,
+              "line": 1036,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -245630,7 +245600,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1093,
+          "line": 1091,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Data treatment and extrapolations principles",
@@ -245684,7 +245654,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1093,
+              "line": 1091,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -245788,7 +245758,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1057,
+          "line": 1055,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Deviation from data cut-off and completeness principles / explanations",
@@ -245842,7 +245812,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1057,
+              "line": 1055,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -245946,7 +245916,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 987,
+          "line": 985,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Deviations from LCI method approaches / explanations",
@@ -246000,7 +245970,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 987,
+              "line": 985,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -246104,7 +246074,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 948,
+          "line": 946,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Deviation from LCI method principle / explanations",
@@ -246158,7 +246128,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 948,
+              "line": 946,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -246262,7 +246232,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1008,
+          "line": 1006,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Deviation from modelling constants / explanations",
@@ -246316,7 +246286,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1008,
+              "line": 1006,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -246420,7 +246390,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1081,
+          "line": 1079,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Deviation from data selection and combination principles / explanations",
@@ -246474,7 +246444,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1081,
+              "line": 1079,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -246578,7 +246548,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1105,
+          "line": 1103,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Deviation from data treatment and extrapolations principles / explanations",
@@ -246632,7 +246602,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1105,
+              "line": 1103,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -246727,7 +246697,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 891,
+          "line": 889,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "LCI method and allocation",
@@ -246766,7 +246736,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 891,
+              "line": 889,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -246855,7 +246825,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 968,
+          "line": 966,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "LCI method approaches",
@@ -246894,7 +246864,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 968,
+              "line": 966,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -246983,7 +246953,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 930,
+          "line": 928,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "LCI method principle",
@@ -247022,7 +246992,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 930,
+              "line": 928,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -247120,7 +247090,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 999,
+          "line": 997,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Modelling constants",
@@ -247174,7 +247144,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 999,
+              "line": 997,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -247269,7 +247239,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1153,
+          "line": 1151,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Percentage supply or production covered",
@@ -247308,7 +247278,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1153,
+              "line": 1151,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -247683,7 +247653,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1119,
+          "line": 1117,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Data handling report",
@@ -247722,7 +247692,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1119,
+              "line": 1117,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -247820,7 +247790,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1133,
+          "line": 1131,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Data source(s) used for this data set",
@@ -247883,7 +247853,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1133,
+              "line": 1131,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -247984,7 +247954,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1022,
+          "line": 1020,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "LCA methodology report",
@@ -248023,7 +247993,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1022,
+              "line": 1020,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -248323,7 +248293,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1182,
+          "line": 1180,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Sampling procedure",
@@ -248377,7 +248347,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1182,
+              "line": 1180,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -248549,7 +248519,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 905,
+          "line": 903,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Dataset type",
@@ -248609,7 +248579,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 905,
+              "line": 903,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -249128,7 +249098,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1206,
+          "line": 1204,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Uncertainty adjustments",
@@ -249182,7 +249152,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1206,
+              "line": 1204,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -249851,7 +249821,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 1218,
+          "line": 1216,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Use advice for data set",
@@ -249905,7 +249875,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 1218,
+              "line": 1216,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -250513,7 +250483,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 381,
+          "line": 379,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Base name",
@@ -250567,7 +250537,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 381,
+              "line": 379,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -250760,7 +250730,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 535,
+          "line": 533,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Data set valid until:",
@@ -250799,7 +250769,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 535,
+              "line": 533,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -250915,7 +250885,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 585,
+          "line": 583,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Geographical representativeness description",
@@ -250924,7 +250894,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 623,
+          "line": 621,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "Geographical representativeness description",
@@ -251017,13 +250987,13 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 585,
+              "line": 583,
               "column": 13,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 623,
+              "line": 621,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -251145,7 +251115,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 414,
+          "line": 412,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Quantitative product or process properties",
@@ -251199,7 +251169,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 414,
+              "line": 412,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -251303,7 +251273,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 460,
+          "line": 458,
           "column": 11,
           "symbol": "contentList",
           "defaultMessage": "General comment on data set",
@@ -251357,7 +251327,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 460,
+              "line": 458,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -251443,7 +251413,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 354,
+          "line": 352,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "ID",
@@ -251467,7 +251437,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 354,
+              "line": 352,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -251550,7 +251520,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 435,
+          "line": 433,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "Identifier of sub-data set",
@@ -251589,7 +251559,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 435,
+              "line": 433,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -251678,7 +251648,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 577,
+          "line": 575,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Location",
@@ -251717,7 +251687,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 577,
+              "line": 575,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -251806,7 +251776,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 563,
+          "line": 561,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Location",
@@ -251845,7 +251815,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 563,
+              "line": 561,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -252002,7 +251972,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 403,
+          "line": 401,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Mix and location types",
@@ -252056,7 +252026,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 403,
+              "line": 401,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -252160,7 +252130,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 689,
+          "line": 687,
           "column": 11,
           "symbol": "contentList",
           "defaultMessage": "Model description",
@@ -252223,7 +252193,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 689,
+              "line": 687,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -252315,7 +252285,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 373,
+          "line": 371,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Name",
@@ -252339,7 +252309,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 373,
+              "line": 371,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -252422,7 +252392,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 486,
+          "line": 484,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Data set LCA report, background info",
@@ -252461,7 +252431,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 486,
+              "line": 484,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -252550,7 +252520,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 676,
+          "line": 674,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Flow diagram(s) or picture(s)",
@@ -252589,7 +252559,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 676,
+              "line": 674,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -252678,7 +252648,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 665,
+          "line": 663,
           "column": 15,
           "symbol": "contentList",
           "defaultMessage": "Technology pictogram",
@@ -252717,7 +252687,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 665,
+              "line": 663,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -252806,7 +252776,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 512,
+          "line": 510,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Reference year",
@@ -252845,7 +252815,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 512,
+              "line": 510,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -252943,7 +252913,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 605,
+          "line": 603,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "Sub-location(s)",
@@ -252952,7 +252922,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 615,
+          "line": 613,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Sub-location(s)",
@@ -253015,13 +252985,13 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 605,
+              "line": 603,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 615,
+              "line": 613,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -253131,7 +253101,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 451,
+          "line": 449,
           "column": 11,
           "symbol": "contentList",
           "defaultMessage": "Synonyms",
@@ -253185,7 +253155,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 451,
+              "line": 449,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -253289,7 +253259,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 654,
+          "line": 652,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Technical purpose of product or process",
@@ -253343,7 +253313,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 654,
+              "line": 652,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -253438,7 +253408,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 636,
+          "line": 634,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Technological representativeness",
@@ -253477,7 +253447,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 636,
+              "line": 634,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -253575,7 +253545,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 643,
+          "line": 641,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Technology description including background system",
@@ -253629,7 +253599,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 643,
+              "line": 641,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -253724,7 +253694,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 498,
+          "line": 496,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Time representativeness",
@@ -253763,7 +253733,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 498,
+              "line": 496,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -253861,7 +253831,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 550,
+          "line": 548,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Time representativeness description",
@@ -253915,7 +253885,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 550,
+              "line": 548,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -254019,7 +253989,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 391,
+          "line": 389,
           "column": 13,
           "symbol": "contentList",
           "defaultMessage": "Treatment, standards, routes",
@@ -254073,7 +254043,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 391,
+              "line": 389,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -254168,7 +254138,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 705,
+          "line": 703,
           "column": 17,
           "symbol": "contentList",
           "defaultMessage": "Variable / parameter",
@@ -254207,7 +254177,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 705,
+              "line": 703,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -254305,7 +254275,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 874,
+          "line": 872,
           "column": 19,
           "symbol": "contentList",
           "defaultMessage": "Comment, units, defaults",
@@ -254359,7 +254329,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 874,
+              "line": 872,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -254454,7 +254424,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 742,
+          "line": 740,
           "column": 23,
           "symbol": "contentList",
           "defaultMessage": "Formula",
@@ -254493,7 +254463,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 742,
+              "line": 740,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -254582,7 +254552,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 811,
+          "line": 809,
           "column": 23,
           "symbol": "contentList",
           "defaultMessage": "Maximum value",
@@ -254621,7 +254591,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 811,
+              "line": 809,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -254710,7 +254680,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 765,
+          "line": 763,
           "column": 23,
           "symbol": "contentList",
           "defaultMessage": "Mean value",
@@ -254749,7 +254719,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 765,
+              "line": 763,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -254838,7 +254808,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 788,
+          "line": 786,
           "column": 23,
           "symbol": "contentList",
           "defaultMessage": "Minimum value",
@@ -254877,7 +254847,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 788,
+              "line": 786,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -254966,7 +254936,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 719,
+          "line": 717,
           "column": 23,
           "symbol": "contentList",
           "defaultMessage": "Name of variable",
@@ -255005,7 +254975,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 719,
+              "line": 717,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -255094,7 +255064,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 857,
+          "line": 855,
           "column": 23,
           "symbol": "contentList",
           "defaultMessage": "Relative standard deviation (95%) in %",
@@ -255133,7 +255103,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 857,
+              "line": 855,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -255222,7 +255192,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/view.tsx",
-          "line": 834,
+          "line": 832,
           "column": 23,
           "symbol": "contentList",
           "defaultMessage": "Uncertainty distribution type",
@@ -255261,7 +255231,7 @@
             },
             {
               "path": "src/pages/Processes/Components/view.tsx",
-              "line": 834,
+              "line": 832,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -267884,7 +267854,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 451,
+          "line": 531,
           "column": 13,
           "symbol": "handleSubmit",
           "defaultMessage": "This data is open data, save failed",
@@ -267944,7 +267914,7 @@
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 451,
+              "line": 531,
               "column": 13,
               "kind": "formatMessage"
             },
@@ -277964,7 +277934,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 711,
+          "line": 791,
           "column": 37,
           "symbol": "SourceEditor",
           "defaultMessage": null,
@@ -280547,7 +280517,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 458,
+          "line": 538,
           "column": 13,
           "symbol": "handleSubmit",
           "defaultMessage": "Data is under review, save failed",
@@ -280607,7 +280577,7 @@
             },
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 458,
+              "line": 538,
               "column": 13,
               "kind": "formatMessage"
             },
@@ -285408,7 +285378,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 825,
+          "line": 910,
           "column": 20,
           "symbol": "workspaceMetadata",
           "defaultMessage": null,
@@ -285545,7 +285515,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 825,
+          "line": 910,
           "column": 20,
           "symbol": "workspaceMetadata",
           "defaultMessage": null,
@@ -285682,7 +285652,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 825,
+          "line": 910,
           "column": 20,
           "symbol": "workspaceMetadata",
           "defaultMessage": null,
@@ -285819,7 +285789,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 825,
+          "line": 910,
           "column": 20,
           "symbol": "workspaceMetadata",
           "defaultMessage": null,
@@ -285968,7 +285938,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 825,
+          "line": 910,
           "column": 20,
           "symbol": "workspaceMetadata",
           "defaultMessage": null,
@@ -287483,7 +287453,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/edit.tsx",
-          "line": 1068,
+          "line": 1163,
           "column": 13,
           "symbol": "SourceEditor",
           "defaultMessage": "Edit Source",
@@ -287498,7 +287468,7 @@
           "locations": [
             {
               "path": "src/pages/Sources/Components/edit.tsx",
-              "line": 1068,
+              "line": 1163,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -287649,7 +287619,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Sources/Components/view.tsx",
-          "line": 556,
+          "line": 555,
           "column": 13,
           "symbol": "SourceViewer",
           "defaultMessage": "View Source",
@@ -287664,7 +287634,7 @@
           "locations": [
             {
               "path": "src/pages/Sources/Components/view.tsx",
-              "line": 556,
+              "line": 555,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -296548,7 +296518,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 282,
+          "line": 281,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": null,
@@ -300773,7 +300743,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/edit.tsx",
-          "line": 1118,
+          "line": 1116,
           "column": 13,
           "symbol": "UnitGroupEditor",
           "defaultMessage": "Edit Unit group",
@@ -300788,7 +300758,7 @@
           "locations": [
             {
               "path": "src/pages/Unitgroups/Components/edit.tsx",
-              "line": 1118,
+              "line": 1116,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -300939,7 +300909,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/view.tsx",
-          "line": 671,
+          "line": 670,
           "column": 13,
           "symbol": "UnitGroupViewer",
           "defaultMessage": "View Unit group",
@@ -300954,7 +300924,7 @@
           "locations": [
             {
               "path": "src/pages/Unitgroups/Components/view.tsx",
-              "line": 671,
+              "line": 670,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -301678,7 +301648,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 411,
+          "line": 407,
           "column": 11,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Comment",
@@ -301735,7 +301705,7 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 411,
+              "line": 407,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -302222,7 +302192,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 405,
+          "line": 401,
           "column": 18,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Name of unit",
@@ -302267,7 +302237,7 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 405,
+              "line": 401,
               "column": 18,
               "kind": "FormattedMessage"
             },
@@ -303591,7 +303561,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 246,
+          "line": 242,
           "column": 13,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Reference unit group data set identifier",
@@ -303612,7 +303582,7 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 246,
+              "line": 242,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -304856,7 +304826,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Unitgroups/Components/select/form.tsx",
-          "line": 398,
+          "line": 394,
           "column": 11,
           "symbol": "UnitgroupsSelectFrom",
           "defaultMessage": "Quantitative reference",
@@ -304943,7 +304913,7 @@
             },
             {
               "path": "src/pages/Unitgroups/Components/select/form.tsx",
-              "line": 398,
+              "line": 394,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -317340,7 +317310,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 221,
+          "line": 220,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": null,
@@ -317718,7 +317688,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/LifeCycleModels/Components/studio/ModelResultDetail.tsx",
-          "line": 254,
+          "line": 253,
           "column": 14,
           "symbol": "columns",
           "defaultMessage": null,
@@ -323535,7 +323505,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-          "line": 234,
+          "line": 231,
           "column": 27,
           "symbol": "WorkspaceLangTextItem",
           "defaultMessage": "English is a required language",
@@ -323562,7 +323532,7 @@
             },
             {
               "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-              "line": 234,
+              "line": 231,
               "column": 27,
               "kind": "formatMessage"
             }
@@ -324045,7 +324015,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-          "line": 511,
+          "line": 508,
           "column": 47,
           "symbol": "WorkspaceLangTextItem",
           "defaultMessage": "Please select a language",
@@ -324066,7 +324036,7 @@
             },
             {
               "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-              "line": 511,
+              "line": 508,
               "column": 47,
               "kind": "formatMessage"
             }
@@ -324152,7 +324122,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-          "line": 209,
+          "line": 206,
           "column": 27,
           "symbol": "WorkspaceLangTextItem",
           "defaultMessage": "Please input this field",
@@ -324161,7 +324131,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-          "line": 455,
+          "line": 452,
           "column": 35,
           "symbol": "textRules",
           "defaultMessage": "Please input this field",
@@ -324188,13 +324158,13 @@
             },
             {
               "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-              "line": 209,
+              "line": 206,
               "column": 27,
               "kind": "formatMessage"
             },
             {
               "path": "src/components/WorkspaceForm/WorkspaceLangTextItem.tsx",
-              "line": 455,
+              "line": 452,
               "column": 35,
               "kind": "formatMessage"
             }
