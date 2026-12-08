@@ -13,6 +13,7 @@ export type ContentLanguageDefinition = {
   languageCode: Languages;
   englishName: string;
   nativeLabel: string;
+  shortLabel: string;
   authoring: {
     enabled: boolean;
     requiredForSave: boolean;
@@ -47,6 +48,7 @@ export const CONTENT_LANGUAGE_REGISTRY = [
     languageCode: 'en',
     englishName: 'English',
     nativeLabel: 'English',
+    shortLabel: 'EN',
     authoring: {
       enabled: true,
       requiredForSave: true,
@@ -71,6 +73,7 @@ export const CONTENT_LANGUAGE_REGISTRY = [
     languageCode: 'zh',
     englishName: 'Chinese',
     nativeLabel: '简体中文',
+    shortLabel: '中文',
     authoring: {
       enabled: true,
       requiredForSave: false,
@@ -95,6 +98,7 @@ export const CONTENT_LANGUAGE_REGISTRY = [
     languageCode: 'de',
     englishName: 'German',
     nativeLabel: 'Deutsch',
+    shortLabel: 'DE',
     authoring: {
       enabled: true,
       requiredForSave: false,
@@ -119,6 +123,7 @@ export const CONTENT_LANGUAGE_REGISTRY = [
     languageCode: 'fr',
     englishName: 'French',
     nativeLabel: 'Français',
+    shortLabel: 'FR',
     authoring: {
       enabled: true,
       requiredForSave: false,
@@ -344,4 +349,15 @@ export function getLanguageDisplayName(
   } catch {
     return normalizedCode;
   }
+}
+
+export function getLanguageShortLabel(
+  languageCode?: string | null,
+  appLocale?: string | null,
+): string {
+  const definition = getContentLanguageDefinition(languageCode);
+  if (definition) {
+    return definition.shortLabel;
+  }
+  return getLanguageDisplayName(languageCode, appLocale);
 }

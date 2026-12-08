@@ -1,3 +1,11 @@
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { WorkspaceActionBar } from '@/components/WorkspaceForm';
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
+import { serializeDraftSnapshot } from '@/services/workspace/draftSnapshot';
+import { invalidateEntityCache } from '@/services/workspace/entityCache';
+import type { DraftController } from '@/services/workspace/types';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
+import { formatDatasetTabLabel } from '@/pages/Utils/validation/tabMessages';
 import {
   useFormValidationFeedback,
   resolveActionErrorMessage,
@@ -23,7 +31,7 @@ import {
   App,
 } from 'antd';
 import type { FC } from 'react';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'umi';
 // import UnitgroupsFrom from '@/pages/Unitgroups/Components/Unit/edit';
 import ToolBarButton from '@/components/ToolBarButton';
@@ -43,8 +51,13 @@ import { ProForm, ProFormInstance } from '@ant-design/pro-components';
 import { v4 } from 'uuid';
 import { FlowpropertyForm } from './form';
 
+const FlowpropertyWorkspaceForm = lazy(() =>
+  import('./workspaceForm').then((module) => ({ default: module.FlowpropertyWorkspaceForm })),
+);
+
 type Props = {
-  actionRef: React.RefObject<ActionType | undefined>;
+  actionRef?: React.RefObject<ActionType | undefined>;
+  disableWorkspace?: boolean;
   lang: string;
   actionType?: 'create' | 'copy' | 'createVersion';
   id?: string;
@@ -68,7 +81,15 @@ type CreateProps =
       id: string;
       version: string;
     });
-const FlowpropertiesCreate: FC<CreateProps> = ({
+const workspaceSections: FlowPropertyDataSetObjectKeys[] = [
+  'flowPropertiesInformation',
+  'modellingAndValidation',
+  'administrativeInformation',
+];
+
+const FlowpropertiesCreator: FC<Props & { workspace?: EntityRendererProps }> = ({
+  workspace,
+  disableWorkspace = false,
   actionRef,
   lang,
   actionType = 'create',
@@ -79,8 +100,13 @@ const FlowpropertiesCreate: FC<CreateProps> = ({
   onClose = () => {},
   disabled = false,
 }) => {
+  const { mounted: workspaceMounted } = useWorkspaceHost();
+  const embeddedInWorkspace = Boolean(workspace);
+  const workspaceTabKey = workspace?.tab.key;
+  const baselineRef = useRef('');
+  const editedRef = useRef(false);
   const { message } = App.useApp();
-  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [drawerVisible, setDrawerVisible] = useState(embeddedInWorkspace);
   const formRefCreate = useRef<ProFormInstance | undefined>(undefined);
   const [activeTabKey, setActiveTabKey] = useState<FlowPropertyDataSetObjectKeys>(
     'flowPropertiesInformation',
@@ -103,11 +129,12 @@ const FlowpropertiesCreate: FC<CreateProps> = ({
   const importedId = getImportedId(importData?.[0]);
 
   const reloadFromFirstPage = useCallback(async () => {
-    await actionRef.current?.reload(true);
+    await actionRef?.current?.reload(true);
   }, [actionRef]);
 
   const handletFromData = () => {
-    if (fromData?.id)
+    editedRef.current = true;
+    if (fromData)
       setFromData({
         ...fromData,
         [activeTabKey]: formRefCreate.current?.getFieldsValue(true)?.[activeTabKey] ?? {},
@@ -116,6 +143,7 @@ const FlowpropertiesCreate: FC<CreateProps> = ({
 
   const onTabChange = (key: FlowPropertyDataSetObjectKeys) => {
     setActiveTabKey(key);
+    if (workspaceTabKey) workspaceActions.setActiveSection(workspaceTabKey, key);
   };
 
   const getFormDetail = () => {
@@ -144,14 +172,49 @@ const FlowpropertiesCreate: FC<CreateProps> = ({
     });
   };
 
-  useEffect(() => {
-    if (importData && importData.length > 0 && !drawerVisible) {
-      setDrawerVisible(true);
+  const openCreate = () => {
+    if (!embeddedInWorkspace && workspaceMounted && !disableWorkspace) {
+      workspaceActions.openCreateDraft({
+        type: 'flowproperty',
+        lang,
+        actionType,
+        title: intl.formatMessage({
+          id:
+            actionType === 'copy'
+              ? 'pages.flowproperty.drawer.title.copy'
+              : actionType === 'createVersion'
+                ? 'pages.button.createVersion'
+                : 'pages.flowproperty.drawer.title.create',
+          defaultMessage:
+            actionType === 'copy'
+              ? 'Copy'
+              : actionType === 'createVersion'
+                ? 'Create Version'
+                : 'Create Flow Property',
+        }),
+        sourceId: id,
+        sourceVersion: version,
+        newVersion,
+        importData,
+        onCreated: reloadFromFirstPage,
+      });
+      return;
     }
-  }, [importData]);
+    setDrawerVisible(true);
+  };
+  const consumedImportRef = useRef<typeof importData>(undefined);
+  useEffect(() => {
+    if (!importData?.length || embeddedInWorkspace || consumedImportRef.current === importData)
+      return;
+    consumedImportRef.current = importData;
+    openCreate();
+    if (workspaceMounted && !disableWorkspace) onClose();
+  }, [importData, embeddedInWorkspace, workspaceMounted, disableWorkspace]);
 
   useEffect(() => {
     if (drawerVisible === false) {
+      baselineRef.current = '';
+      editedRef.current = false;
       onClose();
       formRefCreate.current?.resetFields();
       setInitData(undefined);
@@ -198,139 +261,170 @@ const FlowpropertiesCreate: FC<CreateProps> = ({
     setFromData(newData as FormFlowProperty);
   }, [drawerVisible]);
 
-  return (
-    <>
-      {actionType === 'copy' ? (
-        <Tooltip title={<FormattedMessage id='pages.button.copy' defaultMessage='Copy' />}>
-          <Button
-            disabled={disabled}
-            shape='circle'
-            icon={<CopyOutlined />}
-            size='small'
-            onClick={() => {
-              setDrawerVisible(true);
-            }}
-          ></Button>
-        </Tooltip>
-      ) : (
-        <ToolBarButton
-          disabled={disabled}
-          icon={<PlusOutlined />}
-          tooltip={
-            actionType === 'createVersion' ? (
-              <FormattedMessage id='pages.button.createVersion' defaultMessage='Create Version' />
-            ) : (
-              <FormattedMessage id='pages.button.create' defaultMessage='Create' />
-            )
+  const saveDraft = async (): Promise<boolean> => {
+    setSpinning(true);
+    try {
+      const paramsId = actionType === 'createVersion' ? id! : (importedId ?? v4());
+      const formFieldsValue = formRefCreate.current?.getFieldsValue(true);
+      const result: SupabaseMutationResult<unknown> =
+        actionType === 'createVersion'
+          ? await createFlowpropertiesVersion(id ?? '', version ?? '', formFieldsValue)
+          : await createFlowproperties(paramsId, formFieldsValue);
+      if (result.data) {
+        message.success(
+          intl.formatMessage({
+            id: 'pages.button.create.success',
+            defaultMessage: 'Created successfully!',
+          }),
+        );
+        if (embeddedInWorkspace && workspaceTabKey) {
+          const createdVersion =
+            newVersion ??
+            formRefCreate.current?.getFieldValue([
+              'administrativeInformation',
+              'publicationAndOwnership',
+              'common:dataSetVersion',
+            ]) ??
+            version ??
+            '';
+          invalidateEntityCache('flowproperty', paramsId, createdVersion);
+          try {
+            await workspaceActions.getCreateCallbacks(workspaceTabKey)?.onCreated?.();
+          } catch (error) {
+            message.error(resolveActionErrorMessage(error, intl));
+          } finally {
+            workspaceActions.closeTab(workspaceTabKey);
           }
-          onClick={() => {
-            setDrawerVisible(true);
-          }}
-        />
-      )}
-      <Drawer
-        destroyOnHidden
-        getContainer={() => document.body}
-        title={
-          actionType === 'copy' ? (
-            <FormattedMessage
-              id='pages.flowproperty.drawer.title.copy'
-              defaultMessage='Copy Flow property'
-            />
-          ) : actionType === 'createVersion' ? (
-            <FormattedMessage
-              id='pages.flowproperty.drawer.title.createVersion'
-              defaultMessage='Create version'
-            />
-          ) : (
-            <FormattedMessage
-              id='pages.flowproperty.drawer.title.create'
-              defaultMessage='Create Flow property'
-            />
-          )
+          return true;
         }
-        size='90%'
-        closable={false}
-        extra={
-          <Button
-            icon={<CloseOutlined />}
-            style={{ border: 0 }}
-            onClick={() => setDrawerVisible(false)}
-          />
+        formRefCreate.current?.resetFields();
+        setDrawerVisible(false);
+        setActiveTabKey('flowPropertiesInformation');
+        setFromData(undefined);
+        await reloadFromFirstPage();
+      } else {
+        message.error(
+          isSupabaseDuplicateKeyError(result.error)
+            ? intl.formatMessage({
+                id: 'pages.button.create.error.duplicateId',
+                defaultMessage: 'Data with the same ID and version already exists.',
+              })
+            : resolveActionErrorMessage(result.error, intl),
+        );
+      }
+      return embeddedInWorkspace ? Boolean(result.data) : true;
+    } catch (err) {
+      message.error(resolveActionErrorMessage(err, intl));
+      return false;
+    } finally {
+      setSpinning(false);
+    }
+  };
+
+  const controllerRef = useRef<DraftController | null>(null);
+  controllerRef.current = {
+    save: async () => {
+      if (spinning || !initData || !formRefCreate.current) return false;
+      try {
+        await formRefCreate.current.validateFields();
+      } catch (error) {
+        onFinishFailed(error as any);
+        return false;
+      }
+      return saveDraft();
+    },
+  };
+  useEffect(() => {
+    if (!workspaceTabKey) return;
+    const controller = Object.fromEntries(
+      Object.keys(controllerRef.current!).map((method) => [
+        method,
+        (...args: any[]) => {
+          const handler = controllerRef.current?.[method as keyof DraftController] as
+            ((...values: any[]) => any) | undefined;
+          return handler?.(...args);
+        },
+      ]),
+    ) as DraftController;
+    return workspaceActions.registerController(workspaceTabKey, controller);
+  }, [workspaceTabKey]);
+
+  const requestedSection = workspace?.tab.activeSection;
+  useEffect(() => {
+    if (
+      requestedSection &&
+      workspaceSections.includes(requestedSection as FlowPropertyDataSetObjectKeys)
+    ) {
+      setActiveTabKey(requestedSection as FlowPropertyDataSetObjectKeys);
+    } else if (workspaceTabKey) workspaceActions.setActiveSection(workspaceTabKey, activeTabKey);
+  }, [requestedSection, workspaceTabKey]);
+  const draftSnapshot = serializeDraftSnapshot({
+    ...fromData,
+    ...formRefCreate.current?.getFieldsValue(true),
+  });
+  useEffect(() => {
+    if (initData && !editedRef.current) baselineRef.current = draftSnapshot;
+  }, [initData, draftSnapshot]);
+  const metadataJson = JSON.stringify({
+    dirty: Boolean(initData && editedRef.current && baselineRef.current !== draftSnapshot),
+    draftSignature: draftSnapshot,
+    sections: workspaceSections.map((key) => ({
+      key,
+      label: formatDatasetTabLabel(intl, 'flow property data set', key),
+    })),
+  });
+  useEffect(() => {
+    if (workspaceTabKey) workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
+  }, [workspaceTabKey, metadataJson]);
+  const closeCreator = () => {
+    if (workspaceTabKey) workspaceActions.closeTab(workspaceTabKey);
+    else setDrawerVisible(false);
+  };
+
+  const creatorActions = (
+    <Space size={'middle'} className={embeddedInWorkspace ? undefined : styles.footer_right}>
+      <Button disabled={spinning} onClick={closeCreator}>
+        {' '}
+        <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+      </Button>
+      <Button
+        disabled={spinning}
+        onClick={
+          embeddedInWorkspace
+            ? () => void workspaceActions.saveTab(workspaceTabKey!)
+            : () => formRefCreate.current?.submit()
         }
-        mask={{ closable: false }}
-        open={drawerVisible}
-        onClose={() => setDrawerVisible(false)}
-        footer={
-          <Space size={'middle'} className={styles.footer_right}>
-            <Button onClick={() => setDrawerVisible(false)}>
-              {' '}
-              <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
-            </Button>
-            <Button onClick={() => formRefCreate.current?.submit()} type='primary'>
-              <FormattedMessage id='pages.button.save' defaultMessage='Save' />
-            </Button>
-          </Space>
-        }
+        type='primary'
       >
-        <Spin spinning={spinning}>
-          <ProForm
-            formRef={formRefCreate}
-            initialValues={initData}
-            onValuesChange={() => {
-              const allValues = formRefCreate.current!.getFieldsValue(true);
-              setFromData({
-                ...fromData,
-                [activeTabKey]: allValues[activeTabKey] ?? {},
-              } as FormFlowProperty);
-            }}
-            submitter={{
-              render: () => {
-                return [];
-              },
-            }}
-            onFinishFailed={onFinishFailed}
-            onFinish={async () => {
-              setSpinning(true);
-              try {
-                const paramsId = actionType === 'createVersion' ? id! : (importedId ?? v4());
-                const formFieldsValue = formRefCreate.current?.getFieldsValue(true);
-                const result: SupabaseMutationResult<unknown> =
-                  actionType === 'createVersion'
-                    ? await createFlowpropertiesVersion(id ?? '', version ?? '', formFieldsValue)
-                    : await createFlowproperties(paramsId, formFieldsValue);
-                if (result.data) {
-                  message.success(
-                    intl.formatMessage({
-                      id: 'pages.button.create.success',
-                      defaultMessage: 'Created successfully!',
-                    }),
-                  );
-                  formRefCreate.current?.resetFields();
-                  setDrawerVisible(false);
-                  setActiveTabKey('flowPropertiesInformation');
-                  setFromData(undefined);
-                  await reloadFromFirstPage();
-                } else {
-                  message.error(
-                    isSupabaseDuplicateKeyError(result.error)
-                      ? intl.formatMessage({
-                          id: 'pages.button.create.error.duplicateId',
-                          defaultMessage: 'Data with the same ID and version already exists.',
-                        })
-                      : resolveActionErrorMessage(result.error, intl),
-                  );
-                }
-                return true;
-              } catch (err) {
-                message.error(resolveActionErrorMessage(err, intl));
-                return false;
-              } finally {
-                setSpinning(false);
-              }
-            }}
-          >
-            <FlowpropertyForm
+        <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+      </Button>
+    </Space>
+  );
+  const creatorContent = (
+    <Spin spinning={spinning}>
+      <ProForm
+        formRef={formRefCreate}
+        initialValues={embeddedInWorkspace ? undefined : initData}
+        onValuesChange={() => {
+          editedRef.current = true;
+          const allValues = formRefCreate.current!.getFieldsValue(true);
+          setFromData({
+            ...fromData,
+            [activeTabKey]: allValues[activeTabKey] ?? {},
+          } as FormFlowProperty);
+        }}
+        submitter={{
+          render: () => {
+            return [];
+          },
+        }}
+        onFinishFailed={onFinishFailed}
+        onFinish={saveDraft}
+      >
+        {embeddedInWorkspace ? (
+          <Suspense fallback={<Spin />}>
+            <FlowpropertyWorkspaceForm
+              embeddedInWorkspace={embeddedInWorkspace}
               lang={lang}
               activeTabKey={activeTabKey}
               drawerVisible={drawerVisible}
@@ -339,10 +433,117 @@ const FlowpropertiesCreate: FC<CreateProps> = ({
               onTabChange={(key) => onTabChange(key as FlowPropertyDataSetObjectKeys)}
               formType={actionType}
             />
-          </ProForm>
-        </Spin>
-      </Drawer>
+          </Suspense>
+        ) : (
+          <FlowpropertyForm
+            lang={lang}
+            activeTabKey={activeTabKey}
+            drawerVisible={drawerVisible}
+            formRef={formRefCreate}
+            onData={handletFromData}
+            onTabChange={(key) => onTabChange(key as FlowPropertyDataSetObjectKeys)}
+            formType={actionType}
+          />
+        )}
+      </ProForm>
+    </Spin>
+  );
+
+  return (
+    <>
+      {!embeddedInWorkspace &&
+        (actionType === 'copy' ? (
+          <Tooltip title={<FormattedMessage id='pages.button.copy' defaultMessage='Copy' />}>
+            <Button
+              disabled={disabled}
+              shape='circle'
+              icon={<CopyOutlined />}
+              size='small'
+              onClick={() => {
+                openCreate();
+              }}
+            ></Button>
+          </Tooltip>
+        ) : (
+          <ToolBarButton
+            disabled={disabled}
+            icon={<PlusOutlined />}
+            tooltip={
+              actionType === 'createVersion' ? (
+                <FormattedMessage id='pages.button.createVersion' defaultMessage='Create Version' />
+              ) : (
+                <FormattedMessage id='pages.button.create' defaultMessage='Create' />
+              )
+            }
+            onClick={() => {
+              openCreate();
+            }}
+          />
+        ))}
+      {embeddedInWorkspace ? (
+        <>
+          {creatorContent}
+          {workspace?.surface === 'peek' && (
+            <WorkspaceActionBar>{creatorActions}</WorkspaceActionBar>
+          )}
+        </>
+      ) : (
+        <Drawer
+          destroyOnHidden
+          getContainer={() => document.body}
+          title={
+            actionType === 'copy' ? (
+              <FormattedMessage
+                id='pages.flowproperty.drawer.title.copy'
+                defaultMessage='Copy Flow property'
+              />
+            ) : actionType === 'createVersion' ? (
+              <FormattedMessage
+                id='pages.flowproperty.drawer.title.createVersion'
+                defaultMessage='Create version'
+              />
+            ) : (
+              <FormattedMessage
+                id='pages.flowproperty.drawer.title.create'
+                defaultMessage='Create Flow property'
+              />
+            )
+          }
+          size='90%'
+          closable={false}
+          extra={
+            <Button
+              icon={<CloseOutlined />}
+              style={{ border: 0 }}
+              onClick={() => setDrawerVisible(false)}
+            />
+          }
+          mask={{ closable: false }}
+          open={drawerVisible}
+          onClose={() => setDrawerVisible(false)}
+          footer={creatorActions}
+        >
+          {creatorContent}
+        </Drawer>
+      )}
     </>
   );
 };
+
+const FlowpropertiesCreate: FC<CreateProps> = (props) => <FlowpropertiesCreator {...props} />;
+export function FlowpropertiesCreateWorkspace({ tab, surface }: EntityRendererProps) {
+  const config = tab.createConfig;
+  return (
+    <FlowpropertiesCreator
+      lang={tab.lang}
+      actionType={config?.actionType ?? 'create'}
+      id={config?.sourceId}
+      version={config?.sourceVersion}
+      newVersion={config?.newVersion}
+      importData={config?.importData as FlowpropertyImportData | undefined}
+      workspace={{ tab, surface }}
+    />
+  );
+}
+
 export default FlowpropertiesCreate;

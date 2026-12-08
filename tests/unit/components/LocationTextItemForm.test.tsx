@@ -1,4 +1,6 @@
-import LocationTextItemForm from '@/components/LocationTextItem/form';
+import LocationTextItemForm, {
+  clearLocationOptionsCache,
+} from '@/components/LocationTextItem/form';
 import { SUPPORTED_CONTENT_LANGUAGES } from '@/services/general/contentLanguageRegistry';
 import { getILCDLocationAll } from '@/services/locations/api';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -76,6 +78,7 @@ const mockGetILCDLocationAll = getILCDLocationAll as jest.MockedFunction<any>;
 describe('LocationTextItemForm', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    clearLocationOptionsCache();
     latestSelectProps = null;
     mockGetILCDLocationAll.mockResolvedValue({
       success: true,
@@ -112,6 +115,25 @@ describe('LocationTextItemForm', () => {
       expect(screen.getByText('CN (China)')).toBeInTheDocument();
       expect(screen.getByText('US (United States)')).toBeInTheDocument();
     });
+  });
+
+  it('shares a pending language request between mounted fields', async () => {
+    const request = deferred<any>();
+    mockGetILCDLocationAll.mockReturnValueOnce(request.promise);
+    render(
+      <Wrapper>
+        <LocationTextItemForm name='loc' label='Location' lang='en' onData={jest.fn()} />
+        <LocationTextItemForm name='other' label='Other' lang='en' onData={jest.fn()} />
+      </Wrapper>,
+    );
+    expect(mockGetILCDLocationAll).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      request.resolve({
+        success: true,
+        data: [{ location: [{ '@value': 'DE', '#text': 'Germany' }] }],
+      });
+    });
+    expect(screen.getAllByRole('button', { name: 'DE (Germany)' })).toHaveLength(2);
   });
 
   it('calls onData when selection changes', async () => {

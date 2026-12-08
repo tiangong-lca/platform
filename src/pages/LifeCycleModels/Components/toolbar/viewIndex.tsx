@@ -672,6 +672,7 @@ const ToolbarView: FC<Props> = ({
     );
     return processInstance?.modelId ? (
       <LifeCycleModelView
+        disableWorkspace={true}
         id={processInstance.modelId}
         version={resolveProcessModelVersion(processInstance)}
         lang={lang}
@@ -679,6 +680,7 @@ const ToolbarView: FC<Props> = ({
       />
     ) : (
       <ProcessView
+        disableWorkspace={true}
         id={selectedNode?.data?.id ?? ''}
         version={selectedNode?.data?.version ?? ''}
         buttonType={'toolIcon'}
@@ -712,6 +714,7 @@ const ToolbarView: FC<Props> = ({
       />
       {React.createElement('div', { style: { height: 8 } })}
       {/* <ProcessView
+        disableWorkspace={true}
         id={id ?? ''}
         version={version ?? ''}
         lang={lang}

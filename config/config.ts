@@ -190,6 +190,7 @@ export default defineConfig({
     'process.env.APP_DARK_LOGO': process.env.APP_DARK_LOGO,
     'process.env.APP_LAYOUT': process.env.APP_LAYOUT,
     'process.env.APP_RUNTIME_CONFIG_ENABLED': process.env.APP_RUNTIME_CONFIG_ENABLED,
+    'process.env.APP_DEFAULT_UI_MODE': process.env.APP_DEFAULT_UI_MODE,
     ...localeEnvironmentDefines,
   },
 });

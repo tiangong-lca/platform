@@ -1,3 +1,9 @@
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { WorkspaceFormContainer } from '@/components/WorkspaceForm';
+import { useWorkspaceHost, useWorkspaceSurface } from '@/contexts/workspaceHostContext';
+import { extractEntitySummary, makeEntityKey } from '@/services/workspace/entityCache';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
+import { formatDatasetTabLabel } from '@/pages/Utils/validation/tabMessages';
 import { firstTidasRepeated } from '@/services/general/tidasRepeatedFields';
 import LangTextItemDescription from '@/components/LangTextItem/description';
 import LevelTextItemDescription from '@/components/LevelTextItem/description';
@@ -14,8 +20,8 @@ import { CloseOutlined, ProfileOutlined } from '@ant-design/icons';
 import { ActionType } from '@ant-design/pro-components';
 import { Button, Card, Descriptions, Divider, Drawer, Space, Spin, Tooltip } from 'antd';
 import type { FC, ReactNode } from 'react';
-import { useState } from 'react';
-import { FormattedMessage } from 'umi';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FormattedMessage, useIntl, useModel } from 'umi';
 import ContractDescription from './select/description';
 type Props = {
   id: string;
@@ -23,11 +29,38 @@ type Props = {
   lang: string;
   buttonType: string;
   tooltipTitle?: string;
+  autoOpen?: boolean;
+  onDrawerClose?: () => void;
   actionRef?: React.RefObject<ActionType | undefined>;
 };
 
-const ContactView: FC<Props> = ({ id, version, lang, buttonType, tooltipTitle }) => {
-  const [drawerVisible, setDrawerVisible] = useState(false);
+const ContactViewer: FC<
+  Props & {
+    workspace?: EntityRendererProps;
+    workspaceIntl?: ReturnType<typeof useIntl>;
+    currentUserId?: string;
+  }
+> = ({
+  id,
+  version,
+  buttonType,
+  tooltipTitle,
+  lang,
+  autoOpen = false,
+  onDrawerClose,
+  workspace,
+  workspaceIntl,
+  currentUserId,
+}) => {
+  const { mounted: workspaceMounted } = useWorkspaceHost();
+  const workspaceSurface = useWorkspaceSurface();
+  const embeddedInWorkspace = Boolean(workspace);
+  const workspaceTabKey = workspace?.surface === 'tab' ? workspace.tab.key : undefined;
+  const [workspaceSummary, setWorkspaceSummary] = useState<ReturnType<
+    typeof extractEntitySummary
+  > | null>(null);
+  const resolutionEpoch = useRef(0);
+  const [drawerVisible, setDrawerVisible] = useState(embeddedInWorkspace);
   const [spinning, setSpinning] = useState(false);
   const [initData, setInitData] = useState<Partial<FormContact>>({});
   const [activeTabKey, setActiveTabKey] = useState<ContactDataSetObjectKeys>('contactInformation');
@@ -54,6 +87,7 @@ const ContactView: FC<Props> = ({ id, version, lang, buttonType, tooltipTitle })
 
   const onTabChange = (key: string) => {
     setActiveTabKey(key as ContactDataSetObjectKeys);
+    if (workspaceTabKey) workspaceActions.setActiveSection(workspaceTabKey, key);
   };
 
   const systems =
@@ -372,65 +406,194 @@ const ContactView: FC<Props> = ({ id, version, lang, buttonType, tooltipTitle })
     ),
   };
 
-  const onView = () => {
-    setDrawerVisible(true);
+  const loadDetail = useCallback(() => {
+    const epoch = ++resolutionEpoch.current;
     setSpinning(true);
-    getContactDetail(id, version).then(async (result: ContactDetailResponse) => {
-      const contactData = genContactFromData(result.data?.json?.contactDataSet ?? {});
-      setInitData(contactData ? { ...contactData } : {});
-      setSpinning(false);
-    });
+    void getContactDetail(id, version)
+      .then(async (result: ContactDetailResponse) => {
+        if (epoch !== resolutionEpoch.current) return;
+        if (embeddedInWorkspace) setWorkspaceSummary(extractEntitySummary('contact', result, lang));
+        const contactData = genContactFromData(result.data?.json?.contactDataSet ?? {});
+        setInitData(contactData ? { ...contactData } : {});
+        setSpinning(false);
+      })
+      .catch(() => {
+        if (epoch === resolutionEpoch.current) setSpinning(false);
+      });
+  }, [id, version, lang, embeddedInWorkspace]);
+
+  const onView = useCallback(() => {
+    if (!embeddedInWorkspace && workspaceMounted) {
+      workspaceActions.openEntityFromSurface(workspaceSurface, {
+        type: 'contact',
+        id,
+        version,
+        lang,
+        mode: 'view',
+      });
+      return;
+    }
+    setDrawerVisible(true);
+    loadDetail();
+  }, [embeddedInWorkspace, workspaceMounted, workspaceSurface, id, version, lang, loadDetail]);
+
+  useEffect(() => {
+    if (embeddedInWorkspace) loadDetail();
+    return () => {
+      resolutionEpoch.current += 1;
+    };
+  }, [embeddedInWorkspace, loadDetail]);
+
+  const autoOpenedIdentity = useRef<string | null>(null);
+  useEffect(() => {
+    if (embeddedInWorkspace || !autoOpen || !id || !version) return;
+    const identity = `${id}:${version}`;
+    if (autoOpenedIdentity.current === identity) return;
+    autoOpenedIdentity.current = identity;
+    onView();
+  }, [autoOpen, id, version, embeddedInWorkspace, onView]);
+
+  const handleClose = () => {
+    resolutionEpoch.current += 1;
+    setDrawerVisible(false);
+    onDrawerClose?.();
   };
+
+  const requestedSection = workspace?.tab.activeSection;
+  useEffect(() => {
+    if (!workspace) return;
+    if (
+      requestedSection &&
+      tabList.some((section) => section.key === requestedSection) &&
+      requestedSection !== activeTabKey
+    ) {
+      onTabChange(requestedSection as ContactDataSetObjectKeys);
+    } else if (workspaceTabKey && !tabList.some((section) => section.key === requestedSection)) {
+      workspaceActions.setActiveSection(workspaceTabKey, activeTabKey);
+    }
+  }, [requestedSection, workspaceTabKey, activeTabKey]);
+  const metadataJson = JSON.stringify(
+    workspace && workspaceIntl
+      ? {
+          title: workspaceSummary && workspaceSummary.name !== '-' ? workspaceSummary.name : id,
+          sections: tabList.map((section) => ({
+            key: section.key,
+            label: formatDatasetTabLabel(workspaceIntl, 'contact data set', section.key),
+            issueCount: 0,
+          })),
+          dependencies: [
+            ...new Map(
+              (workspaceSummary?.references ?? []).map((ref) => [
+                makeEntityKey(ref.type, ref.id, ref.version),
+                {
+                  entityKey: makeEntityKey(ref.type, ref.id, ref.version),
+                  type: ref.type,
+                  id: ref.id,
+                  version: ref.version,
+                  label: ref.label,
+                },
+              ]),
+            ).values(),
+          ],
+        }
+      : null,
+  );
+  useEffect(() => {
+    if (workspaceTabKey) workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
+  }, [workspaceTabKey, metadataJson]);
+
+  const viewContent = (
+    <Spin spinning={spinning}>
+      <Card
+        style={{ width: '100%' }}
+        tabList={embeddedInWorkspace ? undefined : tabList}
+        activeTabKey={activeTabKey}
+        onTabChange={onTabChange}
+      >
+        {contactList[activeTabKey]}
+      </Card>
+    </Spin>
+  );
+
   return (
     <>
-      {buttonType === 'icon' ? (
-        <Tooltip
-          title={tooltipTitle ?? <FormattedMessage id='pages.button.view' defaultMessage='View' />}
-        >
-          <Button shape='circle' icon={<ProfileOutlined />} size='small' onClick={onView} />
-        </Tooltip>
-      ) : (
-        <Button onClick={onView}>
-          <FormattedMessage id='pages.button.view' defaultMessage='View' />
-        </Button>
-      )}
-
-      <Drawer
-        getContainer={() => document.body}
-        title={
-          <FormattedMessage id='pages.contact.drawer.title.view' defaultMessage='View Contact' />
-        }
-        size='90%'
-        closable={false}
-        extra={
-          <Button
-            icon={<CloseOutlined />}
-            style={{ border: 0 }}
-            onClick={() => setDrawerVisible(false)}
-          />
-        }
-        // footer={
-        //   <Space size={'middle'} className={styles.footer_right}>
-        //     {footerButtons}
-        //   </Space>
-        // }
-        mask={{ closable: true }}
-        open={drawerVisible}
-        onClose={() => setDrawerVisible(false)}
-      >
-        <Spin spinning={spinning}>
-          <Card
-            style={{ width: '100%' }}
-            tabList={tabList}
-            activeTabKey={activeTabKey}
-            onTabChange={onTabChange}
+      {!embeddedInWorkspace &&
+        !autoOpen &&
+        (buttonType === 'icon' ? (
+          <Tooltip
+            title={
+              tooltipTitle ?? <FormattedMessage id='pages.button.view' defaultMessage='View' />
+            }
           >
-            {contactList[activeTabKey]}
-          </Card>
-        </Spin>
-      </Drawer>
+            <Button shape='circle' icon={<ProfileOutlined />} size='small' onClick={onView} />
+          </Tooltip>
+        ) : (
+          <Button onClick={onView}>
+            <FormattedMessage id='pages.button.view' defaultMessage='View' />
+          </Button>
+        ))}
+
+      {embeddedInWorkspace ? (
+        <>
+          {(workspace?.tab.canEdit === true ||
+            (workspace?.tab.canEdit !== false &&
+              workspaceSummary?.userId === currentUserId &&
+              Boolean(currentUserId) &&
+              typeof workspaceSummary?.stateCode === 'number' &&
+              workspaceSummary.stateCode < 20)) &&
+            !workspace?.tab.disabled && (
+              <Button
+                size={workspace?.surface === 'peek' ? 'small' : undefined}
+                onClick={() =>
+                  workspaceActions.openEntity({ type: 'contact', id, version, lang, mode: 'edit' })
+                }
+              >
+                <FormattedMessage id='pages.button.edit' defaultMessage='Edit' />
+              </Button>
+            )}
+          <WorkspaceFormContainer>{viewContent}</WorkspaceFormContainer>
+        </>
+      ) : (
+        <Drawer
+          getContainer={() => document.body}
+          title={
+            <FormattedMessage id='pages.contact.drawer.title.view' defaultMessage='View Contact' />
+          }
+          size='90%'
+          closable={false}
+          extra={<Button icon={<CloseOutlined />} style={{ border: 0 }} onClick={handleClose} />}
+          // footer={
+          //   <Space size={'middle'} className={styles.footer_right}>
+          //     {footerButtons}
+          //   </Space>
+          // }
+          mask={{ closable: true }}
+          open={drawerVisible}
+          onClose={handleClose}
+        >
+          {viewContent}
+        </Drawer>
+      )}
     </>
   );
 };
+
+const ContactView: FC<Props> = (props) => <ContactViewer {...props} />;
+
+export function ContactViewWorkspace({ tab, surface }: EntityRendererProps) {
+  const intl = useIntl();
+  const { initialState } = useModel('@@initialState');
+  return (
+    <ContactViewer
+      id={tab.id}
+      version={tab.version}
+      lang={tab.lang}
+      buttonType='text'
+      workspace={{ tab, surface }}
+      workspaceIntl={intl}
+      currentUserId={initialState?.currentUser?.userid}
+    />
+  );
+}
 
 export default ContactView;

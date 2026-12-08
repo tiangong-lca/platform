@@ -1,5 +1,7 @@
 // @ts-nocheck
 import LifeCycleModelsPage from '@/pages/LifeCycleModels';
+import { WorkspaceHostProvider } from '@/contexts/workspaceHostContext';
+import { workspaceActions, getWorkspaceSnapshot } from '@/services/workspace/workspaceStore';
 import userEvent from '@testing-library/user-event';
 import { act, renderWithProviders, screen, waitFor, within } from '../../../helpers/testUtils';
 
@@ -891,6 +893,46 @@ describe('LifeCycleModelsPage', () => {
       ).toBe(false),
     );
   });
+
+  it.each(['view', 'edit', ''])(
+    'opens a route target once in the workspace for mode %s',
+    async (mode) => {
+      workspaceActions.resetWorkspace();
+      mockLocation = {
+        pathname: '/mydata/lifecyclemodels',
+        search: `?id=route-model&version=01.00.000${mode ? `&mode=${mode}` : ''}`,
+      };
+      const open = jest.spyOn(workspaceActions, 'openEntity');
+      try {
+        const { rerender } = renderWithProviders(
+          <WorkspaceHostProvider>
+            <LifeCycleModelsPage />
+          </WorkspaceHostProvider>,
+        );
+        await waitFor(() =>
+          expect(open).toHaveBeenCalledWith(
+            expect.objectContaining({
+              id: 'route-model',
+              mode: mode === 'view' ? 'view' : 'edit',
+              canEdit: true,
+            }),
+          ),
+        );
+        mockIntlLocale = 'de-DE';
+        mockGetLang.mockReturnValue('de');
+        rerender(
+          <WorkspaceHostProvider>
+            <LifeCycleModelsPage />
+          </WorkspaceHostProvider>,
+        );
+        expect(open).toHaveBeenCalledTimes(1);
+        expect(getWorkspaceSnapshot().tabs).toHaveLength(1);
+      } finally {
+        open.mockRestore();
+        workspaceActions.resetWorkspace();
+      }
+    },
+  );
 
   it('opens and closes the route-driven view drawer for my-data view links', async () => {
     mockLocation = {

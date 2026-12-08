@@ -1,10 +1,10 @@
+import { ReferenceChipField } from '@/components/EntityWorkspace/ReferenceChipField';
+import { useReferenceSelectFormState } from '@/components/EntityWorkspace/useReferenceSelectFormState';
 import RequiredSelectFormTitle, { ErrRefTipMessage } from '@/components/RequiredSelectFormTitle';
-import { RefCheckType, useRefCheckContext } from '@/contexts/refCheckContext';
 import { validateRefObjectId } from '@/pages/Utils';
 import { getContactDetail } from '@/services/contacts/api';
 import { ContactDetailData, ContactDetailResponse } from '@/services/contacts/data';
 import { genContactFromData } from '@/services/contacts/util';
-import { getRefData } from '@/services/general/api';
 import { getLanguageDisplayName } from '@/services/general/contentLanguageRegistry';
 import { jsonToList } from '@/services/general/util';
 import {
@@ -15,7 +15,7 @@ import {
 import { ProFormInstance } from '@ant-design/pro-components';
 import { Button, Card, Col, Divider, Form, Input, Row, Space, theme } from 'antd';
 import type { Rule } from 'antd/es/form';
-import React, { FC, ReactNode, useEffect, useState } from 'react';
+import type { FC, ReactNode } from 'react';
 import { FormattedMessage, useIntl, useModel } from 'umi';
 import ContactEdit from '../edit';
 import ContactView from '../view';
@@ -34,11 +34,6 @@ type Props = {
   disabled?: boolean;
 };
 
-type RefDataResponse = {
-  data?: ContactDetailData | null;
-  success?: boolean;
-};
-
 const ContactSelectForm: FC<Props> = ({
   parentName,
   name,
@@ -51,73 +46,41 @@ const ContactSelectForm: FC<Props> = ({
   disabled = false,
 }) => {
   const intl = useIntl();
-  const [id, setId] = useState<string | undefined>(undefined);
-  const [version, setVersion] = useState<string | undefined>(undefined);
-  const [dataUserId, setDataUserId] = useState<string | undefined>(undefined);
   const { token } = theme.useToken();
-  const [ruleErrorState, setRuleErrorState] = useState(false);
-  const [refData, setRefData] = useState<ContactDetailData | null>(null);
-  const [errRef, setErrRef] = useState<RefCheckType | null>(null);
-  const refCheckContext = useRefCheckContext();
-  const refCheckData = refCheckContext?.refCheckData;
   const { initialState } = useModel('@@initialState');
-
-  const updateErrRefByDetail = (data: ContactDetailData | null | undefined) => {
-    if (
-      data?.ruleVerification === false &&
-      data?.stateCode !== 100 &&
-      data?.stateCode !== 200 &&
-      rules?.length &&
-      data?.id &&
-      data?.version
-    ) {
-      setErrRef({
-        id: data.id,
-        version: data.version,
-        ruleVerification: data?.ruleVerification,
-        nonExistent: false,
-      });
-    } else {
-      setErrRef(null);
-    }
-  };
-
-  useEffect(() => {
-    if (id && version && !refData) {
-      getRefData(id, version, 'contacts', '').then((result: RefDataResponse) => {
-        const nextRefData = result.data ? { ...result.data } : null;
-        setRefData(nextRefData);
-        setDataUserId(result?.data?.userId);
-        if (nextRefData) {
-          updateErrRefByDetail(nextRefData);
-        }
-      });
-    }
-  }, [id, version]);
-
-  useEffect(() => {
-    setErrRef((currentErrRef) => {
-      if (refCheckData?.length) {
-        const ref = refCheckData.find(
-          (item) =>
-            (item.id === id && item.version === version) ||
-            (item.id === refData?.id && item.version === refData?.version),
-        );
-        if (ref) {
-          return ref;
-        }
-        if (refData && refData?.id !== currentErrRef?.id) {
-          return null;
-        }
-        return currentErrRef;
-      }
-
-      return null;
-    });
-  }, [id, refCheckData, refData, version]);
+  const {
+    workspaceMounted,
+    selectionEpoch,
+    id,
+    setId,
+    version,
+    setVersion,
+    dataUserId,
+    setDataUserId,
+    ruleErrorState,
+    setRuleErrorState,
+    refData,
+    setRefData,
+    errRef,
+    setErrRef,
+    updateErrRefByDetail,
+    requiredRules,
+    isRequired,
+    notRequiredRules,
+  } = useReferenceSelectFormState<ContactDetailData>({
+    entityKind: 'contact',
+    legacyRefTable: 'contacts',
+    name,
+    parentName,
+    formRef,
+    rules,
+  });
 
   const handletContactData = (rowId: string, rowVersion: string) => {
-    getContactDetail(rowId, rowVersion).then(async (result: ContactDetailResponse) => {
+    const requestEpoch = ++selectionEpoch.current;
+    return getContactDetail(rowId, rowVersion).then(async (result: ContactDetailResponse) => {
+      if (workspaceMounted && requestEpoch !== selectionEpoch.current) return;
+      if (workspaceMounted) setRefData(result.data ?? null);
       updateErrRefByDetail(result?.data);
       setDataUserId(result?.data?.userId);
       const selectedData = genContactFromData(result.data?.json?.contactDataSet ?? {});
@@ -151,28 +114,41 @@ const ContactSelectForm: FC<Props> = ({
     });
   };
 
-  useEffect(() => {
-    if (parentName) {
-      setId(formRef.current?.getFieldValue([...parentName, ...name, '@refObjectId']));
-      setVersion(formRef.current?.getFieldValue([...parentName, ...name, '@version']));
-    } else {
-      setId(formRef.current?.getFieldValue([...name, '@refObjectId']));
-      setVersion(formRef.current?.getFieldValue([...name, '@version']));
-    }
-  });
-
-  const isRequiredRule = (rule: Rule): rule is Rule & { required: true } => {
+  if (workspaceMounted)
     return (
-      typeof rule === 'object' &&
-      rule !== null &&
-      'required' in rule &&
-      Boolean((rule as { required?: boolean }).required)
+      <>
+        <ReferenceChipField
+          type='contact'
+          name={name}
+          label={label}
+          lang={lang}
+          formRef={formRef}
+          onData={onData}
+          onSelectReference={handletContactData}
+          onUpdateReference={() => {
+            if (id && version) return handletContactData(id, version);
+          }}
+          rules={rules}
+          errRef={errRef}
+          parentName={parentName}
+          disabled={disabled}
+          canEdit={Boolean(
+            id &&
+            dataUserId &&
+            dataUserId === initialState?.currentUser?.userid &&
+            (refData?.stateCode ?? 0) < 20,
+          )}
+          showRequiredLabel={showRequiredLabel}
+          fullPickerNode={
+            <>
+              {!disabled && (
+                <ContactSelectDrawer buttonType='text' lang={lang} onData={handletContactData} />
+              )}
+            </>
+          }
+        />
+      </>
     );
-  };
-
-  const requiredRules = rules.filter(isRequiredRule);
-  const isRequired = requiredRules.length > 0;
-  const notRequiredRules = rules.filter((rule) => !isRequiredRule(rule));
 
   return (
     <Card

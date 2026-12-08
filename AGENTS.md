@@ -49,9 +49,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1634: reviewed Phase-2 dead scaffold/example file removals, removal of 3 unused dependencies, unified team-contribution helper with error propagation, and four-locale artifact updates.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 6ef852fb9776248d9e7dff8b29e8fff1682a0928
+lastReviewedNote: 'Platform #1636: reviewed dual-UI Entity Workspace shell, isolated parallel forms, LifeCycleModelStudio, Sources lazy workspace runtime, Classic drawer loading-disabled action restoration, full coverage closure, and four-locale artifact updates.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

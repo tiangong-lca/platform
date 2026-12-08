@@ -21,10 +21,11 @@ import {
 } from '@/services/general/data';
 import { getUnitGroupTableAll, unitgroup_hybrid_search } from '@/services/unitgroups/api';
 import { UnitGroupTable } from '@/services/unitgroups/data';
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
 import styles from '@/style/custom.less';
 import { CloseOutlined, DatabaseOutlined } from '@ant-design/icons';
 import { ActionType, ProColumns, ProTable } from '@ant-design/pro-components';
-import { Button, Card, Drawer, Input, Space, Tooltip } from 'antd';
+import { Button, Card, Drawer, Input, Modal, Space, Tooltip } from 'antd';
 import { SearchProps } from 'antd/es/input/Search';
 import type { FC, Key, ReactNode } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
@@ -42,6 +43,7 @@ type Props = {
 const { Search } = Input;
 
 const UnitgroupsSelectDrawer: FC<Props> = ({ buttonType, buttonText, lang, onData }) => {
+  const { mounted: workspaceMounted } = useWorkspaceHost();
   const [tgKeyWord, setTgKeyWord] = useState<string>('');
   const tgSearch = useSubmittedDatasetSearch('smart');
   const [coKeyWord, setCoKeyWord] = useState<string>('');
@@ -635,6 +637,45 @@ const UnitgroupsSelectDrawer: FC<Props> = ({ buttonType, buttonText, lang, onDat
     setSelectedRowKeys([]);
   }, [drawerVisible]);
 
+  const selectorTitle = (
+    <FormattedMessage
+      id='pages.unitgroup.drawer.title.select'
+      defaultMessage='Select Unit groups'
+    />
+  );
+  const selectorFooter = (
+    <Space size={'middle'} className={styles.footer_right}>
+      <Button onClick={() => setDrawerVisible(false)}>
+        {' '}
+        <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+      </Button>
+      <Button
+        onClick={() => {
+          const keys = selectedRowKeys?.[0]?.toString().split(':');
+          if (keys && keys.length) {
+            onData(keys[0], keys[1]);
+          }
+          setDrawerVisible(false);
+        }}
+        type='primary'
+      >
+        <FormattedMessage id='pages.button.submit' defaultMessage='Submit' />
+      </Button>
+    </Space>
+  );
+  const selectorBody = (
+    <Card
+      style={{ width: '100%' }}
+      tabList={tabList}
+      tabProps={dataListTabProps}
+      styles={{ body: { padding: 0 } }}
+      activeTabKey={activeTabKey}
+      onTabChange={onTabChange}
+    >
+      {databaseList[activeTabKey]}
+    </Card>
+  );
+
   return (
     <>
       {buttonType === 'icon' ? (
@@ -651,58 +692,42 @@ const UnitgroupsSelectDrawer: FC<Props> = ({ buttonType, buttonText, lang, onDat
         </Button>
       )}
 
-      <Drawer
-        getContainer={() => document.body}
-        title={
-          <FormattedMessage
-            id='pages.unitgroup.drawer.title.select'
-            defaultMessage='Select Unit groups'
-          />
-        }
-        size='90%'
-        closable={false}
-        extra={
-          <Button
-            icon={<CloseOutlined />}
-            style={{ border: 0 }}
-            onClick={() => setDrawerVisible(false)}
-          />
-        }
-        mask={{ closable: false }}
-        open={drawerVisible}
-        onClose={() => setDrawerVisible(false)}
-        footer={
-          <Space size={'middle'} className={styles.footer_right}>
-            <Button onClick={() => setDrawerVisible(false)}>
-              {' '}
-              <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
-            </Button>
-            <Button
-              onClick={() => {
-                const keys = selectedRowKeys?.[0]?.toString().split(':');
-                if (keys && keys.length) {
-                  onData(keys[0], keys[1]);
-                }
-                setDrawerVisible(false);
-              }}
-              type='primary'
-            >
-              <FormattedMessage id='pages.button.submit' defaultMessage='Submit' />
-            </Button>
-          </Space>
-        }
-      >
-        <Card
-          style={{ width: '100%' }}
-          tabList={tabList}
-          tabProps={dataListTabProps}
-          styles={{ body: { padding: 0 } }}
-          activeTabKey={activeTabKey}
-          onTabChange={onTabChange}
+      {workspaceMounted ? (
+        <Modal
+          getContainer={() => document.body}
+          title={selectorTitle}
+          centered
+          width={980}
+          destroyOnHidden
+          styles={{ body: { maxHeight: '72vh', overflowY: 'auto', paddingTop: 12 } }}
+          mask={{ closable: false }}
+          open={drawerVisible}
+          onCancel={() => setDrawerVisible(false)}
+          footer={selectorFooter}
         >
-          {databaseList[activeTabKey]}
-        </Card>
-      </Drawer>
+          {selectorBody}
+        </Modal>
+      ) : (
+        <Drawer
+          getContainer={() => document.body}
+          title={selectorTitle}
+          size='90%'
+          closable={false}
+          extra={
+            <Button
+              icon={<CloseOutlined />}
+              style={{ border: 0 }}
+              onClick={() => setDrawerVisible(false)}
+            />
+          }
+          mask={{ closable: false }}
+          open={drawerVisible}
+          onClose={() => setDrawerVisible(false)}
+          footer={selectorFooter}
+        >
+          {selectorBody}
+        </Drawer>
+      )}
     </>
   );
 };

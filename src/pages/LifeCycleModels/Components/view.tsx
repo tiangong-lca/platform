@@ -1,3 +1,7 @@
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
+import { lazy, Suspense } from 'react';
 import DatasetDetailFeedback, { type DetailReadProblem } from '@/components/DatasetDetailFeedback';
 import X6GraphComponent from '@/components/X6Graph';
 import { GraphProvider } from '@/contexts/graphContext';
@@ -11,6 +15,7 @@ import { FormattedMessage } from 'umi';
 import { lifeCycleModelConnectionOptions } from './graphConnectionOptions';
 import ToolbarView from './toolbar/viewIndex';
 type Props = {
+  disableWorkspace?: boolean;
   id: string;
   version: string;
   buttonType: string;
@@ -22,7 +27,10 @@ type Props = {
   autoOpen?: boolean;
   onDrawerClose?: () => void;
 };
+const Studio = lazy(() => import('./studio/LifeCycleModelStudio'));
+
 const LifeCycleModelView: FC<Props> = ({
+  disableWorkspace = false,
   id,
   version,
   buttonType,
@@ -34,6 +42,7 @@ const LifeCycleModelView: FC<Props> = ({
   autoOpen = false,
   onDrawerClose,
 }) => {
+  const { mounted: hasWorkspaceHost } = useWorkspaceHost();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [readProblem, setReadProblem] = useState<DetailReadProblem | null>(null);
   const [readAttempt, setReadAttempt] = useState(0);
@@ -42,9 +51,13 @@ const LifeCycleModelView: FC<Props> = ({
   const { Sider, Content } = Layout;
 
   const onView = useCallback(() => {
+    if (hasWorkspaceHost && !disableWorkspace) {
+      workspaceActions.openEntity({ type: 'lifecyclemodel', id, version, lang, mode: 'view' });
+      return;
+    }
     setReadProblem(null);
     setDrawerVisible(true);
-  }, []);
+  }, [hasWorkspaceHost, disableWorkspace, id, version, lang]);
 
   const closeDrawer = useCallback(() => {
     setDrawerVisible(false);
@@ -219,3 +232,11 @@ const LifeCycleModelView: FC<Props> = ({
 };
 
 export default LifeCycleModelView;
+
+export function LifeCycleModelViewWorkspace(props: EntityRendererProps) {
+  return (
+    <Suspense fallback={null}>
+      <Studio {...props} />
+    </Suspense>
+  );
+}

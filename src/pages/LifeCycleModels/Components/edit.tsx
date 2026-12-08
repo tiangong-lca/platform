@@ -1,3 +1,7 @@
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
+import { lazy, Suspense } from 'react';
 import X6GraphComponent from '@/components/X6Graph';
 import { GraphProvider } from '@/contexts/graphContext';
 import type { refDataType } from '@/pages/Utils/review';
@@ -11,6 +15,7 @@ import { lifeCycleModelConnectionOptions } from './graphConnectionOptions';
 import ToolbarEdit from './toolbar/editIndex';
 
 type Props = {
+  disableWorkspace?: boolean;
   id: string | undefined;
   version: string | undefined;
   buttonType: 'icon' | 'text' | 'toolIcon';
@@ -23,7 +28,10 @@ type Props = {
   autoCheckRequired?: boolean;
   onDrawerClose?: () => void;
 };
+const Studio = lazy(() => import('./studio/LifeCycleModelStudio'));
+
 const LifeCycleModelEdit: FC<Props> = ({
+  disableWorkspace = false,
   id,
   version,
   buttonType,
@@ -36,6 +44,7 @@ const LifeCycleModelEdit: FC<Props> = ({
   autoCheckRequired = false,
   onDrawerClose,
 }) => {
+  const { mounted: hasWorkspaceHost } = useWorkspaceHost();
   const [isSave, setIsSave] = useState(false);
   const [drawerVisible, setDrawerVisible] = useState(false);
 
@@ -43,9 +52,21 @@ const LifeCycleModelEdit: FC<Props> = ({
 
   const { Sider, Content } = Layout;
 
-  const onEdit = () => {
+  const onEdit = useCallback(() => {
+    if (hasWorkspaceHost && !disableWorkspace && id && version) {
+      workspaceActions.openEntity({
+        type: 'lifecyclemodel',
+        id,
+        version,
+        lang,
+        mode: 'edit',
+        disabled,
+        hideReviewButton,
+      });
+      return;
+    }
     setDrawerVisible(true);
-  };
+  }, [hasWorkspaceHost, disableWorkspace, id, version, lang, disabled, hideReviewButton]);
 
   const siderStyle: React.CSSProperties = {
     paddingTop: 8,
@@ -77,9 +98,9 @@ const LifeCycleModelEdit: FC<Props> = ({
 
   useEffect(() => {
     if (autoOpen && id && version) {
-      setDrawerVisible(true);
+      onEdit();
     }
-  }, [autoOpen, id, version]);
+  }, [autoOpen, id, version, onEdit]);
 
   const closeDrawer = useCallback(() => {
     if (isSave) reload();
@@ -198,3 +219,11 @@ const LifeCycleModelEdit: FC<Props> = ({
 };
 
 export default LifeCycleModelEdit;
+
+export function LifeCycleModelEditWorkspace(props: EntityRendererProps) {
+  return (
+    <Suspense fallback={null}>
+      <Studio {...props} />
+    </Suspense>
+  );
+}

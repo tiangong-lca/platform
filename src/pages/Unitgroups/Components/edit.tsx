@@ -1,4 +1,16 @@
 /* istanbul ignore file -- drawer orchestration is covered by behavioral tests; remaining branches are UI scheduling only */
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { WorkspaceActionBar } from '@/components/WorkspaceForm';
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
+import {
+  extractEntitySummary,
+  invalidateEntityCache,
+  makeEntityKey,
+} from '@/services/workspace/entityCache';
+import { serializeDraftSnapshot } from '@/services/workspace/draftSnapshot';
+import type { DraftController, WorkspaceIssue } from '@/services/workspace/types';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
+import { getSdkSuggestedFixMessage } from '@/pages/Utils/validation/messages';
 import {
   useDeferredDraftSubmit,
   useFormValidationFeedback,
@@ -17,6 +29,7 @@ import {
   collectValidationIssueRefTabNames,
   enrichValidationIssuesWithOwner,
   getErrRefTab,
+  submitDatasetReview,
   validateDatasetWithSdk,
 } from '@/pages/Utils/review';
 import {
@@ -50,13 +63,17 @@ import { CloseOutlined, FormOutlined } from '@ant-design/icons';
 import { ActionType, ProForm, ProFormInstance } from '@ant-design/pro-components';
 import { Button, Drawer, Space, Spin, Tooltip, App } from 'antd';
 import type { FC } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'umi';
 import {
   buildUnitgroupUnitsValidationDetails,
   normalizeUnitgroupSdkValidationDetails,
 } from '../sdkValidation';
 import { UnitGroupForm } from './form';
+
+const UnitGroupWorkspaceForm = lazy(() =>
+  import('./workspaceForm').then((module) => ({ default: module.UnitGroupWorkspaceForm })),
+);
 
 type Props = {
   id: string;
@@ -70,7 +87,16 @@ type Props = {
   autoOpen?: boolean;
   autoCheckRequired?: boolean;
 };
-const UnitGroupEdit: FC<Props> = ({
+
+const workspaceSections: UnitGroupDataSetObjectKeys[] = [
+  'unitGroupInformation',
+  'modellingAndValidation',
+  'administrativeInformation',
+  'units',
+];
+
+const UnitGroupEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
+  workspace,
   id,
   version,
   buttonType,
@@ -82,16 +108,33 @@ const UnitGroupEdit: FC<Props> = ({
   autoOpen = false,
   autoCheckRequired = false,
 }) => {
+  const { mounted: workspaceMounted } = useWorkspaceHost();
+  const embeddedInWorkspace = Boolean(workspace);
+  const workspaceTabKey = workspace?.tab.key;
+  const baselineRef = useRef('');
+  const pendingSaveRef = useRef<{
+    promise: Promise<boolean>;
+    resolve: (saved: boolean) => void;
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
   const { message } = App.useApp();
   const [refsDrawerVisible, setRefsDrawerVisible] = useState(false);
   const [refsLoading, setRefsLoading] = useState(false);
   const [refsNewList, setRefsNewList] = useState<RefVersionItem[]>([]);
   const [refsOldList, setRefsOldList] = useState<RefVersionItem[]>([]);
 
-  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [drawerVisible, setDrawerVisible] = useState(embeddedInWorkspace);
   const formRefEdit = useRef<ProFormInstance | undefined>(undefined);
-  const [activeTabKey, setActiveTabKey] =
+  const [activeTabKey, setActiveTabKeyState] =
     useState<UnitGroupDataSetObjectKeys>('unitGroupInformation');
+  const setActiveTabKey = useCallback(
+    (key: UnitGroupDataSetObjectKeys) => {
+      setActiveTabKeyState(key);
+      if (workspaceTabKey) workspaceActions.setActiveSection(workspaceTabKey, key);
+    },
+    [workspaceTabKey],
+  );
+
   const [initData, setInitData] = useState<UnitGroupFormState>();
   const [fromData, setFromData] = useState<UnitGroupFormState>();
   const [detailStateCode, setDetailStateCode] = useState<number>();
@@ -119,11 +162,18 @@ const UnitGroupEdit: FC<Props> = ({
       refCheckData: [...parentRefCheckContext.refCheckData, ...refCheckData],
     });
   }, [refCheckData, parentRefCheckContext]);
+  const autoOpenedIdentity = useRef<string | null>(null);
   useEffect(() => {
-    if (autoOpen && id && version) {
+    if (embeddedInWorkspace || !autoOpen || !id || !version) return;
+    const identity = `${id}:${version}`;
+    if (autoOpenedIdentity.current === identity) return;
+    autoOpenedIdentity.current = identity;
+    if (workspaceMounted) {
+      workspaceActions.openEntity({ type: 'unitgroup', id, version, lang, mode: 'edit', disabled });
+    } else {
       setDrawerVisible(true);
     }
-  }, [autoOpen, id, version]);
+  }, [autoOpen, id, version, lang, workspaceMounted, embeddedInWorkspace, disabled]);
   const intl = useIntl();
   const onFinishFailed = useFormValidationFeedback({
     datasetType: 'unit group data set',
@@ -264,17 +314,29 @@ const UnitGroupEdit: FC<Props> = ({
   };
 
   const onEdit = useCallback(() => {
+    if (!embeddedInWorkspace && workspaceMounted) {
+      workspaceActions.openEntity({ type: 'unitgroup', id, version, lang, mode: 'edit', disabled });
+      return;
+    }
     setDrawerVisible(true);
-  }, []);
+  }, [embeddedInWorkspace, workspaceMounted, id, version, lang, disabled]);
 
   const closeDrawer = useCallback(() => {
+    if (embeddedInWorkspace) return;
     setDrawerVisible(false);
     setViewDrawerVisible(false);
-  }, [setViewDrawerVisible]);
+  }, [setViewDrawerVisible, embeddedInWorkspace]);
 
   const onReset = () => {
     setSpinning(true);
     getUnitGroupDetail(id, version).then(async (result: UnitGroupDetailResponse) => {
+      if (embeddedInWorkspace)
+        baselineRef.current = serializeDraftSnapshot(
+          genUnitGroupJsonOrdered(
+            id,
+            genUnitGroupFromData(result.data?.json?.unitGroupDataSet ?? {}),
+          ),
+        );
       setDetailStateCode(result.data?.stateCode);
       setInitData({ ...genUnitGroupFromData(result.data?.json?.unitGroupDataSet ?? {}), id: id });
       setFromData({
@@ -348,6 +410,14 @@ const UnitGroupEdit: FC<Props> = ({
           : await updateUnitGroup(id, version, formFieldsValue)
       ) as UpdateUnitGroupResult;
       if (updateResult?.data) {
+        invalidateEntityCache('unitgroup', id, version);
+        if (embeddedInWorkspace) {
+          baselineRef.current = serializeDraftSnapshot(
+            genUnitGroupJsonOrdered(id, formFieldsValue),
+          );
+          setInitData(formFieldsValue as UnitGroupFormState);
+          setFromData(formFieldsValue as UnitGroupFormState);
+        }
         const isRuleVerified = isRuleVerificationPassed(updateResult?.data?.[0]?.rule_verification);
         if (isRuleVerified) {
           updateErrRef(null);
@@ -604,9 +674,407 @@ const UnitGroupEdit: FC<Props> = ({
     void handleCheckData({ silent: true });
   }, [autoCheckRequired, autoCheckTriggered, drawerVisible, fromData, handleCheckData, spinning]);
 
+  // The controller stays registered while its methods read the latest committed draft.
+  const controllerRef = useRef<DraftController | null>(null);
+  controllerRef.current = {
+    getUnits: () => unitDataSource,
+    getUnit: (internalId) =>
+      unitDataSource.find((row) => String(row['@dataSetInternalID']) === internalId),
+    addUnit: (data) => {
+      if (disabled || saving || spinning || reviewSubmitting) return;
+      setUnitDataSource((rows) => [
+        ...rows,
+        {
+          ...data,
+          '@dataSetInternalID': String(
+            Math.max(
+              -1,
+              ...rows.map((row) => Number(row['@dataSetInternalID'])).filter(Number.isFinite),
+            ) + 1,
+          ),
+        },
+      ]);
+    },
+    updateUnit: (internalId, patch) => {
+      if (disabled || saving || spinning || reviewSubmitting) return;
+      setUnitDataSource((rows) =>
+        rows.map((row) =>
+          String(row['@dataSetInternalID']) === internalId
+            ? { ...row, ...patch, '@dataSetInternalID': row['@dataSetInternalID'] }
+            : row,
+        ),
+      );
+    },
+    getUnitGroupContext: () => ({
+      lang,
+      showRules,
+      sdkHighlights: sdkValidationDetails,
+      disabled: disabled || saving || spinning || reviewSubmitting,
+    }),
+
+    save: () => {
+      if (pendingSaveRef.current) return pendingSaveRef.current.promise;
+      if (disabled || spinning || reviewSubmitting || !initData || !formRefEdit.current)
+        return Promise.resolve(false);
+      let resolve!: (saved: boolean) => void;
+      const promise = new Promise<boolean>((settle) => {
+        resolve = settle;
+      });
+      pendingSaveRef.current = { promise, resolve };
+      setSaving(true);
+      try {
+        submitDraft();
+      } catch {
+        pendingSaveRef.current = null;
+        setSaving(false);
+        resolve(false);
+      }
+      return promise;
+    },
+    runCheck: async () => {
+      if (!disabled && initData && !saving && !spinning && !reviewSubmitting) {
+        await handleCheckData();
+      }
+    },
+    submitReview: async () => {
+      if (disabled || !initData || saving || spinning || reviewSubmitting) return;
+      if (workspace?.tab.hideReviewButton || detailStateCode !== 0) return;
+      setReviewSubmitting(true);
+      try {
+        if (!(await handleCheckData())) return;
+        const result = await submitDatasetReview('unitgroups', id, version);
+        if (result.error) {
+          message.error(
+            result.error.message || intl.formatMessage({ id: 'pages.review.submit.error' }),
+          );
+        } else {
+          setDetailStateCode(20);
+          if (workspaceTabKey) workspaceActions.updateTabMeta(workspaceTabKey, { disabled: true });
+          invalidateEntityCache('unitgroup', id, version);
+          message.success(intl.formatMessage({ id: 'pages.process.review.submitSuccess' }));
+        }
+      } finally {
+        setReviewSubmitting(false);
+        setSpinning(false);
+      }
+    },
+    updateReference: async () => {
+      if (!disabled && initData && !saving && !spinning) await handleUpdateReference();
+    },
+    focusIssue: (issue) => {
+      const detail = sdkValidationDetails.find(
+        (item) => `sdk:${item.key}` === issue.id || item.fieldPath === issue.fieldPath,
+      );
+      handleValidationIssueNavigate({ detail, tabName: issue.tabName });
+      const internalId = (detail?.fieldPath ?? issue.fieldPath)?.match(/^unit\[#(.+?)\]/)?.[1];
+      if (internalId !== undefined && workspaceTabKey) {
+        workspaceActions.openPeek({
+          kind: 'unit',
+          unitGroupTabKey: workspaceTabKey,
+          internalId,
+          mode: 'edit',
+          label: issue.message,
+        });
+      } else if (detail?.formName)
+        formRefEdit.current?.scrollToField?.(detail.formName, { focus: true });
+    },
+  };
+  useEffect(() => {
+    if (!workspaceTabKey) return;
+    const controller: DraftController = {
+      getUnits: () => controllerRef.current?.getUnits?.() ?? [],
+      getUnit: (internalId) => controllerRef.current?.getUnit?.(internalId),
+      addUnit: (data) => controllerRef.current?.addUnit?.(data),
+      updateUnit: (internalId, patch) => controllerRef.current?.updateUnit?.(internalId, patch),
+      getUnitGroupContext: () => controllerRef.current!.getUnitGroupContext!(),
+
+      save: () => controllerRef.current!.save(),
+      runCheck: () => controllerRef.current?.runCheck?.(),
+      submitReview: () => controllerRef.current?.submitReview?.(),
+      updateReference: () => controllerRef.current?.updateReference?.(),
+      focusIssue: (issue) => controllerRef.current?.focusIssue?.(issue),
+    };
+    const unregister = workspaceActions.registerController(workspaceTabKey, controller);
+    return () => {
+      unregister();
+      pendingSaveRef.current?.resolve(false);
+      pendingSaveRef.current = null;
+    };
+  }, [workspaceTabKey]);
+
+  const requestedSection = workspace?.tab.activeSection;
+  useEffect(() => {
+    if (
+      requestedSection &&
+      workspaceSections.includes(requestedSection as UnitGroupDataSetObjectKeys) &&
+      requestedSection !== activeTabKey
+    ) {
+      onTabChange(requestedSection as UnitGroupDataSetObjectKeys);
+    } else if (
+      workspaceTabKey &&
+      !workspaceSections.includes(requestedSection as UnitGroupDataSetObjectKeys)
+    ) {
+      workspaceActions.setActiveSection(workspaceTabKey, activeTabKey);
+    }
+  }, [requestedSection, workspaceTabKey, activeTabKey]);
+
+  const workspaceMetadata = (() => {
+    if (!workspaceTabKey) return null;
+    const json = initData
+      ? genUnitGroupJsonOrdered(id, {
+          ...fromData,
+          ...formRefEdit.current?.getFieldsValue(true),
+          units: { unit: unitDataSource },
+        })
+      : null;
+    const summary = extractEntitySummary('unitgroup', { id, version, json }, lang);
+    const issues: WorkspaceIssue[] = sdkValidationDetails.map((detail) => ({
+      id: `sdk:${detail.key}`,
+      entityKey: workspaceTabKey,
+      source: 'sdk',
+      severity: 'error',
+      tabName: detail.tabName,
+      fieldPath: detail.fieldPath,
+      exchangeInternalId: detail.exchangeInternalId,
+      message:
+        getSdkSuggestedFixMessage(intl, detail) || detail.suggestedFix || detail.reasonMessage,
+    }));
+    issues.push(
+      ...refCheckData.map((ref, index): WorkspaceIssue => {
+        const reference = summary.references.find(
+          (item) => item.id === ref.id && item.version === ref.version,
+        );
+        const versionIssue = ref.versionUnderReview || ref.versionIsInTg;
+        return {
+          id: `refcheck:${index}`,
+          entityKey: workspaceTabKey,
+          source: versionIssue ? 'version' : 'refcheck',
+          severity: versionIssue ? 'warning' : 'error',
+          tabName:
+            getErrRefTab(
+              {
+                '@refObjectId': ref.id,
+                '@version': ref.version,
+                '@type': reference
+                  ? (
+                      {
+                        lifecyclemodel: 'lifeCycleModel data set',
+                        process: 'process data set',
+                        flow: 'flow data set',
+                        flowproperty: 'flow property data set',
+                        unitgroup: 'unit group data set',
+                        contact: 'contact data set',
+                        source: 'source data set',
+                      } as const
+                    )[reference.type]
+                  : 'unit group data set',
+              },
+              fromData,
+            ) || undefined,
+          targetEntityKey: reference
+            ? makeEntityKey(reference.type, ref.id, ref.version)
+            : undefined,
+          message: intl.formatMessage(
+            {
+              id: ref.nonExistent
+                ? 'pages.select.nonExistentRef'
+                : ref.ruleVerification === false
+                  ? 'pages.select.unRuleVerification'
+                  : ref.versionIsInTg
+                    ? 'pages.select.versionIsInTg'
+                    : ref.versionUnderReview
+                      ? 'pages.select.versionUnderReview'
+                      : 'pages.select.underReview',
+            },
+            { underReviewVersion: ref.underReviewVersion, currentVersion: ref.version },
+          ),
+        };
+      }),
+    );
+    const draftSnapshot = initData ? serializeDraftSnapshot(json) : '';
+    const isDirty = Boolean(initData && draftSnapshot !== baselineRef.current);
+    return {
+      title: summary.name === '-' ? id : summary.name,
+      dirty: isDirty,
+      draftSignature: isDirty ? draftSnapshot : undefined,
+      saving,
+      sections: workspaceSections.map((key) => ({
+        key,
+        label: formatDatasetTabLabel(intl, 'unit group data set', key),
+        issueCount: issues.filter((issue) => issue.tabName === key).length,
+      })),
+      issues,
+      actionState: {
+        busy: Boolean(spinning || saving || reviewSubmitting || !initData || disabled),
+        hideReview: Boolean(workspace?.tab.hideReviewButton),
+        reviewDisabled: Boolean(spinning || reviewSubmitting || detailStateCode !== 0),
+      },
+      dependencies: [
+        ...new Map(
+          summary.references.map((ref) => [
+            makeEntityKey(ref.type, ref.id, ref.version),
+            {
+              entityKey: makeEntityKey(ref.type, ref.id, ref.version),
+              type: ref.type,
+              id: ref.id,
+              version: ref.version,
+              label: ref.label,
+            },
+          ]),
+        ).values(),
+      ],
+    };
+  })();
+  // Publishing only a changed projection avoids a store/render feedback loop.
+  const metadataJson = JSON.stringify(workspaceMetadata);
+  useEffect(() => {
+    if (workspaceTabKey && workspaceMetadata)
+      workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
+  }, [workspaceTabKey, metadataJson]);
+
+  const editorActionButtons = (
+    <Space
+      wrap={embeddedInWorkspace}
+      size={workspace?.surface === 'peek' ? 'small' : 'middle'}
+      className={embeddedInWorkspace ? undefined : styles.footer_right}
+    >
+      <Button onClick={() => void handleCheckData()}>
+        <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+      </Button>
+      {!workspace?.tab.hideReviewButton && (
+        <DatasetSubmitReviewButton
+          table='unitgroups'
+          id={id}
+          version={version}
+          disabled={spinning || reviewSubmitting || detailStateCode !== 0}
+          beforeSubmit={() => handleCheckData()}
+          onSubmittingChange={setReviewSubmitting}
+          onSuccess={() => {
+            setDetailStateCode(20);
+            if (workspaceTabKey)
+              workspaceActions.updateTabMeta(workspaceTabKey, { disabled: true });
+            invalidateEntityCache('unitgroup', id, version);
+            actionRef?.current?.reload();
+            closeDrawer();
+          }}
+        />
+      )}
+      <Button
+        onClick={() => {
+          handleUpdateReference();
+        }}
+      >
+        <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
+      </Button>
+      {!embeddedInWorkspace && (
+        <Button onClick={closeDrawer}>
+          <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel'></FormattedMessage>
+        </Button>
+      )}
+      {/* <Button onClick={onReset}>
+              <FormattedMessage id="pages.button.reset" defaultMessage="Reset"></FormattedMessage>
+            </Button> */}
+      <Button
+        onClick={
+          embeddedInWorkspace ? () => void workspaceActions.saveTab(workspaceTabKey!) : submitDraft
+        }
+        type='primary'
+      >
+        <FormattedMessage id='pages.button.save' defaultMessage='Save'></FormattedMessage>
+      </Button>
+    </Space>
+  );
+  const editorContent = (
+    <Spin spinning={spinning || reviewSubmitting}>
+      <RefCheckContext.Provider value={refCheckContextValue}>
+        <ProForm
+          disabled={embeddedInWorkspace && (disabled || saving || spinning || reviewSubmitting)}
+          formRef={formRefEdit}
+          initialValues={initData}
+          onValuesChange={(_, changedFormValues) => {
+            const allValues = formRefEdit.current?.getFieldsValue(true) ?? changedFormValues;
+            setFromData({
+              ...fromData,
+              [activeTabKey]: allValues[activeTabKey] ?? {},
+            } as UnitGroupFormState);
+          }}
+          submitter={{
+            render: () => {
+              return [];
+            },
+          }}
+          onFinishFailed={(error) => {
+            onFinishFailed(error);
+            pendingSaveRef.current?.resolve(false);
+            pendingSaveRef.current = null;
+            setSaving(false);
+            return false;
+          }}
+          onFinish={async () => {
+            if (!embeddedInWorkspace) {
+              await handleSubmit(true);
+              return true;
+            }
+            try {
+              const result = await handleSubmit(false);
+              const saved = Boolean(result?.data);
+              pendingSaveRef.current?.resolve(saved);
+              return saved;
+            } catch {
+              pendingSaveRef.current?.resolve(false);
+              return false;
+            } finally {
+              pendingSaveRef.current = null;
+              setSaving(false);
+            }
+          }}
+        >
+          {embeddedInWorkspace ? (
+            <Suspense fallback={<Spin />}>
+              <UnitGroupWorkspaceForm
+                embeddedInWorkspace={embeddedInWorkspace}
+                workspaceTabKey={workspaceTabKey}
+                formType='edit'
+                lang={lang}
+                activeTabKey={activeTabKey}
+                formRef={formRefEdit}
+                onData={handletFromData}
+                onUnitData={handletUnitData}
+                onUnitDataCreate={handletUnitDataCreate}
+                onTabChange={(key) => onTabChange(key as UnitGroupDataSetObjectKeys)}
+                unitDataSource={unitDataSource}
+                showRules={showRules}
+                sdkValidationDetails={sdkValidationDetails}
+                sdkValidationFocus={sdkValidationFocus}
+                validationIssueTabNames={validationIssueTabNames}
+              />
+            </Suspense>
+          ) : (
+            <UnitGroupForm
+              formType='edit'
+              lang={lang}
+              activeTabKey={activeTabKey}
+              formRef={formRefEdit}
+              onData={handletFromData}
+              onUnitData={handletUnitData}
+              onUnitDataCreate={handletUnitDataCreate}
+              onTabChange={(key) => onTabChange(key as UnitGroupDataSetObjectKeys)}
+              unitDataSource={unitDataSource}
+              showRules={showRules}
+              sdkValidationDetails={sdkValidationDetails}
+              sdkValidationFocus={sdkValidationFocus}
+              validationIssueTabNames={validationIssueTabNames}
+            />
+          )}
+        </ProForm>
+      </RefCheckContext.Provider>
+    </Spin>
+  );
+
   return (
     <>
-      {!autoOpen &&
+      {!embeddedInWorkspace &&
+        !autoOpen &&
         (buttonType === 'icon' ? (
           <Tooltip
             title={
@@ -627,115 +1095,51 @@ const UnitGroupEdit: FC<Props> = ({
           </Button>
         ))}
 
-      <Drawer
-        getContainer={() => document.body}
-        destroyOnHidden
-        title={
-          <FormattedMessage
-            id={'pages.unitgroup.drawer.title.edit'}
-            defaultMessage='Edit Unit group'
-          ></FormattedMessage>
-        }
-        size='90%'
-        closable={false}
-        extra={
-          <Button
-            disabled={spinning || reviewSubmitting}
-            icon={<CloseOutlined />}
-            style={{ border: 0 }}
-            onClick={closeDrawer}
-          ></Button>
-        }
-        mask={{ closable: false }}
-        open={drawerVisible}
-        onClose={closeDrawer}
-        footer={
-          <LoadingDisabledActionGroup loading={spinning || reviewSubmitting || !initData}>
-            <Space size={'middle'} className={styles.footer_right}>
-              <Button onClick={() => void handleCheckData()}>
-                <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
-              </Button>
-              <DatasetSubmitReviewButton
-                table='unitgroups'
-                id={id}
-                version={version}
-                disabled={spinning || reviewSubmitting || detailStateCode !== 0}
-                beforeSubmit={() => handleCheckData()}
-                onSubmittingChange={setReviewSubmitting}
-                onSuccess={() => {
-                  setDetailStateCode(20);
-                  actionRef?.current?.reload();
-                  closeDrawer();
-                }}
-              />
-              <Button
-                onClick={() => {
-                  handleUpdateReference();
-                }}
+      {embeddedInWorkspace ? (
+        <>
+          {editorContent}
+          {workspace?.surface === 'peek' && (
+            <WorkspaceActionBar wide={activeTabKey === 'units'}>
+              <LoadingDisabledActionGroup
+                loading={spinning || saving || reviewSubmitting || !initData || disabled}
               >
-                <FormattedMessage
-                  id='pages.button.updateReference'
-                  defaultMessage='Update Reference'
-                />
-              </Button>
-              <Button onClick={closeDrawer}>
-                <FormattedMessage
-                  id='pages.button.cancel'
-                  defaultMessage='Cancel'
-                ></FormattedMessage>
-              </Button>
-              {/* <Button onClick={onReset}>
-              <FormattedMessage id="pages.button.reset" defaultMessage="Reset"></FormattedMessage>
-            </Button> */}
-              <Button onClick={submitDraft} type='primary'>
-                <FormattedMessage id='pages.button.save' defaultMessage='Save'></FormattedMessage>
-              </Button>
-            </Space>
-          </LoadingDisabledActionGroup>
-        }
-      >
-        <Spin spinning={spinning || reviewSubmitting}>
-          <RefCheckContext.Provider value={refCheckContextValue}>
-            <ProForm
-              formRef={formRefEdit}
-              initialValues={initData}
-              onValuesChange={(_, changedFormValues) => {
-                const allValues = formRefEdit.current?.getFieldsValue(true) ?? changedFormValues;
-                setFromData({
-                  ...fromData,
-                  [activeTabKey]: allValues[activeTabKey] ?? {},
-                } as UnitGroupFormState);
-              }}
-              submitter={{
-                render: () => {
-                  return [];
-                },
-              }}
-              onFinishFailed={onFinishFailed}
-              onFinish={async () => {
-                await handleSubmit(true);
-                return true;
-              }}
-            >
-              <UnitGroupForm
-                formType='edit'
-                lang={lang}
-                activeTabKey={activeTabKey}
-                formRef={formRefEdit}
-                onData={handletFromData}
-                onUnitData={handletUnitData}
-                onUnitDataCreate={handletUnitDataCreate}
-                onTabChange={(key) => onTabChange(key as UnitGroupDataSetObjectKeys)}
-                unitDataSource={unitDataSource}
-                showRules={showRules}
-                sdkValidationDetails={sdkValidationDetails}
-                sdkValidationFocus={sdkValidationFocus}
-                validationIssueTabNames={validationIssueTabNames}
-              />
-            </ProForm>
-          </RefCheckContext.Provider>
-        </Spin>
-      </Drawer>
+                {editorActionButtons}
+              </LoadingDisabledActionGroup>
+            </WorkspaceActionBar>
+          )}
+        </>
+      ) : (
+        <Drawer
+          getContainer={() => document.body}
+          destroyOnHidden
+          title={
+            <FormattedMessage
+              id={'pages.unitgroup.drawer.title.edit'}
+              defaultMessage='Edit Unit group'
+            ></FormattedMessage>
+          }
+          size='90%'
+          closable={false}
+          extra={
+            <Button
+              disabled={spinning || reviewSubmitting}
+              icon={<CloseOutlined />}
+              style={{ border: 0 }}
+              onClick={closeDrawer}
+            ></Button>
+          }
+          mask={{ closable: false }}
+          open={drawerVisible}
+          onClose={closeDrawer}
+          footer={
+            <LoadingDisabledActionGroup loading={spinning || reviewSubmitting || !initData}>
+              {editorActionButtons}
+            </LoadingDisabledActionGroup>
+          }
+        >
+          {editorContent}
+        </Drawer>
+      )}
       <RefsOfNewVersionDrawer
         open={refsDrawerVisible}
         loading={refsLoading}
@@ -747,5 +1151,21 @@ const UnitGroupEdit: FC<Props> = ({
     </>
   );
 };
+
+const UnitGroupEdit: FC<Props> = (props) => <UnitGroupEditor {...props} />;
+
+export function UnitGroupEditWorkspace({ tab, surface }: EntityRendererProps) {
+  return (
+    <UnitGroupEditor
+      id={tab.id}
+      version={tab.version}
+      lang={tab.lang}
+      buttonType='text'
+      disabled={tab.disabled}
+      setViewDrawerVisible={() => {}}
+      workspace={{ tab, surface }}
+    />
+  );
+}
 
 export default UnitGroupEdit;

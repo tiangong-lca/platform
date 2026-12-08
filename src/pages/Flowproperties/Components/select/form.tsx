@@ -1,11 +1,12 @@
+import { ReferenceChipField } from '@/components/EntityWorkspace/ReferenceChipField';
+import { useReferenceSelectFormState } from '@/components/EntityWorkspace/useReferenceSelectFormState';
 import RequiredSelectFormTitle, { ErrRefTipMessage } from '@/components/RequiredSelectFormTitle';
-import { RefCheckType, useRefCheckContext } from '@/contexts/refCheckContext';
+import { RefCheckType } from '@/contexts/refCheckContext';
 import UnitGroupFromMini from '@/pages/Unitgroups/Components/select/formMini';
 import { getLocalValueProps, validateRefObjectId } from '@/pages/Utils';
 import { getFlowpropertyDetail } from '@/services/flowproperties/api';
 import { FlowpropertyDetailData, FlowpropertyDetailResponse } from '@/services/flowproperties/data';
 import { genFlowpropertyFromData } from '@/services/flowproperties/util';
-import { getRefData } from '@/services/general/api';
 import {
   RESPONSIVE_REFERENCE_SELECTOR_FORM_ITEM_STYLE,
   RESPONSIVE_REFERENCE_SELECTOR_INPUT_STYLE,
@@ -14,7 +15,7 @@ import {
 import { ProFormInstance } from '@ant-design/pro-components';
 import { Button, Card, Col, Divider, Form, Input, Row, Space, theme } from 'antd';
 import type { Rule } from 'antd/es/form';
-import React, { FC, ReactNode, useEffect, useState } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import { FormattedMessage, useIntl, useModel } from 'umi';
 import FlowpropertiesEdit from '../edit';
 import FlowpropertyView from '../view';
@@ -33,11 +34,6 @@ type Props = {
   drawerVisible: boolean;
   onData: () => void;
   rules?: Rule[];
-};
-
-type RefDataResponse = {
-  data?: FlowpropertyDetailData | null;
-  success?: boolean;
 };
 
 type ResolveRefErrorArgs = {
@@ -100,103 +96,104 @@ const FlowpropertiesSelectForm: FC<Props> = ({
   rules = [],
 }) => {
   const intl = useIntl();
-  const [id, setId] = useState<string | undefined>(undefined);
   const [UnitGroupFromMiniKey, setUnitGroupFromMiniKey] = useState<number>(0);
-  const [version, setVersion] = useState<string | undefined>(undefined);
-  const [dataUserId, setDataUserId] = useState<string | undefined>(undefined);
   const { token } = theme.useToken();
-  const [ruleErrorState, setRuleErrorState] = useState(false);
-  const [refData, setRefData] = useState<FlowpropertyDetailData | null>(null);
-  const [errRef, setErrRef] = useState<RefCheckType | null>(null);
-  const refCheckContext = useRefCheckContext();
-  const refCheckData = refCheckContext?.refCheckData;
   const { initialState } = useModel('@@initialState');
-  const updateErrRefByDetail = (data: FlowpropertyDetailData | null | undefined) => {
-    const resolvedId = data?.id;
-    const resolvedVersion = data?.version;
-    if (
-      data?.ruleVerification === false &&
-      data?.stateCode !== 100 &&
-      data?.stateCode !== 200 &&
-      rules?.length &&
-      resolvedId &&
-      resolvedVersion
-    ) {
-      setErrRef({
-        id: resolvedId,
-        version: resolvedVersion,
-        ruleVerification: data?.ruleVerification,
-        nonExistent: false,
-      });
-    } else {
-      setErrRef(null);
-    }
-  };
-  useEffect(() => {
-    if (id && version && !refData) {
-      getRefData(id, version, 'flowproperties', '').then((result: RefDataResponse) => {
-        const nextRefData = result.data ? { ...result.data } : null;
-        setRefData(nextRefData);
-        setDataUserId(result?.data?.userId);
-        if (nextRefData) {
-          updateErrRefByDetail(nextRefData);
-        }
-      });
-    }
-  }, [id, version]);
-  useEffect(() => {
-    setErrRef((currentErrRef) =>
-      resolveRefErrorFromContext({
-        refCheckData,
-        id,
-        version,
-        refData,
-        currentErrRef,
-      }),
-    );
-  }, [id, refCheckData, refData, version]);
-
-  const handletFlowpropertyData = (rowId: string, rowVersion: string) => {
-    getFlowpropertyDetail(rowId, rowVersion).then(async (result: FlowpropertyDetailResponse) => {
-      setDataUserId(result?.data?.userId);
-      updateErrRefByDetail(result?.data);
-      const selectedData = genFlowpropertyFromData(result.data?.json?.flowPropertyDataSet ?? {});
-      await formRef.current?.setFieldValue(name, {
-        '@refObjectId': rowId,
-        '@type': 'flow property data set',
-        '@uri': `../flowproperties/${rowId}.xml`,
-        '@version': result.data?.version,
-        'common:shortDescription':
-          selectedData?.flowPropertiesInformation?.dataSetInformation?.['common:name'] ?? [],
-      });
-      setId(rowId);
-      setVersion(result.data?.version);
-      validateRefObjectId(formRef, name);
-      setUnitGroupFromMiniKey(UnitGroupFromMiniKey + 1);
-      onData();
-    });
-  };
-
-  useEffect(() => {
-    setId(undefined);
-    if (formRef.current?.getFieldValue(name)) {
-      setId(formRef.current?.getFieldValue([...name, '@refObjectId']) as string | undefined);
-      setVersion(formRef.current?.getFieldValue([...name, '@version']) as string | undefined);
-    }
+  const {
+    workspaceMounted,
+    selectionEpoch,
+    id,
+    setId,
+    version,
+    setVersion,
+    dataUserId,
+    setDataUserId,
+    ruleErrorState,
+    setRuleErrorState,
+    refData,
+    setRefData,
+    errRef,
+    setErrRef,
+    updateErrRefByDetail,
+    requiredRules,
+    isRequired,
+    notRequiredRules,
+  } = useReferenceSelectFormState<FlowpropertyDetailData>({
+    entityKind: 'flowproperty',
+    legacyRefTable: 'flowproperties',
+    name,
+    formRef,
+    rules,
+    resolveLegacyRefError: resolveRefErrorFromContext,
   });
 
-  const isRequiredRule = (rule: Rule): rule is Rule & { required: true } => {
-    return (
-      typeof rule === 'object' &&
-      rule !== null &&
-      'required' in rule &&
-      Boolean((rule as { required?: boolean }).required)
+  const handletFlowpropertyData = (rowId: string, rowVersion: string) => {
+    const requestEpoch = ++selectionEpoch.current;
+    return getFlowpropertyDetail(rowId, rowVersion).then(
+      async (result: FlowpropertyDetailResponse) => {
+        if (workspaceMounted && requestEpoch !== selectionEpoch.current) return;
+        if (workspaceMounted) setRefData(result.data ?? null);
+        setDataUserId(result?.data?.userId);
+        updateErrRefByDetail(result?.data);
+        const selectedData = genFlowpropertyFromData(result.data?.json?.flowPropertyDataSet ?? {});
+        await formRef.current?.setFieldValue(name, {
+          '@refObjectId': rowId,
+          '@type': 'flow property data set',
+          '@uri': `../flowproperties/${rowId}.xml`,
+          '@version': result.data?.version,
+          'common:shortDescription':
+            selectedData?.flowPropertiesInformation?.dataSetInformation?.['common:name'] ?? [],
+        });
+        setId(rowId);
+        setVersion(result.data?.version);
+        validateRefObjectId(formRef, name);
+        setUnitGroupFromMiniKey(UnitGroupFromMiniKey + 1);
+        onData();
+      },
     );
   };
 
-  const requiredRules = rules.filter(isRequiredRule);
-  const isRequired = requiredRules.length > 0;
-  const notRequiredRules = rules.filter((rule) => !isRequiredRule(rule));
+  if (workspaceMounted)
+    return (
+      <>
+        <ReferenceChipField
+          type='flowproperty'
+          name={name}
+          label={label}
+          lang={lang}
+          formRef={formRef}
+          onData={onData}
+          onSelectReference={handletFlowpropertyData}
+          onUpdateReference={() => {
+            if (id && version) return handletFlowpropertyData(id, version);
+          }}
+          rules={rules}
+          canEdit={Boolean(
+            id &&
+            dataUserId &&
+            dataUserId === initialState?.currentUser?.userid &&
+            (refData?.stateCode ?? 0) < 20,
+          )}
+          errRef={errRef}
+          fullPickerNode={
+            <FlowpropertiesSelectDrawer
+              buttonType='text'
+              lang={lang}
+              onData={handletFlowpropertyData}
+            />
+          }
+        />
+        <UnitGroupFromMini
+          id={id}
+          version={version}
+          idType='flowproperty'
+          name={name}
+          formRef={formRef}
+          drawerVisible={drawerVisible || workspaceMounted}
+          key={UnitGroupFromMiniKey}
+        />
+      </>
+    );
 
   return (
     <Card

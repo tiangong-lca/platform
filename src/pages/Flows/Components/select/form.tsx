@@ -1,11 +1,11 @@
+import { ReferenceChipField } from '@/components/EntityWorkspace/ReferenceChipField';
+import { useReferenceSelectFormState } from '@/components/EntityWorkspace/useReferenceSelectFormState';
 import RequiredSelectFormTitle, { ErrRefTipMessage } from '@/components/RequiredSelectFormTitle';
-import { RefCheckType, useRefCheckContext } from '@/contexts/refCheckContext';
 import UnitGroupFromMini from '@/pages/Unitgroups/Components/select/formMini';
 import { getLocalValueProps, validateRefObjectId } from '@/pages/Utils';
 import { getFlowDetail } from '@/services/flows/api';
 import { FlowDetailData, FlowDetailResponse } from '@/services/flows/data';
 import { genFlowFromData, genFlowNameJson } from '@/services/flows/util';
-import { getRefData } from '@/services/general/api';
 import {
   RESPONSIVE_REFERENCE_SELECTOR_FORM_ITEM_STYLE,
   RESPONSIVE_REFERENCE_SELECTOR_INPUT_STYLE,
@@ -14,7 +14,7 @@ import {
 import { ProFormInstance } from '@ant-design/pro-components';
 import { Button, Card, Col, Divider, Form, Input, Row, Space, theme } from 'antd';
 import type { Rule } from 'antd/es/form';
-import React, { FC, ReactNode, useEffect, useState } from 'react';
+import type { FC, ReactNode } from 'react';
 import { FormattedMessage, useIntl, useModel } from 'umi';
 import FlowsEdit from '../edit';
 import FlowsView from '../view';
@@ -33,11 +33,6 @@ type Props = {
   showRequiredLabel?: boolean;
 };
 
-type RefDataResponse = {
-  data?: FlowDetailData | null;
-  success?: boolean;
-};
-
 const FlowsSelectForm: FC<Props> = ({
   name,
   label,
@@ -50,72 +45,41 @@ const FlowsSelectForm: FC<Props> = ({
   showRequiredLabel = false,
 }) => {
   const intl = useIntl();
-  const [id, setId] = useState<string | undefined>(undefined);
-  const [version, setVersion] = useState<string | undefined>(undefined);
-  const [dataUserId, setDataUserId] = useState<string | undefined>(undefined);
   const { token } = theme.useToken();
-  const [ruleErrorState, setRuleErrorState] = useState(false);
-  const [refData, setRefData] = useState<FlowDetailData | null>(null);
-  const [errRef, setErrRef] = useState<RefCheckType | null>(null);
-  const refCheckContext = useRefCheckContext();
-  const refCheckData = refCheckContext?.refCheckData;
   const { initialState } = useModel('@@initialState');
-  const updateErrRefByDetail = (data: FlowDetailData | null | undefined) => {
-    const resolvedId = data?.id;
-    const resolvedVersion = data?.version;
-    if (
-      data?.ruleVerification === false &&
-      data?.stateCode !== 100 &&
-      data?.stateCode !== 200 &&
-      rules?.length &&
-      resolvedId &&
-      resolvedVersion
-    ) {
-      setErrRef({
-        id: resolvedId,
-        version: resolvedVersion,
-        ruleVerification: data?.ruleVerification,
-        nonExistent: false,
-      });
-    } else {
-      setErrRef(null);
-    }
-  };
-  useEffect(() => {
-    if (id && version && !refData) {
-      getRefData(id, version, 'flows', '').then((result: RefDataResponse) => {
-        const nextRefData = result.data ? { ...result.data } : null;
-        setDataUserId(result?.data?.userId);
-        setRefData(nextRefData);
-        if (nextRefData) {
-          updateErrRefByDetail(nextRefData);
-        }
-      });
-    }
-  }, [id, version]);
-  useEffect(() => {
-    setErrRef((currentErrRef) => {
-      if (refCheckData?.length) {
-        const ref = refCheckData.find(
-          (item) =>
-            (item.id === id && item.version === version) ||
-            (item.id === refData?.id && item.version === refData?.version),
-        );
-        if (ref) {
-          return ref;
-        }
-        if (refData && refData?.id !== currentErrRef?.id) {
-          return null;
-        }
-        return currentErrRef;
-      }
-
-      return null;
-    });
-  }, [id, refCheckData, refData, version]);
+  const {
+    workspaceMounted,
+    selectionEpoch,
+    id,
+    setId,
+    version,
+    setVersion,
+    dataUserId,
+    setDataUserId,
+    ruleErrorState,
+    setRuleErrorState,
+    refData,
+    setRefData,
+    errRef,
+    setErrRef,
+    updateErrRefByDetail,
+    requiredRules,
+    isRequired,
+    notRequiredRules,
+  } = useReferenceSelectFormState<FlowDetailData>({
+    entityKind: 'flow',
+    legacyRefTable: 'flows',
+    name,
+    formRef,
+    rules,
+    syncWhenVisible: drawerVisible,
+  });
 
   const handletFlowsData = (rowId: string, rowVersion: string) => {
-    getFlowDetail(rowId, rowVersion).then(async (result: FlowDetailResponse) => {
+    const requestEpoch = ++selectionEpoch.current;
+    return getFlowDetail(rowId, rowVersion).then(async (result: FlowDetailResponse) => {
+      if (workspaceMounted && requestEpoch !== selectionEpoch.current) return;
+      if (workspaceMounted) setRefData(result.data ?? null);
       setDataUserId(result?.data?.userId);
       updateErrRefByDetail(result?.data);
       const selectedData = genFlowFromData(result.data?.json?.flowDataSet ?? {});
@@ -135,28 +99,49 @@ const FlowsSelectForm: FC<Props> = ({
     });
   };
 
-  useEffect(() => {
-    setId(undefined);
-    if (drawerVisible) {
-      if (formRef.current?.getFieldValue([...name, '@refObjectId'])) {
-        setId(formRef.current?.getFieldValue([...name, '@refObjectId']));
-        setVersion(formRef.current?.getFieldValue([...name, '@version']));
-      }
-    }
-  });
-
-  const isRequiredRule = (rule: Rule): rule is Rule & { required: true } => {
+  if (workspaceMounted)
     return (
-      typeof rule === 'object' &&
-      rule !== null &&
-      'required' in rule &&
-      Boolean((rule as { required?: boolean }).required)
+      <>
+        <ReferenceChipField
+          type='flow'
+          name={name}
+          label={label}
+          lang={lang}
+          formRef={formRef}
+          onData={onData}
+          onSelectReference={handletFlowsData}
+          onUpdateReference={() => {
+            if (id && version) return handletFlowsData(id, version);
+          }}
+          rules={rules}
+          showRequiredLabel={showRequiredLabel}
+          canEdit={Boolean(
+            id &&
+            dataUserId &&
+            dataUserId === initialState?.currentUser?.userid &&
+            (refData?.stateCode ?? 0) < 20,
+          )}
+          errRef={errRef}
+          fullPickerNode={
+            <FlowsSelectDrawer
+              buttonType='text'
+              lang={lang}
+              onData={handletFlowsData}
+              asInput={asInput}
+            />
+          }
+        />
+        <UnitGroupFromMini
+          id={id}
+          version={version}
+          idType='flow'
+          name={name}
+          formRef={formRef}
+          drawerVisible={drawerVisible || workspaceMounted}
+        />
+      </>
     );
-  };
 
-  const requiredRules = rules.filter(isRequiredRule);
-  const isRequired = requiredRules.length > 0;
-  const notRequiredRules = rules.filter((rule) => !isRequiredRule(rule));
   return (
     <Card
       size='small'

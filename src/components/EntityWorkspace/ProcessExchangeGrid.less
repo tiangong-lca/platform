@@ -1,0 +1,62 @@
+.grid {
+  :global(.ant-collapse-header) {
+    padding-inline: 0 !important;
+  }
+
+  :global(.ant-collapse-body) {
+    padding: 0 !important;
+  }
+
+  :global(.ant-table-tbody) > tr > td {
+    border-bottom: 1px solid var(--ws-border-secondary);
+  }
+
+  :global(.ant-table-tbody) > tr:hover > td {
+    background: var(--ws-fill-quaternary);
+  }
+
+  :global(.ant-table-tbody) > .selectedRow > td,
+  :global(.ant-table-tbody) > .selectedRow:hover > td {
+    background: var(--ws-primary-soft, var(--exchange-primary-soft));
+  }
+}
+
+.cellControl {
+  border: 1px solid transparent;
+  box-shadow: none;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--ws-primary-border);
+    background: var(--ws-bg-container);
+  }
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+
+  input {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.direction {
+  min-width: 90px;
+  font-weight: 600;
+}
+
+.flowCell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sectionLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}

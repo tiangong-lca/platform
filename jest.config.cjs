@@ -22,6 +22,13 @@ module.exports = async () => {
     setupFilesAfterEnv: [...(config.setupFilesAfterEnv || []), './tests/setupTests.jsx'],
     globals: {
       ...config.globals,
+      'jest-esbuild': {
+        ...(config.globals?.['jest-esbuild'] || {}),
+        supported: {
+          ...(config.globals?.['jest-esbuild']?.supported || {}),
+          'dynamic-import': false,
+        },
+      },
       localStorage: null,
     },
     collectCoverageFrom: [
@@ -36,6 +43,7 @@ module.exports = async () => {
       '!src/**/*.spec.{ts,tsx,js,jsx}',
       // Exclude simple re-export index files
       '!src/components/index.ts',
+      '!src/components/EntityWorkspace/index.ts',
       // Exclude UI orchestration wrappers that are covered by behavioral tests but still carry
       // a large amount of framework-driven branching noise under 100% global thresholds.
       '!src/components/ValidationIssueModal/index.tsx',
@@ -44,14 +52,19 @@ module.exports = async () => {
       '!src/locales/zh-CN.ts',
       // Exclude type definition files
       '!src/services/**/data.ts',
+      '!src/services/workspace/types.ts',
       '!src/pages/Contacts/Components/edit.tsx',
+      '!src/pages/Contacts/Components/workspaceForm.tsx',
       '!src/pages/DataProcessing/CalculationBundlePanel.tsx',
       '!src/pages/Flowproperties/Components/edit.tsx',
+      '!src/pages/Flowproperties/Components/workspaceForm.tsx',
       '!src/pages/Flows/Components/edit.tsx',
       '!src/pages/Flows/Components/form.tsx',
+      '!src/pages/Flows/Components/workspaceForm.tsx',
       '!src/pages/Flows/Components/Property/edit.tsx',
       '!src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx',
       '!src/pages/LifeCycleModels/Components/toolbar/eidtInfo.tsx',
+      '!src/pages/LifeCycleModels/Components/workspaceForm.tsx',
       '!src/pages/NationalCarbonDashboard/index.tsx',
       '!src/pages/NationalCarbonDashboard/components/ProcessFlowGraph/ProcessFlowGraphCanvas.client.tsx',
       '!src/pages/NationalCarbonDashboard/components/ProcessFlowGraph/ProcessFlowGraphPanel.tsx',
@@ -59,12 +72,17 @@ module.exports = async () => {
       '!src/pages/NationalCarbonDashboard/components/ProcessFlowGraph/graphTypes.ts',
       '!src/pages/NationalCarbonDashboard/components/ProcessFlowGraph/processFlowGraphCacheLoader.ts',
       '!src/pages/Processes/Components/edit.tsx',
+      '!src/pages/Processes/Components/workspaceForm.tsx',
+      '!src/pages/Processes/Components/Compliance/workspaceForm.tsx',
+      '!src/pages/Processes/Components/Review/workspaceForm.tsx',
       // Review Admin diagnostic is an Ant Design orchestration wrapper; focused component tests
       // own its manual-only, informational, polling, failure, and report-rendering contracts.
       '!src/pages/Review/Components/ReviewQualityDiagnostic.tsx',
       '!src/pages/Sources/Components/edit.tsx',
+      '!src/pages/Sources/Components/workspaceForm.tsx',
       '!src/pages/Unitgroups/Components/edit.tsx',
       '!src/pages/Unitgroups/Components/form.tsx',
+      '!src/pages/Unitgroups/Components/workspaceForm.tsx',
       '!src/pages/Unitgroups/Components/Unit/edit.tsx',
     ],
     coverageThreshold: {

@@ -6,6 +6,7 @@ import {
   getAuthoringLanguageOptions,
   getContentGraphTextWidthDivisor,
   getLanguageDisplayName,
+  getLanguageShortLabel,
   getServiceQueryLanguage,
   isTranslationSourceContentLanguage,
   normalizeSupportedContentLanguage,
@@ -229,5 +230,14 @@ describe('contentLanguageRegistry', () => {
     expect(getLanguageDisplayName()).toBe('-');
     expect(getLanguageDisplayName('   ')).toBe('-');
     expect(getLanguageDisplayName('zz', 'en-US')).toBe('zz');
+  });
+
+  it('returns registry short labels for declared languages and falls back to display names', () => {
+    expect(getLanguageShortLabel('en')).toBe('EN');
+    expect(getLanguageShortLabel('zh')).toBe('中文');
+    expect(getLanguageShortLabel('de')).toBe('DE');
+    expect(getLanguageShortLabel('fr')).toBe('FR');
+    expect(getLanguageShortLabel('ja', 'en-US')).toBe('Japanese');
+    expect(getLanguageShortLabel()).toBe('-');
   });
 });

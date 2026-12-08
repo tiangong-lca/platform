@@ -2355,6 +2355,7 @@ const ToolbarEdit: FC<Props> = ({
       if (processInstance?.modelId) {
         return (
           <LifeCycleModelEdit
+            disableWorkspace={true}
             id={processInstance.modelId}
             version={resolveProcessModelVersion(processInstance)}
             lang={lang}
@@ -2367,6 +2368,7 @@ const ToolbarEdit: FC<Props> = ({
       } else {
         return (
           <ProcessEdit
+            disableWorkspace={true}
             id={selectedNode?.data?.id ?? ''}
             version={selectedNode?.data?.version ?? ''}
             buttonType={'toolIcon'}
@@ -2383,6 +2385,7 @@ const ToolbarEdit: FC<Props> = ({
       if (processInstance?.modelId) {
         return (
           <LifeCycleModelView
+            disableWorkspace={true}
             id={processInstance.modelId}
             version={resolveProcessModelVersion(processInstance)}
             lang={lang}
@@ -2394,6 +2397,7 @@ const ToolbarEdit: FC<Props> = ({
       } else {
         return (
           <ProcessView
+            disableWorkspace={true}
             id={selectedNode?.data?.id ?? ''}
             version={selectedNode?.data?.version ?? ''}
             buttonType={'toolIcon'}
@@ -2519,6 +2523,7 @@ const ToolbarEdit: FC<Props> = ({
         <br />
 
         {/* <ProcessView
+        disableWorkspace={true}
         id={id ?? ''}
         version={version ?? ''}
         lang={lang}

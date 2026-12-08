@@ -3,9 +3,13 @@
  * Path: src/components/LevelTextItem/form.tsx
  */
 
-import { LevelTextItemForm } from '@/components/LevelTextItem/form';
+import ClassificationSystemsForm, { LevelTextItemForm } from '@/components/LevelTextItem/form';
 import { SUPPORTED_CONTENT_LANGUAGES } from '@/services/general/contentLanguageRegistry';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+let mockClassificationForm: any;
+let mockClassificationSource: any;
+let mockClassificationWatched: any;
+const mockClassificationItems = new Map<string, any>();
 const mockGetILCDClassification = jest.fn();
 const mockGetILCDFlowCategorization = jest.fn();
 let latestTreeSelectProps: any = null;
@@ -25,13 +29,24 @@ jest.mock('@/services/classifications/api', () => ({
   getILCDFlowCategorization: (...args: any[]) => mockGetILCDFlowCategorization(...args),
 }));
 
+jest.mock('@/services/classifications/system', () => {
+  const actual = jest.requireActual('@/services/classifications/system');
+  return {
+    ...actual,
+    getClassificationSource: (dataType: string) =>
+      mockClassificationSource ?? actual.getClassificationSource(dataType),
+  };
+});
+
 jest.mock('umi', () => ({
+  useIntl: () => ({ formatMessage: ({ defaultMessage, id }: any) => defaultMessage ?? id }),
   FormattedMessage: ({ defaultMessage, id }: { defaultMessage?: string; id: string }) => (
     <span>{defaultMessage ?? id}</span>
   ),
 }));
 
 jest.mock('antd', () => {
+  const React = require('react');
   const flattenSelectable = (nodes: any[] = []): any[] =>
     nodes.flatMap((node) => {
       const children = node.children ? flattenSelectable(node.children) : [];
@@ -60,26 +75,45 @@ jest.mock('antd', () => {
     );
   };
 
-  const FormItem = ({ children, label, help, hidden, validateStatus }: any) => (
-    <div
-      data-testid='form-item'
-      data-hidden={hidden ? 'true' : 'false'}
-      data-validate-status={validateStatus}
-    >
-      {label ? <label>{typeof label === 'string' ? label : label}</label> : null}
-      <div>{children}</div>
-      {help ? <div role='alert'>{help}</div> : null}
-    </div>
+  const Input = (props: any) => (
+    <input data-testid='hidden-input' type={props.onChange ? 'text' : 'hidden'} {...props} />
   );
-
+  const FormItem = ({ children, label, help, hidden, validateStatus, ...props }: any) => {
+    if (props.name) mockClassificationItems.set(JSON.stringify(props.name), props);
+    return (
+      <div
+        data-testid='form-item'
+        data-hidden={hidden ? 'true' : 'false'}
+        data-validate-status={validateStatus}
+      >
+        {label ? <label>{typeof label === 'string' ? label : label}</label> : null}
+        <div>
+          {mockClassificationForm &&
+          props.name &&
+          React.isValidElement(children) &&
+          children.type === Input
+            ? React.cloneElement(children, {
+                'aria-label': label?.props?.defaultMessage,
+                onChange: (event: any) => {
+                  mockClassificationForm.setFieldValue(props.name, event.target.value);
+                  children.props.onChange?.(event);
+                },
+              })
+            : children}
+        </div>
+        {help ? <div role='alert'>{help}</div> : null}
+      </div>
+    );
+  };
   const Form: any = () => null;
+  Form.useFormInstance = () => mockClassificationForm;
+  Form.useWatch = () => mockClassificationWatched;
   Form.Item = FormItem;
 
   const Cascader = ({ options }: any) => (
     <div data-testid='cascader'>{JSON.stringify(options)}</div>
   );
 
-  const Input = () => <input data-testid='hidden-input' type='hidden' aria-hidden='true' />;
   const theme = {
     useToken: () => ({ token: { colorError: '#ff4d4f' } }),
   };
@@ -92,6 +126,26 @@ jest.mock('antd', () => {
     theme,
   };
 });
+
+jest.mock('@/components/TidasRepeatedField', () => ({
+  __esModule: true,
+  default: ({ name, children, addLabel, deleteLabel }: any) => {
+    const value = mockClassificationForm.getFieldValue(name);
+    const paths =
+      Array.isArray(value) && value.length
+        ? value.map((_: any, index: number) => [...name, index])
+        : [name];
+    return (
+      <div>
+        {addLabel}
+        {deleteLabel}
+        {paths.map((path: any) => (
+          <div key={JSON.stringify(path)}>{children(path)}</div>
+        ))}
+      </div>
+    );
+  },
+}));
 
 describe('LevelTextItemForm', () => {
   const createFormRef = (initialStore: Record<string, any> = {}) => {
@@ -138,6 +192,10 @@ describe('LevelTextItemForm', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockClassificationForm = undefined;
+    mockClassificationSource = undefined;
+    mockClassificationWatched = undefined;
+    mockClassificationItems.clear();
     latestTreeSelectProps = null;
   });
 
@@ -536,5 +594,140 @@ describe('LevelTextItemForm', () => {
 
     expect(latestTreeSelectProps.treeData).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Initial option' })).not.toBeInTheDocument();
+  });
+  describe('classification systems', () => {
+    const source = require('@/services/classifications/system').getClassificationSource('Process');
+    const leaf = { id: 'leaf', label: 'Leaf', value: 'Leaf' };
+    const systemProps = (extra = {}) => ({
+      name: ['systems', 'common:class'],
+      dataType: 'Process',
+      lang: 'en',
+      formRef: { current: mockClassificationForm },
+      onData: jest.fn(),
+      ...extra,
+    });
+    const setupSystems = (systems: any, extra = {}) => {
+      mockClassificationForm = createFormRef({ systems }).current;
+      const props = systemProps(extra);
+      const view = render(<ClassificationSystemsForm {...props} />);
+      return { ...view, props };
+    };
+    beforeEach(() => mockGetILCDClassification.mockResolvedValue({ data: [leaf] }));
+    it('hides the whole editor and supports watched and missing collection values', async () => {
+      const hidden = setupSystems(undefined, { hidden: true });
+      expect(hidden.container).toBeEmptyDOMElement();
+      hidden.unmount();
+      mockClassificationWatched = [];
+      const view = setupSystems(undefined);
+      await act(async () => {});
+      expect(view.container).toHaveTextContent('Add system');
+      expect(mockClassificationItems.get(JSON.stringify(['systems'])).rules).toEqual([]);
+    });
+    it('saves the built-in identity with a selected path and retains explicit identities', async () => {
+      const view = setupSystems({ 'common:class': {} }, { showRules: true });
+      fireEvent.click(await screen.findByRole('button', { name: 'Leaf' }));
+      await waitFor(() => expect(view.props.onData).toHaveBeenCalledTimes(1));
+      expect(mockClassificationForm.getFieldValue(['systems', '@name'])).toBe(source.name);
+      expect(mockClassificationForm.getFieldValue(['systems', '@classes'])).toBe(source.uri);
+      expect(
+        mockClassificationItems.get(JSON.stringify(['systems', 'common:class', 'showValue'])).rules,
+      ).toHaveLength(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Leaf' }));
+      await waitFor(() => expect(view.props.onData).toHaveBeenCalledTimes(2));
+      await act(async () => latestTreeSelectProps.onChange(undefined));
+      expect(mockClassificationForm.getFieldValue(['systems', 'common:class', 'id'])).toEqual([]);
+    });
+    it('serializes a selected path when moving to an external system and restores built-in paths', async () => {
+      const view = setupSystems({ 'common:class': { id: ['leaf'], value: ['Leaf'] } });
+      const name = screen.getByRole('textbox', { name: 'Classification system' });
+      fireEvent.change(name, { target: { value: 'External' } });
+      expect(mockClassificationForm.getFieldValue(['systems', 'common:class'])).toEqual({
+        '@level': '0',
+        '@classId': 'leaf',
+        '#text': 'Leaf',
+      });
+      view.rerender(<ClassificationSystemsForm {...view.props} />);
+      expect(screen.getByText('Level')).toBeInTheDocument();
+      fireEvent.change(screen.getByRole('textbox', { name: 'Classification system URI' }), {
+        target: { value: 'https://example.test/classes' },
+      });
+      expect(view.props.onData).toHaveBeenCalledTimes(2);
+      fireEvent.change(screen.getByRole('textbox', { name: 'Classification system' }), {
+        target: { value: source.name },
+      });
+      fireEvent.change(screen.getByRole('textbox', { name: 'Classification system URI' }), {
+        target: { value: source.uri },
+      });
+      expect(mockClassificationForm.getFieldValue(['systems', 'common:class'])).toMatchObject({
+        id: ['leaf'],
+        value: ['Leaf'],
+      });
+    });
+    it('requires names and class fields for repeated external systems', () => {
+      setupSystems(
+        [
+          {
+            '@name': 'External',
+            'common:class': [{ '@level': '0', '@classId': 'x', '#text': 'Custom' }],
+          },
+        ],
+        { rules: [{ required: true }] },
+      );
+      expect(
+        mockClassificationItems.get(JSON.stringify(['systems', 0, '@name'])).rules,
+      ).toHaveLength(1);
+      for (const key of ['@level', '@classId', '#text']) {
+        expect(
+          mockClassificationItems.get(JSON.stringify(['systems', 0, 'common:class', 0, key])).rules,
+        ).toHaveLength(1);
+      }
+      expect(screen.getByText('Remove class')).toBeInTheDocument();
+    });
+    it('edits categories without a system identity or injected required rules', async () => {
+      const rules = [{ validator: jest.fn() }];
+      const view = setupSystems(
+        {},
+        { name: ['systems', 'common:category'], showRules: true, required: false, rules },
+      );
+      expect(
+        screen.queryByRole('textbox', { name: 'Classification system' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText('Add class')).toBeInTheDocument();
+      expect(screen.getByText('Remove class')).toBeInTheDocument();
+      fireEvent.click(await screen.findByRole('button', { name: 'Leaf' }));
+      await waitFor(() => expect(view.props.onData).toHaveBeenCalled());
+      expect(mockClassificationForm.getFieldValue(['systems', '@name'])).toBeUndefined();
+      expect(
+        mockClassificationItems.get(JSON.stringify(['systems', 'common:category', 'showValue']))
+          .rules,
+      ).toBe(rules);
+    });
+    it.each([undefined, 'Product flow'])(
+      'shows Flow source hints only after flow type selection: %s',
+      async (flowType) => {
+        setupSystems({}, { dataType: 'Flow', flowType });
+        await act(async () => {});
+        expect(
+          screen
+            .getByRole('textbox', { name: 'Classification system' })
+            .getAttribute('placeholder'),
+        ).toBe(flowType ? 'CPC Ver. 3.0' : null);
+      },
+    );
+    it('retains supplied built-in validation rules and handles a source without a URI', async () => {
+      mockClassificationSource = { ...source, uri: null };
+      const rules = [{ required: true }];
+      const view = setupSystems([{ 'common:class': {} }], { rules });
+      expect(
+        screen.getByRole('textbox', { name: 'Classification system URI' }),
+      ).not.toHaveAttribute('placeholder');
+      fireEvent.click(await screen.findByRole('button', { name: 'Leaf' }));
+      await waitFor(() => expect(view.props.onData).toHaveBeenCalledTimes(1));
+      expect(mockClassificationForm.getFieldValue(['systems', 0, '@classes'])).toBeUndefined();
+      expect(
+        mockClassificationItems.get(JSON.stringify(['systems', 0, 'common:class', 'showValue']))
+          .rules,
+      ).toBe(rules);
+    });
   });
 });

@@ -1,3 +1,6 @@
+import { EntityWorkspaceShell } from '@/components/EntityWorkspace/EntityWorkspaceShell';
+import { registerBuiltinEntityRenderers } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { useWorkspaceUiMode } from '@/services/workspace/workspacePreference';
 import { brandProfile } from '../config/brandProfile';
 import { BrandMenuTheme, renderBrandHeaderMenu } from '@/contexts/BrandMenuTheme';
 import { buildDataNavigation, resolveDataScopeLink } from '@/components/DataNavigation/navigation';
@@ -13,6 +16,7 @@ import {
   Notification,
   Question,
   SelectLangAction,
+  WorkspaceUiModeSwitch,
 } from '@/components';
 import AccessDenied from '@/components/AccessDenied';
 import { renderAccessibleCollapsedButton } from '@/components/AccessibleCollapsedButton';
@@ -58,6 +62,16 @@ import { getBrandTheme } from '../config/branding';
 import defaultSettings, { defaultAppTitle, getLocalizedAppTitle } from '../config/defaultSettings';
 import ClassificationCacheMonitor from './components/ClassificationCacheMonitor';
 import LocationCacheMonitor from './components/LocationCacheMonitor';
+
+registerBuiltinEntityRenderers();
+
+const WorkspaceModeHost = ({ children }: { children: ReactNode }) => {
+  const uiMode = useWorkspaceUiMode();
+  if (uiMode !== 'workspace') {
+    return <>{children}</>;
+  }
+  return <EntityWorkspaceShell>{children}</EntityWorkspaceShell>;
+};
 
 const isDev = process.env.NODE_ENV === 'development';
 const dashboardPath = '/dashboard/national-carbon';
@@ -276,31 +290,26 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
         return publicActions;
       }
 
-      const actions = [
-        <LCIACacheMonitor key='LCIACacheMonitor' />,
-        <ClassificationCacheMonitor key='ClassificationCacheMonitor' />,
-        <LocationCacheMonitor key='LocaltionCacheMonitor' />,
-        <LcaTaskCenter key={`LcaTaskCenter:${initialState.currentUser.userid}`} />,
-        <Notification key='Notification' />,
-        ...publicActions,
-      ];
-
-      if (headerProps.isMobile) {
-        actions.unshift(
-          renderMobileNavigationAction(
-            formatMessage({
-              id: 'app.setting.navigationmode',
-              defaultMessage: 'Navigation Mode',
-            }),
-            headerProps,
-          ),
+      const roleShortcuts: ReactNode[] = [];
+      if (canViewDataProcessing) {
+        roleShortcuts.push(
+          <HeaderActionIcon
+            aria-label={formatMessage({
+              id: 'menu.dataProcessing',
+              defaultMessage: 'Data Processing',
+            })}
+            key='DataProcessing'
+            icon={<DatabaseOutlined />}
+            onClick={() => history.push(dataProcessingPath)}
+            title={formatMessage({
+              id: 'menu.dataProcessing',
+              defaultMessage: 'Data Processing',
+            })}
+          />,
         );
       }
-
       if (canViewDashboard) {
-        actions.splice(
-          5,
-          0,
+        roleShortcuts.push(
           <HeaderActionIcon
             aria-label={formatMessage({
               id: 'menu.dashboard.nationalCarbon',
@@ -317,23 +326,26 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
         );
       }
 
-      if (canViewDataProcessing) {
-        actions.splice(
-          5,
-          0,
-          <HeaderActionIcon
-            aria-label={formatMessage({
-              id: 'menu.dataProcessing',
-              defaultMessage: 'Data Processing',
-            })}
-            key='DataProcessing'
-            icon={<DatabaseOutlined />}
-            onClick={() => history.push(dataProcessingPath)}
-            title={formatMessage({
-              id: 'menu.dataProcessing',
-              defaultMessage: 'Data Processing',
-            })}
-          />,
+      const actions = [
+        <LCIACacheMonitor key='LCIACacheMonitor' />,
+        <ClassificationCacheMonitor key='ClassificationCacheMonitor' />,
+        <LocationCacheMonitor key='LocaltionCacheMonitor' />,
+        <LcaTaskCenter key={`LcaTaskCenter:${initialState.currentUser.userid}`} />,
+        <Notification key='Notification' />,
+        ...roleShortcuts,
+        <WorkspaceUiModeSwitch key='WorkspaceUiModeSwitch' />,
+        ...publicActions,
+      ];
+
+      if (headerProps.isMobile) {
+        actions.unshift(
+          renderMobileNavigationAction(
+            formatMessage({
+              id: 'app.setting.navigationmode',
+              defaultMessage: 'Navigation Mode',
+            }),
+            headerProps,
+          ),
         );
       }
 
@@ -413,7 +425,11 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
             colorPrimary={initialState?.settings?.colorPrimary}
             isDarkMode={Boolean(initialState?.isDarkMode)}
           />
-          {renderedChildren}
+          {maintenanceActive ? (
+            renderedChildren
+          ) : (
+            <WorkspaceModeHost>{renderedChildren}</WorkspaceModeHost>
+          )}
           {isDev && !maintenanceActive && (
             <AccessibleSettingDrawer
               closeLabel={`${formatMessage({ id: 'app.settings.close', defaultMessage: 'Close' })} ${formatMessage({ id: 'app.setting.pagestyle', defaultMessage: 'Page style setting' })}`}

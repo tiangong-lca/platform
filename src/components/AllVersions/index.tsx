@@ -1,3 +1,5 @@
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
+import { useWorkspaceStore } from '@/services/workspace/workspaceStore';
 import DatasetClassificationFilter from '@/components/DatasetClassificationFilter';
 import { getDataListToolbar } from '@/components/ResponsiveDataList';
 import type { OpenDataDatasetKind } from '@/services/openDataCatalog/types';
@@ -28,7 +30,7 @@ import { getDataSource } from '@/services/general/util';
 import { getNextDataSetVersionFromRows } from '@/services/general/version';
 import { BarsOutlined, CloseOutlined } from '@ant-design/icons';
 import { ActionType, ProColumns, ProTable } from '@ant-design/pro-components';
-import { Button, ConfigProvider, Drawer, Space, Tooltip } from 'antd';
+import { Button, ConfigProvider, Drawer, Modal, Space, Tooltip } from 'antd';
 import type { FC, Key, ReactElement, ReactNode, RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useLocation } from 'umi';
@@ -104,6 +106,11 @@ const AllVersionsList: FC<AllVersionsListProps> = ({
     newVersion: string;
   } | null>(null);
   const selectable = Boolean(onSelectVersion);
+  const { mounted: workspaceMounted } = useWorkspaceHost();
+  const workspaceOpen = useWorkspaceStore((state) => state.isOpen);
+  const workspaceRevision = useWorkspaceStore((state) => state.revision);
+  const openedRevisionRef = useRef(workspaceRevision);
+
   const contentLanguageParams = getContentLanguageAwareTableParams(lang);
   const currentContentLanguageRef = useRef(contentLanguageParams.contentLanguage);
   const tableRequestEpochRef = useRef(0);
@@ -156,6 +163,18 @@ const AllVersionsList: FC<AllVersionsListProps> = ({
     setCreationBaseline(null);
     setShowAllVersionsModal(false);
   };
+
+  useEffect(() => {
+    if (
+      workspaceMounted &&
+      showAllVersionsModal &&
+      !selectable &&
+      workspaceOpen &&
+      workspaceRevision > openedRevisionRef.current
+    ) {
+      closeAllVersionsModal();
+    }
+  }, [workspaceMounted, showAllVersionsModal, selectable, workspaceOpen, workspaceRevision]);
 
   const submitSelectedVersion = () => {
     if (!selectedVersionRow || !onSelectVersion) {
@@ -232,6 +251,169 @@ const AllVersionsList: FC<AllVersionsListProps> = ({
     },
   ];
 
+  const allVersionsTitle = (
+    <FormattedMessage id='pages.button.allVersion' defaultMessage='All Versions' />
+  );
+  const allVersionsFooter = selectable ? (
+    <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+      <Button onClick={closeAllVersionsModal}>
+        <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+      </Button>
+      <Button type='primary' disabled={!selectedVersionRow} onClick={submitSelectedVersion}>
+        <FormattedMessage id='pages.button.submit' defaultMessage='Submit' />
+      </Button>
+    </Space>
+  ) : null;
+  const allVersionsContent = (
+    <ResponsiveDataListViewport columns={allVersionsColumns}>
+      {({ scroll }) => (
+        <ProTable<any, ContentLanguageAwareTableParams & { versionScope: string }>
+          {...responsiveDataListTableProps}
+          scroll={scroll}
+          rowKey={(row) => `${row.id}:${row.version}`}
+          actionRef={actionRef}
+          params={{ ...contentLanguageParams, classification, versionScope: creationScope }}
+          search={false}
+          options={workspaceMounted ? false : { fullScreen: true }}
+          toolbar={getDataListToolbar({
+            filter: datasetKind ? (
+              <DatasetClassificationFilter
+                datasetKind={datasetKind}
+                lang={lang}
+                value={classification}
+                onChange={(value) => {
+                  tableRequestEpochRef.current += 1;
+                  setCreationBaseline(null);
+                  setClassification(value);
+                  setSelectedVersionRowKeys([]);
+                  setSelectedVersionRow(null);
+                  actionRef.current?.setPageInfo?.({ current: 1 });
+                }}
+              />
+            ) : undefined,
+          })}
+          pagination={dataListPagination}
+          rowSelection={
+            selectable
+              ? {
+                  type: 'radio',
+                  alwaysShowAlert: true,
+                  selectedRowKeys: selectedVersionRowKeys,
+                  onChange: (newSelectedRowKeys, selectedRows) => {
+                    setSelectedVersionRowKeys(newSelectedRowKeys);
+                    setSelectedVersionRow(selectedRows?.[0] ?? null);
+                  },
+                }
+              : undefined
+          }
+          toolBarRender={() => {
+            if (
+              !addVersionComponent ||
+              !creationBaseline ||
+              creationBaseline.scope !== creationScope ||
+              !showAllVersionsModal
+            ) {
+              return [];
+            }
+
+            return [
+              <ConfigProvider key={0} getPopupContainer={getCreateVersionPopupContainer}>
+                {addVersionComponent({ newVersion: creationBaseline.newVersion })}
+              </ConfigProvider>,
+            ];
+          }}
+          request={async (
+            params: ContentLanguageAwareTableParams & {
+              pageSize?: number;
+              current?: number;
+              versionScope?: string;
+            },
+            sort,
+          ) => {
+            const {
+              contentLanguage = contentLanguageParams.contentLanguage,
+              pageSize = 50,
+              current = 1,
+              versionScope: _versionScope,
+              ...restParams
+            } = params;
+            void _versionScope;
+            if (!drawerOpenRef.current) return { data: [], total: 0, success: false };
+            const requestParams = { ...restParams, pageSize, current };
+            const requestScope = JSON.stringify([
+              id,
+              searchTableName,
+              searchColume,
+              dataSource,
+              stateCode,
+              contentLanguage,
+              Boolean(addVersionComponent),
+            ]);
+            if (addVersionComponent) setCreationBaseline(null);
+            return guardLocaleMaterializedTableRequest(
+              contentLanguage,
+              () => currentContentLanguageRef.current,
+              tableRequestEpochRef,
+              async ({ isCurrentRequest }) => {
+                // Creation always uses the complete scope's highest version, independent of table filters, page, or sort.
+                const baselineRequest = addVersionComponent
+                  ? getAllVersions(
+                      searchColume,
+                      searchTableName,
+                      id,
+                      { current: 1, pageSize: 1 },
+                      { version: 'descend' },
+                      contentLanguage,
+                      dataSource,
+                      stateCode,
+                    )
+                      .then((baseline) => {
+                        if (baseline.success === false || !Array.isArray(baseline.data))
+                          return null;
+                        const versionRows = baseline.data.filter(
+                          (row: { version?: unknown }) =>
+                            typeof row.version === 'string' && /^\d+\.\d+\.\d+$/.test(row.version),
+                        );
+                        return versionRows.length
+                          ? getNextDataSetVersionFromRows(versionRows)
+                          : null;
+                      })
+                      .catch(() => null)
+                  : Promise.resolve(null);
+                const [result, newVersion] = await Promise.all([
+                  getAllVersions(
+                    searchColume,
+                    searchTableName,
+                    id,
+                    requestParams,
+                    sort,
+                    contentLanguage,
+                    dataSource,
+                    stateCode,
+                  ),
+                  baselineRequest,
+                ]);
+                if (
+                  !isCurrentRequest() ||
+                  !drawerOpenRef.current ||
+                  creationScopeRef.current !== requestScope
+                ) {
+                  return { ...result, data: [], success: false };
+                }
+                if (addVersionComponent)
+                  setCreationBaseline(newVersion ? { scope: requestScope, newVersion } : null);
+                return result;
+              },
+            );
+          }}
+          columns={orderDataListColumns(allVersionsColumns, {
+            dataType: datasetLabels[searchTableName],
+          })}
+        />
+      )}
+    </ResponsiveDataListViewport>
+  );
+
   return (
     <>
       <Tooltip
@@ -243,184 +425,50 @@ const AllVersionsList: FC<AllVersionsListProps> = ({
             size='small'
             shape='circle'
             icon={<BarsOutlined />}
-            onClick={() => setShowAllVersionsModal(true)}
+            onClick={() => {
+              openedRevisionRef.current = workspaceRevision;
+              setShowAllVersionsModal(true);
+            }}
           ></Button>
         </span>
       </Tooltip>
 
-      <Drawer
-        getContainer={() => document.body}
-        title={<FormattedMessage id='pages.button.allVersion' defaultMessage='All Versions' />}
-        size='90%'
-        open={showAllVersionsModal}
-        onClose={closeAllVersionsModal}
-        footer={
-          selectable ? (
-            <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={closeAllVersionsModal}>
-                <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
-              </Button>
-              <Button type='primary' disabled={!selectedVersionRow} onClick={submitSelectedVersion}>
-                <FormattedMessage id='pages.button.submit' defaultMessage='Submit' />
-              </Button>
-            </Space>
-          ) : null
-        }
-        closable={false}
-        extra={
-          <Button icon={<CloseOutlined />} style={{ border: 0 }} onClick={closeAllVersionsModal} />
-        }
-        mask={{ closable: false }}
-      >
-        <ResponsiveDataListViewport columns={allVersionsColumns}>
-          {({ scroll }) => (
-            <ProTable<any, ContentLanguageAwareTableParams & { versionScope: string }>
-              {...responsiveDataListTableProps}
-              scroll={scroll}
-              rowKey={(row) => `${row.id}:${row.version}`}
-              actionRef={actionRef}
-              params={{ ...contentLanguageParams, classification, versionScope: creationScope }}
-              search={false}
-              options={{ fullScreen: true }}
-              toolbar={getDataListToolbar({
-                filter: datasetKind ? (
-                  <DatasetClassificationFilter
-                    datasetKind={datasetKind}
-                    lang={lang}
-                    value={classification}
-                    onChange={(value) => {
-                      tableRequestEpochRef.current += 1;
-                      setCreationBaseline(null);
-                      setClassification(value);
-                      setSelectedVersionRowKeys([]);
-                      setSelectedVersionRow(null);
-                      actionRef.current?.setPageInfo?.({ current: 1 });
-                    }}
-                  />
-                ) : undefined,
-              })}
-              pagination={dataListPagination}
-              rowSelection={
-                selectable
-                  ? {
-                      type: 'radio',
-                      alwaysShowAlert: true,
-                      selectedRowKeys: selectedVersionRowKeys,
-                      onChange: (newSelectedRowKeys, selectedRows) => {
-                        setSelectedVersionRowKeys(newSelectedRowKeys);
-                        setSelectedVersionRow(selectedRows?.[0] ?? null);
-                      },
-                    }
-                  : undefined
-              }
-              toolBarRender={() => {
-                if (
-                  !addVersionComponent ||
-                  !creationBaseline ||
-                  creationBaseline.scope !== creationScope ||
-                  !showAllVersionsModal
-                ) {
-                  return [];
-                }
-
-                return [
-                  <ConfigProvider key={0} getPopupContainer={getCreateVersionPopupContainer}>
-                    {addVersionComponent({ newVersion: creationBaseline.newVersion })}
-                  </ConfigProvider>,
-                ];
-              }}
-              request={async (
-                params: ContentLanguageAwareTableParams & {
-                  pageSize?: number;
-                  current?: number;
-                  versionScope?: string;
-                },
-                sort,
-              ) => {
-                const {
-                  contentLanguage = contentLanguageParams.contentLanguage,
-                  pageSize = 50,
-                  current = 1,
-                  versionScope: _versionScope,
-                  ...restParams
-                } = params;
-                void _versionScope;
-                if (!drawerOpenRef.current) return { data: [], total: 0, success: false };
-                const requestParams = { ...restParams, pageSize, current };
-                const requestScope = JSON.stringify([
-                  id,
-                  searchTableName,
-                  searchColume,
-                  dataSource,
-                  stateCode,
-                  contentLanguage,
-                  Boolean(addVersionComponent),
-                ]);
-                if (addVersionComponent) setCreationBaseline(null);
-                return guardLocaleMaterializedTableRequest(
-                  contentLanguage,
-                  () => currentContentLanguageRef.current,
-                  tableRequestEpochRef,
-                  async ({ isCurrentRequest }) => {
-                    // Creation always uses the complete scope's highest version, independent of table filters, page, or sort.
-                    const baselineRequest = addVersionComponent
-                      ? getAllVersions(
-                          searchColume,
-                          searchTableName,
-                          id,
-                          { current: 1, pageSize: 1 },
-                          { version: 'descend' },
-                          contentLanguage,
-                          dataSource,
-                          stateCode,
-                        )
-                          .then((baseline) => {
-                            if (baseline.success === false || !Array.isArray(baseline.data))
-                              return null;
-                            const versionRows = baseline.data.filter(
-                              (row: { version?: unknown }) =>
-                                typeof row.version === 'string' &&
-                                /^\d+\.\d+\.\d+$/.test(row.version),
-                            );
-                            return versionRows.length
-                              ? getNextDataSetVersionFromRows(versionRows)
-                              : null;
-                          })
-                          .catch(() => null)
-                      : Promise.resolve(null);
-                    const [result, newVersion] = await Promise.all([
-                      getAllVersions(
-                        searchColume,
-                        searchTableName,
-                        id,
-                        requestParams,
-                        sort,
-                        contentLanguage,
-                        dataSource,
-                        stateCode,
-                      ),
-                      baselineRequest,
-                    ]);
-                    if (
-                      !isCurrentRequest() ||
-                      !drawerOpenRef.current ||
-                      creationScopeRef.current !== requestScope
-                    ) {
-                      return { ...result, data: [], success: false };
-                    }
-                    if (addVersionComponent)
-                      setCreationBaseline(newVersion ? { scope: requestScope, newVersion } : null);
-                    return result;
-                  },
-                );
-              }}
-              columns={orderDataListColumns(allVersionsColumns, {
-                dataType: datasetLabels[searchTableName],
-              })}
+      {workspaceMounted ? (
+        <Modal
+          getContainer={() => document.body}
+          title={allVersionsTitle}
+          centered
+          width={860}
+          destroyOnHidden
+          styles={{ body: { maxHeight: '70vh', overflowY: 'auto', paddingTop: 12 } }}
+          open={showAllVersionsModal}
+          onCancel={closeAllVersionsModal}
+          footer={allVersionsFooter}
+          mask={{ closable: !selectable }}
+        >
+          {allVersionsContent}
+        </Modal>
+      ) : (
+        <Drawer
+          getContainer={() => document.body}
+          title={allVersionsTitle}
+          size='90%'
+          open={showAllVersionsModal}
+          onClose={closeAllVersionsModal}
+          footer={allVersionsFooter}
+          closable={false}
+          extra={
+            <Button
+              icon={<CloseOutlined />}
+              style={{ border: 0 }}
+              onClick={closeAllVersionsModal}
             />
-          )}
-        </ResponsiveDataListViewport>
-      </Drawer>
+          }
+          mask={{ closable: false }}
+        >
+          {allVersionsContent}
+        </Drawer>
+      )}
     </>
   );
 };

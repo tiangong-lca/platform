@@ -69,6 +69,7 @@ export const PRO_COMPONENT_SURFACE_FAMILIES = [
       'src/pages/Processes/Components/form.tsx',
       'src/pages/Processes/Components/processLciaResultsPanel.tsx',
       'src/pages/Processes/Components/view.tsx',
+      'src/pages/Processes/Components/workspaceForm.tsx',
       'src/pages/Review/Components/reviewProcess/tabsDetail.tsx',
     ],
     evidencePaths: [
@@ -98,8 +99,10 @@ export const PRO_COMPONENT_SURFACE_FAMILIES = [
     sourcePaths: [
       'src/pages/Flows/Components/form.tsx',
       'src/pages/Flows/Components/view.tsx',
+      'src/pages/Flows/Components/workspaceForm.tsx',
       'src/pages/Unitgroups/Components/form.tsx',
       'src/pages/Unitgroups/Components/view.tsx',
+      'src/pages/Unitgroups/Components/workspaceForm.tsx',
     ],
     evidencePaths: ['tests/e2e/i18n/runtime/lexical-search-workflows.spec.ts'],
     visualStates: ['desktop', 'narrow', 'overlay', 'read-only'],
@@ -240,15 +243,29 @@ export const PRO_COMPONENT_SURFACE_FAMILIES = [
     evidencePaths: ['tests/unit/components/AccessibleSettingDrawer.test.tsx'],
     visualStates: ['desktop', 'overlay', 'hover-focus'],
   },
+  {
+    id: 'entity-workspace-forms',
+    componentTags: ['ProForm'],
+    sourcePaths: [
+      'src/components/EntityWorkspace/WorkspaceUnitInspector.tsx',
+      'src/components/EntityWorkspace/WorkspaceFlowPropertyInspector.tsx',
+      'src/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.tsx',
+    ],
+    evidencePaths: [
+      'tests/unit/components/EntityWorkspace/EntityWorkspaceShell.test.tsx',
+      'tests/unit/pages/LifeCycleModels/Components/studio/LifeCycleModelStudio.test.tsx',
+    ],
+    visualStates: ['desktop', 'narrow', 'overlay', 'hover-focus'],
+  },
 ] as const satisfies readonly ProComponentSurfaceFamily[];
 
 export const EXPECTED_PRO_COMPONENT_RUNTIME_COUNTS = {
   DragSortTable: 1,
   LoginForm: 3,
   PageContainer: 17,
-  ProForm: 28,
+  ProForm: 31,
   ProLayout: 3,
-  ProTable: 69,
+  ProTable: 73,
   SettingDrawer: 1,
   TableDropdown: 3,
 } as const satisfies Record<ProComponentRuntimeTag, number>;

@@ -1,3 +1,9 @@
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { WorkspaceFormContainer } from '@/components/WorkspaceForm';
+import { useWorkspaceHost, useWorkspaceSurface } from '@/contexts/workspaceHostContext';
+import { extractEntitySummary, makeEntityKey } from '@/services/workspace/entityCache';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
+import { formatDatasetTabLabel } from '@/pages/Utils/validation/tabMessages';
 import { firstTidasRepeated } from '@/services/general/tidasRepeatedFields';
 import LangTextItemDescription from '@/components/LangTextItem/description';
 import LevelTextItemDescription from '@/components/LevelTextItem/description';
@@ -19,8 +25,8 @@ import { CloseOutlined, ProfileOutlined } from '@ant-design/icons';
 import { ActionType } from '@ant-design/pro-components';
 import { Button, Card, Descriptions, Divider, Drawer, Space, Spin, Tooltip } from 'antd';
 import type { FC } from 'react';
-import { useCallback, useEffect, useState } from 'react';
-import { FormattedMessage } from 'umi';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FormattedMessage, useIntl, useModel } from 'umi';
 import { complianceOptions } from './optiondata';
 import FlowpropertiesSelectDescription from './select/description';
 type Props = {
@@ -39,7 +45,13 @@ const getComplianceLabel = (value: string) => {
   return option ? option.label : '-';
 };
 
-const FlowpropertyView: FC<Props> = ({
+const FlowpropertyViewer: FC<
+  Props & {
+    workspace?: EntityRendererProps;
+    workspaceIntl?: ReturnType<typeof useIntl>;
+    currentUserId?: string;
+  }
+> = ({
   id,
   version,
   buttonType,
@@ -47,8 +59,19 @@ const FlowpropertyView: FC<Props> = ({
   lang,
   autoOpen = false,
   onDrawerClose,
+  workspace,
+  workspaceIntl,
+  currentUserId,
 }) => {
-  const [drawerVisible, setDrawerVisible] = useState(false);
+  const { mounted: workspaceMounted } = useWorkspaceHost();
+  const workspaceSurface = useWorkspaceSurface();
+  const embeddedInWorkspace = Boolean(workspace);
+  const workspaceTabKey = workspace?.surface === 'tab' ? workspace.tab.key : undefined;
+  const [workspaceSummary, setWorkspaceSummary] = useState<ReturnType<
+    typeof extractEntitySummary
+  > | null>(null);
+  const resolutionEpoch = useRef(0);
+  const [drawerVisible, setDrawerVisible] = useState(embeddedInWorkspace);
   const [activeTabKey, setActiveTabKey] = useState<FlowPropertyDataSetObjectKeys>(
     'flowPropertiesInformation',
   );
@@ -56,6 +79,7 @@ const FlowpropertyView: FC<Props> = ({
   const [initData, setInitData] = useState<Partial<FormFlowProperty>>({});
   const onTabChange = (key: string) => {
     setActiveTabKey(key as FlowPropertyDataSetObjectKeys);
+    if (workspaceTabKey) workspaceActions.setActiveSection(workspaceTabKey, key);
   };
 
   const tabList = [
@@ -380,30 +404,120 @@ const FlowpropertyView: FC<Props> = ({
     ),
   };
 
-  const onView = useCallback(() => {
-    setDrawerVisible(true);
+  const loadDetail = useCallback(() => {
+    const epoch = ++resolutionEpoch.current;
     setSpinning(true);
-    getFlowpropertyDetail(id, version).then(async (result: FlowpropertyDetailResponse) => {
-      setInitData(genFlowpropertyFromData(result.data?.json?.flowPropertyDataSet ?? {}));
-      setSpinning(false);
-    });
-  }, [id, version]);
+    void getFlowpropertyDetail(id, version)
+      .then(async (result: FlowpropertyDetailResponse) => {
+        if (epoch !== resolutionEpoch.current) return;
+        if (embeddedInWorkspace)
+          setWorkspaceSummary(extractEntitySummary('flowproperty', result, lang));
+        setInitData(genFlowpropertyFromData(result.data?.json?.flowPropertyDataSet ?? {}));
+        setSpinning(false);
+      })
+      .catch(() => {
+        if (epoch === resolutionEpoch.current) setSpinning(false);
+      });
+  }, [id, version, lang, embeddedInWorkspace]);
+
+  const onView = useCallback(() => {
+    if (!embeddedInWorkspace && workspaceMounted) {
+      workspaceActions.openEntityFromSurface(workspaceSurface, {
+        type: 'flowproperty',
+        id,
+        version,
+        lang,
+        mode: 'view',
+      });
+      return;
+    }
+    setDrawerVisible(true);
+    loadDetail();
+  }, [embeddedInWorkspace, workspaceMounted, workspaceSurface, id, version, lang, loadDetail]);
 
   useEffect(() => {
-    if (autoOpen && id && version) {
-      onView();
-    }
-  }, [autoOpen, id, onView, version]);
+    if (embeddedInWorkspace) loadDetail();
+    return () => {
+      resolutionEpoch.current += 1;
+    };
+  }, [embeddedInWorkspace, loadDetail]);
+
+  const autoOpenedIdentity = useRef<string | null>(null);
+  useEffect(() => {
+    if (embeddedInWorkspace || !autoOpen || !id || !version) return;
+    const identity = `${id}:${version}`;
+    if (autoOpenedIdentity.current === identity) return;
+    autoOpenedIdentity.current = identity;
+    onView();
+  }, [autoOpen, id, version, embeddedInWorkspace, onView]);
 
   const handleClose = () => {
+    resolutionEpoch.current += 1;
     setDrawerVisible(false);
     onDrawerClose?.();
   };
 
+  const requestedSection = workspace?.tab.activeSection;
+  useEffect(() => {
+    if (!workspace) return;
+    if (
+      requestedSection &&
+      tabList.some((section) => section.key === requestedSection) &&
+      requestedSection !== activeTabKey
+    ) {
+      onTabChange(requestedSection as FlowPropertyDataSetObjectKeys);
+    } else if (workspaceTabKey && !tabList.some((section) => section.key === requestedSection)) {
+      workspaceActions.setActiveSection(workspaceTabKey, activeTabKey);
+    }
+  }, [requestedSection, workspaceTabKey, activeTabKey]);
+  const metadataJson = JSON.stringify(
+    workspace && workspaceIntl
+      ? {
+          title: workspaceSummary && workspaceSummary.name !== '-' ? workspaceSummary.name : id,
+          sections: tabList.map((section) => ({
+            key: section.key,
+            label: formatDatasetTabLabel(workspaceIntl, 'flow property data set', section.key),
+            issueCount: 0,
+          })),
+          dependencies: [
+            ...new Map(
+              (workspaceSummary?.references ?? []).map((ref) => [
+                makeEntityKey(ref.type, ref.id, ref.version),
+                {
+                  entityKey: makeEntityKey(ref.type, ref.id, ref.version),
+                  type: ref.type,
+                  id: ref.id,
+                  version: ref.version,
+                  label: ref.label,
+                },
+              ]),
+            ).values(),
+          ],
+        }
+      : null,
+  );
+  useEffect(() => {
+    if (workspaceTabKey) workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
+  }, [workspaceTabKey, metadataJson]);
+
+  const viewContent = (
+    <Spin spinning={spinning}>
+      <Card
+        style={{ width: '100%' }}
+        tabList={embeddedInWorkspace ? undefined : tabList}
+        activeTabKey={activeTabKey}
+        onTabChange={onTabChange}
+      >
+        {contentList[activeTabKey]}
+      </Card>
+    </Spin>
+  );
+
   return (
     <>
       {/* <Button shape="circle" icon={<ProfileOutlined />} size="small" onClick={onView} /> */}
-      {!autoOpen &&
+      {!embeddedInWorkspace &&
+        !autoOpen &&
         (buttonType === 'icon' ? (
           <Tooltip
             title={
@@ -418,35 +532,72 @@ const FlowpropertyView: FC<Props> = ({
           </Button>
         ))}
 
-      <Drawer
-        classNames={{ section: 'tg-dataset-view-drawer' }}
-        getContainer={() => document.body}
-        title={
-          <FormattedMessage
-            id='pages.flowproperty.drawer.title.view'
-            defaultMessage='View Flow property'
-          />
-        }
-        size='90%'
-        closable={false}
-        extra={<Button icon={<CloseOutlined />} style={{ border: 0 }} onClick={handleClose} />}
-        mask={{ closable: true }}
-        open={drawerVisible}
-        onClose={handleClose}
-      >
-        <Spin spinning={spinning}>
-          <Card
-            style={{ width: '100%' }}
-            tabList={tabList}
-            activeTabKey={activeTabKey}
-            onTabChange={onTabChange}
-          >
-            {contentList[activeTabKey]}
-          </Card>
-        </Spin>
-      </Drawer>
+      {embeddedInWorkspace ? (
+        <>
+          {(workspace?.tab.canEdit === true ||
+            (workspace?.tab.canEdit !== false &&
+              workspaceSummary?.userId === currentUserId &&
+              Boolean(currentUserId) &&
+              typeof workspaceSummary?.stateCode === 'number' &&
+              workspaceSummary.stateCode < 20)) &&
+            !workspace?.tab.disabled && (
+              <Button
+                size={workspace?.surface === 'peek' ? 'small' : undefined}
+                onClick={() =>
+                  workspaceActions.openEntity({
+                    type: 'flowproperty',
+                    id,
+                    version,
+                    lang,
+                    mode: 'edit',
+                  })
+                }
+              >
+                <FormattedMessage id='pages.button.edit' defaultMessage='Edit' />
+              </Button>
+            )}
+          <WorkspaceFormContainer>{viewContent}</WorkspaceFormContainer>
+        </>
+      ) : (
+        <Drawer
+          classNames={{ section: 'tg-dataset-view-drawer' }}
+          getContainer={() => document.body}
+          title={
+            <FormattedMessage
+              id='pages.flowproperty.drawer.title.view'
+              defaultMessage='View Flow property'
+            />
+          }
+          size='90%'
+          closable={false}
+          extra={<Button icon={<CloseOutlined />} style={{ border: 0 }} onClick={handleClose} />}
+          mask={{ closable: true }}
+          open={drawerVisible}
+          onClose={handleClose}
+        >
+          {viewContent}
+        </Drawer>
+      )}
     </>
   );
 };
+
+const FlowpropertyView: FC<Props> = (props) => <FlowpropertyViewer {...props} />;
+
+export function FlowpropertyViewWorkspace({ tab, surface }: EntityRendererProps) {
+  const intl = useIntl();
+  const { initialState } = useModel('@@initialState');
+  return (
+    <FlowpropertyViewer
+      id={tab.id}
+      version={tab.version}
+      lang={tab.lang}
+      buttonType='text'
+      workspace={{ tab, surface }}
+      workspaceIntl={intl}
+      currentUserId={initialState?.currentUser?.userid}
+    />
+  );
+}
 
 export default FlowpropertyView;

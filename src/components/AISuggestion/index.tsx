@@ -13,6 +13,8 @@ interface AISuggestionProps {
   type: 'process' | 'flow';
   originJson?: any;
   disabled?: boolean;
+  hideTrigger?: boolean;
+  triggerRef?: React.RefObject<(() => void) | null>;
   onAcceptChange?: (path: string, value: any) => void;
   onRejectChange?: (path: string) => void;
   onLatestJsonChange?: (latestJson: any) => void;
@@ -45,6 +47,8 @@ const AISuggestion: React.FC<AISuggestionProps> = ({
   type,
   originJson,
   disabled = false,
+  hideTrigger = false,
+  triggerRef,
   onAcceptChange,
   onRejectChange,
   onLatestJsonChange,
@@ -371,6 +375,20 @@ const AISuggestion: React.FC<AISuggestionProps> = ({
   const handleButtonClick = () => {
     setModalVisible(true);
   };
+
+  useEffect(() => {
+    if (!triggerRef) return;
+    triggerRef.current = () => {
+      if (!disabled) {
+        setModalVisible(true);
+      }
+    };
+    return () => {
+      if (triggerRef) {
+        triggerRef.current = null;
+      }
+    };
+  }, [disabled, triggerRef]);
 
   const resetModalState = () => {
     setModalVisible(false);
@@ -1407,9 +1425,11 @@ const AISuggestion: React.FC<AISuggestionProps> = ({
 
   return (
     <>
-      <Button disabled={disabled} onClick={handleButtonClick}>
-        <FormattedMessage id='component.aiSuggestion.button.aiCheck' />
-      </Button>
+      {!hideTrigger && (
+        <Button disabled={disabled} onClick={handleButtonClick}>
+          <FormattedMessage id='component.aiSuggestion.button.aiCheck' />
+        </Button>
+      )}
       <Modal
         title={
           <Space>

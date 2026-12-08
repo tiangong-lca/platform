@@ -1,0 +1,79 @@
+.workspaceIconButton:global(.ant-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--ws-text-secondary);
+
+  &:hover {
+    color: var(--ws-text);
+  }
+}
+
+.headerButtonNew,
+.headerButtonClassic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--ws-switch-primary, #5c246a);
+    outline-offset: 2px;
+  }
+}
+
+.headerButtonNew {
+  color: var(--ws-switch-primary, #5c246a);
+  background: var(--ws-switch-primary-bg, rgba(92, 36, 106, 0.08));
+  border: 1px solid var(--ws-switch-primary-border, rgba(92, 36, 106, 0.28));
+
+  &:hover {
+    background: color-mix(in srgb, var(--ws-switch-primary, #5c246a) 16%, transparent);
+    border-color: color-mix(in srgb, var(--ws-switch-primary, #5c246a) 42%, transparent);
+  }
+}
+
+.headerButtonClassic {
+  color: var(--ws-switch-text-secondary, #68717d);
+  background: transparent;
+  border: 1px solid var(--ws-switch-border-secondary, #e5e7eb);
+
+  &:hover {
+    color: var(--ws-switch-text, #1f2937);
+    background: var(--ws-switch-fill-tertiary, rgba(0, 0, 0, 0.04));
+  }
+}
+
+.headerLabel {
+  display: inline-block;
+}
+
+@media (max-width: 768px) {
+  .headerButtonNew,
+  .headerButtonClassic {
+    width: 28px;
+    padding: 0;
+  }
+
+  .headerLabel {
+    display: none;
+  }
+}
