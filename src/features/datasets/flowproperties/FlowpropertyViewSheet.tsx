@@ -12,9 +12,9 @@ import {
   FormSectionCard,
   ViewFieldRow,
 } from '@/features/datasets/shared/DatasetFormShell';
+import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
 import { getFlowpropertyDetail } from '@/services/flowproperties/api';
 import { genFlowpropertyFromData } from '@/services/flowproperties/util';
-import { classificationToString } from '@/services/general/util';
 
 export interface FlowpropertyViewSheetProps {
   target: { id: string; version: string } | null;
@@ -126,7 +126,7 @@ export function FlowpropertyViewSheet({ target, onClose }: FlowpropertyViewSheet
                       defaultMessage='Classification'
                     />
                   }
-                  value={classificationToString(classValues)}
+                  value={formatClassificationValues(classValues)}
                 />
                 <ViewFieldRow
                   label={

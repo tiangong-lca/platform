@@ -372,6 +372,12 @@ export function formClassToTaxonomySelection(
   };
 }
 
+export function formatClassificationValues(values?: readonly string[] | null): string {
+  if (!Array.isArray(values)) return '-';
+  const parts = values.map((v) => v.trim()).filter(Boolean);
+  return parts.length > 0 ? parts.join(' > ') : '-';
+}
+
 export function taxonomySelectionToFormClass(
   selection: TaxonomySelection,
 ): { id: string[]; value: string[] } | undefined {

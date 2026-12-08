@@ -138,6 +138,7 @@ import {
   classificationTreeToTaxonomyNodes,
   findTaxonomyLabelsForValues,
   formClassToTaxonomySelection,
+  formatClassificationValues,
   loadClassificationTaxonomy,
   loadLocationOptions,
   refreshReferenceToLatest,
@@ -188,6 +189,11 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     expect(formatDateCell('not-a-date')).toBe('-');
     expect(formatDateCell(new Date('2026-06-15T12:00:00Z'))).toBe('2026-06-15');
     expect(formatDateCell('2026-06-16T00:00:00Z')).toBe('2026-06-16');
+    expect(formatClassificationValues(undefined)).toBe('-');
+    expect(formatClassificationValues(['', '  '])).toBe('-');
+    expect(formatClassificationValues(['Systems', 'Unspecific parts'])).toBe(
+      'Systems > Unspecific parts',
+    );
 
     expect(setIn({ a: 1 }, [], 2)).toEqual({ a: 1 });
     expect(setIn({ a: { b: 1 } }, ['a', 'b'], 2)).toEqual({ a: { b: 2 } });

@@ -11,9 +11,9 @@ import {
   FormSectionCard,
   ViewFieldRow,
 } from '@/features/datasets/shared/DatasetFormShell';
+import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
 import { getContactDetail } from '@/services/contacts/api';
 import { genContactFromData } from '@/services/contacts/util';
-import { classificationToString } from '@/services/general/util';
 
 export interface ContactViewSheetProps {
   target: { id: string; version: string } | null;
@@ -110,7 +110,7 @@ export function ContactViewSheet({ target, onClose }: ContactViewSheetProps) {
                       defaultMessage='Classification'
                     />
                   }
-                  value={classificationToString(classValues)}
+                  value={formatClassificationValues(classValues)}
                 />
                 <ViewFieldRow
                   label={

@@ -22,10 +22,11 @@ import {
   FormSectionCard,
   ViewFieldRow,
 } from '@/features/datasets/shared/DatasetFormShell';
+import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
 import { getFlowDetail } from '@/services/flows/api';
 import type { FlowPropertyData } from '@/services/flows/data';
 import { genFlowFromData } from '@/services/flows/util';
-import { classificationToString, getLang, getLangText } from '@/services/general/util';
+import { getLang, getLangText } from '@/services/general/util';
 
 export interface FlowViewSheetProps {
   target: { id: string; version: string } | null;
@@ -162,7 +163,7 @@ export function FlowViewSheet({ target, onClose }: FlowViewSheetProps) {
                       defaultMessage='Classification'
                     />
                   }
-                  value={classificationToString(classValues)}
+                  value={formatClassificationValues(classValues)}
                 />
                 <ViewFieldRow
                   label={

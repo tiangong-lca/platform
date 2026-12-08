@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { classificationToString, getLang, getLangList, jsonToList } from '@/services/general/util';
+import { getLang, getLangList, jsonToList } from '@/services/general/util';
 import type { LifeCycleModelEditorFormState } from '@/services/lifeCycleModels/data';
 import { ContactPickerDialog } from '../contacts/ContactPickerDialog';
 import {
@@ -40,6 +40,7 @@ import {
 import { setIn } from '../shared/datasetFormUtils';
 import {
   formClassToTaxonomySelection,
+  formatClassificationValues,
   loadClassificationTaxonomy,
   refreshReferenceToLatest,
   taxonomySelectionToFormClass,
@@ -725,7 +726,7 @@ export function ModelMetadataViewSheet({
       'common:class',
     ]) as { value?: string[] } | undefined
   )?.value;
-  const classText = classificationToString(classValue ?? []);
+  const classText = formatClassificationValues(classValue);
 
   const tabs: DatasetTabSpec[] = [
     {

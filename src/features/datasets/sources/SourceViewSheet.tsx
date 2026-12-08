@@ -12,7 +12,7 @@ import {
   FormSectionCard,
   ViewFieldRow,
 } from '@/features/datasets/shared/DatasetFormShell';
-import { classificationToString } from '@/services/general/util';
+import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
 import { getSourceDetail } from '@/services/sources/api';
 import { genSourceFromData } from '@/services/sources/util';
 
@@ -110,7 +110,7 @@ export function SourceViewSheet({ target, onClose }: SourceViewSheetProps) {
                       defaultMessage='Classification'
                     />
                   }
-                  value={classificationToString(classValues)}
+                  value={formatClassificationValues(classValues)}
                 />
                 <ViewFieldRow
                   label={

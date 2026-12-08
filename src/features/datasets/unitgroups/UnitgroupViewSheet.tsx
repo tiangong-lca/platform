@@ -21,7 +21,8 @@ import {
   FormSectionCard,
   ViewFieldRow,
 } from '@/features/datasets/shared/DatasetFormShell';
-import { classificationToString, getLang, getLangText } from '@/services/general/util';
+import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
+import { getLang, getLangText } from '@/services/general/util';
 import { getUnitGroupDetail } from '@/services/unitgroups/api';
 import type { UnitItem } from '@/services/unitgroups/data';
 import { genUnitGroupFromData } from '@/services/unitgroups/util';
@@ -118,7 +119,7 @@ export function UnitgroupViewSheet({ target, onClose }: UnitgroupViewSheetProps)
                       defaultMessage='Classification'
                     />
                   }
-                  value={classificationToString(classValues)}
+                  value={formatClassificationValues(classValues)}
                 />
                 <ViewFieldRow
                   label={

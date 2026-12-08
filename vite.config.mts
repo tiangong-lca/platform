@@ -1,7 +1,9 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 import { resolveBrandProfile } from './config/brandProfile';
 import { esbuildTargets } from './config/browserSupport';
@@ -37,6 +39,48 @@ function buildEnvDefines(brandId: string): Record<string, string> {
   return defines;
 }
 
+const RAW_GZIP_ASSET_PREFIXES = ['/classifications/', '/locations/', '/lciamethods/'];
+
+function rawGzipAssetsVitePlugin(rootDir: string): Plugin {
+  const attachMiddleware = (
+    middlewares: { use: (fn: (req: any, res: any, next: () => void) => void) => void },
+    assetBaseDir: string,
+  ) => {
+    const resolvedBase = resolve(assetBaseDir);
+    middlewares.use((req, res, next) => {
+      const rawUrl = typeof req.url === 'string' ? req.url.split('?')[0] : '';
+      if (
+        !rawUrl.endsWith('.gz') ||
+        !RAW_GZIP_ASSET_PREFIXES.some((prefix) => rawUrl.startsWith(prefix))
+      ) {
+        next();
+        return;
+      }
+      const candidate = resolve(resolvedBase, rawUrl.replace(/^\/+/, ''));
+      if (!candidate.startsWith(`${resolvedBase}/`) || !existsSync(candidate)) {
+        next();
+        return;
+      }
+      const body = readFileSync(candidate);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/gzip');
+      res.setHeader('Content-Length', String(body.byteLength));
+      res.setHeader('Cache-Control', 'no-cache');
+      res.end(body);
+    });
+  };
+
+  return {
+    name: 'platform-raw-gzip-assets',
+    configureServer(server) {
+      attachMiddleware(server.middlewares, join(rootDir, 'public'));
+    },
+    configurePreviewServer(server) {
+      attachMiddleware(server.middlewares, join(rootDir, 'dist'));
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const rootDir = fileURLToPath(new URL('.', import.meta.url));
   const appEnv = process.env.REACT_APP_ENV || (mode === 'development' ? 'dev' : 'main');
@@ -45,7 +89,12 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: '/',
-    plugins: [react(), tailwindcss(), brandAssetsVitePlugin(rootDir, brand)],
+    plugins: [
+      rawGzipAssetsVitePlugin(rootDir),
+      react(),
+      tailwindcss(),
+      brandAssetsVitePlugin(rootDir, brand),
+    ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
