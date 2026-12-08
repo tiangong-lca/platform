@@ -1,0 +1,1048 @@
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  Info,
+  RefreshCw,
+  Search,
+} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useIntl } from 'react-intl';
+import { useLocation } from 'react-router';
+
+import { brandProfile } from '@/../config/brandProfile';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  createLcaReleaseArtifactDownload,
+  getCurrentLcaRelease,
+  getCurrentLcaReleaseForProcess,
+  getLcaRelease,
+  type LcaReleaseArtifact,
+  type LcaReleaseDataset,
+  type LcaReleaseProjection,
+} from '@/services/lcaReleases';
+import { exportFinalResultJson } from '@/services/lcaReleases/exportFinalResult';
+import {
+  finalResultLink,
+  parseFinalResultLink,
+  queryFinalResult,
+  sourceFinalResults,
+  type FinalIdentity,
+  type FinalPins,
+  type FinalResult,
+  type SourceFinalResults,
+} from '@/services/lcaReleases/finalResults';
+
+type QueryStatus = 'loading' | 'ready' | 'preparing' | 'unavailable' | 'changed' | 'error';
+
+export function releaseProfileLabel(profileId: string): string {
+  if (profileId === 'unit-process-full-closure.v1') return 'Unit Process';
+  if (profileId === 'standalone-lifecyclemodel-result-full-closure.v1') {
+    return 'LifecycleModel + Result';
+  }
+  return profileId;
+}
+
+export function releaseArtifactFilename(
+  releaseVersion: string,
+  artifact: Pick<LcaReleaseArtifact, 'profileId' | 'format'>,
+): string {
+  const profile =
+    artifact.profileId === 'unit-process-full-closure.v1' ? 'unit-process' : 'model-result';
+  return `${brandProfile.desktop.downloadPrefix}-${releaseVersion}-${profile}.${artifact.format}.zip`;
+}
+
+export function datasetForRole(
+  datasets: LcaReleaseDataset[] | undefined,
+  role: string,
+): LcaReleaseDataset | undefined {
+  return datasets?.find((dataset) => dataset.role === role);
+}
+
+function triggerDownload(url: string, filename: string): void {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function StatusMessage({ status, retry }: { status: QueryStatus; retry: () => void }) {
+  const { formatMessage: t } = useIntl();
+  if (status === 'loading') {
+    return (
+      <div className='flex flex-col gap-2 py-4'>
+        <Skeleton className='h-8 w-full' />
+        <Skeleton className='h-24 w-full' />
+      </div>
+    );
+  }
+  if (status === 'ready') return null;
+
+  const title =
+    status === 'preparing'
+      ? t({
+          id: 'pages.publishedResults.preparing',
+          defaultMessage: 'Preparing published results. Please retry shortly.',
+        })
+      : status === 'changed'
+        ? t({
+            id: 'pages.publishedResults.changed',
+            defaultMessage:
+              'The publication or result reader changed. Reload the result selection.',
+          })
+        : status === 'unavailable'
+          ? t({
+              id: 'pages.publishedResults.unavailable',
+              defaultMessage: 'No published results are available for this exact version.',
+            })
+          : t({
+              id: 'pages.publishedResults.error',
+              defaultMessage: 'Published results could not be loaded. Please retry.',
+            });
+
+  return (
+    <Alert variant={status === 'error' ? 'destructive' : 'default'}>
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription className='mt-2'>
+        <Button size='sm' variant='outline' onClick={retry}>
+          {t({ id: 'pages.publishedResults.retry', defaultMessage: 'Retry' })}
+        </Button>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+export function FinalResultDetails({
+  result,
+  publicationId,
+  onRestart,
+  source,
+}: {
+  result: FinalIdentity;
+  publicationId: string;
+  onRestart: () => void;
+  source?: FinalIdentity & { name?: unknown };
+}) {
+  const { formatMessage: t } = useIntl();
+  const [overview, setOverview] = useState<FinalResult>();
+  const [response, setResponse] = useState<FinalResult>();
+  const [kind, setKind] = useState<'lci' | 'lcia'>('lcia');
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pageCursors, setPageCursors] = useState<(string | null)[]>([null]);
+  const [draftFilter, setDraftFilter] = useState('');
+  const [filter, setFilter] = useState('');
+  const [status, setStatus] = useState<QueryStatus>('loading');
+  const [retry, setRetry] = useState(0);
+  const pins = useRef<FinalPins>({ publicationId });
+  const downloading = useRef<AbortController | undefined>(undefined);
+  const [downloadStatus, setDownloadStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [exportProgress, setExportProgress] = useState('');
+
+  const cursor = pageCursors[pageIndex];
+  const resetPages = () => {
+    setPageIndex(0);
+    setPageCursors([null]);
+  };
+
+  useEffect(() => () => downloading.current?.abort(), []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    let attempts = 0;
+    setStatus('loading');
+    setResponse(undefined);
+    const query = !overview
+      ? { kind: 'overview' as const }
+      : kind === 'lcia'
+        ? { kind }
+        : { kind, limit: 50, cursor, filter };
+
+    const load = async () => {
+      try {
+        const outcome = await queryFinalResult(
+          { uuid: result.uuid, version: result.version },
+          query,
+          controller.signal,
+          pins.current,
+        );
+        if (!controller.signal.aborted) {
+          setStatus(outcome.status);
+          if (outcome.status === 'preparing') {
+            pins.current = outcome.pins;
+            if (++attempts < 4) timer = setTimeout(() => void load(), 2000);
+          } else if (outcome.status === 'ready') {
+            pins.current = {
+              publicationId: outcome.result.publicationId,
+              runtimeRevision: outcome.result.runtimeRevision,
+            };
+            if (!overview) {
+              setOverview(outcome.result);
+              if ('lciaAvailable' in outcome.result.data && !outcome.result.data.lciaAvailable) {
+                setKind('lci');
+              }
+            } else {
+              setResponse(outcome.result);
+            }
+          }
+        }
+      } catch {
+        if (!controller.signal.aborted) setStatus('error');
+      }
+    };
+    void load();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [result.uuid, result.version, publicationId, overview, kind, cursor, filter, retry]);
+
+  const ready = status === 'ready' ? response?.data : undefined;
+  const basis = overview?.data.result.quantitativeReference;
+  const canRead = overview && 'lciaAvailable' in overview.data ? overview.data : undefined;
+
+  const handleDownloadJson = async (selectedOverview: FinalResult) => {
+    downloading.current?.abort();
+    const controller = new AbortController();
+    downloading.current = controller;
+    setDownloadStatus('loading');
+    setExportProgress('');
+    try {
+      await exportFinalResultJson(selectedOverview, controller.signal, source, (loaded, total) =>
+        setExportProgress(`${loaded} / ${total}`),
+      );
+      if (!controller.signal.aborted) setDownloadStatus('idle');
+    } catch {
+      if (!controller.signal.aborted) setDownloadStatus('error');
+    }
+  };
+
+  const unitTitle = (unit: NonNullable<typeof basis>['unit']) =>
+    `${unit.flowPropertyId}@${unit.flowPropertyVersion} · ${unit.unitGroupId}@${unit.unitGroupVersion} · ${unit.internalId}`;
+
+  const infoLabel = t({ id: 'pages.publishedResults.info', defaultMessage: 'Result information' });
+  const refreshLabel = t({
+    id: 'pages.publishedResults.refreshSelection',
+    defaultMessage: 'Refresh results',
+  });
+  const linkLabel = t({
+    id: 'pages.publishedResults.openResult',
+    defaultMessage: 'Open result link',
+  });
+  const exportLabel = t({
+    id: 'component.dataTransfer.exportResult',
+    defaultMessage: 'Export current calculation result as JSON',
+  });
+
+  return (
+    <div className='flex flex-col gap-4'>
+      {downloadStatus === 'loading' && (
+        <span role='status' className='text-muted-foreground text-xs'>
+          {t({
+            id: 'component.dataTransfer.exporting',
+            defaultMessage: 'Reading complete results…',
+          })}{' '}
+          {exportProgress}
+        </span>
+      )}
+
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <Tabs
+          value={kind}
+          onValueChange={(next) => {
+            setKind(next as 'lci' | 'lcia');
+            resetPages();
+          }}
+        >
+          <TabsList>
+            <TabsTrigger value='lcia' disabled={canRead?.lciaAvailable === false}>
+              {t({ id: 'pages.publishedResults.lcia', defaultMessage: 'LCIA results' })}
+            </TabsTrigger>
+            <TabsTrigger value='lci'>
+              {t({ id: 'pages.publishedResults.lci', defaultMessage: 'LCI results' })}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <div className='flex items-center gap-1'>
+          <Button variant='ghost' size='icon-sm' aria-label={refreshLabel} onClick={onRestart}>
+            <RefreshCw className='size-4' />
+          </Button>
+
+          {ready && overview && (
+            <>
+              <Button
+                variant='ghost'
+                size='icon-sm'
+                aria-label={exportLabel}
+                disabled={downloadStatus === 'loading'}
+                onClick={() => void handleDownloadJson(overview)}
+              >
+                <Download className='size-4' />
+              </Button>
+              <Button variant='ghost' size='icon-sm' asChild>
+                <a
+                  aria-label={linkLabel}
+                  href={finalResultLink(result, publicationId)}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                >
+                  <ExternalLink className='size-4' />
+                </a>
+              </Button>
+            </>
+          )}
+
+          {overview && !['unavailable', 'changed', 'error'].includes(status) && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant='ghost' size='icon-sm' aria-label={infoLabel}>
+                  <Info className='size-4' />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align='end' className='w-96 text-xs'>
+                <div className='mb-2 font-semibold'>{infoLabel}</div>
+                <dl className='flex flex-col gap-1.5'>
+                  <div>
+                    <dt className='text-muted-foreground'>
+                      {t({
+                        id: 'pages.publishedResults.release',
+                        defaultMessage: 'Published release',
+                      })}
+                    </dt>
+                    <dd className='font-medium'>{overview.releaseVersion}</dd>
+                  </div>
+                  <div>
+                    <dt className='text-muted-foreground'>
+                      {t({
+                        id: 'pages.publishedResults.resultIdentity',
+                        defaultMessage: 'Result dataset',
+                      })}
+                    </dt>
+                    <dd className='font-mono break-all'>{`${result.uuid} · ${result.version}`}</dd>
+                  </div>
+                  <div>
+                    <dt className='text-muted-foreground'>
+                      {t({
+                        id: 'pages.publishedResults.relation',
+                        defaultMessage: 'Result relationship',
+                      })}
+                    </dt>
+                    <dd>
+                      {overview.data.result.relationKind === 'derived'
+                        ? t({
+                            id: 'pages.publishedResults.derived',
+                            defaultMessage: 'Derived result',
+                          })
+                        : t({
+                            id: 'pages.publishedResults.direct',
+                            defaultMessage: 'Direct result',
+                          })}
+                    </dd>
+                  </div>
+                  {basis && (
+                    <div>
+                      <dt className='text-muted-foreground'>
+                        {t({
+                          id: 'pages.publishedResults.basis',
+                          defaultMessage: 'Reference quantity',
+                        })}
+                      </dt>
+                      <dd title={unitTitle(basis.unit)}>
+                        {`${basis.value} ${basis.unit.name} · ${basis.flowName} · ${basis.flowVersion}`}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </PopoverContent>
+            </Popover>
+          )}
+        </div>
+      </div>
+
+      {canRead?.lciaAvailable === false && (
+        <Alert>
+          <AlertTitle>
+            {t({
+              id: 'pages.publishedResults.noLcia',
+              defaultMessage: 'This result has no LCIA data.',
+            })}
+          </AlertTitle>
+        </Alert>
+      )}
+
+      {kind === 'lci' && (
+        <div className='flex flex-wrap items-center gap-2'>
+          <div className='relative flex w-full max-w-md items-center gap-1.5'>
+            <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
+            <Input
+              maxLength={64}
+              value={draftFilter}
+              onChange={(e) => setDraftFilter(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  setFilter(draftFilter);
+                  resetPages();
+                }
+              }}
+              aria-label={t({
+                id: 'pages.publishedResults.search',
+                defaultMessage: 'Search inventory',
+              })}
+              className='pl-8'
+            />
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={() => {
+                setFilter(draftFilter);
+                resetPages();
+              }}
+            >
+              {t({ id: 'pages.publishedResults.search', defaultMessage: 'Search inventory' })}
+            </Button>
+          </div>
+          <span className='text-muted-foreground text-xs'>
+            {t({
+              id: 'pages.publishedResults.nonzero',
+              defaultMessage:
+                'Zero-valued inventory entries are omitted; search and pagination select from nonzero entries.',
+            })}
+          </span>
+        </div>
+      )}
+
+      <StatusMessage
+        status={status}
+        retry={
+          status === 'changed' || status === 'unavailable'
+            ? onRestart
+            : () => setRetry((v) => v + 1)
+        }
+      />
+
+      {ready && 'impacts' in ready && (
+        <div className='rounded-lg border'>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>
+                  {t({ id: 'pages.publishedResults.method', defaultMessage: 'Impact category' })}
+                </TableHead>
+                <TableHead>
+                  {t({ id: 'pages.publishedResults.version', defaultMessage: 'Version' })}
+                </TableHead>
+                <TableHead>
+                  {t({ id: 'pages.publishedResults.amount', defaultMessage: 'Amount' })}
+                </TableHead>
+                <TableHead>
+                  {t({ id: 'pages.publishedResults.unit', defaultMessage: 'Unit' })}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {ready.impacts.map((impact) => (
+                <TableRow key={`${impact.method.id}@${impact.method.version}`}>
+                  <TableCell>{impact.method.name}</TableCell>
+                  <TableCell className='font-mono text-xs'>{impact.method.version}</TableCell>
+                  <TableCell className='font-mono text-xs tabular-nums'>
+                    {String(impact.amount)}
+                  </TableCell>
+                  <TableCell>{impact.method.unit}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {ready && 'items' in ready && (
+        <>
+          <div className='rounded-lg border'>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>
+                    {t({ id: 'pages.publishedResults.flow', defaultMessage: 'Flow' })}
+                  </TableHead>
+                  <TableHead>
+                    {t({ id: 'pages.publishedResults.version', defaultMessage: 'Version' })}
+                  </TableHead>
+                  <TableHead>
+                    {t({ id: 'pages.publishedResults.direction', defaultMessage: 'Direction' })}
+                  </TableHead>
+                  <TableHead>
+                    {t({ id: 'pages.publishedResults.location', defaultMessage: 'Location' })}
+                  </TableHead>
+                  <TableHead>
+                    {t({
+                      id: 'pages.publishedResults.functionType',
+                      defaultMessage: 'Function type',
+                    })}
+                  </TableHead>
+                  <TableHead>
+                    {t({ id: 'pages.publishedResults.amount', defaultMessage: 'Amount' })}
+                  </TableHead>
+                  <TableHead>
+                    {t({ id: 'pages.publishedResults.unit', defaultMessage: 'Unit' })}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {ready.items.map((item) => (
+                  <TableRow key={JSON.stringify(item.key)}>
+                    <TableCell>{item.name}</TableCell>
+                    <TableCell className='font-mono text-xs'>{item.key.flowVersion}</TableCell>
+                    <TableCell>
+                      {item.key.direction === 'Input'
+                        ? t({ id: 'pages.publishedResults.input', defaultMessage: 'Input' })
+                        : t({ id: 'pages.publishedResults.output', defaultMessage: 'Output' })}
+                    </TableCell>
+                    <TableCell>{item.key.location ?? '—'}</TableCell>
+                    <TableCell>{item.key.functionType ?? '—'}</TableCell>
+                    <TableCell className='font-mono text-xs tabular-nums'>
+                      {String(item.amount)}
+                    </TableCell>
+                    <TableCell title={unitTitle(item.key.unit)}>{item.key.unit.name}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          {(pageIndex > 0 || ready.nextCursor) && (
+            <div className='flex items-center justify-end gap-2 text-xs'>
+              <span className='text-muted-foreground tabular-nums'>{pageIndex + 1}</span>
+              <Button
+                variant='outline'
+                size='icon-sm'
+                disabled={pageIndex === 0}
+                aria-label={t({
+                  id: 'pages.process.lca.hotspots.action.previous',
+                  defaultMessage: 'Previous page',
+                })}
+                onClick={() => setPageIndex((idx) => idx - 1)}
+              >
+                <ChevronLeft className='size-4' />
+              </Button>
+              <Button
+                variant='outline'
+                size='icon-sm'
+                disabled={!ready.nextCursor}
+                aria-label={t({
+                  id: 'pages.publishedResults.next',
+                  defaultMessage: 'Next page',
+                })}
+                onClick={() => {
+                  const nextIndex = pageIndex + 1;
+                  if (nextIndex < pageCursors.length) {
+                    setPageIndex(nextIndex);
+                  } else if (ready.nextCursor) {
+                    setPageCursors([...pageCursors, ready.nextCursor]);
+                    setPageIndex(nextIndex);
+                  }
+                }}
+              >
+                <ChevronRight className='size-4' />
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+
+      {downloadStatus === 'error' && (
+        <Alert variant='destructive'>
+          <AlertTitle>
+            {t({
+              id: 'component.dataTransfer.exportError',
+              defaultMessage: 'The complete result could not be exported. Please retry.',
+            })}
+          </AlertTitle>
+        </Alert>
+      )}
+    </div>
+  );
+}
+
+export function FinalSourceResults({
+  id,
+  version,
+  legacy,
+  name,
+}: {
+  id: string;
+  version: string;
+  legacy?: (publicationId: string) => ReactNode;
+  name?: unknown;
+}) {
+  const { formatMessage: t } = useIntl();
+  const [page, setPage] = useState<SourceFinalResults>();
+  const [selected, setSelected] = useState<string>();
+  const [status, setStatus] = useState<QueryStatus>('loading');
+  const [retry, setRetry] = useState(0);
+  const [continuation, setContinuation] = useState<{ publicationId: string; afterKey: string }>();
+
+  const restart = () => {
+    setPage(undefined);
+    setSelected(undefined);
+    setContinuation(undefined);
+    setStatus('loading');
+    setRetry((v) => v + 1);
+  };
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setStatus('loading');
+    void sourceFinalResults({ id, version }, controller.signal, continuation)
+      .then((outcome) => {
+        if (!controller.signal.aborted) {
+          setStatus(outcome.status);
+          if (outcome.status === 'ready') {
+            setPage((old) =>
+              continuation &&
+              old?.publication?.publicationId === outcome.page.publication?.publicationId
+                ? { ...outcome.page, results: [...old!.results, ...outcome.page.results] }
+                : outcome.page,
+            );
+            if (!continuation) {
+              setSelected(
+                outcome.page.results[0]
+                  ? `${outcome.page.results[0].uuid}@${outcome.page.results[0].version}`
+                  : undefined,
+              );
+            }
+          } else {
+            setPage(undefined);
+            setSelected(undefined);
+          }
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setStatus('error');
+          setPage(undefined);
+        }
+      });
+    return () => controller.abort();
+  }, [id, version, continuation, retry]);
+
+  if (status !== 'ready') return <StatusMessage status={status} retry={restart} />;
+  if (page?.publication?.format === 'legacy-four-zip.v1') {
+    return legacy ? (
+      <>{legacy(page.publication.publicationId)}</>
+    ) : (
+      <StatusMessage status='unavailable' retry={restart} />
+    );
+  }
+  if (!page?.publication || page.results.length === 0) {
+    return <StatusMessage status='unavailable' retry={restart} />;
+  }
+
+  const chosen = page.results.find((r) => `${r.uuid}@${r.version}` === selected);
+
+  return (
+    <div className='flex flex-col gap-4'>
+      {(page.results.length > 1 || page.nextResultKey) && (
+        <div className='flex flex-wrap items-center gap-2'>
+          <Select value={selected} onValueChange={setSelected}>
+            <SelectTrigger
+              className='w-80'
+              aria-label={t({
+                id: 'pages.publishedResults.selectResult',
+                defaultMessage: 'Select a published result',
+              })}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {page.results.map((r) => (
+                <SelectItem key={`${r.uuid}@${r.version}`} value={`${r.uuid}@${r.version}`}>
+                  {`${r.uuid} · ${r.version}`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {page.nextResultKey && (
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={() =>
+                setContinuation({
+                  publicationId: page.publication!.publicationId,
+                  afterKey: page.nextResultKey!,
+                })
+              }
+            >
+              {t({
+                id: 'pages.publishedResults.moreResults',
+                defaultMessage: 'Load more results',
+              })}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {chosen && (
+        <FinalResultDetails
+          key={`${page.publication.publicationId}/${chosen.uuid}@${chosen.version}`}
+          result={chosen}
+          source={{ uuid: id, version, name }}
+          publicationId={page.publication.publicationId}
+          onRestart={restart}
+        />
+      )}
+    </div>
+  );
+}
+
+async function fetchReleaseProjection(
+  releaseRunId?: string,
+  processId?: string,
+  processVersion?: string,
+) {
+  if (releaseRunId) return getLcaRelease(releaseRunId);
+  if (processId && processVersion) return getCurrentLcaReleaseForProcess(processId, processVersion);
+  return getCurrentLcaRelease();
+}
+
+export function LcaReleaseReadPanel({
+  processId,
+  processVersion,
+  releaseRunId,
+  compact = false,
+}: {
+  processId?: string;
+  processVersion?: string;
+  compact?: boolean;
+  releaseRunId?: string;
+}) {
+  const intl = useIntl();
+  const t = (id: string, defaultMessage: string) => intl.formatMessage({ id, defaultMessage });
+
+  const [release, setRelease] = useState<LcaReleaseProjection | null>(null);
+  const [issue, setIssue] = useState<{ code: string; message: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [downloadId, setDownloadId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      setLoading(true);
+      setIssue(null);
+      setRelease(null);
+      const result = await fetchReleaseProjection(releaseRunId, processId, processVersion);
+      if (active) {
+        if (result.error || !result.data) {
+          setIssue({
+            code: result.error?.code ?? 'release_unavailable',
+            message: result.error?.message ?? 'Release metadata is unavailable.',
+          });
+        } else {
+          setRelease(result.data);
+        }
+        setLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [processId, processVersion, releaseRunId, reloadToken]);
+
+  const validations = useMemo(
+    () =>
+      Object.entries(release?.validation ?? {}).map(([key, status]) => ({
+        key,
+        status: status ?? 'unknown',
+      })),
+    [release?.validation],
+  );
+
+  const downloadArtifact = async (artifact: LcaReleaseArtifact, releaseVersion: string) => {
+    setDownloadId(artifact.artifactId);
+    setDownloadError(null);
+    const result = await createLcaReleaseArtifactDownload(artifact.artifactId);
+    if (result.error || !result.data?.signedDownloadUrl) {
+      setDownloadError(
+        result.error?.message ??
+          t(
+            'pages.dataProcessing.release.downloadExpired',
+            'The secure download link could not be refreshed. Please retry.',
+          ),
+      );
+    } else {
+      triggerDownload(
+        result.data.signedDownloadUrl,
+        releaseArtifactFilename(releaseVersion, artifact),
+      );
+    }
+    setDownloadId(null);
+  };
+
+  if (loading) {
+    return <Skeleton className='h-40 w-full' />;
+  }
+
+  if (issue) {
+    const isEmpty =
+      issue.code === 'publication_not_found' || issue.code === 'release_process_not_found';
+    return (
+      <div className='flex flex-col gap-2'>
+        <Alert variant={isEmpty ? 'default' : 'destructive'}>
+          <AlertTitle>
+            {isEmpty
+              ? t(
+                  'pages.dataProcessing.release.empty',
+                  'No canonical Model / Result Release is available for this Process. Legacy LCIA results remain separate.',
+                )
+              : issue.message}
+          </AlertTitle>
+        </Alert>
+        <div>
+          <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
+            <RefreshCw className='size-3.5' />
+            {t('pages.dataProcessing.release.retry', 'Retry')}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!release) return null;
+
+  const title = processId
+    ? t('pages.dataProcessing.release.processTitle', 'Process release')
+    : t('pages.dataProcessing.release.title', 'Model / Result Release');
+
+  const unitProcess = datasetForRole(release.datasets, 'unit_process');
+  const lifecycleModel = datasetForRole(release.datasets, 'lifecycle_model');
+  const resultProcess = datasetForRole(release.datasets, 'result_process');
+
+  return (
+    <Card>
+      <CardHeader className='flex flex-row items-center justify-between gap-2'>
+        <CardTitle className='text-base'>{title}</CardTitle>
+        <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
+          <RefreshCw className='size-3.5' />
+          {t('pages.dataProcessing.release.refresh', 'Refresh')}
+        </Button>
+      </CardHeader>
+      <CardContent className='flex flex-col gap-4'>
+        <div className='grid gap-3 rounded-lg border p-3 sm:grid-cols-3'>
+          <div>
+            <div className='text-muted-foreground text-xs'>
+              {t('pages.dataProcessing.release.version', 'Release version')}
+            </div>
+            <div className='font-semibold'>{release.releaseVersion}</div>
+          </div>
+          <div>
+            <div className='text-muted-foreground text-xs'>
+              {t('pages.dataProcessing.release.status', 'Status')}
+            </div>
+            <div className='font-semibold'>{release.status}</div>
+          </div>
+          <div>
+            <div className='text-muted-foreground text-xs'>
+              {t('pages.dataProcessing.release.readback', 'Readback')}
+            </div>
+            <div className='font-semibold'>
+              {release.readbackVerifiedAt
+                ? t('pages.dataProcessing.release.verified', 'Verified')
+                : t('pages.dataProcessing.release.pending', 'Pending')}
+            </div>
+          </div>
+        </div>
+
+        {release.blockers && release.blockers.length > 0 && (
+          <Alert variant='destructive'>
+            <AlertTitle>{`${t('pages.dataProcessing.release.blockers', 'Blockers')}: ${release.blockers.join(', ')}`}</AlertTitle>
+          </Alert>
+        )}
+
+        {!compact && (
+          <dl className='grid gap-2 rounded-lg border p-3 text-xs'>
+            <div className='flex flex-wrap gap-2'>
+              <dt className='text-muted-foreground w-40 shrink-0'>
+                {t('pages.dataProcessing.release.runId', 'Release run ID')}
+              </dt>
+              <dd className='font-mono break-all'>{release.releaseRunId}</dd>
+            </div>
+            <div className='flex flex-wrap gap-2'>
+              <dt className='text-muted-foreground w-40 shrink-0'>
+                {t('pages.dataProcessing.release.manifestHash', 'Release manifest hash')}
+              </dt>
+              <dd className='font-mono break-all'>{release.releaseManifestHash ?? '-'}</dd>
+            </div>
+            <div className='flex flex-wrap gap-2'>
+              <dt className='text-muted-foreground w-40 shrink-0'>
+                {t('pages.dataProcessing.release.artifactSetHash', 'Artifact set hash')}
+              </dt>
+              <dd className='font-mono break-all'>{release.artifactSetHash}</dd>
+            </div>
+          </dl>
+        )}
+
+        {processId ? (
+          <div className='grid gap-3 sm:grid-cols-3'>
+            {(
+              [
+                ['Unit Process', unitProcess],
+                ['LifecycleModel', lifecycleModel],
+                ['Result Process', resultProcess],
+              ] as const
+            ).map(([label, dataset]) => (
+              <div key={label} className='rounded-lg border p-3 text-xs'>
+                <div className='text-muted-foreground'>{label}</div>
+                {dataset ? (
+                  <>
+                    <div className='mt-1 font-mono font-medium break-all'>{dataset.uuid}</div>
+                    <div className='text-muted-foreground font-mono'>{dataset.version}</div>
+                  </>
+                ) : (
+                  <div className='mt-1 font-medium'>-</div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className='flex flex-wrap gap-2'>
+            {Object.entries(release.datasetCounts ?? {}).map(([role, count]) => (
+              <Badge key={role} variant='secondary'>
+                {`${role}: ${count}`}
+              </Badge>
+            ))}
+          </div>
+        )}
+
+        <div className='flex flex-wrap gap-2'>
+          {validations.map((validation) => (
+            <Badge
+              key={validation.key}
+              variant={validation.status === 'passed' ? 'secondary' : 'destructive'}
+              className='gap-1'
+            >
+              {validation.status === 'passed' ? (
+                <CheckCircle2 className='size-3' />
+              ) : (
+                <AlertTriangle className='size-3' />
+              )}
+              {`${validation.key}: ${validation.status}`}
+            </Badge>
+          ))}
+        </div>
+
+        {downloadError && (
+          <Alert variant='destructive'>
+            <AlertTitle>{downloadError}</AlertTitle>
+          </Alert>
+        )}
+
+        <div className='grid gap-3 sm:grid-cols-2'>
+          {release.artifacts.map((artifact) => (
+            <div
+              key={artifact.artifactId}
+              className='flex flex-col justify-between gap-2 rounded-lg border p-3 text-xs'
+            >
+              <div>
+                <div className='font-semibold'>{releaseProfileLabel(artifact.profileId)}</div>
+                <div className='text-muted-foreground'>
+                  {`${artifact.format.toUpperCase()} · ${(artifact.byteSize / 1024 / 1024).toFixed(2)} MB`}
+                </div>
+                <div className='text-muted-foreground mt-1 font-mono break-all'>
+                  {artifact.sha256}
+                </div>
+              </div>
+              <div>
+                <Button
+                  size='sm'
+                  variant='outline'
+                  disabled={downloadId === artifact.artifactId}
+                  onClick={() => void downloadArtifact(artifact, release.releaseVersion)}
+                >
+                  <Download className='size-3.5' />
+                  {t('pages.dataProcessing.release.download', 'Download ZIP')}
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function PublishedResultsPage() {
+  const { search } = useLocation();
+  const intl = useIntl();
+  const [revision, setRevision] = useState(0);
+  const link = parseFinalResultLink(search);
+
+  if (!link) {
+    return (
+      <div className='mx-auto max-w-5xl'>
+        <Alert variant='destructive'>
+          <AlertTitle>
+            {intl.formatMessage({
+              id: 'pages.publishedResults.invalidLink',
+              defaultMessage: 'This result link is incomplete or invalid.',
+            })}
+          </AlertTitle>
+        </Alert>
+      </div>
+    );
+  }
+
+  return (
+    <div className='mx-auto max-w-6xl'>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            {intl.formatMessage({
+              id: 'pages.publishedResults.title',
+              defaultMessage: 'Published results',
+            })}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FinalResultDetails
+            key={`${search}/${revision}`}
+            result={link.result}
+            publicationId={link.publicationId}
+            onRestart={() => setRevision((v) => v + 1)}
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -1,0 +1,927 @@
+import { Eye, Plus, Pencil } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { toast } from 'sonner';
+import { v4 as uuidv4 } from 'uuid';
+
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { MultiLangField, type MultiLangEntry } from '@/components/shared/MultiLangField';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ContactViewSheet } from '@/features/datasets/contacts/ContactViewSheet';
+import { FlowpropertyViewSheet } from '@/features/datasets/flowproperties/FlowpropertyViewSheet';
+import { FlowViewSheet } from '@/features/datasets/flows/FlowViewSheet';
+import { ModelViewWorkspace } from '@/features/datasets/lifecyclemodels/ModelViewWorkspace';
+import {
+  ProcessComplianceFormSection,
+  ProcessComplianceViewSection,
+  ValidationReviewFormSection,
+  ValidationReviewViewSection,
+} from '@/features/datasets/processes/ProcessReviewComplianceTabs';
+import { ProcessViewSheet } from '@/features/datasets/processes/ProcessViewSheet';
+import { SourceViewSheet } from '@/features/datasets/sources/SourceViewSheet';
+import { UnitgroupViewSheet } from '@/features/datasets/unitgroups/UnitgroupViewSheet';
+import { RejectReasonDialog } from '@/features/review/ReviewDialogs';
+import { validateCommentApproval } from '@/pages/Review/Components/validateComment';
+import {
+  checkReferences,
+  getAllRefObj,
+  getRejectedComments,
+  ReffPath,
+  type refDataType,
+} from '@/pages/Utils/review';
+import {
+  getCommentApi,
+  saveReviewCommentDraftApi,
+  submitReviewCommentApi,
+} from '@/services/comments/api';
+import { genContactFromData } from '@/services/contacts/util';
+import { CANONICAL_CONTENT_LANGUAGE } from '@/services/general/contentLanguageRegistry';
+import { initVersion } from '@/services/general/data';
+import {
+  formatDateTime,
+  getLang,
+  getLangList,
+  getLangText,
+  jsonToList,
+} from '@/services/general/util';
+import { getLifeCycleModelDetail } from '@/services/lifeCycleModels/api';
+import { genLifeCycleModelInfoFromData } from '@/services/lifeCycleModels/util';
+import { getProcessDetail } from '@/services/processes/api';
+import type { ProcessComplianceItem, ProcessReviewItem } from '@/services/processes/data';
+import { genProcessFromData } from '@/services/processes/util';
+import {
+  activateReviewerContact,
+  type ReviewerContactStatus,
+} from '@/services/reviewerContacts/api';
+import type { ReviewSubmitDatasetTable } from '@/services/reviews/api';
+import { getUserTeamId } from '@/services/roles/api';
+
+const DEFAULT_REVIEW_COMPLIANCES: ProcessComplianceItem[] = [
+  {
+    'common:referenceToComplianceSystem': {
+      '@refObjectId': '1ea48531-e397-4ca7-ac08-056e4fa11826',
+      '@type': 'source data set',
+      '@uri': '../sources/1ea48531-e397-4ca7-ac08-056e4fa11826.xml',
+      '@version': '20.20.002',
+      'common:shortDescription': [
+        {
+          '@xml:lang': CANONICAL_CONTENT_LANGUAGE,
+          '#text':
+            'ISO 14040 Environmental Management – Life Cycle Assessment – Principles and Framework, 2006',
+        },
+      ],
+    },
+    'common:approvalOfOverallCompliance': 'Fully compliant',
+    'common:nomenclatureCompliance': 'Not defined',
+    'common:methodologicalCompliance': 'Fully compliant',
+    'common:reviewCompliance': 'Fully compliant',
+    'common:documentationCompliance': 'Not defined',
+    'common:qualityCompliance': 'Not defined',
+  },
+];
+
+function hasMeaningfulItems(value: unknown): boolean {
+  return jsonToList(value).some((item: any) => item && Object.keys(item).length > 0);
+}
+
+export interface DatasetPreviewTarget {
+  table: ReviewSubmitDatasetTable;
+  id: string;
+  version: string;
+}
+
+export function DatasetPreviewHost({
+  target,
+  onClose,
+}: {
+  target: DatasetPreviewTarget | null;
+  onClose: () => void;
+}) {
+  if (!target) return null;
+  const ref = { id: target.id, version: target.version };
+  switch (target.table) {
+    case 'contacts':
+      return <ContactViewSheet target={ref} onClose={onClose} />;
+    case 'sources':
+      return <SourceViewSheet target={ref} onClose={onClose} />;
+    case 'unitgroups':
+      return <UnitgroupViewSheet target={ref} onClose={onClose} />;
+    case 'flowproperties':
+      return <FlowpropertyViewSheet target={ref} onClose={onClose} />;
+    case 'flows':
+      return <FlowViewSheet target={ref} onClose={onClose} />;
+    case 'processes':
+      return <ProcessViewSheet id={target.id} version={target.version} onClose={onClose} />;
+    case 'lifecyclemodels':
+      return <ModelViewWorkspace id={target.id} version={target.version} onClose={onClose} />;
+  }
+}
+
+export interface ReviewDetailTarget {
+  reviewId: string;
+  dataId: string;
+  version: string;
+  isModel: boolean;
+  mode: 'edit' | 'view';
+  tabType: 'assigned' | 'review' | 'reviewer-rejected' | 'admin-rejected';
+  hideActions?: boolean;
+}
+
+export function ReviewDetailSheet({
+  target,
+  onClose,
+  onSaved,
+}: {
+  target: ReviewDetailTarget | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const intl = useIntl();
+  const lang = getLang(intl.locale);
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [activeTab, setActiveTab] = useState('validation');
+  const [datasetTitle, setDatasetTitle] = useState('');
+  const [reviews, setReviews] = useState<ProcessReviewItem[]>([]);
+  const [compliances, setCompliances] = useState<ProcessComplianceItem[]>([]);
+  const [rejectedComments, setRejectedComments] = useState<any[]>([]);
+  const [refIssues, setRefIssues] = useState<Array<{ id: string; version: string }>>([]);
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  useEffect(() => {
+    if (target) {
+      let active = true;
+      setLoading(true);
+      setActiveTab('validation');
+      setRefIssues([]);
+
+      const load = async () => {
+        try {
+          const detailRes = target.isModel
+            ? await getLifeCycleModelDetail(target.dataId, target.version)
+            : await getProcessDetail(target.dataId, target.version);
+          const commentRes = await getCommentApi(target.reviewId, target.tabType);
+          const detailData = detailRes?.data as any;
+          const datasetObj = (
+            target.isModel
+              ? genLifeCycleModelInfoFromData(detailData?.json?.lifeCycleModelDataSet ?? {})
+              : genProcessFromData(detailData?.json?.processDataSet ?? {})
+          ) as any;
+          const baseName = target.isModel
+            ? getLangText(
+                datasetObj?.lifeCycleModelInformation?.dataSetInformation?.name?.baseName,
+                lang,
+              )
+            : getLangText(datasetObj?.processInformation?.dataSetInformation?.name?.baseName, lang);
+
+          const commentReviews: ProcessReviewItem[] = [];
+          const commentCompliances: ProcessComplianceItem[] = [];
+          let seeded = false;
+          (commentRes.data ?? []).forEach((item: any) => {
+            const rItems = jsonToList(item?.json?.modellingAndValidation?.validation?.review);
+            if (rItems.length) commentReviews.push(...rItems);
+            const cItems = jsonToList(
+              item?.json?.modellingAndValidation?.complianceDeclarations?.compliance,
+            );
+            if (hasMeaningfulItems(cItems)) {
+              commentCompliances.push(...cItems);
+            } else if (target.tabType === 'review' && target.mode === 'edit' && !seeded) {
+              commentCompliances.push(...DEFAULT_REVIEW_COMPLIANCES);
+              seeded = true;
+            }
+          });
+
+          const baseReviews = jsonToList(datasetObj?.modellingAndValidation?.validation?.review);
+          const baseCompliances = jsonToList(
+            datasetObj?.modellingAndValidation?.complianceDeclarations?.compliance,
+          );
+          const isReviewerScope =
+            target.tabType === 'review' || target.tabType === 'reviewer-rejected';
+          const mergedReviews = isReviewerScope
+            ? commentReviews.length
+              ? commentReviews
+              : [{ 'common:scope': [{}] }]
+            : [...baseReviews, ...commentReviews];
+          const mergedCompliances = isReviewerScope
+            ? commentCompliances.length
+              ? commentCompliances
+              : target.mode === 'edit'
+                ? DEFAULT_REVIEW_COMPLIANCES
+                : []
+            : [...baseCompliances, ...commentCompliances];
+
+          const rejected =
+            (detailData?.stateCode ?? 100) < 100
+              ? await getRejectedComments(target.dataId, target.version)
+              : [];
+
+          if (active) {
+            setDatasetTitle(baseName && baseName !== '-' ? baseName : target.dataId);
+            setReviews(mergedReviews as ProcessReviewItem[]);
+            setCompliances(mergedCompliances as ProcessComplianceItem[]);
+            setRejectedComments(rejected ?? []);
+          }
+        } finally {
+          if (active) setLoading(false);
+        }
+      };
+      void load();
+      return () => {
+        active = false;
+      };
+    }
+    return undefined;
+  }, [lang, target]);
+
+  const buildPayload = () => ({
+    modellingAndValidation: {
+      validation: { review: reviews },
+      complianceDeclarations: { compliance: compliances },
+    },
+  });
+
+  const handleTemporarySave = async () => {
+    const current = target!;
+    setSubmitting(true);
+    try {
+      const result = await saveReviewCommentDraftApi(current.reviewId, buildPayload());
+      if (result.error) throw result.error;
+      toast.success(
+        intl.formatMessage({
+          id: 'pages.review.temporarySaveSuccess',
+          defaultMessage: 'Temporarily saved successfully.',
+        }),
+      );
+      onClose();
+      onSaved();
+    } catch {
+      toast.error(
+        intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReject = async (reason: string): Promise<boolean> => {
+    const current = target!;
+    setSubmitting(true);
+    try {
+      const result = await submitReviewCommentApi(
+        current.reviewId,
+        { ...buildPayload(), comment: { message: reason } },
+        -3,
+      );
+      if (result.error) throw result.error;
+      toast.success(
+        intl.formatMessage({
+          id: 'component.rejectReview.success',
+          defaultMessage: 'Rejected successfully!',
+        }),
+      );
+      onClose();
+      onSaved();
+      return true;
+    } catch {
+      toast.error(
+        intl.formatMessage({
+          id: 'component.rejectReview.error',
+          defaultMessage: 'Failed to reject, please try again!',
+        }),
+      );
+      return false;
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    const current = target!;
+    setSubmitting(true);
+    try {
+      const prepared = validateCommentApproval(
+        buildPayload(),
+        current.isModel ? 'lifeCycleModel' : 'process',
+        {
+          '@type': current.isModel ? 'lifeCycleModel data set' : 'process data set',
+          '@refObjectId': current.dataId,
+          '@version': current.version,
+        },
+        intl,
+        (tabName) => setActiveTab(tabName),
+      );
+      if (!prepared.valid) return;
+
+      const refObjs = getAllRefObj(prepared.json);
+      const unReview: refDataType[] = [];
+      const underReview: refDataType[] = [];
+      const unRuleVerification: refDataType[] = [];
+      const nonExistentRef: refDataType[] = [];
+      const userTeamId = await getUserTeamId();
+      const path = await checkReferences(
+        refObjs,
+        new Map<string, any>(),
+        userTeamId,
+        unReview,
+        underReview,
+        unRuleVerification,
+        nonExistentRef,
+        new ReffPath({ '@refObjectId': '', '@version': '', '@type': '' }, true, false),
+      );
+      const problems =
+        underReview.length > 0
+          ? underReview.map((item) => ({ id: item['@refObjectId'], version: item['@version'] }))
+          : (path?.findProblemNodes() ?? []).map((item: any) => ({
+              id: item['@refObjectId'],
+              version: item['@version'],
+            }));
+      if (problems.length > 0) {
+        setRefIssues(problems);
+        return;
+      }
+      setRefIssues([]);
+
+      const result = await submitReviewCommentApi(current.reviewId, prepared.json);
+      if (result.error) throw result.error;
+      toast.success(
+        intl.formatMessage({
+          id: 'pages.review.ReviewProcessDetail.edit.success',
+          defaultMessage: 'Review submitted successfully',
+        }),
+      );
+      onClose();
+      onSaved();
+    } catch {
+      toast.error(
+        intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const canEdit =
+    Boolean(target) &&
+    target!.tabType === 'review' &&
+    target!.mode === 'edit' &&
+    !target!.hideActions;
+
+  return (
+    <>
+      <Sheet
+        open={Boolean(target)}
+        onOpenChange={(open) => {
+          if (!open) onClose();
+        }}
+      >
+        <SheetContent className='w-full overflow-y-auto sm:max-w-5xl'>
+          <SheetHeader>
+            <SheetTitle className='flex flex-wrap items-center justify-between gap-2 pr-8'>
+              <span>
+                {target?.mode === 'edit'
+                  ? target.isModel
+                    ? intl.formatMessage({
+                        id: 'pages.review.ReviewLifeCycleModelsDetail.edit.title',
+                        defaultMessage: 'Review Model',
+                      })
+                    : intl.formatMessage({
+                        id: 'pages.review.ReviewProcessDetail.edit.title',
+                        defaultMessage: 'Review Process',
+                      })
+                  : intl.formatMessage({
+                      id: 'pages.review.ReviewProcessDetail.view.title',
+                      defaultMessage: 'View Review',
+                    })}
+              </span>
+              {target && (
+                <Button size='sm' variant='outline' onClick={() => setPreviewOpen(true)}>
+                  <Eye className='size-3.5' />
+                  {intl.formatMessage({
+                    id: 'pages.review.actions.viewData',
+                    defaultMessage: 'View data',
+                  })}
+                </Button>
+              )}
+            </SheetTitle>
+          </SheetHeader>
+
+          {loading ? (
+            <Skeleton className='mt-4 h-48 w-full' />
+          ) : target ? (
+            <div className='mt-4 flex flex-col gap-4'>
+              <div className='bg-muted/30 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs'>
+                <strong className='text-sm'>{datasetTitle}</strong>
+                <Badge variant='outline'>{target.version}</Badge>
+                <Badge variant='secondary'>
+                  {target.isModel ? 'lifecyclemodels' : 'processes'}
+                </Badge>
+              </div>
+
+              {refIssues.length > 0 && (
+                <Alert variant='destructive'>
+                  <AlertTitle>
+                    {intl.formatMessage({
+                      id: 'pages.validationIssues.modal.reviewTitle',
+                      defaultMessage: 'Review submission blocked',
+                    })}
+                  </AlertTitle>
+                </Alert>
+              )}
+
+              <Tabs value={activeTab} onValueChange={setActiveTab}>
+                <TabsList>
+                  <TabsTrigger value='validation'>
+                    {intl.formatMessage({
+                      id: 'pages.process.validation',
+                      defaultMessage: 'Validation',
+                    })}
+                  </TabsTrigger>
+                  <TabsTrigger value='complianceDeclarations'>
+                    {intl.formatMessage({
+                      id: 'pages.process.complianceDeclarations',
+                      defaultMessage: 'Compliance declarations',
+                    })}
+                  </TabsTrigger>
+                  {rejectedComments.length > 0 && (
+                    <TabsTrigger value='rejected'>
+                      {intl.formatMessage({
+                        id: 'pages.review.rejection.drawer.title',
+                        defaultMessage: 'Rejection reasons',
+                      })}
+                    </TabsTrigger>
+                  )}
+                </TabsList>
+
+                <TabsContent value='validation' className='mt-3'>
+                  {canEdit ? (
+                    <ValidationReviewFormSection reviews={reviews} onChange={setReviews} />
+                  ) : (
+                    <ValidationReviewViewSection reviews={reviews} lang={lang} />
+                  )}
+                </TabsContent>
+
+                <TabsContent value='complianceDeclarations' className='mt-3'>
+                  {canEdit ? (
+                    <ProcessComplianceFormSection
+                      compliances={compliances}
+                      onChange={setCompliances}
+                    />
+                  ) : (
+                    <ProcessComplianceViewSection compliances={compliances} />
+                  )}
+                </TabsContent>
+
+                {rejectedComments.length > 0 && (
+                  <TabsContent value='rejected' className='mt-3'>
+                    <div className='flex flex-col gap-2'>
+                      {rejectedComments.map((item, idx) => (
+                        <div key={idx} className='rounded-lg border p-3 text-sm'>
+                          {item?.comment?.message ?? JSON.stringify(item)}
+                        </div>
+                      ))}
+                    </div>
+                  </TabsContent>
+                )}
+              </Tabs>
+
+              {canEdit && (
+                <div className='flex flex-wrap justify-end gap-2 border-t pt-4'>
+                  <Button
+                    variant='destructive'
+                    disabled={submitting}
+                    onClick={() => setRejectOpen(true)}
+                  >
+                    {intl.formatMessage({
+                      id: 'pages.review.ReviewProcessDetail.assigned.reject',
+                      defaultMessage: 'Reject Review',
+                    })}
+                  </Button>
+                  <Button
+                    variant='outline'
+                    disabled={submitting}
+                    onClick={() => void handleTemporarySave()}
+                  >
+                    {intl.formatMessage({
+                      id: 'pages.button.temporarySave',
+                      defaultMessage: 'Temporary Save',
+                    })}
+                  </Button>
+                  <Button disabled={submitting} onClick={() => void handleSubmitReview()}>
+                    {intl.formatMessage({
+                      id: 'pages.review.button.submitReview',
+                      defaultMessage: 'Submit Review',
+                    })}
+                  </Button>
+                </div>
+              )}
+            </div>
+          ) : null}
+        </SheetContent>
+      </Sheet>
+
+      <RejectReasonDialog open={rejectOpen} onOpenChange={setRejectOpen} onConfirm={handleReject} />
+
+      <DatasetPreviewHost
+        target={
+          previewOpen && target
+            ? {
+                table: target.isModel ? 'lifecyclemodels' : 'processes',
+                id: target.dataId,
+                version: target.version,
+              }
+            : null
+        }
+        onClose={() => setPreviewOpen(false)}
+      />
+    </>
+  );
+}
+
+export interface ReviewerProfileCardProps {
+  status: ReviewerContactStatus | null;
+  loading: boolean;
+  error: unknown;
+  onRefresh: () => Promise<unknown>;
+}
+
+export function ReviewerProfileCard({
+  status,
+  loading,
+  error,
+  onRefresh,
+}: ReviewerProfileCardProps) {
+  const intl = useIntl();
+  const lang = getLang(intl.locale);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [versionConfirmOpen, setVersionConfirmOpen] = useState(false);
+  const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const [shortName, setShortName] = useState<MultiLangEntry[]>([]);
+  const [name, setName] = useState<MultiLangEntry[]>([]);
+  const [email, setEmail] = useState('');
+  const [validationError, setValidationError] = useState('');
+
+  const creatingVersion = Boolean(status?.contact);
+  const contactId = useMemo(() => status?.contact?.['@refObjectId'] ?? uuidv4(), [status?.contact]);
+  const contactName = getLangText(
+    status?.dataset?.json_ordered?.contactDataSet?.contactInformation?.dataSetInformation?.[
+      'common:name'
+    ],
+    lang,
+  );
+
+  useEffect(() => {
+    if (editorOpen) {
+      setValidationError('');
+      if (status?.dataset?.json_ordered?.contactDataSet) {
+        const parsed = genContactFromData(status.dataset.json_ordered.contactDataSet) as any;
+        const info = parsed.contactInformation.dataSetInformation;
+        setShortName(getLangList(info['common:shortName']) as MultiLangEntry[]);
+        setName(getLangList(info['common:name']) as MultiLangEntry[]);
+        setEmail(String(info.email ?? ''));
+      } else {
+        setShortName([]);
+        setName([]);
+        setEmail('');
+      }
+    }
+  }, [editorOpen, status]);
+
+  const activate = async (bind: boolean) => {
+    setSaving(true);
+    try {
+      const ownerRef = {
+        '@refObjectId': contactId,
+        '@type': 'contact data set',
+        '@uri': `../contacts/${contactId}.xml`,
+        '@version': initVersion,
+        'common:shortDescription': [],
+      };
+      const formData = {
+        contactInformation: {
+          dataSetInformation: {
+            'common:shortName': shortName,
+            'common:name': name,
+            email: email.trim(),
+          },
+        },
+        administrativeInformation: {
+          dataEntryBy: { 'common:timeStamp': formatDateTime(new Date()) },
+          publicationAndOwnership: {
+            'common:dataSetVersion': initVersion,
+            'common:referenceToOwnershipOfDataSet': ownerRef,
+          },
+        },
+      };
+      const result = await activateReviewerContact({
+        mode: creatingVersion ? 'createVersion' : 'create',
+        id: contactId,
+        sourceVersion: status?.contact?.['@version'],
+        formData,
+        bind,
+        expectedContact: status?.contact ?? null,
+      });
+      if (result.error || result.data?.ok === false) {
+        toast.error(
+          result.error?.message ??
+            intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
+        );
+        return;
+      }
+      toast.success(
+        intl.formatMessage({
+          id: bind
+            ? 'pages.review.reviewerProfile.publishBindSuccess'
+            : 'pages.review.reviewerProfile.publishOnlySuccess',
+          defaultMessage: bind
+            ? 'Reviewer profile published and bound.'
+            : 'New version published. The previous version remains bound.',
+        }),
+      );
+      setPublishConfirmOpen(false);
+      setEditorOpen(false);
+      await onRefresh();
+    } catch {
+      toast.error(
+        intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <Skeleton className='h-36 w-full' />;
+  if (error) {
+    return (
+      <Alert variant='destructive'>
+        <AlertTitle className='flex items-center justify-between gap-2'>
+          <span>
+            {intl.formatMessage({
+              id: 'pages.review.reviewerProfile.loadError',
+              defaultMessage: 'Failed to load the reviewer profile. Please retry.',
+            })}
+          </span>
+          <Button size='sm' variant='outline' onClick={() => void onRefresh()}>
+            {intl.formatMessage({
+              id: 'pages.review.reviewerProfile.retry',
+              defaultMessage: 'Retry',
+            })}
+          </Button>
+        </AlertTitle>
+      </Alert>
+    );
+  }
+
+  return (
+    <>
+      <Card>
+        <CardHeader className='flex flex-row items-center justify-between gap-2'>
+          <CardTitle>
+            {intl.formatMessage({
+              id: 'pages.review.reviewerProfile.title',
+              defaultMessage: 'Reviewer profile',
+            })}
+          </CardTitle>
+          <Button
+            size='sm'
+            onClick={() => (creatingVersion ? setVersionConfirmOpen(true) : setEditorOpen(true))}
+          >
+            {creatingVersion ? <Pencil className='size-3.5' /> : <Plus className='size-3.5' />}
+            {intl.formatMessage({
+              id: creatingVersion
+                ? 'pages.review.reviewerProfile.update'
+                : 'pages.review.reviewerProfile.create',
+              defaultMessage: creatingVersion ? 'Update profile' : 'Create profile',
+            })}
+          </Button>
+        </CardHeader>
+        <CardContent className='flex flex-col gap-4'>
+          {status?.status !== 'ready' && (
+            <Alert>
+              <AlertTitle>
+                {intl.formatMessage({
+                  id: 'pages.review.reviewerProfile.required',
+                  defaultMessage:
+                    'Complete and publish your reviewer profile before handling review tasks.',
+                })}
+              </AlertTitle>
+            </Alert>
+          )}
+          {status?.contact && (
+            <dl className='grid gap-2 text-sm sm:grid-cols-2'>
+              <div>
+                <dt className='text-muted-foreground text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.review.reviewerProfile.contactName',
+                    defaultMessage: 'Contact name',
+                  })}
+                </dt>
+                <dd>{contactName}</dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.review.reviewerProfile.contactId',
+                    defaultMessage: 'Contact ID',
+                  })}
+                </dt>
+                <dd className='font-mono text-xs'>{status.contact['@refObjectId']}</dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.review.reviewerProfile.version',
+                    defaultMessage: 'Current version',
+                  })}
+                </dt>
+                <dd>{status.contact['@version']}</dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.review.reviewerProfile.state',
+                    defaultMessage: 'Status',
+                  })}
+                </dt>
+                <dd>
+                  <Badge variant={status.ready ? 'default' : 'destructive'}>
+                    {status.ready
+                      ? intl.formatMessage({
+                          id: 'pages.review.reviewerProfile.ready',
+                          defaultMessage: 'Ready',
+                        })
+                      : intl.formatMessage({
+                          id: 'pages.review.reviewerProfile.invalid',
+                          defaultMessage: 'Update required',
+                        })}
+                  </Badge>
+                </dd>
+              </div>
+            </dl>
+          )}
+        </CardContent>
+      </Card>
+
+      <ConfirmDialog
+        open={versionConfirmOpen}
+        onOpenChange={setVersionConfirmOpen}
+        title={intl.formatMessage({
+          id: 'pages.review.reviewerProfile.versionRequired.title',
+          defaultMessage: 'Create a new version to update',
+        })}
+        description={intl.formatMessage({
+          id: 'pages.review.reviewerProfile.versionRequired.content',
+          defaultMessage:
+            'The current reviewer profile is open data and cannot be edited directly. A new version will be created.',
+        })}
+        onConfirm={() => {
+          setVersionConfirmOpen(false);
+          setEditorOpen(true);
+        }}
+      />
+
+      <Sheet open={editorOpen} onOpenChange={setEditorOpen}>
+        <SheetContent className='w-full overflow-y-auto sm:max-w-xl'>
+          <SheetHeader>
+            <SheetTitle>
+              {intl.formatMessage({
+                id: creatingVersion
+                  ? 'pages.review.reviewerProfile.update'
+                  : 'pages.review.reviewerProfile.create',
+                defaultMessage: creatingVersion ? 'Update profile' : 'Create profile',
+              })}
+            </SheetTitle>
+          </SheetHeader>
+          <div className='mt-4 flex flex-col gap-4'>
+            <MultiLangField
+              label={intl.formatMessage({
+                id: 'pages.contact.shortName',
+                defaultMessage: 'Short name for contact',
+              })}
+              value={shortName}
+              onChange={setShortName}
+            />
+            <MultiLangField
+              label={intl.formatMessage({
+                id: 'pages.contact.name',
+                defaultMessage: 'Name of contact',
+              })}
+              value={name}
+              onChange={setName}
+            />
+            <div className='flex flex-col gap-1.5'>
+              <Label htmlFor='reviewer-profile-email'>
+                {intl.formatMessage({ id: 'pages.contact.email', defaultMessage: 'E-mail' })}
+              </Label>
+              <Input
+                id='reviewer-profile-email'
+                type='email'
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            {validationError && <p className='text-destructive text-xs'>{validationError}</p>}
+            <div className='flex justify-end gap-2'>
+              <Button variant='outline' onClick={() => setEditorOpen(false)}>
+                {intl.formatMessage({ id: 'pages.button.cancel', defaultMessage: 'Cancel' })}
+              </Button>
+              <Button
+                disabled={saving}
+                onClick={() => {
+                  if (shortName.length === 0 || name.length === 0) {
+                    setValidationError(
+                      intl.formatMessage({
+                        id: 'pages.review.reviewerProfile.required',
+                        defaultMessage:
+                          'Complete and publish your reviewer profile before handling review tasks.',
+                      }),
+                    );
+                    return;
+                  }
+                  setValidationError('');
+                  setPublishConfirmOpen(true);
+                }}
+              >
+                {intl.formatMessage({
+                  id: 'pages.review.reviewerProfile.validateAndPublish',
+                  defaultMessage: 'Validate and publish',
+                })}
+              </Button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <Dialog open={publishConfirmOpen} onOpenChange={setPublishConfirmOpen}>
+        <DialogContent className='max-w-md'>
+          <DialogHeader>
+            <DialogTitle>
+              {intl.formatMessage({
+                id: creatingVersion
+                  ? 'pages.review.reviewerProfile.bindVersion.title'
+                  : 'pages.review.reviewerProfile.openData.title',
+                defaultMessage: creatingVersion
+                  ? 'Bind the new version?'
+                  : 'Publish reviewer profile',
+              })}
+            </DialogTitle>
+            <DialogDescription>
+              {intl.formatMessage({
+                id: creatingVersion
+                  ? 'pages.review.reviewerProfile.bindVersion.content'
+                  : 'pages.review.reviewerProfile.openData.content',
+                defaultMessage: creatingVersion
+                  ? 'After publishing, do you want to use the new version as your current reviewer profile?'
+                  : 'After validation, this profile will be published as open data and bound to your reviewer account.',
+              })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            {creatingVersion ? (
+              <Button variant='outline' disabled={saving} onClick={() => void activate(false)}>
+                {intl.formatMessage({
+                  id: 'pages.review.reviewerProfile.publishOnly',
+                  defaultMessage: 'Publish only',
+                })}
+              </Button>
+            ) : (
+              <Button
+                variant='outline'
+                disabled={saving}
+                onClick={() => setPublishConfirmOpen(false)}
+              >
+                {intl.formatMessage({ id: 'pages.button.cancel', defaultMessage: 'Cancel' })}
+              </Button>
+            )}
+            <Button disabled={saving} onClick={() => void activate(true)}>
+              {intl.formatMessage({
+                id: creatingVersion
+                  ? 'pages.review.reviewerProfile.publishAndBind'
+                  : 'pages.button.confirm',
+                defaultMessage: creatingVersion ? 'Publish and bind' : 'Confirm',
+              })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

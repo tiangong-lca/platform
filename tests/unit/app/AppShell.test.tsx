@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,9 @@ import type { SystemStatus } from '@/services/general/systemStatus';
 const shellMocks = vi.hoisted(() => ({
   reloadBrowserPage: vi.fn(),
   signOut: vi.fn(),
+  getTeams: vi.fn(),
+  getThumbFileUrls: vi.fn(),
+  getSignedStorageFileUrl: vi.fn(),
   lastOnPasswordRecovery: undefined as (() => void) | undefined,
   authState: {
     currentUser: {
@@ -86,6 +89,40 @@ vi.mock('@/app/providers/AuthSessionProvider', () => ({
 vi.mock('@/components/LCIACacheMonitor', () => ({ default: () => null }));
 vi.mock('@/components/ClassificationCacheMonitor', () => ({ default: () => null }));
 vi.mock('@/components/LocationCacheMonitor', () => ({ default: () => null }));
+vi.mock('@/features/shell-widgets/LcaTaskCenterDrawer', () => ({
+  LcaTaskCenterDrawer: () => <div data-testid='mock-task-center' />,
+}));
+vi.mock('@/features/shell-widgets/NotificationDrawer', () => ({
+  NotificationDrawer: () => <div data-testid='mock-notification-drawer' />,
+}));
+vi.mock('@/features/account/AccountPage', () => ({
+  AccountPage: () => <h1>Account</h1>,
+}));
+vi.mock('@/features/teams/TeamsPage', () => ({
+  TeamsPage: () => <h1>Teams</h1>,
+}));
+vi.mock('@/features/review/ReviewPage', () => ({
+  ReviewPage: () => <h1>Review</h1>,
+}));
+vi.mock('@/features/manage-system/ManageSystemPage', () => ({
+  ManageSystemPage: () => <h1>Manage System</h1>,
+}));
+vi.mock('@/features/data-processing/DataProcessingPage', () => ({
+  DataProcessingPage: () => <h1>Data Processing</h1>,
+}));
+vi.mock('@/features/display/DataTransferPage', () => ({
+  DataTransferPage: () => <h1>Data Transfer</h1>,
+}));
+vi.mock('@/features/display/DisplayedDatasetsPage', () => ({
+  DisplayedDatasetsPage: () => <h1>Displayed Datasets</h1>,
+}));
+vi.mock('@/services/teams/api', () => ({
+  getTeams: (...args: unknown[]) => shellMocks.getTeams(...args),
+}));
+vi.mock('@/services/supabase/storage', () => ({
+  getThumbFileUrls: (...args: unknown[]) => shellMocks.getThumbFileUrls(...args),
+  getSignedStorageFileUrl: (...args: unknown[]) => shellMocks.getSignedStorageFileUrl(...args),
+}));
 
 import { App } from '@/App';
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
@@ -171,6 +208,14 @@ describe('AppShell, Router, and System pages', () => {
     expect(screen.getByRole('heading', { name: 'Review' })).toBeInTheDocument();
 
     await user.click(screen.getByTestId('docs-capture-authenticated'));
+    await user.click(screen.getByText('Import and export'));
+    expect(screen.getByRole('heading', { name: 'Data Transfer' })).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('docs-capture-authenticated'));
+    await user.click(screen.getByText('Displayed datasets'));
+    expect(screen.getByRole('heading', { name: 'Displayed Datasets' })).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('docs-capture-authenticated'));
     await user.click(screen.getByText('System Management'));
     expect(screen.getByRole('heading', { name: 'Manage System' })).toBeInTheDocument();
 
@@ -234,8 +279,37 @@ describe('AppShell, Router, and System pages', () => {
     notFoundView.unmount();
   });
 
-  it('renders WelcomePage in TianGong and ATLAS workspace modes plus standalone system pages', async () => {
+  it('renders WelcomePage in TianGong and ATLAS workspace modes plus modals, guide view, and standalone system pages', async () => {
     const user = userEvent.setup();
+    shellMocks.getTeams.mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: 't-1',
+          json: {
+            title: [{ '@xml:lang': 'en', '#text': 'Eco Team' }],
+            description: [{ '@xml:lang': 'en', '#text': 'Open LCA datasets' }],
+            lightLogo: 'light.png',
+            darkLogo: 'dark.png',
+          },
+        },
+        {
+          json: {
+            title: [{ '@xml:lang': 'en', '#text': 'Fallback Team' }],
+            description: [{ '@xml:lang': 'en', '#text': 'No id team' }],
+            lightLogo: 'bad-light.png',
+            darkLogo: 'bad-dark.png',
+          },
+        },
+      ],
+    });
+    shellMocks.getThumbFileUrls.mockImplementation(async (files: Array<{ '@uri'?: string }>) => {
+      if (files[0]?.['@uri'] === 'bad-light.png' || files[0]?.['@uri'] === 'bad-dark.png') {
+        throw new Error('thumb failed');
+      }
+      return [{ status: 'done', thumbUrl: '/thumb.png' }];
+    });
+    shellMocks.getSignedStorageFileUrl.mockResolvedValue('https://example.com/guide.mp4');
 
     const tg = render(
       <ThemeProvider initialDarkMode={false}>
@@ -262,8 +336,85 @@ describe('AppShell, Router, and System pages', () => {
     expect(screen.getByText('TIDAS / ILCD')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Refresh/i }));
     expect(shellMocks.reloadBrowserPage).toHaveBeenCalled();
+
+    // Open TIDAS modal & close
+    await user.click(screen.getByRole('button', { name: /TIDAS Architecture/i }));
+    expect(await screen.findByRole('img', { name: /TIDAS/i })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    // Open Data Ecosystem modal via Data Teams metric link -> error -> retry -> loaded -> click team
+    shellMocks.getTeams.mockResolvedValueOnce({ success: false, data: [] });
+    await user.click(screen.getByRole('button', { name: /Data Teams/i }));
+    expect(await screen.findByText('Data teams could not be loaded.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Try again/i }));
+    expect(await screen.findByText('Eco Team')).toBeInTheDocument();
+    await user.click(screen.getByText('Eco Team'));
     tg.unmount();
 
+    // Guide view: ready video -> video error -> reload -> empty url -> reload -> fetch failure + German TIDAS fallback in dark mode
+    const guideView = render(
+      <ThemeProvider initialDarkMode={true}>
+        <AppIntlProvider initialLocale='de-DE'>
+          <MemoryRouter initialEntries={['/welcome?view=carbon-footprint']}>
+            <WelcomePage />
+          </MemoryRouter>
+        </AppIntlProvider>
+      </ThemeProvider>,
+    );
+    expect(await screen.findByTestId('welcome-guide-workflow-grid')).toBeInTheDocument();
+    const videoEl = await waitFor(() => {
+      const el = guideView.container.querySelector('video');
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    fireEvent.error(videoEl);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    shellMocks.getSignedStorageFileUrl.mockResolvedValueOnce('');
+    await user.click(screen.getByRole('button', { name: /Reload|neu laden/i }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+    shellMocks.getSignedStorageFileUrl.mockRejectedValueOnce(new Error('signed fail'));
+    await user.click(screen.getByRole('button', { name: /Reload|neu laden/i }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    guideView.unmount();
+
+    // Dark mode Data Ecosystem with team logo + undefined data fallback & TIDAS modal with de-DE fallback
+    shellMocks.getThumbFileUrls.mockResolvedValue([
+      { status: 'done', thumbUrl: '/thumb-dark.png' },
+    ]);
+    const deDarkTeams = render(
+      <ThemeProvider initialDarkMode={true}>
+        <AppIntlProvider initialLocale='de-DE'>
+          <MemoryRouter>
+            <WelcomePage />
+          </MemoryRouter>
+        </AppIntlProvider>
+      </ThemeProvider>,
+    );
+    await user.click(screen.getAllByRole('button')[1]);
+    expect(await screen.findByTestId('welcome-tidas-image-language')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getAllByRole('button')[2]);
+    expect(await screen.findByText('Eco Team')).toBeInTheDocument();
+    deDarkTeams.unmount();
+
+    shellMocks.getTeams.mockResolvedValue({ success: true });
+    const deEmpty = render(
+      <ThemeProvider initialDarkMode={true}>
+        <AppIntlProvider initialLocale='de-DE'>
+          <MemoryRouter>
+            <WelcomePage />
+          </MemoryRouter>
+        </AppIntlProvider>
+      </ThemeProvider>,
+    );
+    await user.click(screen.getAllByRole('button')[2]);
+    expect(await screen.findByRole('status')).toBeInTheDocument();
+    deEmpty.unmount();
+
+    shellMocks.getTeams.mockRejectedValueOnce(new Error('count err'));
     shellMocks.brandProfile.id = 'atlas';
     shellMocks.brandProfile.presentation = {
       login: 'split',
@@ -292,6 +443,12 @@ describe('AppShell, Router, and System pages', () => {
 
     const atlasWelcome = renderAt('/welcome');
     expect(screen.getByText('Your work starts here')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /TIDAS Architecture/i }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: /TianGong Data Ecosystem/i }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getAllByRole('button', { name: /LCA Data Quick Start/i })[0]);
+    expect(await screen.findByTestId('welcome-guide-workflow-grid')).toBeInTheDocument();
     atlasWelcome.unmount();
 
     // Root App component smoke + password recovery callback

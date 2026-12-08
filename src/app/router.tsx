@@ -3,9 +3,11 @@ import { Navigate, Outlet, createHashRouter, useLocation, type RouteObject } fro
 import { AppShell } from '@/app/layout/AppShell';
 import { ALL_DATA_SCOPE_KEYS } from '@/app/navigation';
 import { useAuthSession } from '@/app/providers/AuthSessionProvider';
+import { AccountPage } from '@/features/account/AccountPage';
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
+import { DataProcessingPage } from '@/features/data-processing/DataProcessingPage';
 import { ContactsPage } from '@/features/datasets/contacts/ContactsPage';
 import { FlowpropertiesPage } from '@/features/datasets/flowproperties/FlowpropertiesPage';
 import { FlowsPage } from '@/features/datasets/flows/FlowsPage';
@@ -14,12 +16,18 @@ import { ProcessAnalysisPage } from '@/features/datasets/processes/ProcessAnalys
 import { ProcessesPage } from '@/features/datasets/processes/ProcessesPage';
 import { SourcesPage } from '@/features/datasets/sources/SourcesPage';
 import { UnitgroupsPage } from '@/features/datasets/unitgroups/UnitgroupsPage';
+import { DatasetDisplaySettingsPage } from '@/features/display/DatasetDisplaySettingsPage';
+import { DataTransferPage } from '@/features/display/DataTransferPage';
+import { DisplayedDatasetsPage } from '@/features/display/DisplayedDatasetsPage';
+import { PublishedResultsPage } from '@/features/display/PublishedResultsPage';
+import { ManageSystemPage } from '@/features/manage-system/ManageSystemPage';
 import { OAuthConsentPage } from '@/features/oauth/OAuthConsentPage';
+import { ReviewPage } from '@/features/review/ReviewPage';
 import { AccessDeniedPage } from '@/features/system/AccessDeniedPage';
-import { DomainPlaceholderPage } from '@/features/system/DomainPlaceholderPage';
 import { NotFoundPage } from '@/features/system/NotFoundPage';
 import { SystemMaintenancePage } from '@/features/system/SystemMaintenancePage';
 import { WelcomePage } from '@/features/system/WelcomePage';
+import { TeamsPage } from '@/features/teams/TeamsPage';
 import { LOGIN_PATH } from '@/services/general/publicRoutePolicy';
 
 export function MaintenanceGate() {
@@ -98,46 +106,17 @@ export const appRoutes: RouteObject[] = [
               {
                 element: <RequireDataProductManager />,
                 children: [
-                  {
-                    path: '/data-processing',
-                    element: <DomainPlaceholderPage title='Data Processing' phase='Phase 6' />,
-                  },
-                  {
-                    path: '/dataset-display-settings',
-                    element: (
-                      <DomainPlaceholderPage title='Dataset Display Settings' phase='Phase 6' />
-                    ),
-                  },
+                  { path: '/data-processing', element: <DataProcessingPage /> },
+                  { path: '/dataset-display-settings', element: <DatasetDisplaySettingsPage /> },
                 ],
               },
-              {
-                path: '/displayed-datasets',
-                element: <DomainPlaceholderPage title='Displayed Datasets' phase='Phase 6' />,
-              },
-              {
-                path: '/published-results',
-                element: <DomainPlaceholderPage title='Published Results' phase='Phase 6' />,
-              },
-              {
-                path: '/data-transfer',
-                element: <DomainPlaceholderPage title='Data Transfer' phase='Phase 6' />,
-              },
-              {
-                path: '/review',
-                element: <DomainPlaceholderPage title='Review' phase='Phase 6' />,
-              },
-              {
-                path: '/manageSystem',
-                element: <DomainPlaceholderPage title='Manage System' phase='Phase 6' />,
-              },
-              {
-                path: '/account',
-                element: <DomainPlaceholderPage title='Account' phase='Phase 6' />,
-              },
-              {
-                path: '/team',
-                element: <DomainPlaceholderPage title='Teams' phase='Phase 6' />,
-              },
+              { path: '/displayed-datasets', element: <DisplayedDatasetsPage /> },
+              { path: '/published-results', element: <PublishedResultsPage /> },
+              { path: '/data-transfer', element: <DataTransferPage /> },
+              { path: '/review', element: <ReviewPage /> },
+              { path: '/manageSystem', element: <ManageSystemPage /> },
+              { path: '/account', element: <AccountPage /> },
+              { path: '/team', element: <TeamsPage /> },
             ],
           },
           { path: '*', element: <NotFoundPage /> },

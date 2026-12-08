@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   BookOpen,
   Boxes,
   ChevronDown,
@@ -54,6 +55,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { LcaTaskCenterDrawer } from '@/features/shell-widgets/LcaTaskCenterDrawer';
+import { NotificationDrawer } from '@/features/shell-widgets/NotificationDrawer';
 import { cn } from '@/lib/cn';
 import { LOCALE_REGISTRY } from '@/services/general/localeRegistry';
 import { LOGIN_PATH } from '@/services/general/publicRoutePolicy';
@@ -400,6 +403,13 @@ export function AppShell() {
           </DropdownMenu>
 
           {currentUser && (
+            <>
+              <LcaTaskCenterDrawer />
+              <NotificationDrawer />
+            </>
+          )}
+
+          {currentUser && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -430,6 +440,17 @@ export function AppShell() {
                 <DropdownMenuItem onSelect={() => navigate('/review')}>
                   <FileText className='size-4' />
                   <FormattedMessage id='menu.review' defaultMessage='Review Management' />
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate('/data-transfer')}>
+                  <ArrowLeftRight className='size-4' />
+                  <FormattedMessage id='menu.dataTransfer' defaultMessage='Import and export' />
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate('/displayed-datasets')}>
+                  <Database className='size-4' />
+                  <FormattedMessage
+                    id='menu.displayedDatasets'
+                    defaultMessage='Displayed datasets'
+                  />
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => navigate('/manageSystem')}>
                   <Settings className='size-4' />
