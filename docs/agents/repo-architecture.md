@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1634: removed retired config/oneapi.json and src/requestErrorConfig.ts references from the path map and reviewed unified team-contribution helper and dead scaffold removals.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 6ef852fb9776248d9e7dff8b29e8fff1682a0928
+lastReviewedNote: 'Platform #1636: documented EntityWorkspace, WorkspaceForm, workspace services/host context, LifeCycleModels studio paths, and the runtime opt-in dual-UI boundary keeping Classic UI as the default.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -54,6 +54,8 @@ This repo is a Umi `4.7.33` React 19 SPA on one native Ant Design `6.6.6` / ProC
 | `src/pages/**` | route-level product pages |
 | `src/pages/*/sdkValidation.ts`, `src/pages/Utils/validation/**` | page-level SDK-code adapters plus shared localized validation messages, detail mapping, and form-support helpers |
 | `src/components/**` | shared UI and reusable flows |
+| `src/components/EntityWorkspace/**`, `src/components/WorkspaceForm/**`, `src/services/workspace/**`, `src/contexts/workspaceHostContext.tsx` | opt-in dual-UI Entity Workspace shell, in-page outline/TOC, multi-tab draft store, entity cache, and `WorkspaceUiModeSwitch` (`classic` default, `?ui=classic\|workspace`, `tiangong.workspace.uiMode`) |
+| `src/pages/LifeCycleModels/Components/studio/**` | dedicated LifeCycleModel Studio canvas, node library dock, context inspector, and results panels rendered inside the workspace shell |
 | `src/standalone/studyReport/**`, `scripts/study-report/**`, `vendor/study-renderer/**` | dependency-free versioned report view and separate artifact build; [renderer contract](study-report-renderer-contract.md) owns strict projection, offline, receipt and release boundaries |
 | `src/components/DataNavigation/navigation.ts` | native ProLayout menu shaping and scope-link destinations; preserves the received route/access metadata |
 | `src/services/**` | app-side Supabase/API access, ordered-dataset shaping, typed locale normalization and runtime fallback for Node-loaded services, explicit anonymous-route policy, and service logic |
@@ -151,6 +153,7 @@ Rules:
 - static bundles are read through consuming services, not directly by pages
 - governed classification/location bundles are generated from `reference-resource-manifest.json`, one stable base per resource, and scoped language overlays; `generatedManifest.ts`, gzip assets, cache revisions, prewarm lists, coverage, and digests are derived outputs verified by `pnpm reference-data:check`
 - cache monitors live near runtime setup, not inside feature pages
+- dual-UI entity editing keeps Classic UI as the default while allowing runtime opt-in switching (`?ui=classic|workspace`, `tiangong.workspace.uiMode`, `APP_DEFAULT_UI_MODE`) without separate deployments, using isolated transitional `*workspaceForm.tsx` adapters so Classic drawers retain their existing behavior and loading-disabled action contracts
 - documentation capture is an evidence adapter, not application runtime or semantic E2E: it uses a fresh browser context, never persists storage state, blocks non-auth mutations, and may write only below caller-declared documentation asset roots
 - language options, labels, resolver priorities, service-query adapters, static resource files, and cache revisions are derived from their owning registry or manifest. `pnpm i18n:platform:audit` verifies exact registry joins and `pnpm i18n:hardcoding:audit` fails closed on unowned language literals outside a narrow, issue-owned adapter allowlist
 - shared service code that can be loaded by Node smoke scripts must tolerate a missing initialized Umi runtime and fall back without crossing the `src/services/**` data boundary

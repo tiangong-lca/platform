@@ -44,9 +44,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Reviewed the current artifact and OAuth bridge test coverage for the explicit file route.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 6ef852fb9776248d9e7dff8b29e8fff1682a0928
+lastReviewedNote: 'Platform #1636: recorded Entity Workspace/Studio/CRUD full coverage closure across all 603 tracked source files and transitional exclusions for *workspaceForm.tsx, EntityWorkspace/index.ts, and services/workspace/types.ts.'
 ---
 
 # Testing Execution State
@@ -128,6 +128,7 @@ This is a checked-in reference, not a per-PR execution ledger. A delivery's post
 - data workflow smoke fixtures now pair `fixtures/data/**` input JSON with `fixtures/result/**` expected-result Markdown; the current relationship map is in `tests/data-workflows/fixtures/result/README.md`
 - the SPA-external static HTML inventory asserted by `tests/unit/services/general/publicRoutePolicy.test.ts` now also covers the hosted not-found document `/404.html`, alongside maintenance, OAuth consent and the legal pages: the application host answers unknown paths with that document instead of the application shell
 - file-level coverage collection currently excludes a small set of UI orchestration wrappers from direct collection, including the canvas-heavy national carbon dashboard wallboard shell and the Review Admin quality-diagnostic report panel; the latter retains focused component proof for latest-report loading, explicit manual start, non-blocking active state, report rendering, and retryable runtime failure. If that list changes, re-check save, validation, navigation, highlighting, diagnostic-report, or visual screenshot flows before treating the baseline as settled
+- Issue #1636 adds Entity Workspace, WorkspaceForm, LifeCycleModel Studio, and workspace CRUD coverage keeping all 603 tracked source files at 100%, while explicitly excluding the 9 transitional `*workspaceForm.tsx` adapters plus pure re-export/type modules (`src/components/EntityWorkspace/index.ts`, `src/services/workspace/types.ts`) in `jest.config.cjs` pending dual-UI transition completion
 
 ## Reopen Conditions
 

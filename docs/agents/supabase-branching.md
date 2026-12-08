@@ -24,9 +24,9 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1612: reviewed frontend Supabase auth error metadata extraction (weak_password/pwned, rate limits, invalid email); database/Auth password policy ownership remains in database-engine/Supabase.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 6ef852fb9776248d9e7dff8b29e8fff1682a0928
+lastReviewedNote: 'Platform #1636: reviewed lazy workspace store/cache runtime loading in Sources/Components/edit.tsx so Classic workflows preserve Supabase client boundaries; backend and branch rules unchanged.'
 ---
 
 # Supabase Environment And Database Workflow

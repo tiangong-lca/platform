@@ -22,9 +22,9 @@ checkPaths:
   - pnpm-workspace.yaml
   - tests/unit/config/protocolBabel.test.ts
   - docs/agents/browser-support-contract.md
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1576 reviewed exchange editing, effective LCIA amounts, coverage evidence and the installed SDK contract.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 6ef852fb9776248d9e7dff8b29e8fff1682a0928
+lastReviewedNote: 'Platform #1636: reviewed dual-UI Entity Workspace shell, CSS/DOM usage, and production bundle verification (@antv/x6 isolated from main entry); browser support policy and compilation floors remain unchanged.'
 related:
   - ../../AGENTS.md
   - repo-architecture.md
