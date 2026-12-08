@@ -6,6 +6,7 @@ import { AuthSessionProvider } from '@/app/providers/AuthSessionProvider';
 import { QueryProvider } from '@/app/providers/QueryProvider';
 import { ThemeProvider, useTheme } from '@/app/providers/ThemeProvider';
 import { createAppRouter } from '@/app/router';
+import { ValidationIssueDialogHost } from '@/components/shared/ValidationIssueDialog';
 import {
   AppBootMarker,
   StaticFallbackErrorBoundary,
@@ -22,6 +23,7 @@ function AppInner() {
   return (
     <AuthSessionProvider onPasswordRecovery={handlePasswordRecovery}>
       <AppToaster theme={theme} />
+      <ValidationIssueDialogHost />
       <RouterProvider router={router} />
     </AuthSessionProvider>
   );
