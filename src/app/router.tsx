@@ -9,6 +9,8 @@ import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
 import { ContactsPage } from '@/features/datasets/contacts/ContactsPage';
 import { FlowpropertiesPage } from '@/features/datasets/flowproperties/FlowpropertiesPage';
 import { FlowsPage } from '@/features/datasets/flows/FlowsPage';
+import { ProcessAnalysisPage } from '@/features/datasets/processes/ProcessAnalysisPage';
+import { ProcessesPage } from '@/features/datasets/processes/ProcessesPage';
 import { SourcesPage } from '@/features/datasets/sources/SourcesPage';
 import { UnitgroupsPage } from '@/features/datasets/unitgroups/UnitgroupsPage';
 import { OAuthConsentPage } from '@/features/oauth/OAuthConsentPage';
@@ -59,17 +61,9 @@ function buildDatasetScopeRoutes(): RouteObject[] {
         path: 'models',
         element: <DomainPlaceholderPage title='LifeCycle Models' phase='Phase 5' />,
       },
-      {
-        path: 'processes',
-        element: <DomainPlaceholderPage title='Processes' phase='Phase 4' />,
-      },
+      { path: 'processes', element: <ProcessesPage /> },
       ...(scope === 'mydata'
-        ? [
-            {
-              path: 'processes/analysis',
-              element: <DomainPlaceholderPage title='Process LCA Analysis' phase='Phase 4' />,
-            },
-          ]
+        ? [{ path: 'processes/analysis', element: <ProcessAnalysisPage /> }]
         : []),
       { path: 'flows', element: <FlowsPage /> },
       { path: 'flowproperties', element: <FlowpropertiesPage /> },

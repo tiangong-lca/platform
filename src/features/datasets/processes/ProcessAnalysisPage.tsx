@@ -1,0 +1,1617 @@
+import { ArrowLeft, Play, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { useNavigate } from 'react-router';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Sankey,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+
+import AlignedNumber from '@/components/AlignedNumber';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  buildLcaProcessOptions,
+  buildMergedLcaRows,
+  formatPercent,
+  getLcaMethodMetaMap,
+  LCA_SCOPE,
+  loadImpactOptions,
+  toLcaRequestImpactId,
+  type ImpactOption,
+  type LcaAnalysisDataScope,
+  type LcaProcessOption,
+  type SolverLcaImpactValueRow,
+} from '@/pages/Processes/Components/lcaAnalysisShared';
+import {
+  applyLcaContributionPathProcessMeta,
+  buildLcaContributionPathModel,
+  buildLcaContributionPathSankeyData,
+  type LcaContributionPathModel,
+  type LcaContributionPathProcessMeta,
+} from '@/pages/Processes/Components/lcaContributionPath';
+import {
+  buildGroupedResultModel,
+  type LcaGroupedResultBy,
+  type LcaGroupedResultModel,
+} from '@/pages/Processes/Components/lcaGroupedResults';
+import {
+  publishedValuesByProcessId,
+  shouldUsePublishedLciaResults,
+} from '@/pages/Processes/Components/publishedLciaResults';
+import { queryPublishedLciaResults } from '@/services/dataProducts';
+import { getLang, getLangText } from '@/services/general/util';
+import {
+  getLcaContributionPathResult,
+  isLcaFunctionInvokeError,
+  pollLcaJobUntilTerminal,
+  queryLcaResults,
+  submitLcaContributionPath,
+} from '@/services/lca';
+import type { LCIAResultTable } from '@/services/lciaMethods/data';
+import { listProcessesForLcaAnalysis } from '@/services/processes/api';
+import type { ProcessTable } from '@/services/processes/data';
+import { getTeams } from '@/services/teams/api';
+import { LcaCalculationEvidenceBanner, LcaProfileSummaryCard } from './ProcessLciaResultsTab';
+import {
+  buildLcaImpactCompareModel,
+  buildLcaProfileModel,
+  toRechartsSankeyData,
+  type LcaImpactCompareModel,
+} from './processOptions';
+
+const PAGE_SIZE = 20;
+const POSITIVE_BAR_COLOR = 'var(--primary)';
+const NEGATIVE_BAR_COLOR = 'var(--destructive)';
+
+function formatError(error: unknown, fallback: string): string {
+  if (isLcaFunctionInvokeError(error)) return error.message || fallback;
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
+}
+
+function truncateLabel(text: string, maxLen = 28): string {
+  return text.length > maxLen ? `${text.slice(0, maxLen - 1)}…` : text;
+}
+
+function HorizontalImpactBarChart({
+  data,
+  unit,
+}: {
+  data: Array<{ name: string; value: number; direction: 'positive' | 'negative' | 'neutral' }>;
+  unit?: string;
+}) {
+  const chartData = data.map((item) => ({
+    ...item,
+    shortName: truncateLabel(item.name),
+    fill: item.direction === 'negative' ? NEGATIVE_BAR_COLOR : POSITIVE_BAR_COLOR,
+  }));
+  const height = Math.max(220, chartData.length * 36);
+
+  return (
+    <div style={{ width: '100%', height }} data-testid='recharts-bar-chart'>
+      <ResponsiveContainer width='100%' height='100%'>
+        <BarChart
+          data={chartData}
+          layout='vertical'
+          margin={{ top: 8, right: 24, bottom: 8, left: 16 }}
+        >
+          <CartesianGrid strokeDasharray='3 3' opacity={0.35} />
+          <XAxis type='number' tick={{ fontSize: 11 }} />
+          <YAxis type='category' dataKey='shortName' width={160} tick={{ fontSize: 11 }} />
+          <Tooltip
+            formatter={(val: unknown) => [`${String(val ?? 0)}${unit ? ` ${unit}` : ''}`, '']}
+          />
+          <Bar dataKey='value' fill={POSITIVE_BAR_COLOR} radius={[2, 2, 2, 2]} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function ProcessAnalysisPage() {
+  const intl = useIntl();
+  const lang = getLang(intl.locale);
+  const navigate = useNavigate();
+
+  const [dataScope, setDataScope] = useState<LcaAnalysisDataScope>('public_plus_owner_draft');
+  const [activeTab, setActiveTab] = useState<'profile' | 'compare' | 'grouped' | 'path'>('profile');
+  const [searchKeyword, setSearchKeyword] = useState('');
+  const [page, setPage] = useState(1);
+  const [processRows, setProcessRows] = useState<ProcessTable[]>([]);
+  const [processTotal, setProcessTotal] = useState(0);
+  const [loadingProcesses, setLoadingProcesses] = useState(false);
+  const [processLoadError, setProcessLoadError] = useState<string | null>(null);
+
+  const [impactOptions, setImpactOptions] = useState<ImpactOption[]>([]);
+  const [teamNameMap, setTeamNameMap] = useState<Map<string, string>>(() => new Map());
+
+  // Selections
+  const [singleProcessId, setSingleProcessId] = useState('');
+  const [selectedProcessIds, setSelectedProcessIds] = useState<string[]>([]);
+  const [impactId, setImpactId] = useState('');
+  const [groupBy, setGroupBy] = useState<LcaGroupedResultBy>('location');
+
+  // Contribution path parameters
+  const [pathAmount, setPathAmount] = useState('1');
+  const [maxDepth, setMaxDepth] = useState('4');
+  const [topKChildren, setTopKChildren] = useState('5');
+  const [cutoffShare, setCutoffShare] = useState('0.01');
+  const [maxNodes, setMaxNodes] = useState('80');
+
+  // Results
+  const [running, setRunning] = useState(false);
+  const [runError, setRunError] = useState<string | null>(null);
+  const [profileRows, setProfileRows] = useState<LCIAResultTable[] | null>(null);
+  const [profileEvidence, setProfileEvidence] = useState<unknown>(undefined);
+  const [compareModel, setCompareModel] = useState<LcaImpactCompareModel | null>(null);
+  const [groupedModel, setGroupedModel] = useState<LcaGroupedResultModel | null>(null);
+  const [pathModel, setPathModel] = useState<LcaContributionPathModel | null>(null);
+
+  const processOptions = useMemo(() => buildLcaProcessOptions(processRows), [processRows]);
+  const processOptionMap = useMemo(
+    () => new Map(processOptions.map((opt) => [opt.value, opt])),
+    [processOptions],
+  );
+  const processRowMap = useMemo(
+    () => new Map(processRows.map((row) => [row.id, row])),
+    [processRows],
+  );
+  const selectedImpact = useMemo(
+    () => impactOptions.find((opt) => opt.value === impactId),
+    [impactId, impactOptions],
+  );
+
+  const loadImpactsAndTeams = useCallback(async () => {
+    const [impacts, teamsRes] = await Promise.all([
+      loadImpactOptions(lang).catch(() => [] as ImpactOption[]),
+      getTeams().catch(() => ({ data: [] })),
+    ]);
+    setImpactOptions(impacts);
+    if (impacts.length > 0) {
+      setImpactId((current) => current || impacts[0].value);
+    }
+    const nextTeams = new Map<string, string>();
+    for (const team of (teamsRes.data ?? []) as Array<{
+      id?: string;
+      json?: { title?: unknown };
+    }>) {
+      if (team.id) {
+        const label = getLangText(team.json?.title, lang);
+        nextTeams.set(team.id, label && label !== '-' ? label : team.id);
+      }
+    }
+    setTeamNameMap(nextTeams);
+  }, [lang]);
+
+  const loadProcesses = useCallback(async () => {
+    setLoadingProcesses(true);
+    setProcessLoadError(null);
+    try {
+      const res = await listProcessesForLcaAnalysis(
+        { current: page, pageSize: PAGE_SIZE },
+        lang,
+        dataScope,
+        searchKeyword,
+      );
+      if (!res.success) {
+        setProcessRows([]);
+        setProcessTotal(0);
+        setProcessLoadError(
+          intl.formatMessage({
+            id: 'pages.process.lca.page.processes.loadFailed',
+            defaultMessage: 'Failed to load processes for analysis.',
+          }),
+        );
+        return;
+      }
+      setProcessRows(res.data);
+      setProcessTotal(res.total ?? res.data.length);
+      if (res.data.length > 0) {
+        setSingleProcessId((prev) =>
+          prev && res.data.some((row) => row.id === prev) ? prev : res.data[0].id,
+        );
+        setSelectedProcessIds((prev) =>
+          prev.length > 0 ? prev : res.data.slice(0, 5).map((row) => row.id),
+        );
+      } else {
+        setSingleProcessId('');
+        setSelectedProcessIds([]);
+      }
+    } catch {
+      setProcessLoadError(
+        intl.formatMessage({
+          id: 'pages.process.lca.page.processes.loadFailed',
+          defaultMessage: 'Failed to load processes for analysis.',
+        }),
+      );
+    } finally {
+      setLoadingProcesses(false);
+    }
+  }, [dataScope, intl, lang, page, searchKeyword]);
+
+  useEffect(() => {
+    void loadImpactsAndTeams();
+  }, [loadImpactsAndTeams]);
+
+  useEffect(() => {
+    void loadProcesses();
+  }, [loadProcesses]);
+
+  const toggleProcessSelection = (id: string, checked: boolean) => {
+    setSelectedProcessIds((prev) => (checked ? [...prev, id] : prev.filter((item) => item !== id)));
+  };
+
+  const queryOneImpactValues = async (
+    processes: LcaProcessOption[],
+  ): Promise<Record<string, unknown>> => {
+    const requestImpactId = toLcaRequestImpactId(impactId, dataScope);
+    if (shouldUsePublishedLciaResults(dataScope)) {
+      const res = await queryPublishedLciaResults({
+        mode: 'processes_one_impact',
+        impactCategoryId: requestImpactId,
+        processes: processes.map((p) => ({ id: p.processId, version: p.version })),
+      });
+      if (res.error) throw new Error(res.error.message);
+      return publishedValuesByProcessId(res.data);
+    }
+    const res = await queryLcaResults({
+      scope: LCA_SCOPE,
+      data_scope: dataScope,
+      mode: 'processes_one_impact',
+      process_ids: processes.map((p) => p.processId),
+      impact_id: requestImpactId,
+      allow_fallback: true,
+    });
+    const payload = res.data as { values?: Record<string, unknown> } | undefined;
+    return payload?.values ?? {};
+  };
+
+  const runProfile = async () => {
+    const selected = processOptionMap.get(singleProcessId);
+    if (!selected) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.error.processRequired',
+          defaultMessage: 'Please select a process',
+        }),
+      );
+      return;
+    }
+    setRunning(true);
+    setRunError(null);
+    try {
+      if (shouldUsePublishedLciaResults(dataScope)) {
+        const res = await queryPublishedLciaResults({
+          mode: 'process_all_impacts',
+          processId: selected.processId,
+          processVersion: selected.version,
+        });
+        if (res.error) throw new Error(res.error.message);
+        const values = Array.isArray(res.data?.values)
+          ? (res.data.values as SolverLcaImpactValueRow[])
+          : [];
+        const metaMap = await getLcaMethodMetaMap(values.map((v) => v.impact_id));
+        setProfileRows(buildMergedLcaRows([], values, metaMap));
+        setProfileEvidence(undefined);
+      } else {
+        const res = await queryLcaResults({
+          scope: LCA_SCOPE,
+          data_scope: dataScope,
+          mode: 'process_all_impacts',
+          process_id: selected.processId,
+          process_version: selected.version,
+          allow_fallback: true,
+        });
+        const payload = res.data as { values?: SolverLcaImpactValueRow[] } | undefined;
+        const values = Array.isArray(payload?.values) ? payload.values : [];
+        const metaMap = await getLcaMethodMetaMap(values.map((v) => v.impact_id));
+        setProfileRows(buildMergedLcaRows([], values, metaMap));
+        setProfileEvidence(res.meta?.calculation_evidence);
+      }
+    } catch (error) {
+      setRunError(
+        formatError(
+          error,
+          intl.formatMessage({
+            id: 'pages.process.lca.page.profile.runFailed',
+            defaultMessage: 'Failed to load the LCIA profile.',
+          }),
+        ),
+      );
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const runCompare = async () => {
+    if (!impactId) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.analysis.validation.impactRequired',
+          defaultMessage: 'Please select an impact category.',
+        }),
+      );
+      return;
+    }
+    const chosen = selectedProcessIds
+      .map((id) => processOptionMap.get(id))
+      .filter((item): item is LcaProcessOption => Boolean(item));
+    if (chosen.length === 0) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.analysis.validation.processRequired',
+          defaultMessage: 'Please select at least one process.',
+        }),
+      );
+      return;
+    }
+    setRunning(true);
+    setRunError(null);
+    try {
+      const values = await queryOneImpactValues(chosen);
+      setCompareModel(buildLcaImpactCompareModel(chosen, values));
+    } catch (error) {
+      setRunError(
+        formatError(
+          error,
+          intl.formatMessage({
+            id: 'pages.process.lca.analysis.message.runFailed',
+            defaultMessage: 'Failed to run impact analysis.',
+          }),
+        ),
+      );
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const runGrouped = async () => {
+    if (!impactId) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.analysis.validation.impactRequired',
+          defaultMessage: 'Please select an impact category.',
+        }),
+      );
+      return;
+    }
+    const chosenOptions = selectedProcessIds
+      .map((id) => processOptionMap.get(id))
+      .filter((item): item is LcaProcessOption => Boolean(item));
+    const chosenRows = selectedProcessIds
+      .map((id) => processRowMap.get(id))
+      .filter((item): item is ProcessTable => Boolean(item));
+    if (chosenOptions.length === 0 || chosenRows.length === 0) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.analysis.validation.processRequired',
+          defaultMessage: 'Please select at least one process.',
+        }),
+      );
+      return;
+    }
+    setRunning(true);
+    setRunError(null);
+    try {
+      const values = await queryOneImpactValues(chosenOptions);
+      setGroupedModel(
+        buildGroupedResultModel(chosenRows, values, {
+          groupBy,
+          teamNameMap,
+          unknownGroupLabel: intl.formatMessage({
+            id: 'pages.process.lca.page.grouped.groupLabel.unknown',
+            defaultMessage: 'Unknown',
+          }),
+          noTeamLabel: intl.formatMessage({
+            id: 'pages.process.lca.page.grouped.groupLabel.noTeam',
+            defaultMessage: 'No team',
+          }),
+        }),
+      );
+    } catch (error) {
+      setRunError(
+        formatError(
+          error,
+          intl.formatMessage({
+            id: 'pages.process.lca.page.grouped.runFailed',
+            defaultMessage: 'Failed to run grouped analysis.',
+          }),
+        ),
+      );
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const runContributionPath = async () => {
+    const selected = processOptionMap.get(singleProcessId);
+    const parsedAmount = Number(pathAmount);
+    if (!selected) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.error.processRequired',
+          defaultMessage: 'Please select a process',
+        }),
+      );
+      return;
+    }
+    if (!impactId) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.analysis.validation.impactRequired',
+          defaultMessage: 'Please select an impact category.',
+        }),
+      );
+      return;
+    }
+    if (!Number.isFinite(parsedAmount) || parsedAmount === 0) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.page.path.validation.amountRequired',
+          defaultMessage: 'Please enter a non-zero amount.',
+        }),
+      );
+      return;
+    }
+
+    setRunning(true);
+    setRunError(null);
+    try {
+      const submitted = await submitLcaContributionPath({
+        scope: LCA_SCOPE,
+        data_scope: dataScope,
+        process_id: selected.processId,
+        process_version: selected.version,
+        impact_id: toLcaRequestImpactId(impactId, dataScope),
+        amount: parsedAmount,
+        options: {
+          max_depth: Math.max(1, Number(maxDepth) || 4),
+          top_k_children: Math.max(1, Number(topKChildren) || 5),
+          cutoff_share: Math.max(0, Number(cutoffShare) || 0.01),
+          max_nodes: Math.max(1, Number(maxNodes) || 80),
+        },
+      });
+
+      if (submitted.mode === 'snapshot_building') {
+        setRunError(
+          intl.formatMessage(
+            {
+              id: 'pages.process.lca.analysis.error.snapshotBuildingWithJob',
+              defaultMessage:
+                'Snapshot build job {jobId} is still running. Wait for it to finish, then rerun the analysis.',
+            },
+            { jobId: submitted.build_job_id },
+          ),
+        );
+        return;
+      }
+
+      let resultId = submitted.mode === 'cache_hit' ? submitted.result_id : '';
+      if (submitted.mode !== 'cache_hit') {
+        const terminal = await pollLcaJobUntilTerminal(submitted.job_id);
+        if (terminal.status === 'failed' || terminal.status === 'stale') {
+          setRunError(
+            intl.formatMessage({
+              id: 'pages.process.lca.page.path.jobFailed',
+              defaultMessage: 'Contribution path analysis failed.',
+            }),
+          );
+          return;
+        }
+        resultId = terminal.result?.result_id ?? '';
+      }
+
+      if (!resultId) {
+        setRunError(
+          intl.formatMessage({
+            id: 'pages.process.lca.page.path.jobMissingResult',
+            defaultMessage: 'Contribution path analysis finished without a result.',
+          }),
+        );
+        return;
+      }
+
+      const resultRes = await getLcaContributionPathResult(resultId);
+      const rawModel = buildLcaContributionPathModel(resultRes.data);
+      if (!rawModel) {
+        setRunError(
+          intl.formatMessage({
+            id: 'pages.process.lca.page.path.invalidPayload',
+            defaultMessage: 'Unexpected contribution path payload returned from the analysis API.',
+          }),
+        );
+        return;
+      }
+
+      const metaMap = new Map<string, LcaContributionPathProcessMeta>();
+      for (const opt of processOptions) {
+        metaMap.set(opt.processId, { label: opt.name, version: opt.version });
+      }
+      setPathModel(applyLcaContributionPathProcessMeta(rawModel, metaMap));
+    } catch (error) {
+      setRunError(
+        formatError(
+          error,
+          intl.formatMessage({
+            id: 'pages.process.lca.page.path.runFailed',
+            defaultMessage: 'Failed to run contribution path analysis.',
+          }),
+        ),
+      );
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const profileModel = useMemo(
+    () => (profileRows ? buildLcaProfileModel(profileRows, lang, 10) : null),
+    [lang, profileRows],
+  );
+  const pathSankeyRaw = useMemo(
+    () => (pathModel ? buildLcaContributionPathSankeyData(pathModel) : null),
+    [pathModel],
+  );
+  const pathSankeyData = useMemo(
+    () => (pathSankeyRaw ? toRechartsSankeyData(pathSankeyRaw) : null),
+    [pathSankeyRaw],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(processTotal / PAGE_SIZE));
+
+  return (
+    <div className='space-y-4'>
+      {/* Header */}
+      <div className='flex flex-wrap items-start justify-between gap-3'>
+        <div className='space-y-1'>
+          <div className='flex items-center gap-2'>
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              onClick={() => navigate('/mydata/processes')}
+            >
+              <ArrowLeft className='mr-1 h-3.5 w-3.5' />
+              {intl.formatMessage({
+                id: 'pages.process.lca.page.action.back',
+                defaultMessage: 'Back to processes',
+              })}
+            </Button>
+            <h1 className='text-lg font-semibold tracking-tight'>
+              {intl.formatMessage({
+                id: 'pages.process.lca.page.title',
+                defaultMessage: 'LCA Analysis',
+              })}
+            </h1>
+          </div>
+          <p className='text-muted-foreground max-w-3xl text-xs'>
+            {intl.formatMessage({
+              id: 'pages.process.lca.page.description',
+              defaultMessage:
+                'Use the existing LCA query API to review the LCIA profile of a single process, compare selected processes by impact category, aggregate selected processes into grouped results, or run contribution path analysis for a selected process-impact pair across current-user, open-data, or all-data scopes. Charts support quick interpretation; tables preserve exact values.',
+            })}
+          </p>
+        </div>
+
+        <div className='flex flex-wrap items-center gap-2'>
+          <Select
+            value={dataScope}
+            onValueChange={(next) => {
+              setDataScope(next as LcaAnalysisDataScope);
+              setPage(1);
+              setProfileRows(null);
+              setCompareModel(null);
+              setGroupedModel(null);
+              setPathModel(null);
+            }}
+          >
+            <SelectTrigger className='h-8 w-[200px] text-xs' aria-label='Data scope'>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value='public_plus_owner_draft'>
+                {intl.formatMessage({
+                  id: 'pages.process.lca.page.dataScope.option.publicPlusOwnerDraft',
+                  defaultMessage: 'Public data + my drafts',
+                })}
+              </SelectItem>
+              <SelectItem value='current_user'>
+                {intl.formatMessage({
+                  id: 'pages.process.lca.page.dataScope.option.currentUser',
+                  defaultMessage: 'Current user data',
+                })}
+              </SelectItem>
+              <SelectItem value='open_data'>
+                {intl.formatMessage({
+                  id: 'pages.process.lca.page.dataScope.option.openData',
+                  defaultMessage: 'Open data',
+                })}
+              </SelectItem>
+              <SelectItem value='all_data'>
+                {intl.formatMessage({
+                  id: 'pages.process.lca.page.dataScope.option.allData',
+                  defaultMessage: 'All data',
+                })}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Button
+            type='button'
+            variant='outline'
+            size='sm'
+            disabled={loadingProcesses}
+            onClick={() => void loadProcesses()}
+          >
+            <RefreshCw className='mr-1 h-3.5 w-3.5' />
+            {intl.formatMessage({
+              id: 'pages.process.lca.page.action.refresh',
+              defaultMessage: 'Refresh options',
+            })}
+          </Button>
+        </div>
+      </div>
+
+      {/* Process selection card */}
+      <Card>
+        <CardHeader className='pb-3'>
+          <CardTitle className='text-sm'>
+            {intl.formatMessage({
+              id: 'pages.process.lca.page.processes.title',
+              defaultMessage: 'Analysis inputs',
+            })}
+          </CardTitle>
+          <CardDescription className='text-xs'>
+            {intl.formatMessage(
+              {
+                id: 'pages.process.lca.page.processes.count',
+                defaultMessage:
+                  '{count, plural, one {# process row is currently available for analysis.} other {# process rows are currently available for analysis.}}',
+              },
+              { count: processTotal },
+            )}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className='space-y-3'>
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <Input
+              className='h-8 max-w-sm text-xs'
+              aria-label={intl.formatMessage({
+                id: 'pages.process.lca.page.processes.searchLabel',
+                defaultMessage: 'Process search',
+              })}
+              placeholder={intl.formatMessage({
+                id: 'pages.process.lca.page.processes.searchPlaceholder',
+                defaultMessage: 'Search processes in the selected data scope',
+              })}
+              value={searchKeyword}
+              onChange={(e) => {
+                setSearchKeyword(e.target.value);
+                setPage(1);
+              }}
+            />
+            <div className='flex items-center gap-2'>
+              <Button
+                type='button'
+                variant='outline'
+                size='xs'
+                onClick={() => setSelectedProcessIds(processOptions.map((o) => o.value))}
+              >
+                {intl.formatMessage({
+                  id: 'pages.process.lca.analysis.action.selectAllVisible',
+                  defaultMessage: 'Select all visible',
+                })}
+              </Button>
+              <Button
+                type='button'
+                variant='outline'
+                size='xs'
+                onClick={() => setSelectedProcessIds([])}
+              >
+                {intl.formatMessage({
+                  id: 'pages.process.lca.analysis.action.clearSelection',
+                  defaultMessage: 'Clear selection',
+                })}
+              </Button>
+              <Button
+                type='button'
+                variant='outline'
+                size='xs'
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                {intl.formatMessage({
+                  id: 'pages.process.lca.page.processes.action.previousPage',
+                  defaultMessage: 'Previous page',
+                })}
+              </Button>
+              <span className='text-muted-foreground font-mono text-xs'>
+                {page} / {totalPages}
+              </span>
+              <Button
+                type='button'
+                variant='outline'
+                size='xs'
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              >
+                {intl.formatMessage({
+                  id: 'pages.process.lca.page.processes.action.nextPage',
+                  defaultMessage: 'Next page',
+                })}
+              </Button>
+            </div>
+          </div>
+
+          {processLoadError && (
+            <Alert variant='destructive'>
+              <AlertDescription className='text-xs'>{processLoadError}</AlertDescription>
+            </Alert>
+          )}
+
+          {processOptions.length === 0 ? (
+            <p className='text-muted-foreground py-3 text-center text-xs'>
+              {intl.formatMessage({
+                id: 'pages.process.lca.page.processes.empty',
+                defaultMessage: 'No processes are available for the selected data scope.',
+              })}
+            </p>
+          ) : (
+            <div className='max-h-48 overflow-auto rounded-md border'>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className='w-8' />
+                    <TableHead>
+                      {intl.formatMessage({ id: 'pages.table.title.name', defaultMessage: 'Name' })}
+                    </TableHead>
+                    <TableHead>
+                      {intl.formatMessage({
+                        id: 'pages.process.view.processInformation.location',
+                        defaultMessage: 'Location',
+                      })}
+                    </TableHead>
+                    <TableHead>
+                      {intl.formatMessage({
+                        id: 'pages.table.title.version',
+                        defaultMessage: 'Version',
+                      })}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {processOptions.map((opt) => (
+                    <TableRow key={opt.selectionKey}>
+                      <TableCell>
+                        <Checkbox
+                          aria-label={`Select process ${opt.name}`}
+                          checked={selectedProcessIds.includes(opt.value)}
+                          onCheckedChange={(checked) =>
+                            toggleProcessSelection(opt.value, Boolean(checked))
+                          }
+                        />
+                      </TableCell>
+                      <TableCell className='text-xs font-medium'>{opt.name}</TableCell>
+                      <TableCell className='text-muted-foreground text-xs'>
+                        {opt.location || '-'}
+                      </TableCell>
+                      <TableCell className='font-mono text-xs'>{opt.version}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {runError && (
+        <Alert variant='destructive'>
+          <AlertDescription className='text-xs'>{runError}</AlertDescription>
+        </Alert>
+      )}
+
+      {/* Analysis Tabs */}
+      <Tabs
+        value={activeTab}
+        onValueChange={(next) => {
+          setActiveTab(next as 'profile' | 'compare' | 'grouped' | 'path');
+          setRunError(null);
+        }}
+      >
+        <TabsList>
+          <TabsTrigger value='profile'>
+            {intl.formatMessage({
+              id: 'pages.process.lca.page.tab.profile',
+              defaultMessage: 'Process profile',
+            })}
+          </TabsTrigger>
+          <TabsTrigger value='compare'>
+            {intl.formatMessage({
+              id: 'pages.process.lca.page.tab.compare',
+              defaultMessage: 'Impact comparison',
+            })}
+          </TabsTrigger>
+          <TabsTrigger value='grouped'>
+            {intl.formatMessage({
+              id: 'pages.process.lca.page.tab.grouped',
+              defaultMessage: 'Grouped results',
+            })}
+          </TabsTrigger>
+          <TabsTrigger value='path'>
+            {intl.formatMessage({
+              id: 'pages.process.lca.page.tab.path',
+              defaultMessage: 'Contribution path',
+            })}
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Tab 1: Process Profile */}
+        <TabsContent value='profile' className='space-y-4'>
+          <Card>
+            <CardContent className='flex flex-wrap items-end gap-3 pt-4'>
+              <div className='min-w-[240px] flex-1 space-y-1.5'>
+                <Label className='text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.page.profile.field.process',
+                    defaultMessage: 'Process',
+                  })}
+                </Label>
+                <Select value={singleProcessId} onValueChange={setSingleProcessId}>
+                  <SelectTrigger className='h-8 text-xs' aria-label='Profile process'>
+                    <SelectValue placeholder='-' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {processOptions.map((opt) => (
+                      <SelectItem key={opt.selectionKey} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button type='button' size='sm' disabled={running} onClick={() => void runProfile()}>
+                <Play className='mr-1.5 h-3.5 w-3.5' />
+                {intl.formatMessage({
+                  id: 'pages.process.lca.page.profile.action.run',
+                  defaultMessage: 'Load LCIA profile',
+                })}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {!profileRows ? (
+            <p className='text-muted-foreground rounded-md border border-dashed p-6 text-center text-xs'>
+              {intl.formatMessage({
+                id: 'pages.process.lca.page.profile.empty',
+                defaultMessage: 'Select one process, then load its LCIA profile.',
+              })}
+            </p>
+          ) : (
+            <div className='space-y-4'>
+              <LcaCalculationEvidenceBanner calculationEvidence={profileEvidence} />
+              <LcaProfileSummaryCard rows={profileRows} lang={lang} />
+              {profileModel && profileModel.topItems.length > 0 && (
+                <Card>
+                  <CardHeader className='pb-2'>
+                    <CardTitle className='text-sm'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.profile.chart.title',
+                        defaultMessage: 'Normalized profile chart',
+                      })}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <HorizontalImpactBarChart
+                      data={profileModel.topItems.map((item) => ({
+                        name: item.title,
+                        value: Number((item.normalizedValue * 100).toFixed(2)),
+                        direction: item.direction,
+                      }))}
+                      unit='%'
+                    />
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          )}
+        </TabsContent>
+
+        {/* Tab 2: Impact Comparison */}
+        <TabsContent value='compare' className='space-y-4'>
+          <Card>
+            <CardContent className='flex flex-wrap items-end gap-3 pt-4'>
+              <div className='min-w-[260px] flex-1 space-y-1.5'>
+                <Label className='text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.analysis.field.impact',
+                    defaultMessage: 'Impact category',
+                  })}
+                </Label>
+                <Select value={impactId} onValueChange={setImpactId}>
+                  <SelectTrigger className='h-8 text-xs' aria-label='Compare impact category'>
+                    <SelectValue placeholder='-' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {impactOptions.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label} ({opt.unit})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button type='button' size='sm' disabled={running} onClick={() => void runCompare()}>
+                <Play className='mr-1.5 h-3.5 w-3.5' />
+                {intl.formatMessage({
+                  id: 'pages.process.lca.analysis.action.run',
+                  defaultMessage: 'Run analysis',
+                })}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {!compareModel ? (
+            <p className='text-muted-foreground rounded-md border border-dashed p-6 text-center text-xs'>
+              {intl.formatMessage({
+                id: 'pages.process.lca.analysis.empty.results',
+                defaultMessage:
+                  'Select one impact category and at least one process, then run the analysis.',
+              })}
+            </p>
+          ) : (
+            <div className='space-y-4'>
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
+                <Card>
+                  <CardContent className='pt-4'>
+                    <div className='text-muted-foreground text-xs'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.analysis.summary.processCount',
+                        defaultMessage: 'Compared processes',
+                      })}
+                    </div>
+                    <div className='mt-1 text-xl font-semibold'>{compareModel.items.length}</div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className='pt-4'>
+                    <div className='text-muted-foreground text-xs'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.analysis.summary.topContributor',
+                        defaultMessage: 'Top contributor',
+                      })}
+                    </div>
+                    <div className='mt-1 truncate text-sm font-semibold'>
+                      {compareModel.topItem!.processName}
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className='pt-4'>
+                    <div className='text-muted-foreground text-xs'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.analysis.summary.totalAbsolute',
+                        defaultMessage: 'Absolute total',
+                      })}
+                    </div>
+                    <div className='mt-1 font-mono text-sm font-semibold'>
+                      <AlignedNumber value={compareModel.totalAbsoluteValue} />{' '}
+                      <span className='text-muted-foreground text-xs'>{selectedImpact?.unit}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <Card>
+                <CardHeader className='pb-2'>
+                  <CardTitle className='text-sm'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.compare.chart.title',
+                      defaultMessage: 'Impact comparison chart',
+                    })}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <HorizontalImpactBarChart
+                    data={compareModel.items.map((item) => ({
+                      name: item.processName,
+                      value: item.value,
+                      direction: item.direction,
+                    }))}
+                    unit={selectedImpact?.unit}
+                  />
+                </CardContent>
+              </Card>
+
+              <div className='overflow-x-auto rounded-md border'>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>#</TableHead>
+                      <TableHead>
+                        {intl.formatMessage({
+                          id: 'pages.table.title.name',
+                          defaultMessage: 'Name',
+                        })}
+                      </TableHead>
+                      <TableHead className='text-right'>
+                        {intl.formatMessage({
+                          id: 'pages.process.lca.analysis.table.value',
+                          defaultMessage: 'Impact value',
+                        })}
+                      </TableHead>
+                      <TableHead className='text-right'>
+                        {intl.formatMessage({
+                          id: 'pages.process.lca.analysis.table.share',
+                          defaultMessage: 'Absolute share',
+                        })}
+                      </TableHead>
+                      <TableHead className='text-right'>
+                        {intl.formatMessage({
+                          id: 'pages.process.lca.analysis.table.cumulativeShare',
+                          defaultMessage: 'Cumulative share',
+                        })}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {compareModel.items.map((item) => (
+                      <TableRow key={item.processId}>
+                        <TableCell className='font-mono text-xs'>{item.rank}</TableCell>
+                        <TableCell className='text-xs font-medium'>{item.processName}</TableCell>
+                        <TableCell className='text-right font-mono text-xs'>
+                          <AlignedNumber value={item.value} />
+                        </TableCell>
+                        <TableCell className='text-right font-mono text-xs'>
+                          {formatPercent(item.share)}
+                        </TableCell>
+                        <TableCell className='text-right font-mono text-xs'>
+                          {formatPercent(item.cumulativeShare)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          )}
+        </TabsContent>
+
+        {/* Tab 3: Grouped Results */}
+        <TabsContent value='grouped' className='space-y-4'>
+          <Card>
+            <CardContent className='flex flex-wrap items-end gap-3 pt-4'>
+              <div className='min-w-[220px] flex-1 space-y-1.5'>
+                <Label className='text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.analysis.field.impact',
+                    defaultMessage: 'Impact category',
+                  })}
+                </Label>
+                <Select value={impactId} onValueChange={setImpactId}>
+                  <SelectTrigger className='h-8 text-xs' aria-label='Grouped impact category'>
+                    <SelectValue placeholder='-' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {impactOptions.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label} ({opt.unit})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className='w-[180px] space-y-1.5'>
+                <Label className='text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.page.grouped.groupBy.label',
+                    defaultMessage: 'Group by',
+                  })}
+                </Label>
+                <Select
+                  value={groupBy}
+                  onValueChange={(next) => setGroupBy(next as LcaGroupedResultBy)}
+                >
+                  <SelectTrigger className='h-8 text-xs' aria-label='Group by'>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='location'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.grouped.groupBy.option.location',
+                        defaultMessage: 'Location',
+                      })}
+                    </SelectItem>
+                    <SelectItem value='classification'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.grouped.groupBy.option.classification',
+                        defaultMessage: 'Classification',
+                      })}
+                    </SelectItem>
+                    <SelectItem value='typeOfDataSet'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.grouped.groupBy.option.typeOfDataSet',
+                        defaultMessage: 'Dataset type',
+                      })}
+                    </SelectItem>
+                    <SelectItem value='team'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.grouped.groupBy.option.team',
+                        defaultMessage: 'Team',
+                      })}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button type='button' size='sm' disabled={running} onClick={() => void runGrouped()}>
+                <Play className='mr-1.5 h-3.5 w-3.5' />
+                {intl.formatMessage({
+                  id: 'pages.process.lca.page.grouped.action.run',
+                  defaultMessage: 'Run grouped analysis',
+                })}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {!groupedModel ? (
+            <p className='text-muted-foreground rounded-md border border-dashed p-6 text-center text-xs'>
+              {intl.formatMessage({
+                id: 'pages.process.lca.page.grouped.empty.results',
+                defaultMessage:
+                  'Select one impact category, one grouping rule, and at least one process, then run grouped analysis.',
+              })}
+            </p>
+          ) : (
+            <div className='space-y-4'>
+              <Card>
+                <CardHeader className='pb-2'>
+                  <CardTitle className='text-sm'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.grouped.chart.title',
+                      defaultMessage: 'Grouped ranking chart',
+                    })}
+                  </CardTitle>
+                  <CardDescription className='text-xs'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.grouped.shareNote',
+                      defaultMessage:
+                        'Bars rank groups by aggregated absolute impact. Colors reflect the net signed direction, while the table below keeps exact net and absolute values.',
+                    })}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <HorizontalImpactBarChart
+                    data={groupedModel.items.map((item) => ({
+                      name: item.groupLabel,
+                      value: item.value,
+                      direction: item.direction,
+                    }))}
+                    unit={selectedImpact?.unit}
+                  />
+                </CardContent>
+              </Card>
+
+              <div className='overflow-x-auto rounded-md border'>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>
+                        {intl.formatMessage({
+                          id: 'pages.process.lca.page.grouped.table.rank',
+                          defaultMessage: 'Rank',
+                        })}
+                      </TableHead>
+                      <TableHead>
+                        {intl.formatMessage({
+                          id: 'pages.process.lca.page.grouped.table.group',
+                          defaultMessage: 'Group',
+                        })}
+                      </TableHead>
+                      <TableHead className='text-right'>
+                        {intl.formatMessage({
+                          id: 'pages.process.lca.page.grouped.table.processCount',
+                          defaultMessage: 'Processes',
+                        })}
+                      </TableHead>
+                      <TableHead className='text-right'>
+                        {intl.formatMessage({
+                          id: 'pages.process.lca.page.grouped.table.netValue',
+                          defaultMessage: 'Net impact value',
+                        })}
+                      </TableHead>
+                      <TableHead className='text-right'>
+                        {intl.formatMessage({
+                          id: 'pages.process.lca.page.grouped.table.absoluteValue',
+                          defaultMessage: 'Absolute magnitude',
+                        })}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {groupedModel.items.map((item) => (
+                      <TableRow key={item.groupKey}>
+                        <TableCell className='font-mono text-xs'>{item.rank}</TableCell>
+                        <TableCell className='text-xs font-medium'>{item.groupLabel}</TableCell>
+                        <TableCell className='text-right font-mono text-xs'>
+                          {item.processCount}
+                        </TableCell>
+                        <TableCell className='text-right font-mono text-xs'>
+                          <AlignedNumber value={item.value} />
+                        </TableCell>
+                        <TableCell className='text-right font-mono text-xs'>
+                          <AlignedNumber value={item.absoluteValue} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          )}
+        </TabsContent>
+
+        {/* Tab 4: Contribution Path + Recharts Sankey */}
+        <TabsContent value='path' className='space-y-4'>
+          <Card>
+            <CardContent className='space-y-3 pt-4'>
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+                <div className='space-y-1.5'>
+                  <Label className='text-xs'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.path.field.process',
+                      defaultMessage: 'Root process',
+                    })}
+                  </Label>
+                  <Select value={singleProcessId} onValueChange={setSingleProcessId}>
+                    <SelectTrigger className='h-8 text-xs' aria-label='Root process'>
+                      <SelectValue placeholder='-' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {processOptions.map((opt) => (
+                        <SelectItem key={opt.selectionKey} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-1.5'>
+                  <Label className='text-xs'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.analysis.field.impact',
+                      defaultMessage: 'Impact category',
+                    })}
+                  </Label>
+                  <Select value={impactId} onValueChange={setImpactId}>
+                    <SelectTrigger className='h-8 text-xs' aria-label='Path impact category'>
+                      <SelectValue placeholder='-' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {impactOptions.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label} ({opt.unit})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className='space-y-1.5'>
+                  <Label htmlFor='path-amount' className='text-xs'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.path.field.amount',
+                      defaultMessage: 'Demand amount',
+                    })}
+                  </Label>
+                  <Input
+                    id='path-amount'
+                    className='h-8 text-xs'
+                    value={pathAmount}
+                    onChange={(e) => setPathAmount(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className='grid grid-cols-2 gap-3 sm:grid-cols-5'>
+                <div className='space-y-1'>
+                  <Label htmlFor='path-max-depth' className='text-[11px]'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.path.field.maxDepth',
+                      defaultMessage: 'Max depth',
+                    })}
+                  </Label>
+                  <Input
+                    id='path-max-depth'
+                    className='h-8 text-xs'
+                    value={maxDepth}
+                    onChange={(e) => setMaxDepth(e.target.value)}
+                  />
+                </div>
+                <div className='space-y-1'>
+                  <Label htmlFor='path-top-k' className='text-[11px]'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.path.field.topKChildren',
+                      defaultMessage: 'Top-K children',
+                    })}
+                  </Label>
+                  <Input
+                    id='path-top-k'
+                    className='h-8 text-xs'
+                    value={topKChildren}
+                    onChange={(e) => setTopKChildren(e.target.value)}
+                  />
+                </div>
+                <div className='space-y-1'>
+                  <Label htmlFor='path-cutoff' className='text-[11px]'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.path.field.cutoffShare',
+                      defaultMessage: 'Cutoff share',
+                    })}
+                  </Label>
+                  <Input
+                    id='path-cutoff'
+                    className='h-8 text-xs'
+                    value={cutoffShare}
+                    onChange={(e) => setCutoffShare(e.target.value)}
+                  />
+                </div>
+                <div className='space-y-1'>
+                  <Label htmlFor='path-max-nodes' className='text-[11px]'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.path.field.maxNodes',
+                      defaultMessage: 'Max nodes',
+                    })}
+                  </Label>
+                  <Input
+                    id='path-max-nodes'
+                    className='h-8 text-xs'
+                    value={maxNodes}
+                    onChange={(e) => setMaxNodes(e.target.value)}
+                  />
+                </div>
+                <div className='flex items-end'>
+                  <Button
+                    type='button'
+                    size='sm'
+                    className='w-full'
+                    disabled={running}
+                    onClick={() => void runContributionPath()}
+                  >
+                    <Play className='mr-1.5 h-3.5 w-3.5' />
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.path.action.run',
+                      defaultMessage: 'Run contribution path analysis',
+                    })}
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {!pathModel ? (
+            <p className='text-muted-foreground rounded-md border border-dashed p-6 text-center text-xs'>
+              {intl.formatMessage({
+                id: 'pages.process.lca.page.path.empty.results',
+                defaultMessage:
+                  'Select one process and one impact category, then run contribution path analysis.',
+              })}
+            </p>
+          ) : (
+            <div className='space-y-4'>
+              <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
+                <Card>
+                  <CardContent className='pt-4'>
+                    <div className='text-muted-foreground text-xs'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.path.summary.totalImpact',
+                        defaultMessage: 'Total impact',
+                      })}
+                    </div>
+                    <div className='mt-1 font-mono text-sm font-semibold'>
+                      <AlignedNumber value={pathModel.summary.totalImpact} />{' '}
+                      <span className='text-muted-foreground text-xs'>
+                        {pathModel.summary.unit}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className='pt-4'>
+                    <div className='text-muted-foreground text-xs'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.path.summary.coverage',
+                        defaultMessage: 'Coverage',
+                      })}
+                    </div>
+                    <div className='mt-1 font-mono text-sm font-semibold'>
+                      {formatPercent(pathModel.summary.coverageRatio)}
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className='pt-4'>
+                    <div className='text-muted-foreground text-xs'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.path.summary.expandedNodes',
+                        defaultMessage: 'Expanded nodes',
+                      })}
+                    </div>
+                    <div className='mt-1 text-lg font-semibold'>
+                      {pathModel.summary.expandedNodeCount}
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className='pt-4'>
+                    <div className='text-muted-foreground text-xs'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.path.summary.truncatedNodes',
+                        defaultMessage: 'Truncated nodes',
+                      })}
+                    </div>
+                    <div className='mt-1 text-lg font-semibold'>
+                      {pathModel.summary.truncatedNodeCount}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Pure React Recharts Sankey Diagram */}
+              <Card>
+                <CardHeader className='pb-2'>
+                  <CardTitle className='text-sm'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.path.sankey.title',
+                      defaultMessage: 'Contribution-path Sankey diagram',
+                    })}
+                  </CardTitle>
+                  <CardDescription className='text-xs'>
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.page.path.sankey.note',
+                      defaultMessage:
+                        'This Sankey diagram summarizes explored path links by absolute direct impact. Revisited processes are split by depth so all traversed links remain visible. Use the tables below for exact values and link diagnostics.',
+                    })}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {pathSankeyData && pathSankeyData.links.length > 0 ? (
+                    <div style={{ width: '100%', height: 380 }} data-testid='recharts-sankey-chart'>
+                      <ResponsiveContainer width='100%' height='100%'>
+                        <Sankey
+                          data={pathSankeyData}
+                          nodePadding={24}
+                          nodeWidth={14}
+                          margin={{ top: 16, right: 24, bottom: 16, left: 24 }}
+                          link={{ stroke: 'var(--primary)', strokeOpacity: 0.35 }}
+                        >
+                          <Tooltip />
+                        </Sankey>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <p className='text-muted-foreground py-4 text-center text-xs'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.path.sankey.empty',
+                        defaultMessage:
+                          'No traversed links are available for Sankey visualization.',
+                      })}
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Top direct contributors bar chart */}
+              {pathModel.topContributors.length > 0 && (
+                <Card>
+                  <CardHeader className='pb-2'>
+                    <CardTitle className='text-sm'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.path.chart.title',
+                        defaultMessage: 'Top direct contributors',
+                      })}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <HorizontalImpactBarChart
+                      data={pathModel.topContributors.map((c) => ({
+                        name: c.label,
+                        value: c.directImpact,
+                        direction: c.direction,
+                      }))}
+                      unit={pathModel.summary.unit}
+                    />
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Explored branches table */}
+              {pathModel.branches.length > 0 && (
+                <Card>
+                  <CardHeader className='pb-2'>
+                    <CardTitle className='text-sm'>
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.page.path.section.branches',
+                        defaultMessage: 'Explored branches',
+                      })}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>#</TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'pages.process.lca.page.path.table.path',
+                              defaultMessage: 'Path',
+                            })}
+                          </TableHead>
+                          <TableHead className='text-right'>
+                            {intl.formatMessage({
+                              id: 'pages.process.lca.page.path.table.pathScore',
+                              defaultMessage: 'Path score',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'pages.process.lca.page.path.table.terminalReason',
+                              defaultMessage: 'Terminal reason',
+                            })}
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {pathModel.branches.map((branch) => (
+                          <TableRow key={branch.key}>
+                            <TableCell className='font-mono text-xs'>{branch.rank}</TableCell>
+                            <TableCell className='text-xs'>{branch.pathLabel}</TableCell>
+                            <TableCell className='text-right font-mono text-xs'>
+                              <AlignedNumber value={branch.pathScore} />
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant='outline' className='text-[10px]'>
+                                {branch.terminalReason}
+                              </Badge>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+export default ProcessAnalysisPage;
