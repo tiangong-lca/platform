@@ -1,16 +1,16 @@
-const mockGetDataSource = jest.fn();
-const mockGetLangJson = jest.fn();
-const mockCacheAndDecompressMethod = jest.fn();
-const mockGetDecompressedMethod = jest.fn();
-const mockGetVerifiedDecompressedMethodEntry = jest.fn();
+const mockGetDataSource = vi.fn();
+const mockGetLangJson = vi.fn();
+const mockCacheAndDecompressMethod = vi.fn();
+const mockGetDecompressedMethod = vi.fn();
+const mockGetVerifiedDecompressedMethodEntry = vi.fn();
 
-jest.mock('@/services/general/util', () => ({
+vi.mock('@/services/general/util', () => ({
   __esModule: true,
   getDataSource: (...args: unknown[]) => mockGetDataSource(...args),
   getLangJson: (...args: unknown[]) => mockGetLangJson(...args),
 }));
 
-jest.mock('@/services/lciaMethods/util', () => ({
+vi.mock('@/services/lciaMethods/util', () => ({
   __esModule: true,
   cacheAndDecompressMethod: (...args: unknown[]) => mockCacheAndDecompressMethod(...args),
   getDecompressedMethod: (...args: unknown[]) => mockGetDecompressedMethod(...args),
@@ -41,7 +41,7 @@ const ALIASED_METHOD_VERSION = '01.01.000';
 
 describe('lcaAnalysisShared', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockGetDataSource.mockImplementation((pathname: unknown) => {
       if (typeof pathname !== 'string') {
         return '';

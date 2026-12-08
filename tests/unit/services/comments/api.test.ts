@@ -18,31 +18,31 @@ import {
   updateCommentByreviewerApi,
 } from '@/services/comments/api';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
-    from: jest.fn(),
-    rpc: jest.fn(),
+    from: vi.fn(),
+    rpc: vi.fn(),
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
     functions: {
-      invoke: jest.fn(),
+      invoke: vi.fn(),
     },
   },
 }));
 
-jest.mock('@/services/users/api', () => ({
-  getUserId: jest.fn(),
+vi.mock('@/services/users/api', () => ({
+  getUserId: vi.fn(),
 }));
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   createLegacyMutationRemovedError: (boundary: string) => ({
     message: 'Use explicit command endpoints instead',
     code: 'LEGACY_ENDPOINT_REMOVED',
     details: boundary,
     hint: '',
   }),
-  invokeDatasetCommand: jest.fn(),
+  invokeDatasetCommand: vi.fn(),
 }));
 
 const {
@@ -52,15 +52,15 @@ const {
     auth: { getSession: mockAuthGetSession },
     functions: { invoke: mockFunctionsInvoke },
   },
-} = jest.requireMock('@/services/supabase');
+} = await vi.importMock<any>('@/services/supabase');
 
-const { getUserId: mockGetUserId } = jest.requireMock('@/services/users/api');
+const { getUserId: mockGetUserId } = await vi.importMock<any>('@/services/users/api');
 const { invokeDatasetCommand: mockInvokeDatasetCommand } =
-  jest.requireMock('@/services/general/api');
+  await vi.importMock<any>('@/services/general/api');
 
 describe('Comments API service (src/services/comments/api.ts)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockGetUserId.mockResolvedValue('current-user-id');
   });
 

@@ -2,12 +2,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-jest.mock('../../workflows/processes/processes-check-data-workflow-lib', () => ({
+vi.mock('../../workflows/processes/processes-check-data-workflow-lib', () => ({
   __esModule: true,
   DEFAULT_PROCESS_CHECK_DATA_FIXTURE_PATH:
     'tests/data-workflows/fixtures/data/processes/002_check_data_success.json',
   getFixtureOrderedJson: (fixture: any) => fixture.jsonOrdered,
-  loadProcessCheckDataFixture: jest.fn(async () => ({
+  loadProcessCheckDataFixture: vi.fn(async () => ({
     jsonOrdered: {
       processDataSet: {
         administrativeInformation: {
@@ -25,8 +25,10 @@ jest.mock('../../workflows/processes/processes-check-data-workflow-lib', () => (
   })),
 }));
 
-const mockComputeProcessRuleVerification = jest.fn(async () => true);
-const mockPrepareProcessJsonOrderedForRuntime = jest.fn((jsonOrdered: any, options: any) => ({
+const mockComputeProcessRuleVerification = vi.fn<(...args: any[]) => Promise<boolean>>(
+  async () => true,
+);
+const mockPrepareProcessJsonOrderedForRuntime = vi.fn((jsonOrdered: any, options: any) => ({
   jsonOrdered: {
     ...jsonOrdered,
     preparedRuntimeId: options.runtimeId,
@@ -34,12 +36,11 @@ const mockPrepareProcessJsonOrderedForRuntime = jest.fn((jsonOrdered: any, optio
   version: options.version ?? '01.01.000',
 }));
 
-jest.mock('../../workflows/processes/processes-create-workflow-lib', () => ({
+vi.mock('../../workflows/processes/processes-create-workflow-lib', () => ({
   __esModule: true,
-  computeProcessRuleVerification: (...args: any[]) =>
-    mockComputeProcessRuleVerification.apply(null, args),
+  computeProcessRuleVerification: (...args: any[]) => mockComputeProcessRuleVerification(...args),
   prepareProcessJsonOrderedForRuntime: (...args: any[]) =>
-    mockPrepareProcessJsonOrderedForRuntime.apply(null, args),
+    mockPrepareProcessJsonOrderedForRuntime(args[0], args[1]),
 }));
 
 import {
@@ -69,33 +70,33 @@ const buildRecord = (overrides: Record<string, unknown> = {}) => ({
 
 const createSupabaseMock = (records: any[]) => {
   const builder: any = {
-    eq: jest.fn(() => builder),
-    maybeSingle: jest.fn(async () => ({
+    eq: vi.fn(() => builder),
+    maybeSingle: vi.fn(async () => ({
       data: records.shift() ?? buildRecord(),
       error: null,
     })),
-    select: jest.fn(() => builder),
+    select: vi.fn(() => builder),
   };
 
   const client = {
     auth: {
-      signInWithPassword: jest.fn(async () => ({
+      signInWithPassword: vi.fn(async () => ({
         data: {
           session: { access_token: 'token-1' },
           user: { id: 'user-1' },
         },
         error: null,
       })),
-      signOut: jest.fn(async () => ({})),
+      signOut: vi.fn(async () => ({})),
     },
-    from: jest.fn(() => builder),
+    from: vi.fn(() => builder),
     functions: {
-      invoke: jest.fn(async () => ({ data: {}, error: null })),
+      invoke: vi.fn(async () => ({ data: {}, error: null })),
     },
   };
   return {
     ...client,
-    schema: jest.fn(() => client),
+    schema: vi.fn(() => client),
   };
 };
 
@@ -103,7 +104,7 @@ describe('lifecyclemodels-workflow-lib', () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     process.env = {
       ...originalEnv,
       TEST_USER_EMAIL: 'user@example.com',
@@ -209,11 +210,11 @@ describe('lifecyclemodels-workflow-lib', () => {
     const expectedFile = path.join(tempRoot, 'expected.md');
     const runtimeRecordFile = path.join(tempRoot, 'runtime.json');
     const supabase = createSupabaseMock([buildRecord()]);
-    const createLifeCycleModel = jest.fn(async () => ({
+    const createLifeCycleModel = vi.fn(async () => ({
       ok: true,
       version: '01.01.000',
     }));
-    const deleteLifeCycleModel = jest.fn(async () => ({ ok: true }));
+    const deleteLifeCycleModel = vi.fn(async () => ({ ok: true }));
 
     try {
       await writeFile(
@@ -252,26 +253,26 @@ describe('lifecyclemodels-workflow-lib', () => {
           writeRuntime: true,
         },
         {
-          generateIdFn: jest
+          generateIdFn: vi
             .fn()
             .mockReturnValueOnce('model-runtime')
             .mockReturnValueOnce('model-copy')
             .mockReturnValueOnce('seed-process'),
-          modulesLoader: jest.fn(async () => ({
+          modulesLoader: vi.fn(async () => ({
             lifeCycleModelsApi: {
-              contributeLifeCycleModel: jest.fn(),
+              contributeLifeCycleModel: vi.fn(),
               createLifeCycleModel,
               deleteLifeCycleModel,
-              getLifeCycleModelDetail: jest.fn(),
-              getLifeCycleModelTablePgroongaSearch: jest.fn(),
-              lifeCycleModel_hybrid_search: jest.fn(),
-              updateLifeCycleModel: jest.fn(),
+              getLifeCycleModelDetail: vi.fn(),
+              getLifeCycleModelTablePgroongaSearch: vi.fn(),
+              lifeCycleModel_hybrid_search: vi.fn(),
+              updateLifeCycleModel: vi.fn(),
             },
             generalApi: {
-              getTeamIdByUserId: jest.fn(async () => null),
+              getTeamIdByUserId: vi.fn(async () => null),
             },
             review: {
-              validateDatasetRuleVerification: jest.fn(async () => ({
+              validateDatasetRuleVerification: vi.fn(async () => ({
                 datasetSdkValid: true,
                 nonExistentRef: [],
                 ruleVerification: true,
@@ -347,7 +348,7 @@ describe('lifecyclemodels-workflow-lib', () => {
         },
       }),
     ]);
-    const deleteLifeCycleModel = jest.fn(async () => ({ ok: true }));
+    const deleteLifeCycleModel = vi.fn(async () => ({ ok: true }));
 
     try {
       await writeFile(
@@ -389,26 +390,26 @@ describe('lifecyclemodels-workflow-lib', () => {
           writeRuntime: true,
         },
         {
-          generateIdFn: jest
+          generateIdFn: vi
             .fn()
             .mockReturnValueOnce('model-runtime')
             .mockReturnValueOnce('model-copy')
             .mockReturnValueOnce('seed-process'),
-          modulesLoader: jest.fn(async () => ({
+          modulesLoader: vi.fn(async () => ({
             generalApi: {
-              getTeamIdByUserId: jest.fn(async () => null),
+              getTeamIdByUserId: vi.fn(async () => null),
             },
             lifeCycleModelsApi: {
-              contributeLifeCycleModel: jest.fn(),
-              createLifeCycleModel: jest.fn(),
+              contributeLifeCycleModel: vi.fn(),
+              createLifeCycleModel: vi.fn(),
               deleteLifeCycleModel,
-              getLifeCycleModelDetail: jest.fn(async () => ({ data: {}, success: true })),
-              getLifeCycleModelTablePgroongaSearch: jest.fn(),
-              lifeCycleModel_hybrid_search: jest.fn(),
-              updateLifeCycleModel: jest.fn(),
+              getLifeCycleModelDetail: vi.fn(async () => ({ data: {}, success: true })),
+              getLifeCycleModelTablePgroongaSearch: vi.fn(),
+              lifeCycleModel_hybrid_search: vi.fn(),
+              updateLifeCycleModel: vi.fn(),
             },
             review: {
-              validateDatasetRuleVerification: jest.fn(async () => ({
+              validateDatasetRuleVerification: vi.fn(async () => ({
                 datasetSdkValid: true,
                 nonExistentRef: [],
                 ruleVerification: true,
@@ -432,13 +433,13 @@ describe('lifecyclemodels-workflow-lib', () => {
     const expectedFile = path.join(tempRoot, 'expected.md');
     const runtimeRecordFile = path.join(tempRoot, 'runtime.json');
     const supabase = createSupabaseMock([buildRecord()]);
-    const deleteLifeCycleModel = jest.fn(async () => ({ ok: true }));
-    const getLifeCycleModelTablePgroongaSearch = jest.fn(async () => ({
+    const deleteLifeCycleModel = vi.fn(async () => ({ ok: true }));
+    const getLifeCycleModelTablePgroongaSearch = vi.fn(async () => ({
       data: [{ id: 'model-runtime' }],
       success: true,
       total: 1,
     }));
-    const lifeCycleModelHybridSearch = jest.fn(async () => ({
+    const lifeCycleModelHybridSearch = vi.fn(async () => ({
       data: [{ id: 'model-runtime' }],
       success: true,
       total: 1,
@@ -483,26 +484,26 @@ describe('lifecyclemodels-workflow-lib', () => {
           writeRuntime: true,
         },
         {
-          generateIdFn: jest
+          generateIdFn: vi
             .fn()
             .mockReturnValueOnce('model-runtime')
             .mockReturnValueOnce('model-copy')
             .mockReturnValueOnce('seed-process'),
-          modulesLoader: jest.fn(async () => ({
+          modulesLoader: vi.fn(async () => ({
             generalApi: {
-              getTeamIdByUserId: jest.fn(async () => null),
+              getTeamIdByUserId: vi.fn(async () => null),
             },
             lifeCycleModelsApi: {
-              contributeLifeCycleModel: jest.fn(),
-              createLifeCycleModel: jest.fn(async () => ({ ok: true, version: '01.01.000' })),
+              contributeLifeCycleModel: vi.fn(),
+              createLifeCycleModel: vi.fn(async () => ({ ok: true, version: '01.01.000' })),
               deleteLifeCycleModel,
-              getLifeCycleModelDetail: jest.fn(),
+              getLifeCycleModelDetail: vi.fn(),
               getLifeCycleModelTablePgroongaSearch,
               lifeCycleModel_hybrid_search: lifeCycleModelHybridSearch,
-              updateLifeCycleModel: jest.fn(),
+              updateLifeCycleModel: vi.fn(),
             },
             review: {
-              validateDatasetRuleVerification: jest.fn(async () => ({
+              validateDatasetRuleVerification: vi.fn(async () => ({
                 datasetSdkValid: true,
                 nonExistentRef: [],
                 ruleVerification: true,

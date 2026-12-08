@@ -1,8 +1,17 @@
-import type { RefVersionItem } from '@/components/RefsOfNewVersionDrawer';
 import { getAllRefObj, getRefTableName } from '@/pages/Utils/review';
 import { genFlowNameJson } from '@/services/flows/util';
 import { getDataDetail, getDataDetailById } from '@/services/general/api';
 import { getLangList } from '@/services/general/util';
+
+export type RefVersionItem = {
+  key: string;
+  id: string;
+  type: string;
+  currentVersion: string;
+  newVersion: string;
+  description?: any[];
+  newDescription?: any[];
+};
 
 export const getNewVersionShortDescription = (json: any, type: string) => {
   try {

@@ -12,7 +12,6 @@
   "env": {
     "browser": true,
     "es2022": true,
-    "jest": true,
     "node": true
   },
   "globals": {
@@ -38,13 +37,10 @@
     "respectEslintDisableDirectives": true,
     "typeAware": true
   },
-  "plugins": ["eslint", "react", "typescript", "jest"],
+  "plugins": ["eslint", "react", "typescript", "vitest"],
   "settings": {
-    "jest": {
-      "version": "29.7.0"
-    },
     "react": {
-      "version": "18.3.1"
+      "version": "19.3.1"
     }
   },
   "rules": {
@@ -158,19 +154,12 @@
     {
       "files": ["**/*.{test,spec,unit,e2e}.{ts,tsx,js,jsx}"],
       "rules": {
-        "jest/no-conditional-expect": "error",
-        "jest/no-deprecated-functions": "error",
-        "jest/no-export": "error",
-        "jest/no-focused-tests": "error",
-        "jest/no-identical-title": "error",
-        "jest/no-interpolation-in-snapshots": "error",
-        "jest/no-jasmine-globals": "error",
-        "jest/no-mocks-import": "error",
-        "jest/no-standalone-expect": "error",
-        "jest/valid-describe-callback": "error",
-        "jest/valid-expect-in-promise": "error",
-        "jest/valid-expect": "error",
-        "jest/valid-title": "error"
+        "vitest/no-conditional-expect": "error",
+        "vitest/no-focused-tests": "error",
+        "vitest/no-identical-title": "error",
+        "vitest/valid-describe-callback": "error",
+        "vitest/valid-expect": "error",
+        "vitest/valid-title": "error"
       }
     }
   ]

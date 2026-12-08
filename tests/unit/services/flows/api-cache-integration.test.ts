@@ -18,54 +18,53 @@ import {
 } from '@/services/flows/api';
 
 // Mock the cache module
-jest.mock('@/services/locations/cache', () => ({
-  getCachedLocationData: jest.fn(),
+vi.mock('@/services/locations/cache', () => ({
+  getCachedLocationData: vi.fn(),
 }));
 
-jest.mock('@/services/locations/api', () => ({
-  getILCDLocationByValues: jest.fn(),
+vi.mock('@/services/locations/api', () => ({
+  getILCDLocationByValues: vi.fn(),
 }));
 
-jest.mock('@/services/classifications/cache', () => ({
-  getCachedFlowCategorizationAll: jest.fn(),
+vi.mock('@/services/classifications/cache', () => ({
+  getCachedFlowCategorizationAll: vi.fn(),
 }));
 
-const { getCachedLocationData: mockGetCachedLocationData } = jest.requireMock(
+const { getCachedLocationData: mockGetCachedLocationData } = await vi.importMock<any>(
   '@/services/locations/cache',
 );
-const { getILCDLocationByValues: mockGetILCDLocationByValues } = jest.requireMock(
+const { getILCDLocationByValues: mockGetILCDLocationByValues } = await vi.importMock<any>(
   '@/services/locations/api',
 );
-const { getCachedFlowCategorizationAll: mockGetCachedFlowCategorizationAll } = jest.requireMock(
-  '@/services/classifications/cache',
-);
+const { getCachedFlowCategorizationAll: mockGetCachedFlowCategorizationAll } =
+  await vi.importMock<any>('@/services/classifications/cache');
 
 // Mock other dependencies
-jest.mock('@/services/flows/util', () => ({
-  genFlowJsonOrdered: jest.fn(),
-  genFlowName: jest.fn(),
+vi.mock('@/services/flows/util', () => ({
+  genFlowJsonOrdered: vi.fn(),
+  genFlowName: vi.fn(),
 }));
 
-jest.mock('@/services/general/util', () => ({
-  classificationToString: jest.fn(),
-  genClassificationZH: jest.fn(),
-  genLocalizedClassification: jest.fn(),
-  getLangText: jest.fn(),
-  jsonToList: jest.fn(),
+vi.mock('@/services/general/util', () => ({
+  classificationToString: vi.fn(),
+  genClassificationZH: vi.fn(),
+  genLocalizedClassification: vi.fn(),
+  getLangText: vi.fn(),
+  jsonToList: vi.fn(),
 }));
 
-jest.mock('@/services/general/api', () => ({
-  getDataDetail: jest.fn(),
-  getTeamIdByUserId: jest.fn(),
+vi.mock('@/services/general/api', () => ({
+  getDataDetail: vi.fn(),
+  getTeamIdByUserId: vi.fn(),
 }));
 
-const { genFlowName: mockGenFlowName } = jest.requireMock('@/services/flows/util');
+const { genFlowName: mockGenFlowName } = await vi.importMock<any>('@/services/flows/util');
 const {
   classificationToString: mockClassificationToString,
   genLocalizedClassification: mockGenClassificationZH,
   getLangText: mockGetLangText,
   jsonToList: mockJsonToList,
-} = jest.requireMock('@/services/general/util');
+} = await vi.importMock<any>('@/services/general/util');
 
 // Helper to create mock query builder
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -114,16 +113,16 @@ class MockQuery<T = any> {
   }
 }
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
-    from: jest.fn(),
+    from: vi.fn(),
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
     functions: {
-      invoke: jest.fn(),
+      invoke: vi.fn(),
     },
-    rpc: jest.fn(),
+    rpc: vi.fn(),
   },
 }));
 
@@ -134,7 +133,7 @@ const {
     functions: { invoke: mockFunctionsInvoke },
     rpc: mockRpc,
   },
-} = jest.requireMock('@/services/supabase');
+} = await vi.importMock<any>('@/services/supabase');
 
 const mockLatestFlowVersions = (result: any) => {
   mockRpc.mockImplementation((functionName: string) => {
@@ -148,7 +147,7 @@ const mockLatestFlowVersions = (result: any) => {
 
 describe('Flows API Cache Integration (commit cbe029ea)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockAuthGetSession.mockResolvedValue({
       data: {
         session: {

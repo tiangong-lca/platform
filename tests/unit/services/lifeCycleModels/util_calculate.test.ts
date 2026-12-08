@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /**
  * Integration tests for the matrix-based genLifeCycleModelProcesses
  * Path: src/services/lifeCycleModels/util_calculate.ts
@@ -13,10 +14,10 @@ import { getSharedMatrixCalculationClient } from '@/services/lifeCycleModels/mat
 import { CalculationOperation } from '@/services/lifeCycleModels/matrixCalculation/types';
 import { genLifeCycleModelProcesses } from '@/services/lifeCycleModels/util_calculate';
 
-jest.mock('@/services/supabase', () => {
-  const mockOr = jest.fn();
-  const mockSelect = jest.fn(() => ({ or: mockOr }));
-  const mockFrom = jest.fn(() => ({ select: mockSelect }));
+vi.mock('@/services/supabase', () => {
+  const mockOr = vi.fn();
+  const mockSelect = vi.fn(() => ({ or: mockOr }));
+  const mockFrom = vi.fn(() => ({ select: mockSelect }));
 
   return {
     supabase: {
@@ -32,36 +33,37 @@ jest.mock('@/services/supabase', () => {
 
 const {
   __mock: { mockOr, mockSelect, mockFrom },
-} = jest.requireMock('@/services/supabase') as {
+} = (await vi.importMock<any>('@/services/supabase')) as {
   __mock: {
-    mockOr: jest.Mock;
-    mockSelect: jest.Mock;
-    mockFrom: jest.Mock;
+    mockOr: Mock;
+    mockSelect: Mock;
+    mockFrom: Mock;
   };
 };
 
-jest.mock('@/services/lciaMethods/util', () => ({
-  __esModule: true,
-  default: jest.fn(),
-  LCIAResultCalculationWithEvidence: async (...args: unknown[]) => {
-    const calculate = jest.requireMock('@/services/lciaMethods/util').default;
-    return { results: await calculate(...args), report: { schema_version: 'test-report' } };
-  },
+const { mockLCIAResultCalculation } = vi.hoisted(() => ({
+  mockLCIAResultCalculation: vi.fn(),
 }));
 
-jest.mock('@/services/lciaMethods/evidence', () => ({
+vi.mock('@/services/lciaMethods/util', () => ({
   __esModule: true,
-  ...jest.requireActual('@/services/lciaMethods/evidence'),
+  default: mockLCIAResultCalculation,
+  LCIAResultCalculationWithEvidence: async (...args: unknown[]) => ({
+    results: await mockLCIAResultCalculation(...args),
+    report: { schema_version: 'test-report' },
+  }),
+}));
+
+vi.mock('@/services/lciaMethods/evidence', async () => ({
+  __esModule: true,
+  ...(await vi.importActual<any>('@/services/lciaMethods/evidence')),
   serializeStaticLciaReport: (report: unknown) => ({ 'tg:testEvidence': report }),
 }));
 
-jest.mock('uuid', () => ({
+vi.mock('uuid', () => ({
   __esModule: true,
-  v4: jest.fn(() => 'generated-secondary-id'),
+  v4: vi.fn(() => 'generated-secondary-id'),
 }));
-
-const mockLCIAResultCalculation = jest.requireMock('@/services/lciaMethods/util')
-  .default as jest.Mock;
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
@@ -304,8 +306,27 @@ const createIndexedModelNodes = () => [
   },
 ];
 
+let originalWorkerDescriptor: PropertyDescriptor | undefined;
+
+beforeAll(() => {
+  originalWorkerDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+  Object.defineProperty(globalThis, 'Worker', {
+    configurable: true,
+    writable: true,
+    value: undefined,
+  });
+});
+
+afterAll(() => {
+  if (originalWorkerDescriptor) {
+    Object.defineProperty(globalThis, 'Worker', originalWorkerDescriptor);
+  } else {
+    delete (globalThis as Record<string, unknown>).Worker;
+  }
+});
+
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mockSelect.mockImplementation(() => ({ or: mockOr }));
   mockFrom.mockImplementation(() => ({ select: mockSelect }));
 });
@@ -820,7 +841,7 @@ describe('genLifeCycleModelProcesses (matrix calculation)', () => {
 describe('genLifeCycleModelProcesses worker-run mapping', () => {
   it('maps a cancelled worker run to CalculationCancelledError', async () => {
     const client = getSharedMatrixCalculationClient();
-    const runSpy = jest.spyOn(client, 'run').mockResolvedValueOnce({ status: 'cancelled' });
+    const runSpy = vi.spyOn(client, 'run').mockResolvedValueOnce({ status: 'cancelled' });
 
     await expect(
       genLifeCycleModelProcesses(
@@ -1294,7 +1315,7 @@ it('rejects invalid inherited allocations before solving and identifies the sour
 
 describe('Worker allocation materialization contract', () => {
   it('persists direction-aware primary and coproduct amounts and exports the exact Worker fixture', async () => {
-    const timestamp = jest
+    const timestamp = vi
       .spyOn(Date.prototype, 'toISOString')
       .mockReturnValue('2026-09-29T00:00:00.000Z');
     try {
@@ -1539,14 +1560,14 @@ describe('genLifeCycleModelProcesses batching, error propagation, and allocation
       },
     });
 
-    const mockFlowOrder = jest.fn().mockResolvedValue({
+    const mockFlowOrder = vi.fn().mockResolvedValue({
       data: [
         { id: flowIdA, version, typeOfDataSet: 'Product flow' },
         { id: flowIdB, version, typeOfDataSet: 'Product flow' },
       ],
     });
-    const mockFlowIn = jest.fn(() => ({ order: mockFlowOrder }));
-    const mockFlowSelect = jest.fn(() => ({
+    const mockFlowIn = vi.fn(() => ({ order: mockFlowOrder }));
+    const mockFlowSelect = vi.fn(() => ({
       in: mockFlowIn,
       eq: () => ({
         in: (_column: string, ids: string[]) =>

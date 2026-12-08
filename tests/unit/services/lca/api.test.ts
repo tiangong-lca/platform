@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   getLcaContributionPathResult,
   getLcaJob,
@@ -11,44 +12,48 @@ import {
 import { supabase } from '@/services/supabase';
 import { FunctionRegion } from '@supabase/supabase-js';
 
-jest.mock('@supabase/supabase-js', () => ({
-  createClient: () => ({ functions: require('@/services/supabase').supabase.functions }),
+const { mockSupabase } = vi.hoisted(() => ({
+  mockSupabase: {
+    auth: {
+      getSession: vi.fn(),
+      getClaims: vi.fn(),
+    },
+    functions: {
+      invoke: vi.fn(),
+    },
+  },
+}));
+
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: () => ({ functions: mockSupabase.functions }),
   FunctionRegion: {
     UsEast1: 'us-east-1',
   },
 }));
 
-jest.mock('@/services/supabase', () => ({
-  supabase: {
-    auth: {
-      getSession: jest.fn(),
-      getClaims: jest.fn(),
-    },
-    functions: {
-      invoke: jest.fn(),
-    },
-  },
+vi.mock('@/services/supabase', () => ({
+  supabase: mockSupabase,
 }));
 
 type LcaMockSupabase = {
   auth: {
-    getSession: jest.Mock;
-    getClaims: jest.Mock;
+    getSession: Mock;
+    getClaims: Mock;
   };
   functions: {
-    invoke: jest.Mock;
+    invoke: Mock;
   };
 };
 
 const supabaseMock = supabase as unknown as LcaMockSupabase;
 const createMockResponse = (body: string, status: number) => ({
   status,
-  text: jest.fn().mockResolvedValue(body),
+  text: vi.fn().mockResolvedValue(body),
 });
 
 describe('LCA service API (src/services/lca/api.ts)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     supabaseMock.auth.getSession.mockResolvedValue({
       data: {
         session: {
@@ -184,7 +189,7 @@ describe('LCA service API (src/services/lca/api.ts)', () => {
 
     it('uses crypto.randomUUID() fallback when idempotency key is absent', async () => {
       const fallbackUuid = '11111111-1111-4111-8111-111111111111';
-      const uuidSpy = jest.spyOn(global.crypto, 'randomUUID').mockReturnValue(fallbackUuid);
+      const uuidSpy = vi.spyOn(global.crypto, 'randomUUID').mockReturnValue(fallbackUuid);
       supabaseMock.functions.invoke.mockResolvedValueOnce({
         data: {
           mode: 'queued',
@@ -435,7 +440,7 @@ describe('LCA service API (src/services/lca/api.ts)', () => {
           message: 'invoke_failed',
           context: {
             status: 502,
-            text: jest.fn().mockRejectedValue(new Error('stream_closed')),
+            text: vi.fn().mockRejectedValue(new Error('stream_closed')),
           },
         },
       });
@@ -617,7 +622,7 @@ describe('LCA service API (src/services/lca/api.ts)', () => {
 
   describe('pollLcaJobUntilTerminal', () => {
     it('returns when terminal status is reached and emits onTick', async () => {
-      const onTick = jest.fn();
+      const onTick = vi.fn();
       supabaseMock.functions.invoke
         .mockResolvedValueOnce({
           data: {
@@ -667,7 +672,7 @@ describe('LCA service API (src/services/lca/api.ts)', () => {
     });
 
     it('throws poll_timeout when terminal status is not reached before timeout', async () => {
-      const nowSpy = jest
+      const nowSpy = vi
         .spyOn(Date, 'now')
         .mockReturnValueOnce(0)
         .mockReturnValueOnce(0)
@@ -809,7 +814,7 @@ describe('LCA service API (src/services/lca/api.ts)', () => {
 
     it('falls back to Date.now() when crypto.randomUUID is unavailable', async () => {
       const originalRandomUUID = global.crypto.randomUUID;
-      const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1711111111111);
+      const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(1711111111111);
       Object.defineProperty(global.crypto, 'randomUUID', {
         value: undefined,
         configurable: true,

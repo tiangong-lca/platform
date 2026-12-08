@@ -3,11 +3,11 @@
  * Path: src/services/classifications/api.ts
  */
 
-const mockGetCachedOrFetchClassificationFileData = jest.fn();
-const mockResolveReferenceResource = jest.fn();
+const mockGetCachedOrFetchClassificationFileData = vi.fn();
+const mockResolveReferenceResource = vi.fn();
 
-jest.mock('@/services/classifications/util', () => {
-  const actual = jest.requireActual('@/services/classifications/util');
+vi.mock('@/services/classifications/util', async () => {
+  const actual = await vi.importActual('@/services/classifications/util');
   return {
     __esModule: true,
     ...actual,
@@ -16,8 +16,8 @@ jest.mock('@/services/classifications/util', () => {
   };
 });
 
-jest.mock('@/services/referenceResources/resolver', () => {
-  const actual = jest.requireActual('@/services/referenceResources/resolver');
+vi.mock('@/services/referenceResources/resolver', async () => {
+  const actual = await vi.importActual('@/services/referenceResources/resolver');
   return {
     __esModule: true,
     ...actual,
@@ -46,20 +46,20 @@ const ILCD_ZH_FILE = referenceFile('ilcd-classification', 'zh');
 const FLOW_EN_FILE = referenceFile('ilcd-flow-categorization', 'en');
 
 describe('Classifications API (src/services/classifications/api.ts)', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    const actual = jest.requireActual('@/services/referenceResources/resolver');
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    const actual = await vi.importActual<any>('@/services/referenceResources/resolver');
     mockResolveReferenceResource.mockReset();
     mockResolveReferenceResource.mockImplementation(actual.resolveReferenceResource);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('returns a failure payload when classification localization is explicitly missing', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     mockResolveReferenceResource.mockReturnValue({
       status: 'missing',
       resourceId: 'isic',
@@ -216,7 +216,7 @@ describe('Classifications API (src/services/classifications/api.ts)', () => {
   });
 
   it('fails closed when the localized classification asset cannot be loaded', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetCachedOrFetchClassificationFileData
       .mockResolvedValueOnce({
         CategorySystem: {
@@ -420,7 +420,7 @@ describe('Classifications API (src/services/classifications/api.ts)', () => {
   });
 
   it('returns an empty failure payload when ISIC classification file data cannot be loaded', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetCachedOrFetchClassificationFileData.mockResolvedValueOnce(null);
 
     const result = await getILCDClassification('Process', 'zh', ['proc-1']);
@@ -431,7 +431,7 @@ describe('Classifications API (src/services/classifications/api.ts)', () => {
   });
 
   it('returns an empty failure payload when classification file data cannot be loaded', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetCachedOrFetchClassificationFileData.mockResolvedValue(null);
 
     const result = await getILCDClassification('Source', 'en', ['all']);
@@ -528,7 +528,7 @@ describe('Classifications API (src/services/classifications/api.ts)', () => {
   });
 
   it('returns a failure payload when the base flow categorization file cannot be loaded', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetCachedOrFetchClassificationFileData.mockResolvedValue(null);
 
     await expect(getILCDFlowCategorization('en', ['all'])).resolves.toEqual({
@@ -543,8 +543,8 @@ describe('Classifications API (src/services/classifications/api.ts)', () => {
   });
 
   it('returns a failure payload when flow categorization localization is explicitly missing', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     mockResolveReferenceResource.mockReturnValue({
       status: 'missing',
       resourceId: 'ilcd-flow-categorization',
@@ -597,7 +597,7 @@ describe('Classifications API (src/services/classifications/api.ts)', () => {
   });
 
   it('fails closed when the localized flow categorization asset cannot be loaded', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetCachedOrFetchClassificationFileData
       .mockResolvedValueOnce({
         CategorySystem: {
@@ -669,7 +669,7 @@ describe('Classifications API (src/services/classifications/api.ts)', () => {
   });
 
   it('propagates a localized resource failure from getILCDFlowCategorizationAll', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetCachedOrFetchClassificationFileData
       .mockResolvedValueOnce({
         CategorySystem: {

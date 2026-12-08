@@ -1,8 +1,8 @@
-const mockRpc = jest.fn();
-const mockGetSession = jest.fn();
-const mockInvoke = jest.fn();
+const mockRpc = vi.fn();
+const mockGetSession = vi.fn();
+const mockInvoke = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     rpc: (...args: unknown[]) => mockRpc(...args),
     auth: { getSession: (...args: unknown[]) => mockGetSession(...args) },
@@ -17,7 +17,7 @@ import {
 } from '@/services/openDataCatalog/api';
 
 describe('Open Data catalog service', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('maps the catalog query contract to the public RPC', async () => {
     mockRpc.mockResolvedValue({ data: [], error: null });
@@ -51,7 +51,7 @@ describe('Open Data catalog service', () => {
   });
 
   it('maps rows, totals, empty results, and RPC errors', async () => {
-    const mapRows = jest.fn(async (rows) => rows.map((row: any) => row.id));
+    const mapRows = vi.fn(async (rows) => rows.map((row: any) => row.id));
     mockRpc
       .mockResolvedValueOnce({ data: [{ id: 'one', total_count: '3' }], error: null })
       .mockResolvedValueOnce({ data: [], error: null })

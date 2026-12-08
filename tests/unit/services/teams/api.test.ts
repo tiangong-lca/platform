@@ -13,33 +13,33 @@ import {
   updateTeamRank,
 } from '@/services/teams/api';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
-    from: jest.fn(),
-    rpc: jest.fn(),
+    from: vi.fn(),
+    rpc: vi.fn(),
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
     functions: {
-      invoke: jest.fn(),
+      invoke: vi.fn(),
     },
   },
 }));
 
-jest.mock('@/services/roles/api', () => ({
-  getTeamRoles: jest.fn(),
-  getUserIdsByTeamIds: jest.fn(),
+vi.mock('@/services/roles/api', () => ({
+  getTeamRoles: vi.fn(),
+  getUserIdsByTeamIds: vi.fn(),
 }));
 
-jest.mock('@/services/users/api', () => ({
-  getUserEmailByUserIds: jest.fn(),
-  findTeamInvitableUserByEmail: jest.fn(),
+vi.mock('@/services/users/api', () => ({
+  getUserEmailByUserIds: vi.fn(),
+  findTeamInvitableUserByEmail: vi.fn(),
 }));
 
-const { supabase } = jest.requireMock('@/services/supabase');
-const { getTeamRoles, getUserIdsByTeamIds } = jest.requireMock('@/services/roles/api');
+const { supabase } = await vi.importMock<any>('@/services/supabase');
+const { getTeamRoles, getUserIdsByTeamIds } = await vi.importMock<any>('@/services/roles/api');
 const { findTeamInvitableUserByEmail, getUserEmailByUserIds } =
-  jest.requireMock('@/services/users/api');
+  await vi.importMock<any>('@/services/users/api');
 
 const createQueryBuilder = (
   resolvedValue: {
@@ -52,12 +52,12 @@ const createQueryBuilder = (
     count: resolvedValue.count,
     data: resolvedValue.data,
     error: resolvedValue.error ?? null,
-    select: jest.fn().mockReturnThis(),
-    eq: jest.fn().mockReturnThis(),
-    gt: jest.fn().mockReturnThis(),
-    order: jest.fn().mockReturnThis(),
-    or: jest.fn().mockReturnThis(),
-    range: jest.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    gt: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    or: vi.fn().mockReturnThis(),
+    range: vi.fn().mockReturnThis(),
     then: (resolve: any, reject?: any) =>
       Promise.resolve({
         data: resolvedValue.data,
@@ -73,7 +73,7 @@ const createTeamsQueryBuilder = createQueryBuilder;
 
 describe('teams api task-4 boundaries', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     supabase.rpc.mockReset();
     supabase.auth.getSession.mockResolvedValue({
       data: {

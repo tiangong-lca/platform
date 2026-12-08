@@ -1,18 +1,19 @@
+import type { Mock } from 'vitest';
 /**
  * Tests for classifications service utility functions
  * Path: src/services/classifications/util.ts
  */
 
-const mockDecompressGzipData = jest.fn();
-const mockGetAllCachedKeys = jest.fn();
-const mockGetCachedJsonEntry = jest.fn();
-const mockGetLocalStorageJson = jest.fn();
-const mockInitIndexedDbStore = jest.fn();
-const mockPutCachedJsonEntry = jest.fn();
-const mockSetLocalStorageJson = jest.fn();
-const mockSha256Hex = jest.fn();
+const mockDecompressGzipData = vi.fn();
+const mockGetAllCachedKeys = vi.fn();
+const mockGetCachedJsonEntry = vi.fn();
+const mockGetLocalStorageJson = vi.fn();
+const mockInitIndexedDbStore = vi.fn();
+const mockPutCachedJsonEntry = vi.fn();
+const mockSetLocalStorageJson = vi.fn();
+const mockSha256Hex = vi.fn();
 
-jest.mock('@/services/general/browserResourceCache', () => ({
+vi.mock('@/services/general/browserResourceCache', () => ({
   __esModule: true,
   decompressGzipData: (...args: any[]) => mockDecompressGzipData(...args),
   getAllCachedKeys: (...args: any[]) => mockGetAllCachedKeys(...args),
@@ -41,8 +42,8 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   const originalFetch = global.fetch;
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    global.fetch = jest.fn() as any;
+    vi.clearAllMocks();
+    global.fetch = vi.fn() as any;
     mockSha256Hex.mockResolvedValue('unmanaged-digest');
   });
 
@@ -151,12 +152,11 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
     ).toThrow('Localized classification is missing a label for root.');
   });
 
-  it('keeps the deprecated Chinese helper as an alias of localized label generation', () => {
+  it('keeps the deprecated Chinese helper as an alias of localized label generation', async () => {
     const legacyGenClass = (
-      jest.requireActual('@/services/classifications/util') as Record<
-        string,
-        (...args: any[]) => unknown
-      >
+      await vi.importActual<Record<string, (...args: any[]) => unknown>>(
+        '@/services/classifications/util',
+      )
     )['genClassZH'];
 
     expect(
@@ -176,7 +176,7 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('returns cached classification file names from IndexedDB', async () => {
-    const db = { close: jest.fn() };
+    const db = { close: vi.fn() };
     mockInitIndexedDbStore.mockResolvedValue(db);
     mockGetAllCachedKeys.mockResolvedValue(['one.json.gz', 'two.json.gz']);
 
@@ -189,7 +189,7 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('returns an empty file list and logs when cache listing fails', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockInitIndexedDbStore.mockRejectedValue(new Error('db failed'));
 
     await expect(getCachedClassificationFileList()).resolves.toEqual([]);
@@ -198,7 +198,7 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('returns cached classification file data when present', async () => {
-    const db = { close: jest.fn() };
+    const db = { close: vi.fn() };
     mockInitIndexedDbStore.mockResolvedValue(db);
     mockGetCachedJsonEntry.mockResolvedValue({ data: { hello: 'world' } });
 
@@ -276,7 +276,7 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('returns null and logs when reading cached classification file data fails', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockInitIndexedDbStore.mockRejectedValue(new Error('db failed'));
 
     await expect(getCachedClassificationFileData('file.json.gz')).resolves.toBeNull();
@@ -285,10 +285,10 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('downloads, decompresses, parses, and stores a classification file', async () => {
-    const db = { close: jest.fn() };
-    (global.fetch as jest.Mock).mockResolvedValue({
+    const db = { close: vi.fn() };
+    (global.fetch as Mock).mockResolvedValue({
       ok: true,
-      arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(8)),
+      arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
     });
     mockDecompressGzipData.mockResolvedValue(JSON.stringify({ ok: true }));
     mockInitIndexedDbStore.mockResolvedValue(db);
@@ -311,7 +311,7 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
     const fetchResult = new Promise((resolve) => {
       releaseFetch = resolve;
     });
-    (global.fetch as jest.Mock).mockReturnValue(fetchResult);
+    (global.fetch as Mock).mockReturnValue(fetchResult);
     mockDecompressGzipData.mockResolvedValue(JSON.stringify({ shared: true }));
     mockInitIndexedDbStore.mockResolvedValue('db');
 
@@ -322,7 +322,7 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
     releaseFetch({
       ok: true,
-      arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(8)),
+      arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
     });
 
     await expect(Promise.all([first, second])).resolves.toEqual([true, true]);
@@ -330,12 +330,12 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('clears a failed classification flight so a later caller can retry', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    (global.fetch as jest.Mock)
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    (global.fetch as Mock)
       .mockRejectedValueOnce(new Error('network failed'))
       .mockResolvedValueOnce({
         ok: true,
-        arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(8)),
+        arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
       });
     mockDecompressGzipData.mockResolvedValue(JSON.stringify({ retried: true }));
     mockInitIndexedDbStore.mockResolvedValue('db');
@@ -353,9 +353,9 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
     const asset = resource.runtimeAssets.en!;
     const gzipBytes = new ArrayBuffer(8);
     const json = JSON.stringify({ ok: true });
-    (global.fetch as jest.Mock).mockResolvedValue({
+    (global.fetch as Mock).mockResolvedValue({
       ok: true,
-      arrayBuffer: jest.fn().mockResolvedValue(gzipBytes),
+      arrayBuffer: vi.fn().mockResolvedValue(gzipBytes),
     });
     mockSha256Hex
       .mockResolvedValueOnce(asset.gzipDigest.value)
@@ -374,11 +374,11 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('rejects a managed reference asset from the wrong cache scope', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const locationAsset = getReferenceResourceDefinition('ilcd-locations').runtimeAssets.en!;
-    (global.fetch as jest.Mock).mockResolvedValue({
+    (global.fetch as Mock).mockResolvedValue({
       ok: true,
-      arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(8)),
+      arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
     });
 
     await expect(cacheAndDecompressClassificationFile(locationAsset.fileName)).resolves.toBe(false);
@@ -394,11 +394,11 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('rejects a managed classification asset whose decompressed JSON digest differs', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const asset = getReferenceResourceDefinition('cpc').runtimeAssets.en!;
-    (global.fetch as jest.Mock).mockResolvedValue({
+    (global.fetch as Mock).mockResolvedValue({
       ok: true,
-      arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(8)),
+      arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
     });
     mockSha256Hex
       .mockResolvedValueOnce(asset.gzipDigest.value)
@@ -417,11 +417,11 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('fails closed before parsing when a managed classification gzip digest differs', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const asset = getReferenceResourceDefinition('cpc').runtimeAssets.en!;
-    (global.fetch as jest.Mock).mockResolvedValue({
+    (global.fetch as Mock).mockResolvedValue({
       ok: true,
-      arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(8)),
+      arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
     });
     mockSha256Hex.mockResolvedValue('0'.repeat(64));
 
@@ -432,8 +432,8 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('returns false when the remote classification file is missing', async () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    (global.fetch as jest.Mock).mockResolvedValue({ ok: false });
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    (global.fetch as Mock).mockResolvedValue({ ok: false });
 
     await expect(cacheAndDecompressClassificationFile('missing.json.gz')).resolves.toBe(false);
     expect(consoleWarnSpy).toHaveBeenCalled();
@@ -441,8 +441,8 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   });
 
   it('returns false when caching a classification file throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    (global.fetch as jest.Mock).mockRejectedValue(new Error('network failed'));
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    (global.fetch as Mock).mockRejectedValue(new Error('network failed'));
 
     await expect(cacheAndDecompressClassificationFile('broken.json.gz')).resolves.toBe(false);
     expect(consoleErrorSpy).toHaveBeenCalled();
@@ -464,9 +464,9 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
     mockGetCachedJsonEntry
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({ data: { value: 2 } });
-    (global.fetch as jest.Mock).mockResolvedValue({
+    (global.fetch as Mock).mockResolvedValue({
       ok: true,
-      arrayBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(8)),
+      arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
     });
     mockDecompressGzipData.mockResolvedValue(JSON.stringify({ value: 2 }));
 
@@ -479,7 +479,7 @@ describe('Classifications Util (src/services/classifications/util.ts)', () => {
   it('returns null when a missing cached file also fails to download', async () => {
     mockInitIndexedDbStore.mockResolvedValue('db');
     mockGetCachedJsonEntry.mockResolvedValue(null);
-    (global.fetch as jest.Mock).mockResolvedValue({ ok: false });
+    (global.fetch as Mock).mockResolvedValue({ ok: false });
 
     await expect(getCachedOrFetchClassificationFileData('missing.json.gz')).resolves.toBeNull();
   });

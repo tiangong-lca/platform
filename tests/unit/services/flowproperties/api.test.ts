@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 /**
  * Tests for flowproperties service API functions
  * Path: src/services/flowproperties/api.ts
@@ -10,9 +11,9 @@
  * - getFlowpropertyTablePgroongaSearch: Full-text search for flow properties
  */
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
-  createFlowProperty: jest.fn(),
+  createFlowProperty: vi.fn(),
 }));
 
 import {
@@ -28,58 +29,91 @@ import {
   getReferenceUnitGroups,
   updateFlowproperties,
 } from '@/services/flowproperties/api';
-import { createMockSession, createQueryBuilder } from '../../../helpers/mockBuilders';
+import { createMockSession } from '../../../helpers/mockBuilders';
+
+const createQueryBuilder = <T>(resolvedValue: T) => {
+  const builder: any = {};
+  const chain = () =>
+    vi.fn((...args: unknown[]) => {
+      void args;
+      return builder;
+    });
+  builder.select = chain();
+  builder.order = chain();
+  builder.range = chain();
+  builder.eq = chain();
+  builder.neq = chain();
+  builder.filter = chain();
+  builder.gte = chain();
+  builder.lte = chain();
+  builder.gt = chain();
+  builder.lt = chain();
+  builder.limit = chain();
+  builder.or = chain();
+  builder.ilike = chain();
+  builder.single = vi.fn(async () => resolvedValue);
+  builder.insert = chain();
+  builder.update = chain();
+  builder.delete = chain();
+  builder.upsert = chain();
+  builder.in = chain();
+  builder.then = ((onfulfilled: any, onrejected: any) =>
+    Promise.resolve(resolvedValue).then(onfulfilled, onrejected)) as PromiseLike<T>['then'];
+  return builder;
+};
 import { mockILCDClassificationResponse, mockMultilingualText } from '../../../helpers/testData';
 
 // Mock dependencies
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
-    from: jest.fn(),
+    from: vi.fn(),
     functions: {
-      invoke: jest.fn(),
+      invoke: vi.fn(),
     },
-    rpc: jest.fn(),
+    rpc: vi.fn(),
   },
 }));
 
-jest.mock('@/services/flowproperties/util', () => ({
-  genFlowpropertyJsonOrdered: jest.fn(),
+vi.mock('@/services/flowproperties/util', () => ({
+  genFlowpropertyJsonOrdered: vi.fn(),
 }));
 
-jest.mock('@/services/general/util', () => ({
-  classificationToString: jest.fn(),
-  genLocalizedClassification: jest.fn(),
-  getLangText: jest.fn(),
-  jsonToList: jest.fn(),
+vi.mock('@/services/general/util', () => ({
+  classificationToString: vi.fn(),
+  genLocalizedClassification: vi.fn(),
+  getLangText: vi.fn(),
+  jsonToList: vi.fn(),
 }));
 
-jest.mock('@/services/classifications/cache', () => ({
-  getCachedClassificationData: jest.fn(),
+vi.mock('@/services/classifications/cache', () => ({
+  getCachedClassificationData: vi.fn(),
   ilcdCache: {
-    get: jest.fn(),
-    set: jest.fn(),
-    clear: jest.fn(),
+    get: vi.fn(),
+    set: vi.fn(),
+    clear: vi.fn(),
   },
 }));
 
-jest.mock('@/services/general/api', () => ({
-  attachLangNormalizationMetadata: jest.fn(),
-  buildLangNormalizationMetadata: jest.fn(),
-  getDataDetail: jest.fn(),
-  getTeamIdByUserId: jest.fn(),
-  invokeDatasetCommand: jest.fn(),
-  invokeDatasetCreateVersion: jest.fn(),
-  normalizeLangPayloadForSave: jest.fn(),
+vi.mock('@/services/general/api', () => ({
+  attachLangNormalizationMetadata: vi.fn(),
+  buildLangNormalizationMetadata: vi.fn(),
+  getDataDetail: vi.fn(),
+  getTeamIdByUserId: vi.fn(),
+  invokeDatasetCommand: vi.fn(),
+  invokeDatasetCreateVersion: vi.fn(),
+  normalizeLangPayloadForSave: vi.fn(),
 }));
 
-const { supabase } = jest.requireMock('@/services/supabase');
-const { genFlowpropertyJsonOrdered } = jest.requireMock('@/services/flowproperties/util');
+const { supabase } = await vi.importMock<any>('@/services/supabase');
+const { genFlowpropertyJsonOrdered } = await vi.importMock<any>('@/services/flowproperties/util');
 const { getLangText, classificationToString, jsonToList, genLocalizedClassification } =
-  jest.requireMock('@/services/general/util');
-const { getCachedClassificationData } = jest.requireMock('@/services/classifications/cache');
+  await vi.importMock<any>('@/services/general/util');
+const { getCachedClassificationData } = await vi.importMock<any>(
+  '@/services/classifications/cache',
+);
 const {
   attachLangNormalizationMetadata,
   buildLangNormalizationMetadata,
@@ -88,8 +122,8 @@ const {
   invokeDatasetCommand,
   invokeDatasetCreateVersion,
   normalizeLangPayloadForSave,
-} = jest.requireMock('@/services/general/api');
-const { createFlowProperty: mockCreateFlowProperty } = jest.requireMock(
+} = await vi.importMock<any>('@/services/general/api');
+const { createFlowProperty: mockCreateFlowProperty } = await vi.importMock<any>(
   '@tiangong-lca/tidas-sdk/core',
 );
 
@@ -97,7 +131,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
   const mockSession = createMockSession('user-123', 'test-token');
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     supabase.auth.getSession.mockResolvedValue(mockSession);
     invokeDatasetCommand.mockResolvedValue({
       data: [],
@@ -125,7 +159,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     attachLangNormalizationMetadata.mockImplementation((result: any) => result);
     // Setup default SDK mock behavior
     mockCreateFlowProperty.mockReturnValue({
-      validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+      validateEnhanced: vi.fn().mockReturnValue({ success: true }),
     });
   });
 
@@ -135,7 +169,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
       const mockData = { flowPropertiesInformation: {} };
       const mockOrderedData = { ordered: true };
       const mockResult = { data: [{ id: mockId }], error: null };
-      const mockValidateEnhanced = jest.fn().mockReturnValue({ success: true });
+      const mockValidateEnhanced = vi.fn().mockReturnValue({ success: true });
 
       genFlowpropertyJsonOrdered.mockReturnValue(mockOrderedData);
       mockCreateFlowProperty.mockReturnValue({
@@ -165,7 +199,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should handle validation failure', async () => {
-      const mockValidateEnhanced = jest.fn().mockReturnValue({ success: false });
+      const mockValidateEnhanced = vi.fn().mockReturnValue({ success: false });
       genFlowpropertyJsonOrdered.mockReturnValue({});
       mockCreateFlowProperty.mockReturnValue({
         validateEnhanced: mockValidateEnhanced,
@@ -307,7 +341,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
         status: 200,
         statusText: 'OK',
       };
-      const mockValidateEnhanced = jest.fn().mockReturnValue({ success: true });
+      const mockValidateEnhanced = vi.fn().mockReturnValue({ success: true });
 
       genFlowpropertyJsonOrdered.mockReturnValue(mockOrderedData);
       mockCreateFlowProperty.mockReturnValue({
@@ -336,7 +370,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     it('should handle edge function error', async () => {
       genFlowpropertyJsonOrdered.mockReturnValue({});
       mockCreateFlowProperty.mockReturnValue({
-        validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+        validateEnhanced: vi.fn().mockReturnValue({ success: true }),
       });
 
       const mockError = { message: 'Update failed', code: 'FUNCTION_ERROR', details: '', hint: '' };
@@ -362,7 +396,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     it('should return undefined when no session is available', async () => {
       genFlowpropertyJsonOrdered.mockReturnValue({});
       mockCreateFlowProperty.mockReturnValue({
-        validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+        validateEnhanced: vi.fn().mockReturnValue({ success: true }),
       });
       invokeDatasetCommand.mockResolvedValue(undefined);
 
@@ -824,7 +858,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should log query errors and keep transformed response when data is present', async () => {
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
       supabase.rpc.mockResolvedValueOnce({
         data: [latestFlowpropertyRow({ id: 'fp-warning', total_count: 1 })],
         error: { message: 'Query warning' },
@@ -838,7 +872,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should fallback gracefully when english mapping throws', async () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       supabase.rpc.mockResolvedValueOnce({
         data: [latestFlowpropertyRow({ id: 'fp-error', total_count: 1 })],
         error: null,
@@ -860,7 +894,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should fallback to id-only rows when zh table mapping throws', async () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       supabase.rpc.mockResolvedValueOnce({
         data: [latestFlowpropertyRow({ id: 'fp-zh-bad', total_count: 1 })],
         error: null,
@@ -1180,7 +1214,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should handle search error', async () => {
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
       const mockError = { message: 'Search error' };
       supabase.rpc.mockResolvedValue({ data: null, error: mockError });
 
@@ -1331,7 +1365,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should fallback to id-only rows when english search mapping throws', async () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       supabase.rpc.mockResolvedValue({
         data: [
@@ -1499,7 +1533,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should fallback to id-only rows when zh search mapping throws', async () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       supabase.rpc.mockResolvedValue({
         data: [
           {
@@ -1714,7 +1748,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     const validId = 'abcdef12-3456-7890-abcd-ef1234567890';
 
     it('should return matching unit group for id and version', async () => {
-      const mockEqVersion = jest.fn().mockResolvedValue({
+      const mockEqVersion = vi.fn().mockResolvedValue({
         data: [
           {
             id: validId,
@@ -1727,8 +1761,8 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
           },
         ],
       });
-      const mockEqId = jest.fn().mockReturnValue({ eq: mockEqVersion });
-      const mockSelect = jest.fn().mockReturnValue({ eq: mockEqId });
+      const mockEqId = vi.fn().mockReturnValue({ eq: mockEqVersion });
+      const mockSelect = vi.fn().mockReturnValue({ eq: mockEqId });
 
       supabase.from.mockReturnValueOnce({ select: mockSelect });
 
@@ -1748,11 +1782,11 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should fallback to latest version when specific version missing', async () => {
-      const mockMissingVersion = jest.fn().mockResolvedValue({ data: [] });
-      const mockEqIdFirst = jest.fn().mockReturnValue({ eq: mockMissingVersion });
-      const mockSelectFirst = jest.fn().mockReturnValue({ eq: mockEqIdFirst });
+      const mockMissingVersion = vi.fn().mockResolvedValue({ data: [] });
+      const mockEqIdFirst = vi.fn().mockReturnValue({ eq: mockMissingVersion });
+      const mockSelectFirst = vi.fn().mockReturnValue({ eq: mockEqIdFirst });
 
-      const mockRange = jest.fn().mockResolvedValue({
+      const mockRange = vi.fn().mockResolvedValue({
         data: [
           {
             id: validId,
@@ -1765,9 +1799,9 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
           },
         ],
       });
-      const mockOrder = jest.fn().mockReturnValue({ range: mockRange });
-      const mockEqIdSecond = jest.fn().mockReturnValue({ order: mockOrder });
-      const mockSelectSecond = jest.fn().mockReturnValue({ eq: mockEqIdSecond });
+      const mockOrder = vi.fn().mockReturnValue({ range: mockRange });
+      const mockEqIdSecond = vi.fn().mockReturnValue({ order: mockOrder });
+      const mockSelectSecond = vi.fn().mockReturnValue({ eq: mockEqIdSecond });
 
       supabase.from
         .mockReturnValueOnce({ select: mockSelectFirst })
@@ -1797,7 +1831,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should fetch latest version when version format is invalid', async () => {
-      const mockRange = jest.fn().mockResolvedValue({
+      const mockRange = vi.fn().mockResolvedValue({
         data: [
           {
             id: validId,
@@ -1810,9 +1844,9 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
           },
         ],
       });
-      const mockOrder = jest.fn().mockReturnValue({ range: mockRange });
-      const mockEq = jest.fn().mockReturnValue({ order: mockOrder });
-      const mockSelect = jest.fn().mockReturnValue({ eq: mockEq });
+      const mockOrder = vi.fn().mockReturnValue({ range: mockRange });
+      const mockEq = vi.fn().mockReturnValue({ order: mockOrder });
+      const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
 
       supabase.from.mockReturnValueOnce({ select: mockSelect });
 
@@ -1833,14 +1867,14 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should return failure when no version can be resolved', async () => {
-      const mockMissingVersion = jest.fn().mockResolvedValue({ data: [] });
-      const mockEqIdFirst = jest.fn().mockReturnValue({ eq: mockMissingVersion });
-      const mockSelectFirst = jest.fn().mockReturnValue({ eq: mockEqIdFirst });
+      const mockMissingVersion = vi.fn().mockResolvedValue({ data: [] });
+      const mockEqIdFirst = vi.fn().mockReturnValue({ eq: mockMissingVersion });
+      const mockSelectFirst = vi.fn().mockReturnValue({ eq: mockEqIdFirst });
 
-      const mockRange = jest.fn().mockResolvedValue({ data: [] });
-      const mockOrder = jest.fn().mockReturnValue({ range: mockRange });
-      const mockEqIdSecond = jest.fn().mockReturnValue({ order: mockOrder });
-      const mockSelectSecond = jest.fn().mockReturnValue({ eq: mockEqIdSecond });
+      const mockRange = vi.fn().mockResolvedValue({ data: [] });
+      const mockOrder = vi.fn().mockReturnValue({ range: mockRange });
+      const mockEqIdSecond = vi.fn().mockReturnValue({ order: mockOrder });
+      const mockSelectSecond = vi.fn().mockReturnValue({ eq: mockEqIdSecond });
 
       supabase.from
         .mockReturnValueOnce({ select: mockSelectFirst })
@@ -1855,7 +1889,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
     });
 
     it('should use placeholder fields when the resolved unit group omits optional reference values', async () => {
-      const mockEqVersion = jest.fn().mockResolvedValue({
+      const mockEqVersion = vi.fn().mockResolvedValue({
         data: [
           {
             id: validId,
@@ -1863,8 +1897,8 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
           },
         ],
       });
-      const mockEqId = jest.fn().mockReturnValue({ eq: mockEqVersion });
-      const mockSelect = jest.fn().mockReturnValue({ eq: mockEqId });
+      const mockEqId = vi.fn().mockReturnValue({ eq: mockEqVersion });
+      const mockSelect = vi.fn().mockReturnValue({ eq: mockEqId });
 
       supabase.from.mockReturnValueOnce({ select: mockSelect });
 
@@ -1892,18 +1926,17 @@ describe('flowproperty server classification query contract', () => {
     datasetFilters: { datasetId: 'id-filter' },
   };
   const filters = { ...params.datasetFilters, classification: params.classification };
-  let rpc: jest.SpiedFunction<(...args: any[]) => any>;
-  let session: jest.SpiedFunction<(...args: any[]) => any>;
+  let rpc: MockInstance<(...args: any[]) => any>;
+  let session: MockInstance<(...args: any[]) => any>;
   beforeEach(() => {
-    const { supabase } = jest.requireMock('@/services/supabase');
-    rpc = jest.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
-    session = jest
+    rpc = vi.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
+    session = vi
       .spyOn(supabase.auth, 'getSession')
       .mockResolvedValue({ data: { session: { user: { id: 'actor' }, access_token: 'token' } } });
   });
   afterEach(() => {
-    rpc.mockRestore();
-    session.mockRestore();
+    rpc?.mockRestore();
+    session?.mockRestore();
   });
 
   it('filters ordinary pages before count through the dataset catalog facade', async () => {
@@ -1919,8 +1952,7 @@ describe('flowproperty server classification query contract', () => {
       ],
       error: null,
     });
-    const api = require('@/services/flowproperties/api');
-    const result = await api.getFlowpropertyTableAll(
+    const result = await getFlowpropertyTableAll(
       params,
       { modifiedAt: 'ascend' },
       'en',
@@ -1949,8 +1981,7 @@ describe('flowproperty server classification query contract', () => {
   });
 
   it('passes complete filters to lexical search and keeps page inputs', async () => {
-    const api = require('@/services/flowproperties/api');
-    await api.getFlowpropertyTablePgroongaSearch(
+    await getFlowpropertyTablePgroongaSearch(
       params,
       'en',
       'my',
@@ -1970,8 +2001,7 @@ describe('flowproperty server classification query contract', () => {
   });
 
   it('passes complete filters to UUID server pagination', async () => {
-    const api = require('@/services/flowproperties/api');
-    await api.getFlowpropertyTableUuidMentionSearch(
+    await getFlowpropertyTableUuidMentionSearch(
       params,
       'en',
       'my',
@@ -1991,20 +2021,10 @@ describe('flowproperty server classification query contract', () => {
   });
 
   it('passes complete filters to hybrid search without filtering one returned page locally', async () => {
-    const api = require('@/services/flowproperties/api');
-    const { supabase } = jest.requireMock('@/services/supabase');
-    const invoke = jest
+    const invoke = vi
       .spyOn(supabase.functions, 'invoke')
       .mockResolvedValue({ data: [], error: null });
-    await api.flowproperty_hybrid_search(
-      params,
-      'en',
-      'my',
-      'query',
-      { datasetId: 'old' },
-      'all',
-      '',
-    );
+    await flowproperty_hybrid_search(params, 'en', 'my', 'query', { datasetId: 'old' }, 'all', '');
     expect(invoke).toHaveBeenCalledWith(
       'flowproperty_hybrid_search',
       expect.objectContaining({
@@ -2019,8 +2039,7 @@ describe('flowproperty server classification query contract', () => {
   });
 
   it('preserves open-data publication/source scope together with classification', async () => {
-    const api = require('@/services/flowproperties/api');
-    await api.getFlowpropertyTableAll(params, {}, 'en', 'tg', '', 'all', true);
+    await getFlowpropertyTableAll(params, {}, 'en', 'tg', '', 'all', true);
     expect(rpc).toHaveBeenCalledWith(
       'search_open_data_catalog',
       expect.objectContaining({

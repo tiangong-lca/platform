@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /**
  * Tests for flow utility functions
  * Path: src/services/flows/util.ts
@@ -11,16 +12,17 @@ import {
   genFlowNameJson,
   genFlowPropertyTabTableData,
 } from '@/services/flows/util';
+import { getLangJson } from '@/services/general/util';
 
 // Mock dependencies
-jest.mock('@/services/general/util', () => ({
-  classificationToJsonList: jest.fn((data) => data),
-  classificationToStringList: jest.fn((data) => data),
-  convertToUTCISOString: jest.fn((dateStr) => dateStr || ''),
-  formatDateTime: jest.fn((date) => date.toISOString()),
-  getLangJson: jest.fn((data) => data),
-  getLangList: jest.fn((data) => (Array.isArray(data) ? data : data ? [data] : [])),
-  getLangText: jest.fn((data, lang) => {
+vi.mock('@/services/general/util', () => ({
+  classificationToJsonList: vi.fn((data) => data),
+  classificationToStringList: vi.fn((data) => data),
+  convertToUTCISOString: vi.fn((dateStr) => dateStr || ''),
+  formatDateTime: vi.fn((date) => date.toISOString()),
+  getLangJson: vi.fn((data) => data),
+  getLangList: vi.fn((data) => (Array.isArray(data) ? data : data ? [data] : [])),
+  getLangText: vi.fn((data, lang) => {
     if (!data) return '-';
     if (Array.isArray(data)) {
       const item = data.find((d) => d?.['@xml:lang'] === lang);
@@ -28,13 +30,13 @@ jest.mock('@/services/general/util', () => ({
     }
     return data?.['#text'] || data || '-';
   }),
-  jsonToList: jest.fn((data) => (Array.isArray(data) ? data : data ? [data] : [])),
-  removeEmptyObjects: jest.fn((obj) => obj),
+  jsonToList: vi.fn((data) => (Array.isArray(data) ? data : data ? [data] : [])),
+  removeEmptyObjects: vi.fn((obj) => obj),
 }));
 
 // Mock tidas-sdk module
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
-  createFlow: jest.fn((data) => data),
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
+  createFlow: vi.fn((data) => data),
 }));
 
 describe('Flow Utility Functions', () => {
@@ -1566,8 +1568,7 @@ describe('Flow Utility Functions', () => {
     });
 
     it('should expose general comments as arrays in genFlowFromData for form compatibility', () => {
-      const generalUtil = jest.requireMock('@/services/general/util');
-      const getLangJsonMock = generalUtil.getLangJson as jest.Mock;
+      const getLangJsonMock = getLangJson as Mock;
       const originalImplementation = getLangJsonMock.getMockImplementation?.();
       getLangJsonMock.mockImplementation((incoming) => {
         if (!incoming) {

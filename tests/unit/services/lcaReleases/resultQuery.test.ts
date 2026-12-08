@@ -1,7 +1,7 @@
 import { queryPublishedResult } from '@/services/lcaReleases/resultQuery';
-const mockSession = jest.fn();
-const mockInvoke = jest.fn();
-jest.mock('@/services/supabase', () => ({
+const mockSession = vi.fn();
+const mockInvoke = vi.fn();
+vi.mock('@/services/supabase', () => ({
   supabase: {
     auth: { getSession: (...args: unknown[]) => mockSession(...args) },
     functions: { invoke: (...args: unknown[]) => mockInvoke(...args) },

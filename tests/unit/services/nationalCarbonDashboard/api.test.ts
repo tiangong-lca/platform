@@ -1,10 +1,10 @@
-const mockRpc = jest.fn();
-const mockSchema = jest.fn((schema: string) => {
+const mockRpc = vi.fn();
+const mockSchema = vi.fn((schema: string) => {
   void schema;
   return { rpc: mockRpc };
 });
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: { schema: (schema: string) => mockSchema(schema) },
 }));
@@ -71,7 +71,7 @@ const validSnapshot = {
 
 describe('nationalCarbonDashboard organization contribution service', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     clearOrganizationContributionSnapshotCache();
     mockRpc.mockResolvedValue({ data: validSnapshot, error: null });
   });

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   completePasswordRecovery,
   getPasswordRecoveryUser,
@@ -6,11 +7,11 @@ import {
 } from '@/services/auth/recovery';
 import { supabase } from '@/services/supabase';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     auth: {
-      getUser: jest.fn(),
-      onAuthStateChange: jest.fn(),
+      getUser: vi.fn(),
+      onAuthStateChange: vi.fn(),
     },
   },
 }));
@@ -18,8 +19,8 @@ jest.mock('@/services/supabase', () => ({
 const authMock = (
   supabase as unknown as {
     auth: {
-      getUser: jest.Mock;
-      onAuthStateChange: jest.Mock;
+      getUser: Mock;
+      onAuthStateChange: Mock;
     };
   }
 ).auth;
@@ -34,22 +35,22 @@ const recoverySession = (expiresAt?: number) =>
 
 describe('password recovery session helpers', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     sessionStorage.clear();
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('records PASSWORD_RECOVERY and invokes the navigation callback', () => {
-    const subscription = { unsubscribe: jest.fn() };
+    const subscription = { unsubscribe: vi.fn() };
     let authCallback: ((event: string, session: any) => void) | undefined;
     authMock.onAuthStateChange.mockImplementationOnce((callback) => {
       authCallback = callback;
       return { data: { subscription } };
     });
-    const onRecovery = jest.fn();
+    const onRecovery = vi.fn();
 
     expect(subscribeToPasswordRecovery(onRecovery)).toBe(subscription);
     authCallback?.('SIGNED_IN', recoverySession());
@@ -66,7 +67,7 @@ describe('password recovery session helpers', () => {
     const listener = authMock.onAuthStateChange;
     (supabase.auth as any).onAuthStateChange = undefined;
 
-    expect(subscribeToPasswordRecovery(jest.fn())).toBeUndefined();
+    expect(subscribeToPasswordRecovery(vi.fn())).toBeUndefined();
 
     (supabase.auth as any).onAuthStateChange = listener;
   });
@@ -75,7 +76,7 @@ describe('password recovery session helpers', () => {
     const authClient = supabase.auth;
     (supabase as any).auth = undefined;
 
-    expect(subscribeToPasswordRecovery(jest.fn())).toBeUndefined();
+    expect(subscribeToPasswordRecovery(vi.fn())).toBeUndefined();
 
     (supabase as any).auth = authClient;
   });
@@ -83,11 +84,11 @@ describe('password recovery session helpers', () => {
   it('does not fail application bootstrap when an isolated listener mock returns nothing', () => {
     authMock.onAuthStateChange.mockReturnValueOnce(undefined);
 
-    expect(subscribeToPasswordRecovery(jest.fn())).toBeUndefined();
+    expect(subscribeToPasswordRecovery(vi.fn())).toBeUndefined();
   });
 
   it('uses a bounded fallback expiry when the recovery session omits expires_at', () => {
-    jest.spyOn(Date, 'now').mockReturnValueOnce(1_000_000);
+    vi.spyOn(Date, 'now').mockReturnValueOnce(1_000_000);
 
     recordPasswordRecoverySession(recoverySession());
 

@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 /**
  * Tests for sources service API functions
  * Path: src/services/sources/api.ts
@@ -12,9 +13,9 @@
  * - getSourcesByIdsAndVersions: Fetch multiple sources by ID-version pairs (used in Utils/review.tsx)
  */
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
-  createSource: jest.fn(),
+  createSource: vi.fn(),
 }));
 
 import {
@@ -45,53 +46,55 @@ import {
 } from '../../../helpers/testData';
 
 // Mock dependencies
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
-    from: jest.fn(),
+    from: vi.fn(),
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
     functions: {
-      invoke: jest.fn(),
+      invoke: vi.fn(),
     },
-    rpc: jest.fn(),
+    rpc: vi.fn(),
   },
 }));
 
-jest.mock('@/services/general/util', () => ({
-  classificationToString: jest.fn(),
-  genLocalizedClassification: jest.fn(),
-  getLangText: jest.fn(),
-  jsonToList: jest.fn(),
+vi.mock('@/services/general/util', () => ({
+  classificationToString: vi.fn(),
+  genLocalizedClassification: vi.fn(),
+  getLangText: vi.fn(),
+  jsonToList: vi.fn(),
 }));
 
-jest.mock('@/services/classifications/cache', () => ({
-  getCachedClassificationData: jest.fn(),
+vi.mock('@/services/classifications/cache', () => ({
+  getCachedClassificationData: vi.fn(),
   ilcdCache: {
-    get: jest.fn(),
-    set: jest.fn(),
-    clear: jest.fn(),
+    get: vi.fn(),
+    set: vi.fn(),
+    clear: vi.fn(),
   },
 }));
 
-jest.mock('@/services/general/api', () => ({
-  attachLangNormalizationMetadata: jest.fn(),
-  buildLangNormalizationMetadata: jest.fn(),
-  getDataDetail: jest.fn(),
-  getTeamIdByUserId: jest.fn(),
-  invokeDatasetCommand: jest.fn(),
-  invokeDatasetCreateVersion: jest.fn(),
-  normalizeLangPayloadForSave: jest.fn(),
+vi.mock('@/services/general/api', () => ({
+  attachLangNormalizationMetadata: vi.fn(),
+  buildLangNormalizationMetadata: vi.fn(),
+  getDataDetail: vi.fn(),
+  getTeamIdByUserId: vi.fn(),
+  invokeDatasetCommand: vi.fn(),
+  invokeDatasetCreateVersion: vi.fn(),
+  normalizeLangPayloadForSave: vi.fn(),
 }));
 
-jest.mock('@/services/sources/util', () => ({
-  genSourceJsonOrdered: jest.fn(),
+vi.mock('@/services/sources/util', () => ({
+  genSourceJsonOrdered: vi.fn(),
 }));
 
-const { supabase } = jest.requireMock('@/services/supabase');
+const { supabase } = await vi.importMock<any>('@/services/supabase');
 const { classificationToString, genLocalizedClassification, getLangText, jsonToList } =
-  jest.requireMock('@/services/general/util');
-const { getCachedClassificationData } = jest.requireMock('@/services/classifications/cache');
+  await vi.importMock<any>('@/services/general/util');
+const { getCachedClassificationData } = await vi.importMock<any>(
+  '@/services/classifications/cache',
+);
 const {
   attachLangNormalizationMetadata,
   buildLangNormalizationMetadata,
@@ -100,15 +103,15 @@ const {
   invokeDatasetCommand,
   invokeDatasetCreateVersion,
   normalizeLangPayloadForSave,
-} = jest.requireMock('@/services/general/api');
-const { genSourceJsonOrdered } = jest.requireMock('@/services/sources/util');
-const { createSource: mockCreateSource } = jest.requireMock('@tiangong-lca/tidas-sdk/core');
+} = await vi.importMock<any>('@/services/general/api');
+const { genSourceJsonOrdered } = await vi.importMock<any>('@/services/sources/util');
+const { createSource: mockCreateSource } = await vi.importMock<any>('@tiangong-lca/tidas-sdk/core');
 
 describe('Sources API Service (src/services/sources/api.ts)', () => {
   const mockSession = createMockSession('user-123', 'test-token');
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     supabase.auth.getSession.mockResolvedValue(mockSession);
     invokeDatasetCommand.mockResolvedValue({
       data: [],
@@ -136,7 +139,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
     attachLangNormalizationMetadata.mockImplementation((result: any) => result);
     // Setup default SDK mock behavior
     mockCreateSource.mockReturnValue({
-      validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+      validateEnhanced: vi.fn().mockReturnValue({ success: true }),
     });
   });
 
@@ -146,7 +149,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
       const mockData = { sourceDataSet: {} };
       const mockOrderedData = { ordered: true };
       const mockCommandResult = createMockSuccessResponse([{ id: mockId }]);
-      const mockValidateEnhanced = jest.fn().mockReturnValue({ success: true });
+      const mockValidateEnhanced = vi.fn().mockReturnValue({ success: true });
 
       genSourceJsonOrdered.mockReturnValue(mockOrderedData);
       mockCreateSource.mockReturnValue({
@@ -203,7 +206,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
       const mockData = { sourceDataSet: {} };
       const mockOrderedData = { ordered: true };
       const mockCommandResult = createMockSuccessResponse([{ id: mockId }]);
-      const mockValidateEnhanced = jest.fn().mockReturnValue({ success: false });
+      const mockValidateEnhanced = vi.fn().mockReturnValue({ success: false });
 
       genSourceJsonOrdered.mockReturnValue(mockOrderedData);
       mockCreateSource.mockReturnValue({
@@ -235,7 +238,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
 
       genSourceJsonOrdered.mockReturnValue({});
       mockCreateSource.mockReturnValue({
-        validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+        validateEnhanced: vi.fn().mockReturnValue({ success: true }),
       });
 
       invokeDatasetCommand.mockResolvedValue(mockError);
@@ -334,7 +337,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
       const mockVersion = '01.00.000';
       const mockData = { sourceDataSet: {} };
       const mockOrderedData = { ordered: true };
-      const mockValidateEnhanced = jest.fn().mockReturnValue({ success: true });
+      const mockValidateEnhanced = vi.fn().mockReturnValue({ success: true });
       const mockFunctionResult = {
         data: [{ id: mockId, rule_verification: true }],
         error: null,
@@ -399,7 +402,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
 
       genSourceJsonOrdered.mockReturnValue({});
       mockCreateSource.mockReturnValue({
-        validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+        validateEnhanced: vi.fn().mockReturnValue({ success: true }),
       });
       invokeDatasetCommand.mockResolvedValue(undefined);
 
@@ -417,7 +420,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
 
       genSourceJsonOrdered.mockReturnValue({});
       mockCreateSource.mockReturnValue({
-        validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+        validateEnhanced: vi.fn().mockReturnValue({ success: true }),
       });
       invokeDatasetCommand.mockResolvedValue({
         data: null,
@@ -796,7 +799,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
       const mockError = createMockErrorResponse('Query failed');
 
       supabase.rpc.mockResolvedValue(mockError);
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
       const result = await getSourceTableAll(mockPaginationParams, mockSortOrder, 'en', 'tg', []);
 
@@ -819,7 +822,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
         throw new Error('Transformation error');
       });
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await getSourceTableAll(mockPaginationParams, mockSortOrder, 'en', 'tg', []);
 
@@ -836,7 +839,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
         throw new Error('Chinese transformation error');
       });
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await getSourceTableAll(mockPaginationParams, mockSortOrder, 'zh', 'tg', []);
 
@@ -1006,7 +1009,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
       const mockError = { message: 'RPC failed' };
       supabase.rpc.mockResolvedValue({ data: null, error: mockError });
 
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
       await getSourceTablePgroongaSearch(
         mockPaginationParams,
@@ -1092,7 +1095,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
         throw new Error('Transformation error');
       });
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await getSourceTablePgroongaSearch(
         mockPaginationParams,
@@ -1115,7 +1118,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
         throw new Error('Chinese pgroonga transformation error');
       });
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await getSourceTablePgroongaSearch(
         mockPaginationParams,
@@ -1414,12 +1417,11 @@ describe('source server classification query contract', () => {
     datasetFilters: { datasetId: 'id-filter' },
   };
   const filters = { ...params.datasetFilters, classification: params.classification };
-  let rpc: jest.SpiedFunction<(...args: any[]) => any>;
-  let session: jest.SpiedFunction<(...args: any[]) => any>;
+  let rpc: MockInstance<(...args: any[]) => any>;
+  let session: MockInstance<(...args: any[]) => any>;
   beforeEach(() => {
-    const { supabase } = jest.requireMock('@/services/supabase');
-    rpc = jest.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
-    session = jest
+    rpc = vi.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
+    session = vi
       .spyOn(supabase.auth, 'getSession')
       .mockResolvedValue({ data: { session: { user: { id: 'actor' }, access_token: 'token' } } });
   });
@@ -1441,15 +1443,7 @@ describe('source server classification query contract', () => {
       ],
       error: null,
     });
-    const api = require('@/services/sources/api');
-    const result = await api.getSourceTableAll(
-      params,
-      { modifiedAt: 'ascend' },
-      'en',
-      'my',
-      '',
-      'all',
-    );
+    const result = await getSourceTableAll(params, { modifiedAt: 'ascend' }, 'en', 'my', '', 'all');
     expect(rpc).toHaveBeenCalledWith(
       'query_dataset_catalog',
       expect.objectContaining({
@@ -1471,8 +1465,7 @@ describe('source server classification query contract', () => {
   });
 
   it('passes complete filters to lexical search and keeps page inputs', async () => {
-    const api = require('@/services/sources/api');
-    await api.getSourceTablePgroongaSearch(
+    await getSourceTablePgroongaSearch(
       params,
       'en',
       'my',
@@ -1492,8 +1485,7 @@ describe('source server classification query contract', () => {
   });
 
   it('passes complete filters to UUID server pagination', async () => {
-    const api = require('@/services/sources/api');
-    await api.getSourceTableUuidMentionSearch(
+    await getSourceTableUuidMentionSearch(
       params,
       'en',
       'my',
@@ -1513,12 +1505,10 @@ describe('source server classification query contract', () => {
   });
 
   it('passes complete filters to hybrid search without filtering one returned page locally', async () => {
-    const api = require('@/services/sources/api');
-    const { supabase } = jest.requireMock('@/services/supabase');
-    const invoke = jest
+    const invoke = vi
       .spyOn(supabase.functions, 'invoke')
       .mockResolvedValue({ data: [], error: null });
-    await api.source_hybrid_search(params, 'en', 'my', 'query', { datasetId: 'old' }, 'all', '');
+    await source_hybrid_search(params, 'en', 'my', 'query', { datasetId: 'old' }, 'all', '');
     expect(invoke).toHaveBeenCalledWith(
       'source_hybrid_search',
       expect.objectContaining({
@@ -1533,8 +1523,7 @@ describe('source server classification query contract', () => {
   });
 
   it('preserves open-data publication/source scope together with classification', async () => {
-    const api = require('@/services/sources/api');
-    await api.getSourceTableAll(params, {}, 'en', 'tg', '', 'all', true);
+    await getSourceTableAll(params, {}, 'en', 'tg', '', 'all', true);
     expect(rpc).toHaveBeenCalledWith(
       'search_open_data_catalog',
       expect.objectContaining({

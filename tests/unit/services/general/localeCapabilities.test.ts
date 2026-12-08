@@ -58,11 +58,12 @@ describe('localeCapabilities', () => {
     }
   });
 
-  it('derives unsupported authoring and completed native resources from owner registries', () => {
+  it('derives unsupported authoring and completed native resources from owner registries', async () => {
     let isolatedCapabilities: typeof import('@/services/general/localeCapabilities') | undefined;
 
-    jest.doMock('@/services/general/contentLanguageRegistry', () => {
-      const actual = jest.requireActual<
+    vi.resetModules();
+    vi.doMock('@/services/general/contentLanguageRegistry', async () => {
+      const actual = await vi.importActual<
         typeof import('@/services/general/contentLanguageRegistry')
       >('@/services/general/contentLanguageRegistry');
       return {
@@ -78,7 +79,7 @@ describe('localeCapabilities', () => {
         },
       };
     });
-    jest.doMock('@/services/referenceResources/resolver', () => ({
+    vi.doMock('@/services/referenceResources/resolver', () => ({
       resolveReferenceResource: (resourceId: string, requestedLanguage: string) => ({
         status: 'native',
         resourceId,
@@ -90,13 +91,11 @@ describe('localeCapabilities', () => {
     }));
 
     try {
-      jest.isolateModules(() => {
-        isolatedCapabilities = require('@/services/general/localeCapabilities');
-      });
+      isolatedCapabilities = await import('@/services/general/localeCapabilities');
     } finally {
-      jest.dontMock('@/services/general/contentLanguageRegistry');
-      jest.dontMock('@/services/referenceResources/resolver');
-      jest.resetModules();
+      vi.doUnmock('@/services/general/contentLanguageRegistry');
+      vi.doUnmock('@/services/referenceResources/resolver');
+      vi.resetModules();
     }
 
     const english = isolatedCapabilities?.getLocaleCapability('en-US');
@@ -109,10 +108,11 @@ describe('localeCapabilities', () => {
     ).toBe(true);
   });
 
-  it('keeps fallback and unreviewed native reference ownership visible', () => {
+  it('keeps fallback and unreviewed native reference ownership visible', async () => {
     let isolatedCapabilities: typeof import('@/services/general/localeCapabilities') | undefined;
 
-    jest.doMock('@/services/referenceResources/resolver', () => ({
+    vi.resetModules();
+    vi.doMock('@/services/referenceResources/resolver', () => ({
       resolveReferenceResource: (resourceId: string, requestedLanguage: string) =>
         resourceId === 'cpc'
           ? {
@@ -135,12 +135,10 @@ describe('localeCapabilities', () => {
     }));
 
     try {
-      jest.isolateModules(() => {
-        isolatedCapabilities = require('@/services/general/localeCapabilities');
-      });
+      isolatedCapabilities = await import('@/services/general/localeCapabilities');
     } finally {
-      jest.dontMock('@/services/referenceResources/resolver');
-      jest.resetModules();
+      vi.doUnmock('@/services/referenceResources/resolver');
+      vi.resetModules();
     }
 
     const english = isolatedCapabilities?.getLocaleCapability('en-US');
@@ -161,9 +159,10 @@ describe('localeCapabilities', () => {
     ).toBe(true);
   });
 
-  it('fails closed when an app locale has no matching content capability', () => {
-    jest.doMock('@/services/general/contentLanguageRegistry', () => {
-      const actual = jest.requireActual<
+  it('fails closed when an app locale has no matching content capability', async () => {
+    vi.resetModules();
+    vi.doMock('@/services/general/contentLanguageRegistry', async () => {
+      const actual = await vi.importActual<
         typeof import('@/services/general/contentLanguageRegistry')
       >('@/services/general/contentLanguageRegistry');
       return {
@@ -173,14 +172,12 @@ describe('localeCapabilities', () => {
     });
 
     try {
-      jest.isolateModules(() => {
-        expect(() => require('@/services/general/localeCapabilities')).toThrow(
-          'references unknown content language',
-        );
-      });
+      await expect(import('@/services/general/localeCapabilities')).rejects.toThrow(
+        'references unknown content language',
+      );
     } finally {
-      jest.dontMock('@/services/general/contentLanguageRegistry');
-      jest.resetModules();
+      vi.doUnmock('@/services/general/contentLanguageRegistry');
+      vi.resetModules();
     }
   });
 

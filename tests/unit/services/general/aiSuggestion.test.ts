@@ -1,7 +1,7 @@
-const mockGetSession = jest.fn();
-const mockInvoke = jest.fn();
+const mockGetSession = vi.fn();
+const mockInvoke = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     auth: { getSession: (...args: unknown[]) => mockGetSession(...args) },
     functions: { invoke: (...args: unknown[]) => mockInvoke(...args) },
@@ -40,7 +40,7 @@ const completedJob = (overrides: Record<string, unknown> = {}) => ({
 });
 
 beforeEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
   mockGetSession.mockReset();
   mockInvoke.mockReset();
   mockGetSession.mockResolvedValue({
@@ -49,8 +49,8 @@ beforeEach(() => {
 });
 
 it('enqueues, polls, and returns the versioned AI Worker result', async () => {
-  const onTick = jest.fn();
-  const wait = jest.fn().mockResolvedValue(undefined);
+  const onTick = vi.fn();
+  const wait = vi.fn().mockResolvedValue(undefined);
   mockInvoke
     .mockResolvedValueOnce(envelope({ jobId: JOB_ID, status: 'queued' }))
     .mockResolvedValueOnce(envelope({ jobId: JOB_ID, status: 'running', progress: 25 }))
@@ -132,8 +132,8 @@ it.each([
 });
 
 it('uses progressive bounded intervals for queued, running, and stale jobs', async () => {
-  const wait = jest.fn().mockResolvedValue(undefined);
-  const onTick = jest.fn();
+  const wait = vi.fn().mockResolvedValue(undefined);
+  const onTick = vi.fn();
   mockInvoke
     .mockResolvedValueOnce(envelope({ jobId: JOB_ID, status: 'queued' }))
     .mockResolvedValueOnce(envelope({ jobId: JOB_ID, status: 'running' }))
@@ -152,16 +152,16 @@ it('uses progressive bounded intervals for queued, running, and stale jobs', asy
 });
 
 it('uses the default polling timer and interval when no overrides are supplied', async () => {
-  jest.useFakeTimers();
+  vi.useFakeTimers();
   mockInvoke
     .mockResolvedValueOnce(envelope({ jobId: JOB_ID, status: 'queued' }))
     .mockResolvedValueOnce(envelope(completedJob()));
 
   const pending = pollAiSuggestionJob(ACCESS_TOKEN, JOB_ID);
-  await jest.advanceTimersByTimeAsync(AI_SUGGESTION_POLL_INTERVALS_MS[0]);
+  await vi.advanceTimersByTimeAsync(AI_SUGGESTION_POLL_INTERVALS_MS[0]);
 
   await expect(pending).resolves.toEqual(completedResult);
-  jest.useRealTimers();
+  vi.useRealTimers();
 });
 
 it('aborts before issuing another status request', async () => {
@@ -175,8 +175,8 @@ it('aborts before issuing another status request', async () => {
 });
 
 it('times out without sleeping after the timeout boundary', async () => {
-  const wait = jest.fn();
-  const now = jest.fn().mockReturnValueOnce(0).mockReturnValueOnce(10);
+  const wait = vi.fn();
+  const now = vi.fn().mockReturnValueOnce(0).mockReturnValueOnce(10);
   mockInvoke.mockResolvedValue(envelope({ jobId: JOB_ID, status: 'queued' }));
 
   await expect(

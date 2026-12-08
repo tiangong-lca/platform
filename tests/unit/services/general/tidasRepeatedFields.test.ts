@@ -1,4 +1,9 @@
-import { hasTidasReference, mapTidasRepeated } from '@/services/general/tidasRepeatedFields';
+import {
+  firstTidasRepeated,
+  hasTidasReference,
+  mapTidasRepeated,
+  toTidasMultiSelectValue,
+} from '@/services/general/tidasRepeatedFields';
 
 describe('ILCD repeated data boundaries', () => {
   it('keeps singleton and array shapes, including absent and empty values', () => {
@@ -21,10 +26,6 @@ describe('ILCD repeated data boundaries', () => {
 });
 
 it('adapts legacy selection shapes without altering empty or repeated data', () => {
-  const {
-    firstTidasRepeated,
-    toTidasMultiSelectValue,
-  } = require('@/services/general/tidasRepeatedFields');
   expect(firstTidasRepeated([{ '@name': 'a' }, { '@name': 'b' }])).toEqual({ '@name': 'a' });
   expect(firstTidasRepeated({ '@name': 'a' })).toEqual({ '@name': 'a' });
   expect(firstTidasRepeated([])).toBeUndefined();

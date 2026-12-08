@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   buildValidationIssues,
   checkReferences,
@@ -16,19 +17,19 @@ import {
 import { getAppOrigin } from '@/utils/appUrl';
 import modelFixture from '../../data-workflows/fixtures/data/lifeCycleModels/002_check_data_success.json';
 
-const mockCreateContact = jest.fn();
-const mockCreateFlow = jest.fn();
-const mockCreateFlowProperty = jest.fn();
-const mockCreateLifeCycleModel = jest.fn();
-const mockCreateProcess = jest.fn();
-const mockCreateSource = jest.fn();
-const mockCreateUnitGroup = jest.fn();
-const mockGetRefData = jest.fn();
-const mockGetRefDataByIds = jest.fn();
-const mockGetReviewsOfData = jest.fn();
-const mockUpdateDateToReviewState = jest.fn();
+const mockCreateContact = vi.fn();
+const mockCreateFlow = vi.fn();
+const mockCreateFlowProperty = vi.fn();
+const mockCreateLifeCycleModel = vi.fn();
+const mockCreateProcess = vi.fn();
+const mockCreateSource = vi.fn();
+const mockCreateUnitGroup = vi.fn();
+const mockGetRefData = vi.fn();
+const mockGetRefDataByIds = vi.fn();
+const mockGetReviewsOfData = vi.fn();
+const mockUpdateDateToReviewState = vi.fn();
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
   createContact: (...args: any[]) => mockCreateContact(...args),
   createFlow: (...args: any[]) => mockCreateFlow(...args),
@@ -39,7 +40,7 @@ jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
   createUnitGroup: (...args: any[]) => mockCreateUnitGroup(...args),
 }));
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   __esModule: true,
   getRefData: (...args: any[]) => mockGetRefData(...args),
   getRefDataByIds: (...args: any[]) => mockGetRefDataByIds(...args),
@@ -47,57 +48,56 @@ jest.mock('@/services/general/api', () => ({
   updateDateToReviewState: (...args: any[]) => mockUpdateDateToReviewState(...args),
 }));
 
-jest.mock('@/services/lifeCycleModels/api', () => ({
+vi.mock('@/services/lifeCycleModels/api', () => ({
   __esModule: true,
-  getLifeCycleModelDetail: jest.fn(),
+  getLifeCycleModelDetail: vi.fn(),
 }));
 
-jest.mock('@/services/reviews/api', () => ({
+vi.mock('@/services/reviews/api', () => ({
   __esModule: true,
-  addReviewsApi: jest.fn(),
-  getRejectReviewsByProcess: jest.fn(),
+  addReviewsApi: vi.fn(),
+  getRejectReviewsByProcess: vi.fn(),
 }));
 
-jest.mock('@/services/comments/api', () => ({
+vi.mock('@/services/comments/api', () => ({
   __esModule: true,
-  getRejectedCommentsByReviewIds: jest.fn(),
+  getRejectedCommentsByReviewIds: vi.fn(),
 }));
 
-jest.mock('@/services/sources/api', () => ({
+vi.mock('@/services/sources/api', () => ({
   __esModule: true,
-  getSourcesByIdsAndVersions: jest.fn(),
+  getSourcesByIdsAndVersions: vi.fn(),
 }));
 
-jest.mock('@/services/teams/api', () => ({
+vi.mock('@/services/teams/api', () => ({
   __esModule: true,
-  getTeamMessageApi: jest.fn(),
+  getTeamMessageApi: vi.fn(),
 }));
 
-jest.mock('@/services/users/api', () => ({
+vi.mock('@/services/users/api', () => ({
   __esModule: true,
-  getUserId: jest.fn(),
-  getUsersByIds: jest.fn(),
+  getUserId: vi.fn(),
+  getUsersByIds: vi.fn(),
 }));
 
-const { getUserId: mockGetUserId, getUsersByIds: mockGetUsersByIds } = jest.requireMock(
+const { getUserId: mockGetUserId, getUsersByIds: mockGetUsersByIds } = (await vi.importMock<any>(
   '@/services/users/api',
-) as {
-  getUserId: jest.Mock;
-  getUsersByIds: jest.Mock;
+)) as {
+  getUserId: Mock;
+  getUsersByIds: Mock;
 };
 
-const { getLifeCycleModelDetail: mockGetLifeCycleModelDetail } = jest.requireMock(
+const { getLifeCycleModelDetail: mockGetLifeCycleModelDetail } = (await vi.importMock<any>(
   '@/services/lifeCycleModels/api',
-) as {
-  getLifeCycleModelDetail: jest.Mock;
+)) as {
+  getLifeCycleModelDetail: Mock;
 };
 
-const makeSdkFactory = (result: any) =>
-  jest.fn(() => ({ validateEnhanced: jest.fn(() => result) }));
+const makeSdkFactory = (result: any) => vi.fn(() => ({ validateEnhanced: vi.fn(() => result) }));
 
 describe('review helper coverage', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockGetRefData.mockReset();
     mockGetRefDataByIds.mockReset();
     mockGetReviewsOfData.mockReset();
@@ -990,8 +990,8 @@ describe('review helper coverage', () => {
 
   it.each([undefined, {}, [], [{}]])(
     'accepts author-complete lifecycle models with empty reviewer metadata through the installed SDK: %j',
-    (complianceDeclarations) => {
-      const installedSdk = jest.requireActual(
+    async (complianceDeclarations) => {
+      const installedSdk = await vi.importActual<any>(
         `${process.cwd()}/node_modules/@tiangong-lca/tidas-sdk/dist/core/index.js`,
       );
       mockCreateLifeCycleModel.mockImplementation(installedSdk.createLifeCycleModel);

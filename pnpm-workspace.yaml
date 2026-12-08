@@ -1,90 +1,26 @@
 packages:
   - .
 
-# Keep pnpm's isolated linker. These narrowly expose only Umi and Babel plugin
-# dependencies that their current toolchain resolves from the project root.
-publicHoistPattern:
-  - '@babel/*'
-  - umi
-
-# Umi 4.7.33's published dependency metadata still points at its fallback antd 4
-# and ProComponents 2 packages even though its runtime plugins support antd 6.
-# Pin the reviewed native stack so pnpm installs one application UI generation.
-overrides:
-  '@umijs/max>antd': 6.7.2
-  '@umijs/plugins>@ant-design/pro-components': 3.1.14-6
-  '@umijs/preset-umi>react': 19.3.1
-  '@umijs/preset-umi>react-dom': 19.3.1
-  '@umijs/server>react': 19.3.1
-  '@umijs/server>react-dom': 19.3.1
-  '@umijs/plugins@4.7.33>dva-immer': '-'
-  # Reviewed maintained 0.x request consumer; retain the exact Umi parent boundary.
-  '@umijs/plugins@4.7.33>axios': 0.34.0
-  # Freeze current browser data so CSS resolves the reviewed modern engine floors.
-  'browserslist@4.29.5>caniuse-lite': 1.0.30001826
-  'autoprefixer@10.5.2>caniuse-lite': 1.0.30001826
-  'browserslist@4.29.5>baseline-browser-mapping': 2.11.37
-  'browserslist@4.29.5>electron-to-chromium': 1.5.501
-  # Wave 4 G6 security overrides for transitive advisories (tar, minimatch, cross-spawn, glob, terser, ws, vite).
-  tar: '^8.0.2'
-  'cross-spawn@^7': '^7.1.1'
-  'terser@^5': '^5.51.3'
-  minimatch: '^11.0.8'
-  glob: '^14.0.6'
-  'ws@^8': '^8.23.0'
-  'vite@^7': '^7.3.7'
-
-# pnpm 11 requires every dependency lifecycle script to be decided explicitly.
 allowBuilds:
-  # Both packages publish reviewed platform-native optional bindings; their fallback
-  # source-build/postinstall scripts are unnecessary for the supported 64-bit matrix.
   '@parcel/watcher': false
-  core-js: false
-  core-js-pure: false
-  electron-winstaller: true
-  es5-ext: false
   esbuild: true
   unrs-resolver: false
 
+overrides:
+  'tsconfck@3.1.6>typescript': '-'
+  'jsdom>undici': 8.12.3
+  tar: '^8.0.2'
+  'cross-spawn@^7': '^7.1.1'
+  minimatch: '^11.0.8'
+  glob: '^14.0.6'
+  'ws@^8': '^8.23.0'
+
 minimumReleaseAgeExclude:
   - '@tiangong-lca/tidas-sdk@0.9.0'
-  - '@umijs/ast@4.7.9'
-  - '@umijs/babel-preset-umi@4.7.9'
-  - '@umijs/bundler-esbuild@4.7.9'
-  - '@umijs/bundler-utils@4.7.9'
-  - '@umijs/bundler-utoopack@4.7.9'
-  - '@umijs/bundler-vite@4.7.9'
-  - '@umijs/bundler-webpack@4.7.9'
-  - '@umijs/core@4.7.9'
-  - '@umijs/lint@4.7.9'
-  - '@umijs/max@4.7.9'
-  - '@umijs/mfsu@4.7.9'
-  - '@umijs/plugin-run@4.7.9'
-  - '@umijs/plugins@4.7.9'
-  - '@umijs/preset-umi@4.7.9'
-  - '@umijs/renderer-react@4.7.9'
-  - '@umijs/server@4.7.9'
-  - '@umijs/test@4.7.9'
-  - '@umijs/utils@4.7.9'
-  - '@umijs/zod2ts@4.7.9'
-  - '@utoo/pack-darwin-arm64@1.5.13'
-  - '@utoo/pack-linux-arm64-gnu@1.5.13'
-  - '@utoo/pack-linux-arm64-musl@1.5.13'
-  - '@utoo/pack-linux-x64-gnu@1.5.13'
-  - '@utoo/pack-linux-x64-musl@1.5.13'
-  - '@utoo/pack-shared@1.5.13'
-  - '@utoo/pack-win32-x64-msvc@1.5.13'
-  - '@utoo/pack@1.5.13'
-  - umi@4.7.9
-  - '@ant-design/icons-svg@4.6.0'
-  - '@ant-design/icons@6.3.4'
-  - electron@44.1.0
-
-patchedDependencies:
-  '@hono/node-server@1.19.17': patches/@hono__node-server@1.19.17.patch
-  '@rc-component/portal@2.2.1': patches/@rc-component__portal@2.2.1.patch
-  '@rc-component/trigger@3.10.1': patches/@rc-component__trigger@3.10.1.patch
-  axios@0.34.0: patches/axios@0.34.0.patch
-  decode-uri-component@0.2.2: patches/decode-uri-component@0.2.2.patch
-  http-cache-semantics@4.3.0: patches/http-cache-semantics@4.3.0.patch
-  mockjs@1.1.0: patches/mockjs@1.1.0.patch
+  - '@tailwindcss/vite@4.3.5'
+  - 'tailwindcss@4.3.5'
+  - '@tanstack/react-query@5.108.6'
+  - 'react-hook-form@7.93.0'
+  - '@hookform/resolvers@7.0.12'
+  - 'react-intl@12.2.3'
+  - '@supabase/supabase-js@2.120.0'

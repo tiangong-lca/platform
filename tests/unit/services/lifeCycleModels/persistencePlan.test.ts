@@ -1,36 +1,36 @@
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
-  createLifeCycleModel: jest.fn(),
-  createProcess: jest.fn(),
+  createLifeCycleModel: vi.fn(),
+  createProcess: vi.fn(),
 }));
 
 const {
   createLifeCycleModel: mockCreateTidasLifeCycleModel,
   createProcess: mockCreateTidasProcess,
-} = jest.requireMock('@tiangong-lca/tidas-sdk/core');
+} = await vi.importMock<any>('@tiangong-lca/tidas-sdk/core');
 
-const mockNormalizeLangPayloadForSave = jest.fn();
-const mockJsonToList = jest.fn();
-const mockGenProcessJsonOrdered = jest.fn();
-const mockGenReferenceToResultingProcess = jest.fn();
+const mockNormalizeLangPayloadForSave = vi.fn();
+const mockJsonToList = vi.fn();
+const mockGenProcessJsonOrdered = vi.fn();
+const mockGenReferenceToResultingProcess = vi.fn();
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   __esModule: true,
   normalizeLangPayloadForSave: (...args: any[]) => mockNormalizeLangPayloadForSave(...args),
 }));
 
-jest.mock('@/services/general/util', () => ({
+vi.mock('@/services/general/util', async () => ({
   __esModule: true,
-  ...jest.requireActual('@/services/general/util'),
+  ...(await vi.importActual<any>('@/services/general/util')),
   jsonToList: (...args: any[]) => mockJsonToList(...args),
 }));
 
-jest.mock('@/services/processes/util', () => ({
+vi.mock('@/services/processes/util', () => ({
   __esModule: true,
   genProcessJsonOrdered: (...args: any[]) => mockGenProcessJsonOrdered(...args),
 }));
 
-jest.mock('@/services/lifeCycleModels/util', () => ({
+vi.mock('@/services/lifeCycleModels/util', () => ({
   __esModule: true,
   genReferenceToResultingProcess: (...args: any[]) => mockGenReferenceToResultingProcess(...args),
 }));
@@ -107,7 +107,7 @@ const buildLifecycleModelJsonOrdered = () => ({
 });
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 
   mockNormalizeLangPayloadForSave.mockImplementation(async (payload: any) => ({
     payload,
@@ -123,10 +123,10 @@ beforeEach(() => {
     (_processes: any[], _version: string, data: any) => data,
   );
   mockCreateTidasLifeCycleModel.mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   });
   mockCreateTidasProcess.mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   });
 });
 
@@ -453,7 +453,7 @@ describe('simple exported helpers', () => {
 
   it('uses structuredClone when it is available', () => {
     const originalStructuredClone = global.structuredClone;
-    const structuredCloneSpy = jest.fn((value) => JSON.parse(JSON.stringify(value)));
+    const structuredCloneSpy = vi.fn((value) => JSON.parse(JSON.stringify(value)));
     global.structuredClone = structuredCloneSpy as typeof structuredClone;
 
     try {
@@ -805,7 +805,7 @@ describe('buildSaveLifeCycleModelPersistencePlan', () => {
     };
 
     mockCreateTidasLifeCycleModel.mockReturnValueOnce({
-      validateEnhanced: jest.fn().mockReturnValue({
+      validateEnhanced: vi.fn().mockReturnValue({
         success: false,
         error: {
           issues: [
@@ -822,7 +822,7 @@ describe('buildSaveLifeCycleModelPersistencePlan', () => {
     });
     mockCreateTidasProcess
       .mockReturnValueOnce({
-        validateEnhanced: jest.fn().mockReturnValue({
+        validateEnhanced: vi.fn().mockReturnValue({
           success: false,
           error: {
             issues: [
@@ -838,7 +838,7 @@ describe('buildSaveLifeCycleModelPersistencePlan', () => {
         }),
       })
       .mockReturnValueOnce({
-        validateEnhanced: jest.fn().mockReturnValue({
+        validateEnhanced: vi.fn().mockReturnValue({
           success: false,
           error: {
             issues: [{ path: ['processInformation', 'name'] }],
@@ -1104,7 +1104,7 @@ describe('buildSaveLifeCycleModelPersistencePlan', () => {
 
   it('uses normalized sdk validation issues when computing rule verification flags', async () => {
     mockCreateTidasLifeCycleModel.mockReturnValueOnce({
-      validateEnhanced: jest.fn().mockReturnValue({
+      validateEnhanced: vi.fn().mockReturnValue({
         success: false,
         error: {
           issues: [
@@ -1125,7 +1125,7 @@ describe('buildSaveLifeCycleModelPersistencePlan', () => {
       }),
     });
     mockCreateTidasProcess.mockReturnValueOnce({
-      validateEnhanced: jest.fn().mockReturnValue({
+      validateEnhanced: vi.fn().mockReturnValue({
         success: false,
         error: {
           issues: [
@@ -1185,14 +1185,14 @@ describe('buildSaveLifeCycleModelPersistencePlan', () => {
     )[0].connections = [];
 
     mockCreateTidasLifeCycleModel.mockImplementation((input: any) => ({
-      validateEnhanced: jest.fn().mockImplementation(() => {
+      validateEnhanced: vi.fn().mockImplementation(() => {
         delete input.lifeCycleModelDataSet.lifeCycleModelInformation.technology.processes
           .processInstance[0].connections;
         return { success: true };
       }),
     }));
     mockCreateTidasProcess.mockImplementation((input: any) => ({
-      validateEnhanced: jest.fn().mockImplementation(() => {
+      validateEnhanced: vi.fn().mockImplementation(() => {
         delete input.processDataSet.processInformation.technology.referenceToIncludedProcesses;
         return { success: true };
       }),
@@ -1376,13 +1376,13 @@ describe('buildSaveLifeCycleModelPersistencePlan', () => {
   it('treats missing process issue arrays and string-only validation paths as passing', async () => {
     mockCreateTidasProcess
       .mockReturnValueOnce({
-        validateEnhanced: jest.fn().mockReturnValue({
+        validateEnhanced: vi.fn().mockReturnValue({
           success: false,
           error: {},
         }),
       })
       .mockReturnValueOnce({
-        validateEnhanced: jest.fn().mockReturnValue({
+        validateEnhanced: vi.fn().mockReturnValue({
           success: false,
           error: {
             issues: [
@@ -1446,13 +1446,13 @@ describe('buildSaveLifeCycleModelPersistencePlan', () => {
   it('keeps undefined-path sdk issues on processes while treating missing sdk issue arrays as valid', async () => {
     mockNormalizeLangPayloadForSave.mockResolvedValueOnce(undefined as any);
     mockCreateTidasLifeCycleModel.mockReturnValueOnce({
-      validateEnhanced: jest.fn().mockReturnValue({
+      validateEnhanced: vi.fn().mockReturnValue({
         success: false,
         error: {},
       }),
     });
     mockCreateTidasProcess.mockReturnValueOnce({
-      validateEnhanced: jest.fn().mockReturnValue({
+      validateEnhanced: vi.fn().mockReturnValue({
         success: false,
         error: {
           issues: [{ path: undefined }],
@@ -1490,7 +1490,7 @@ describe('buildSaveLifeCycleModelPersistencePlan', () => {
 
   it('creates missing technology and modelling containers before copying legacy process fields', async () => {
     const originalStructuredClone = global.structuredClone;
-    const structuredCloneSpy = jest.fn((value) => JSON.parse(JSON.stringify(value)));
+    const structuredCloneSpy = vi.fn((value) => JSON.parse(JSON.stringify(value)));
     global.structuredClone = structuredCloneSpy as typeof structuredClone;
 
     try {
@@ -2067,7 +2067,9 @@ test('result identity/version survive Model version changes and retain authored 
 test.each(['declared', 'omitted', 'cleared'])(
   'resaves CLI-authored result drafts with %s Model use limits',
   async (adviceState) => {
-    const { genProcessJsonOrdered: serialize } = jest.requireActual('@/services/processes/util');
+    const { genProcessJsonOrdered: serialize } = await vi.importActual<any>(
+      '@/services/processes/util',
+    );
     mockGenProcessJsonOrdered.mockImplementation(serialize);
     const text = (en: string, zh: string) => [
       { '@xml:lang': 'en', '#text': en },

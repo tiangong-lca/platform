@@ -1,9 +1,9 @@
 import { FunctionRegion } from '@supabase/supabase-js';
 
-const mockAuthGetSession = jest.fn();
-const mockFunctionsInvoke = jest.fn();
+const mockAuthGetSession = vi.fn();
+const mockFunctionsInvoke = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     auth: {
@@ -21,7 +21,7 @@ const testJobId = '66666666-6666-4666-8666-666666666666';
 
 describe('nationalCarbonGraphCache jobs api', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockAuthGetSession.mockResolvedValue({
       data: {
         session: {

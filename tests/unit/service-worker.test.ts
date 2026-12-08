@@ -1,4 +1,5 @@
 // @ts-nocheck
+import type { Mock } from 'vitest';
 
 describe('service worker bootstrap', () => {
   const originalAddEventListener = globalThis.addEventListener;
@@ -7,37 +8,36 @@ describe('service worker bootstrap', () => {
 
   let messageHandler: ((event: any) => void) | undefined;
   let networkFirstResult: any;
-  let mockSetCacheNameDetails: jest.Mock;
-  let mockClientsClaim: jest.Mock;
-  let mockPrecacheAndRoute: jest.Mock;
-  let mockRegisterNavigationRoute: jest.Mock;
-  let mockRegisterRoute: jest.Mock;
-  let mockNetworkFirst: jest.Mock;
-  let mockSkipWaiting: jest.Mock;
+  let mockSetCacheNameDetails: Mock;
+  let mockClientsClaim: Mock;
+  let mockPrecacheAndRoute: Mock;
+  let mockRegisterNavigationRoute: Mock;
+  let mockRegisterRoute: Mock;
+  let mockNetworkFirst: Mock;
+  let mockSkipWaiting: Mock;
 
-  const loadServiceWorker = () => {
-    jest.isolateModules(() => {
-      require('@/service-worker.js');
-    });
+  const loadServiceWorker = async () => {
+    vi.resetModules();
+    await import('@/service-worker.js');
   };
 
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    vi.resetModules();
+    vi.clearAllMocks();
 
     messageHandler = undefined;
     networkFirstResult = { strategy: 'network-first' };
-    mockSetCacheNameDetails = jest.fn();
-    mockClientsClaim = jest.fn();
-    mockPrecacheAndRoute = jest.fn();
-    mockRegisterNavigationRoute = jest.fn();
-    mockRegisterRoute = jest.fn();
-    mockNetworkFirst = jest.fn(() => networkFirstResult);
-    mockSkipWaiting = jest.fn(() => Promise.resolve());
+    mockSetCacheNameDetails = vi.fn();
+    mockClientsClaim = vi.fn();
+    mockPrecacheAndRoute = vi.fn();
+    mockRegisterNavigationRoute = vi.fn();
+    mockRegisterRoute = vi.fn();
+    mockNetworkFirst = vi.fn(() => networkFirstResult);
+    mockSkipWaiting = vi.fn(() => Promise.resolve());
 
     Object.defineProperty(globalThis, 'addEventListener', {
       configurable: true,
-      value: jest.fn((type: string, handler: (event: any) => void) => {
+      value: vi.fn((type: string, handler: (event: any) => void) => {
         if (type === 'message') {
           messageHandler = handler;
         }
@@ -88,8 +88,8 @@ describe('service worker bootstrap', () => {
     });
   });
 
-  it('registers workbox cache names, precache manifest, and runtime routes', () => {
-    loadServiceWorker();
+  it('registers workbox cache names, precache manifest, and runtime routes', async () => {
+    await loadServiceWorker();
 
     expect(mockSetCacheNameDetails).toHaveBeenCalledWith({
       prefix: 'antd-pro',
@@ -111,11 +111,11 @@ describe('service worker bootstrap', () => {
   });
 
   it('replies after skip-waiting succeeds and ignores unrelated messages', async () => {
-    loadServiceWorker();
+    await loadServiceWorker();
 
     expect(messageHandler).toBeDefined();
 
-    const unrelatedWaitUntil = jest.fn();
+    const unrelatedWaitUntil = vi.fn();
     messageHandler?.({
       ports: [],
       data: { type: 'other-event' },
@@ -123,8 +123,8 @@ describe('service worker bootstrap', () => {
     });
     expect(unrelatedWaitUntil).not.toHaveBeenCalled();
 
-    const postMessage = jest.fn();
-    const waitUntil = jest.fn((promise: Promise<any>) => promise);
+    const postMessage = vi.fn();
+    const waitUntil = vi.fn((promise: Promise<any>) => promise);
 
     messageHandler?.({
       ports: [{ postMessage }],
@@ -143,10 +143,10 @@ describe('service worker bootstrap', () => {
     const skipError = new Error('skip failed');
     mockSkipWaiting.mockRejectedValueOnce(skipError);
 
-    loadServiceWorker();
+    await loadServiceWorker();
 
-    const postMessage = jest.fn();
-    const waitUntil = jest.fn((promise: Promise<any>) => promise);
+    const postMessage = vi.fn();
+    const waitUntil = vi.fn((promise: Promise<any>) => promise);
 
     messageHandler?.({
       ports: [{ postMessage }],

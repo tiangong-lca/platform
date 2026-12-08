@@ -400,28 +400,28 @@ describe('sources-check-data-workflow-lib', () => {
         record: null,
       };
 
-      const maybeSingle = jest.fn(async () => ({
+      const maybeSingle = vi.fn(async () => ({
         data: state.deleted ? null : state.record,
         error: null,
       }));
       const queryBuilder = {
-        eq: jest.fn().mockImplementation(() => queryBuilder),
+        eq: vi.fn().mockImplementation(() => queryBuilder),
         maybeSingle,
       };
-      const select = jest.fn().mockReturnValue(queryBuilder);
-      const from = jest.fn().mockReturnValue({
+      const select = vi.fn().mockReturnValue(queryBuilder);
+      const from = vi.fn().mockReturnValue({
         select,
       });
 
-      const signInWithPassword = jest.fn().mockResolvedValue({
+      const signInWithPassword = vi.fn().mockResolvedValue({
         data: {
           session: { access_token: 'access-token' },
           user: { id: 'user-id-1' },
         },
         error: null,
       });
-      const signOut = jest.fn().mockResolvedValue({ error: null });
-      const functionsInvoke = jest.fn(async (functionName: string, request: any) => {
+      const signOut = vi.fn().mockResolvedValue({ error: null });
+      const functionsInvoke = vi.fn(async (functionName: string, request: any) => {
         if (functionName === 'app_dataset_create') {
           state.deleted = false;
           state.record = {
@@ -463,7 +463,7 @@ describe('sources-check-data-workflow-lib', () => {
 
         throw new Error(`Unexpected function invoke: ${functionName}`);
       });
-      const validateDatasetRuleVerification = jest
+      const validateDatasetRuleVerification = vi
         .fn()
         .mockResolvedValueOnce({
           datasetSdkValid: false,
@@ -499,7 +499,7 @@ describe('sources-check-data-workflow-lib', () => {
           modulesLoader: async () =>
             ({
               generalApi: {
-                getTeamIdByUserId: jest.fn().mockResolvedValue(''),
+                getTeamIdByUserId: vi.fn().mockResolvedValue(''),
               },
               review: {
                 validateDatasetRuleVerification,
@@ -509,7 +509,7 @@ describe('sources-check-data-workflow-lib', () => {
                   signInWithPassword,
                   signOut,
                 },
-                schema: jest.fn().mockReturnValue({ from }),
+                schema: vi.fn().mockReturnValue({ from }),
                 from,
                 functions: {
                   invoke: functionsInvoke,

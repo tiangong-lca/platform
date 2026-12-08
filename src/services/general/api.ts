@@ -1,4 +1,4 @@
-import { dispatchAntdAppAction } from '@/contexts/AntdAppContext';
+import { notifyAppFeedback } from './feedbackBus';
 import { getTeamMessage } from '@/locales/runtimeCatalogRegistry';
 import { supabase } from '@/services/supabase';
 import {
@@ -1303,7 +1303,7 @@ export async function contributeSource(tableName: string, id: string, version: s
       teamId,
     });
   } else {
-    dispatchAntdAppAction(({ message }) => message.error(getNoTeamMessage()));
+    notifyAppFeedback('error', getNoTeamMessage());
   }
   return {
     error: true,

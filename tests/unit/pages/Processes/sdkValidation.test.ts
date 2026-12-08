@@ -1978,3 +1978,68 @@ it.each([true, false])(
     expect(details[0].formName).toEqual(formName);
   },
 );
+
+it('covers fallback quantitative-reference highlight ids, lang-only entries, unknown code/tab, and missing invalid_value messages', () => {
+  const qrDetails = buildProcessQuantitativeReferenceValidationDetails({
+    exchanges: {
+      exchange: [{ quantitativeReference: true }, { quantitativeReference: true }],
+    },
+  });
+  expect(qrDetails).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        fieldPath: 'exchange[#quantitative-reference-0].quantitativeReference',
+      }),
+    ]),
+  );
+
+  const details = normalizeProcessSdkValidationDetails(
+    [
+      {
+        path: ['processDataSet'],
+        severity: 'error',
+      } as any,
+      {
+        code: 'unrecognized_keys',
+        path: ['processDataSet', 'processInformation', 'dataSetInformation', 'name', 'baseName'],
+        severity: 'error',
+      } as any,
+      {
+        code: 'invalid_type',
+        message: 'Lang entry without text',
+        path: [
+          'processDataSet',
+          'processInformation',
+          'dataSetInformation',
+          'name',
+          'mixAndLocationTypes',
+        ],
+        severity: 'error',
+      },
+    ],
+    {
+      processDataSet: {
+        unknownSection: { customField: 'present-value' },
+        processInformation: {
+          dataSetInformation: {
+            name: {
+              mixAndLocationTypes: [{ '@xml:lang': 'en' }],
+            },
+          },
+        },
+      },
+    },
+  );
+  expect(details.length).toBeGreaterThanOrEqual(3);
+  expect(details.some((d) => d.validationCode === 'unknown' && d.key.startsWith('unknown:'))).toBe(
+    true,
+  );
+  expect(
+    details.some(
+      (d) =>
+        d.validationCode === 'unrecognized_keys' &&
+        d.reasonMessage === 'Validation failed' &&
+        d.suggestedFix === 'Fill in the required value for this field.',
+    ),
+  ).toBe(true);
+});

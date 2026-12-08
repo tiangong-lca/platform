@@ -1,6 +1,9 @@
 import { render, RenderOptions } from '@testing-library/react';
-import { ConfigProvider } from 'antd';
 import React from 'react';
+import { vi, type MockedFunction } from 'vitest';
+
+import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import { ThemeProvider } from '@/app/providers/ThemeProvider';
 
 /**
  * Custom render function that wraps components with necessary providers
@@ -12,7 +15,11 @@ export function renderWithProviders(
   options?: Omit<RenderOptions, 'wrapper'>,
 ) {
   function Wrapper({ children }: { children: React.ReactNode }) {
-    return <ConfigProvider>{children}</ConfigProvider>;
+    return (
+      <ThemeProvider initialDarkMode={false}>
+        <AppIntlProvider initialLocale='en-US'>{children}</AppIntlProvider>
+      </ThemeProvider>
+    );
   }
 
   return render(ui, { wrapper: Wrapper, ...options });
@@ -29,8 +36,8 @@ export const waitForAsync = () =>
 /**
  * Create mock function with type safety
  */
-export const createMockFn = <T extends (...args: any[]) => any>(): jest.MockedFunction<T> => {
-  return jest.fn() as unknown as jest.MockedFunction<T>;
+export const createMockFn = <T extends (...args: any[]) => any>(): MockedFunction<T> => {
+  return vi.fn() as unknown as MockedFunction<T>;
 };
 
 /**
@@ -40,9 +47,9 @@ export const mockConsole = () => {
   const originalConsole = { ...console };
 
   beforeAll(() => {
-    console.log = jest.fn();
-    console.error = jest.fn();
-    console.warn = jest.fn();
+    console.log = vi.fn();
+    console.error = vi.fn();
+    console.warn = vi.fn();
   });
 
   afterAll(() => {

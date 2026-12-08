@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   datasetCatalogRpcArgs,
   hasDatasetCatalogFilters,
@@ -8,10 +9,10 @@ import {
 import { withDatasetClassification } from '@/services/general/datasetClassification';
 import { supabase } from '@/services/supabase';
 
-jest.mock('@/services/supabase', () => ({ supabase: { rpc: jest.fn() } }));
+vi.mock('@/services/supabase', () => ({ supabase: { rpc: vi.fn() } }));
 
 describe('Dataset catalog query boundary', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('binds actor-free api facade arguments and retains exact server scope, filters and pagination', async () => {
     const classification = [{ scope: 'classification' as const, code: 'C', path: ['A', 'C'] }];
@@ -28,7 +29,7 @@ describe('Dataset catalog query boundary', () => {
       sortBy: 'version',
       sortDirection: 'asc' as const,
     };
-    (supabase.rpc as jest.Mock).mockResolvedValueOnce({ data: [], error: null });
+    (supabase.rpc as Mock).mockResolvedValueOnce({ data: [], error: null });
     await queryDatasetCatalog(options);
     expect(supabase.rpc).toHaveBeenCalledWith('query_dataset_catalog', {
       p_dataset_kind: 'process',
@@ -84,8 +85,8 @@ describe('Dataset catalog query boundary', () => {
 
   it('uses the server total instead of current page length and reports failures without fallbacks', async () => {
     const options = { datasetKind: 'flow' as const, dataSource: 'my', pageCurrent: 3 };
-    const mapRows = jest.fn(async (rows) => rows.map((row: any) => ({ id: row.id })));
-    (supabase.rpc as jest.Mock).mockResolvedValueOnce({
+    const mapRows = vi.fn(async (rows) => rows.map((row: any) => ({ id: row.id })));
+    (supabase.rpc as Mock).mockResolvedValueOnce({
       data: [{ id: 'flow-101', total_count: '321' }],
       error: null,
     });
@@ -95,7 +96,7 @@ describe('Dataset catalog query boundary', () => {
       success: true,
       total: 321,
     });
-    (supabase.rpc as jest.Mock).mockResolvedValueOnce({
+    (supabase.rpc as Mock).mockResolvedValueOnce({
       data: null,
       error: { message: 'RPC missing' },
     });
@@ -106,7 +107,7 @@ describe('Dataset catalog query boundary', () => {
       total: 0,
       error: { message: 'RPC missing' },
     });
-    (supabase.rpc as jest.Mock).mockResolvedValueOnce({ data: undefined, error: null });
+    (supabase.rpc as Mock).mockResolvedValueOnce({ data: undefined, error: null });
     expect(
       await queryMappedDatasetCatalog({ datasetKind: 'flow', dataSource: 'tg' }, mapRows),
     ).toEqual({ data: [], page: 1, success: true, total: 0 });

@@ -2,6 +2,9 @@
 .umi
 .umi-production
 /dist
+/dist-edgeone
+/dist-study-report
+/src/styles/brand.generated.css
 .dockerignore
 .DS_Store
 *.png
