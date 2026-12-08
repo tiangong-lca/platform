@@ -9,6 +9,7 @@ import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
 import { ContactsPage } from '@/features/datasets/contacts/ContactsPage';
 import { FlowpropertiesPage } from '@/features/datasets/flowproperties/FlowpropertiesPage';
 import { FlowsPage } from '@/features/datasets/flows/FlowsPage';
+import { LifeCycleModelsPage } from '@/features/datasets/lifecyclemodels/LifeCycleModelsPage';
 import { ProcessAnalysisPage } from '@/features/datasets/processes/ProcessAnalysisPage';
 import { ProcessesPage } from '@/features/datasets/processes/ProcessesPage';
 import { SourcesPage } from '@/features/datasets/sources/SourcesPage';
@@ -57,10 +58,7 @@ function buildDatasetScopeRoutes(): RouteObject[] {
     path: `/${scope}`,
     children: [
       { index: true, element: <Navigate to={`/${scope}/models`} replace /> },
-      {
-        path: 'models',
-        element: <DomainPlaceholderPage title='LifeCycle Models' phase='Phase 5' />,
-      },
+      { path: 'models', element: <LifeCycleModelsPage /> },
       { path: 'processes', element: <ProcessesPage /> },
       ...(scope === 'mydata'
         ? [{ path: 'processes/analysis', element: <ProcessAnalysisPage /> }]

@@ -1,0 +1,1052 @@
+import { EdgeChangeset, NodeChangeset } from '@xyflow/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
+  toastWarning: vi.fn(),
+  toastInfo: vi.fn(),
+  getLifeCycleModelDetail: vi.fn(),
+  createLifeCycleModel: vi.fn(),
+  updateLifeCycleModel: vi.fn(),
+  recoverLifecycleModelSave: vi.fn(),
+  deleteLifeCycleModel: vi.fn(),
+  getLifeCycleModelTableAll: vi.fn(),
+  getLifeCycleModelTablePgroongaSearch: vi.fn(),
+  getLifeCycleModelTableUuidMentionSearch: vi.fn(),
+  lifeCycleModel_hybrid_search: vi.fn(),
+  getProcessDetailByIdAndVersion: vi.fn(),
+  getProcessDetail: vi.fn(),
+  getTeamIdByUserId: vi.fn(),
+  attachStateCodesToRows: vi.fn(),
+  getAllVersions: vi.fn(),
+  validateDatasetWithSdk: vi.fn(),
+  checkData: vi.fn(),
+  submitDatasetReview: vi.fn(),
+  enrichValidationIssuesWithOwner: vi.fn(),
+  showValidationIssueModal: vi.fn(),
+  loadClassificationTaxonomy: vi.fn(),
+  getTeamById: vi.fn(),
+}));
+
+vi.mock('sonner', () => ({
+  toast: {
+    success: (...a: unknown[]) => mocks.toastSuccess(...a),
+    error: (...a: unknown[]) => mocks.toastError(...a),
+    warning: (...a: unknown[]) => mocks.toastWarning(...a),
+    info: (...a: unknown[]) => mocks.toastInfo(...a),
+  },
+}));
+
+vi.mock('@/services/lifeCycleModels/api', () => ({
+  getLifeCycleModelDetail: (...a: unknown[]) => mocks.getLifeCycleModelDetail(...a),
+  createLifeCycleModel: (...a: unknown[]) => mocks.createLifeCycleModel(...a),
+  updateLifeCycleModel: (...a: unknown[]) => mocks.updateLifeCycleModel(...a),
+  recoverLifecycleModelSave: (...a: unknown[]) => mocks.recoverLifecycleModelSave(...a),
+  deleteLifeCycleModel: (...a: unknown[]) => mocks.deleteLifeCycleModel(...a),
+  getLifeCycleModelTableAll: (...a: unknown[]) => mocks.getLifeCycleModelTableAll(...a),
+  getLifeCycleModelTablePgroongaSearch: (...a: unknown[]) =>
+    mocks.getLifeCycleModelTablePgroongaSearch(...a),
+  getLifeCycleModelTableUuidMentionSearch: (...a: unknown[]) =>
+    mocks.getLifeCycleModelTableUuidMentionSearch(...a),
+  lifeCycleModel_hybrid_search: (...a: unknown[]) => mocks.lifeCycleModel_hybrid_search(...a),
+}));
+
+vi.mock('@/services/processes/api', () => ({
+  getProcessDetailByIdAndVersion: (...a: unknown[]) => mocks.getProcessDetailByIdAndVersion(...a),
+  getProcessDetail: (...a: unknown[]) => mocks.getProcessDetail(...a),
+  getProcessesByIdAndVersion: vi.fn().mockResolvedValue({ data: [] }),
+  getConnectableProcessesTable: vi.fn().mockResolvedValue({ data: [] }),
+}));
+
+vi.mock('@/services/general/api', async (orig) => {
+  const actual = await orig<typeof import('@/services/general/api')>();
+  return {
+    ...actual,
+    getTeamIdByUserId: (...a: unknown[]) => mocks.getTeamIdByUserId(...a),
+    attachStateCodesToRows: (...a: unknown[]) => mocks.attachStateCodesToRows(...a),
+    getAllVersions: (...a: unknown[]) => mocks.getAllVersions(...a),
+  };
+});
+
+vi.mock('@/services/teams/api', () => ({
+  getTeamById: (...a: unknown[]) => mocks.getTeamById(...a),
+}));
+
+vi.mock('@/services/general/contribute', () => ({
+  contributeDatasetWithRefs: async ({ loadDetail }: { loadDetail: () => Promise<unknown> }) => {
+    await loadDetail();
+    return { success: true, contributeResults: [] };
+  },
+}));
+
+vi.mock('@/pages/Utils/review', async (orig) => {
+  const actual = await orig<typeof import('@/pages/Utils/review')>();
+  return {
+    ...actual,
+    validateDatasetWithSdk: (...a: unknown[]) => mocks.validateDatasetWithSdk(...a),
+    checkData: (...a: unknown[]) => mocks.checkData(...a),
+    submitDatasetReview: (...a: unknown[]) => mocks.submitDatasetReview(...a),
+    enrichValidationIssuesWithOwner: (...a: unknown[]) =>
+      mocks.enrichValidationIssuesWithOwner(...a),
+  };
+});
+
+vi.mock('@/services/general/validationIssueBus', () => ({
+  showValidationIssueModal: (...a: unknown[]) => mocks.showValidationIssueModal(...a),
+}));
+
+vi.mock('@/features/datasets/shared/datasetOptions', async (orig) => {
+  const actual = await orig<typeof import('@/features/datasets/shared/datasetOptions')>();
+  return {
+    ...actual,
+    loadClassificationTaxonomy: (...a: unknown[]) => mocks.loadClassificationTaxonomy(...a),
+  };
+});
+
+vi.mock('@/features/datasets/processes/ProcessPickerDialog', () => ({
+  ProcessPickerDialog: ({ open, onClose, onSelect }: any) =>
+    open ? (
+      <button
+        type='button'
+        onClick={() => {
+          onSelect({ '@refObjectId': 'proc-added', '@version': '01.00.000' });
+          onClose();
+        }}
+      >
+        Pick Mock Process
+      </button>
+    ) : null,
+}));
+
+vi.mock('@/features/datasets/processes/ProcessViewSheet', () => ({
+  ProcessViewSheet: ({ id, onClose }: any) =>
+    id ? (
+      <button type='button' onClick={onClose}>
+        Close Mock ProcessView:{id}
+      </button>
+    ) : null,
+}));
+
+vi.mock('@/features/datasets/lifecyclemodels/ModelMetadataSheet', () => ({
+  ModelMetadataEditSheet: ({ open, onClose, value, onChange, activeTab }: any) =>
+    open ? (
+      <div data-testid='mock-metadata-sheet' data-tab={activeTab}>
+        <button
+          type='button'
+          onClick={() =>
+            onChange({
+              ...value,
+              lifeCycleModelInformation: {
+                dataSetInformation: {
+                  name: { baseName: [{ '@xml:lang': 'en', '#text': 'Edited Title' }] },
+                },
+              },
+            })
+          }
+        >
+          Mutate Metadata
+        </button>
+        <button type='button' onClick={onClose}>
+          Close Metadata
+        </button>
+      </div>
+    ) : null,
+  ModelMetadataViewSheet: () => null,
+}));
+
+vi.mock('@/features/datasets/lifecyclemodels/ModelSubSheets', () => ({
+  TargetAmountDialog: ({ open, onClose, onSave }: any) =>
+    open ? (
+      <button
+        type='button'
+        onClick={() => {
+          onSave?.({ targetAmount: '10', originalAmount: '1', scalingFactor: '10' });
+          onClose();
+        }}
+      >
+        Confirm Target Amount
+      </button>
+    ) : null,
+  IoPortSelectDialog: ({ open, onClose, direction, onConfirm }: any) =>
+    open ? (
+      <button
+        type='button'
+        onClick={() => {
+          onConfirm?.([
+            {
+              exchangeDirection: direction,
+              quantitativeReference: true,
+              referenceToFlowDataSet: {
+                '@refObjectId': 'flow-kept',
+                '@version': '01.00.000',
+                'common:shortDescription': [{ '@xml:lang': 'en', '#text': 'Kept Flow' }],
+              },
+            },
+          ]);
+          onClose();
+        }}
+      >
+        Confirm Ports:{direction}
+      </button>
+    ) : null,
+  ConnectableProcessesDialog: ({ open, onClose, onSelect }: any) =>
+    open ? (
+      <button
+        type='button'
+        onClick={() => {
+          onSelect([{ id: 'proc-conn', version: '01.00.000' }]);
+          onClose();
+        }}
+      >
+        Confirm Connectable
+      </button>
+    ) : null,
+  EdgeExchangeViewDialog: ({ open, onClose }: any) =>
+    open ? (
+      <button type='button' onClick={onClose}>
+        Close EdgeView
+      </button>
+    ) : null,
+  ModelResultsSheet: ({ open, onClose }: any) =>
+    open ? (
+      <button type='button' onClick={onClose}>
+        Close ModelResults
+      </button>
+    ) : null,
+}));
+
+// Expose FlowCanvas callbacks directly as test buttons so we can drive selection, connect, layout, undo/redo deterministically
+vi.mock('@/components/flow-canvas/FlowCanvas', () => ({
+  FlowCanvas: ({
+    nodes,
+    edges,
+    onNodesChange,
+    onEdgesChange,
+    onConnect,
+    onAutoLayout,
+    onUndo,
+    onRedo,
+    canUndo,
+    canRedo,
+    toolbarExtra,
+  }: any) => (
+    <div data-testid='editor-flow-canvas'>
+      <div data-testid='editor-toolbar'>
+        <button type='button' disabled={!canUndo} onClick={onUndo}>
+          Undo
+        </button>
+        <button type='button' disabled={!canRedo} onClick={onRedo}>
+          Redo
+        </button>
+        <button type='button' onClick={onAutoLayout}>
+          Auto layout
+        </button>
+        {toolbarExtra}
+      </div>
+      <div data-testid='node-count'>{nodes.length}</div>
+      <div data-testid='edge-count'>{edges.length}</div>
+      {nodes.map((n: any) => (
+        <div
+          key={n.id}
+          data-node-id={n.id}
+          data-selected={String(Boolean(n.selected))}
+          data-problem={String(Boolean(n.data.hasProblem))}
+        >
+          <button
+            type='button'
+            onClick={() =>
+              onNodesChange?.(
+                new NodeChangeset(
+                  nodes.map((item: any) => ({
+                    id: item.id,
+                    type: 'select',
+                    selected: item.id === n.id,
+                  })),
+                ),
+              )
+            }
+          >
+            SelectNode:{n.id}
+          </button>
+        </div>
+      ))}
+      {edges.map((e: any) => (
+        <button
+          key={e.id}
+          type='button'
+          onClick={() =>
+            onEdgesChange?.(
+              new EdgeChangeset(
+                edges.map((item: any) => ({
+                  id: item.id,
+                  type: 'select',
+                  selected: item.id === e.id,
+                })),
+              ),
+            )
+          }
+        >
+          SelectEdge:{e.id}
+        </button>
+      ))}
+      <button
+        type='button'
+        onClick={() =>
+          onConnect?.({
+            source: nodes[0]?.id,
+            target: nodes[1]?.id,
+            sourceHandle: 'OUTPUT:flow-shared',
+            targetHandle: 'INPUT:flow-shared',
+          })
+        }
+      >
+        ConnectValid
+      </button>
+      <button
+        type='button'
+        onClick={() =>
+          onConnect?.({
+            source: nodes[0]?.id,
+            target: nodes[1]?.id,
+            sourceHandle: 'OUTPUT:flow-bad',
+            targetHandle: 'INPUT:flow-shared',
+          })
+        }
+      >
+        ConnectInvalid
+      </button>
+      <button
+        type='button'
+        onClick={() =>
+          onConnect?.({
+            source: nodes[2]?.id,
+            target: nodes[1]?.id,
+            sourceHandle: 'OUTPUT:flow-shared',
+            targetHandle: 'INPUT:flow-shared',
+          })
+        }
+      >
+        ConnectConflict
+      </button>
+    </div>
+  ),
+}));
+
+import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import { LifeCycleModelsPage } from '@/features/datasets/lifecyclemodels/LifeCycleModelsPage';
+import { ModelEditorWorkspace } from '@/features/datasets/lifecyclemodels/ModelEditorWorkspace';
+
+function wrap(ui: React.ReactNode, route = '/mydata/models') {
+  return render(
+    <MemoryRouter initialEntries={[route]}>
+      <AppIntlProvider>{ui}</AppIntlProvider>
+    </MemoryRouter>,
+  );
+}
+
+const twoNodeDetailResponse = {
+  success: true,
+  data: {
+    id: 'model-1',
+    version: '01.00.000',
+    bundleRevision: 'rev-1',
+    json: {
+      lifeCycleModelDataSet: {
+        lifeCycleModelInformation: {
+          dataSetInformation: {
+            name: { baseName: [{ '@xml:lang': 'en', '#text': 'Baseline Model' }] },
+          },
+          quantitativeReference: { referenceToReferenceProcess: '0' },
+        },
+      },
+    },
+    json_tg: {
+      submodels: [{ id: 'model-1', version: '01.00.000', type: 'primary' }],
+      xflow: {
+        nodes: [
+          {
+            id: 'n1',
+            x: 0,
+            y: 0,
+            data: { id: 'p1', version: '01.00.000', index: '0', quantitativeReference: '1' },
+            ports: {
+              items: [
+                {
+                  id: 'OUTPUT:flow-shared',
+                  group: 'groupOutput',
+                  data: {
+                    flowId: 'flow-shared',
+                    flowVersion: '01.00.000',
+                    textLang: [{ '@xml:lang': 'en', '#text': 'Shared Flow' }],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            id: 'n2',
+            x: 400,
+            y: 0,
+            data: { id: 'p2', version: '01.00.000', index: '1', quantitativeReference: '0' },
+            ports: {
+              items: [
+                {
+                  id: 'INPUT:flow-shared',
+                  group: 'groupInput',
+                  data: { flowId: 'flow-shared' },
+                },
+              ],
+            },
+          },
+        ],
+        edges: [],
+      },
+    },
+  },
+};
+
+const addedProcessDetail = {
+  id: 'proc-added',
+  version: '01.00.000',
+  json: {
+    processDataSet: {
+      processInformation: {
+        dataSetInformation: {
+          name: { baseName: [{ '@xml:lang': 'en', '#text': 'Added Process' }] },
+        },
+      },
+      exchanges: {
+        exchange: [
+          {
+            '@dataSetInternalID': '0',
+            exchangeDirection: 'Output',
+            meanAmount: '1',
+            quantitativeReference: true,
+            referenceToFlowDataSet: {
+              '@refObjectId': 'flow-shared',
+              '@version': '01.00.000',
+              'common:shortDescription': [{ '@xml:lang': 'en', '#text': 'Shared Flow' }],
+            },
+          },
+        ],
+      },
+    },
+  },
+};
+
+describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getLifeCycleModelDetail.mockResolvedValue(twoNodeDetailResponse);
+    mocks.getProcessDetailByIdAndVersion.mockResolvedValue({ data: [addedProcessDetail] });
+    mocks.getTeamIdByUserId.mockResolvedValue('team-1');
+    mocks.validateDatasetWithSdk.mockReturnValue({ success: true, issues: [] });
+    mocks.checkData.mockResolvedValue(undefined);
+    mocks.submitDatasetReview.mockResolvedValue({ error: null });
+    mocks.enrichValidationIssuesWithOwner.mockImplementation(async (issues: unknown[]) => issues);
+    mocks.attachStateCodesToRows.mockImplementation(async (_t: string, rows: unknown[]) => rows);
+    mocks.getAllVersions.mockResolvedValue({ data: [], total: 0, success: true });
+    mocks.loadClassificationTaxonomy.mockResolvedValue([]);
+    mocks.getTeamById.mockResolvedValue({ data: [] });
+  });
+
+  it('supports interactive graph editing, port pruning, layout, undo/redo, duplicate, delete, and metadata editing', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const onSaved = vi.fn();
+
+    wrap(
+      <ModelEditorWorkspace
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={onClose}
+        onSaved={onSaved}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('node-count')).toHaveTextContent('2'));
+
+    // Connect valid edge, invalid edge, then add 3rd node and trigger single-provider conflict
+    await user.click(screen.getByRole('button', { name: 'ConnectValid' }));
+    expect(screen.getByTestId('edge-count')).toHaveTextContent('1');
+    await user.click(screen.getByRole('button', { name: 'ConnectInvalid' }));
+    expect(mocks.toastError).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: /Add node/i }));
+    fireEvent.click(screen.getByText('Pick Mock Process'));
+    await waitFor(() => expect(screen.getByTestId('node-count')).toHaveTextContent('3'));
+    await user.click(screen.getByRole('button', { name: 'ConnectConflict' }));
+    expect(mocks.toastError).toHaveBeenCalledTimes(2);
+
+    // Select node 1 -> set reference, open input/output ports (pruning edge whose port was replaced), connectable processes, inspect process
+    await user.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
+    await user.click(screen.getByRole('button', { name: /Set as reference/i }));
+    await user.click(screen.getByRole('button', { name: /Target amount/i }));
+    fireEvent.click(screen.getByText('Confirm Target Amount'));
+
+    await user.click(screen.getByRole('button', { name: /Connectable Processes/i }));
+    fireEvent.click(screen.getByText('Confirm Connectable'));
+    await waitFor(() => expect(screen.getByTestId('node-count')).toHaveTextContent('4'));
+
+    await user.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
+    await user.click(screen.getByRole('button', { name: /Process information/i }));
+    fireEvent.click(screen.getByText(/Close Mock ProcessView/i));
+
+    // Select edge -> inspect exchange relation
+    const selectEdgeBtn = screen.getByRole('button', { name: /^SelectEdge:/ });
+    await user.click(selectEdgeBtn);
+    await user.click(screen.getByRole('button', { name: /Exchange relation/i }));
+    fireEvent.click(screen.getByText('Close EdgeView'));
+
+    // Port updates on source (Output), target (Input), and an unrelated node (return true edge filter branch!)
+    await user.click(screen.getByRole('button', { name: 'SelectNode:n2' }));
+    await user.click(screen.getByRole('button', { name: /^Input$/i }));
+    fireEvent.click(screen.getByText('Confirm Ports:Input'));
+    expect(screen.getByTestId('edge-count')).toHaveTextContent('0');
+
+    // Undo restores edge, update ports on unrelated 3rd node (preserves edge!), then Output on n1 prunes it
+    await user.click(screen.getByRole('button', { name: /^Undo$/i }));
+    expect(screen.getByTestId('edge-count')).toHaveTextContent('1');
+    const allSelectNodeBtns = screen.getAllByRole('button', { name: /^SelectNode:/ });
+    await user.click(allSelectNodeBtns[2]);
+    await user.click(screen.getByRole('button', { name: /^Output$/i }));
+    fireEvent.click(screen.getByText('Confirm Ports:Output'));
+    expect(screen.getByTestId('edge-count')).toHaveTextContent('1');
+
+    await user.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
+    await user.click(screen.getByRole('button', { name: /^Output$/i }));
+    fireEvent.click(screen.getByText('Confirm Ports:Output'));
+    await user.click(screen.getByRole('button', { name: /^Undo$/i }));
+    await user.click(screen.getByRole('button', { name: /^Redo$/i }));
+
+    await user.click(screen.getByRole('button', { name: /Auto layout/i }));
+    await user.click(screen.getByRole('button', { name: 'SelectNode:n2' }));
+    await user.click(screen.getByRole('button', { name: /Duplicate selection/i }));
+    expect(screen.getByTestId('node-count')).toHaveTextContent('5');
+    await user.click(screen.getByRole('button', { name: /Delete element/i }));
+    expect(screen.getByTestId('node-count')).toHaveTextContent('4');
+
+    // Refresh with empty response fallback, then normal refresh (populates detail map!)
+    mocks.getProcessDetailByIdAndVersion.mockResolvedValueOnce({});
+    await user.click(screen.getByRole('button', { name: /Update Reference/i }));
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
+    await user.click(screen.getByRole('button', { name: /Update Reference/i }));
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledTimes(2));
+
+    // Click Connectable Processes on n2 (port without flowVersion -> covers ?? '')
+    await user.click(screen.getByRole('button', { name: 'SelectNode:n2' }));
+    await user.click(screen.getByRole('button', { name: /Connectable Processes/i }));
+    fireEvent.click(screen.getByText('Confirm Connectable'));
+
+    // Add node when process detail lookup returns empty
+    mocks.getProcessDetailByIdAndVersion.mockResolvedValueOnce({});
+    await user.click(screen.getByRole('button', { name: /Add node/i }));
+    fireEvent.click(screen.getByText('Pick Mock Process'));
+
+    await user.click(screen.getByRole('button', { name: /Basic information/i }));
+    fireEvent.click(screen.getByText('Mutate Metadata'));
+    fireEvent.click(screen.getByText('Close Metadata'));
+    expect(screen.getByText(/Edited Title/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Model Results/i }));
+    fireEvent.click(screen.getByText('Close ModelResults'));
+
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('handles save, recovery, calculation failures, cancel in-flight, data check, and review submission', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const onSaved = vi.fn();
+
+    // 1. Create mode (empty canvas check errors -> importData -> createVersion -> copy)
+    const { rerender } = wrap(
+      <ModelEditorWorkspace state={{ action: 'create' }} onClose={onClose} onSaved={onSaved} />,
+    );
+    await user.click(screen.getByRole('button', { name: /Data Check/i }));
+    expect(mocks.toastError).toHaveBeenCalledWith('Please add node');
+
+    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    expect(mocks.toastWarning).toHaveBeenCalled();
+
+    // Create with importData (missing quantitativeReference node check)
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelEditorWorkspace
+            state={{
+              action: 'create',
+              importData: [
+                {
+                  lifeCycleModelDataSet: {
+                    lifeCycleModelInformation: {
+                      dataSetInformation: { 'common:UUID': 'imp-1' },
+                    },
+                  },
+                  json_tg: {
+                    xflow: {
+                      nodes: [
+                        {
+                          id: 'imp-n1',
+                          x: 0,
+                          y: 0,
+                          data: {
+                            id: 'p1',
+                            version: '01.00.000',
+                            index: '0',
+                            quantitativeReference: '0',
+                          },
+                        },
+                      ],
+                      edges: [],
+                    },
+                  },
+                },
+              ],
+            }}
+            onClose={onClose}
+            onSaved={onSaved}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await user.click(screen.getByRole('button', { name: /Data Check/i }));
+    expect(mocks.toastError).toHaveBeenCalledWith('Please select a node as reference');
+
+    // Create save success -> switches to edit mode
+    mocks.createLifeCycleModel.mockResolvedValueOnce({
+      ok: true,
+      modelId: 'imp-1',
+      version: '01.00.000',
+      bundleRevision: 'rev-new',
+      calculationNotice: 'LCIA_INCOMPLETE',
+      lifecycleModel: {
+        id: 'imp-1',
+        version: '01.00.000',
+        json_tg: { xflow: { nodes: [], edges: [] } },
+      },
+    });
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(mocks.createLifeCycleModel).toHaveBeenCalled());
+    expect(mocks.toastWarning).toHaveBeenCalled();
+
+    // Switch to createVersion without newVersion + empty detail + failed detail, then with newVersion
+    mocks.getLifeCycleModelDetail.mockResolvedValueOnce({
+      success: true,
+      data: { id: 'model-empty', version: '01.00.000', json: {}, json_tg: {} },
+    });
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelEditorWorkspace
+            state={{ action: 'createVersion' }}
+            onClose={onClose}
+            onSaved={onSaved}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(mocks.getLifeCycleModelDetail).toHaveBeenCalled());
+
+    mocks.getProcessDetailByIdAndVersion.mockResolvedValueOnce({});
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelEditorWorkspace
+            state={{
+              action: 'createVersion',
+              id: 'model-1',
+              version: '01.00.000',
+              newVersion: '01.00.001',
+            }}
+            onClose={onClose}
+            onSaved={onSaved}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByTestId('node-count')).toHaveTextContent('2'));
+    mocks.createLifeCycleModel.mockResolvedValueOnce({
+      ok: true,
+      modelId: 'model-1',
+      version: '01.00.001',
+    });
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(mocks.createLifeCycleModel).toHaveBeenCalledTimes(2));
+
+    // Switch to copy mode
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelEditorWorkspace
+            state={{ action: 'copy', id: 'model-1', version: '01.00.000' }}
+            onClose={onClose}
+            onSaved={onSaved}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByTestId('node-count')).toHaveTextContent('2'));
+
+    // Edit mode: test in-flight cancel, calculation failure dialog + locate issue + calculate again, non-calc info/warning/error, SAVE_STATUS_UNKNOWN + recover fail & success
+    // Edit mode with undefined bundleRevision, no submodels, and one node missing id/version
+    mocks.getLifeCycleModelDetail.mockResolvedValueOnce({
+      success: true,
+      data: {
+        ...twoNodeDetailResponse.data,
+        bundleRevision: undefined,
+        json_tg: {
+          xflow: {
+            nodes: [
+              ...twoNodeDetailResponse.data.json_tg.xflow.nodes,
+              { id: 'n-noid', x: 100, y: 200, data: { index: '9' } },
+            ],
+            edges: [],
+          },
+        },
+      },
+    });
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelEditorWorkspace
+            state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+            onClose={onClose}
+            onSaved={onSaved}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByTestId('node-count')).toHaveTextContent('3'));
+    await user.click(screen.getByRole('button', { name: /Update Reference/i }));
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
+
+    // Pending save -> click Cancel button, then resolve CALCULATION_CANCELLED (info toast)
+    let resolvePending!: (v: any) => void;
+    mocks.updateLifeCycleModel.mockImplementationOnce(
+      (_payload: any, opts: any) =>
+        new Promise((resolve) => {
+          opts.hasModelChanged();
+          resolvePending = resolve;
+        }),
+    );
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    const cancelBtn = await screen.findByRole('button', { name: /^Cancel$/i });
+    await user.click(cancelBtn);
+    resolvePending({ ok: false, code: 'CALCULATION_CANCELLED', message: 'cancelled' });
+    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalled());
+
+    // Calculation error with resolvable issue + allocation repair + Locate issue + Close button + Escape + unknown code error
+    mocks.updateLifeCycleModel
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'INVALID_ALLOCATION',
+        message: 'alloc fail',
+        calculationIssues: [
+          {
+            code: 'INVALID_ALLOCATION',
+            allocationReason: 'MISSING_PRODUCT_ALLOCATION',
+            instanceIndex: '0',
+            flowId: 'flow-shared',
+          },
+          { code: 'INVALID_ALLOCATION' },
+        ],
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'INVALID_CONNECTION',
+        message: 'bad conn',
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'CUSTOM_ERR',
+        message: 'plain error msg',
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'SAVE_STATUS_UNKNOWN',
+        message: 'unknown',
+      });
+
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(screen.getByText('INVALID_ALLOCATION')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /Locate issue/i }));
+    expect(screen.queryByText('INVALID_ALLOCATION')).not.toBeInTheDocument();
+
+    // Open calculation failure dialog -> click Close button; open again -> press Escape
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(screen.getByText('INVALID_CONNECTION')).toBeInTheDocument());
+    await user.click(screen.getAllByRole('button', { name: /^Close$/i })[0]);
+
+    // Trigger plain error message (notice.id === undefined) + SAVE_STATUS_UNKNOWN without pendingBundleOperation
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('plain error msg'));
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(mocks.toastWarning).toHaveBeenCalled());
+
+    // Now return SAVE_STATUS_UNKNOWN with pendingBundleOperation, then recover failure
+    mocks.updateLifeCycleModel.mockResolvedValueOnce({
+      ok: false,
+      code: 'SAVE_STATUS_UNKNOWN',
+      message: 'unknown',
+      pendingBundleOperation: { modelId: 'model-1', version: '01.00.000', operationId: 'op-1' },
+    });
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+
+    mocks.recoverLifecycleModelSave.mockResolvedValueOnce({
+      ok: false,
+      code: 'MODEL_BUNDLE_READBACK_CHANGED',
+      message: 'Changed remotely',
+    });
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(mocks.recoverLifecycleModelSave).toHaveBeenCalledTimes(1));
+
+    // Trigger Calculation failure dialog -> Escape + Calculate again -> success updating matching edge!
+    await user.click(screen.getByRole('button', { name: 'ConnectValid' }));
+    const liveEdgeBtn = screen.getByRole('button', { name: /^SelectEdge:/ });
+    const liveEdgeId = liveEdgeBtn.textContent!.replace('SelectEdge:', '');
+    mocks.updateLifeCycleModel
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'MODEL_NOT_SOLVABLE',
+        message: 'not solvable',
+        calculationIssues: [],
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'MODEL_NOT_SOLVABLE',
+        message: 'not solvable',
+        calculationIssues: [],
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        modelId: 'model-1',
+        version: '01.00.000',
+        bundleRevision: 'rev-3',
+        lifecycleModel: {
+          id: 'model-1',
+          version: '01.00.000',
+          json_tg: {
+            xflow: {
+              nodes: [],
+              edges: [
+                {
+                  id: liveEdgeId,
+                  data: {
+                    connection: { exchangeAmount: 2, unbalancedAmount: 0, isBalanced: true },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        modelId: 'model-1',
+        version: '01.00.000',
+        lifecycleModel: {
+          id: 'model-1',
+          version: '01.00.000',
+          json_tg: { xflow: { nodes: [], edges: [] } },
+        },
+      });
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(screen.getByText('MODEL_NOT_SOLVABLE')).toBeInTheDocument());
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(screen.getByText('MODEL_NOT_SOLVABLE')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /Calculate again/i }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    // Second save where saved edge list does NOT contain liveEdgeId -> covers : edge branch!
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(4));
+
+    // Unknown -> recover success path (without bundleRevision)
+    mocks.updateLifeCycleModel.mockResolvedValueOnce({
+      ok: false,
+      code: 'SAVE_STATUS_UNKNOWN',
+      message: 'unknown',
+      pendingBundleOperation: { modelId: 'model-1', version: '01.00.000', operationId: 'op-2' },
+    });
+    mocks.recoverLifecycleModelSave.mockResolvedValueOnce({
+      ok: true,
+      modelId: 'model-1',
+      version: '01.00.000',
+    });
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await waitFor(() => expect(mocks.recoverLifecycleModelSave).toHaveBeenCalledTimes(2));
+
+    // Data Check with processInstance (referenceToProcess -> NOT filtered!) + metadata issues -> covers problemInstanceIds, hasProblem, tabName + tabNames, & both onNavigate branches
+    mocks.getTeamIdByUserId.mockResolvedValueOnce(undefined);
+    mocks.validateDatasetWithSdk.mockReturnValueOnce({
+      success: false,
+      issues: [
+        {
+          path: [
+            'lifeCycleModelDataSet',
+            'lifeCycleModelInformation',
+            'dataSetInformation',
+            'name',
+            'baseName',
+          ],
+          code: 'invalid_type',
+          message: 'required',
+        },
+        {
+          path: [
+            'lifeCycleModelDataSet',
+            'lifeCycleModelInformation',
+            'technology',
+            'processes',
+            'processInstance',
+            0,
+            'referenceToProcess',
+          ],
+          code: 'invalid_type',
+          message: 'ref',
+        },
+      ],
+    });
+    mocks.enrichValidationIssuesWithOwner.mockResolvedValueOnce([
+      {
+        code: 'sdkInvalid',
+        ref: {
+          '@refObjectId': 'model-1',
+          '@version': '01.00.000',
+          '@type': 'lifeCycleModel data set',
+        },
+        tabName: 'modellingAndValidation',
+      },
+    ]);
+    mocks.showValidationIssueModal.mockImplementationOnce(({ onNavigate }: any) => {
+      onNavigate({ fieldPath: 'processInstance[#0].referenceToProcess' });
+      onNavigate({ tabName: 'lifeCycleModelInformation' });
+    });
+    await user.click(screen.getByRole('button', { name: /Data Check/i }));
+    await waitFor(() => expect(mocks.showValidationIssueModal).toHaveBeenCalled());
+    fireEvent.click(screen.getByText('Close Metadata'));
+
+    // Submit for Review failing checkData (hits if (!ok) return in handleSubmitReview!)
+    mocks.validateDatasetWithSdk.mockReturnValueOnce({
+      success: false,
+      issues: [
+        {
+          path: [
+            'lifeCycleModelDataSet',
+            'lifeCycleModelInformation',
+            'dataSetInformation',
+            'name',
+            'baseName',
+          ],
+          code: 'invalid_type',
+          message: 'required',
+        },
+      ],
+    });
+    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    await waitFor(() => expect(mocks.showValidationIssueModal).toHaveBeenCalledTimes(2));
+
+    // Clean Data Check + Submit for Review (fail check, fail RPC, then succeed)
+    mocks.validateDatasetWithSdk.mockReturnValue({ success: true, issues: [] });
+    await user.click(screen.getByRole('button', { name: /Data Check/i }));
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
+
+    mocks.submitDatasetReview.mockResolvedValueOnce({ error: { message: 'review err' } });
+    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('review err'));
+
+    mocks.submitDatasetReview.mockResolvedValueOnce({ error: { message: '' } });
+    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('Submit review failed'));
+
+    mocks.submitDatasetReview.mockResolvedValueOnce({ error: null });
+    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    await waitFor(() =>
+      expect(mocks.toastSuccess).toHaveBeenCalledWith('Review submitted successfully'),
+    );
+  });
+
+  it('renders LifeCycleModelsPage list workbench, searches all modes, deletes, and opens editor/viewer', async () => {
+    const user = userEvent.setup();
+    mocks.getLifeCycleModelTableAll.mockResolvedValue({
+      data: [
+        {
+          key: 'm1:01.00.000',
+          id: '11111111-1111-4111-8111-111111111111',
+          version: '01.00.000',
+          name: 'Battery Model',
+          generalComment: 'Full cradle-to-gate',
+          classification: 'Systems > Energy',
+          modifiedAt: new Date('2025-02-01T00:00:00Z'),
+        },
+        {
+          key: 'm2:01.00.000',
+          id: '22222222-2222-4222-8222-222222222222',
+          version: '01.00.000',
+          name: '',
+          generalComment: '',
+          classification: '',
+          modifiedAt: undefined,
+        },
+      ],
+      total: 2,
+      success: true,
+    });
+    mocks.getLifeCycleModelTablePgroongaSearch.mockResolvedValue({
+      data: [],
+      total: 0,
+      success: true,
+    });
+    mocks.lifeCycleModel_hybrid_search.mockResolvedValue({ data: [], total: 0, success: true });
+    mocks.getLifeCycleModelTableUuidMentionSearch.mockResolvedValue({
+      data: [],
+      total: 0,
+      success: true,
+    });
+    mocks.deleteLifeCycleModel
+      .mockResolvedValueOnce({ ok: true, modelId: 'm1', version: '01.00.000' })
+      .mockResolvedValueOnce({ ok: false, code: 'ERR', message: 'cannot delete' });
+
+    wrap(<LifeCycleModelsPage />, '/mydata/models');
+    await waitFor(() => expect(screen.getByText('Battery Model')).toBeInTheDocument());
+
+    // Delete success and error adapter + Contribute action (exercises loadDetailForContribute!)
+    const deleteBtns = screen.getAllByRole('button', { name: /Delete/i });
+    await user.click(deleteBtns[0]);
+    await user.click(screen.getByRole('button', { name: /Confirm/i }));
+    await waitFor(() => expect(mocks.deleteLifeCycleModel).toHaveBeenCalledTimes(1));
+
+    await user.click(screen.getAllByRole('button', { name: /Delete/i })[0]);
+    await user.click(screen.getByRole('button', { name: /Confirm/i }));
+    await waitFor(() => expect(mocks.deleteLifeCycleModel).toHaveBeenCalledTimes(2));
+
+    const contributeBtns = screen.getAllByRole('button', { name: /Contribute/i });
+    await user.click(contributeBtns[0]);
+    await user.click(screen.getByRole('button', { name: /Confirm/i }));
+    await waitFor(() => expect(mocks.getLifeCycleModelDetail).toHaveBeenCalled());
+
+    // Exercise search modes: pgroonga, hybrid, uuidMention
+    const searchInput = screen.getByPlaceholderText(/Search/i);
+    await user.type(searchInput, 'battery{Enter}');
+    await waitFor(() => expect(mocks.getLifeCycleModelTablePgroongaSearch).toHaveBeenCalled());
+
+    const modeSelect = screen.getByRole('combobox', { name: 'Search mode' });
+    await user.click(modeSelect);
+    await user.click(await screen.findByRole('option', { name: /AI Recommendation/i }));
+    await user.type(searchInput, '2{Enter}');
+    await waitFor(() => expect(mocks.lifeCycleModel_hybrid_search).toHaveBeenCalled());
+
+    await user.click(modeSelect);
+    await user.click(await screen.findByRole('option', { name: /Reference Lookup/i }));
+    await user.clear(searchInput);
+    await user.type(searchInput, '11111111-1111-4111-8111-111111111111{Enter}');
+    await waitFor(() => expect(mocks.getLifeCycleModelTableUuidMentionSearch).toHaveBeenCalled());
+  });
+});

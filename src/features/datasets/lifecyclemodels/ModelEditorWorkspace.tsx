@@ -1,0 +1,1333 @@
+import {
+  useEdgesState,
+  useNodesState,
+  type Connection,
+  type OnEdgesChange,
+  type OnNodesChange,
+} from '@xyflow/react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Copy,
+  Eye,
+  Info,
+  Layers,
+  Link2,
+  Loader2,
+  Package,
+  Plus,
+  RefreshCw,
+  Save,
+  Send,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
+import { toast } from 'sonner';
+import { v4 as uuidv4 } from 'uuid';
+
+import { FlowCanvas } from '@/components/flow-canvas/FlowCanvas';
+import { applyDagreLayout } from '@/components/flow-canvas/applyDagreLayout';
+import { useFlowHistory } from '@/components/flow-canvas/useFlowHistory';
+import {
+  reactFlowToXflow,
+  xflowToReactFlow,
+  type FlowExchangeEdge,
+  type FlowProcessNode,
+} from '@/components/flow-canvas/xflowCodec';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  getAllocationRepairMessageId,
+  isCalculationErrorCode,
+  resolveCalculationIssues,
+  type ResolvedCalculationIssue,
+} from '@/pages/LifeCycleModels/Components/toolbar/utils/calculationIssues';
+import { collectMultiProviderConflictNodeIds } from '@/pages/LifeCycleModels/Components/toolbar/utils/providerRelations';
+import {
+  filterConnectedUncalculatedMultiplicationFactorIssues,
+  normalizeLifeCycleModelProcessInstanceSdkValidationDetails,
+  normalizeLifeCycleModelSdkValidationDetails,
+} from '@/pages/LifeCycleModels/sdkValidation';
+import {
+  buildValidationIssues,
+  checkData,
+  collectValidationIssueRefTabNames,
+  enrichValidationIssuesWithOwner,
+  getAllRefObj,
+  getErrRefTab,
+  ReffPath,
+  submitDatasetReview,
+  validateDatasetWithSdk,
+  type refDataType,
+} from '@/pages/Utils/review';
+import { getTeamIdByUserId } from '@/services/general/api';
+import { initVersion } from '@/services/general/data';
+import { getLang, getLangText } from '@/services/general/util';
+import { showValidationIssueModal } from '@/services/general/validationIssueBus';
+import {
+  createLifeCycleModel,
+  getLifeCycleModelDetail,
+  recoverLifecycleModelSave,
+  updateLifeCycleModel,
+} from '@/services/lifeCycleModels/api';
+import type {
+  LifeCycleModelEditorFormState,
+  LifeCycleModelImportData,
+  LifeCycleModelJsonTg,
+  LifeCycleModelMutationResult,
+  ModelBundleOperation,
+} from '@/services/lifeCycleModels/data';
+import {
+  CalculationOperation,
+  type CalculationIssue,
+} from '@/services/lifeCycleModels/matrixCalculation/types';
+import {
+  genLifeCycleModelInfoFromData,
+  genLifeCycleModelJsonOrdered,
+} from '@/services/lifeCycleModels/util';
+import {
+  getLifeCycleModelGraphProcessReferences,
+  normalizeLifeCycleModelGraphForDisplay,
+} from '@/services/lifeCycleModels/viewCompatibility';
+import { getProcessDetailByIdAndVersion } from '@/services/processes/api';
+import type { ProcessDetailByVersionItem } from '@/services/processes/data';
+import { ProcessPickerDialog } from '../processes/ProcessPickerDialog';
+import { ProcessViewSheet } from '../processes/ProcessViewSheet';
+import type { DatasetFormOpenState } from '../shared/DatasetListWorkbench';
+import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import {
+  buildEmptyModelInfoData,
+  buildFlowEdgeFromConnection,
+  buildLifecycleModelSavePayload,
+  buildModelGraphSignature,
+  buildPortSelectionForNode,
+  buildProcessFlowNodesFromDetails,
+  CALCULATION_ERROR_CATALOG,
+  duplicateSelectedFlowElements,
+  mergeSavedProcessInstances,
+  refreshNodesFromProcessDetails,
+  removeSelectedFlowElements,
+  resolveSaveFailureNotice,
+  setReferenceProcessNode,
+  updateNodeTargetAmount,
+} from './lifecycleModelGraphUtils';
+import { ModelMetadataEditSheet } from './ModelMetadataSheet';
+import {
+  ConnectableProcessesDialog,
+  EdgeExchangeViewDialog,
+  IoPortSelectDialog,
+  ModelResultsSheet,
+  TargetAmountDialog,
+} from './ModelSubSheets';
+
+export interface ModelEditorWorkspaceProps {
+  state: DatasetFormOpenState | null;
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+interface CalculationFailureDialogState {
+  code: string;
+  message: string;
+  issues: ResolvedCalculationIssue[];
+}
+
+export function ModelEditorWorkspace({ state, onClose, onSaved }: ModelEditorWorkspaceProps) {
+  const intl = useIntl();
+  const lang = getLang(intl.locale);
+  const history = useFlowHistory<FlowProcessNode[], FlowExchangeEdge[]>();
+
+  const [mode, setMode] = useState<'create' | 'edit'>('create');
+  const [modelId, setModelId] = useState('');
+  const [modelVersion, setModelVersion] = useState(initVersion);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [dirty, setDirty] = useState(false);
+
+  const [infoData, setInfoData] = useState<LifeCycleModelEditorFormState>({});
+  const [jsonTg, setJsonTg] = useState<LifeCycleModelJsonTg>({});
+  const [nodes, setNodes, onNodesChangeBase] = useNodesState<FlowProcessNode>([]);
+  const [edges, setEdges, onEdgesChangeBase] = useEdgesState<FlowExchangeEdge>([]);
+  const [errorTabs, setErrorTabs] = useState<string[]>([]);
+  const [problemInstanceIds, setProblemInstanceIds] = useState<string[]>([]);
+
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [infoTab, setInfoTab] = useState('lifeCycleModelInformation');
+  const [addProcessOpen, setAddProcessOpen] = useState(false);
+  const [targetOpen, setTargetOpen] = useState(false);
+  const [resultsOpen, setResultsOpen] = useState(false);
+  const [portDialogDir, setPortDialogDir] = useState<'Input' | 'Output' | null>(null);
+  const [connectableTarget, setConnectableTarget] = useState<{
+    portId: string;
+    flowVersion: string;
+  } | null>(null);
+  const [inspectProcess, setInspectProcess] = useState<{ id: string; version: string } | null>(
+    null,
+  );
+  const [inspectEdgeOpen, setInspectEdgeOpen] = useState(false);
+  const [calcFailure, setCalcFailure] = useState<CalculationFailureDialogState | null>(null);
+
+  const bundleRevisionRef = useRef<string | null>(null);
+  const pendingOpRef = useRef<ModelBundleOperation | null>(null);
+  const calcOpRef = useRef<CalculationOperation | null>(null);
+  const nodesRef = useRef(nodes);
+  const edgesRef = useRef(edges);
+  nodesRef.current = nodes;
+  edgesRef.current = edges;
+
+  // Load initial state on open
+  useEffect(() => {
+    if (!state) return;
+    let active = true;
+    history.clear();
+    bundleRevisionRef.current = null;
+    pendingOpRef.current = null;
+    setDirty(false);
+    setErrorTabs([]);
+    setProblemInstanceIds([]);
+    setCalcFailure(null);
+    setInfoTab('lifeCycleModelInformation');
+
+    const defaultUri = intl.formatMessage({
+      id: 'pages.lifeCycleModel.administrativeInformation.permanentDataSetURI.default',
+      defaultMessage: 'Automatically generated',
+    });
+
+    const loadFromSource = async () => {
+      if (state.action === 'create') {
+        const imported = (state.importData as LifeCycleModelImportData | undefined)?.[0];
+        const nextId =
+          imported?.lifeCycleModelDataSet?.lifeCycleModelInformation?.dataSetInformation?.[
+            'common:UUID'
+          ] || uuidv4();
+        const nextInfo = imported?.lifeCycleModelDataSet
+          ? ({
+              ...genLifeCycleModelInfoFromData(imported.lifeCycleModelDataSet),
+              id: nextId,
+              version: initVersion,
+            } as LifeCycleModelEditorFormState)
+          : buildEmptyModelInfoData(nextId, initVersion, defaultUri);
+        const converted = xflowToReactFlow(imported?.json_tg?.xflow, lang);
+        setMode('create');
+        setModelId(nextId);
+        setModelVersion(initVersion);
+        setInfoData(nextInfo);
+        setJsonTg(imported?.json_tg ?? {});
+        setNodes(converted.nodes);
+        setEdges(converted.edges);
+        return;
+      }
+
+      const sourceId = state.id ?? '';
+      const sourceVersion = state.version ?? initVersion;
+      setLoading(true);
+      try {
+        const res = await getLifeCycleModelDetail(sourceId, sourceVersion);
+        if (active && res.success) {
+          const dataSet = res.data.json?.lifeCycleModelDataSet;
+          const isEdit = state.action === 'edit';
+          const nextId = state.action === 'copy' ? uuidv4() : res.data.id;
+          const nextVersion =
+            state.action === 'createVersion'
+              ? (state.newVersion ?? res.data.version)
+              : state.action === 'copy'
+                ? initVersion
+                : res.data.version;
+          const baseInfo = dataSet
+            ? ({
+                ...genLifeCycleModelInfoFromData(dataSet),
+                id: nextId,
+                version: nextVersion,
+              } as LifeCycleModelEditorFormState)
+            : buildEmptyModelInfoData(nextId, nextVersion, defaultUri);
+          const nextInfo: LifeCycleModelEditorFormState = {
+            ...baseInfo,
+            administrativeInformation: {
+              ...baseInfo.administrativeInformation,
+              publicationAndOwnership: {
+                ...baseInfo.administrativeInformation?.publicationAndOwnership,
+                'common:dataSetVersion': nextVersion,
+              },
+            },
+          };
+
+          const refs = getLifeCycleModelGraphProcessReferences(res.data.json_tg);
+          const procRes =
+            refs.length > 0 ? await getProcessDetailByIdAndVersion(refs) : { data: [] };
+          if (active) {
+            const normalizedTg = normalizeLifeCycleModelGraphForDisplay({
+              jsonTg: res.data.json_tg,
+              lifeCycleModelDataSet: dataSet,
+              processDetails: procRes.data ?? [],
+            });
+            const converted = xflowToReactFlow(normalizedTg.xflow, lang);
+
+            bundleRevisionRef.current = isEdit ? (res.data.bundleRevision ?? null) : null;
+            setMode(isEdit ? 'edit' : 'create');
+            setModelId(nextId);
+            setModelVersion(nextVersion);
+            setInfoData(nextInfo);
+            setJsonTg(isEdit ? normalizedTg : { xflow: normalizedTg.xflow });
+            setNodes(converted.nodes);
+            setEdges(converted.edges);
+          }
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadFromSource();
+    return () => {
+      active = false;
+    };
+  }, [history.clear, intl, lang, state]);
+
+  // Highlight nodes with multi-provider conflicts or SDK process-instance issues
+  const conflictNodeIds = useMemo(() => {
+    const xflow = reactFlowToXflow(nodes, edges);
+    return new Set(collectMultiProviderConflictNodeIds(xflow.nodes, xflow.edges));
+  }, [edges, nodes]);
+
+  const problemInstanceIdSet = useMemo(() => new Set(problemInstanceIds), [problemInstanceIds]);
+
+  const displayNodes = useMemo(
+    () =>
+      nodes.map((node) => {
+        const hasProblem =
+          conflictNodeIds.has(node.id) ||
+          (node.data.modelData.index !== undefined &&
+            problemInstanceIdSet.has(String(node.data.modelData.index)));
+        return { ...node, data: { ...node.data, hasProblem } };
+      }),
+    [conflictNodeIds, nodes, problemInstanceIdSet],
+  );
+
+  const selectedNodes = useMemo(() => nodes.filter((n) => n.selected), [nodes]);
+  const selectedEdges = useMemo(() => edges.filter((e) => e.selected), [edges]);
+  const activeNode = selectedNodes.length === 1 ? selectedNodes[0] : null;
+  const activeEdge = selectedEdges.length === 1 ? selectedEdges[0] : null;
+  const refNode = useMemo(
+    () => nodes.find((n) => n.data.modelData.quantitativeReference === '1') ?? null,
+    [nodes],
+  );
+
+  const commitGraphChange = useCallback(
+    (nextNodes: FlowProcessNode[], nextEdges: FlowExchangeEdge[]) => {
+      history.push({ nodes: nodesRef.current, edges: edgesRef.current });
+      setNodes(nextNodes);
+      setEdges(nextEdges);
+      setDirty(true);
+    },
+    [history],
+  );
+
+  const handleNodesChange: OnNodesChange<FlowProcessNode> = useCallback(
+    (changes) => {
+      onNodesChangeBase(changes);
+      setDirty(true);
+    },
+    [onNodesChangeBase],
+  );
+
+  const handleEdgesChange: OnEdgesChange<FlowExchangeEdge> = useCallback(
+    (changes) => {
+      onEdgesChangeBase(changes);
+      setDirty(true);
+    },
+    [onEdgesChangeBase],
+  );
+
+  const handleConnect = useCallback(
+    (connection: Connection) => {
+      const outcome = buildFlowEdgeFromConnection({
+        connection,
+        nodes: nodesRef.current,
+        edges: edgesRef.current,
+        createId: uuidv4,
+      });
+      if (!outcome.ok) {
+        if (outcome.reason === 'singleProvider') {
+          toast.error(
+            intl.formatMessage({
+              id: 'pages.lifecyclemodel.calculation.connection.singleProvider',
+              defaultMessage:
+                'This input flow already has a provider. Remove the existing provider connection before connecting a new one.',
+            }),
+          );
+        } else {
+          toast.error(
+            intl.formatMessage({
+              id: 'pages.lifecyclemodel.calculation.error.INVALID_CONNECTION',
+              defaultMessage:
+                'The connection is invalid. Check the processes and input/output flows at both ends.',
+            }),
+          );
+        }
+        return;
+      }
+      commitGraphChange(nodesRef.current, [...edgesRef.current, outcome.edge]);
+    },
+    [commitGraphChange, intl],
+  );
+
+  const handleUndo = useCallback(() => {
+    const restored = history.undo({ nodes: nodesRef.current, edges: edgesRef.current });
+    if (restored) {
+      setNodes(restored.nodes);
+      setEdges(restored.edges);
+      setDirty(true);
+    }
+  }, [history]);
+
+  const handleRedo = useCallback(() => {
+    const restored = history.redo({ nodes: nodesRef.current, edges: edgesRef.current });
+    if (restored) {
+      setNodes(restored.nodes);
+      setEdges(restored.edges);
+      setDirty(true);
+    }
+  }, [history]);
+
+  const handleAutoLayout = useCallback(() => {
+    const laidOut = applyDagreLayout(nodesRef.current, edgesRef.current, 'LR');
+    commitGraphChange(laidOut, edgesRef.current);
+  }, [commitGraphChange]);
+
+  const handleDuplicate = useCallback(() => {
+    const result = duplicateSelectedFlowElements({
+      nodes: nodesRef.current,
+      edges: edgesRef.current,
+      createId: uuidv4,
+    });
+    if (result.duplicatedCount > 0) {
+      commitGraphChange(result.nodes, result.edges);
+    }
+  }, [commitGraphChange]);
+
+  const handleDeleteSelection = useCallback(() => {
+    const result = removeSelectedFlowElements({
+      nodes: nodesRef.current,
+      edges: edgesRef.current,
+    });
+    if (result.removedCount > 0) {
+      commitGraphChange(result.nodes, result.edges);
+    }
+  }, [commitGraphChange]);
+
+  const appendProcessesByRef = useCallback(
+    async (refs: Array<{ id: string; version: string }>) => {
+      const res = await getProcessDetailByIdAndVersion(refs);
+      const details = (res?.data ?? []) as ProcessDetailByVersionItem[];
+      if (details.length > 0) {
+        const newNodes = buildProcessFlowNodesFromDetails({
+          details,
+          existingNodes: nodesRef.current,
+          lang,
+          createId: uuidv4,
+        });
+        commitGraphChange([...nodesRef.current, ...newNodes], edgesRef.current);
+      }
+    },
+    [commitGraphChange, lang],
+  );
+
+  const handleRefreshProcessRefs = useCallback(async () => {
+    const refs = nodesRef.current
+      .map((n) => ({
+        id: n.data.modelData.id ?? '',
+        version: n.data.modelData.version ?? '',
+      }))
+      .filter((r) => Boolean(r.id && r.version));
+    if (refs.length > 0) {
+      const res = await getProcessDetailByIdAndVersion(refs);
+      const map = new Map<string, ProcessDetailByVersionItem>();
+      for (const item of (res?.data ?? []) as ProcessDetailByVersionItem[]) {
+        map.set(`${item.id}@${item.version}`, item);
+      }
+      const refreshed = refreshNodesFromProcessDetails(nodesRef.current, map, lang);
+      setNodes(refreshed);
+      toast.success(
+        intl.formatMessage({
+          id: 'pages.button.save.success',
+          defaultMessage: 'Saved successfully!',
+        }),
+      );
+    }
+  }, [intl, lang]);
+
+  const focusNodeById = useCallback((nodeId: string) => {
+    setNodes((prev) => prev.map((n) => ({ ...n, selected: n.id === nodeId })));
+    setEdges((prev) => prev.map((e) => ({ ...e, selected: false })));
+  }, []);
+
+  const handleSave = useCallback(async (): Promise<{
+    ok: boolean;
+    savedId: string;
+    savedVersion: string;
+  }> => {
+    setSaving(true);
+    try {
+      if (pendingOpRef.current) {
+        const recovered = await recoverLifecycleModelSave(pendingOpRef.current);
+        if (recovered.ok) {
+          pendingOpRef.current = null;
+          bundleRevisionRef.current = recovered.bundleRevision ?? null;
+          setMode('edit');
+          setModelId(recovered.modelId);
+          setModelVersion(recovered.version);
+          setInfoData((prev) =>
+            mergeSavedProcessInstances(
+              { ...prev, id: recovered.modelId, version: recovered.version },
+              recovered.lifecycleModel,
+            ),
+          );
+          setDirty(false);
+          toast.success(
+            intl.formatMessage({
+              id: 'pages.lifecyclemodel.calculation.status.saveSucceeded',
+              defaultMessage: 'The model and calculation results have been saved.',
+            }),
+          );
+          onSaved();
+          return { ok: true, savedId: recovered.modelId, savedVersion: recovered.version };
+        }
+        if (recovered.code === 'MODEL_BUNDLE_READBACK_CHANGED') {
+          pendingOpRef.current = null;
+          bundleRevisionRef.current = null;
+        }
+        toast.warning(recovered.message);
+        return { ok: false, savedId: modelId, savedVersion: modelVersion };
+      }
+
+      const payload = buildLifecycleModelSavePayload({
+        infoData,
+        nodes: nodesRef.current,
+        edges: edgesRef.current,
+      });
+      const sigAtStart = buildModelGraphSignature(nodesRef.current, edgesRef.current);
+      const operation = new CalculationOperation();
+      calcOpRef.current = operation;
+
+      const mutationOptions = {
+        guardedSave: { revision: bundleRevisionRef.current },
+        operation,
+        hasModelChanged: () =>
+          buildModelGraphSignature(nodesRef.current, edgesRef.current) !== sigAtStart,
+      };
+
+      let result: LifeCycleModelMutationResult;
+      if (mode === 'edit') {
+        result = await updateLifeCycleModel(
+          { ...payload, id: modelId, version: modelVersion },
+          mutationOptions,
+        );
+      } else {
+        const createVersionOpts =
+          state?.action === 'createVersion' && state.version
+            ? { sourceVersion: state.version }
+            : undefined;
+        result = createVersionOpts
+          ? await createLifeCycleModel(
+              { ...payload, id: modelId },
+              mutationOptions,
+              createVersionOpts,
+            )
+          : await createLifeCycleModel({ ...payload, id: modelId }, mutationOptions);
+      }
+
+      if (result.ok) {
+        bundleRevisionRef.current = result.bundleRevision ?? null;
+        const savedId = result.lifecycleModel?.id ?? result.modelId;
+        const savedVer = result.lifecycleModel?.version ?? result.version;
+        const savedTg = result.lifecycleModel?.json_tg ?? jsonTg;
+        setMode('edit');
+        setModelId(savedId);
+        setModelVersion(savedVer);
+        setJsonTg(savedTg);
+        setInfoData((prev) =>
+          mergeSavedProcessInstances(
+            { ...prev, id: savedId, version: savedVer },
+            result.lifecycleModel,
+          ),
+        );
+        if (savedTg.xflow?.edges) {
+          const savedEdgeById = new Map(savedTg.xflow.edges.map((e) => [e.id, e]));
+          setEdges((prev) =>
+            prev.map((edge) => {
+              const updated = savedEdgeById.get(edge.id);
+              return updated?.data
+                ? { ...edge, data: { ...edge.data, modelData: { ...updated.data } } }
+                : edge;
+            }),
+          );
+        }
+        setDirty(false);
+        toast.success(
+          intl.formatMessage({
+            id: 'pages.lifecyclemodel.calculation.status.saveSucceeded',
+            defaultMessage: 'The model and calculation results have been saved.',
+          }),
+        );
+        if (result.calculationNotice === 'LCIA_INCOMPLETE') {
+          toast.warning(
+            intl.formatMessage({
+              id: 'pages.lifecyclemodel.calculation.status.lciaIncomplete',
+              defaultMessage:
+                'The inventory calculation completed, but impact assessment factors are incomplete. Some impact results are unavailable.',
+            }),
+          );
+        }
+        onSaved();
+        return { ok: true, savedId, savedVersion: savedVer };
+      }
+
+      if (result.code === 'SAVE_STATUS_UNKNOWN') {
+        pendingOpRef.current = result.pendingBundleOperation ?? null;
+      }
+      if (isCalculationErrorCode(result.code)) {
+        const xflowNodes = reactFlowToXflow(nodesRef.current, edgesRef.current).nodes;
+        const resolved = resolveCalculationIssues(
+          xflowNodes,
+          (result.calculationIssues ?? []) as CalculationIssue[],
+          lang,
+        );
+        const catalog = CALCULATION_ERROR_CATALOG[result.code];
+        const message = intl.formatMessage({
+          id: catalog.id,
+          defaultMessage: catalog.defaultMessage,
+        });
+        setCalcFailure({ code: result.code, message, issues: resolved });
+      } else {
+        const notice = resolveSaveFailureNotice(result);
+        const msg = notice.id
+          ? intl.formatMessage({ id: notice.id, defaultMessage: notice.defaultMessage })
+          : notice.defaultMessage;
+        if (notice.kind === 'info') {
+          toast.info(msg);
+        } else if (notice.kind === 'warning') {
+          toast.warning(msg);
+        } else {
+          toast.error(msg);
+        }
+      }
+      return { ok: false, savedId: modelId, savedVersion: modelVersion };
+    } finally {
+      calcOpRef.current = null;
+      setSaving(false);
+    }
+  }, [infoData, intl, jsonTg, lang, mode, modelId, modelVersion, onSaved, state]);
+
+  const runModelCheck = useCallback(
+    async (actionFrom: 'checkData' | 'review'): Promise<boolean> => {
+      if (nodesRef.current.length === 0) {
+        toast.error(
+          intl.formatMessage({
+            id: 'pages.lifecyclemodel.validator.nodes.required',
+            defaultMessage: 'Please add node',
+          }),
+        );
+        return false;
+      }
+      if (!nodesRef.current.some((n) => n.data.modelData.quantitativeReference === '1')) {
+        toast.error(
+          intl.formatMessage({
+            id: 'pages.lifecyclemodel.validator.nodes.quantitativeReference.required',
+            defaultMessage: 'Please select a node as reference',
+          }),
+        );
+        return false;
+      }
+
+      setChecking(true);
+      try {
+        const payload = buildLifecycleModelSavePayload({
+          infoData,
+          nodes: nodesRef.current,
+          edges: edgesRef.current,
+        });
+        const orderedJson = genLifeCycleModelJsonOrdered(modelId, payload);
+        const sdkResult = validateDatasetWithSdk('lifeCycleModel data set', orderedJson);
+        const xflowGraph = payload.model!;
+        const effectiveIssues =
+          actionFrom === 'checkData'
+            ? filterConnectedUncalculatedMultiplicationFactorIssues(
+                sdkResult.issues,
+                orderedJson,
+                xflowGraph,
+              )
+            : sdkResult.issues;
+        const metadataDetails = normalizeLifeCycleModelSdkValidationDetails(
+          effectiveIssues,
+          orderedJson,
+        );
+        const instanceDetails = normalizeLifeCycleModelProcessInstanceSdkValidationDetails(
+          effectiveIssues,
+          orderedJson,
+          intl.locale,
+        );
+        const sdkInvalidDetails = [...metadataDetails, ...instanceDetails];
+        setProblemInstanceIds(
+          instanceDetails
+            .map((d) => d.processInstanceInternalId)
+            .filter((val): val is string => Boolean(val)),
+        );
+
+        const datasetSdkValid = sdkResult.success || effectiveIssues.length === 0;
+        const sdkInvalidTabNames = Array.from(
+          new Set(
+            metadataDetails.map((d) => d.tabName).filter((t): t is string => Boolean(t?.trim())),
+          ),
+        );
+
+        const rootRef: refDataType = {
+          '@type': 'lifeCycleModel data set',
+          '@refObjectId': modelId,
+          '@version': modelVersion,
+        };
+        const userTeamId = (await getTeamIdByUserId()) ?? '';
+        const unRuleVerification: refDataType[] = [];
+        const nonExistentRef: refDataType[] = [];
+        const pathRef = new ReffPath(rootRef, datasetSdkValid, false);
+        await checkData(rootRef, unRuleVerification, nonExistentRef, pathRef, {
+          actionFrom,
+          orderedJson,
+          userTeamId,
+        });
+
+        const problemNodes = pathRef.findProblemNodes(actionFrom);
+        const { getRefTabNames } = collectValidationIssueRefTabNames({
+          refs: getAllRefObj(orderedJson),
+          resolveTabName: (ref) => getErrRefTab(ref, orderedJson.lifeCycleModelDataSet),
+        });
+        const rawIssues = buildValidationIssues({
+          rootRef,
+          datasetSdkValid,
+          sdkInvalidDetails,
+          sdkInvalidTabNames,
+          unRuleVerification,
+          nonExistentRef,
+          problemNodes,
+          actionFrom,
+          getRefTabNames,
+        });
+
+        if (rawIssues.length === 0) {
+          setErrorTabs([]);
+          toast.success(
+            intl.formatMessage({
+              id: 'pages.button.check.success',
+              defaultMessage: 'Data validation passed.',
+            }),
+          );
+          return true;
+        }
+
+        const enriched = await enrichValidationIssuesWithOwner(rawIssues);
+        const nextErrorTabs = Array.from(
+          new Set(
+            enriched.flatMap((issue) => [
+              ...(issue.tabNames ?? []),
+              ...(issue.tabName ? [issue.tabName] : []),
+            ]),
+          ),
+        );
+        setErrorTabs(nextErrorTabs);
+        showValidationIssueModal({
+          intl,
+          issues: enriched,
+          onNavigate: (target) => {
+            const match = target.fieldPath?.match(/^processInstance\[#(.+?)\]/);
+            const instId = match?.[1];
+            if (instId) {
+              const found = nodesRef.current.find((n) => String(n.data.modelData.index) === instId);
+              if (found) {
+                focusNodeById(found.id);
+                return;
+              }
+            }
+            if (target.tabName) {
+              setInfoTab(target.tabName);
+              setInfoOpen(true);
+            }
+          },
+        });
+        return false;
+      } finally {
+        setChecking(false);
+      }
+    },
+    [focusNodeById, infoData, intl, modelId, modelVersion],
+  );
+
+  const handleSubmitReview = useCallback(async () => {
+    if (dirty || mode === 'create') {
+      toast.warning(
+        intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.saveFirst',
+          defaultMessage: 'Save your changes before submitting for review.',
+        }),
+      );
+      return;
+    }
+    setSubmittingReview(true);
+    try {
+      const ok = await runModelCheck('review');
+      if (!ok) return;
+      const res = await submitDatasetReview('lifecyclemodels', modelId, modelVersion);
+      if (res?.error) {
+        toast.error(
+          res.error.message ||
+            intl.formatMessage({
+              id: 'pages.lifecyclemodel.review.submitError',
+              defaultMessage: 'Submit review failed',
+            }),
+        );
+        return;
+      }
+      toast.success(
+        intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.submitSuccess',
+          defaultMessage: 'Review submitted successfully',
+        }),
+      );
+      onSaved();
+    } finally {
+      setSubmittingReview(false);
+    }
+  }, [dirty, intl, mode, modelId, modelVersion, onSaved, runModelCheck]);
+
+  const titleByAction = {
+    create: intl.formatMessage({
+      id: 'pages.lifeCycleModel.drawer.title.create',
+      defaultMessage: 'Create Model',
+    }),
+    edit: intl.formatMessage({
+      id: 'pages.flow.model.drawer.title.edit',
+      defaultMessage: 'Edit Model',
+    }),
+    copy: intl.formatMessage({
+      id: 'pages.flow.model.drawer.title.copy',
+      defaultMessage: 'Copy Model',
+    }),
+    createVersion: intl.formatMessage({
+      id: 'pages.flow.model.drawer.title.createVersion',
+      defaultMessage: 'Create Version',
+    }),
+  };
+
+  const titleName = getLangText(
+    infoData.lifeCycleModelInformation?.dataSetInformation?.name?.baseName,
+    lang,
+  );
+  const resultingProcesses = infoData.lifeCycleModelInformation?.dataSetInformation
+    ?.referenceToResultingProcess as TidasReferenceValue | TidasReferenceValue[] | undefined;
+
+  return (
+    <>
+      <Sheet
+        open={Boolean(state)}
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
+      >
+        <SheetContent className='flex h-screen w-[98vw] max-w-none flex-col p-0 sm:max-w-none'>
+          <SheetHeader className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-12'>
+            <div className='min-w-0'>
+              <SheetTitle className='flex items-center gap-2 text-base'>
+                <span>{state ? titleByAction[state.action] : ''}</span>
+                {titleName !== '-' && (
+                  <span className='text-muted-foreground truncate text-sm font-normal'>
+                    — {titleName}
+                  </span>
+                )}
+              </SheetTitle>
+              <SheetDescription className='flex flex-wrap items-center gap-2 font-mono text-xs'>
+                <span>{modelId}</span>
+                <Badge variant='outline'>v{modelVersion}</Badge>
+                {dirty && <Badge variant='secondary'>*</Badge>}
+                {saving && (
+                  <span className='text-primary inline-flex items-center gap-1'>
+                    <Loader2 className='size-3 animate-spin' />
+                    <FormattedMessage
+                      id='pages.lifecyclemodel.calculation.status.calculating'
+                      defaultMessage='Calculating the model…'
+                    />
+                  </span>
+                )}
+              </SheetDescription>
+            </div>
+
+            <div className='flex flex-wrap items-center gap-1.5'>
+              <Button type='button' variant='outline' size='sm' onClick={() => setInfoOpen(true)}>
+                <Info className='size-3.5' />
+                <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
+                {errorTabs.length > 0 && (
+                  <Badge variant='destructive' className='ml-1 px-1 py-0 text-[10px]'>
+                    {errorTabs.length}
+                  </Badge>
+                )}
+              </Button>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                onClick={() => setAddProcessOpen(true)}
+              >
+                <Plus className='size-3.5' />
+                <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
+              </Button>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                disabled={!refNode}
+                onClick={() => setTargetOpen(true)}
+              >
+                <Star className='size-3.5' />
+                <FormattedMessage
+                  id='pages.lifeCycleModel.targetAmount'
+                  defaultMessage='Target amount'
+                />
+              </Button>
+              {mode === 'edit' && (
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  onClick={() => setResultsOpen(true)}
+                >
+                  <Package className='size-3.5' />
+                  <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
+                </Button>
+              )}
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                disabled={nodes.length === 0}
+                onClick={() => void handleRefreshProcessRefs()}
+              >
+                <RefreshCw className='size-3.5' />
+                <FormattedMessage
+                  id='pages.button.updateReference'
+                  defaultMessage='Update Reference'
+                />
+              </Button>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                disabled={checking || saving}
+                onClick={() => void runModelCheck('checkData')}
+              >
+                <CheckCircle2 className='size-3.5' />
+                <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+              </Button>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                disabled={submittingReview || saving}
+                onClick={() => void handleSubmitReview()}
+              >
+                <Send className='size-3.5' />
+                <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
+              </Button>
+              {saving && calcOpRef.current && (
+                <Button
+                  type='button'
+                  variant='destructive'
+                  size='sm'
+                  onClick={() => calcOpRef.current?.cancel()}
+                >
+                  <X className='size-3.5' />
+                  <FormattedMessage
+                    id='pages.lifecyclemodel.calculation.action.cancel'
+                    defaultMessage='Cancel'
+                  />
+                </Button>
+              )}
+              <Button type='button' size='sm' disabled={saving} onClick={() => void handleSave()}>
+                <Save className='size-3.5' />
+                <FormattedMessage id='pages.button.model.save' defaultMessage='Save data' />
+              </Button>
+            </div>
+          </SheetHeader>
+
+          <div className='relative flex-1 p-4'>
+            {loading ? (
+              <Skeleton className='h-full min-h-[460px] w-full' />
+            ) : (
+              <FlowCanvas
+                nodes={displayNodes}
+                edges={edges}
+                onNodesChange={handleNodesChange}
+                onEdgesChange={handleEdgesChange}
+                onConnect={handleConnect}
+                onAutoLayout={handleAutoLayout}
+                onUndo={handleUndo}
+                onRedo={handleRedo}
+                canUndo={history.canUndo}
+                canRedo={history.canRedo}
+                toolbarExtra={
+                  <>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='icon-sm'
+                      disabled={selectedNodes.length === 0}
+                      onClick={handleDuplicate}
+                      aria-label={intl.formatMessage({
+                        id: 'pages.button.model.duplicate',
+                        defaultMessage: 'Duplicate selection',
+                      })}
+                    >
+                      <Copy className='size-4' />
+                    </Button>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='icon-sm'
+                      disabled={selectedNodes.length === 0 && selectedEdges.length === 0}
+                      onClick={handleDeleteSelection}
+                      aria-label={intl.formatMessage({
+                        id: 'pages.button.model.delete',
+                        defaultMessage: 'Delete element',
+                      })}
+                    >
+                      <Trash2 className='text-destructive size-4' />
+                    </Button>
+                    {activeNode && (
+                      <>
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='sm'
+                          className='h-7 px-2 text-xs'
+                          onClick={() =>
+                            commitGraphChange(
+                              setReferenceProcessNode(nodesRef.current, activeNode.id),
+                              edgesRef.current,
+                            )
+                          }
+                        >
+                          <Star className='size-3.5' />
+                          <FormattedMessage
+                            id='pages.button.model.setReference'
+                            defaultMessage='Set as reference'
+                          />
+                        </Button>
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='sm'
+                          className='h-7 px-2 text-xs'
+                          onClick={() => setPortDialogDir('Input')}
+                        >
+                          <Layers className='size-3.5' />
+                          Input
+                        </Button>
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='sm'
+                          className='h-7 px-2 text-xs'
+                          onClick={() => setPortDialogDir('Output')}
+                        >
+                          <Layers className='size-3.5' />
+                          Output
+                        </Button>
+                        {activeNode.data.ports[0] && (
+                          <Button
+                            type='button'
+                            variant='ghost'
+                            size='sm'
+                            className='h-7 px-2 text-xs'
+                            onClick={() => {
+                              const port = activeNode.data.ports[0];
+                              setConnectableTarget({
+                                portId: port.id,
+                                flowVersion: port.data?.flowVersion ?? '',
+                              });
+                            }}
+                          >
+                            <Link2 className='size-3.5' />
+                            <FormattedMessage
+                              id='component.connectableProcesses.title'
+                              defaultMessage='Connectable Processes'
+                            />
+                          </Button>
+                        )}
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='sm'
+                          className='h-7 px-2 text-xs'
+                          onClick={() => {
+                            const pid = activeNode.data.modelData.id;
+                            const pver = activeNode.data.modelData.version;
+                            if (pid && pver) setInspectProcess({ id: pid, version: pver });
+                          }}
+                        >
+                          <Eye className='size-3.5' />
+                          <FormattedMessage
+                            id='pages.button.model.process'
+                            defaultMessage='Process information'
+                          />
+                        </Button>
+                      </>
+                    )}
+                    {activeEdge && (
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='h-7 px-2 text-xs'
+                        onClick={() => setInspectEdgeOpen(true)}
+                      >
+                        <Eye className='size-3.5' />
+                        <FormattedMessage
+                          id='pages.button.model.exchange'
+                          defaultMessage='Exchange relation'
+                        />
+                      </Button>
+                    )}
+                  </>
+                }
+              />
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <ModelMetadataEditSheet
+        open={infoOpen}
+        onClose={() => setInfoOpen(false)}
+        value={infoData}
+        onChange={(next) => {
+          setInfoData(next);
+          setDirty(true);
+        }}
+        activeTab={infoTab}
+        onTabChange={setInfoTab}
+        errorTabs={errorTabs}
+        versionReadOnly={mode === 'edit'}
+      />
+
+      <ProcessPickerDialog
+        open={addProcessOpen}
+        onClose={() => setAddProcessOpen(false)}
+        onSelect={(ref) => {
+          const id = ref['@refObjectId'];
+          const ver = ref['@version'];
+          if (id && ver) {
+            void appendProcessesByRef([{ id, version: ver }]);
+          }
+        }}
+      />
+
+      <TargetAmountDialog
+        open={targetOpen}
+        onClose={() => setTargetOpen(false)}
+        refNode={refNode}
+        onSave={(amount) => {
+          commitGraphChange(
+            updateNodeTargetAmount(nodesRef.current, refNode!.id, amount),
+            edgesRef.current,
+          );
+        }}
+      />
+
+      <IoPortSelectDialog
+        open={portDialogDir !== null}
+        onClose={() => setPortDialogDir(null)}
+        node={activeNode}
+        direction={portDialogDir ?? 'Input'}
+        onConfirm={(selectedExchanges) => {
+          const updatedNode = buildPortSelectionForNode({
+            node: activeNode!,
+            direction: portDialogDir!,
+            selectedExchanges,
+            lang,
+          });
+          const validPortIds = new Set(updatedNode.data.ports.map((p) => p.id));
+          const nextNodes = nodesRef.current.map((n) =>
+            n.id === activeNode!.id ? updatedNode : n,
+          );
+          const nextEdges = edgesRef.current.filter((edge) => {
+            if (edge.source === activeNode!.id && edge.sourceHandle) {
+              return validPortIds.has(edge.sourceHandle);
+            }
+            if (edge.target === activeNode!.id && edge.targetHandle) {
+              return validPortIds.has(edge.targetHandle);
+            }
+            return true;
+          });
+          commitGraphChange(nextNodes, nextEdges);
+        }}
+      />
+
+      <ConnectableProcessesDialog
+        open={connectableTarget !== null}
+        onClose={() => setConnectableTarget(null)}
+        portId={connectableTarget?.portId ?? ''}
+        flowVersion={connectableTarget?.flowVersion ?? ''}
+        onSelect={(items) => void appendProcessesByRef(items)}
+      />
+
+      <ModelResultsSheet
+        open={resultsOpen}
+        onClose={() => setResultsOpen(false)}
+        modelId={modelId}
+        modelVersion={modelVersion}
+        submodels={jsonTg.submodels ?? []}
+        resultingProcesses={resultingProcesses}
+        actionType='edit'
+        showPreviousResultNotice={dirty && (jsonTg.submodels?.length ?? 0) > 0}
+      />
+
+      <ProcessViewSheet
+        id={inspectProcess?.id ?? null}
+        version={inspectProcess?.version ?? null}
+        onClose={() => setInspectProcess(null)}
+      />
+
+      <EdgeExchangeViewDialog
+        open={inspectEdgeOpen}
+        onClose={() => setInspectEdgeOpen(false)}
+        edge={activeEdge}
+      />
+
+      {/* Matrix Calculation Failure Dialog */}
+      <Dialog
+        open={calcFailure !== null}
+        onOpenChange={(next) => {
+          if (!next) setCalcFailure(null);
+        }}
+      >
+        <DialogContent className='max-w-xl'>
+          <DialogHeader>
+            <DialogTitle className='text-destructive flex items-center gap-2'>
+              <AlertTriangle className='size-4' />
+              {calcFailure?.code}
+            </DialogTitle>
+          </DialogHeader>
+          <div className='space-y-3'>
+            <Alert variant='destructive'>
+              <AlertDescription className='text-xs'>{calcFailure?.message}</AlertDescription>
+            </Alert>
+            {calcFailure && calcFailure.issues.length > 0 && (
+              <ul className='space-y-2 text-xs'>
+                {calcFailure.issues.map((resolved, idx) => {
+                  const repairId = getAllocationRepairMessageId(resolved.issue);
+                  return (
+                    <li
+                      key={`${resolved.issue.code}-${idx}`}
+                      className='border-border flex flex-wrap items-center justify-between gap-2 rounded-md border p-2.5'
+                    >
+                      <div className='space-y-0.5'>
+                        <div className='font-medium'>
+                          {intl.formatMessage(
+                            {
+                              id: 'pages.lifecyclemodel.calculation.location.process',
+                              defaultMessage: 'Process: {processName}',
+                            },
+                            {
+                              processName:
+                                resolved.processName ??
+                                intl.formatMessage(
+                                  {
+                                    id: 'pages.lifecyclemodel.calculation.location.nodeFallback',
+                                    defaultMessage: 'Node {index}',
+                                  },
+                                  { index: resolved.issue.instanceIndex ?? String(idx + 1) },
+                                ),
+                            },
+                          )}
+                        </div>
+                        {resolved.flowName && (
+                          <div className='text-muted-foreground'>
+                            {intl.formatMessage(
+                              {
+                                id: 'pages.lifecyclemodel.calculation.location.flow',
+                                defaultMessage: 'Flow: {flowName}',
+                              },
+                              { flowName: resolved.flowName },
+                            )}
+                          </div>
+                        )}
+                        {repairId && (
+                          <p className='text-muted-foreground'>
+                            {intl.formatMessage({ id: repairId })}
+                          </p>
+                        )}
+                      </div>
+                      {resolved.nodeId && (
+                        <Button
+                          type='button'
+                          size='sm'
+                          variant='outline'
+                          onClick={() => {
+                            focusNodeById(resolved.nodeId!);
+                            setCalcFailure(null);
+                          }}
+                        >
+                          <FormattedMessage
+                            id='pages.lifecyclemodel.calculation.action.locate'
+                            defaultMessage='Locate issue'
+                          />
+                        </Button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+          <DialogFooter>
+            <Button type='button' variant='outline' onClick={() => setCalcFailure(null)}>
+              <FormattedMessage
+                id='pages.lifecyclemodel.calculation.action.close'
+                defaultMessage='Close'
+              />
+            </Button>
+            <Button
+              type='button'
+              onClick={() => {
+                setCalcFailure(null);
+                void handleSave();
+              }}
+            >
+              <FormattedMessage
+                id='pages.lifecyclemodel.calculation.action.calculateAgain'
+                defaultMessage='Calculate again'
+              />
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

@@ -1,0 +1,1106 @@
+import { Eye, Pencil, Star } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
+
+import AlignedNumber from '@/components/AlignedNumber';
+import type { FlowExchangeEdge, FlowProcessNode } from '@/components/flow-canvas/xflowCodec';
+import { MultiLangDisplay, type MultiLangEntry } from '@/components/shared/MultiLangField';
+import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toBigNumberOrZero } from '@/services/general/bignumber';
+import type { DataTabKey } from '@/services/general/data';
+import { getLang, getLangList, getLangText } from '@/services/general/util';
+import type {
+  LifeCycleModelSubModel,
+  LifeCycleModelTargetAmount,
+} from '@/services/lifeCycleModels/data';
+import {
+  getConnectableProcessesTable,
+  getProcessDetail,
+  getProcessesByIdAndVersion,
+} from '@/services/processes/api';
+import type { ProcessExchangeData, ProcessTable } from '@/services/processes/data';
+import { genProcessFromData } from '@/services/processes/util';
+import { ProcessFormSheet } from '../processes/ProcessFormSheet';
+import { ProcessViewSheet } from '../processes/ProcessViewSheet';
+import { ReferenceViewValue } from '../shared/AdminAndComplianceSections';
+import { FormSectionCard, ViewFieldRow } from '../shared/DatasetFormShell';
+import type { DatasetFormOpenState } from '../shared/DatasetListWorkbench';
+
+function extractFlowRef(
+  exchange: ProcessExchangeData | undefined,
+): TidasReferenceValue | undefined {
+  return exchange?.referenceToFlowDataSet as TidasReferenceValue | undefined;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 1. TargetAmountDialog                                                      */
+/* -------------------------------------------------------------------------- */
+
+export interface TargetAmountDialogProps {
+  open: boolean;
+  onClose: () => void;
+  refNode: FlowProcessNode | null;
+  readOnly?: boolean;
+  onSave?: (amount: LifeCycleModelTargetAmount) => void;
+}
+
+export function TargetAmountDialog({
+  open,
+  onClose,
+  refNode,
+  readOnly = false,
+  onSave,
+}: TargetAmountDialogProps) {
+  const [loading, setLoading] = useState(false);
+  const [targetAmount, setTargetAmount] = useState('');
+  const [originalAmount, setOriginalAmount] = useState('');
+  const [scalingFactor, setScalingFactor] = useState('');
+  const [processName, setProcessName] = useState<unknown>(undefined);
+  const [processComment, setProcessComment] = useState<unknown>(undefined);
+  const [refExchange, setRefExchange] = useState<ProcessExchangeData | undefined>(undefined);
+
+  useEffect(() => {
+    if (!open || !refNode) return;
+    let active = true;
+    const pid = refNode.data.modelData.id ?? '';
+    const pver = refNode.data.modelData.version ?? '';
+    setLoading(true);
+    void getProcessDetail(pid, pver)
+      .then((res) => {
+        if (active) {
+          const parsed = genProcessFromData(res?.data?.json?.processDataSet ?? {});
+          const refFlowId =
+            parsed?.processInformation?.quantitativeReference?.referenceToReferenceFlow;
+          const exchanges = (parsed?.exchanges?.exchange ?? []) as ProcessExchangeData[];
+          const found = exchanges.find((ex) => ex['@dataSetInternalID'] === refFlowId);
+          const nodeData = refNode.data.modelData;
+          const initTarget = nodeData.targetAmount ?? found?.meanAmount ?? '';
+          const initOriginal = nodeData.originalAmount ?? found?.meanAmount ?? '';
+          const origBn = toBigNumberOrZero(initOriginal);
+          const computedScale =
+            nodeData.scalingFactor ??
+            (origBn.isZero() ? '0' : toBigNumberOrZero(initTarget).dividedBy(origBn).toString());
+          setTargetAmount(String(initTarget));
+          setOriginalAmount(String(initOriginal));
+          setScalingFactor(String(computedScale));
+          setProcessName(parsed?.processInformation?.dataSetInformation?.name?.baseName);
+          setProcessComment(
+            parsed?.processInformation?.dataSetInformation?.['common:generalComment'],
+          );
+          setRefExchange(found);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, refNode]);
+
+  const handleTargetChange = (nextVal: string) => {
+    setTargetAmount(nextVal);
+    const origBn = toBigNumberOrZero(originalAmount);
+    const nextScale = origBn.isZero()
+      ? '0'
+      : toBigNumberOrZero(nextVal).dividedBy(origBn).toString();
+    setScalingFactor(nextScale);
+  };
+
+  const refFlow = extractFlowRef(refExchange);
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent className='max-h-[88vh] max-w-2xl overflow-y-auto'>
+        <DialogHeader>
+          <DialogTitle>
+            <FormattedMessage
+              id='pages.lifeCycleModel.targetAmount'
+              defaultMessage='Target amount'
+            />
+          </DialogTitle>
+        </DialogHeader>
+
+        {loading ? (
+          <div className='space-y-3 py-4'>
+            <Skeleton className='h-9 w-full' />
+            <Skeleton className='h-24 w-full' />
+          </div>
+        ) : (
+          <div className='space-y-4'>
+            <div className='grid gap-3 sm:grid-cols-3'>
+              <div className='space-y-1.5'>
+                <Label htmlFor='lcm-target-amount' className='text-xs'>
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.targetAmount'
+                    defaultMessage='Target amount'
+                  />
+                </Label>
+                <Input
+                  id='lcm-target-amount'
+                  disabled={readOnly}
+                  value={targetAmount}
+                  onChange={(e) => handleTargetChange(e.target.value)}
+                />
+              </div>
+              <div className='space-y-1.5'>
+                <Label htmlFor='lcm-original-amount' className='text-xs'>
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.originalAmount'
+                    defaultMessage='Original amount'
+                  />
+                </Label>
+                <Input id='lcm-original-amount' disabled value={originalAmount} />
+              </div>
+              <div className='space-y-1.5'>
+                <Label htmlFor='lcm-scaling-factor' className='text-xs'>
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.scalingFactor'
+                    defaultMessage='Scaling factor'
+                  />
+                </Label>
+                <Input id='lcm-scaling-factor' disabled value={scalingFactor} />
+              </div>
+            </div>
+
+            <FormSectionCard
+              title={
+                <FormattedMessage
+                  id='pages.flow.model.drawer.title.refFlow'
+                  defaultMessage='Reference flow'
+                />
+              }
+            >
+              <dl>
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.process.view.exchange.refObjectId'
+                      defaultMessage='Reference flow dataset identifier'
+                    />
+                  }
+                  value={refFlow?.['@refObjectId'] ?? '-'}
+                />
+                <ViewFieldRow
+                  label={<FormattedMessage id='pages.version' defaultMessage='Version' />}
+                  value={refFlow?.['@version'] ?? '-'}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.process.view.exchange.shortDescription'
+                      defaultMessage='Short description'
+                    />
+                  }
+                  value={
+                    <MultiLangDisplay
+                      value={getLangList(refFlow?.['common:shortDescription']) as MultiLangEntry[]}
+                    />
+                  }
+                />
+              </dl>
+            </FormSectionCard>
+
+            <FormSectionCard
+              title={
+                <FormattedMessage id='pages.lifeCycleModel.refNode' defaultMessage='Ref node' />
+              }
+            >
+              <dl>
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.lifeCycleModel.information.name'
+                      defaultMessage='Name'
+                    />
+                  }
+                  value={<MultiLangDisplay value={getLangList(processName) as MultiLangEntry[]} />}
+                />
+                <ViewFieldRow
+                  label={
+                    <FormattedMessage
+                      id='pages.lifeCycleModel.information.generalComment'
+                      defaultMessage='General comment'
+                    />
+                  }
+                  value={
+                    <MultiLangDisplay value={getLangList(processComment) as MultiLangEntry[]} />
+                  }
+                />
+              </dl>
+            </FormSectionCard>
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button type='button' variant='outline' onClick={onClose}>
+            <FormattedMessage
+              id={
+                readOnly ? 'pages.lifecyclemodel.calculation.action.close' : 'pages.button.cancel'
+              }
+              defaultMessage={readOnly ? 'Close' : 'Cancel'}
+            />
+          </Button>
+          {!readOnly && onSave && (
+            <Button
+              type='button'
+              onClick={() => {
+                onSave({ targetAmount, originalAmount, scalingFactor });
+                onClose();
+              }}
+            >
+              <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. IoPortSelectDialog                                                      */
+/* -------------------------------------------------------------------------- */
+
+export interface IoPortSelectDialogProps {
+  open: boolean;
+  onClose: () => void;
+  node: FlowProcessNode | null;
+  direction: 'Input' | 'Output';
+  readOnly?: boolean;
+  onConfirm?: (selectedExchanges: ProcessExchangeData[]) => void;
+}
+
+export function IoPortSelectDialog({
+  open,
+  onClose,
+  node,
+  direction,
+  readOnly = false,
+  onConfirm,
+}: IoPortSelectDialogProps) {
+  const intl = useIntl();
+  const lang = getLang(intl.locale);
+  const [loading, setLoading] = useState(false);
+  const [exchanges, setExchanges] = useState<ProcessExchangeData[]>([]);
+  const [selectedFlowIds, setSelectedFlowIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!open || !node) return;
+    let active = true;
+    const pid = node.data.modelData.id ?? '';
+    const pver = node.data.modelData.version ?? '';
+    const group = direction === 'Output' ? 'groupOutput' : 'groupInput';
+    const preselected = node.data.ports
+      .filter((p) => p.group === group)
+      .map((p) => {
+        const parts = p.id.split(':');
+        return p.data?.flowId ?? parts[parts.length - 1];
+      })
+      .filter(Boolean);
+    setSelectedFlowIds(preselected);
+    setLoading(true);
+    void getProcessDetail(pid, pver)
+      .then((res) => {
+        if (active) {
+          const parsed = genProcessFromData(res?.data?.json?.processDataSet ?? {});
+          const all = (parsed?.exchanges?.exchange ?? []) as ProcessExchangeData[];
+          setExchanges(
+            all.filter(
+              (ex) => String(ex.exchangeDirection ?? '').toUpperCase() === direction.toUpperCase(),
+            ),
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [direction, node, open]);
+
+  const toggleFlowId = (flowId: string, checked: boolean) => {
+    setSelectedFlowIds((prev) =>
+      checked ? [...prev, flowId] : prev.filter((item) => item !== flowId),
+    );
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent className='max-h-[85vh] max-w-3xl overflow-y-auto'>
+        <DialogHeader>
+          <DialogTitle>
+            <FormattedMessage
+              id={
+                readOnly
+                  ? 'pages.flow.model.drawer.title.edge.port.view'
+                  : 'pages.flow.model.drawer.title.edge.port.select'
+              }
+              defaultMessage={readOnly ? 'View flow port' : 'Select flow port'}
+            />{' '}
+            ({direction})
+          </DialogTitle>
+        </DialogHeader>
+
+        {loading ? (
+          <Skeleton className='h-32 w-full' />
+        ) : (
+          <div className='overflow-x-auto rounded-md border'>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  {!readOnly && <TableHead className='w-10' />}
+                  <TableHead>
+                    <FormattedMessage
+                      id='pages.process.view.exchange.referenceToFlowDataSet'
+                      defaultMessage='Flow'
+                    />
+                  </TableHead>
+                  <TableHead>
+                    <FormattedMessage id='pages.version' defaultMessage='Version' />
+                  </TableHead>
+                  <TableHead>
+                    <FormattedMessage
+                      id='pages.process.view.exchange.meanAmount'
+                      defaultMessage='Mean amount'
+                    />
+                  </TableHead>
+                  <TableHead>
+                    <FormattedMessage
+                      id='pages.process.view.exchange.quantitativeReference'
+                      defaultMessage='Quantitative reference'
+                    />
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {exchanges.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={readOnly ? 4 : 5}
+                      className='text-muted-foreground text-center text-xs'
+                    >
+                      -
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  exchanges.map((ex, idx) => {
+                    const refFlow = extractFlowRef(ex);
+                    const flowId = refFlow?.['@refObjectId'] ?? `row-${idx}`;
+                    const checked = selectedFlowIds.includes(flowId);
+                    return (
+                      <TableRow key={`${flowId}-${idx}`}>
+                        {!readOnly && (
+                          <TableCell>
+                            <Checkbox
+                              aria-label={`Select port ${idx}`}
+                              checked={checked}
+                              onCheckedChange={(val) => toggleFlowId(flowId, val === true)}
+                            />
+                          </TableCell>
+                        )}
+                        <TableCell className='text-xs'>
+                          {getLangText(refFlow?.['common:shortDescription'], lang)}
+                        </TableCell>
+                        <TableCell className='font-mono text-xs'>
+                          {refFlow?.['@version'] ?? '-'}
+                        </TableCell>
+                        <TableCell className='font-mono text-xs'>
+                          {ex.meanAmount !== undefined ? (
+                            <AlignedNumber value={ex.meanAmount} />
+                          ) : (
+                            '-'
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {ex.quantitativeReference ? (
+                            <Star className='text-primary fill-primary size-3.5' />
+                          ) : (
+                            <span className='text-muted-foreground text-xs'>-</span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button type='button' variant='outline' onClick={onClose}>
+            <FormattedMessage
+              id={
+                readOnly ? 'pages.lifecyclemodel.calculation.action.close' : 'pages.button.cancel'
+              }
+              defaultMessage={readOnly ? 'Close' : 'Cancel'}
+            />
+          </Button>
+          {!readOnly && onConfirm && (
+            <Button
+              type='button'
+              onClick={() => {
+                const selectedSet = new Set(selectedFlowIds);
+                const chosen = exchanges.filter((ex) => {
+                  const fid = extractFlowRef(ex)?.['@refObjectId'];
+                  return Boolean(fid && selectedSet.has(fid));
+                });
+                onConfirm(chosen);
+                onClose();
+              }}
+            >
+              <FormattedMessage id='pages.button.submit' defaultMessage='Submit' />
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. EdgeExchangeViewDialog                                                  */
+/* -------------------------------------------------------------------------- */
+
+export interface EdgeExchangeViewDialogProps {
+  open: boolean;
+  onClose: () => void;
+  edge: FlowExchangeEdge | null;
+}
+
+export function EdgeExchangeViewDialog({ open, onClose, edge }: EdgeExchangeViewDialogProps) {
+  const [loading, setLoading] = useState(false);
+  const [sourceExchange, setSourceExchange] = useState<ProcessExchangeData | undefined>(undefined);
+  const [targetExchange, setTargetExchange] = useState<ProcessExchangeData | undefined>(undefined);
+
+  useEffect(() => {
+    if (!open || !edge) return;
+    let active = true;
+    const nodeMeta = edge.data?.modelData?.node;
+    const conn = edge.data?.modelData?.connection?.outputExchange;
+    const srcPid = nodeMeta?.sourceProcessId ?? '';
+    const srcPver = nodeMeta?.sourceProcessVersion ?? '';
+    const tgtPid = nodeMeta?.targetProcessId ?? '';
+    const tgtPver = nodeMeta?.targetProcessVersion ?? '';
+    const srcFlowId = conn?.['@flowUUID'] ?? '';
+    const tgtFlowId = conn?.downstreamProcess?.['@flowUUID'] ?? srcFlowId;
+
+    setLoading(true);
+    void Promise.all([
+      srcPid ? getProcessDetail(srcPid, srcPver) : Promise.resolve({ data: null }),
+      tgtPid ? getProcessDetail(tgtPid, tgtPver) : Promise.resolve({ data: null }),
+    ])
+      .then(([srcRes, tgtRes]) => {
+        if (active) {
+          const srcList = (genProcessFromData(srcRes?.data?.json?.processDataSet ?? {})?.exchanges
+            ?.exchange ?? []) as ProcessExchangeData[];
+          const tgtList = (genProcessFromData(tgtRes?.data?.json?.processDataSet ?? {})?.exchanges
+            ?.exchange ?? []) as ProcessExchangeData[];
+          setSourceExchange(
+            srcList.find(
+              (ex) =>
+                String(ex.exchangeDirection ?? '').toUpperCase() === 'OUTPUT' &&
+                extractFlowRef(ex)?.['@refObjectId'] === srcFlowId,
+            ),
+          );
+          setTargetExchange(
+            tgtList.find(
+              (ex) =>
+                String(ex.exchangeDirection ?? '').toUpperCase() === 'INPUT' &&
+                extractFlowRef(ex)?.['@refObjectId'] === tgtFlowId,
+            ),
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [edge, open]);
+
+  const conn = edge?.data?.modelData?.connection;
+  const renderExchangeCard = (title: React.ReactNode, ex: ProcessExchangeData | undefined) => (
+    <FormSectionCard title={title}>
+      <dl>
+        <ViewFieldRow
+          label={
+            <FormattedMessage
+              id='pages.process.view.exchange.exchangeDirection'
+              defaultMessage='Exchange direction'
+            />
+          }
+          value={ex?.exchangeDirection ?? '-'}
+        />
+        <ViewFieldRow
+          label={
+            <FormattedMessage
+              id='pages.process.view.exchange.referenceToFlowDataSet'
+              defaultMessage='Flow'
+            />
+          }
+          value={<ReferenceViewValue value={extractFlowRef(ex)} />}
+        />
+        <ViewFieldRow
+          label={
+            <FormattedMessage
+              id='pages.process.view.exchange.meanAmount'
+              defaultMessage='Mean amount'
+            />
+          }
+          value={ex?.meanAmount ?? '-'}
+        />
+        <ViewFieldRow
+          label={
+            <FormattedMessage
+              id='pages.process.view.exchange.resultingAmount'
+              defaultMessage='Resulting amount'
+            />
+          }
+          value={ex?.resultingAmount ?? '-'}
+        />
+        <ViewFieldRow
+          label={
+            <FormattedMessage
+              id='pages.process.view.exchange.dataDerivationTypeStatus'
+              defaultMessage='Data derivation type / status'
+            />
+          }
+          value={ex?.dataDerivationTypeStatus ?? '-'}
+        />
+        <ViewFieldRow
+          label={
+            <FormattedMessage
+              id='pages.process.view.exchange.generalComment'
+              defaultMessage='Comment'
+            />
+          }
+          value={<MultiLangDisplay value={getLangList(ex?.generalComment) as MultiLangEntry[]} />}
+        />
+      </dl>
+    </FormSectionCard>
+  );
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent className='max-h-[88vh] max-w-4xl overflow-y-auto'>
+        <DialogHeader>
+          <DialogTitle>
+            <FormattedMessage
+              id='pages.flow.model.drawer.title.edge.exchange.view'
+              defaultMessage='View exchange relation'
+            />
+          </DialogTitle>
+        </DialogHeader>
+
+        {conn?.exchangeAmount !== undefined && (
+          <div className='flex flex-wrap items-center gap-2 text-xs'>
+            <Badge variant='outline'>
+              <FormattedMessage
+                id='pages.process.view.exchange.resultingAmount'
+                defaultMessage='Resulting amount'
+              />
+              : <AlignedNumber value={conn.exchangeAmount} />
+            </Badge>
+            {conn.unbalancedAmount !== undefined && (
+              <Badge variant={conn.isBalanced === false ? 'destructive' : 'secondary'}>
+                {conn.unbalancedAmount > 0 ? (
+                  <FormattedMessage
+                    id='pages.button.model.edgeStatus.surplus'
+                    defaultMessage='Sur'
+                  />
+                ) : conn.unbalancedAmount < 0 ? (
+                  <FormattedMessage
+                    id='pages.button.model.edgeStatus.deficit'
+                    defaultMessage='Def'
+                  />
+                ) : (
+                  <FormattedMessage
+                    id='pages.button.model.edgeStatus.balanced'
+                    defaultMessage='Bal'
+                  />
+                )}{' '}
+                ({conn.unbalancedAmount})
+              </Badge>
+            )}
+          </div>
+        )}
+
+        {loading ? (
+          <Skeleton className='h-40 w-full' />
+        ) : (
+          <div className='grid gap-4 lg:grid-cols-2'>
+            {renderExchangeCard(
+              <FormattedMessage
+                id='pages.flow.model.sourceOutputFlowName'
+                defaultMessage='Source process output flow'
+              />,
+              sourceExchange,
+            )}
+            {renderExchangeCard(
+              <FormattedMessage
+                id='pages.flow.model.targetInputFlowName'
+                defaultMessage='Target input flow name'
+              />,
+              targetExchange,
+            )}
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button type='button' variant='outline' onClick={onClose}>
+            <FormattedMessage
+              id='pages.lifecyclemodel.calculation.action.close'
+              defaultMessage='Close'
+            />
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. ConnectableProcessesDialog                                              */
+/* -------------------------------------------------------------------------- */
+
+export interface ConnectableProcessesDialogProps {
+  open: boolean;
+  onClose: () => void;
+  portId: string;
+  flowVersion: string;
+  onSelect: (items: Array<{ id: string; version: string }>) => void;
+}
+
+export function ConnectableProcessesDialog({
+  open,
+  onClose,
+  portId,
+  flowVersion,
+  onSelect,
+}: ConnectableProcessesDialogProps) {
+  const intl = useIntl();
+  const lang = getLang(intl.locale);
+  const [scope, setScope] = useState<DataTabKey>('tg');
+  const [loading, setLoading] = useState(false);
+  const [rows, setRows] = useState<ProcessTable[]>([]);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!open || !portId) return;
+    let active = true;
+    setLoading(true);
+    setSelectedKeys([]);
+    void getConnectableProcessesTable(
+      { current: 1, pageSize: 50 },
+      {},
+      lang,
+      scope,
+      [],
+      portId,
+      flowVersion,
+    )
+      .then((res) => {
+        if (active) setRows((res?.data ?? []) as ProcessTable[]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [flowVersion, lang, open, portId, scope]);
+
+  const toggleKey = (key: string, checked: boolean) => {
+    setSelectedKeys((prev) => (checked ? [...prev, key] : prev.filter((item) => item !== key)));
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogContent className='max-h-[85vh] max-w-4xl overflow-y-auto'>
+        <DialogHeader>
+          <DialogTitle>
+            <FormattedMessage
+              id='component.connectableProcesses.title'
+              defaultMessage='Connectable Processes'
+            />
+          </DialogTitle>
+        </DialogHeader>
+
+        <Tabs value={scope} onValueChange={(v) => setScope(v as DataTabKey)}>
+          <TabsList>
+            <TabsTrigger value='tg'>
+              <FormattedMessage id='pages.tab.title.tgdata' defaultMessage='TianGong Data' />
+            </TabsTrigger>
+            <TabsTrigger value='co'>
+              <FormattedMessage id='pages.tab.title.co' defaultMessage='Business Data' />
+            </TabsTrigger>
+            <TabsTrigger value='my'>
+              <FormattedMessage id='pages.tab.title.mydata' defaultMessage='My Data' />
+            </TabsTrigger>
+            <TabsTrigger value='te'>
+              <FormattedMessage id='pages.tab.title.tedata' defaultMessage='Team Data' />
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        {loading ? (
+          <Skeleton className='h-32 w-full' />
+        ) : (
+          <div className='overflow-x-auto rounded-md border'>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className='w-10' />
+                  <TableHead>
+                    <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />
+                  </TableHead>
+                  <TableHead>
+                    <FormattedMessage id='pages.process.location' defaultMessage='Location' />
+                  </TableHead>
+                  <TableHead>
+                    <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className='text-muted-foreground text-center text-xs'>
+                      -
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  rows.map((row, idx) => {
+                    const key = `${row.id}:${row.version}`;
+                    return (
+                      <TableRow key={key}>
+                        <TableCell>
+                          <Checkbox
+                            aria-label={`Select connectable ${idx}`}
+                            checked={selectedKeys.includes(key)}
+                            onCheckedChange={(v) => toggleKey(key, v === true)}
+                          />
+                        </TableCell>
+                        <TableCell className='text-xs font-medium'>{row.name || '-'}</TableCell>
+                        <TableCell className='text-xs'>{row.location || '-'}</TableCell>
+                        <TableCell className='font-mono text-xs'>{row.version}</TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button type='button' variant='outline' onClick={onClose}>
+            <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+          </Button>
+          <Button
+            type='button'
+            disabled={selectedKeys.length === 0}
+            onClick={() => {
+              const items = selectedKeys.map((k) => {
+                const [id, version] = k.split(':');
+                return { id, version };
+              });
+              onSelect(items);
+              onClose();
+            }}
+          >
+            <FormattedMessage id='pages.button.submit' defaultMessage='Submit' />
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. ModelResultsSheet                                                       */
+/* -------------------------------------------------------------------------- */
+
+export interface ModelResultsSheetProps {
+  open: boolean;
+  onClose: () => void;
+  modelId: string;
+  modelVersion: string;
+  submodels: LifeCycleModelSubModel[];
+  resultingProcesses?: TidasReferenceValue | TidasReferenceValue[];
+  actionType: 'view' | 'edit';
+  showPreviousResultNotice?: boolean;
+}
+
+export function ModelResultsSheet({
+  open,
+  onClose,
+  modelId,
+  modelVersion,
+  submodels: storedSubmodels,
+  resultingProcesses,
+  actionType,
+  showPreviousResultNotice = false,
+}: ModelResultsSheetProps) {
+  const intl = useIntl();
+  const lang = getLang(intl.locale);
+  const [loading, setLoading] = useState(false);
+  const [primaryRows, setPrimaryRows] = useState<ProcessTable[]>([]);
+  const [secondaryRows, setSecondaryRows] = useState<ProcessTable[]>([]);
+  const [viewingProcess, setViewingProcess] = useState<{ id: string; version: string } | null>(
+    null,
+  );
+  const [editingProcess, setEditingProcess] = useState<DatasetFormOpenState | null>(null);
+
+  const effectiveSubmodels = useMemo(() => {
+    const refs = Array.isArray(resultingProcesses)
+      ? resultingProcesses
+      : resultingProcesses
+        ? [resultingProcesses]
+        : [];
+    const sole = refs.length === 1 ? refs[0] : undefined;
+    if (
+      !storedSubmodels.some((item) => item.type === 'primary') &&
+      sole?.['@refObjectId'] &&
+      sole?.['@version']
+    ) {
+      return [
+        { id: sole['@refObjectId'], version: sole['@version'], type: 'primary' },
+        ...storedSubmodels.filter(
+          (item) => item.id !== sole['@refObjectId'] || item.version !== sole['@version'],
+        ),
+      ];
+    }
+    return storedSubmodels;
+  }, [resultingProcesses, storedSubmodels]);
+
+  const loadResults = useCallback(async () => {
+    const primaryRefs = effectiveSubmodels
+      .filter((s) => s.type === 'primary' || (!s.type && s.id === modelId))
+      .map((s) => ({ id: s.id, version: s.version ?? modelVersion }));
+    const secondaryRefs = effectiveSubmodels
+      .filter((s) => s.type === 'secondary' || (!s.type && s.id !== modelId))
+      .map((s) => ({ id: s.id, version: s.version ?? modelVersion }));
+
+    setLoading(true);
+    try {
+      const [mainRes, subRes] = await Promise.all([
+        primaryRefs.length > 0
+          ? getProcessesByIdAndVersion(primaryRefs, lang)
+          : Promise.resolve({ data: [] }),
+        secondaryRefs.length > 0
+          ? getProcessesByIdAndVersion(secondaryRefs, lang)
+          : Promise.resolve({ data: [] }),
+      ]);
+      setPrimaryRows((mainRes?.data ?? []) as ProcessTable[]);
+      setSecondaryRows((subRes?.data ?? []) as ProcessTable[]);
+    } finally {
+      setLoading(false);
+    }
+  }, [effectiveSubmodels, lang, modelId, modelVersion]);
+
+  useEffect(() => {
+    if (!open) return;
+    void loadResults();
+  }, [loadResults, open]);
+
+  const renderTable = (title: React.ReactNode, rows: ProcessTable[]) => (
+    <FormSectionCard title={title}>
+      <div className='overflow-x-auto rounded-md border'>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>
+                <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />
+              </TableHead>
+              <TableHead>
+                <FormattedMessage id='pages.process.location' defaultMessage='Location' />
+              </TableHead>
+              <TableHead>
+                <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />
+              </TableHead>
+              <TableHead className='w-24 text-right'>
+                <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className='text-muted-foreground text-center text-xs'>
+                  -
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((row) => (
+                <TableRow key={`${row.id}:${row.version}`}>
+                  <TableCell className='text-xs font-medium'>{row.name || '-'}</TableCell>
+                  <TableCell className='text-xs'>{row.location || '-'}</TableCell>
+                  <TableCell className='font-mono text-xs'>{row.version}</TableCell>
+                  <TableCell className='text-right'>
+                    <div className='inline-flex items-center gap-1'>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='icon-sm'
+                        aria-label={`View result ${row.id}`}
+                        onClick={() =>
+                          setViewingProcess({ id: row.id, version: row.version || modelVersion })
+                        }
+                      >
+                        <Eye className='size-3.5' />
+                      </Button>
+                      {actionType === 'edit' && (
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='icon-sm'
+                          aria-label={`Edit result ${row.id}`}
+                          onClick={() =>
+                            setEditingProcess({
+                              action: 'edit',
+                              id: row.id,
+                              version: row.version || modelVersion,
+                            })
+                          }
+                        >
+                          <Pencil className='size-3.5' />
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </FormSectionCard>
+  );
+
+  return (
+    <>
+      <Sheet
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
+      >
+        <SheetContent className='w-[92vw] max-w-4xl overflow-y-auto sm:max-w-4xl'>
+          <SheetHeader>
+            <SheetTitle>
+              <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
+            </SheetTitle>
+            <SheetDescription className='font-mono text-xs'>
+              {modelId} ({modelVersion})
+            </SheetDescription>
+          </SheetHeader>
+
+          <div className='mt-4 space-y-4'>
+            {showPreviousResultNotice && (
+              <Alert>
+                <AlertDescription className='text-xs'>
+                  <FormattedMessage
+                    id='pages.lifecyclemodel.calculation.status.previousResult'
+                    defaultMessage='The results below were saved previously and do not represent the model currently being edited.'
+                  />
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {loading ? (
+              <Skeleton className='h-36 w-full' />
+            ) : (
+              <>
+                {renderTable(
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.modelResults.mainProduct'
+                    defaultMessage='Main Product'
+                  />,
+                  primaryRows,
+                )}
+                {secondaryRows.length > 0 &&
+                  renderTable(
+                    <FormattedMessage
+                      id='pages.lifeCycleModel.modelResults.subProduct'
+                      defaultMessage='Other Products'
+                    />,
+                    secondaryRows,
+                  )}
+              </>
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <ProcessViewSheet
+        id={viewingProcess?.id ?? null}
+        version={viewingProcess?.version ?? null}
+        onClose={() => setViewingProcess(null)}
+      />
+
+      <ProcessFormSheet
+        state={editingProcess}
+        onClose={() => setEditingProcess(null)}
+        onSaved={() => {
+          setEditingProcess(null);
+          void loadResults();
+        }}
+      />
+    </>
+  );
+}

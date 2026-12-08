@@ -1,0 +1,1029 @@
+import { useEffect, useState } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
+
+import {
+  MultiLangDisplay,
+  MultiLangField,
+  type MultiLangEntry,
+} from '@/components/shared/MultiLangField';
+import {
+  ReferencePickerField,
+  type TidasReferenceValue,
+} from '@/components/shared/ReferencePickerField';
+import { TaxonomyCascader, type TaxonomyNode } from '@/components/shared/TaxonomyCascader';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { classificationToString, getLang, getLangList, jsonToList } from '@/services/general/util';
+import type { LifeCycleModelEditorFormState } from '@/services/lifeCycleModels/data';
+import { ContactPickerDialog } from '../contacts/ContactPickerDialog';
+import {
+  ProcessComplianceFormSection,
+  ProcessComplianceViewSection,
+  ValidationReviewFormSection,
+  ValidationReviewViewSection,
+} from '../processes/ProcessReviewComplianceTabs';
+import { ReferenceViewValue } from '../shared/AdminAndComplianceSections';
+import {
+  DatasetFormShell,
+  DatasetViewShell,
+  FormSectionCard,
+  ViewFieldRow,
+  type DatasetTabSpec,
+} from '../shared/DatasetFormShell';
+import { setIn } from '../shared/datasetFormUtils';
+import {
+  formClassToTaxonomySelection,
+  loadClassificationTaxonomy,
+  refreshReferenceToLatest,
+  taxonomySelectionToFormClass,
+  type LocalizedOption,
+} from '../shared/datasetOptions';
+import { SourcePickerDialog } from '../sources/SourcePickerDialog';
+import {
+  LIFECYCLE_MODEL_COPYRIGHT_OPTIONS,
+  LIFECYCLE_MODEL_LICENSE_OPTIONS,
+} from './lifecycleModelGraphUtils';
+
+function getIn(source: unknown, path: readonly string[]): unknown {
+  let cursor: unknown = source;
+  for (const key of path) {
+    if (!cursor || typeof cursor !== 'object') return undefined;
+    cursor = (cursor as Record<string, unknown>)[key];
+  }
+  return cursor;
+}
+
+function toMultiLangEntries(value: unknown): MultiLangEntry[] {
+  return getLangList(value) as MultiLangEntry[];
+}
+
+function findOptionLabel(
+  options: readonly LocalizedOption[],
+  value: string | undefined,
+  intl: ReturnType<typeof useIntl>,
+): string {
+  if (!value) return '-';
+  const match = options.find((opt) => opt.value === value);
+  return match ? intl.formatMessage({ id: match.id, defaultMessage: match.defaultMessage }) : value;
+}
+
+export interface ModelMetadataEditSheetProps {
+  open: boolean;
+  onClose: () => void;
+  value: LifeCycleModelEditorFormState;
+  onChange: (next: LifeCycleModelEditorFormState) => void;
+  activeTab: string;
+  onTabChange: (tab: string) => void;
+  errorTabs?: readonly string[];
+  versionReadOnly?: boolean;
+}
+
+export function ModelMetadataEditSheet({
+  open,
+  onClose,
+  value,
+  onChange,
+  activeTab,
+  onTabChange,
+  errorTabs = [],
+  versionReadOnly = false,
+}: ModelMetadataEditSheetProps) {
+  const intl = useIntl();
+  const lang = getLang(intl.locale);
+  const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void loadClassificationTaxonomy('LifeCycleModel', lang).then((nodes) => {
+      if (active) setTaxonomyOptions(nodes);
+    });
+    return () => {
+      active = false;
+    };
+  }, [lang, open]);
+
+  const updateField = (path: readonly string[], nextValue: unknown) => {
+    onChange(
+      setIn(value as Record<string, unknown>, path, nextValue) as LifeCycleModelEditorFormState,
+    );
+  };
+
+  const renderRefPicker = (
+    kind: 'contacts' | 'sources',
+    path: readonly string[],
+    label: string,
+    required = false,
+  ) => {
+    const current = getIn(value, path) as TidasReferenceValue | undefined;
+    return (
+      <ReferencePickerField
+        label={label}
+        required={required}
+        value={current}
+        onChange={(next) => updateField(path, next)}
+        onUpdateLatest={async () => {
+          const updated = await refreshReferenceToLatest(kind, current);
+          if (updated) updateField(path, updated);
+        }}
+        renderPicker={({ open: pickerOpen, onClose: closePicker, onSelect }) =>
+          kind === 'contacts' ? (
+            <ContactPickerDialog open={pickerOpen} onClose={closePicker} onSelect={onSelect} />
+          ) : (
+            <SourcePickerDialog open={pickerOpen} onClose={closePicker} onSelect={onSelect} />
+          )
+        }
+      />
+    );
+  };
+
+  const info = value.lifeCycleModelInformation ?? {};
+  const dataInfo = info.dataSetInformation ?? {};
+  const nameObj = dataInfo.name ?? {};
+  const mod = value.modellingAndValidation ?? {};
+  const admin = value.administrativeInformation ?? {};
+  const comm = admin['common:commissionerAndGoal'] ?? {};
+  const entry = admin.dataEntryBy ?? {};
+  const pub = admin.publicationAndOwnership ?? {};
+  const classSelection = formClassToTaxonomySelection(
+    getIn(value, [
+      'lifeCycleModelInformation',
+      'dataSetInformation',
+      'classificationInformation',
+      'common:classification',
+      'common:class',
+    ]) as { id?: string[]; value?: string[] } | undefined,
+    taxonomyOptions,
+  );
+
+  const tabs: DatasetTabSpec[] = [
+    {
+      id: 'lifeCycleModelInformation',
+      label: (
+        <FormattedMessage
+          id='pages.lifeCycleModel.view.lifeCycleModelInformation'
+          defaultMessage='Life cycle model information'
+        />
+      ),
+      hasError: errorTabs.includes('lifeCycleModelInformation'),
+      content: (
+        <div className='space-y-4'>
+          <FormSectionCard
+            title={
+              <FormattedMessage id='pages.lifeCycleModel.information.name' defaultMessage='Name' />
+            }
+          >
+            <MultiLangField
+              required
+              idPrefix='lcm-base-name'
+              label={intl.formatMessage({
+                id: 'pages.lifeCycleModel.information.baseName',
+                defaultMessage: 'Base name',
+              })}
+              value={toMultiLangEntries(nameObj.baseName)}
+              onChange={(next) =>
+                updateField(
+                  ['lifeCycleModelInformation', 'dataSetInformation', 'name', 'baseName'],
+                  next,
+                )
+              }
+            />
+            <MultiLangField
+              required
+              idPrefix='lcm-treatment'
+              label={intl.formatMessage({
+                id: 'pages.lifeCycleModel.information.treatmentStandardsRoutes',
+                defaultMessage: 'Treatment, standards, routes',
+              })}
+              value={toMultiLangEntries(nameObj.treatmentStandardsRoutes)}
+              onChange={(next) =>
+                updateField(
+                  [
+                    'lifeCycleModelInformation',
+                    'dataSetInformation',
+                    'name',
+                    'treatmentStandardsRoutes',
+                  ],
+                  next,
+                )
+              }
+            />
+            <MultiLangField
+              required
+              idPrefix='lcm-mix-location'
+              label={intl.formatMessage({
+                id: 'pages.lifeCycleModel.information.mixAndLocationTypes',
+                defaultMessage: 'Mix and location types',
+              })}
+              value={toMultiLangEntries(nameObj.mixAndLocationTypes)}
+              onChange={(next) =>
+                updateField(
+                  [
+                    'lifeCycleModelInformation',
+                    'dataSetInformation',
+                    'name',
+                    'mixAndLocationTypes',
+                  ],
+                  next,
+                )
+              }
+            />
+            <MultiLangField
+              idPrefix='lcm-fu-props'
+              label={intl.formatMessage({
+                id: 'pages.lifeCycleModel.information.functionalUnitFlowProperties',
+                defaultMessage: 'Quantitative product or process properties',
+              })}
+              value={toMultiLangEntries(nameObj.functionalUnitFlowProperties)}
+              onChange={(next) =>
+                updateField(
+                  [
+                    'lifeCycleModelInformation',
+                    'dataSetInformation',
+                    'name',
+                    'functionalUnitFlowProperties',
+                  ],
+                  next,
+                )
+              }
+            />
+          </FormSectionCard>
+
+          <FormSectionCard
+            title={
+              <FormattedMessage
+                id='pages.table.title.classification'
+                defaultMessage='Classification'
+              />
+            }
+          >
+            <TaxonomyCascader
+              options={taxonomyOptions}
+              value={classSelection}
+              onChange={(next) =>
+                updateField(
+                  [
+                    'lifeCycleModelInformation',
+                    'dataSetInformation',
+                    'classificationInformation',
+                    'common:classification',
+                    'common:class',
+                  ],
+                  taxonomySelectionToFormClass(next),
+                )
+              }
+            />
+            <MultiLangField
+              required
+              multiline
+              idPrefix='lcm-general-comment'
+              label={intl.formatMessage({
+                id: 'pages.lifeCycleModel.information.generalComment',
+                defaultMessage: 'General comment',
+              })}
+              value={toMultiLangEntries(dataInfo['common:generalComment'])}
+              onChange={(next) =>
+                updateField(
+                  ['lifeCycleModelInformation', 'dataSetInformation', 'common:generalComment'],
+                  next,
+                )
+              }
+            />
+            {renderRefPicker(
+              'sources',
+              [
+                'lifeCycleModelInformation',
+                'dataSetInformation',
+                'referenceToExternalDocumentation',
+              ],
+              intl.formatMessage({
+                id: 'pages.lifeCycleModel.information.referenceToExternalDocumentation',
+                defaultMessage: 'Data set report, background info',
+              }),
+            )}
+            {renderRefPicker(
+              'sources',
+              ['lifeCycleModelInformation', 'technology', 'referenceToDiagram'],
+              intl.formatMessage({
+                id: 'pages.lifeCycleModel.information.technology.referenceToDiagram',
+                defaultMessage: 'Life cycle model diagram(s) or screenshot(s)',
+              }),
+            )}
+          </FormSectionCard>
+        </div>
+      ),
+    },
+    {
+      id: 'modellingAndValidation',
+      label: (
+        <FormattedMessage
+          id='pages.lifeCycleModel.view.modellingAndValidation'
+          defaultMessage='Modelling and validation'
+        />
+      ),
+      hasError: errorTabs.includes('modellingAndValidation'),
+      content: (
+        <FormSectionCard
+          title={
+            <FormattedMessage
+              id='pages.lifeCycleModel.view.modellingAndValidation'
+              defaultMessage='Modelling and validation'
+            />
+          }
+        >
+          <MultiLangField
+            multiline
+            idPrefix='lcm-use-advice'
+            label={intl.formatMessage({
+              id: 'pages.lifeCycleModel.modellingAndValidation.useAdviceForDataSet',
+              defaultMessage: 'Use advice for data set',
+            })}
+            value={toMultiLangEntries(mod.dataSourcesTreatmentEtc?.useAdviceForDataSet)}
+            onChange={(next) =>
+              updateField(
+                ['modellingAndValidation', 'dataSourcesTreatmentEtc', 'useAdviceForDataSet'],
+                next,
+              )
+            }
+          />
+        </FormSectionCard>
+      ),
+    },
+    {
+      id: 'administrativeInformation',
+      label: (
+        <FormattedMessage
+          id='pages.lifeCycleModel.view.administrativeInformation'
+          defaultMessage='Administrative information'
+        />
+      ),
+      hasError: errorTabs.includes('administrativeInformation'),
+      content: (
+        <div className='space-y-4'>
+          <FormSectionCard
+            title={
+              <FormattedMessage
+                id='pages.lifeCycleModel.administrativeInformation.commissionerAndGoal'
+                defaultMessage='Commissioner and goal'
+              />
+            }
+          >
+            {renderRefPicker(
+              'contacts',
+              [
+                'administrativeInformation',
+                'common:commissionerAndGoal',
+                'common:referenceToCommissioner',
+              ],
+              intl.formatMessage({
+                id: 'pages.lifeCycleModel.administrativeInformation.referenceToCommissioner',
+                defaultMessage: 'Commissioner of data set',
+              }),
+              true,
+            )}
+            <MultiLangField
+              idPrefix='lcm-project'
+              label={intl.formatMessage({
+                id: 'pages.lifeCycleModel.administrativeInformation.project',
+                defaultMessage: 'Project',
+              })}
+              value={toMultiLangEntries(comm['common:project'])}
+              onChange={(next) =>
+                updateField(
+                  ['administrativeInformation', 'common:commissionerAndGoal', 'common:project'],
+                  next,
+                )
+              }
+            />
+            <MultiLangField
+              required
+              multiline
+              idPrefix='lcm-intended-apps'
+              label={intl.formatMessage({
+                id: 'pages.lifeCycleModel.administrativeInformation.intendedApplications',
+                defaultMessage: 'Intended applications',
+              })}
+              value={toMultiLangEntries(comm['common:intendedApplications'])}
+              onChange={(next) =>
+                updateField(
+                  [
+                    'administrativeInformation',
+                    'common:commissionerAndGoal',
+                    'common:intendedApplications',
+                  ],
+                  next,
+                )
+              }
+            />
+          </FormSectionCard>
+
+          <FormSectionCard
+            title={
+              <FormattedMessage
+                id='pages.lifeCycleModel.administrativeInformation.dataEntryBy'
+                defaultMessage='Data entry by'
+              />
+            }
+          >
+            {renderRefPicker(
+              'contacts',
+              [
+                'administrativeInformation',
+                'dataGenerator',
+                'common:referenceToPersonOrEntityGeneratingTheDataSet',
+              ],
+              intl.formatMessage({
+                id: 'pages.lifeCycleModel.administrativeInformation.referenceToPersonOrEntityGeneratingTheDataSet',
+                defaultMessage: 'Data set generator / modeller',
+              }),
+            )}
+            <div className='space-y-1.5'>
+              <Label htmlFor='lcm-timestamp' className='text-xs'>
+                <FormattedMessage
+                  id='pages.lifeCycleModel.administrativeInformation.timeStamp'
+                  defaultMessage='Time stamp (last saved)'
+                />
+              </Label>
+              <Input id='lcm-timestamp' disabled value={String(entry['common:timeStamp'] ?? '')} />
+            </div>
+            {renderRefPicker(
+              'sources',
+              ['administrativeInformation', 'dataEntryBy', 'common:referenceToDataSetFormat'],
+              intl.formatMessage({
+                id: 'pages.lifeCycleModel.administrativeInformation.referenceToDataSetFormat',
+                defaultMessage: 'Data set format(s)',
+              }),
+              true,
+            )}
+            {renderRefPicker(
+              'contacts',
+              [
+                'administrativeInformation',
+                'dataEntryBy',
+                'common:referenceToPersonOrEntityEnteringTheData',
+              ],
+              intl.formatMessage({
+                id: 'pages.lifeCycleModel.administrativeInformation.referenceToPersonOrEntityEnteringTheData',
+                defaultMessage: 'Data entry by:',
+              }),
+              true,
+            )}
+          </FormSectionCard>
+
+          <FormSectionCard
+            title={
+              <FormattedMessage
+                id='pages.lifeCycleModel.administrativeInformation.publicationAndOwnership'
+                defaultMessage='Publication and ownership'
+              />
+            }
+          >
+            <div className='grid gap-3 sm:grid-cols-2'>
+              <div className='space-y-1.5'>
+                <Label htmlFor='lcm-version' className='text-xs'>
+                  <FormattedMessage
+                    id='pages.flow.view.administrativeInformation.dataSetVersion'
+                    defaultMessage='Data set version'
+                  />
+                </Label>
+                <Input
+                  id='lcm-version'
+                  disabled={versionReadOnly}
+                  value={String(pub['common:dataSetVersion'] ?? '')}
+                  onChange={(e) =>
+                    updateField(
+                      [
+                        'administrativeInformation',
+                        'publicationAndOwnership',
+                        'common:dataSetVersion',
+                      ],
+                      e.target.value,
+                    )
+                  }
+                />
+              </div>
+              <div className='space-y-1.5'>
+                <Label htmlFor='lcm-uri' className='text-xs'>
+                  <FormattedMessage
+                    id='pages.flow.view.administrativeInformation.permanentDataSetURI'
+                    defaultMessage='Permanent data set URI'
+                  />
+                </Label>
+                <Input
+                  id='lcm-uri'
+                  disabled
+                  value={String(pub['common:permanentDataSetURI'] ?? '')}
+                />
+              </div>
+            </div>
+            {renderRefPicker(
+              'contacts',
+              [
+                'administrativeInformation',
+                'publicationAndOwnership',
+                'common:referenceToOwnershipOfDataSet',
+              ],
+              intl.formatMessage({
+                id: 'pages.lifeCycleModel.administrativeInformation.referenceToOwnershipOfDataSet',
+                defaultMessage: 'Owner of data set',
+              }),
+              true,
+            )}
+            <div className='grid gap-3 sm:grid-cols-2'>
+              <div className='space-y-1.5'>
+                <Label className='text-xs'>
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.administrativeInformation.copyright'
+                    defaultMessage='Copyright?'
+                  />
+                </Label>
+                <Select
+                  value={String(pub['common:copyright'] ?? '') || '__empty__'}
+                  onValueChange={(next) =>
+                    updateField(
+                      ['administrativeInformation', 'publicationAndOwnership', 'common:copyright'],
+                      next === '__empty__' ? undefined : next,
+                    )
+                  }
+                >
+                  <SelectTrigger aria-label='Model copyright'>
+                    <SelectValue placeholder='-' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='__empty__'>-</SelectItem>
+                    {LIFECYCLE_MODEL_COPYRIGHT_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {intl.formatMessage({ id: opt.id, defaultMessage: opt.defaultMessage })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className='space-y-1.5'>
+                <Label className='text-xs'>
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.administrativeInformation.licenseType'
+                    defaultMessage='License type'
+                  />
+                </Label>
+                <Select
+                  value={String(pub['common:licenseType'] ?? '') || '__empty__'}
+                  onValueChange={(next) =>
+                    updateField(
+                      [
+                        'administrativeInformation',
+                        'publicationAndOwnership',
+                        'common:licenseType',
+                      ],
+                      next === '__empty__' ? undefined : next,
+                    )
+                  }
+                >
+                  <SelectTrigger aria-label='Model license type'>
+                    <SelectValue placeholder='-' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='__empty__'>-</SelectItem>
+                    {LIFECYCLE_MODEL_LICENSE_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {intl.formatMessage({ id: opt.id, defaultMessage: opt.defaultMessage })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            {renderRefPicker(
+              'contacts',
+              [
+                'administrativeInformation',
+                'publicationAndOwnership',
+                'common:referenceToEntitiesWithExclusiveAccess',
+              ],
+              intl.formatMessage({
+                id: 'pages.lifeCycleModel.administrativeInformation.referenceToEntitiesWithExclusiveAccess',
+                defaultMessage: 'Entities or persons with exclusive access to this data set',
+              }),
+            )}
+            <MultiLangField
+              multiline
+              idPrefix='lcm-access-restrictions'
+              label={intl.formatMessage({
+                id: 'pages.lifeCycleModel.administrativeInformation.accessRestrictions',
+                defaultMessage: 'Access and use restrictions',
+              })}
+              value={toMultiLangEntries(pub['common:accessRestrictions'])}
+              onChange={(next) =>
+                updateField(
+                  [
+                    'administrativeInformation',
+                    'publicationAndOwnership',
+                    'common:accessRestrictions',
+                  ],
+                  next,
+                )
+              }
+            />
+          </FormSectionCard>
+        </div>
+      ),
+    },
+    {
+      id: 'validation',
+      label: <FormattedMessage id='pages.lifeCycleModel.validation' defaultMessage='Validation' />,
+      hasError: errorTabs.includes('validation'),
+      content: (
+        <ValidationReviewFormSection
+          reviews={jsonToList(mod.validation?.review) as any}
+          onChange={(next) => updateField(['modellingAndValidation', 'validation', 'review'], next)}
+        />
+      ),
+    },
+    {
+      id: 'complianceDeclarations',
+      label: (
+        <FormattedMessage
+          id='pages.lifeCycleModel.complianceDeclarations'
+          defaultMessage='Compliance declarations'
+        />
+      ),
+      hasError: errorTabs.includes('complianceDeclarations'),
+      content: (
+        <ProcessComplianceFormSection
+          compliances={
+            jsonToList(
+              (mod.complianceDeclarations as { compliance?: unknown } | undefined)?.compliance,
+            ) as any
+          }
+          onChange={(next) =>
+            updateField(['modellingAndValidation', 'complianceDeclarations', 'compliance'], next)
+          }
+        />
+      ),
+    },
+  ];
+
+  return (
+    <DatasetFormShell
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title={intl.formatMessage({
+        id: 'pages.flow.model.drawer.title.info',
+        defaultMessage: 'Model base information',
+      })}
+      subtitle={value.id ? `${value.id} (${value.version ?? ''})` : undefined}
+      tabs={tabs}
+      activeTab={activeTab}
+      onTabChange={onTabChange}
+      onSave={onClose}
+    />
+  );
+}
+
+export interface ModelMetadataViewSheetProps {
+  open: boolean;
+  onClose: () => void;
+  id: string;
+  version: string;
+  data: LifeCycleModelEditorFormState | null;
+}
+
+export function ModelMetadataViewSheet({
+  open,
+  onClose,
+  id,
+  version,
+  data,
+}: ModelMetadataViewSheetProps) {
+  const intl = useIntl();
+  const [activeTab, setActiveTab] = useState('lifeCycleModelInformation');
+
+  const info = data?.lifeCycleModelInformation ?? {};
+  const dataInfo = info.dataSetInformation ?? {};
+  const nameObj = dataInfo.name ?? {};
+  const mod = data?.modellingAndValidation ?? {};
+  const admin = data?.administrativeInformation ?? {};
+  const comm = admin['common:commissionerAndGoal'] ?? {};
+  const entry = admin.dataEntryBy ?? {};
+  const pub = admin.publicationAndOwnership ?? {};
+  const lang = getLang(intl.locale);
+  const classValue = (
+    getIn(data ?? {}, [
+      'lifeCycleModelInformation',
+      'dataSetInformation',
+      'classificationInformation',
+      'common:classification',
+      'common:class',
+    ]) as { value?: string[] } | undefined
+  )?.value;
+  const classText = classificationToString(classValue ?? []);
+
+  const tabs: DatasetTabSpec[] = [
+    {
+      id: 'lifeCycleModelInformation',
+      label: (
+        <FormattedMessage
+          id='pages.lifeCycleModel.view.lifeCycleModelInformation'
+          defaultMessage='Life cycle model information'
+        />
+      ),
+      content: (
+        <FormSectionCard
+          title={
+            <FormattedMessage
+              id='pages.lifeCycleModel.view.lifeCycleModelInformation'
+              defaultMessage='Life cycle model information'
+            />
+          }
+        >
+          <dl>
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.information.baseName'
+                  defaultMessage='Base name'
+                />
+              }
+              value={<MultiLangDisplay value={toMultiLangEntries(nameObj.baseName)} />}
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.information.treatmentStandardsRoutes'
+                  defaultMessage='Treatment, standards, routes'
+                />
+              }
+              value={
+                <MultiLangDisplay value={toMultiLangEntries(nameObj.treatmentStandardsRoutes)} />
+              }
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.information.mixAndLocationTypes'
+                  defaultMessage='Mix and location types'
+                />
+              }
+              value={<MultiLangDisplay value={toMultiLangEntries(nameObj.mixAndLocationTypes)} />}
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.information.functionalUnitFlowProperties'
+                  defaultMessage='Quantitative product or process properties'
+                />
+              }
+              value={
+                <MultiLangDisplay
+                  value={toMultiLangEntries(nameObj.functionalUnitFlowProperties)}
+                />
+              }
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.table.title.classification'
+                  defaultMessage='Classification'
+                />
+              }
+              value={classText}
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.information.generalComment'
+                  defaultMessage='General comment'
+                />
+              }
+              value={
+                <MultiLangDisplay value={toMultiLangEntries(dataInfo['common:generalComment'])} />
+              }
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.information.referenceToExternalDocumentation'
+                  defaultMessage='Data set report, background info'
+                />
+              }
+              value={
+                <ReferenceViewValue
+                  value={dataInfo.referenceToExternalDocumentation as TidasReferenceValue}
+                />
+              }
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.information.technology.referenceToDiagram'
+                  defaultMessage='Life cycle model diagram(s) or screenshot(s)'
+                />
+              }
+              value={
+                <ReferenceViewValue
+                  value={info.technology?.referenceToDiagram as TidasReferenceValue}
+                />
+              }
+            />
+          </dl>
+        </FormSectionCard>
+      ),
+    },
+    {
+      id: 'modellingAndValidation',
+      label: (
+        <FormattedMessage
+          id='pages.lifeCycleModel.view.modellingAndValidation'
+          defaultMessage='Modelling and validation'
+        />
+      ),
+      content: (
+        <FormSectionCard
+          title={
+            <FormattedMessage
+              id='pages.lifeCycleModel.view.modellingAndValidation'
+              defaultMessage='Modelling and validation'
+            />
+          }
+        >
+          <dl>
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.modellingAndValidation.useAdviceForDataSet'
+                  defaultMessage='Use advice for data set'
+                />
+              }
+              value={
+                <MultiLangDisplay
+                  value={toMultiLangEntries(mod.dataSourcesTreatmentEtc?.useAdviceForDataSet)}
+                />
+              }
+            />
+          </dl>
+        </FormSectionCard>
+      ),
+    },
+    {
+      id: 'administrativeInformation',
+      label: (
+        <FormattedMessage
+          id='pages.lifeCycleModel.view.administrativeInformation'
+          defaultMessage='Administrative information'
+        />
+      ),
+      content: (
+        <FormSectionCard
+          title={
+            <FormattedMessage
+              id='pages.lifeCycleModel.view.administrativeInformation'
+              defaultMessage='Administrative information'
+            />
+          }
+        >
+          <dl>
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.administrativeInformation.referenceToCommissioner'
+                  defaultMessage='Commissioner of data set'
+                />
+              }
+              value={
+                <ReferenceViewValue
+                  value={comm['common:referenceToCommissioner'] as TidasReferenceValue}
+                />
+              }
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.administrativeInformation.project'
+                  defaultMessage='Project'
+                />
+              }
+              value={<MultiLangDisplay value={toMultiLangEntries(comm['common:project'])} />}
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.administrativeInformation.intendedApplications'
+                  defaultMessage='Intended applications'
+                />
+              }
+              value={
+                <MultiLangDisplay value={toMultiLangEntries(comm['common:intendedApplications'])} />
+              }
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.administrativeInformation.timeStamp'
+                  defaultMessage='Time stamp (last saved)'
+                />
+              }
+              value={String(entry['common:timeStamp'] ?? '-')}
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.flow.view.administrativeInformation.dataSetVersion'
+                  defaultMessage='Data set version'
+                />
+              }
+              value={String(pub['common:dataSetVersion'] ?? version)}
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.administrativeInformation.copyright'
+                  defaultMessage='Copyright?'
+                />
+              }
+              value={findOptionLabel(
+                LIFECYCLE_MODEL_COPYRIGHT_OPTIONS,
+                pub['common:copyright'] as string | undefined,
+                intl,
+              )}
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.administrativeInformation.licenseType'
+                  defaultMessage='License type'
+                />
+              }
+              value={findOptionLabel(
+                LIFECYCLE_MODEL_LICENSE_OPTIONS,
+                pub['common:licenseType'] as string | undefined,
+                intl,
+              )}
+            />
+            <ViewFieldRow
+              label={
+                <FormattedMessage
+                  id='pages.lifeCycleModel.administrativeInformation.accessRestrictions'
+                  defaultMessage='Access and use restrictions'
+                />
+              }
+              value={
+                <MultiLangDisplay value={toMultiLangEntries(pub['common:accessRestrictions'])} />
+              }
+            />
+          </dl>
+        </FormSectionCard>
+      ),
+    },
+    {
+      id: 'validation',
+      label: (
+        <FormattedMessage id='pages.lifeCycleModel.view.validation' defaultMessage='Validation' />
+      ),
+      content: <ValidationReviewViewSection reviews={mod.validation?.review as any} lang={lang} />,
+    },
+    {
+      id: 'complianceDeclarations',
+      label: (
+        <FormattedMessage
+          id='pages.lifeCycleModel.view.complianceDeclarations'
+          defaultMessage='Compliance declarations'
+        />
+      ),
+      content: (
+        <ProcessComplianceViewSection
+          compliances={
+            (mod.complianceDeclarations as { compliance?: unknown } | undefined)?.compliance as any
+          }
+        />
+      ),
+    },
+  ];
+
+  return (
+    <DatasetViewShell
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title={intl.formatMessage({
+        id: 'pages.flow.model.drawer.title.info',
+        defaultMessage: 'Model base information',
+      })}
+      tableName='lifecyclemodels'
+      id={id}
+      version={version}
+      tabs={tabs}
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+    />
+  );
+}
