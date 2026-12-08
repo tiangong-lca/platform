@@ -1,8 +1,9 @@
+import { ReferenceChipField } from '@/components/EntityWorkspace/ReferenceChipField';
+import { useReferenceSelectFormState } from '@/components/EntityWorkspace/useReferenceSelectFormState';
 import { toSuperscript } from '@/components/AlignedNumber';
 import RequiredSelectFormTitle, { ErrRefTipMessage } from '@/components/RequiredSelectFormTitle';
-import { RefCheckType, useRefCheckContext } from '@/contexts/refCheckContext';
+import type { RefCheckType } from '@/contexts/refCheckContext';
 import { getLocalValueProps, validateRefObjectId } from '@/pages/Utils';
-import { getRefData } from '@/services/general/api';
 import { jsonToList } from '@/services/general/util';
 import { getReferenceUnit, getUnitGroupDetail } from '@/services/unitgroups/api';
 import {
@@ -20,7 +21,7 @@ import {
 import { ProFormInstance } from '@ant-design/pro-components';
 import { Button, Card, Col, Divider, Form, Input, Row, Space, theme } from 'antd';
 import type { Rule } from 'antd/es/form';
-import React, { FC, ReactNode, useEffect, useState } from 'react';
+import { FC, ReactNode, useCallback } from 'react';
 import { FormattedMessage, useIntl, useModel } from 'umi';
 import UnitgroupsEdit from '../edit';
 import UnitgroupsView from '../view';
@@ -40,11 +41,6 @@ type Props = {
   showRequiredLabel?: boolean;
 };
 
-type RefDataResponse = {
-  data?: UnitGroupDetailData | null;
-  success?: boolean;
-};
-
 const UnitgroupsSelectFrom: FC<Props> = ({
   name,
   label,
@@ -55,73 +51,56 @@ const UnitgroupsSelectFrom: FC<Props> = ({
   showRequiredLabel = false,
 }) => {
   const intl = useIntl();
-  const [id, setId] = useState<string | undefined>(undefined);
-  const [version, setVersion] = useState<string | undefined>(undefined);
-  const [dataUserId, setDataUserId] = useState<string | undefined>(undefined);
   const { token } = theme.useToken();
-  const [ruleErrorState, setRuleErrorState] = useState(false);
-  const [refData, setRefData] = useState<UnitGroupDetailData | null>(null);
-  const [errRef, setErrRef] = useState<RefCheckType | null>(null);
-  const refCheckContext = useRefCheckContext();
-  const refCheckData = refCheckContext?.refCheckData;
   const { initialState } = useModel('@@initialState');
-  const updateErrRefByDetail = (data: UnitGroupDetailData | null | undefined) => {
-    const resolvedId = data?.id;
-    const resolvedVersion = data?.version;
-    if (
-      data?.ruleVerification === false &&
-      data?.stateCode !== 100 &&
-      data?.stateCode !== 200 &&
-      rules?.length &&
-      resolvedId &&
-      resolvedVersion
-    ) {
-      setErrRef({
-        id: resolvedId,
-        version: resolvedVersion,
-        ruleVerification: data?.ruleVerification,
-        nonExistent: false,
+  const nameKey = JSON.stringify(name);
+  const handleIdVersionSync = useCallback(
+    (nextId: string | undefined, nextVersion: string | undefined) => {
+      if (!nextId) return;
+      void getReferenceUnit(nextId, nextVersion ?? '').then((result) => {
+        if (formRef.current?.getFieldValue([...name, '@refObjectId']) !== nextId) return;
+        formRef.current?.setFieldValue([...name, 'refUnit'], {
+          name: toSuperscript(result?.data?.refUnitName ?? ''),
+          generalComment: result?.data?.refUnitGeneralComment ?? [],
+        });
       });
-    } else {
-      setErrRef(null);
-    }
-  };
-  useEffect(() => {
-    if (id && version && !refData) {
-      getRefData(id, version, 'unitgroups', '').then((result: RefDataResponse) => {
-        const nextRefData = result.data ? { ...result.data } : null;
-        setRefData(nextRefData);
-        setDataUserId(result?.data?.userId);
-        if (nextRefData) {
-          updateErrRefByDetail(nextRefData);
-        }
-      });
-    }
-  }, [id, version]);
-
-  useEffect(() => {
-    setErrRef((currentErrRef) => {
-      if (refCheckData?.length) {
-        const ref = refCheckData.find(
-          (item: RefCheckType) =>
-            (item.id === id && item.version === version) ||
-            (item.id === refData?.id && item.version === refData?.version),
-        );
-        if (ref) {
-          return ref;
-        }
-        if (refData && refData?.id !== currentErrRef?.id) {
-          return null;
-        }
-        return currentErrRef;
-      }
-
-      return null;
-    });
-  }, [id, refCheckData, refData, version]);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [formRef, nameKey],
+  );
+  const {
+    workspaceMounted,
+    selectionEpoch,
+    id,
+    setId,
+    version,
+    setVersion,
+    dataUserId,
+    setDataUserId,
+    ruleErrorState,
+    setRuleErrorState,
+    refData,
+    setRefData,
+    errRef,
+    setErrRef,
+    updateErrRefByDetail,
+    requiredRules,
+    isRequired,
+    notRequiredRules,
+  } = useReferenceSelectFormState<UnitGroupDetailData>({
+    entityKind: 'unitgroup',
+    legacyRefTable: 'unitgroups',
+    name,
+    formRef,
+    rules,
+    onIdVersionSync: handleIdVersionSync,
+  });
 
   const handletUnitgroupsData = (rowId: string, rowVersion: string) => {
-    getUnitGroupDetail(rowId, rowVersion).then(async (result: UnitGroupDetailResponse) => {
+    const requestEpoch = ++selectionEpoch.current;
+    return getUnitGroupDetail(rowId, rowVersion).then(async (result: UnitGroupDetailResponse) => {
+      if (workspaceMounted && requestEpoch !== selectionEpoch.current) return;
+      if (workspaceMounted) setRefData(result.data ?? null);
       setDataUserId(result?.data?.userId);
       updateErrRefByDetail(result?.data);
       const selectedData = genUnitGroupFromData(result.data?.json?.unitGroupDataSet ?? {});
@@ -152,37 +131,91 @@ const UnitgroupsSelectFrom: FC<Props> = ({
     });
   };
 
-  useEffect(() => {
-    // setId(undefined);
-    const refObjectId = formRef.current?.getFieldValue([...name, '@refObjectId']) as
-      string | undefined;
-    if (refObjectId && refObjectId !== id) {
-      setId(refObjectId);
-      setVersion(formRef.current?.getFieldValue([...name, '@version']) as string | undefined);
-      getReferenceUnit(
-        refObjectId,
-        (formRef.current?.getFieldValue([...name, '@version']) as string | undefined) ?? '',
-      ).then((res) => {
-        formRef.current?.setFieldValue([...name, 'refUnit'], {
-          name: toSuperscript(res?.data?.refUnitName ?? ''),
-          generalComment: res?.data?.refUnitGeneralComment ?? [],
-        });
-      });
-    }
-  });
-
-  const isRequiredRule = (rule: Rule): rule is Rule & { required: true } => {
+  if (workspaceMounted)
     return (
-      typeof rule === 'object' &&
-      rule !== null &&
-      'required' in rule &&
-      Boolean((rule as { required?: boolean }).required)
+      <>
+        <ReferenceChipField
+          type='unitgroup'
+          name={name}
+          label={label}
+          lang={lang}
+          formRef={formRef}
+          onData={onData}
+          onSelectReference={handletUnitgroupsData}
+          onUpdateReference={() => {
+            if (id && version) return handletUnitgroupsData(id, version);
+          }}
+          rules={rules}
+          errRef={errRef}
+          canEdit={Boolean(
+            id &&
+            dataUserId &&
+            dataUserId === initialState?.currentUser?.userid &&
+            (refData?.stateCode ?? 0) < 20,
+          )}
+          showRequiredLabel={showRequiredLabel}
+          fullPickerNode={
+            <UnitgroupsSelectDrawer buttonType='text' lang={lang} onData={handletUnitgroupsData} />
+          }
+        />
+        <Card
+          size='small'
+          title={
+            <FormattedMessage
+              id='pages.unitgroup.unit.quantitativeReference'
+              defaultMessage='Quantitative reference'
+            />
+          }
+        >
+          <Form.Item
+            label={
+              <FormattedMessage id='pages.unitgroup.edit.name' defaultMessage='Name of unit' />
+            }
+            name={[...name, 'refUnit', 'name']}
+          >
+            <Input disabled={true} style={{ color: token.colorTextDescription }} />
+          </Form.Item>
+          <Divider titlePlacement='start' styles={{ content: { margin: 0 } }} plain>
+            <FormattedMessage id='pages.unitgroup.edit.generalComment' defaultMessage='Comment' />
+          </Divider>
+          <Form.Item>
+            <Form.List name={[...name, 'refUnit', 'generalComment']}>
+              {(subFields) => (
+                <div style={{ display: 'flex', flexDirection: 'column', rowGap: 16 }}>
+                  {subFields.map((subField) => (
+                    <Row key={subField.key}>
+                      <Col flex='100px' style={{ marginRight: '10px' }}>
+                        <Form.Item noStyle name={[subField.name, '@xml:lang']}>
+                          <Input
+                            disabled={true}
+                            style={{ width: '100px', color: token.colorTextDescription }}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col flex='auto' style={{ marginRight: '10px' }}>
+                        <Form.Item noStyle name={[subField.name, '#text']}>
+                          <TextArea
+                            placeholder={intl.formatMessage({
+                              id: 'pages.lang.text.placeholder',
+                              defaultMessage: 'Text',
+                            })}
+                            rows={1}
+                            disabled={true}
+                            style={{ color: token.colorTextDescription }}
+                          />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                  ))}
+                  {subFields.length < 1 && <Input disabled={true} />}
+                </div>
+              )}
+            </Form.List>
+          </Form.Item>
+        </Card>
+      </>
     );
-  };
 
-  const requiredRules = rules.filter(isRequiredRule);
-  const isRequired = requiredRules.length > 0;
-  const notRequiredRules = rules.filter((rule) => !isRequiredRule(rule));
   return (
     <Card
       size='small'

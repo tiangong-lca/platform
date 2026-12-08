@@ -1,3 +1,9 @@
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { WorkspaceFormContainer } from '@/components/WorkspaceForm';
+import { useWorkspaceHost, useWorkspaceSurface } from '@/contexts/workspaceHostContext';
+import { extractEntitySummary, makeEntityKey } from '@/services/workspace/entityCache';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
+import { formatDatasetTabLabel } from '@/pages/Utils/validation/tabMessages';
 import DatasetDetailFeedback, { type DetailReadProblem } from '@/components/DatasetDetailFeedback';
 import { mapTidasRepeated } from '@/services/general/tidasRepeatedFields';
 import LangTextItemDescription from '@/components/LangTextItem/description';
@@ -40,7 +46,7 @@ import {
 import type { ButtonType } from 'antd/es/button';
 import type { FC, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FormattedMessage } from 'umi';
+import { FormattedMessage, useIntl, useModel } from 'umi';
 import ComplianceItemView from './Compliance/view';
 import ProcessExchangeView from './Exchange/view';
 import {
@@ -67,6 +73,7 @@ import {
 import FinalSourceResults from './finalResultsPanel';
 
 type Props = {
+  disableWorkspace?: boolean;
   id: string;
   version: string;
   lang: string;
@@ -149,7 +156,17 @@ const getCompletenessElementaryFlowsValueOptions = (value: string) => {
   return option ? option.label : '-';
 };
 
-const ProcessView: FC<Props> = ({
+const ProcessViewer: FC<
+  Props & {
+    workspace?: EntityRendererProps;
+    workspaceIntl?: ReturnType<typeof useIntl>;
+    currentUserId?: string;
+  }
+> = ({
+  workspace,
+  disableWorkspace = false,
+  workspaceIntl,
+  currentUserId,
   id,
   version,
   buttonType,
@@ -161,10 +178,32 @@ const ProcessView: FC<Props> = ({
   autoOpen = false,
   onDrawerClose,
 }) => {
-  const [drawerVisible, setDrawerVisible] = useState(false);
+  const { mounted: hasWorkspaceHost } = useWorkspaceHost();
+  const workspaceMounted = hasWorkspaceHost && !disableWorkspace;
+  const workspaceSurface = useWorkspaceSurface();
+  const embeddedInWorkspace = Boolean(workspace);
+  const workspaceTabKey = workspace?.surface === 'tab' ? workspace.tab.key : undefined;
+  const [workspaceSummary, setWorkspaceSummary] = useState<ReturnType<
+    typeof extractEntitySummary
+  > | null>(null);
+  const [drawerVisible, setDrawerVisible] = useState(embeddedInWorkspace);
   // const [footerButtons, setFooterButtons] = useState<JSX.Element>();
   const [activeTabKey, setActiveTabKey] = useState<string>('processInformation');
   const [exchangeDataSource, setExchangeDataSource] = useState<ProcessExchangeData[]>([]);
+  const latestExchangeViewStateRef = useRef({ exchangeDataSource, lang });
+  latestExchangeViewStateRef.current = { exchangeDataSource, lang };
+  useEffect(() => {
+    if (!embeddedInWorkspace || !workspaceTabKey) return;
+    return workspaceActions.registerController(workspaceTabKey, {
+      save: async () => false,
+      getExchanges: () => latestExchangeViewStateRef.current.exchangeDataSource,
+      getExchange: (internalId) =>
+        latestExchangeViewStateRef.current.exchangeDataSource.find(
+          (item) => String(item['@dataSetInternalID']) === String(internalId),
+        ),
+      getProcessContext: () => ({ lang: latestExchangeViewStateRef.current.lang, disabled: true }),
+    });
+  }, [embeddedInWorkspace, workspaceTabKey]);
   const inputExchangeRequestEpochRef = useRef(0);
   const outputExchangeRequestEpochRef = useRef(0);
   const exchangeTableParams = useMemo(() => getContentLanguageAwareTableParams(lang), [lang]);
@@ -253,6 +292,7 @@ const ProcessView: FC<Props> = ({
 
   const onTabChange = (key: string) => {
     setActiveTabKey(key);
+    if (workspaceTabKey) workspaceActions.setActiveSection(workspaceTabKey, key);
   };
   const baseProcessExchangeColumns = getExchangeColumns(lang);
   const processExchangeColumns: ProColumns<ProcessExchangeTable>[] = [
@@ -262,15 +302,38 @@ const ProcessView: FC<Props> = ({
       dataIndex: 'option',
       search: false,
       width: 80,
+      fixed: embeddedInWorkspace ? 'right' : undefined,
       render: (_, row) => {
         return [
           <Space size={'small'} key={0}>
-            <ProcessExchangeView
-              id={row.dataSetInternalID}
-              data={exchangeDataSource}
-              buttonType={'icon'}
-              lang={lang}
-            />
+            {embeddedInWorkspace && workspaceTabKey ? (
+              <Button
+                shape='circle'
+                icon={<ProfileOutlined />}
+                size='small'
+                aria-label={
+                  workspaceIntl?.formatMessage({
+                    id: 'component.entityWorkspace.details',
+                    defaultMessage: 'Details',
+                  }) ?? 'Details'
+                }
+                onClick={() =>
+                  workspaceActions.openPeek({
+                    kind: 'exchange',
+                    processTabKey: workspaceTabKey,
+                    internalId: String(row.dataSetInternalID),
+                    label: row.referenceToFlowDataSet || `#${row.dataSetInternalID}`,
+                  })
+                }
+              />
+            ) : (
+              <ProcessExchangeView
+                id={row.dataSetInternalID}
+                data={exchangeDataSource}
+                buttonType={'icon'}
+                lang={lang}
+              />
+            )}
           </Space>,
         ];
       },
@@ -1899,12 +1962,24 @@ const ProcessView: FC<Props> = ({
     onDrawerClose?.();
   }, [onDrawerClose]);
 
-  const onView = useCallback(() => setDrawerVisible(true), []);
+  const onView = useCallback(() => {
+    if (!embeddedInWorkspace && workspaceMounted) {
+      workspaceActions.openEntityFromSurface(workspaceSurface, {
+        type: 'process',
+        id,
+        version,
+        lang,
+        mode: 'view',
+      });
+      return;
+    }
+    setDrawerVisible(true);
+  }, [embeddedInWorkspace, workspaceMounted, workspaceSurface, id, version, lang]);
 
   useEffect(() => {
     if (!drawerVisible) return;
     let current = true;
-    setActiveTabKey('processInformation');
+    if (!embeddedInWorkspace) setActiveTabKey('processInformation');
     setSpinning(true);
     setReadProblem(null);
     setInitData({});
@@ -1935,6 +2010,7 @@ const ProcessView: FC<Props> = ({
           ]);
           mergeCommentsToData(rejectedComments, formData);
         }
+        if (embeddedInWorkspace) setWorkspaceSummary(extractEntitySummary('process', result, lang));
         setLoadedProcess({ id, version, stateCode: result.data.stateCode });
         setInitData({ ...formData, id });
         setExchangeDataSource([...(formData?.exchanges?.exchange ?? [])]);
@@ -1948,132 +2024,235 @@ const ProcessView: FC<Props> = ({
     return () => {
       current = false;
     };
-  }, [drawerVisible, id, version, readAttempt]);
+  }, [drawerVisible, id, version, readAttempt, embeddedInWorkspace, lang]);
 
+  const autoOpenedIdentity = useRef<string | null>(null);
   useEffect(() => {
-    if (autoOpen && id && version) {
-      void onView();
+    if (embeddedInWorkspace || !autoOpen || !id || !version) return;
+    const identity = `${id}:${version}`;
+    if (autoOpenedIdentity.current === identity) return;
+    autoOpenedIdentity.current = identity;
+    onView();
+  }, [autoOpen, id, onView, version, embeddedInWorkspace]);
+
+  const requestedSection = workspace?.tab.activeSection;
+  useEffect(() => {
+    if (!workspace) return;
+    if (
+      requestedSection &&
+      tabList.some((section) => section.key === requestedSection) &&
+      requestedSection !== activeTabKey
+    ) {
+      onTabChange(requestedSection as string);
+    } else if (workspaceTabKey && !tabList.some((section) => section.key === requestedSection)) {
+      workspaceActions.setActiveSection(workspaceTabKey, activeTabKey);
     }
-  }, [autoOpen, id, onView, version]);
+  }, [requestedSection, workspaceTabKey, activeTabKey, showCalculationResults]);
+  const metadataJson = JSON.stringify(
+    workspace && workspaceIntl
+      ? {
+          title: workspaceSummary && workspaceSummary.name !== '-' ? workspaceSummary.name : id,
+          sections: tabList.map((section) => ({
+            key: section.key,
+            label:
+              section.key === 'calculationResults'
+                ? workspaceIntl.formatMessage({ id: 'pages.process.view.calculationResults' })
+                : formatDatasetTabLabel(workspaceIntl, 'process data set', section.key),
+            issueCount: 0,
+          })),
+          dependencies: [
+            ...new Map(
+              (workspaceSummary?.references ?? []).map((ref) => [
+                makeEntityKey(ref.type, ref.id, ref.version),
+                {
+                  entityKey: makeEntityKey(ref.type, ref.id, ref.version),
+                  type: ref.type,
+                  id: ref.id,
+                  version: ref.version,
+                  label: ref.label,
+                },
+              ]),
+            ).values(),
+          ],
+        }
+      : null,
+  );
+  useEffect(() => {
+    if (workspaceTabKey) workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
+  }, [workspaceTabKey, metadataJson]);
+
+  const viewContent = (
+    <>
+      <span
+        aria-hidden='true'
+        data-detail-ready={
+          loadedProcess?.id === id && loadedProcess?.version === version && !spinning
+            ? 'true'
+            : 'false'
+        }
+        data-route-mode='view'
+        data-testid='process-deep-link-state'
+        hidden
+      />
+      <Spin spinning={spinning}>
+        {readProblem ? (
+          <DatasetDetailFeedback
+            problem={readProblem}
+            id={id}
+            version={version}
+            onRetry={() => setReadAttempt((attempt) => attempt + 1)}
+          />
+        ) : loadedProcess?.id === id && loadedProcess?.version === version ? (
+          <Card
+            style={{ width: '100%' }}
+            tabList={embeddedInWorkspace ? undefined : tabList}
+            activeTabKey={activeTabKey}
+            styles={activeTabKey === 'calculationResults' ? { body: { paddingTop: 8 } } : undefined}
+            onTabChange={onTabChange}
+          >
+            {contentList[activeTabKey]}
+          </Card>
+        ) : null}
+      </Spin>
+    </>
+  );
 
   return (
     <>
-      {!autoOpen && buttonType === 'toolIcon' ? (
-        <Tooltip
-          title={
-            <FormattedMessage
-              id='pages.button.model.process'
-              defaultMessage='Process information'
-            ></FormattedMessage>
-          }
-          placement='left'
-        >
-          <Button
-            type='primary'
-            size='small'
-            style={{ boxShadow: 'none' }}
-            icon={<ProfileOutlined />}
-            onClick={onView}
-            disabled={disabled}
-          />
-        </Tooltip>
-      ) : !autoOpen && buttonType === 'toolResultIcon' ? (
-        <Tooltip
-          title={<FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />}
-          placement='left'
-        >
-          <Button
-            disabled={id === ''}
-            type='primary'
-            icon={<ProductOutlined />}
-            size='small'
-            style={{ boxShadow: 'none' }}
-            onClick={onView}
-          />
-        </Tooltip>
-      ) : !autoOpen && buttonType === 'icon' ? (
-        <Tooltip
-          title={tooltipTitle ?? <FormattedMessage id='pages.button.view' defaultMessage='View' />}
-        >
-          <Button
-            shape='circle'
-            type={buttonTypeProp}
-            icon={<ProfileOutlined />}
-            size='small'
-            onClick={onView}
-          />
-        </Tooltip>
-      ) : !autoOpen && buttonType === 'link' ? (
-        disabled || id === '' ? (
-          <Typography.Text type='secondary'>
-            {triggerLabel ?? <FormattedMessage id='pages.button.view' defaultMessage='View' />}
-          </Typography.Text>
-        ) : (
-          <Typography.Link onClick={onView}>
-            {triggerLabel ?? <FormattedMessage id='pages.button.view' defaultMessage='View' />}
-          </Typography.Link>
-        )
-      ) : !autoOpen ? (
-        <Button onClick={onView}>
-          <FormattedMessage id='pages.button.view' defaultMessage='View' />
-        </Button>
-      ) : null}
-
-      <Drawer
-        classNames={{ section: 'tg-dataset-view-drawer tg-process-drawer' }}
-        getContainer={() => document.body}
-        title={
-          <FormattedMessage id='pages.process.drawer.title.view' defaultMessage='View process' />
-        }
-        size='90%'
-        closable={false}
-        extra={<Button icon={<CloseOutlined />} style={{ border: 0 }} onClick={closeDrawer} />}
-        // footer={
-        //   <Space size={'middle'} className={styles.footer_right}>
-        //     {footerButtons}
-        //   </Space>
-        // }
-        mask={{ closable: true }}
-        open={drawerVisible}
-        onClose={closeDrawer}
-      >
-        <span
-          aria-hidden='true'
-          data-detail-ready={
-            loadedProcess?.id === id && loadedProcess?.version === version && !spinning
-              ? 'true'
-              : 'false'
-          }
-          data-route-mode='view'
-          data-testid='process-deep-link-state'
-          hidden
-        />
-        <Spin spinning={spinning}>
-          {readProblem ? (
-            <DatasetDetailFeedback
-              problem={readProblem}
-              id={id}
-              version={version}
-              onRetry={() => setReadAttempt((attempt) => attempt + 1)}
+      {!embeddedInWorkspace &&
+        (!autoOpen && buttonType === 'toolIcon' ? (
+          <Tooltip
+            title={
+              <FormattedMessage
+                id='pages.button.model.process'
+                defaultMessage='Process information'
+              ></FormattedMessage>
+            }
+            placement='left'
+          >
+            <Button
+              type='primary'
+              size='small'
+              style={{ boxShadow: 'none' }}
+              icon={<ProfileOutlined />}
+              onClick={onView}
+              disabled={disabled}
             />
-          ) : loadedProcess?.id === id && loadedProcess?.version === version ? (
-            <Card
-              style={{ width: '100%' }}
-              tabList={tabList}
-              activeTabKey={activeTabKey}
-              styles={
-                activeTabKey === 'calculationResults' ? { body: { paddingTop: 8 } } : undefined
-              }
-              onTabChange={onTabChange}
-            >
-              {contentList[activeTabKey]}
-            </Card>
-          ) : null}
-        </Spin>
-      </Drawer>
+          </Tooltip>
+        ) : !autoOpen && buttonType === 'toolResultIcon' ? (
+          <Tooltip
+            title={
+              <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
+            }
+            placement='left'
+          >
+            <Button
+              disabled={id === ''}
+              type='primary'
+              icon={<ProductOutlined />}
+              size='small'
+              style={{ boxShadow: 'none' }}
+              onClick={onView}
+            />
+          </Tooltip>
+        ) : !autoOpen && buttonType === 'icon' ? (
+          <Tooltip
+            title={
+              tooltipTitle ?? <FormattedMessage id='pages.button.view' defaultMessage='View' />
+            }
+          >
+            <Button
+              shape='circle'
+              type={buttonTypeProp}
+              icon={<ProfileOutlined />}
+              size='small'
+              onClick={onView}
+            />
+          </Tooltip>
+        ) : !autoOpen && buttonType === 'link' ? (
+          disabled || id === '' ? (
+            <Typography.Text type='secondary'>
+              {triggerLabel ?? <FormattedMessage id='pages.button.view' defaultMessage='View' />}
+            </Typography.Text>
+          ) : (
+            <Typography.Link onClick={onView}>
+              {triggerLabel ?? <FormattedMessage id='pages.button.view' defaultMessage='View' />}
+            </Typography.Link>
+          )
+        ) : !autoOpen ? (
+          <Button onClick={onView}>
+            <FormattedMessage id='pages.button.view' defaultMessage='View' />
+          </Button>
+        ) : null)}
+
+      {embeddedInWorkspace ? (
+        <>
+          {(workspace?.tab.canEdit === true ||
+            (workspace?.tab.canEdit !== false &&
+              workspaceSummary?.userId === currentUserId &&
+              Boolean(currentUserId) &&
+              typeof workspaceSummary?.stateCode === 'number' &&
+              workspaceSummary.stateCode < 20)) &&
+            !workspace?.tab.disabled && (
+              <Button
+                size={workspace?.surface === 'peek' ? 'small' : undefined}
+                onClick={() =>
+                  workspaceActions.openEntity({ type: 'process', id, version, lang, mode: 'edit' })
+                }
+              >
+                <FormattedMessage id='pages.button.edit' defaultMessage='Edit' />
+              </Button>
+            )}
+          <WorkspaceFormContainer
+            wide={activeTabKey === 'exchanges' || activeTabKey === 'calculationResults'}
+          >
+            {viewContent}
+          </WorkspaceFormContainer>
+        </>
+      ) : (
+        <Drawer
+          classNames={{ section: 'tg-dataset-view-drawer tg-process-drawer' }}
+          getContainer={() => document.body}
+          title={
+            <FormattedMessage id='pages.process.drawer.title.view' defaultMessage='View process' />
+          }
+          size='90%'
+          closable={false}
+          extra={<Button icon={<CloseOutlined />} style={{ border: 0 }} onClick={closeDrawer} />}
+          // footer={
+          //   <Space size={'middle'} className={styles.footer_right}>
+          //     {footerButtons}
+          //   </Space>
+          // }
+          mask={{ closable: true }}
+          open={drawerVisible}
+          onClose={closeDrawer}
+        >
+          {viewContent}
+        </Drawer>
+      )}
     </>
   );
 };
+
+const ProcessView: FC<Props> = (props) => <ProcessViewer {...props} />;
+
+export function ProcessViewWorkspace({ tab, surface }: EntityRendererProps) {
+  const intl = useIntl();
+  const { initialState } = useModel('@@initialState');
+  return (
+    <ProcessViewer
+      id={tab.id}
+      version={tab.version}
+      lang={tab.lang}
+      buttonType='text'
+      disabled={Boolean(tab.disabled)}
+      workspace={{ tab, surface }}
+      workspaceIntl={intl}
+      currentUserId={initialState?.currentUser?.userid}
+    />
+  );
+}
 
 export default ProcessView;
 

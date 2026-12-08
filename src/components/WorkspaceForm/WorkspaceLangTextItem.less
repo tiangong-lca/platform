@@ -1,0 +1,191 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  min-width: 0;
+  min-height: 24px;
+}
+
+.headerTitle {
+  color: color-mix(in srgb, var(--ws-text, #1f2937) 82%, transparent);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+
+  :global(.ant-btn) {
+    color: var(--ws-text-secondary, #68717d);
+    font-size: 12px;
+
+    &:hover {
+      color: var(--ws-text, #1f2937);
+    }
+  }
+}
+
+.pillItem {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  border: 1px solid var(--ws-border-secondary, #e5e7eb);
+  border-radius: 999px;
+  background: var(--ws-bg-container, #fff);
+  color: var(--ws-text-secondary, #68717d);
+  font-size: 12px;
+  line-height: 1;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    border-color: var(--ws-border, #d1d5db);
+    color: var(--ws-text, #1f2937);
+  }
+}
+
+.pillItemActive {
+  border-color: var(--ws-primary, #5c246a);
+  background: var(--ws-primary-soft, color-mix(in srgb, #5c246a 9%, #fff));
+  color: var(--ws-primary, #5c246a);
+  font-weight: 600;
+}
+
+.pillButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 5px 0 9px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+
+  &:only-child {
+    padding: 0 9px;
+  }
+}
+
+.pillClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px 2px 2px;
+  color: inherit;
+  font-size: 10px;
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.dotFilled {
+  background: #16a34a;
+}
+
+.dotEmpty {
+  background: #cbd5e1;
+}
+
+.dotError {
+  background: #ef4444;
+}
+
+.pickerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px dashed var(--ws-border-secondary, #d1d5db);
+  border-radius: 8px;
+  background: var(--ws-fill-quaternary, #fafafa);
+
+  :global(.ant-btn) {
+    font-size: 12px;
+  }
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.langRow {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.langRowCompact {
+  gap: 0;
+}
+
+.langRowHidden {
+  display: none;
+}
+
+.langRowHidden:has(:global(.ant-form-item-has-error)),
+.langRowHidden[data-lang-error='true'] {
+  display: flex;
+}
+
+.langSelectCol {
+  flex: 0 0 120px;
+  min-width: 0;
+}
+
+.langSelectHidden {
+  display: none;
+}
+
+.langInputCol {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.langRemoveCol {
+  display: flex;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.placeholderRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}

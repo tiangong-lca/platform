@@ -601,7 +601,14 @@ const ModelToolbarAdd: FC<Props> = ({ buttonType, lang, onData }) => {
               search={false}
               pagination={dataListPagination}
               toolBarRender={() => {
-                return [<ProcessCreate key={0} lang={lang} actionRef={myActionRefSelect} />];
+                return [
+                  <ProcessCreate
+                    disableWorkspace={true}
+                    key={0}
+                    lang={lang}
+                    actionRef={myActionRefSelect}
+                  />,
+                ];
               }}
               request={async (
                 params: ContentLanguageAwareTableParams & {

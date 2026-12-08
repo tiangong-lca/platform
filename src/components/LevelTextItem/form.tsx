@@ -183,12 +183,17 @@ export const LevelTextItemForm: FC<Props> = ({
     };
   }, [dataType, flowType, lang]);
 
+  const nameKey = JSON.stringify(name);
+  const currentField = formRef.current?.getFieldValue?.(name);
+  const currentIdKey = JSON.stringify(currentField?.id);
+  const currentValueKey = JSON.stringify(currentField?.value);
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void setShowValue();
     });
     return () => window.clearTimeout(timer);
-  });
+  }, [nameKey, currentIdKey, currentValueKey, selectOptions]);
 
   const handleValueChange = async (item: any) => {
     const fullPath = getNodePath(item, selectOptions);

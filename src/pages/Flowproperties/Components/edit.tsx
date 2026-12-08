@@ -1,4 +1,16 @@
 /* istanbul ignore file -- drawer orchestration is covered by behavioral tests; remaining branches are UI scheduling only */
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { WorkspaceActionBar } from '@/components/WorkspaceForm';
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
+import {
+  extractEntitySummary,
+  invalidateEntityCache,
+  makeEntityKey,
+} from '@/services/workspace/entityCache';
+import { serializeDraftSnapshot } from '@/services/workspace/draftSnapshot';
+import type { DraftController, WorkspaceIssue } from '@/services/workspace/types';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
+import { getSdkSuggestedFixMessage } from '@/pages/Utils/validation/messages';
 import {
   useDeferredDraftSubmit,
   useFormValidationFeedback,
@@ -15,6 +27,7 @@ import {
   checkData,
   collectValidationIssueRefTabNames,
   enrichValidationIssuesWithOwner,
+  submitDatasetReview,
   validateDatasetWithSdk,
 } from '@/pages/Utils/review';
 import {
@@ -59,6 +72,8 @@ import {
 } from 'antd';
 import type { FC } from 'react';
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   // useCallback, useEffect,
@@ -70,6 +85,10 @@ import { FormattedMessage, useIntl } from 'umi';
 import { ReffPath, getErrRefTab } from '@/pages/Utils/review';
 import { normalizeFlowpropertySdkValidationDetails } from '../sdkValidation';
 import { FlowpropertyForm } from './form';
+
+const FlowpropertyWorkspaceForm = lazy(() =>
+  import('./workspaceForm').then((module) => ({ default: module.FlowpropertyWorkspaceForm })),
+);
 type Props = {
   id: string;
   version: string;
@@ -89,7 +108,14 @@ type UpdateFlowpropertiesResult = Pick<
 > &
   LangNormalizationMetadata;
 
-const FlowpropertiesEdit: FC<Props> = ({
+const workspaceSections: FlowPropertyDataSetObjectKeys[] = [
+  'flowPropertiesInformation',
+  'modellingAndValidation',
+  'administrativeInformation',
+];
+
+const FlowpropertiesEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
+  workspace,
   id,
   version,
   buttonType,
@@ -101,12 +127,29 @@ const FlowpropertiesEdit: FC<Props> = ({
   onDrawerClose,
   autoCheckRequired = false,
 }) => {
+  const { mounted: workspaceMounted } = useWorkspaceHost();
+  const embeddedInWorkspace = Boolean(workspace);
+  const workspaceTabKey = workspace?.tab.key;
+  const baselineRef = useRef('');
+  const pendingSaveRef = useRef<{
+    promise: Promise<boolean>;
+    resolve: (saved: boolean) => void;
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
   const { message } = App.useApp();
   const formRefEdit = useRef<ProFormInstance | undefined>(undefined);
-  const [drawerVisible, setDrawerVisible] = useState(false);
-  const [activeTabKey, setActiveTabKey] = useState<FlowPropertyDataSetObjectKeys>(
+  const [drawerVisible, setDrawerVisible] = useState(embeddedInWorkspace);
+  const [activeTabKey, setActiveTabKeyState] = useState<FlowPropertyDataSetObjectKeys>(
     'flowPropertiesInformation',
   );
+  const setActiveTabKey = useCallback(
+    (key: FlowPropertyDataSetObjectKeys) => {
+      setActiveTabKeyState(key);
+      if (workspaceTabKey) workspaceActions.setActiveSection(workspaceTabKey, key);
+    },
+    [workspaceTabKey],
+  );
+
   const [fromData, setFromData] = useState<FormFlowProperty & { id?: string }>();
   const [initData, setInitData] = useState<FormFlowProperty & { id?: string }>();
   const [detailStateCode, setDetailStateCode] = useState<number>();
@@ -153,11 +196,25 @@ const FlowpropertiesEdit: FC<Props> = ({
     });
   }, [refCheckData, parentRefCheckContext]);
 
+  const autoOpenedIdentity = useRef<string | null>(null);
   useEffect(() => {
-    if (autoOpen && id && version) {
+    if (embeddedInWorkspace || !autoOpen || !id || !version) return;
+    const identity = `${id}:${version}`;
+    if (autoOpenedIdentity.current === identity) return;
+    autoOpenedIdentity.current = identity;
+    if (workspaceMounted) {
+      workspaceActions.openEntity({
+        type: 'flowproperty',
+        id,
+        version,
+        lang,
+        mode: 'edit',
+        disabled,
+      });
+    } else {
       setDrawerVisible(true);
     }
-  }, [autoOpen, id, version]);
+  }, [autoOpen, id, version, lang, workspaceMounted, embeddedInWorkspace, disabled]);
 
   useEffect(() => {
     if (
@@ -265,10 +322,22 @@ const FlowpropertiesEdit: FC<Props> = ({
   };
 
   const onEdit = () => {
+    if (!embeddedInWorkspace && workspaceMounted) {
+      workspaceActions.openEntity({
+        type: 'flowproperty',
+        id,
+        version,
+        lang,
+        mode: 'edit',
+        disabled,
+      });
+      return;
+    }
     setDrawerVisible(true);
   };
 
   const closeDrawer = () => {
+    if (embeddedInWorkspace) return;
     setDrawerVisible(false);
     onDrawerClose?.();
   };
@@ -278,6 +347,8 @@ const FlowpropertiesEdit: FC<Props> = ({
     formRefEdit.current?.resetFields();
     getFlowpropertyDetail(id, version).then(async (result: FlowpropertyDetailResponse) => {
       const fromData0 = await genFlowpropertyFromData(result.data?.json?.flowPropertyDataSet ?? {});
+      if (embeddedInWorkspace)
+        baselineRef.current = serializeDraftSnapshot(genFlowpropertyJsonOrdered(id, fromData0));
       setDetailStateCode(result.data?.stateCode);
       setInitData({
         ...fromData0,
@@ -328,6 +399,14 @@ const FlowpropertiesEdit: FC<Props> = ({
           : await updateFlowproperties(id, version, formFieldsValue)
       ) as UpdateFlowpropertiesResult;
       if (updateResult?.data) {
+        invalidateEntityCache('flowproperty', id, version);
+        if (embeddedInWorkspace) {
+          baselineRef.current = serializeDraftSnapshot(
+            genFlowpropertyJsonOrdered(id, formFieldsValue),
+          );
+          setInitData(formFieldsValue as FormFlowProperty & { id?: string });
+          setFromData(formFieldsValue as FormFlowProperty & { id?: string });
+        }
         const isRuleVerified = isRuleVerificationPassed(updateResult?.data?.[0]?.rule_verification);
         if (isRuleVerified) {
           updateErrRef(null);
@@ -555,9 +634,361 @@ const FlowpropertiesEdit: FC<Props> = ({
     void handleCheckData({ silent: true });
   }, [autoCheckRequired, autoCheckTriggered, drawerVisible, fromData, handleCheckData, spinning]);
 
+  // The controller stays registered while its methods read the latest committed draft.
+  const controllerRef = useRef<DraftController | null>(null);
+  controllerRef.current = {
+    save: () => {
+      if (pendingSaveRef.current) return pendingSaveRef.current.promise;
+      if (disabled || spinning || reviewSubmitting || !initData || !formRefEdit.current)
+        return Promise.resolve(false);
+      let resolve!: (saved: boolean) => void;
+      const promise = new Promise<boolean>((settle) => {
+        resolve = settle;
+      });
+      pendingSaveRef.current = { promise, resolve };
+      setSaving(true);
+      try {
+        submitDraft();
+      } catch {
+        pendingSaveRef.current = null;
+        setSaving(false);
+        resolve(false);
+      }
+      return promise;
+    },
+    runCheck: async () => {
+      if (!disabled && initData && !saving && !spinning && !reviewSubmitting) {
+        await handleCheckData();
+      }
+    },
+    submitReview: async () => {
+      if (disabled || !initData || saving || spinning || reviewSubmitting) return;
+      if (workspace?.tab.hideReviewButton || detailStateCode !== 0) return;
+      setReviewSubmitting(true);
+      try {
+        if (!(await handleCheckData())) return;
+        const result = await submitDatasetReview('flowproperties', id, version);
+        if (result.error) {
+          message.error(
+            result.error.message || intl.formatMessage({ id: 'pages.review.submit.error' }),
+          );
+        } else {
+          setDetailStateCode(20);
+          if (workspaceTabKey) workspaceActions.updateTabMeta(workspaceTabKey, { disabled: true });
+          invalidateEntityCache('flowproperty', id, version);
+          message.success(intl.formatMessage({ id: 'pages.process.review.submitSuccess' }));
+        }
+      } finally {
+        setReviewSubmitting(false);
+        setSpinning(false);
+      }
+    },
+    updateReference: async () => {
+      if (!disabled && initData && !saving && !spinning) await handleUpdateReference();
+    },
+    focusIssue: (issue) => {
+      const detail = sdkValidationDetails.find(
+        (item) => `sdk:${item.key}` === issue.id || item.fieldPath === issue.fieldPath,
+      );
+      handleValidationIssueNavigate({ detail, tabName: issue.tabName });
+      if (detail?.formName) {
+        formRefEdit.current?.scrollToField?.(detail.formName, { focus: true });
+      }
+    },
+  };
+  useEffect(() => {
+    if (!workspaceTabKey) return;
+    const controller: DraftController = {
+      save: () => controllerRef.current!.save(),
+      runCheck: () => controllerRef.current?.runCheck?.(),
+      submitReview: () => controllerRef.current?.submitReview?.(),
+      updateReference: () => controllerRef.current?.updateReference?.(),
+      focusIssue: (issue) => controllerRef.current?.focusIssue?.(issue),
+    };
+    const unregister = workspaceActions.registerController(workspaceTabKey, controller);
+    return () => {
+      unregister();
+      pendingSaveRef.current?.resolve(false);
+      pendingSaveRef.current = null;
+    };
+  }, [workspaceTabKey]);
+
+  const requestedSection = workspace?.tab.activeSection;
+  useEffect(() => {
+    if (
+      requestedSection &&
+      workspaceSections.includes(requestedSection as FlowPropertyDataSetObjectKeys) &&
+      requestedSection !== activeTabKey
+    ) {
+      onTabChange(requestedSection as FlowPropertyDataSetObjectKeys);
+    } else if (
+      workspaceTabKey &&
+      !workspaceSections.includes(requestedSection as FlowPropertyDataSetObjectKeys)
+    ) {
+      workspaceActions.setActiveSection(workspaceTabKey, activeTabKey);
+    }
+  }, [requestedSection, workspaceTabKey, activeTabKey]);
+
+  const workspaceMetadata = (() => {
+    if (!workspaceTabKey) return null;
+    const json = initData
+      ? genFlowpropertyJsonOrdered(id, {
+          ...fromData,
+          ...formRefEdit.current?.getFieldsValue(true),
+        })
+      : null;
+    const summary = extractEntitySummary('flowproperty', { id, version, json }, lang);
+    const issues: WorkspaceIssue[] = sdkValidationDetails.map((detail) => ({
+      id: `sdk:${detail.key}`,
+      entityKey: workspaceTabKey,
+      source: 'sdk',
+      severity: 'error',
+      tabName: detail.tabName,
+      fieldPath: detail.fieldPath,
+      exchangeInternalId: detail.exchangeInternalId,
+      message:
+        getSdkSuggestedFixMessage(intl, detail) || detail.suggestedFix || detail.reasonMessage,
+    }));
+    issues.push(
+      ...refCheckData.map((ref, index): WorkspaceIssue => {
+        const reference = summary.references.find(
+          (item) => item.id === ref.id && item.version === ref.version,
+        );
+        const versionIssue = ref.versionUnderReview || ref.versionIsInTg;
+        return {
+          id: `refcheck:${index}`,
+          entityKey: workspaceTabKey,
+          source: versionIssue ? 'version' : 'refcheck',
+          severity: versionIssue ? 'warning' : 'error',
+          tabName:
+            getErrRefTab(
+              {
+                '@refObjectId': ref.id,
+                '@version': ref.version,
+                '@type': reference
+                  ? (
+                      {
+                        lifecyclemodel: 'lifeCycleModel data set',
+                        process: 'process data set',
+                        flow: 'flow data set',
+                        flowproperty: 'flow property data set',
+                        unitgroup: 'unit group data set',
+                        contact: 'contact data set',
+                        source: 'source data set',
+                      } as const
+                    )[reference.type]
+                  : 'flow property data set',
+              },
+              fromData,
+            ) || undefined,
+          targetEntityKey: reference
+            ? makeEntityKey(reference.type, ref.id, ref.version)
+            : undefined,
+          message: intl.formatMessage(
+            {
+              id: ref.nonExistent
+                ? 'pages.select.nonExistentRef'
+                : ref.ruleVerification === false
+                  ? 'pages.select.unRuleVerification'
+                  : ref.versionIsInTg
+                    ? 'pages.select.versionIsInTg'
+                    : ref.versionUnderReview
+                      ? 'pages.select.versionUnderReview'
+                      : 'pages.select.underReview',
+            },
+            { underReviewVersion: ref.underReviewVersion, currentVersion: ref.version },
+          ),
+        };
+      }),
+    );
+    const draftSnapshot = initData ? serializeDraftSnapshot(json) : '';
+    const isDirty = Boolean(initData && draftSnapshot !== baselineRef.current);
+    return {
+      title: summary.name === '-' ? id : summary.name,
+      dirty: isDirty,
+      draftSignature: isDirty ? draftSnapshot : undefined,
+      saving,
+      sections: workspaceSections.map((key) => ({
+        key,
+        label: formatDatasetTabLabel(intl, 'flow property data set', key),
+        issueCount: issues.filter((issue) => issue.tabName === key).length,
+      })),
+      issues,
+      actionState: {
+        busy: Boolean(spinning || saving || reviewSubmitting || !initData || disabled),
+        hideReview: Boolean(workspace?.tab.hideReviewButton),
+        reviewDisabled: Boolean(spinning || reviewSubmitting || detailStateCode !== 0),
+      },
+      dependencies: [
+        ...new Map(
+          summary.references.map((ref) => [
+            makeEntityKey(ref.type, ref.id, ref.version),
+            {
+              entityKey: makeEntityKey(ref.type, ref.id, ref.version),
+              type: ref.type,
+              id: ref.id,
+              version: ref.version,
+              label: ref.label,
+            },
+          ]),
+        ).values(),
+      ],
+    };
+  })();
+  // Publishing only a changed projection avoids a store/render feedback loop.
+  const metadataJson = JSON.stringify(workspaceMetadata);
+  useEffect(() => {
+    if (workspaceTabKey && workspaceMetadata)
+      workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
+  }, [workspaceTabKey, metadataJson]);
+
+  const editorActions = (
+    <LoadingDisabledActionGroup
+      loading={
+        spinning || saving || reviewSubmitting || !initData || (embeddedInWorkspace && disabled)
+      }
+    >
+      <Space
+        wrap={embeddedInWorkspace}
+        size={workspace?.surface === 'peek' ? 'small' : 'middle'}
+        className={embeddedInWorkspace ? undefined : styles.footer_right}
+      >
+        <Button onClick={() => void handleCheckData()}>
+          <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+        </Button>
+        {!workspace?.tab.hideReviewButton && (
+          <DatasetSubmitReviewButton
+            table='flowproperties'
+            id={id}
+            version={version}
+            disabled={spinning || reviewSubmitting || detailStateCode !== 0}
+            beforeSubmit={() => handleCheckData()}
+            onSubmittingChange={setReviewSubmitting}
+            onSuccess={() => {
+              setDetailStateCode(20);
+              if (workspaceTabKey)
+                workspaceActions.updateTabMeta(workspaceTabKey, { disabled: true });
+              invalidateEntityCache('flowproperty', id, version);
+              actionRef?.current?.reload();
+              closeDrawer();
+            }}
+          />
+        )}
+        <Button
+          onClick={() => {
+            handleUpdateReference();
+          }}
+        >
+          <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
+        </Button>
+        {!embeddedInWorkspace && (
+          <Button onClick={closeDrawer}>
+            {' '}
+            <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+          </Button>
+        )}
+        <Button onClick={onReset}>
+          {' '}
+          <FormattedMessage id='pages.button.reset' defaultMessage='Reset' />
+        </Button>
+        <Button
+          onClick={
+            embeddedInWorkspace
+              ? () => void workspaceActions.saveTab(workspaceTabKey!)
+              : submitDraft
+          }
+          type='primary'
+        >
+          <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+        </Button>
+      </Space>
+    </LoadingDisabledActionGroup>
+  );
+  const editorContent = (
+    <Spin spinning={spinning || reviewSubmitting}>
+      <RefCheckContext.Provider value={refCheckContextValue}>
+        <ProForm
+          disabled={embeddedInWorkspace && (disabled || saving || spinning || reviewSubmitting)}
+          formRef={formRefEdit}
+          initialValues={initData}
+          submitter={{
+            render: () => {
+              return [];
+            },
+          }}
+          onFinishFailed={(error) => {
+            onFinishFailed(error);
+            pendingSaveRef.current?.resolve(false);
+            pendingSaveRef.current = null;
+            setSaving(false);
+            return false;
+          }}
+          onFinish={async () => {
+            if (!embeddedInWorkspace) {
+              await handleSubmit(true);
+              return true;
+            }
+            try {
+              const result = await handleSubmit(false);
+              const saved = Boolean(result?.data);
+              pendingSaveRef.current?.resolve(saved);
+              return saved;
+            } catch {
+              pendingSaveRef.current?.resolve(false);
+              return false;
+            } finally {
+              pendingSaveRef.current = null;
+              setSaving(false);
+            }
+          }}
+          onValuesChange={(_, changedFormValues) => {
+            const allValues = formRefEdit.current?.getFieldsValue(true) ?? changedFormValues;
+            setFromData({
+              ...fromData,
+              [activeTabKey]: allValues[activeTabKey] ?? {},
+            } as FormFlowProperty);
+          }}
+        >
+          {embeddedInWorkspace ? (
+            <Suspense fallback={<Spin />}>
+              <FlowpropertyWorkspaceForm
+                embeddedInWorkspace={embeddedInWorkspace}
+                formType='edit'
+                lang={lang}
+                activeTabKey={activeTabKey}
+                drawerVisible={drawerVisible}
+                formRef={formRefEdit}
+                onData={handletFromData}
+                onTabChange={(key) => onTabChange(key as FlowPropertyDataSetObjectKeys)}
+                showRules={showRules}
+                sdkValidationDetails={sdkValidationDetails}
+                sdkValidationFocus={sdkValidationFocus}
+                validationIssueTabNames={validationIssueTabNames}
+              />
+            </Suspense>
+          ) : (
+            <FlowpropertyForm
+              formType='edit'
+              lang={lang}
+              activeTabKey={activeTabKey}
+              drawerVisible={drawerVisible}
+              formRef={formRefEdit}
+              onData={handletFromData}
+              onTabChange={(key) => onTabChange(key as FlowPropertyDataSetObjectKeys)}
+              showRules={showRules}
+              sdkValidationDetails={sdkValidationDetails}
+              sdkValidationFocus={sdkValidationFocus}
+              validationIssueTabNames={validationIssueTabNames}
+            />
+          )}
+        </ProForm>
+      </RefCheckContext.Provider>
+    </Spin>
+  );
+
   return (
     <>
-      {!autoOpen && (
+      {!embeddedInWorkspace && !autoOpen && (
         <Tooltip title={<FormattedMessage id={'pages.button.edit'} defaultMessage={'Edit'} />}>
           {buttonType === 'icon' ? (
             <Button
@@ -574,112 +1005,41 @@ const FlowpropertiesEdit: FC<Props> = ({
           )}
         </Tooltip>
       )}
-      <Drawer
-        destroyOnHidden
-        getContainer={() => document.body}
-        title={
-          <FormattedMessage
-            id='pages.flowproperty.drawer.title.edit'
-            defaultMessage='Edit Flow property'
-          />
-        }
-        size='90%'
-        closable={false}
-        extra={
-          <Button
-            disabled={spinning || reviewSubmitting}
-            icon={<CloseOutlined />}
-            style={{ border: 0 }}
-            onClick={closeDrawer}
-          />
-        }
-        mask={{ closable: false }}
-        open={drawerVisible}
-        onClose={closeDrawer}
-        footer={
-          <LoadingDisabledActionGroup loading={spinning || reviewSubmitting || !initData}>
-            <Space size={'middle'} className={styles.footer_right}>
-              <Button onClick={() => void handleCheckData()}>
-                <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
-              </Button>
-              <DatasetSubmitReviewButton
-                table='flowproperties'
-                id={id}
-                version={version}
-                disabled={spinning || reviewSubmitting || detailStateCode !== 0}
-                beforeSubmit={() => handleCheckData()}
-                onSubmittingChange={setReviewSubmitting}
-                onSuccess={() => {
-                  setDetailStateCode(20);
-                  actionRef?.current?.reload();
-                  closeDrawer();
-                }}
-              />
-              <Button
-                onClick={() => {
-                  handleUpdateReference();
-                }}
-              >
-                <FormattedMessage
-                  id='pages.button.updateReference'
-                  defaultMessage='Update Reference'
-                />
-              </Button>
-              <Button onClick={closeDrawer}>
-                {' '}
-                <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
-              </Button>
-              <Button onClick={onReset}>
-                {' '}
-                <FormattedMessage id='pages.button.reset' defaultMessage='Reset' />
-              </Button>
-              <Button onClick={submitDraft} type='primary'>
-                <FormattedMessage id='pages.button.save' defaultMessage='Save' />
-              </Button>
-            </Space>
-          </LoadingDisabledActionGroup>
-        }
-      >
-        <Spin spinning={spinning || reviewSubmitting}>
-          <RefCheckContext.Provider value={refCheckContextValue}>
-            <ProForm
-              formRef={formRefEdit}
-              initialValues={initData}
-              submitter={{
-                render: () => {
-                  return [];
-                },
-              }}
-              onFinishFailed={onFinishFailed}
-              onFinish={async () => {
-                await handleSubmit(true);
-                return true;
-              }}
-              onValuesChange={(_, changedFormValues) => {
-                const allValues = formRefEdit.current?.getFieldsValue(true) ?? changedFormValues;
-                setFromData({
-                  ...fromData,
-                  [activeTabKey]: allValues[activeTabKey] ?? {},
-                } as FormFlowProperty);
-              }}
-            >
-              <FlowpropertyForm
-                formType='edit'
-                lang={lang}
-                activeTabKey={activeTabKey}
-                drawerVisible={drawerVisible}
-                formRef={formRefEdit}
-                onData={handletFromData}
-                onTabChange={(key) => onTabChange(key as FlowPropertyDataSetObjectKeys)}
-                showRules={showRules}
-                sdkValidationDetails={sdkValidationDetails}
-                sdkValidationFocus={sdkValidationFocus}
-                validationIssueTabNames={validationIssueTabNames}
-              />
-            </ProForm>
-          </RefCheckContext.Provider>
-        </Spin>
-      </Drawer>
+      {embeddedInWorkspace ? (
+        <>
+          {editorContent}
+          {workspace?.surface === 'peek' && (
+            <WorkspaceActionBar>{editorActions}</WorkspaceActionBar>
+          )}
+        </>
+      ) : (
+        <Drawer
+          destroyOnHidden
+          getContainer={() => document.body}
+          title={
+            <FormattedMessage
+              id='pages.flowproperty.drawer.title.edit'
+              defaultMessage='Edit Flow property'
+            />
+          }
+          size='90%'
+          closable={false}
+          extra={
+            <Button
+              disabled={spinning || reviewSubmitting}
+              icon={<CloseOutlined />}
+              style={{ border: 0 }}
+              onClick={closeDrawer}
+            />
+          }
+          mask={{ closable: false }}
+          open={drawerVisible}
+          onClose={closeDrawer}
+          footer={editorActions}
+        >
+          {editorContent}
+        </Drawer>
+      )}
       <RefsOfNewVersionDrawer
         open={refsDrawerVisible}
         loading={refsLoading}
@@ -691,5 +1051,20 @@ const FlowpropertiesEdit: FC<Props> = ({
     </>
   );
 };
+
+const FlowpropertiesEdit: FC<Props> = (props) => <FlowpropertiesEditor {...props} />;
+
+export function FlowpropertiesEditWorkspace({ tab, surface }: EntityRendererProps) {
+  return (
+    <FlowpropertiesEditor
+      id={tab.id}
+      version={tab.version}
+      lang={tab.lang}
+      buttonType='text'
+      disabled={tab.disabled}
+      workspace={{ tab, surface }}
+    />
+  );
+}
 
 export default FlowpropertiesEdit;

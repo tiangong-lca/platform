@@ -1,7 +1,7 @@
+import { ReferenceChipField } from '@/components/EntityWorkspace/ReferenceChipField';
+import { useReferenceSelectFormState } from '@/components/EntityWorkspace/useReferenceSelectFormState';
 import RequiredSelectFormTitle, { ErrRefTipMessage } from '@/components/RequiredSelectFormTitle';
-import { RefCheckType, useRefCheckContext } from '@/contexts/refCheckContext';
 import { getLocalValueProps, validateRefObjectId } from '@/pages/Utils';
-import { getRefData } from '@/services/general/api';
 import { getSourceDetail } from '@/services/sources/api';
 import { SourceDetailData, SourceDetailResponse } from '@/services/sources/data';
 import { genSourceFromData } from '@/services/sources/util';
@@ -14,7 +14,7 @@ import { ProFormInstance } from '@ant-design/pro-components';
 import { FormattedMessage, useIntl, useModel } from '@umijs/max';
 import { Button, Card, Col, Divider, Form, Input, Row, Space, theme } from 'antd';
 import type { Rule } from 'antd/es/form';
-import React, { FC, ReactNode, useEffect, useState } from 'react';
+import { FC, ReactNode, useEffect } from 'react';
 import SourceEdit from '../edit';
 import SourceView from '../view';
 import SourceSelectDrawer from './drawer';
@@ -33,11 +33,6 @@ type Props = {
   showRequiredLabel?: boolean;
 };
 
-type RefDataResponse = {
-  data?: SourceDetailData | null;
-  success?: boolean;
-};
-
 const SourceSelectForm: FC<Props> = ({
   parentName,
   name,
@@ -51,72 +46,41 @@ const SourceSelectForm: FC<Props> = ({
   showRequiredLabel = false,
 }) => {
   const intl = useIntl();
-  const [id, setId] = useState<string | undefined>(undefined);
-  const [version, setVersion] = useState<string | undefined>(undefined);
-  const [dataUserId, setDataUserId] = useState<string | undefined>(undefined);
-  const [errRef, setErrRef] = useState<RefCheckType | null>(null);
-  const refCheckContext = useRefCheckContext();
-  const refCheckData = refCheckContext?.refCheckData;
-  const [refData, setRefData] = useState<SourceDetailData | null>(null);
-  const { initialState } = useModel('@@initialState');
-  const updateErrRefByDetail = (data: SourceDetailData | null | undefined) => {
-    const resolvedId = data?.id;
-    const resolvedVersion = data?.version;
-    if (
-      data?.ruleVerification === false &&
-      data?.stateCode !== 100 &&
-      data?.stateCode !== 200 &&
-      rules?.length &&
-      resolvedId &&
-      resolvedVersion
-    ) {
-      setErrRef({
-        id: resolvedId,
-        version: resolvedVersion,
-        ruleVerification: data?.ruleVerification,
-        nonExistent: false,
-      });
-    } else {
-      setErrRef(null);
-    }
-  };
-  useEffect(() => {
-    if (id && version && !refData) {
-      getRefData(id, version, 'sources', '').then((result: RefDataResponse) => {
-        const nextRefData = result.data ? { ...result.data } : null;
-        setRefData(nextRefData);
-        setDataUserId(result?.data?.userId);
-        if (nextRefData) {
-          updateErrRefByDetail(nextRefData);
-        }
-      });
-    }
-  }, [id, version]);
-  useEffect(() => {
-    setErrRef((currentErrRef) => {
-      if (refCheckData?.length) {
-        const ref = refCheckData.find(
-          (item) =>
-            (item.id === id && item.version === version) ||
-            (item.id === refData?.id && item.version === refData?.version),
-        );
-        if (ref) {
-          return ref;
-        }
-        if (refData && refData?.id !== currentErrRef?.id) {
-          return null;
-        }
-        return currentErrRef;
-      }
-
-      return null;
-    });
-  }, [id, refCheckData, refData, version]);
-
   const { token } = theme.useToken();
-  const [ruleErrorState, setRuleErrorState] = useState(false);
+  const { initialState } = useModel('@@initialState');
+  const {
+    workspaceMounted,
+    selectionEpoch,
+    id,
+    setId,
+    version,
+    setVersion,
+    dataUserId,
+    setDataUserId,
+    ruleErrorState,
+    setRuleErrorState,
+    refData,
+    setRefData,
+    errRef,
+    setErrRef,
+    updateErrRefByDetail,
+    requiredRules,
+    isRequired,
+    notRequiredRules,
+  } = useReferenceSelectFormState<SourceDetailData>({
+    entityKind: 'source',
+    legacyRefTable: 'sources',
+    name,
+    parentName,
+    formRef,
+    rules,
+  });
+
   const handletSourceData = (rowId: string, rowVersion: string) => {
-    getSourceDetail(rowId, rowVersion).then(async (result: SourceDetailResponse) => {
+    const requestEpoch = ++selectionEpoch.current;
+    return getSourceDetail(rowId, rowVersion).then(async (result: SourceDetailResponse) => {
+      if (workspaceMounted && requestEpoch !== selectionEpoch.current) return;
+      if (workspaceMounted) setRefData(result.data ?? null);
       const selectedData = genSourceFromData(result.data?.json?.sourceDataSet ?? {});
       setDataUserId(result?.data?.userId);
       updateErrRefByDetail(result?.data);
@@ -189,29 +153,41 @@ const SourceSelectForm: FC<Props> = ({
     }
   }, [defaultSourceName]);
 
-  useEffect(() => {
-    // setId(undefined);
-    if (parentName) {
-      setId(formRef.current?.getFieldValue([...parentName, ...name, '@refObjectId']));
-      setVersion(formRef.current?.getFieldValue([...parentName, ...name, '@version']));
-    } else {
-      setId(formRef.current?.getFieldValue([...name, '@refObjectId']));
-      setVersion(formRef.current?.getFieldValue([...name, '@version']));
-    }
-  });
-
-  const isRequiredRule = (rule: Rule): rule is Rule & { required: true } => {
+  if (workspaceMounted)
     return (
-      typeof rule === 'object' &&
-      rule !== null &&
-      'required' in rule &&
-      Boolean((rule as { required?: boolean }).required)
+      <>
+        <ReferenceChipField
+          type='source'
+          name={name}
+          label={label}
+          lang={lang}
+          formRef={formRef}
+          onData={onData}
+          onSelectReference={handletSourceData}
+          onUpdateReference={() => {
+            if (id && version) return handletSourceData(id, version);
+          }}
+          rules={rules}
+          errRef={errRef}
+          parentName={parentName}
+          canEdit={Boolean(
+            id &&
+            dataUserId &&
+            dataUserId === initialState?.currentUser?.userid &&
+            (refData?.stateCode ?? 0) < 20,
+          )}
+          showRequiredLabel={showRequiredLabel}
+          fullPickerNode={
+            <SourceSelectDrawer
+              buttonType='text'
+              lang={lang}
+              onData={handletSourceData}
+              type={type}
+            />
+          }
+        />
+      </>
     );
-  };
-
-  const requiredRules = rules.filter(isRequiredRule);
-  const isRequired = requiredRules.length > 0;
-  const notRequiredRules = rules.filter((rule) => !isRequiredRule(rule));
 
   return (
     <Card

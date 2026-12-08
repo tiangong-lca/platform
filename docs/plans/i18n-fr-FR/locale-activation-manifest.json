@@ -3,7 +3,7 @@
   "locale": "fr-FR",
   "source": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "sourceManifestDigest": "cc110787ff3a153b05926c6e39aa6a23d2abca6c9af3850da66f350a0dabb9e9"
+    "sourceManifestDigest": "c6527ff5da390a5d0bccce2598cbaf156c672d19aeeb676adcd5a1487144f004"
   },
   "registry": {
     "canonicalLocale": "fr-FR",
@@ -71,15 +71,15 @@
         }
       ]
     },
-    "contentLanguageRegistryDigest": "d1b28fa140d74269a76d18786f41d0f2e5bbfb1e02a28555a45f1ecd359e4ebd",
+    "contentLanguageRegistryDigest": "95d549d6b15c40d841e9ccda520523609357ac3eb331e4ca419804777646c886",
     "capabilityMatrixDigest": "d8903f58f8b5582bb4a491a8724b9ba5b8adf93f5f48dcfc7c908bb4eaa5dcd7",
     "referenceResourceManifestDigest": "31fa7e3569f6434b60d2422953102180d19f010a5bbb2e16fa5037724bdd1fdb",
     "referenceResourceResolverDigest": "15ed3893a7f03969b1a83cc2c81921a994be891d16943da8a6784a84e09f08e1",
     "hardcodingAllowlistDigest": "2452b6d6812264a16b6685e23d902a6de3bd100a0f2aa38fce7e59360174fde2"
   },
   "evidence": {
-    "contextDigest": "d28cd8c70303dd4fea6ffe71f986125522691a92533cefdf9b20f740f6e2f3e3",
-    "qualityDigest": "adc4b71d784fd4286cb2c880bc1455c977579fd0c1b5f5d7ada3d96fa293dd6f",
+    "contextDigest": "77fe0cffb18d9326dd0f05ad974ad98adfcb4150a4fdc8fca18ddf790842de87",
+    "qualityDigest": "2e7e7966505fe18625132237c96db59d0592b7b31258344b0e6d49dbcd799d8a",
     "correctionLedgerDigest": "9d5c420c303c75ea8ea3e62f4a362346e1c06c49eba2412a81a23f5623f855f1",
     "routeViewCoverageDigest": "c98e5d3907c9b7f855ec8fa47141b77bb7e395a5163084297fbd94bcd3240c37",
     "fallbackContractDigest": "94c88648a2bc4fa2b3e3dd2b1db476db5a182e8a5dd9dce2140f6faf2cceabe5",
@@ -125,5 +125,5 @@
       "ownerIssue": "#867"
     }
   ],
-  "activationDigest": "91fc81f515f6413927fcbd2a00bf8d765964aa524a461a477c5f9fa691de2bfc"
+  "activationDigest": "84b5dbda14921f924d837d824479c00b9e85230922329bc7f8ff377336e7045b"
 }

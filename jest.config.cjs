@@ -22,6 +22,13 @@ module.exports = async () => {
     setupFilesAfterEnv: [...(config.setupFilesAfterEnv || []), './tests/setupTests.jsx'],
     globals: {
       ...config.globals,
+      'jest-esbuild': {
+        ...(config.globals?.['jest-esbuild'] || {}),
+        supported: {
+          ...(config.globals?.['jest-esbuild']?.supported || {}),
+          'dynamic-import': false,
+        },
+      },
       localStorage: null,
     },
     collectCoverageFrom: [

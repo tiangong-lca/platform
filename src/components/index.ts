@@ -15,6 +15,7 @@ import Notification from './Notification';
 import QuantitativeReferenceIcon from './QuantitativeReferenceIcon';
 import { DarkMode, Question, SelectLang, SelectLangAction } from './RightContent';
 import { AvatarDropdown, AvatarName } from './RightContent/AvatarDropdown';
+import WorkspaceUiModeSwitch from './EntityWorkspace/WorkspaceUiModeSwitch';
 
 export {
   AccessibleSettingDrawer,
@@ -31,4 +32,5 @@ export {
   Question,
   SelectLang,
   SelectLangAction,
+  WorkspaceUiModeSwitch,
 };

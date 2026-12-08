@@ -1,4 +1,16 @@
 /* istanbul ignore file -- drawer orchestration is covered by behavioral tests; remaining branches are UI scheduling only */
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { WorkspaceActionBar } from '@/components/WorkspaceForm';
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
+import {
+  extractEntitySummary,
+  invalidateEntityCache,
+  makeEntityKey,
+} from '@/services/workspace/entityCache';
+import { serializeDraftSnapshot } from '@/services/workspace/draftSnapshot';
+import type { DraftController, WorkspaceIssue } from '@/services/workspace/types';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
+import { getSdkSuggestedFixMessage } from '@/pages/Utils/validation/messages';
 import {
   useDeferredDraftSubmit,
   useFormValidationFeedback,
@@ -19,6 +31,7 @@ import {
   getAllRefObj,
   getErrRefTab,
   getRefTableName,
+  submitDatasetReview,
   validateDatasetWithSdk,
 } from '@/pages/Utils/review';
 import {
@@ -53,10 +66,14 @@ import { CloseOutlined, FormOutlined } from '@ant-design/icons';
 import { ActionType, ProForm, ProFormInstance } from '@ant-design/pro-components';
 import { Button, Drawer, Space, Spin, Tooltip, App } from 'antd';
 import type { FC } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'umi';
 import { normalizeContactSdkValidationDetails } from '../sdkValidation';
 import { ContactForm } from './form';
+
+const ContactWorkspaceForm = lazy(() =>
+  import('./workspaceForm').then((module) => ({ default: module.ContactWorkspaceForm })),
+);
 
 type Props = {
   id: string;
@@ -81,7 +98,13 @@ type UpdateContactResult = SupabaseMutationResult<{
 }> &
   LangNormalizationMetadata;
 
-const ContactEdit: FC<Props> = ({
+const workspaceSections: ContactDataSetObjectKeys[] = [
+  'contactInformation',
+  'administrativeInformation',
+];
+
+const ContactEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
+  workspace,
   id,
   version,
   buttonType,
@@ -94,13 +117,22 @@ const ContactEdit: FC<Props> = ({
   autoCheckRequired = false,
   showSyncOpenDataButton = false,
 }) => {
+  const { mounted: workspaceMounted } = useWorkspaceHost();
+  const embeddedInWorkspace = Boolean(workspace);
+  const workspaceTabKey = workspace?.tab.key;
+  const baselineRef = useRef('');
+  const pendingSaveRef = useRef<{
+    promise: Promise<boolean>;
+    resolve: (saved: boolean) => void;
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
   const { message } = App.useApp();
   const [refsDrawerVisible, setRefsDrawerVisible] = useState(false);
   const [refsLoading, setRefsLoading] = useState(false);
   const [refsNewList, setRefsNewList] = useState<RefVersionItem[]>([]);
   const [refsOldList, setRefsOldList] = useState<RefVersionItem[]>([]);
 
-  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [drawerVisible, setDrawerVisible] = useState(embeddedInWorkspace);
   const formRefEdit = useRef<ProFormInstance | undefined>(undefined);
   const [spinning, setSpinning] = useState(false);
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
@@ -108,7 +140,16 @@ const ContactEdit: FC<Props> = ({
   const [fromData, setFromData] = useState<FormContact>();
   const [currentStateCode, setCurrentStateCode] = useState<number>();
   const [isReviewAdmin, setIsReviewAdmin] = useState(false);
-  const [activeTabKey, setActiveTabKey] = useState<ContactDataSetObjectKeys>('contactInformation');
+  const [activeTabKey, setActiveTabKeyState] =
+    useState<ContactDataSetObjectKeys>('contactInformation');
+  const setActiveTabKey = useCallback(
+    (key: ContactDataSetObjectKeys) => {
+      setActiveTabKeyState(key);
+      if (workspaceTabKey) workspaceActions.setActiveSection(workspaceTabKey, key);
+    },
+    [workspaceTabKey],
+  );
+
   const [showRules, setShowRules] = useState<boolean>(false);
   const [sdkValidationDetails, setSdkValidationDetails] = useState<ValidationIssueSdkDetail[]>([]);
   const [sdkValidationFocus, setSdkValidationFocus] = useState<ValidationIssueSdkDetail | null>(
@@ -144,11 +185,18 @@ const ContactEdit: FC<Props> = ({
     });
   }, [refCheckData, parentRefCheckContext]);
 
+  const autoOpenedIdentity = useRef<string | null>(null);
   useEffect(() => {
-    if (autoOpen && id && version) {
+    if (embeddedInWorkspace || !autoOpen || !id || !version) return;
+    const identity = `${id}:${version}`;
+    if (autoOpenedIdentity.current === identity) return;
+    autoOpenedIdentity.current = identity;
+    if (workspaceMounted) {
+      workspaceActions.openEntity({ type: 'contact', id, version, lang, mode: 'edit', disabled });
+    } else {
       setDrawerVisible(true);
     }
-  }, [autoOpen, id, version]);
+  }, [autoOpen, id, version, lang, workspaceMounted, embeddedInWorkspace, disabled]);
 
   useEffect(() => {
     if (
@@ -190,13 +238,18 @@ const ContactEdit: FC<Props> = ({
   // }, [showRules]);
 
   const onEdit = useCallback(() => {
+    if (!embeddedInWorkspace && workspaceMounted) {
+      workspaceActions.openEntity({ type: 'contact', id, version, lang, mode: 'edit', disabled });
+      return;
+    }
     setDrawerVisible(true);
-  }, []);
+  }, [embeddedInWorkspace, workspaceMounted, id, version, lang, disabled]);
 
   const closeDrawer = useCallback(() => {
+    if (embeddedInWorkspace) return;
     setDrawerVisible(false);
     setViewDrawerVisible(false);
-  }, [setViewDrawerVisible]);
+  }, [setViewDrawerVisible, embeddedInWorkspace]);
 
   const handletFromData = () => {
     if (fromData)
@@ -233,6 +286,8 @@ const ContactEdit: FC<Props> = ({
     formRefEdit.current?.resetFields();
     getContactDetail(id, version).then(async (result: ContactDetailResponse) => {
       const contactFromData = genContactFromData(result.data?.json?.contactDataSet ?? {});
+      if (embeddedInWorkspace)
+        baselineRef.current = serializeDraftSnapshot(genContactJsonOrdered(id, contactFromData));
       setInitData(contactFromData);
       formRefEdit.current?.setFieldsValue(contactFromData);
       setFromData(contactFromData);
@@ -326,6 +381,12 @@ const ContactEdit: FC<Props> = ({
         ? await updateContact(id, version, formFieldsValue, langOptions)
         : await updateContact(id, version, formFieldsValue);
       if (updateResult?.data) {
+        invalidateEntityCache('contact', id, version);
+        if (embeddedInWorkspace) {
+          baselineRef.current = serializeDraftSnapshot(genContactJsonOrdered(id, formFieldsValue));
+          setInitData(formFieldsValue as FormContact);
+          setFromData(formFieldsValue as FormContact);
+        }
         const isRuleVerified = isRuleVerificationPassed(updateResult?.data?.[0]?.rule_verification);
         if (typeof updateResult?.data?.[0]?.state_code === 'number') {
           setCurrentStateCode(updateResult?.data?.[0]?.state_code);
@@ -721,9 +782,383 @@ const ContactEdit: FC<Props> = ({
     void handleCheckData({ silent: true });
   }, [autoCheckRequired, autoCheckTriggered, drawerVisible, fromData, handleCheckData, spinning]);
 
+  // The controller stays registered while its methods read the latest committed draft.
+  const controllerRef = useRef<DraftController | null>(null);
+  controllerRef.current = {
+    save: () => {
+      if (pendingSaveRef.current) return pendingSaveRef.current.promise;
+      if (disabled || spinning || reviewSubmitting || !initData || !formRefEdit.current)
+        return Promise.resolve(false);
+      let resolve!: (saved: boolean) => void;
+      const promise = new Promise<boolean>((settle) => {
+        resolve = settle;
+      });
+      pendingSaveRef.current = { promise, resolve };
+      setSaving(true);
+      try {
+        submitDraft();
+      } catch {
+        pendingSaveRef.current = null;
+        setSaving(false);
+        resolve(false);
+      }
+      return promise;
+    },
+    runCheck: async () => {
+      if (!disabled && initData && !saving && !spinning && !reviewSubmitting) {
+        await handleCheckData();
+      }
+    },
+    submitReview: async () => {
+      if (disabled || !initData || saving || spinning || reviewSubmitting) return;
+      if (workspace?.tab.hideReviewButton || currentStateCode !== 0) return;
+      setReviewSubmitting(true);
+      try {
+        if (!(await handleCheckData({ actionFrom: 'review' }))) return;
+        const result = await submitDatasetReview('contacts', id, version);
+        if (result.error) {
+          message.error(
+            result.error.message || intl.formatMessage({ id: 'pages.review.submit.error' }),
+          );
+        } else {
+          setCurrentStateCode(20);
+          if (workspaceTabKey) workspaceActions.updateTabMeta(workspaceTabKey, { disabled: true });
+          invalidateEntityCache('contact', id, version);
+          message.success(intl.formatMessage({ id: 'pages.process.review.submitSuccess' }));
+        }
+      } finally {
+        setReviewSubmitting(false);
+        setSpinning(false);
+      }
+    },
+    updateReference: async () => {
+      if (!disabled && initData && !saving && !spinning) await handleUpdateReference();
+    },
+    syncOpenData: async () => {
+      if (
+        !disabled &&
+        initData &&
+        !saving &&
+        !spinning &&
+        !reviewSubmitting &&
+        showSyncOpenDataButton &&
+        isReviewAdmin &&
+        currentStateCode !== 100
+      ) {
+        await handleSyncToOpenData();
+      }
+    },
+    focusIssue: (issue) => {
+      const detail = sdkValidationDetails.find(
+        (item) => `sdk:${item.key}` === issue.id || item.fieldPath === issue.fieldPath,
+      );
+      handleValidationIssueNavigate({ detail, tabName: issue.tabName });
+      if (detail?.formName) {
+        formRefEdit.current?.scrollToField?.(detail.formName, { focus: true });
+      }
+    },
+  };
+  useEffect(() => {
+    if (!workspaceTabKey) return;
+    const controller: DraftController = {
+      save: () => controllerRef.current!.save(),
+      runCheck: () => controllerRef.current?.runCheck?.(),
+      submitReview: () => controllerRef.current?.submitReview?.(),
+      updateReference: () => controllerRef.current?.updateReference?.(),
+      syncOpenData: () => controllerRef.current?.syncOpenData?.(),
+      focusIssue: (issue) => controllerRef.current?.focusIssue?.(issue),
+    };
+    const unregister = workspaceActions.registerController(workspaceTabKey, controller);
+    return () => {
+      unregister();
+      pendingSaveRef.current?.resolve(false);
+      pendingSaveRef.current = null;
+    };
+  }, [workspaceTabKey]);
+
+  const requestedSection = workspace?.tab.activeSection;
+  useEffect(() => {
+    if (
+      requestedSection &&
+      workspaceSections.includes(requestedSection as ContactDataSetObjectKeys) &&
+      requestedSection !== activeTabKey
+    ) {
+      onTabChange(requestedSection as ContactDataSetObjectKeys);
+    } else if (
+      workspaceTabKey &&
+      !workspaceSections.includes(requestedSection as ContactDataSetObjectKeys)
+    ) {
+      workspaceActions.setActiveSection(workspaceTabKey, activeTabKey);
+    }
+  }, [requestedSection, workspaceTabKey, activeTabKey]);
+
+  const workspaceMetadata = (() => {
+    if (!workspaceTabKey) return null;
+    const json = initData
+      ? genContactJsonOrdered(id, {
+          ...fromData,
+          ...formRefEdit.current?.getFieldsValue(true),
+        })
+      : null;
+    const summary = extractEntitySummary('contact', { id, version, json }, lang);
+    const issues: WorkspaceIssue[] = sdkValidationDetails.map((detail) => ({
+      id: `sdk:${detail.key}`,
+      entityKey: workspaceTabKey,
+      source: 'sdk',
+      severity: 'error',
+      tabName: detail.tabName,
+      fieldPath: detail.fieldPath,
+      exchangeInternalId: detail.exchangeInternalId,
+      message:
+        getSdkSuggestedFixMessage(intl, detail) || detail.suggestedFix || detail.reasonMessage,
+    }));
+    issues.push(
+      ...refCheckData.map((ref, index): WorkspaceIssue => {
+        const reference = summary.references.find(
+          (item) => item.id === ref.id && item.version === ref.version,
+        );
+        const versionIssue = ref.versionUnderReview || ref.versionIsInTg;
+        return {
+          id: `refcheck:${index}`,
+          entityKey: workspaceTabKey,
+          source: versionIssue ? 'version' : 'refcheck',
+          severity: versionIssue ? 'warning' : 'error',
+          tabName:
+            getErrRefTab(
+              {
+                '@refObjectId': ref.id,
+                '@version': ref.version,
+                '@type': reference
+                  ? (
+                      {
+                        lifecyclemodel: 'lifeCycleModel data set',
+                        process: 'process data set',
+                        flow: 'flow data set',
+                        flowproperty: 'flow property data set',
+                        unitgroup: 'unit group data set',
+                        contact: 'contact data set',
+                        source: 'source data set',
+                      } as const
+                    )[reference.type]
+                  : 'contact data set',
+              },
+              fromData,
+            ) || undefined,
+          targetEntityKey: reference
+            ? makeEntityKey(reference.type, ref.id, ref.version)
+            : undefined,
+          message: intl.formatMessage(
+            {
+              id: ref.nonExistent
+                ? 'pages.select.nonExistentRef'
+                : ref.ruleVerification === false
+                  ? 'pages.select.unRuleVerification'
+                  : ref.versionIsInTg
+                    ? 'pages.select.versionIsInTg'
+                    : ref.versionUnderReview
+                      ? 'pages.select.versionUnderReview'
+                      : 'pages.select.underReview',
+            },
+            { underReviewVersion: ref.underReviewVersion, currentVersion: ref.version },
+          ),
+        };
+      }),
+    );
+    const draftSnapshot = initData ? serializeDraftSnapshot(json) : '';
+    const isDirty = Boolean(initData && draftSnapshot !== baselineRef.current);
+    return {
+      title: summary.name === '-' ? id : summary.name,
+      dirty: isDirty,
+      draftSignature: isDirty ? draftSnapshot : undefined,
+      saving,
+      sections: workspaceSections.map((key) => ({
+        key,
+        label: formatDatasetTabLabel(intl, 'contact data set', key),
+        issueCount: issues.filter((issue) => issue.tabName === key).length,
+      })),
+      issues,
+      actionState: {
+        busy: Boolean(spinning || saving || reviewSubmitting || !initData || disabled),
+        hideReview: Boolean(workspace?.tab.hideReviewButton),
+        reviewDisabled: Boolean(spinning || reviewSubmitting || currentStateCode !== 0),
+        canSyncOpenData: Boolean(showSyncOpenDataButton && isReviewAdmin),
+        syncOpenDataDisabled: Boolean(spinning || reviewSubmitting || currentStateCode === 100),
+      },
+      dependencies: [
+        ...new Map(
+          summary.references.map((ref) => [
+            makeEntityKey(ref.type, ref.id, ref.version),
+            {
+              entityKey: makeEntityKey(ref.type, ref.id, ref.version),
+              type: ref.type,
+              id: ref.id,
+              version: ref.version,
+              label: ref.label,
+            },
+          ]),
+        ).values(),
+      ],
+    };
+  })();
+  // Publishing only a changed projection avoids a store/render feedback loop.
+  const metadataJson = JSON.stringify(workspaceMetadata);
+  useEffect(() => {
+    if (workspaceTabKey && workspaceMetadata)
+      workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
+  }, [workspaceTabKey, metadataJson]);
+
+  const editorActions = (
+    <LoadingDisabledActionGroup
+      loading={
+        spinning || saving || reviewSubmitting || !initData || (embeddedInWorkspace && disabled)
+      }
+    >
+      <Space
+        wrap={embeddedInWorkspace}
+        size={workspace?.surface === 'peek' ? 'small' : 'middle'}
+        className={embeddedInWorkspace ? undefined : styles.footer_right}
+      >
+        <Button onClick={() => void handleCheckData()}>
+          <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+        </Button>
+        {showSyncOpenDataButton && isReviewAdmin && (
+          <Button
+            disabled={spinning || reviewSubmitting || currentStateCode === 100}
+            onClick={handleSyncToOpenData}
+          >
+            <FormattedMessage id='pages.button.syncToOpenData' defaultMessage='Sync to Open Data' />
+          </Button>
+        )}
+        {!workspace?.tab.hideReviewButton && (
+          <DatasetSubmitReviewButton
+            table='contacts'
+            id={id}
+            version={version}
+            disabled={spinning || reviewSubmitting || currentStateCode !== 0}
+            beforeSubmit={() => handleCheckData({ actionFrom: 'review' })}
+            onSubmittingChange={setReviewSubmitting}
+            onSuccess={() => {
+              setCurrentStateCode(20);
+              if (workspaceTabKey)
+                workspaceActions.updateTabMeta(workspaceTabKey, { disabled: true });
+              invalidateEntityCache('contact', id, version);
+              actionRef?.current?.reload();
+              closeDrawer();
+            }}
+          />
+        )}
+        <Button
+          onClick={() => {
+            handleUpdateReference();
+          }}
+        >
+          <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
+        </Button>
+        {!embeddedInWorkspace && (
+          <Button onClick={closeDrawer}>
+            <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+          </Button>
+        )}
+        {/* <Button onClick={onReset}>
+              <FormattedMessage id="pages.button.reset" defaultMessage="Reset" />
+            </Button> */}
+        <Button
+          onClick={
+            embeddedInWorkspace
+              ? () => void workspaceActions.saveTab(workspaceTabKey!)
+              : submitDraft
+          }
+          type='primary'
+        >
+          <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+        </Button>
+      </Space>
+    </LoadingDisabledActionGroup>
+  );
+  const editorContent = (
+    <Spin spinning={spinning || reviewSubmitting}>
+      <RefCheckContext.Provider value={refCheckContextValue}>
+        <ProForm
+          disabled={embeddedInWorkspace && (disabled || saving || spinning || reviewSubmitting)}
+          formRef={formRefEdit}
+          onValuesChange={(_, changedFormValues) => {
+            const allValues = formRefEdit.current?.getFieldsValue(true) ?? changedFormValues;
+            setFromData({
+              ...fromData,
+              [activeTabKey]: allValues[activeTabKey] ?? {},
+            } as FormContact);
+          }}
+          submitter={{
+            render: () => {
+              return [];
+            },
+          }}
+          initialValues={initData}
+          onFinishFailed={(error) => {
+            onFinishFailed(error);
+            pendingSaveRef.current?.resolve(false);
+            pendingSaveRef.current = null;
+            setSaving(false);
+            return false;
+          }}
+          onFinish={async () => {
+            if (!embeddedInWorkspace) {
+              await handleSubmit(true);
+              return true;
+            }
+            try {
+              const result = await handleSubmit(false);
+              const saved = Boolean(result?.data);
+              pendingSaveRef.current?.resolve(saved);
+              return saved;
+            } catch {
+              pendingSaveRef.current?.resolve(false);
+              return false;
+            } finally {
+              pendingSaveRef.current = null;
+              setSaving(false);
+            }
+          }}
+        >
+          {embeddedInWorkspace ? (
+            <Suspense fallback={<Spin />}>
+              <ContactWorkspaceForm
+                embeddedInWorkspace={embeddedInWorkspace}
+                formType='edit'
+                lang={lang}
+                activeTabKey={activeTabKey}
+                formRef={formRefEdit}
+                onData={handletFromData}
+                onTabChange={(key) => onTabChange(key as ContactDataSetObjectKeys)}
+                showRules={showRules}
+                sdkValidationDetails={sdkValidationDetails}
+                sdkValidationFocus={sdkValidationFocus}
+                validationIssueTabNames={validationIssueTabNames}
+              />
+            </Suspense>
+          ) : (
+            <ContactForm
+              formType='edit'
+              lang={lang}
+              activeTabKey={activeTabKey}
+              formRef={formRefEdit}
+              onData={handletFromData}
+              onTabChange={(key) => onTabChange(key as ContactDataSetObjectKeys)}
+              showRules={showRules}
+              sdkValidationDetails={sdkValidationDetails}
+              sdkValidationFocus={sdkValidationFocus}
+              validationIssueTabNames={validationIssueTabNames}
+            />
+          )}
+        </ProForm>
+      </RefCheckContext.Provider>
+    </Spin>
+  );
+
   return (
     <>
-      {!autoOpen &&
+      {!embeddedInWorkspace &&
+        !autoOpen &&
         (buttonType === 'icon' ? (
           <Tooltip title={<FormattedMessage id='pages.button.edit' defaultMessage='Edit' />}>
             <Button
@@ -740,117 +1175,38 @@ const ContactEdit: FC<Props> = ({
           </Button>
         ))}
 
-      <Drawer
-        destroyOnHidden
-        getContainer={() => document.body}
-        title={
-          <FormattedMessage id='pages.contact.drawer.title.edit' defaultMessage='Edit Contact' />
-        }
-        size='90%'
-        closable={false}
-        extra={
-          <Button
-            disabled={spinning || reviewSubmitting}
-            icon={<CloseOutlined />}
-            style={{ border: 0 }}
-            onClick={closeDrawer}
-          />
-        }
-        mask={{ closable: false }}
-        open={drawerVisible}
-        onClose={closeDrawer}
-        footer={
-          <LoadingDisabledActionGroup loading={spinning || reviewSubmitting || !initData}>
-            <Space size={'middle'} className={styles.footer_right}>
-              <Button onClick={() => void handleCheckData()}>
-                <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
-              </Button>
-              {showSyncOpenDataButton && isReviewAdmin && (
-                <Button
-                  disabled={spinning || reviewSubmitting || currentStateCode === 100}
-                  onClick={handleSyncToOpenData}
-                >
-                  <FormattedMessage
-                    id='pages.button.syncToOpenData'
-                    defaultMessage='Sync to Open Data'
-                  />
-                </Button>
-              )}
-              <DatasetSubmitReviewButton
-                table='contacts'
-                id={id}
-                version={version}
-                disabled={spinning || reviewSubmitting || currentStateCode !== 0}
-                beforeSubmit={() => handleCheckData({ actionFrom: 'review' })}
-                onSubmittingChange={setReviewSubmitting}
-                onSuccess={() => {
-                  setCurrentStateCode(20);
-                  actionRef?.current?.reload();
-                  closeDrawer();
-                }}
-              />
-              <Button
-                onClick={() => {
-                  handleUpdateReference();
-                }}
-              >
-                <FormattedMessage
-                  id='pages.button.updateReference'
-                  defaultMessage='Update Reference'
-                />
-              </Button>
-              <Button onClick={closeDrawer}>
-                <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
-              </Button>
-              {/* <Button onClick={onReset}>
-              <FormattedMessage id="pages.button.reset" defaultMessage="Reset" />
-            </Button> */}
-              <Button onClick={submitDraft} type='primary'>
-                <FormattedMessage id='pages.button.save' defaultMessage='Save' />
-              </Button>
-            </Space>
-          </LoadingDisabledActionGroup>
-        }
-      >
-        <Spin spinning={spinning || reviewSubmitting}>
-          <RefCheckContext.Provider value={refCheckContextValue}>
-            <ProForm
-              formRef={formRefEdit}
-              onValuesChange={(_, changedFormValues) => {
-                const allValues = formRefEdit.current?.getFieldsValue(true) ?? changedFormValues;
-                setFromData({
-                  ...fromData,
-                  [activeTabKey]: allValues[activeTabKey] ?? {},
-                } as FormContact);
-              }}
-              submitter={{
-                render: () => {
-                  return [];
-                },
-              }}
-              initialValues={initData}
-              onFinishFailed={onFinishFailed}
-              onFinish={async () => {
-                await handleSubmit(true);
-                return true;
-              }}
-            >
-              <ContactForm
-                formType='edit'
-                lang={lang}
-                activeTabKey={activeTabKey}
-                formRef={formRefEdit}
-                onData={handletFromData}
-                onTabChange={(key) => onTabChange(key as ContactDataSetObjectKeys)}
-                showRules={showRules}
-                sdkValidationDetails={sdkValidationDetails}
-                sdkValidationFocus={sdkValidationFocus}
-                validationIssueTabNames={validationIssueTabNames}
-              />
-            </ProForm>
-          </RefCheckContext.Provider>
-        </Spin>
-      </Drawer>
+      {embeddedInWorkspace ? (
+        <>
+          {editorContent}
+          {workspace?.surface === 'peek' && (
+            <WorkspaceActionBar>{editorActions}</WorkspaceActionBar>
+          )}
+        </>
+      ) : (
+        <Drawer
+          destroyOnHidden
+          getContainer={() => document.body}
+          title={
+            <FormattedMessage id='pages.contact.drawer.title.edit' defaultMessage='Edit Contact' />
+          }
+          size='90%'
+          closable={false}
+          extra={
+            <Button
+              disabled={spinning || reviewSubmitting}
+              icon={<CloseOutlined />}
+              style={{ border: 0 }}
+              onClick={closeDrawer}
+            />
+          }
+          mask={{ closable: false }}
+          open={drawerVisible}
+          onClose={closeDrawer}
+          footer={editorActions}
+        >
+          {editorContent}
+        </Drawer>
+      )}
       <RefsOfNewVersionDrawer
         open={refsDrawerVisible}
         loading={refsLoading}
@@ -862,5 +1218,21 @@ const ContactEdit: FC<Props> = ({
     </>
   );
 };
+
+const ContactEdit: FC<Props> = (props) => <ContactEditor {...props} />;
+
+export function ContactEditWorkspace({ tab, surface }: EntityRendererProps) {
+  return (
+    <ContactEditor
+      id={tab.id}
+      version={tab.version}
+      lang={tab.lang}
+      buttonType='text'
+      disabled={tab.disabled}
+      setViewDrawerVisible={() => {}}
+      workspace={{ tab, surface }}
+    />
+  );
+}
 
 export default ContactEdit;

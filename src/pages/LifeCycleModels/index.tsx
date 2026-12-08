@@ -1,3 +1,5 @@
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
 import DatasetClassificationFilter from '@/components/DatasetClassificationFilter';
 import type { DatasetClassificationFilterValue } from '@/services/general/datasetClassification';
 import AllVersionsList from '@/components/AllVersions';
@@ -86,6 +88,7 @@ type LifeCycleModelTableRequestParams = LocaleAwareTableParams & {
 };
 
 const TableList: FC = () => {
+  const { mounted: hasWorkspaceHost } = useWorkspaceHost();
   const { message } = App.useApp();
   const [stateCode, setStateCode] = useState<string | number>('all');
   const [tableDataSource, setTableDataSource] = useState<LifeCycleModelTable[]>([]);
@@ -122,6 +125,7 @@ const TableList: FC = () => {
   const [classification, setClassification] = useState<DatasetClassificationFilterValue[]>([]);
   const [listPage, setListPage] = useState({ current: 1, pageSize: 50 });
   const referenceLookupLimitNoticeRef = useRef<string>('');
+  const handledRouteTargetRef = useRef<string | null>(null);
   const attachReviewState = async (result: {
     data?: LifeCycleModelTable[];
     page?: number;
@@ -140,6 +144,23 @@ const TableList: FC = () => {
 
   useEffect(() => {
     if (dataSource === 'my' && id && version) {
+      const targetKey = `${dataSource}:${id}:${version}:${routeMode ?? ''}`;
+      if (handledRouteTargetRef.current === targetKey) {
+        return;
+      }
+      handledRouteTargetRef.current = targetKey;
+      if (hasWorkspaceHost) {
+        workspaceActions.openEntity({
+          type: 'lifecyclemodel',
+          id,
+          version,
+          lang,
+          mode: routeMode === 'view' ? 'view' : 'edit',
+          dataSource,
+          canEdit: true,
+        });
+        return;
+      }
       setEditId(id);
       setEditVersion(version);
       if (routeMode === 'view') {
@@ -149,8 +170,10 @@ const TableList: FC = () => {
         setViewDrawerVisible(false);
         setEditDrawerVisible(true);
       }
+    } else {
+      handledRouteTargetRef.current = null;
     }
-  }, [dataSource, id, routeMode, version]);
+  }, [dataSource, id, routeMode, version, hasWorkspaceHost, lang]);
 
   const handleRouteDrawerClose = () => {
     setEditDrawerVisible(false);

@@ -1,3 +1,7 @@
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
+import { lazy, Suspense } from 'react';
 import ToolBarButton from '@/components/ToolBarButton';
 import X6GraphComponent from '@/components/X6Graph';
 import { GraphProvider } from '@/contexts/graphContext';
@@ -6,12 +10,13 @@ import { CloseOutlined, CopyOutlined, PlusOutlined } from '@ant-design/icons';
 import { ActionType } from '@ant-design/pro-components';
 import { Button, Drawer, Layout, theme, Tooltip } from 'antd';
 import type { FC } from 'react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage } from 'umi';
 import { lifeCycleModelConnectionOptions } from './graphConnectionOptions';
 import ToolbarEdit from './toolbar/editIndex';
 
 type Props = {
+  disableWorkspace?: boolean;
   buttonType: string;
   lang: string;
   actionRef: React.RefObject<ActionType | undefined>;
@@ -37,7 +42,10 @@ type CreateProps =
       version: string;
     });
 
+const Studio = lazy(() => import('./studio/LifeCycleModelStudio'));
+
 const LifeCycleModelCreate: FC<CreateProps> = ({
+  disableWorkspace = false,
   buttonType,
   lang,
   actionRef,
@@ -48,15 +56,10 @@ const LifeCycleModelCreate: FC<CreateProps> = ({
   importData,
   onClose = () => {},
 }) => {
+  const { mounted: hasWorkspaceHost } = useWorkspaceHost();
   const [isSave, setIsSave] = useState(false);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [toolEditAction, setToolEditAction] = useState('create');
-
-  useEffect(() => {
-    if (importData && importData.length > 0 && !drawerVisible) {
-      setDrawerVisible(true);
-    }
-  }, [importData]);
 
   useEffect(() => {
     if (drawerVisible) {
@@ -70,9 +73,42 @@ const LifeCycleModelCreate: FC<CreateProps> = ({
 
   const { Sider, Content } = Layout;
 
-  const onCreate = () => {
+  const onCreate = useCallback(() => {
+    if (hasWorkspaceHost && !disableWorkspace) {
+      workspaceActions.openCreateDraft({
+        type: 'lifecyclemodel',
+        lang,
+        title: '',
+        actionType: actionType ?? 'create',
+        sourceId: id,
+        sourceVersion: version,
+        newVersion,
+        importData,
+        onCreated: async () => {
+          await actionRef.current?.reload(true);
+        },
+      });
+      return;
+    }
     setDrawerVisible(true);
-  };
+  }, [
+    hasWorkspaceHost,
+    disableWorkspace,
+    lang,
+    actionType,
+    id,
+    version,
+    newVersion,
+    importData,
+    actionRef,
+  ]);
+  const consumedImport = useRef<LifeCycleModelImportData | null>(null);
+  useEffect(() => {
+    if (!importData?.length || consumedImport.current === importData) return;
+    consumedImport.current = importData;
+    onCreate();
+    if (hasWorkspaceHost && !disableWorkspace) onClose();
+  }, [importData, onCreate, hasWorkspaceHost, disableWorkspace, onClose]);
 
   const siderStyle: React.CSSProperties = {
     paddingTop: 8,
@@ -207,3 +243,11 @@ const LifeCycleModelCreate: FC<CreateProps> = ({
 };
 
 export default LifeCycleModelCreate;
+
+export function LifeCycleModelCreateWorkspace(props: EntityRendererProps) {
+  return (
+    <Suspense fallback={null}>
+      <Studio {...props} />
+    </Suspense>
+  );
+}

@@ -4,6 +4,17 @@ import {
   useFormValidationFeedback,
   resolveActionErrorMessage,
 } from '@/pages/Utils/validation/formFeedback';
+import type { EntityRendererProps } from '@/components/EntityWorkspace/WorkspaceEntityRenderer';
+import { WorkspaceActionBar } from '@/components/WorkspaceForm';
+import { useWorkspaceHost } from '@/contexts/workspaceHostContext';
+import {
+  extractEntitySummary,
+  invalidateEntityCache,
+  makeEntityKey,
+} from '@/services/workspace/entityCache';
+import { serializeDraftSnapshot } from '@/services/workspace/draftSnapshot';
+import type { DraftController, WorkspaceIssue } from '@/services/workspace/types';
+import { workspaceActions } from '@/services/workspace/workspaceStore';
 import AISuggestion from '@/components/AISuggestion';
 import LoadingDisabledActionGroup from '@/components/LoadingDisabledActionGroup';
 import { showValidationIssueModal } from '@/components/ValidationIssueModal';
@@ -38,6 +49,7 @@ import {
 } from '@/pages/Utils/updateReference';
 import { formatDataCheckErrorWithSections } from '@/pages/Utils/validation/feedbackMessages';
 import { validateVisibleFormFields } from '@/pages/Utils/validation/formSupport';
+import { getSdkSuggestedFixMessage } from '@/pages/Utils/validation/messages';
 import { formatDatasetTabLabel } from '@/pages/Utils/validation/tabMessages';
 import { getFlowDetail } from '@/services/flows/api';
 import { genFlowFromData, genFlowNameJson } from '@/services/flows/util';
@@ -68,11 +80,16 @@ import { CloseOutlined, FormOutlined, ProductOutlined } from '@ant-design/icons'
 import { ActionType, ProForm, ProFormInstance } from '@ant-design/pro-components';
 import { Button, Drawer, Form, Input, Space, Spin, Tooltip, App } from 'antd';
 import type { FC } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'umi';
 import { ProcessForm } from './form';
 
-type TabKeysType = ProcessDataSetObjectKeys | 'validation' | 'complianceDeclarations';
+const ProcessWorkspaceForm = lazy(() =>
+  import('./workspaceForm').then((module) => ({ default: module.ProcessWorkspaceForm })),
+);
+
+type TabKeysType =
+  ProcessDataSetObjectKeys | 'validation' | 'complianceDeclarations' | 'lciaResults';
 type FormProcessWithDatas = FormProcess & {
   id?: string;
   stateCode?: number;
@@ -160,6 +177,7 @@ const toProcessExchanges = (exchangeData: ProcessExchangeData[]) =>
   }) as FormProcessWithDatas['exchanges'];
 
 type Props = {
+  disableWorkspace?: boolean;
   id: string;
   version: string;
   lang: string;
@@ -173,7 +191,20 @@ type Props = {
   autoCheckRequired?: boolean;
   actionFrom?: 'modelResult';
 };
-const ProcessEdit: FC<Props> = ({
+
+const workspaceSections: TabKeysType[] = [
+  'processInformation',
+  'modellingAndValidation',
+  'administrativeInformation',
+  'exchanges',
+  'lciaResults',
+  'validation',
+  'complianceDeclarations',
+];
+
+const ProcessEditor: FC<Props & { workspace?: EntityRendererProps }> = ({
+  workspace,
+  disableWorkspace = false,
   id,
   version,
   lang,
@@ -187,14 +218,34 @@ const ProcessEdit: FC<Props> = ({
   autoCheckRequired = false,
   actionFrom,
 }) => {
+  const { mounted: hasWorkspaceHost } = useWorkspaceHost();
+  const workspaceMounted = hasWorkspaceHost && !disableWorkspace;
+  const embeddedInWorkspace = Boolean(workspace);
+  const workspaceTabKey = workspace?.tab.key;
+  const baselineRef = useRef('');
+  const pendingSaveRef = useRef<{
+    promise: Promise<boolean>;
+    resolve: (saved: boolean) => void;
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
   const { message } = App.useApp();
-  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [drawerVisible, setDrawerVisible] = useState(embeddedInWorkspace);
   const formRefEdit = useRef<ProFormInstance | undefined>(undefined);
-  const [activeTabKey, setActiveTabKey] = useState<TabKeysType>('processInformation');
+  const [activeTabKey, setActiveTabKeyState] = useState<TabKeysType>('processInformation');
+  const setActiveTabKey = useCallback(
+    (key: TabKeysType) => {
+      setActiveTabKeyState(key);
+      if (workspaceTabKey) workspaceActions.setActiveSection(workspaceTabKey, key);
+    },
+    [workspaceTabKey],
+  );
   const [fromData, setFromData] = useState<FormProcessWithDatas>();
   const [initData, setInitData] = useState<FormProcessWithDatas>();
   const [originJson, setOriginJson] = useState<ProcessDetailData['json']>({});
+  const aiSuggestionTriggerRef = useRef<(() => void) | null>(null);
   const [exchangeDataSource, setExchangeDataSource] = useState<ProcessExchangeData[]>([]);
+  const exchangeDataRef = useRef(exchangeDataSource);
+  exchangeDataRef.current = exchangeDataSource;
   const [allocationProblems, setAllocationProblems] = useState<AllocationProblem[]>([]);
   useEffect(() => {
     let active = true;
@@ -256,21 +307,46 @@ const ProcessEdit: FC<Props> = ({
   const [refsNewList, setRefsNewList] = useState<RefVersionItem[]>([]);
   const [refsOldList, setRefsOldList] = useState<RefVersionItem[]>([]);
 
+  const autoOpenedIdentity = useRef<string | null>(null);
   useEffect(() => {
-    if (autoOpen && id && version) {
+    if (embeddedInWorkspace || !autoOpen || !id || !version) return;
+    const identity = `${id}:${version}`;
+    if (autoOpenedIdentity.current === identity) return;
+    autoOpenedIdentity.current = identity;
+    if (workspaceMounted) {
+      workspaceActions.openEntity({
+        type: 'process',
+        id,
+        version,
+        lang,
+        mode: 'edit',
+        disabled,
+        hideReviewButton,
+        actionFrom,
+      });
+    } else {
       setDrawerVisible(true);
     }
-  }, [autoOpen, id, version]);
+  }, [
+    autoOpen,
+    id,
+    version,
+    lang,
+    workspaceMounted,
+    embeddedInWorkspace,
+    disabled,
+    hideReviewButton,
+    actionFrom,
+  ]);
 
   const applyProcessData = useCallback(
     (nextData: FormProcessWithDatas, options?: { resetFields?: boolean }) => {
       const normalizedData = { ...nextData, id } as FormProcessWithDatas;
       setFromData(normalizedData);
-      setExchangeDataSource(
-        ((normalizedData?.exchanges?.exchange ?? []) as ProcessExchangeData[]).map((item) => ({
-          ...item,
-        })),
-      );
+      exchangeDataRef.current = (
+        (normalizedData?.exchanges?.exchange ?? []) as ProcessExchangeData[]
+      ).map((item) => ({ ...item }));
+      setExchangeDataSource(exchangeDataRef.current);
       if (options?.resetFields) {
         formRefEdit.current?.resetFields();
       }
@@ -294,7 +370,7 @@ const ProcessEdit: FC<Props> = ({
       ...baseData,
       ...fieldsValue,
       exchanges: {
-        exchange: [...exchangeDataSource],
+        exchange: [...exchangeDataRef.current],
       },
       id,
     } as FormProcessWithDatas;
@@ -313,7 +389,7 @@ const ProcessEdit: FC<Props> = ({
           ...fieldsValue?.modellingAndValidation?.complianceDeclarations,
         },
       };
-    } else if (activeTabKey !== 'exchanges') {
+    } else if (activeTabKey !== 'exchanges' && activeTabKey !== 'lciaResults') {
       currentData[activeTabKey] = fieldsValue?.[activeTabKey] ?? baseData?.[activeTabKey];
     }
 
@@ -399,6 +475,7 @@ const ProcessEdit: FC<Props> = ({
         nextExchangeDataSource,
         createdExchange['@dataSetInternalID'],
       );
+      exchangeDataRef.current = normalizedExchangeDataSource;
       setExchangeDataSource(normalizedExchangeDataSource);
       setFromData({
         ...fromData,
@@ -412,6 +489,7 @@ const ProcessEdit: FC<Props> = ({
   const handletExchangeData = (data: ProcessExchangeData[]) => {
     if (fromData?.id) {
       const nextExchangeDataSource = [...data];
+      exchangeDataRef.current = nextExchangeDataSource;
       setExchangeDataSource(nextExchangeDataSource);
       setFromData({
         ...fromData,
@@ -583,6 +661,7 @@ const ProcessEdit: FC<Props> = ({
         ? await updateProcess(id, version, nextProcessData, undefined, langOptions)
         : await updateProcess(id, version, nextProcessData);
       if (updateResult?.data) {
+        invalidateEntityCache('process', id, version);
         if (retainDraft && !silent)
           message.warning(
             intl.formatMessage({
@@ -599,6 +678,8 @@ const ProcessEdit: FC<Props> = ({
             stateCode: updateResult.data[0]?.state_code,
             ruleVerification: updateResult.data[0]?.rule_verification,
           } as FormProcessWithDatas;
+          if (embeddedInWorkspace)
+            baselineRef.current = serializeDraftSnapshot(genProcessJsonOrdered(id, nextData));
           setInitData(nextData);
           applyProcessData(nextData);
         }
@@ -1064,8 +1145,12 @@ const ProcessEdit: FC<Props> = ({
           }),
         );
         actionRef?.current?.reload();
-        setDrawerVisible(false);
-        setViewDrawerVisible(false);
+        if (workspaceTabKey) workspaceActions.updateTabMeta(workspaceTabKey, { disabled: true });
+        invalidateEntityCache('process', id, version);
+        if (!embeddedInWorkspace) {
+          setDrawerVisible(false);
+          setViewDrawerVisible(false);
+        }
       }
     } finally {
       setSpinning(false);
@@ -1091,11 +1176,34 @@ const ProcessEdit: FC<Props> = ({
   };
 
   const onEdit = useCallback(() => {
+    if (!embeddedInWorkspace && workspaceMounted) {
+      workspaceActions.openEntity({
+        type: 'process',
+        id,
+        version,
+        lang,
+        mode: 'edit',
+        disabled,
+        hideReviewButton,
+        actionFrom,
+      });
+      return;
+    }
     setDrawerVisible(true);
     setActiveTabKey('processInformation');
     setValidationIssueTabNames([]);
     setSdkValidationFocus(null);
-  }, [setViewDrawerVisible]);
+  }, [
+    setViewDrawerVisible,
+    embeddedInWorkspace,
+    workspaceMounted,
+    id,
+    version,
+    lang,
+    disabled,
+    hideReviewButton,
+    actionFrom,
+  ]);
 
   const onReset = () => {
     setSpinning(true);
@@ -1108,6 +1216,8 @@ const ProcessEdit: FC<Props> = ({
         stateCode: result.data?.stateCode,
         ruleVerification: result.data?.ruleVerification,
       } as FormProcessWithDatas;
+      if (embeddedInWorkspace)
+        baselineRef.current = serializeDraftSnapshot(genProcessJsonOrdered(id, nextData));
       setInitData(nextData);
       applyProcessData(nextData, { resetFields: true });
       setSpinning(false);
@@ -1165,9 +1275,454 @@ const ProcessEdit: FC<Props> = ({
     void runCheckData({ silent: true });
   }, [autoCheckRequired, autoCheckTriggered, drawerVisible, fromData, runCheckData, spinning]);
 
+  // The controller stays registered while its methods read the latest committed draft.
+  const controllerRef = useRef<DraftController | null>(null);
+  controllerRef.current = {
+    save: () => {
+      if (pendingSaveRef.current) return pendingSaveRef.current.promise;
+      if (disabled || spinning || reviewSubmitting || !initData || !formRefEdit.current)
+        return Promise.resolve(false);
+      let resolve!: (saved: boolean) => void;
+      const promise = new Promise<boolean>((settle) => {
+        resolve = settle;
+      });
+      pendingSaveRef.current = { promise, resolve };
+      setSaving(true);
+      try {
+        submitDraft();
+      } catch {
+        pendingSaveRef.current = null;
+        setSaving(false);
+        resolve(false);
+      }
+      return promise;
+    },
+    runCheck: async () => {
+      if (!disabled && initData && !saving && !spinning && !reviewSubmitting) {
+        await runCheckData();
+      }
+    },
+    runAISuggestion: () => {
+      aiSuggestionTriggerRef.current?.();
+    },
+    submitReview: async () => {
+      if (disabled || !initData || saving || spinning || reviewSubmitting) return;
+      if (!hideReviewButton) await submitReview();
+    },
+    updateReference: async () => {
+      if (!disabled && initData && !saving && !spinning) await handleUpdateReference();
+    },
+    focusIssue: (issue) => {
+      const detail = sdkValidationDetails.find(
+        (item) => `sdk:${item.key}` === issue.id || item.fieldPath === issue.fieldPath,
+      );
+      handleValidationIssueNavigate({ detail, tabName: issue.tabName });
+      if (issue.exchangeInternalId !== undefined && workspaceTabKey) {
+        workspaceActions.openPeek({
+          kind: 'exchange',
+          processTabKey: workspaceTabKey,
+          internalId: issue.exchangeInternalId,
+          label: issue.message,
+        });
+      } else if (detail?.formName) {
+        formRefEdit.current?.scrollToField?.(detail.formName, { focus: true });
+      }
+    },
+    getExchanges: () => exchangeDataRef.current,
+    replaceExchanges: (next) => {
+      if (!disabled && !saving && !spinning && actionFrom !== 'modelResult')
+        handletExchangeData(next);
+    },
+    getExchange: (internalId) =>
+      exchangeDataRef.current.find(
+        (exchange) => String(exchange['@dataSetInternalID']) === internalId,
+      ),
+    updateExchange: (internalId, patch) => {
+      if (disabled || saving || spinning || actionFrom === 'modelResult') return;
+      const next = exchangeDataRef.current.map((exchange) =>
+        String(exchange['@dataSetInternalID']) === internalId
+          ? { ...exchange, ...patch, '@dataSetInternalID': exchange['@dataSetInternalID'] }
+          : exchange,
+      );
+      handletExchangeData(normalizeQuantitativeReferenceSelection(next, internalId));
+    },
+    getProcessContext: () => ({
+      lang,
+      actionFrom,
+      showRules,
+      refCheckData,
+      sdkHighlights: sdkValidationDetails,
+      disabled: disabled || saving || spinning || reviewSubmitting || actionFrom === 'modelResult',
+    }),
+  };
+  useEffect(() => {
+    if (!workspaceTabKey) return;
+    const controller: DraftController = {
+      save: () => controllerRef.current!.save(),
+      runCheck: () => controllerRef.current?.runCheck?.(),
+      runAISuggestion: () => controllerRef.current?.runAISuggestion?.(),
+      submitReview: () => controllerRef.current?.submitReview?.(),
+      updateReference: () => controllerRef.current?.updateReference?.(),
+      focusIssue: (issue) => controllerRef.current?.focusIssue?.(issue),
+      getExchanges: () => controllerRef.current?.getExchanges?.() ?? [],
+      replaceExchanges: (next) => controllerRef.current?.replaceExchanges?.(next),
+      getExchange: (internalId) => controllerRef.current?.getExchange?.(internalId),
+      updateExchange: (internalId, patch) =>
+        controllerRef.current?.updateExchange?.(internalId, patch),
+      getProcessContext: () => controllerRef.current!.getProcessContext!(),
+    };
+    const unregister = workspaceActions.registerController(workspaceTabKey, controller);
+    return () => {
+      unregister();
+      pendingSaveRef.current?.resolve(false);
+      pendingSaveRef.current = null;
+    };
+  }, [workspaceTabKey]);
+
+  const requestedSection = workspace?.tab.activeSection;
+  useEffect(() => {
+    if (
+      requestedSection &&
+      workspaceSections.includes(requestedSection as TabKeysType) &&
+      requestedSection !== activeTabKey
+    ) {
+      onTabChange(requestedSection as TabKeysType);
+    } else if (workspaceTabKey && !workspaceSections.includes(requestedSection as TabKeysType)) {
+      workspaceActions.setActiveSection(workspaceTabKey, activeTabKey);
+    }
+  }, [requestedSection, workspaceTabKey, activeTabKey]);
+
+  const workspaceMetadata = (() => {
+    if (!workspaceTabKey) return null;
+    const json = initData ? genProcessJsonOrdered(id, getCurrentProcessData()) : originJson;
+    const summary = extractEntitySummary('process', { id, version, json }, lang);
+    const issues: WorkspaceIssue[] = sdkValidationDetails.map((detail) => ({
+      id: `sdk:${detail.key}`,
+      entityKey: workspaceTabKey,
+      source: 'sdk',
+      severity: 'error',
+      tabName: detail.tabName,
+      fieldPath: detail.fieldPath,
+      exchangeInternalId: detail.exchangeInternalId,
+      message:
+        getSdkSuggestedFixMessage(intl, detail) || detail.suggestedFix || detail.reasonMessage,
+    }));
+    issues.push(
+      ...allocationProblems.map((problem, index): WorkspaceIssue => ({
+        id: `allocation:${index}`,
+        entityKey: workspaceTabKey,
+        source: 'allocation',
+        severity: 'error',
+        tabName: 'exchanges',
+        exchangeInternalId: problem.exchangeId,
+        message: allocationProblemText([problem], exchangeDataSource, lang, intl),
+      })),
+    );
+    issues.push(
+      ...refCheckData.map((ref, index): WorkspaceIssue => {
+        const reference = summary.references.find(
+          (item) => item.id === ref.id && item.version === ref.version,
+        );
+        const versionIssue = ref.versionUnderReview || ref.versionIsInTg;
+        return {
+          id: `refcheck:${index}`,
+          entityKey: workspaceTabKey,
+          source: versionIssue ? 'version' : 'refcheck',
+          severity: versionIssue ? 'warning' : 'error',
+          tabName:
+            getErrRefTab(
+              {
+                '@refObjectId': ref.id,
+                '@version': ref.version,
+                '@type': reference
+                  ? (
+                      {
+                        lifecyclemodel: 'lifeCycleModel data set',
+                        process: 'process data set',
+                        flow: 'flow data set',
+                        flowproperty: 'flow property data set',
+                        unitgroup: 'unit group data set',
+                        contact: 'contact data set',
+                        source: 'source data set',
+                      } as const
+                    )[reference.type]
+                  : 'process data set',
+              },
+              fromData,
+            ) || undefined,
+          targetEntityKey: reference
+            ? makeEntityKey(reference.type, ref.id, ref.version)
+            : undefined,
+          message: intl.formatMessage(
+            {
+              id: ref.nonExistent
+                ? 'pages.select.nonExistentRef'
+                : ref.ruleVerification === false
+                  ? 'pages.select.unRuleVerification'
+                  : ref.versionIsInTg
+                    ? 'pages.select.versionIsInTg'
+                    : ref.versionUnderReview
+                      ? 'pages.select.versionUnderReview'
+                      : 'pages.select.underReview',
+            },
+            { underReviewVersion: ref.underReviewVersion, currentVersion: ref.version },
+          ),
+        };
+      }),
+    );
+    const draftSnapshot = initData ? serializeDraftSnapshot(json) : '';
+    const isDirty = Boolean(initData && draftSnapshot !== baselineRef.current);
+    return {
+      title: summary.name === '-' ? id : summary.name,
+      dirty: isDirty,
+      draftSignature: isDirty ? draftSnapshot : undefined,
+      saving,
+      sections: workspaceSections.map((key) => ({
+        key,
+        label: formatDatasetTabLabel(intl, 'process data set', key),
+        advanced: ['lciaResults', 'validation', 'complianceDeclarations'].includes(key),
+        issueCount: issues.filter((issue) => issue.tabName === key).length,
+      })),
+      issues,
+      actionState: {
+        busy: Boolean(spinning || saving || reviewSubmitting || !initData || disabled),
+        hideReview: Boolean(hideReviewButton),
+        reviewDisabled: Boolean(spinning || reviewSubmitting),
+        canAiCheck: true,
+      },
+      dependencies: [
+        ...new Map(
+          summary.references.map((ref) => [
+            makeEntityKey(ref.type, ref.id, ref.version),
+            {
+              entityKey: makeEntityKey(ref.type, ref.id, ref.version),
+              type: ref.type,
+              id: ref.id,
+              version: ref.version,
+              label: ref.label,
+            },
+          ]),
+        ).values(),
+      ],
+    };
+  })();
+  // Publishing only a changed projection avoids a store/render feedback loop.
+  const metadataJson = JSON.stringify(workspaceMetadata);
+  useEffect(() => {
+    if (workspaceTabKey && workspaceMetadata)
+      workspaceActions.updateTabMeta(workspaceTabKey, JSON.parse(metadataJson));
+  }, [workspaceTabKey, metadataJson]);
+
+  const editorActions = (
+    <LoadingDisabledActionGroup
+      loading={
+        spinning || saving || reviewSubmitting || !initData || (embeddedInWorkspace && disabled)
+      }
+    >
+      <Space
+        wrap={embeddedInWorkspace}
+        size={workspace?.surface === 'peek' ? 'small' : 'middle'}
+        className={embeddedInWorkspace ? undefined : styles.footer_right}
+      >
+        <AISuggestion type='process' onApply={handleAISuggestionApply} originJson={originJson} />
+        <Button
+          onClick={async () => {
+            await runCheckData();
+          }}
+        >
+          <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+        </Button>
+        <>
+          {!hideReviewButton && (
+            <Button
+              disabled={spinning || reviewSubmitting}
+              onClick={() => {
+                submitReview();
+              }}
+            >
+              <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
+            </Button>
+          )}
+          <Button
+            onClick={() => {
+              handleUpdateReference();
+            }}
+          >
+            <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
+          </Button>
+        </>
+        {!embeddedInWorkspace && (
+          <Button onClick={() => setDrawerVisible(false)}>
+            <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+          </Button>
+        )}
+        {/* <Button onClick={onReset}>
+              {' '}
+              <FormattedMessage id="pages.button.reset" defaultMessage="Reset" />
+            </Button> */}
+
+        <Button
+          onClick={
+            embeddedInWorkspace
+              ? () => void workspaceActions.saveTab(workspaceTabKey!)
+              : submitDraft
+          }
+          type='primary'
+        >
+          <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+        </Button>
+      </Space>
+    </LoadingDisabledActionGroup>
+  );
+  const editorContent = (
+    <>
+      <span
+        aria-hidden='true'
+        data-auto-check-required={autoCheckRequired ? 'required' : 'optional'}
+        data-auto-check-state={
+          !autoCheckRequired
+            ? 'not-required'
+            : autoCheckTriggered && showRules && !spinning
+              ? 'settled'
+              : 'pending'
+        }
+        data-detail-ready={initData && !spinning ? 'true' : 'false'}
+        data-route-mode='edit'
+        data-testid='process-deep-link-state'
+        hidden
+      />
+      <Spin spinning={spinning || reviewSubmitting}>
+        <RefCheckContext.Provider value={refCheckContextValue}>
+          <ProForm
+            disabled={embeddedInWorkspace && (disabled || saving || spinning || reviewSubmitting)}
+            formRef={formRefEdit}
+            initialValues={initData}
+            onValuesChange={async (changedValues, changedFormValues) => {
+              const allValues = formRefEdit.current?.getFieldsValue(true) ?? changedFormValues;
+              dismissChangedSdkValidationFields(changedValues);
+              if (activeTabKey === 'validation') {
+                await setFromData({
+                  ...fromData,
+                  modellingAndValidation: {
+                    ...fromData?.modellingAndValidation,
+                    validation: { ...allValues?.modellingAndValidation?.validation },
+                  },
+                } as FormProcessWithDatas);
+              } else if (activeTabKey === 'complianceDeclarations') {
+                await setFromData({
+                  ...fromData,
+                  modellingAndValidation: {
+                    ...fromData?.modellingAndValidation,
+                    complianceDeclarations: {
+                      ...allValues?.modellingAndValidation?.complianceDeclarations,
+                    },
+                  },
+                } as FormProcessWithDatas);
+              } else {
+                await setFromData({
+                  ...fromData,
+                  [activeTabKey]: allValues[activeTabKey] ?? {},
+                } as FormProcessWithDatas);
+              }
+            }}
+            submitter={{
+              render: () => {
+                return [];
+              },
+            }}
+            onFinishFailed={(error) => {
+              onFinishFailed(error);
+              pendingSaveRef.current?.resolve(false);
+              pendingSaveRef.current = null;
+              setSaving(false);
+              return false;
+            }}
+            onFinish={async () => {
+              if (!embeddedInWorkspace) {
+                await handleSubmit(true);
+                return true;
+              }
+              try {
+                const result = await handleSubmit(false);
+                const saved = Boolean(result?.data);
+                pendingSaveRef.current?.resolve(saved);
+                return saved;
+              } catch {
+                pendingSaveRef.current?.resolve(false);
+                return false;
+              } finally {
+                pendingSaveRef.current = null;
+                setSaving(false);
+              }
+            }}
+          >
+            <AllocationIssues
+              problems={allocationProblems}
+              exchanges={exchangeDataSource}
+              lang={lang}
+            />
+            {embeddedInWorkspace ? (
+              <Suspense fallback={<Spin />}>
+                <ProcessWorkspaceForm
+                  embeddedInWorkspace={embeddedInWorkspace}
+                  workspaceTabKey={workspaceTabKey}
+                  formType='edit'
+                  lang={lang}
+                  activeTabKey={activeTabKey}
+                  actionFrom={actionFrom}
+                  exchangeDataSource={exchangeDataSource}
+                  formRef={formRefEdit}
+                  lciaResults={jsonToList(fromData?.LCIAResults?.LCIAResult) as LCIAResultTable[]}
+                  lciaCalculationEvidence={fromData?.LCIAResults?.['common:other']}
+                  onData={handletFromData}
+                  onExchangeData={handletExchangeData}
+                  onExchangeDataCreate={handletExchangeDataCreate}
+                  onTabChange={(key) => onTabChange(key as TabKeysType)}
+                  processId={id}
+                  processVersion={version}
+                  sdkValidationDetails={sdkValidationDetails}
+                  sdkValidationDismissedFieldKeys={sdkValidationDismissedFieldKeys}
+                  sdkValidationFocus={sdkValidationFocus}
+                  showRules={showRules}
+                  validationIssueTabNames={validationIssueTabNames}
+                />
+              </Suspense>
+            ) : (
+              <ProcessForm
+                formType='edit'
+                lang={lang}
+                activeTabKey={activeTabKey}
+                actionFrom={actionFrom}
+                exchangeDataSource={exchangeDataSource}
+                formRef={formRefEdit}
+                lciaResults={jsonToList(fromData?.LCIAResults?.LCIAResult) as LCIAResultTable[]}
+                lciaCalculationEvidence={fromData?.LCIAResults?.['common:other']}
+                onData={handletFromData}
+                onExchangeData={handletExchangeData}
+                onExchangeDataCreate={handletExchangeDataCreate}
+                onTabChange={(key) => onTabChange(key as TabKeysType)}
+                processId={id}
+                processVersion={version}
+                sdkValidationDetails={sdkValidationDetails}
+                sdkValidationDismissedFieldKeys={sdkValidationDismissedFieldKeys}
+                sdkValidationFocus={sdkValidationFocus}
+                showRules={showRules}
+                validationIssueTabNames={validationIssueTabNames}
+              />
+            )}
+            <Form.Item name='id' hidden>
+              <Input />
+            </Form.Item>
+          </ProForm>
+        </RefCheckContext.Provider>
+      </Spin>
+    </>
+  );
+
   return (
     <>
-      {!autoOpen &&
+      {!embeddedInWorkspace &&
+        !autoOpen &&
         (buttonType === 'toolIcon' ? (
           <Tooltip
             title={
@@ -1236,174 +1791,56 @@ const ProcessEdit: FC<Props> = ({
             )}
           </Tooltip>
         ))}
-      <Drawer
-        classNames={{ section: 'tg-process-drawer' }}
-        getContainer={() => document.body}
-        destroyOnHidden
-        title={
-          <FormattedMessage
-            id={'pages.process.drawer.title.edit'}
-            defaultMessage={'Edit process'}
-          />
-        }
-        size='90%'
-        closable={false}
-        extra={
-          <Button
-            disabled={spinning || reviewSubmitting}
-            data-testid='process-edit-close'
-            icon={<CloseOutlined />}
-            style={{ border: 0 }}
-            onClick={() => setDrawerVisible(false)}
-          />
-        }
-        mask={{ closable: false }}
-        open={drawerVisible}
-        onClose={() => setDrawerVisible(false)}
-        footer={
-          <LoadingDisabledActionGroup loading={spinning || reviewSubmitting || !initData}>
-            <Space size={'middle'} className={styles.footer_right}>
-              <AISuggestion
-                type='process'
-                onApply={handleAISuggestionApply}
-                originJson={originJson}
-              />
-              <Button
-                onClick={async () => {
-                  await runCheckData();
-                }}
-              >
-                <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
-              </Button>
-              <>
-                {!hideReviewButton && (
-                  <Button
-                    disabled={spinning || reviewSubmitting}
-                    onClick={() => {
-                      submitReview();
-                    }}
-                  >
-                    <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
-                  </Button>
-                )}
-                <Button
-                  onClick={() => {
-                    handleUpdateReference();
-                  }}
-                >
-                  <FormattedMessage
-                    id='pages.button.updateReference'
-                    defaultMessage='Update Reference'
-                  />
-                </Button>
-              </>
-              <Button onClick={() => setDrawerVisible(false)}>
-                <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
-              </Button>
-              {/* <Button onClick={onReset}>
-              {' '}
-              <FormattedMessage id="pages.button.reset" defaultMessage="Reset" />
-            </Button> */}
-
-              <Button onClick={submitDraft} type='primary'>
-                <FormattedMessage id='pages.button.save' defaultMessage='Save' />
-              </Button>
-            </Space>
-          </LoadingDisabledActionGroup>
-        }
-      >
-        <span
-          aria-hidden='true'
-          data-auto-check-required={autoCheckRequired ? 'required' : 'optional'}
-          data-auto-check-state={
-            !autoCheckRequired
-              ? 'not-required'
-              : autoCheckTriggered && showRules && !spinning
-                ? 'settled'
-                : 'pending'
-          }
-          data-detail-ready={initData && !spinning ? 'true' : 'false'}
-          data-route-mode='edit'
-          data-testid='process-deep-link-state'
-          hidden
-        />
-        <Spin spinning={spinning || reviewSubmitting}>
-          <RefCheckContext.Provider value={refCheckContextValue}>
-            <ProForm
-              formRef={formRefEdit}
-              initialValues={initData}
-              onValuesChange={async (changedValues, changedFormValues) => {
-                const allValues = formRefEdit.current?.getFieldsValue(true) ?? changedFormValues;
-                dismissChangedSdkValidationFields(changedValues);
-                if (activeTabKey === 'validation') {
-                  await setFromData({
-                    ...fromData,
-                    modellingAndValidation: {
-                      ...fromData?.modellingAndValidation,
-                      validation: { ...allValues?.modellingAndValidation?.validation },
-                    },
-                  } as FormProcessWithDatas);
-                } else if (activeTabKey === 'complianceDeclarations') {
-                  await setFromData({
-                    ...fromData,
-                    modellingAndValidation: {
-                      ...fromData?.modellingAndValidation,
-                      complianceDeclarations: {
-                        ...allValues?.modellingAndValidation?.complianceDeclarations,
-                      },
-                    },
-                  } as FormProcessWithDatas);
-                } else {
-                  await setFromData({
-                    ...fromData,
-                    [activeTabKey]: allValues[activeTabKey] ?? {},
-                  } as FormProcessWithDatas);
-                }
-              }}
-              submitter={{
-                render: () => {
-                  return [];
-                },
-              }}
-              onFinishFailed={onFinishFailed}
-              onFinish={async () => {
-                await handleSubmit(true);
-                return true;
-              }}
+      {embeddedInWorkspace ? (
+        <>
+          {editorContent}
+          {workspace?.surface === 'peek' ? (
+            <WorkspaceActionBar
+              wide={activeTabKey === 'exchanges' || activeTabKey === 'lciaResults'}
             >
-              <AllocationIssues
-                problems={allocationProblems}
-                exchanges={exchangeDataSource}
-                lang={lang}
-              />
-              <ProcessForm
-                formType='edit'
-                lang={lang}
-                activeTabKey={activeTabKey}
-                actionFrom={actionFrom}
-                exchangeDataSource={exchangeDataSource}
-                formRef={formRefEdit}
-                lciaResults={jsonToList(fromData?.LCIAResults?.LCIAResult) as LCIAResultTable[]}
-                lciaCalculationEvidence={fromData?.LCIAResults?.['common:other']}
-                onData={handletFromData}
-                onExchangeData={handletExchangeData}
-                onExchangeDataCreate={handletExchangeDataCreate}
-                onTabChange={(key) => onTabChange(key as TabKeysType)}
-                processId={id}
-                processVersion={version}
-                sdkValidationDetails={sdkValidationDetails}
-                sdkValidationDismissedFieldKeys={sdkValidationDismissedFieldKeys}
-                sdkValidationFocus={sdkValidationFocus}
-                showRules={showRules}
-                validationIssueTabNames={validationIssueTabNames}
-              />
-              <Form.Item name='id' hidden>
-                <Input />
-              </Form.Item>
-            </ProForm>
-          </RefCheckContext.Provider>
-        </Spin>
-      </Drawer>
+              {editorActions}
+            </WorkspaceActionBar>
+          ) : (
+            <AISuggestion
+              hideTrigger
+              triggerRef={aiSuggestionTriggerRef}
+              type='process'
+              disabled={Boolean(spinning || saving || reviewSubmitting || !initData || disabled)}
+              onApply={handleAISuggestionApply}
+              originJson={originJson}
+            />
+          )}
+        </>
+      ) : (
+        <Drawer
+          classNames={{ section: 'tg-process-drawer' }}
+          getContainer={() => document.body}
+          destroyOnHidden
+          title={
+            <FormattedMessage
+              id={'pages.process.drawer.title.edit'}
+              defaultMessage={'Edit process'}
+            />
+          }
+          size='90%'
+          closable={false}
+          extra={
+            <Button
+              disabled={spinning || reviewSubmitting}
+              data-testid='process-edit-close'
+              icon={<CloseOutlined />}
+              style={{ border: 0 }}
+              onClick={() => setDrawerVisible(false)}
+            />
+          }
+          mask={{ closable: false }}
+          open={drawerVisible}
+          onClose={() => setDrawerVisible(false)}
+          footer={editorActions}
+        >
+          {editorContent}
+        </Drawer>
+      )}
       <RefsOfNewVersionDrawer
         open={refsDrawerVisible}
         loading={refsLoading}
@@ -1415,5 +1852,24 @@ const ProcessEdit: FC<Props> = ({
     </>
   );
 };
+
+const ProcessEdit: FC<Props> = (props) => <ProcessEditor {...props} />;
+
+export function ProcessEditWorkspace({ tab, surface }: EntityRendererProps) {
+  return (
+    <ProcessEditor
+      id={tab.id}
+      version={tab.version}
+      lang={tab.lang}
+      buttonType='text'
+      disabled={tab.disabled}
+      workspace={{ tab, surface }}
+      actionRef={undefined}
+      setViewDrawerVisible={() => {}}
+      hideReviewButton={tab.hideReviewButton}
+      actionFrom={tab.actionFrom}
+    />
+  );
+}
 
 export default ProcessEdit;

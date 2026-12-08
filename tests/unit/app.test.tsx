@@ -29,6 +29,19 @@ const mockGetIntl = jest.fn(() => ({
   formatMessage: ({ defaultMessage, id }: any) => defaultMessage ?? id,
 }));
 
+let mockWorkspaceUiMode: 'classic' | 'workspace' = 'classic';
+jest.mock('@/services/workspace/workspacePreference', () => ({
+  __esModule: true,
+  useWorkspaceUiMode: () => mockWorkspaceUiMode,
+}));
+
+jest.mock('@/components/EntityWorkspace/EntityWorkspaceShell', () => ({
+  __esModule: true,
+  EntityWorkspaceShell: ({ children }: any) => (
+    <div data-testid='entity-workspace-shell'>{children}</div>
+  ),
+}));
+
 jest.mock('@/components', () => ({
   __esModule: true,
   AvatarDropdown: ({ children }: any) => <div data-testid='avatar-dropdown'>{children}</div>,
@@ -47,6 +60,7 @@ jest.mock('@/components', () => ({
   Question: 'question-link',
   SelectLang: 'select-lang',
   SelectLangAction: 'select-lang',
+  WorkspaceUiModeSwitch: 'workspace-ui-mode-switch',
 }));
 
 jest.mock('@/components/LCIACacheMonitor', () => ({
@@ -269,6 +283,7 @@ describe('app runtime config', () => {
 
   beforeEach(() => {
     mockBrand = 'tiangong';
+    mockWorkspaceUiMode = 'classic';
     jest.resetModules();
     jest.clearAllMocks();
     window.localStorage.clear();
@@ -1290,17 +1305,18 @@ describe('app runtime config', () => {
     });
 
     const actions = runtimeLayout.actionsRender?.();
-    expect(actions).toHaveLength(8);
+    expect(actions).toHaveLength(9);
     expect(actions[0].type).toBe('lcia-cache-monitor');
     expect(actions[1].type).toBe('classification-cache-monitor');
     expect(actions[2].type).toBe('location-cache-monitor');
     expect(actions[3].type).toBe('lca-task-center');
     expect(actions[4].type).toBe('notification-center');
-    expect(actions[5].type).toBe('dark-mode');
-    expect(actions[6].type).toBe('select-lang');
-    expect(actions[7].type).toBe('question-link');
+    expect(actions[5].type).toBe('workspace-ui-mode-switch');
+    expect(actions[6].type).toBe('dark-mode');
+    expect(actions[7].type).toBe('select-lang');
+    expect(actions[8].type).toBe('question-link');
 
-    actions[5].props.handleClick();
+    actions[6].props.handleClick();
     expect(setInitialState).toHaveBeenCalledTimes(1);
     const updater = setInitialState.mock.calls[0][0];
     const nextState = updater({
@@ -1419,8 +1435,9 @@ describe('app runtime config', () => {
     });
 
     const actions = runtimeLayout.actionsRender?.();
-    expect(actions).toHaveLength(9);
+    expect(actions).toHaveLength(10);
     expect(actions[5].props.title).toBe('Data Dashboard');
+    expect(actions[6].type).toBe('workspace-ui-mode-switch');
 
     fireEvent.click(render(actions[5]).getByTestId('header-action-icon'));
     expect(mockHistory.push).toHaveBeenCalledWith('/dashboard/national-carbon');
@@ -1444,7 +1461,7 @@ describe('app runtime config', () => {
       (action: any) => action.props?.title === 'Data Processing',
     );
 
-    expect(actions).toHaveLength(9);
+    expect(actions).toHaveLength(10);
     expect(dataProcessingAction).toBeTruthy();
     fireEvent.click(render(dataProcessingAction).getByTestId('header-action-icon'));
     expect(mockHistory.push).toHaveBeenCalledWith('/data-processing');
@@ -1506,5 +1523,34 @@ describe('app runtime config', () => {
     });
 
     process.env.NODE_ENV = previousEnv;
+  });
+
+  it('mounts EntityWorkspaceShell only when workspace UI mode is active', () => {
+    const { layout } = require('@/app');
+    const runtimeLayout = layout({
+      initialState: {
+        currentUser: { name: 'Alice' },
+        isDarkMode: false,
+        settings: { navTheme: 'light' },
+      },
+      setInitialState: jest.fn(),
+    });
+
+    mockWorkspaceUiMode = 'classic';
+    const classicView = render(
+      runtimeLayout.childrenRender?.(<div data-testid='hosted-page'>page</div>),
+    );
+    expect(classicView.queryByTestId('entity-workspace-shell')).not.toBeInTheDocument();
+    expect(classicView.getByTestId('hosted-page')).toBeInTheDocument();
+    classicView.unmount();
+
+    mockWorkspaceUiMode = 'workspace';
+    const workspaceView = render(
+      runtimeLayout.childrenRender?.(<div data-testid='hosted-page'>page</div>),
+    );
+    expect(workspaceView.getByTestId('entity-workspace-shell')).toContainElement(
+      workspaceView.getByTestId('hosted-page'),
+    );
+    workspaceView.unmount();
   });
 });

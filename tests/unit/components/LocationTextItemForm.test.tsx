@@ -1,4 +1,6 @@
-import LocationTextItemForm from '@/components/LocationTextItem/form';
+import LocationTextItemForm, {
+  clearLocationOptionsCache,
+} from '@/components/LocationTextItem/form';
 import { SUPPORTED_CONTENT_LANGUAGES } from '@/services/general/contentLanguageRegistry';
 import { getILCDLocationAll } from '@/services/locations/api';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -76,6 +78,7 @@ const mockGetILCDLocationAll = getILCDLocationAll as jest.MockedFunction<any>;
 describe('LocationTextItemForm', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    clearLocationOptionsCache();
     latestSelectProps = null;
     mockGetILCDLocationAll.mockResolvedValue({
       success: true,
