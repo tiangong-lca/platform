@@ -46,9 +46,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 1aa40550dd2576e9a6ada462f0f8c615d308181e
+lastReviewedNote: 'Platform #1636: reviewed dual-UI Entity Workspace additions, Jest exclusions, and validation scripts; canonical local bootstrap commands remain unchanged.'
 ---
 
 # Development Bootstrap
