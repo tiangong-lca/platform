@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1559. Reviewed the boundary between detail read failures and computed analysis displays.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed LCA analysis charts migrated to pure-React Recharts in src/features/datasets/processes/ProcessAnalysisPage.tsx; visualization semantics and error-state separation remain unchanged.'
 ---
 
 # LCA Analysis And Visualization Plan

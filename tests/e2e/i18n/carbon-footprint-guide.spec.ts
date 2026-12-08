@@ -123,11 +123,11 @@ async function expectLocalizedGuideCopy(
     'pages.welcome.carbonFootprintGuide.actions.enterMyData',
   ]) {
     await expect(
-      page.getByRole('button', {
+      page.getByRole('link', {
         name: getLocaleMessage(locale, actionMessageId),
         exact: true,
       }),
-    ).toBeEnabled();
+    ).toBeVisible();
   }
 }
 

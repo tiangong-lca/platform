@@ -240,12 +240,12 @@ describe('Contacts and Sources Domains', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getContactTablePgroongaSearch).toHaveBeenCalled());
 
-    await user.click(screen.getByLabelText('Search mode'));
+    await user.click(screen.getByLabelText('Search List'));
     await user.click(screen.getByRole('option', { name: 'AI Recommendation' }));
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.contact_hybrid_search).toHaveBeenCalled());
 
-    await user.click(screen.getByLabelText('Search mode'));
+    await user.click(screen.getByLabelText('Search List'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(searchInput);
     await user.type(searchInput, UUID_1);
@@ -405,10 +405,10 @@ describe('Contacts and Sources Domains', () => {
     const pSearch = screen.getAllByRole('textbox', { name: 'Search' }).at(-1)!;
     await user.type(pSearch, 'kw');
     await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
-    await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
+    await user.click(screen.getAllByLabelText('Search List').at(-1)!);
     await user.click(screen.getByRole('option', { name: 'AI Recommendation' }));
     await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
-    await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
+    await user.click(screen.getAllByLabelText('Search List').at(-1)!);
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(pSearch);
     await user.type(pSearch, UUID_1);
@@ -429,12 +429,12 @@ describe('Contacts and Sources Domains', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getSourceTablePgroongaSearch).toHaveBeenCalled());
 
-    await user.click(screen.getByLabelText('Search mode'));
+    await user.click(screen.getByLabelText('Search List'));
     await user.click(screen.getByRole('option', { name: 'AI Recommendation' }));
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.source_hybrid_search).toHaveBeenCalled());
 
-    await user.click(screen.getByLabelText('Search mode'));
+    await user.click(screen.getByLabelText('Search List'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(searchInput);
     await user.type(searchInput, UUID_1);
@@ -583,10 +583,10 @@ describe('Contacts and Sources Domains', () => {
     const pSearch = screen.getAllByRole('textbox', { name: 'Search' }).at(-1)!;
     await user.type(pSearch, 'kw');
     await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
-    await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
+    await user.click(screen.getAllByLabelText('Search List').at(-1)!);
     await user.click(screen.getByRole('option', { name: 'AI Recommendation' }));
     await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
-    await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
+    await user.click(screen.getAllByLabelText('Search List').at(-1)!);
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(pSearch);
     await user.type(pSearch, UUID_1);

@@ -75,21 +75,20 @@ export function installMobileNavigationObserver(limits: typeof LIMITS): void {
       ['.tg-global-header-avatar-trigger', 'avatar-action'],
     ] as const)
       if (active.closest(selector)) return category;
-    const nearestDrawer = active.closest('.ant-drawer');
+    const nearestDrawer = active.closest('[data-slot="sheet-content"], [role="dialog"]');
     if (
       nearestDrawer &&
-      navigation.some((section) => section.closest('.ant-drawer') === nearestDrawer)
+      navigation.some((section) => section === nearestDrawer || section.contains(nearestDrawer))
     )
       return 'navigation';
-    if (active.closest('[role="dialog"],.ant-modal,[role="menu"],[role="listbox"],.ant-dropdown'))
-      return 'other-overlay';
+    if (active.closest('[role="dialog"],[role="menu"],[role="listbox"]')) return 'other-overlay';
     return 'other';
   };
   const observe = (
     selected: boolean,
     sequence: number | null,
   ): { snapshot: NavigationSnapshot; detail: NavigationDetail | null } => {
-    const navigation = nodes('.ant-pro-drawer-sider');
+    const navigation = nodes('[data-slot="sheet-content"]');
     let animationVisits = 0;
     const moving = (element: HTMLElement) => {
       const animations = element.getAnimations({ subtree: true });
@@ -103,33 +102,28 @@ export function installMobileNavigationObserver(limits: typeof LIMITS): void {
       navigationVisibleCount: navigation.filter(visible).length,
       navigationHiddenCount: 0,
       navigationOpenCount: navigation.filter(
-        (element) => element.closest('.ant-drawer')?.classList.contains('ant-drawer-open') === true,
+        (element) => element.getAttribute('data-state') === 'open',
       ).length,
-      navigationMotionCount: navigation.filter((element) =>
-        moving(element.closest<HTMLElement>('.ant-drawer-content-wrapper') || element),
-      ).length,
+      navigationMotionCount: navigation.filter((element) => moving(element)).length,
       dialogVisibleCount: nodes('[role="dialog"]').filter(visible).length,
-      modalVisibleCount: nodes('.ant-modal').filter(visible).length,
+      modalVisibleCount: nodes('[data-slot="dialog-content"]').filter(visible).length,
       menuVisibleCount: nodes('[role="menu"]').filter(visible).length,
       listboxVisibleCount: nodes('[role="listbox"]').filter(visible).length,
-      dropdownVisibleCount: nodes('.ant-dropdown').filter(visible).length,
+      dropdownVisibleCount: nodes('[data-slot="dropdown-menu-content"]').filter(visible).length,
     };
     state.navigationHiddenCount = state.navigationCount - state.navigationVisibleCount;
-    const overlay = (selector: string, leave: string): OverlayCounts => {
+    const overlay = (selector: string): OverlayCounts => {
       const roots = nodes(selector);
       return [
         roots.filter(visible).length,
         roots.filter(moving).length,
-        roots.filter(
-          (element) =>
-            element.classList.contains(leave) || element.classList.contains(`${leave}-active`),
-        ).length,
+        roots.filter((element) => element.getAttribute('data-state') === 'closed').length,
       ];
     };
     // No private Portal/IME state is read. Each category is sampled only at a
     // fixed selected point, sharing the navigation animation inspection budget.
-    const popover = selected ? overlay('.ant-popover', 'ant-zoom-big-leave') : null;
-    const tooltip = selected ? overlay('.ant-tooltip', 'ant-zoom-big-fast-leave') : null;
+    const popover = selected ? overlay('[data-slot="popover-content"]') : null;
+    const tooltip = selected ? overlay('[data-slot="tooltip-content"]') : null;
     const snapshot: NavigationSnapshot = { elapsedMs: elapsed(), focus: focus(navigation), state };
     const detail: NavigationDetail | null =
       popover && tooltip

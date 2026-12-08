@@ -19,9 +19,9 @@ checkPaths:
   - src/pages/Teams/**
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-11-28
-lastReviewedCommit: 2ff0ce0279c1efaedcccef65142465941bec2875
-lastReviewedNote: 'Platform #1596 reviewed ReviewerProfile validation/error feedback and review submission label updates; team permissions and reviewer role boundaries remain unchanged.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed Teams, ManageSystem, and member/role workflows rewritten in src/features/{teams,manage-system}/**; role permissions and Supabase service contracts remain unchanged.'
 ---
 
 # Team Management Reference

@@ -4,6 +4,7 @@ import { AlertCircle, Star } from 'lucide-react';
 import type { FlowProcessNode } from '@/components/flow-canvas/xflowCodec';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/cn';
+import { CANONICAL_CONTENT_LANGUAGE } from '@/services/general/contentLanguageRegistry';
 import { getLangText } from '@/services/general/util';
 import type { LifeCycleModelPortItem } from '@/services/lifeCycleModels/data';
 import { genLifeCycleModelNodeName } from '@/services/lifeCycleModels/util';
@@ -15,7 +16,7 @@ function resolvePortDisplayText(port: LifeCycleModelPortItem, lang: string): str
 }
 
 export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) {
-  const lang = data.lang ?? 'en';
+  const lang = data.lang ?? CANONICAL_CONTENT_LANGUAGE;
   const title = genLifeCycleModelNodeName(data.modelData, lang);
   const isReference = data.modelData.quantitativeReference === '1';
   const inputPorts = data.ports.filter((port) => port.group === 'groupInput');

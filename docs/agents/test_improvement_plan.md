@@ -25,16 +25,15 @@ checkPaths:
   - .ncurc.json
   - jsconfig.json
   - tsconfig*.json
-  - jest.config.cjs
+  - vite.config.mts
+  - vitest*.config.mts
   - tests/**
   - playwright.config.ts
   - playwright.dataset-lists.config.ts
   - playwright.result-preview.config.ts
   - scripts/e2e/**
   - scripts/release/**
-  - scripts/jest-sequencer.cjs
   - scripts/oxlint-plugin-tiangong.mjs
-  - scripts/test-runner.cjs
   - scripts/prepush-gate-receipt.cjs
   - scripts/typescript-native-parser.*
   - docker/e2e/**
@@ -46,9 +45,9 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Reviewed the targeted EdgeOne routing regression within the existing test plan.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed migration from Jest 30 to Vitest 4 + @vitest/coverage-v8 maintaining strict 100% statements/branches/functions/lines across all tracked src/ files with zero UI exclusions.'
 ---
 
 # Testing Strategy

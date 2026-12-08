@@ -10,6 +10,7 @@ import {
 } from '@/features/datasets/shared/DatasetPickerDialog';
 import { dispatchDatasetSearch } from '@/features/datasets/shared/datasetFormUtils';
 import { buildReferenceValue } from '@/features/datasets/shared/datasetOptions';
+import { CANONICAL_CONTENT_LANGUAGE } from '@/services/general/contentLanguageRegistry';
 import type { DataTabKey } from '@/services/general/data';
 import {
   getProcessDetail,
@@ -106,7 +107,9 @@ export function ProcessPickerDialog({
       ? genProcessFromData(detail.data.json.processDataSet)
       : undefined;
     const baseName = parsed?.processInformation?.dataSetInformation?.name?.baseName;
-    const shortDesc = baseName ?? [{ '@xml:lang': 'en', '#text': row.name || row.id }];
+    const shortDesc = baseName ?? [
+      { '@xml:lang': CANONICAL_CONTENT_LANGUAGE, '#text': row.name || row.id },
+    ];
     onSelect(buildReferenceValue('processes', row.id, row.version, shortDesc), row);
     onClose();
   };

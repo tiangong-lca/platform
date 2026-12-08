@@ -82,7 +82,7 @@ function OptionSelectField({
         disabled={disabled}
       >
         <SelectTrigger className='h-8 text-xs'>
-          <SelectValue placeholder='-' />
+          <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value='__empty__'>-</SelectItem>
@@ -479,17 +479,15 @@ export function ReviewReportDownloadButton({
       if (result.error || !result.data) {
         const noAttachments = result.error?.code === 'REVIEW_REPORT_NO_ATTACHMENTS';
         toast.error(
-          intl.formatMessage(
-            noAttachments
-              ? {
-                  id: 'pages.process.reviewReport.noAttachments',
-                  defaultMessage: 'The review report has no current attachments.',
-                }
-              : {
-                  id: 'pages.process.reviewReport.downloadFailed',
-                  defaultMessage: 'Failed to download the review report.',
-                },
-          ),
+          noAttachments
+            ? intl.formatMessage({
+                id: 'pages.process.reviewReport.noAttachments',
+                defaultMessage: 'The review report has no current attachments.',
+              })
+            : intl.formatMessage({
+                id: 'pages.process.reviewReport.downloadFailed',
+                defaultMessage: 'Failed to download the review report.',
+              }),
         );
         return;
       }

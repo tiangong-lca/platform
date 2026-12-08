@@ -859,17 +859,15 @@ export function AddMemberDialog({
         const result = await addSystemMemberApi(trimmed);
         if (!result?.success) {
           toast.error(
-            intl.formatMessage(
-              result?.error === 'notRegistered'
-                ? {
-                    id: 'teams.members.add.notRegistered',
-                    defaultMessage: 'User is not registered!',
-                  }
-                : {
-                    id: 'teams.members.add.error',
-                    defaultMessage: 'Failed to add member!',
-                  },
-            ),
+            result?.error === 'notRegistered'
+              ? intl.formatMessage({
+                  id: 'teams.members.add.notRegistered',
+                  defaultMessage: 'User is not registered!',
+                })
+              : intl.formatMessage({
+                  id: 'teams.members.add.error',
+                  defaultMessage: 'Failed to add member!',
+                }),
           );
           return;
         }

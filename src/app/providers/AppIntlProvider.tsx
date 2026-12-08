@@ -9,12 +9,9 @@ import {
 } from 'react';
 import { IntlProvider, useIntl } from 'react-intl';
 
-import deDE from '@/locales/de-DE';
-import enUS from '@/locales/en-US';
-import frFR from '@/locales/fr-FR';
-import zhCN from '@/locales/zh-CN';
 import {
   DEFAULT_BROWSER_APP_LOCALE,
+  LOCALE_REGISTRY,
   normalizeSupportedAppLocale,
   type SupportedAppLocale,
 } from '@/services/general/localeRegistry';
@@ -25,12 +22,16 @@ import {
   resolveBrowserRuntimeLocale,
 } from '@/services/general/runtimeLocale';
 
-export const APP_LOCALE_MESSAGES: Record<SupportedAppLocale, Record<string, string>> = {
-  'en-US': enUS,
-  'zh-CN': zhCN,
-  'de-DE': deDE,
-  'fr-FR': frFR,
-};
+const LOCALE_MODULES = import.meta.glob<{ default: Record<string, string> }>('../../locales/*.ts', {
+  eager: true,
+});
+
+export const APP_LOCALE_MESSAGES = Object.fromEntries(
+  LOCALE_REGISTRY.map(({ canonicalLocale }) => [
+    canonicalLocale,
+    LOCALE_MODULES[`../../locales/${canonicalLocale}.ts`].default,
+  ]),
+) as Record<SupportedAppLocale, Record<string, string>>;
 
 export interface AppLocaleContextValue {
   locale: SupportedAppLocale;

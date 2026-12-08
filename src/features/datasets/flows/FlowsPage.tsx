@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { useCallback, useMemo, useState } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { Badge } from '@/components/ui/badge';
 import {
@@ -34,6 +34,7 @@ import { FlowFormSheet } from './FlowFormSheet';
 import { FlowViewSheet } from './FlowViewSheet';
 
 export function FlowsPage() {
+  const intl = useIntl();
   const [flowTypeFilter, setFlowTypeFilter] = useState<string>('all');
 
   const columns = useMemo<ColumnDef<FlowTable, unknown>[]>(
@@ -165,7 +166,13 @@ export function FlowsPage() {
       extraFilterKey={flowTypeFilter}
       extraFilter={
         <Select value={flowTypeFilter} onValueChange={setFlowTypeFilter}>
-          <SelectTrigger className='h-9 w-44 text-xs' aria-label='Flow type filter'>
+          <SelectTrigger
+            className='h-9 w-44 text-xs'
+            aria-label={intl.formatMessage({
+              id: 'pages.flow.flowType',
+              defaultMessage: 'Flow type',
+            })}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -555,7 +555,7 @@ export function ModelMetadataEditSheet({
                   }
                 >
                   <SelectTrigger aria-label='Model copyright'>
-                    <SelectValue placeholder='-' />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value='__empty__'>-</SelectItem>
@@ -588,7 +588,7 @@ export function ModelMetadataEditSheet({
                   }
                 >
                   <SelectTrigger aria-label='Model license type'>
-                    <SelectValue placeholder='-' />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value='__empty__'>-</SelectItem>

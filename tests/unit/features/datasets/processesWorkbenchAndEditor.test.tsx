@@ -944,7 +944,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await user.keyboard('{Escape}');
 
     // Filter by dataset type + exercise pgroonga, hybrid, and uuidMention searches
-    await user.click(screen.getByRole('combobox', { name: 'Dataset type filter' }));
+    await user.click(screen.getByRole('combobox', { name: 'Dataset type' }));
     await user.click(await screen.findByRole('option', { name: /LCI result/i }));
     await waitFor(() =>
       expect(mocks.getProcessTableAll.mock.calls.length).toBeGreaterThanOrEqual(2),
@@ -954,7 +954,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await user.type(searchInput, 'cement{Enter}');
     await waitFor(() => expect(mocks.getProcessTablePgroongaSearch).toHaveBeenCalled());
 
-    const modeSelect = screen.getByRole('combobox', { name: 'Search mode' });
+    const modeSelect = screen.getByRole('combobox', { name: 'Search List' });
     await user.click(modeSelect);
     await user.click(await screen.findByRole('option', { name: /AI Recommendation/i }));
     await user.type(searchInput, '2{Enter}');

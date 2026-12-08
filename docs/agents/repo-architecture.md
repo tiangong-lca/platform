@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1634: removed retired config/oneapi.json and src/requestErrorConfig.ts references from the path map and reviewed unified team-contribution helper and dead scaffold removals.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: updated Repo Shape, Stable Path Map, Browser Support, Brand Presentation, and Runtime Model for the Vite 8 + React 19 + Tailwind CSS v4 + shadcn/ui + @xyflow/react + Recharts + Vitest 4 SPA rewrite.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -38,42 +38,37 @@ related:
 
 ## Repo Shape
 
-This repo is a Umi `4.7.33` React 19 SPA on one native Ant Design `6.6.6` / ProComponents 3 generation, with service-first data access, an Electron `44.1.0` packaging surface, cache-backed static resources, and strict validation gates.
+This repo is a pure Vite `8.3.5` + React `19.3.1` + TypeScript `7.0.2` + Tailwind CSS `4.3.5` + shadcn/ui (`radix-ui` `1.6.7`) SPA using React Router `8.5.3` (`createHashRouter`), `@xyflow/react` `13.0.3` for Lifecycle Model graphs, `recharts` `3.11.3` for Process/LCA analytics, `@tanstack/react-table` + `@tanstack/react-query` + `react-hook-form` + `zod` + `sonner`, service-first Supabase data access, cache-backed static resources, and Vitest `4.1.12` full-coverage gates. `NationalCarbonDashboard` and Electron desktop packaging are explicitly deferred in Phase 1 while `electron/` source remains preserved on disk.
 
 ## Stable Path Map
 
 | Path group | Role |
 | --- | --- |
-| `config/routes.ts` | route tree and route-family entrypoints |
-| `config/config.ts` | Umi runtime config |
-| `config/browserSupport.ts`, `config/plugins/babelTargets.ts` | frozen browser policy, shared Electron-compatible targets and nested Babel target forwarding |
-| `config/defaultSettings.ts`, `config/branding.ts`, `config/proxy.ts` | app-shell defaults, branding, and dev proxy config |
-| `config/supabaseEnv.ts` | frontend env selection; standard Dev replaces Umi-preloaded values that exactly match main-file defaults with `.env.development*`, distinct explicit build values retain priority, and qualification selects a fixed non-production profile |
-| `src/app.tsx` | runtime layout, auth redirect, cache monitors, and Umi-global antd 6 ConfigProvider/App theme synchronization |
-| `src/access.ts`, `src/global.tsx`, `src/contexts/**` | app-shell access control, shared runtime state, and the global App feedback registrar used by non-component callers |
-| `src/pages/**` | route-level product pages |
-| `src/pages/*/sdkValidation.ts`, `src/pages/Utils/validation/**` | page-level SDK-code adapters plus shared localized validation messages, detail mapping, and form-support helpers |
-| `src/components/**` | shared UI and reusable flows |
+| `index.html`, `vite.config.mts` | SPA HTML shell (`noindex` meta, `/scripts/loading.js` boot timeout) and Vite 8 config (`applySupabaseFrontendEnv`, `brandAssetsVitePlugin`, `rawGzipAssetsVitePlugin`, `publicJsonImportsVitePlugin`, esbuild browser targets) |
+| `src/main.tsx`, `src/App.tsx`, `src/app/**` | SPA entry, root provider stack (`StaticFallbackErrorBoundary`, `AppBootMarker`, `ThemeProvider`, `AppIntlProvider`, `QueryProvider`, `AuthSessionProvider`), `createHashRouter` route tree (`src/app/router.tsx`), navigation rules (`src/app/navigation.ts`), and responsive `AppShell` (`src/app/layout/AppShell.tsx`) |
+| `config/browserSupport.ts` | frozen browser policy and conservative shared esbuild targets consumed by `vite.config.mts` |
+| `config/brandProfile.ts`, `config/branding.ts`, `config/brandPalette.ts`, `config/brands/*.json`, `scripts/branding/**` | dual-brand profiles (`tiangong` and `atlas`), Tailwind v4 CSS token generation (`src/styles/brand.generated.css`, `src/styles/atlas.css`, `src/styles/globals.css`), and Vite brand asset emission |
+| `config/supabaseEnv.ts` | frontend env selection; Dev resolves `.env.development*`, explicit shell/build values retain priority, and `E2E_QUALIFICATION=true` / `qualification` selects `docker/e2e/qualification.env` |
+| `src/access.ts`, `src/lib/cn.ts` | role/access predicates and Tailwind class-merge utility |
+| `src/components/ui/**` | shadcn/ui + Radix UI base primitives (Button, Dialog, Sheet, Tabs, Select, DropdownMenu, Table, Tooltip, Badge, Card, Alert, Sonner, etc.) |
+| `src/components/shared/**` | reusable domain-agnostic UI (`DataTable`, `LangTextInput`, `ClassificationCascader`, `ReferencePickerField`, `ValidationIssueDialog`, `DatasetFilterBar`, `AsyncStateBanner`, `ConfirmDialog`, etc.) |
+| `src/components/flow-canvas/**` | `@xyflow/react` v13 Lifecycle Model canvas, Dagre auto-layout, custom `ProcessFlowNode`, and `xflowCodec` lossless `json_tg.xflow` adapter |
+| `src/features/**` | domain feature modules: `auth`, `oauth`, `system` (`WelcomePage`, `AccessDenied`, `Maintenance`, `NotFound`), `datasets/{contacts,sources,unitgroups,flowproperties,flows,processes,lifecyclemodels,shared}`, `account`, `teams`, `manage-system`, `display` (`DatasetDisplaySettings`, `DisplayedDatasets`, `PublishedResults`, `LcaReleaseReadPanel`), `data-transfer`, `data-processing` (4.8k LOC parity), `review`, and `shell-widgets` (`LcaTaskCenterDrawer`, `NotificationDrawer`, `UnitConvertDialog`) |
 | `src/standalone/studyReport/**`, `scripts/study-report/**`, `vendor/study-renderer/**` | dependency-free versioned report view and separate artifact build; [renderer contract](study-report-renderer-contract.md) owns strict projection, offline, receipt and release boundaries |
-| `src/components/DataNavigation/navigation.ts` | native ProLayout menu shaping and scope-link destinations; preserves the received route/access metadata |
-| `src/services/**` | app-side Supabase/API access, ordered-dataset shaping, typed locale normalization and runtime fallback for Node-loaded services, explicit anonymous-route policy, and service logic |
+| `src/services/**` | app-side Supabase/API access (100% AntD/Umi-decoupled), ordered-dataset shaping, typed locale normalization and runtime fallback for Node-loaded services, explicit anonymous-route policy, and service logic |
 | `src/services/general/tidasScalarStorage.ts` | canonical TIDAS year/percentage scalar normalization and the Process/Flow save-boundary issue format |
 | `src/services/general/aiSuggestion.ts` | authenticated AI suggestion enqueue, bounded polling, terminal validation, and versioned result decoding |
 | `src/services/dataProducts/**` | authenticated data-product commands, closure-check projections, result-package requests, and the curated `task-summary.v2` feed consumed by the global task center |
-| `src/locales/**` | UI strings; every supported locale follows one canonical message manifest, with leaf topology, key ownership, placeholders, and dynamic families kept aligned |
-| `src/global.less`, `src/style/**`, `src/manifest.json`, `src/service-worker.js`, `src/utils/appUrl.ts`, `src/utils/browserNavigation.ts`, `src/utils/ruleVerification.ts`, `src/typings.d.ts` | browser shell support, global styling, explicit navigation side-effect boundaries, and support utilities |
-| `public/**` | generated or reviewed static resource bundles consumed by the app, including the EdgeOne OAuth path rewrite and no-store hash-history consent bridge |
-| `public/robots.txt`, `public/404.html`, `public/edgeone.json` | the application host's crawler and response boundary: crawling is deliberately allowed so crawlers can read noindex, the shell and the unknown-path document are noindex, and this file also owns the OAuth path rewrite and response headers |
-| `scripts/reference-data/**` | deterministic classification/location generation and fail-closed evidence validation |
+| `src/locales/**` | UI strings across `zh-CN`, `en-US`, `de-DE`, `fr-FR`; loaded dynamically via `import.meta.glob` in `AppIntlProvider` from `LOCALE_REGISTRY` |
+| `src/styles/**`, `src/service-worker.js`, `src/utils/**`, `src/typings.d.ts` | Tailwind v4 styles, ATLAS sharp/warm-gold tokens, browser navigation side-effect boundaries, and support utilities |
+| `public/**` | generated or reviewed static resource bundles consumed by the app, including `robots.txt`, `404.html`, `edgeone.json`, `maintenance.html`, `scripts/loading.js`, and `oauth-consent-bridge.{html,js}` |
+| `scripts/edgeone/**`, `scripts/reference-data/**`, `scripts/i18n/**` | EdgeOne route staging/verification, deterministic classification/location generation, and 4-locale delivery/hardcoding audits |
 | `scripts/e2e/**`, `docker/e2e/**` | test-only exact-candidate release-E2E orchestration, deterministic closed-simulator backend profile, isolated environment, static server, preflight, diagnostics, and bounded continuation |
-| `scripts/e2e/maintained-patches.cjs` | exact maintained patch inventory and digest shared by isolated image creation, build/runtime verification and resource identity; input grammar and retirement rules belong to `dependency-maintenance.md` |
-| `scripts/qualification/**`, `playwright.closure-download.config.ts`, `tests/browser/**` | test-only exact-commit scope-closure Next adapter and loopback browser contract accepted by the Worker provider aggregator |
-| `playwright.config.ts`, `tests/e2e/i18n/**` | test-only semantic localization browser matrix, guarded production fixture ledger, and non-secret evidence reporter |
-| `playwright.dataset-lists.config.ts`, `tests/e2e/dataset-lists/**` | separately selected synthetic Chromium layout and list-request proof; local screenshots are not production or release qualification |
-| `config/docs-capture/profile.v1.json` | source-bound product adapter facts consumed and validated by workspace-owned documentation capture tooling: runtime/readiness, login/identity, auth mutation allowlist, denial marker, and locator policy |
-| `icons/**` | packaged app icons and release assets |
+| `vitest.config.mts`, `vitest.data-workflows.config.mts`, `scripts/test-coverage-report.js` | Vitest 4 unit/component/service/contract test runners and strict 100% source-mapped branch coverage enforcer |
+| `playwright*.config.ts`, `tests/e2e/**`, `tests/browser/**` | semantic localization E2E, branding E2E, dataset-list E2E, data-processing E2E, and scope-closure browser qualification suites |
+| `config/docs-capture/profile.v1.json` | source-bound product adapter facts consumed and validated by workspace-owned documentation capture tooling |
+| `icons/**`, `electron/**` | retained desktop icons and preserved Electron packaging sources (deferred from initial Vite SPA phase) |
 | other `docker/**` paths | self-hosted sync helpers and exact-revision, delete-aware mirrors; Edge function mirror provenance lives in `docker/volumes/functions/.source-revision.json` |
-| `electron/**` | desktop packaging surface |
 
 ## Browser support and compilation
 

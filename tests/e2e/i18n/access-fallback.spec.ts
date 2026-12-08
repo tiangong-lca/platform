@@ -91,11 +91,11 @@ async function expectLocalizedLoginContent(
   localeDefinition: LocaleRegistryEntry,
 ): Promise<void> {
   await expect(
-    page.getByRole('tab', {
+    page.getByRole('button', {
       name: getLocaleMessage(localeDefinition.canonicalLocale, LOGIN_MESSAGE_ID),
       exact: true,
     }),
-  ).toHaveAttribute('aria-selected', 'true');
+  ).toBeVisible();
 }
 
 async function expectLocalizedLogin(

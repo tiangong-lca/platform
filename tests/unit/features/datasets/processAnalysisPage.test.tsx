@@ -270,7 +270,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
 
     // 2. Compare tab (solver missing values fallback + solver success without unit)
     await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
-    await user.click(screen.getByRole('combobox', { name: 'Compare impact category' }));
+    await user.click(screen.getByRole('combobox', { name: 'Impact category' }));
     await user.click(await screen.findByRole('option', { name: /No Unit Impact/i }));
     mocks.queryLcaResults.mockResolvedValueOnce({ data: {}, meta: {} }).mockResolvedValueOnce({
       data: { values: { p1: 30, p2: -10 } },

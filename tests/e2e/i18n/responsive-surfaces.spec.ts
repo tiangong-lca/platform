@@ -740,7 +740,9 @@ test('process table keeps registry-derived long labels accessible through its in
             });
             expect(clippingPolicy).toEqual({ overflow: 'hidden', textOverflow: 'ellipsis' });
 
-            const scroller = tableRoot.locator('.ant-table-body').filter({ visible: true });
+            const scroller = tableRoot
+              .locator('[data-slot="table-container"]')
+              .filter({ visible: true });
             await expect(scroller).toHaveCount(1);
             if (viewport.id === 'narrow') {
               await expect

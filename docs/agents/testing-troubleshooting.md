@@ -25,9 +25,8 @@ checkPaths:
   - .ncurc.json
   - jsconfig.json
   - tsconfig*.json
-  - jest.config.cjs
-  - scripts/test-runner.cjs
-  - scripts/jest-sequencer.cjs
+  - vite.config.mts
+  - vitest*.config.mts
   - scripts/oxlint-plugin-tiangong.mjs
   - scripts/prepush-gate-receipt.cjs
   - scripts/typescript-native-parser.*
@@ -43,9 +42,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Reviewed routing artifact diagnostics and the production consent bridge readback.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed Vitest 4 coverage-v8 branch alignment, // @vitest-environment node for Node/tsx contract tests, and Vite 127.0.0.1 loopback binding for Playwright webServer.'
 ---
 
 # Testing Troubleshooting

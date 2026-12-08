@@ -632,7 +632,13 @@ export function ProcessAnalysisPage() {
               setPathModel(null);
             }}
           >
-            <SelectTrigger className='h-8 w-[200px] text-xs' aria-label='Data scope'>
+            <SelectTrigger
+              className='h-8 w-[200px] text-xs'
+              aria-label={intl.formatMessage({
+                id: 'pages.process.lca.page.dataScope.label',
+                defaultMessage: 'Data scope',
+              })}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -885,8 +891,14 @@ export function ProcessAnalysisPage() {
                   })}
                 </Label>
                 <Select value={singleProcessId} onValueChange={setSingleProcessId}>
-                  <SelectTrigger className='h-8 text-xs' aria-label='Profile process'>
-                    <SelectValue placeholder='-' />
+                  <SelectTrigger
+                    className='h-8 text-xs'
+                    aria-label={intl.formatMessage({
+                      id: 'pages.validationIssues.datasetType.process',
+                      defaultMessage: 'Process',
+                    })}
+                  >
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {processOptions.map((opt) => (
@@ -956,8 +968,14 @@ export function ProcessAnalysisPage() {
                   })}
                 </Label>
                 <Select value={impactId} onValueChange={setImpactId}>
-                  <SelectTrigger className='h-8 text-xs' aria-label='Compare impact category'>
-                    <SelectValue placeholder='-' />
+                  <SelectTrigger
+                    className='h-8 text-xs'
+                    aria-label={intl.formatMessage({
+                      id: 'pages.process.lca.analysis.field.impact',
+                      defaultMessage: 'Impact category',
+                    })}
+                  >
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {impactOptions.map((opt) => (
@@ -1116,8 +1134,14 @@ export function ProcessAnalysisPage() {
                   })}
                 </Label>
                 <Select value={impactId} onValueChange={setImpactId}>
-                  <SelectTrigger className='h-8 text-xs' aria-label='Grouped impact category'>
-                    <SelectValue placeholder='-' />
+                  <SelectTrigger
+                    className='h-8 text-xs'
+                    aria-label={intl.formatMessage({
+                      id: 'pages.process.lca.analysis.field.impact',
+                      defaultMessage: 'Impact category',
+                    })}
+                  >
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {impactOptions.map((opt) => (
@@ -1139,7 +1163,13 @@ export function ProcessAnalysisPage() {
                   value={groupBy}
                   onValueChange={(next) => setGroupBy(next as LcaGroupedResultBy)}
                 >
-                  <SelectTrigger className='h-8 text-xs' aria-label='Group by'>
+                  <SelectTrigger
+                    className='h-8 text-xs'
+                    aria-label={intl.formatMessage({
+                      id: 'pages.process.lca.page.grouped.groupBy.label',
+                      defaultMessage: 'Group by',
+                    })}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1290,8 +1320,14 @@ export function ProcessAnalysisPage() {
                     })}
                   </Label>
                   <Select value={singleProcessId} onValueChange={setSingleProcessId}>
-                    <SelectTrigger className='h-8 text-xs' aria-label='Root process'>
-                      <SelectValue placeholder='-' />
+                    <SelectTrigger
+                      className='h-8 text-xs'
+                      aria-label={intl.formatMessage({
+                        id: 'pages.validationIssues.datasetType.process',
+                        defaultMessage: 'Process',
+                      })}
+                    >
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {processOptions.map((opt) => (
@@ -1310,8 +1346,14 @@ export function ProcessAnalysisPage() {
                     })}
                   </Label>
                   <Select value={impactId} onValueChange={setImpactId}>
-                    <SelectTrigger className='h-8 text-xs' aria-label='Path impact category'>
-                      <SelectValue placeholder='-' />
+                    <SelectTrigger
+                      className='h-8 text-xs'
+                      aria-label={intl.formatMessage({
+                        id: 'pages.process.lca.analysis.field.impact',
+                        defaultMessage: 'Impact category',
+                      })}
+                    >
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {impactOptions.map((opt) => (

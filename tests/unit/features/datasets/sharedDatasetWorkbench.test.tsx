@@ -814,7 +814,7 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     await waitFor(() => expect(fetchPicker).toHaveBeenCalledTimes(3));
 
     // Reference lookup invalid UUID warning then valid search + refresh + next page
-    await user.click(screen.getByLabelText('Search mode'));
+    await user.click(screen.getByLabelText('Search List'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     const pickerSearch = screen.getByRole('textbox', { name: 'Search' });
     await user.type(pickerSearch, 'bad-uuid');
@@ -1011,20 +1011,20 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     await user.click(screen.getByRole('button', { name: 'Refresh' }));
 
     // Workflow status, Classification, Refresh, Sort, Invalid Reference Lookup, and Search
-    await user.click(screen.getByLabelText('Workflow status'));
+    await user.click(screen.getByLabelText('All workflow statuses'));
     await user.click(screen.getByRole('option', { name: 'Working draft' }));
     await user.click(screen.getByRole('button', { name: 'Classification' }));
     await user.click(screen.getByRole('button', { name: 'Organisations' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
     await user.click(screen.getByRole('button', { name: 'Refresh' }));
 
-    await user.click(screen.getByLabelText('Search mode'));
+    await user.click(screen.getByLabelText('Search List'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     const searchInput = screen.getByRole('textbox', { name: 'Search' });
     await user.type(searchInput, 'invalid-uuid');
     await user.click(screen.getByRole('button', { name: 'Search' }));
 
-    await user.click(screen.getByLabelText('Search mode'));
+    await user.click(screen.getByLabelText('Search List'));
     await user.click(screen.getByRole('option', { name: 'Search' }));
     await user.clear(searchInput);
     await user.type(searchInput, 'alpha');
@@ -1048,5 +1048,29 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
 
     await user.click(screen.getByRole('button', { name: 'Create' }));
     expect(observedForms.some((s) => s?.action === 'create')).toBe(true);
+
+    // Deep link with mode=view opens the view sheet directly
+    const viewDeepLink = render(
+      wrap(
+        <DatasetListWorkbench
+          tableName='contacts'
+          rootRefType='contact data set'
+          classificationCategory='Contact'
+          allVersionsColumnsSql='id'
+          domainTitle='Contacts'
+          columns={[{ accessorKey: 'name', header: 'Name' }]}
+          fetchRows={fetchRows}
+          loadDetailForContribute={loadDetailForContribute}
+          deleteDataset={deleteDataset}
+          renderFormSheet={() => null}
+          renderViewSheet={({ target }) =>
+            target ? <div data-testid='deep-link-view'>{target.id}</div> : null
+          }
+        />,
+        `/mydata/contacts?id=${VALID_UUID}&version=01.00.000&mode=view`,
+      ),
+    );
+    expect(await screen.findByTestId('deep-link-view')).toHaveTextContent(VALID_UUID);
+    viewDeepLink.unmount();
   });
 });

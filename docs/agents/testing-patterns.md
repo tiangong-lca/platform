@@ -25,14 +25,13 @@ checkPaths:
   - .ncurc.json
   - jsconfig.json
   - tsconfig*.json
-  - jest.config.cjs
+  - vite.config.mts
+  - vitest*.config.mts
   - tests/helpers/**
   - tests/data-workflows/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
   - scripts/i18n/**
-  - scripts/test-runner.cjs
-  - scripts/jest-sequencer.cjs
   - scripts/oxlint-plugin-tiangong.mjs
   - scripts/prepush-gate-receipt.cjs
   - scripts/typescript-native-parser.*
@@ -46,9 +45,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Reviewed the pinned EdgeOne fixture and the generated-bundle check for the consent route.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed Vitest 4 testing patterns (vi.fn/vi.mock, Testing Library, Radix pointer/ARIA helpers, Playwright semantic locators) replacing legacy Jest and AntD test patterns.'
 ---
 
 # Testing Patterns Reference

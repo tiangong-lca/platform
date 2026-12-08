@@ -9,7 +9,7 @@ import {
 import fs from 'node:fs';
 import path from 'node:path';
 import { isValidElement, type ReactElement } from 'react';
-import { Navigate, type RouteObject } from 'react-router';
+import type { RouteObject } from 'react-router';
 
 const joinRoutePath = (parentPath: string, childPath?: string): string | undefined => {
   if (!childPath) {
@@ -118,11 +118,8 @@ describe('anonymous route policy', () => {
     const rootRoute = findRouteByPath(appRoutes, '/');
     expect(rootRoute).toBeDefined();
     expect(isValidElement(rootRoute?.element)).toBe(true);
-    const redirectElement = rootRoute?.element as ReactElement<{ to?: string; replace?: boolean }>;
-    expect(redirectElement.type).toBe(Navigate);
-    expect(redirectElement.props).toEqual(
-      expect.objectContaining({ to: '/welcome', replace: true }),
-    );
+    const redirectElement = rootRoute?.element as ReactElement;
+    expect((redirectElement.type as { name?: string }).name).toBe('RootRedirect');
     expect(isAnonymousAllowedPath('/')).toBe(false);
     expect(isAnonymousAllowedPath('/welcome')).toBe(false);
   });

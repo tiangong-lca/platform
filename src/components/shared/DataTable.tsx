@@ -161,7 +161,10 @@ export function DataTable<TData>({
     visibleRowIds.length > 0 && visibleRowIds.every((id) => selectedSet.has(id));
 
   return (
-    <div data-slot='data-table' className={cn('flex flex-col gap-3', className)}>
+    <div
+      data-slot='data-table'
+      className={cn('responsive-data-list-table flex flex-col gap-3', className)}
+    >
       {(onSearch || toolbarStart || toolbarEnd || onRefresh) && (
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
@@ -337,7 +340,13 @@ export function DataTable<TData>({
         </span>
         <div className='flex items-center gap-2'>
           <Select value={String(pageSize)} onValueChange={(next) => onPageChange(1, Number(next))}>
-            <SelectTrigger className='h-8 w-20 text-xs' aria-label='Page size'>
+            <SelectTrigger
+              className='h-8 w-20 text-xs'
+              aria-label={intl.formatMessage({
+                id: 'pages.process.lca.hotspots.field.topN',
+                defaultMessage: 'Results per page',
+              })}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -354,7 +363,10 @@ export function DataTable<TData>({
             size='icon-sm'
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1, pageSize)}
-            aria-label='Previous page'
+            aria-label={intl.formatMessage({
+              id: 'pages.process.lca.hotspots.action.previous',
+              defaultMessage: 'Previous page',
+            })}
           >
             <ChevronLeft className='size-4' />
           </Button>
@@ -363,7 +375,10 @@ export function DataTable<TData>({
             size='icon-sm'
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1, pageSize)}
-            aria-label='Next page'
+            aria-label={intl.formatMessage({
+              id: 'pages.process.lca.hotspots.action.next',
+              defaultMessage: 'Next page',
+            })}
           >
             <ChevronRight className='size-4' />
           </Button>

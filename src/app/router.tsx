@@ -53,6 +53,11 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
+export function RootRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/welcome${search}`} replace />;
+}
+
 export function RequireDataProductManager() {
   const { access } = useAuthSession();
   if (!access.canDataProductManager) {
@@ -100,7 +105,7 @@ export const appRoutes: RouteObject[] = [
           {
             element: <AppShell />,
             children: [
-              { path: '/', element: <Navigate to='/welcome' replace /> },
+              { path: '/', element: <RootRedirect /> },
               { path: '/welcome', element: <WelcomePage /> },
               ...buildDatasetScopeRoutes(),
               {

@@ -1037,7 +1037,7 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     await user.type(searchInput, 'battery{Enter}');
     await waitFor(() => expect(mocks.getLifeCycleModelTablePgroongaSearch).toHaveBeenCalled());
 
-    const modeSelect = screen.getByRole('combobox', { name: 'Search mode' });
+    const modeSelect = screen.getByRole('combobox', { name: 'Search List' });
     await user.click(modeSelect);
     await user.click(await screen.findByRole('option', { name: /AI Recommendation/i }));
     await user.type(searchInput, '2{Enter}');

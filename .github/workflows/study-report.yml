@@ -51,7 +51,7 @@ jobs:
       - name: Build clean portable renderer
         run: pnpm study-report:build --release
       - name: Verify standalone protocol and CI boundaries
-        run: pnpm test:ci --runInBand --runTestsByPath tests/unit/standalone/studyReport.test.ts tests/unit/standalone/studyMethodReport.test.ts tests/unit/standalone/studyMethodPresentation.test.ts tests/unit/config/studyReportWorkflow.test.ts --no-coverage
+        run: pnpm test:ci --maxWorkers=1 tests/unit/standalone/studyReport.test.ts tests/unit/standalone/studyMethodReport.test.ts tests/unit/standalone/studyMethodPresentation.test.ts tests/unit/config/studyReportWorkflow.test.ts
       - name: Verify packed independent consumer
         run: pnpm study-report:test:package
       - name: Restore Playwright Chromium cache

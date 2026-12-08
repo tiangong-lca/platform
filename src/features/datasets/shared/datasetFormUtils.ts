@@ -57,11 +57,15 @@ export function handleDatasetSaveFeedback(
   }
 
   toast.success(
-    intl.formatMessage(
-      mode === 'create'
-        ? { id: 'pages.button.create.success', defaultMessage: 'Created successfully!' }
-        : { id: 'pages.button.save.success', defaultMessage: 'Saved successfully!' },
-    ),
+    mode === 'create'
+      ? intl.formatMessage({
+          id: 'pages.button.create.success',
+          defaultMessage: 'Created successfully!',
+        })
+      : intl.formatMessage({
+          id: 'pages.button.save.success',
+          defaultMessage: 'Saved successfully!',
+        }),
   );
   return true;
 }

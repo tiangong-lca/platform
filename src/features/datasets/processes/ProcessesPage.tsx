@@ -245,7 +245,13 @@ export function ProcessesPage() {
   const extraFilter = (
     <div className='flex flex-wrap items-center gap-2'>
       <Select value={typeOfDataSet} onValueChange={setTypeOfDataSet}>
-        <SelectTrigger className='h-8 w-[210px] text-xs' aria-label='Dataset type filter'>
+        <SelectTrigger
+          className='h-8 w-[210px] text-xs'
+          aria-label={intl.formatMessage({
+            id: 'pages.process.view.modellingAndValidation.typeOfDataSet',
+            defaultMessage: 'Dataset type',
+          })}
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

@@ -56,9 +56,9 @@ checkPaths:
   - .github/workflows/i18n-semantic-e2e.yml
   - .github/workflows/build.yml
   - package.json
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1572. Reviewed responsive team-title language selection against the default translation rows and duplicate-language rule.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed four-locale (zh-CN, en-US, de-DE, fr-FR) delivery under AppIntlProvider + import.meta.glob, route-view-coverage.json targeting src/app/router.tsx (58 routes / 61 assertions with NationalCarbonDashboard deferred), strict i18n:audit / i18n:locale:all:check closure, and Chromium Playwright proof.'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md

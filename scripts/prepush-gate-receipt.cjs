@@ -465,13 +465,15 @@ function collectCheckpoint(
     '.prettierignore',
     '.prettierrc.js',
     'jsconfig.json',
-    'jest.config.cjs',
     'package.json',
     'pnpm-lock.yaml',
     'pnpm-workspace.yaml',
     'scripts',
     'tsconfig.json',
     'tsconfig.electron.json',
+    'vite.config.mts',
+    'vitest.config.mts',
+    'vitest.data-workflows.config.mts',
   ]).stdout;
 
   return {

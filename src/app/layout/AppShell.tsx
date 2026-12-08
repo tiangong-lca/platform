@@ -229,6 +229,7 @@ export function AppShell() {
       <LocationCacheMonitor />
 
       <header
+        data-testid='pro-layout-global-header'
         className={cn(
           'app-shell-header border-border bg-background/95 sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-sm',
         )}
@@ -239,7 +240,7 @@ export function AppShell() {
               <Button
                 variant='ghost'
                 size='icon-sm'
-                className='lg:hidden'
+                className='tg-pro-layout-mobile-menu-action lg:hidden'
                 aria-label={intl.formatMessage({
                   id: 'app.setting.navigationmode',
                   defaultMessage: 'Navigation Mode',
@@ -285,13 +286,19 @@ export function AppShell() {
 
           <Link
             to='/welcome'
-            className='flex shrink-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2'
+            className='tg-global-header-logo flex shrink-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2'
           >
             <img src={brandTheme.logo} alt={appTitle} className='h-7 w-7 object-contain' />
             <span className='font-heading text-base font-semibold tracking-tight'>{appTitle}</span>
           </Link>
 
-          <nav aria-label='Primary scopes' className='hidden items-center gap-1 lg:flex'>
+          <nav
+            aria-label={intl.formatMessage({
+              id: 'app.setting.navigationmode',
+              defaultMessage: 'Navigation Mode',
+            })}
+            className='hidden items-center gap-1 lg:flex'
+          >
             {visibleScopes.map((scope) => {
               const isActive = activeScope === scope.key;
               return (
@@ -328,6 +335,7 @@ export function AppShell() {
           <Button
             variant='ghost'
             size='icon-sm'
+            data-testid='app-shell-theme-toggle'
             onClick={toggleDarkMode}
             aria-label={intl.formatMessage({
               id: 'app.setting.pagestyle',
@@ -343,7 +351,7 @@ export function AppShell() {
                 variant='ghost'
                 size='sm'
                 aria-label={intl.formatMessage({ id: 'navBar.lang', defaultMessage: 'Languages' })}
-                className='gap-1.5 px-2'
+                className='tg-global-language-selector tg-global-language-action gap-1.5 px-2'
               >
                 <Globe className='size-4' />
                 <span className='hidden text-xs sm:inline'>{locale}</span>
@@ -420,7 +428,7 @@ export function AppShell() {
                     id: 'menu.account.center',
                     defaultMessage: 'Account Center',
                   })}
-                  className='max-w-44 gap-2 px-2'
+                  className='tg-global-header-avatar-trigger max-w-44 gap-2 px-2'
                 >
                   <User className='size-4 shrink-0' />
                   <span className='truncate'>{currentUser.name || currentUser.email}</span>

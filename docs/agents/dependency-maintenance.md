@@ -19,9 +19,9 @@ checkPaths:
   - scripts/e2e/resource-command.cjs
   - scripts/e2e/release-e2e.cjs
   - scripts/qualification/supabase-browser-resources.cjs
-lastReviewedAt: 2026-12-06
-lastReviewedCommit: 27d06a457d54eb903c8f1ff385965773743bd779
-lastReviewedNote: 'Platform #1543 reviewed the Playwright and Jest source identities, pinned Node and Corepack image assembly, and browser gates on the Dev compiler toolchain delivered in #1542.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed DG-1 approved SPA dependency switch to Vite 8, Tailwind CSS v4, Radix UI, @xyflow/react, Recharts, and Vitest 4, retiring Umi/AntD/X6/Jest and removing unused AntD patches while keeping Node 24.19.0, pnpm 11.24.0, TypeScript 7.0.2, and tidas-sdk 0.9.0 pinned.'
 related:
   - ../../AGENTS.md
   - repo-validation.md

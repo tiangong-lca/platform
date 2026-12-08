@@ -28,7 +28,8 @@ checkPaths:
   - .ncurc.json
   - jsconfig.json
   - tsconfig*.json
-  - jest.config.cjs
+  - vite.config.mts
+  - vitest*.config.mts
   - playwright.config.ts
   - playwright.dataset-lists.config.ts
   - playwright.result-preview.config.ts
@@ -40,15 +41,13 @@ checkPaths:
   - scripts/docpact-gate.js
   - scripts/prepush-gate-receipt.cjs
   - scripts/release/**
-  - scripts/test-runner.cjs
-  - scripts/jest-sequencer.cjs
   - scripts/oxlint-plugin-tiangong.mjs
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Reviewed the existing checked-push requirements for the EdgeOne OAuth routing regression.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed prepush:gate and checked-push receipt inputs updated for Vite 8 and Vitest 4 (vite.config.mts, vitest.config.mts, vitest.data-workflows.config.mts) with 100% V8 coverage enforcement and Atlas Vite entry provenance in build.yml.'
 ---
 
 # Pre-Push Gate Policy

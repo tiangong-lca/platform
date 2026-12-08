@@ -41,6 +41,29 @@ function buildEnvDefines(brandId: string): Record<string, string> {
 
 const RAW_GZIP_ASSET_PREFIXES = ['/classifications/', '/locations/', '/lciamethods/'];
 
+function publicJsonImportsVitePlugin(rootDir: string): Plugin {
+  const publicDir = resolve(rootDir, 'public');
+  const prefix = '\0virtual:public-json:';
+  const suffix = '.mjs';
+  return {
+    name: 'platform-public-json-imports',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (!importer || !source.endsWith('.json')) return null;
+      const resolved = resolve(join(importer, '..'), source);
+      if (resolved.startsWith(`${publicDir}/`) && existsSync(resolved)) {
+        return `${prefix}${resolved}${suffix}`;
+      }
+      return null;
+    },
+    load(id) {
+      if (!id.startsWith(prefix) || !id.endsWith(suffix)) return null;
+      const filePath = id.slice(prefix.length, -suffix.length);
+      return `export default ${readFileSync(filePath, 'utf8')};`;
+    },
+  };
+}
+
 function rawGzipAssetsVitePlugin(rootDir: string): Plugin {
   const attachMiddleware = (
     middlewares: { use: (fn: (req: any, res: any, next: () => void) => void) => void },
@@ -83,13 +106,17 @@ function rawGzipAssetsVitePlugin(rootDir: string): Plugin {
 
 export default defineConfig(({ mode }) => {
   const rootDir = fileURLToPath(new URL('.', import.meta.url));
-  const appEnv = process.env.REACT_APP_ENV || (mode === 'development' ? 'dev' : 'main');
+  const appEnv =
+    process.env.E2E_QUALIFICATION === 'true'
+      ? 'qualification'
+      : process.env.REACT_APP_ENV || (mode === 'development' ? 'dev' : 'main');
   applySupabaseFrontendEnv(rootDir, appEnv);
   const brand = resolveBrandProfile(process.env.APP_BRAND);
 
   return {
     base: '/',
     plugins: [
+      publicJsonImportsVitePlugin(rootDir),
       rawGzipAssetsVitePlugin(rootDir),
       react(),
       tailwindcss(),
@@ -102,10 +129,12 @@ export default defineConfig(({ mode }) => {
     },
     define: buildEnvDefines(brand.id),
     server: {
+      host: process.env.HOST || '127.0.0.1',
       port: Number(process.env.PORT || 8000),
       strictPort: false,
     },
     preview: {
+      host: process.env.HOST || '127.0.0.1',
       port: Number(process.env.PORT || 8000),
     },
     build: {

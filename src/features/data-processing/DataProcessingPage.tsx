@@ -2243,7 +2243,10 @@ export function DataProcessingPage() {
                               disabled={
                                 previewCurrentPage <= 1 || submittingAction === 'previewPackage'
                               }
-                              aria-label='Previous page'
+                              aria-label={t(
+                                'pages.process.lca.hotspots.action.previous',
+                                'Previous page',
+                              )}
                               onClick={() =>
                                 reloadPreviewDetailPage(
                                   (previewCurrentPage - 2) * previewDetailLimit,
@@ -2259,7 +2262,7 @@ export function DataProcessingPage() {
                                 previewCurrentPage >= previewTotalPages ||
                                 submittingAction === 'previewPackage'
                               }
-                              aria-label='Next page'
+                              aria-label={t('pages.process.lca.hotspots.action.next', 'Next page')}
                               onClick={() =>
                                 reloadPreviewDetailPage(previewCurrentPage * previewDetailLimit)
                               }

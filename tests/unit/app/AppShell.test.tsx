@@ -273,6 +273,13 @@ describe('AppShell, Router, and System pages', () => {
     expect(screen.getByTestId('access-denied')).toBeInTheDocument();
     deniedView.unmount();
 
+    // Authenticated root preserves query parameters onto /welcome
+    shellMocks.getTeams.mockResolvedValue({ success: true, data: [] });
+    shellMocks.getSignedStorageFileUrl.mockResolvedValue('https://cdn.example/guide.mp4');
+    const rootRedirectView = renderAt('/?view=carbon-footprint');
+    expect(screen.getByTestId('welcome-guide-workflow-grid')).toBeInTheDocument();
+    rootRedirectView.unmount();
+
     // Authenticated unknown route -> 404
     const notFoundView = renderAt('/does-not-exist');
     expect(screen.getByText('404')).toBeInTheDocument();

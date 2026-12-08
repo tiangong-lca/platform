@@ -27,9 +27,9 @@ checkPaths:
   - src/services/processes/api.ts
   - .github/workflows/ci.yml
   - .github/workflows/build.yml
-lastReviewedAt: 2026-11-26
-lastReviewedCommit: 3d4d7450f135fc8f429ad84d6983182afe7c241e
-lastReviewedNote: 'Platform #1576 reviewed exchange editing, effective LCIA amounts, coverage evidence and the installed SDK contract.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed LCIA cache bundle verification, LcaReleaseReadPanel, PublishedResultsPage, and DataProcessing calculation bundle integrity checks in src/features/{data-processing,display}/**; trust boundaries remain unchanged.'
 ---
 
 # LCIA Method Bundle and Calculation Evidence Contract

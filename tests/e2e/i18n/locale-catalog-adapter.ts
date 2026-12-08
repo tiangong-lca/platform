@@ -79,11 +79,18 @@ export function loadLocaleCatalogModule(
     throw new Error(`Missing E2E locale catalog for ${locale}; expected src/locales/${locale}.ts.`);
   }
 
-  // Playwright and Jest both install TypeScript-aware Node require hooks for
-  // test files. Keeping this dynamic lookup here makes the registry the only
-  // locale sequence while retaining a synchronous message assertion API.
+  // Playwright installs a TypeScript-aware Node require hook; Vitest runs on
+  // Node native ESM where extensionless TypeScript relative imports need tsx.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return require(modulePath) as unknown;
+  try {
+    return require(modulePath) as unknown;
+  } catch {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { require: tsxRequire } = require('tsx/cjs/api') as {
+      require: (specifier: string, fromFile: string) => unknown;
+    };
+    return tsxRequire(modulePath, __filename);
+  }
 }
 
 export const E2E_LOCALE_CATALOG_ADAPTER = createRegistryLocaleCatalogAdapter(

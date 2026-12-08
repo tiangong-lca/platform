@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/cn';
-import { getLangText } from '@/services/general/util';
+import { getLang, getLangText } from '@/services/general/util';
 
 export interface TidasReferenceValue {
   '@refObjectId'?: string;
@@ -51,7 +51,7 @@ export function ReferencePickerField({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [updating, setUpdating] = useState(false);
 
-  const lang = locale === 'zh-CN' ? 'zh' : 'en';
+  const lang = getLang(locale);
   const refId = value?.['@refObjectId'];
   const refVersion = value?.['@version'];
   const shortDesc = getLangText(value?.['common:shortDescription'], lang);

@@ -1368,27 +1368,41 @@ export function ReviewQualityDiagnosticDialog({
                     {(
                       [
                         [
-                          'pages.review.qualityDiagnostic.scope.reviews',
-                          'Reviews checked',
+                          'reviews',
+                          intl.formatMessage({
+                            id: 'pages.review.qualityDiagnostic.scope.reviews',
+                            defaultMessage: 'Reviews checked',
+                          }),
                           scope?.reviewCount,
                         ],
                         [
-                          'pages.review.qualityDiagnostic.scope.datasets',
-                          'Datasets checked',
+                          'datasets',
+                          intl.formatMessage({
+                            id: 'pages.review.qualityDiagnostic.scope.datasets',
+                            defaultMessage: 'Datasets checked',
+                          }),
                           scope?.datasetCount,
                         ],
                         [
-                          'pages.review.qualityDiagnostic.scope.processes',
-                          'Pending Processes',
+                          'processes',
+                          intl.formatMessage({
+                            id: 'pages.review.qualityDiagnostic.scope.processes',
+                            defaultMessage: 'Pending Processes',
+                          }),
                           scope?.pendingProcessCount,
                         ],
-                        ['pages.review.qualityDiagnostic.scope.findings', 'Findings', findingCount],
+                        [
+                          'findings',
+                          intl.formatMessage({
+                            id: 'pages.review.qualityDiagnostic.scope.findings',
+                            defaultMessage: 'Findings',
+                          }),
+                          findingCount,
+                        ],
                       ] as Array<[string, string, number | undefined]>
-                    ).map(([id, fallback, value]) => (
-                      <div key={id} className='bg-muted/30 rounded-lg border p-3'>
-                        <div className='text-muted-foreground text-xs'>
-                          {intl.formatMessage({ id, defaultMessage: fallback })}
-                        </div>
+                    ).map(([key, label, value]) => (
+                      <div key={key} className='bg-muted/30 rounded-lg border p-3'>
+                        <div className='text-muted-foreground text-xs'>{label}</div>
                         <div className='mt-1 text-lg font-semibold tabular-nums'>
                           {value ?? '—'}
                         </div>

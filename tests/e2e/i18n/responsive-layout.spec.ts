@@ -265,7 +265,9 @@ test('Every registry locale keeps the team layout operable across responsive the
     const tableRoot = page.locator('.responsive-data-list-table').filter({ visible: true }).first();
     const table = tableRoot.getByRole('table').filter({ visible: true }).first();
     await expect(table).toBeVisible();
-    const horizontalScroller = tableRoot.locator('.ant-table-body').filter({ visible: true });
+    const horizontalScroller = tableRoot
+      .locator('[data-slot="table-container"]')
+      .filter({ visible: true });
     await expect(horizontalScroller).toHaveCount(1);
     await expect
       .poll(() =>
@@ -297,7 +299,7 @@ test('Every registry locale keeps the team layout operable across responsive the
         await expectElementInsideViewport(action, 390, 844);
       }
 
-      const logo = header.locator('.ant-pro-global-header-logo-mobile');
+      const logo = header.locator('.tg-global-header-logo');
       const [menuBox, logoBox] = await Promise.all([menuButton.boundingBox(), logo.boundingBox()]);
       expect(menuBox).not.toBeNull();
       expect(logoBox).not.toBeNull();

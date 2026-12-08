@@ -1,8 +1,8 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-07"
-lastReviewedCommit: "06ce710e93017de6a2a016da01e6d115243d79e6"
-lastReviewedNote: 'Platform #1634: reviewed Phase-2 dead scaffold/example file removals (Admin, Lciamethods/example.json, ILCD/Classification.json, antchain, config/oneapi.json, src/requestErrorConfig.ts), removal of 3 unused dependencies, and unified team-contribution error propagation.'
+lastReviewedAt: "2026-12-08"
+lastReviewedCommit: "0c942719cf4057f37d047010f1c14eef7b3b98e9"
+lastReviewedNote: 'Platform #1637: updated ownership, coverage, routing intents, and rule triggers for the Vite 8 + React 19 + Tailwind v4 + shadcn/ui + @xyflow/react + Recharts + Vitest 4 SPA rewrite while retaining retired Umi/AntD/X6/Jest paths to govern their removal.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.
@@ -24,6 +24,8 @@ ownership:
     - id: frontend-product-ui-and-runtime
       paths:
         include:
+          - index.html
+          - vite.config.mts
           - config/**
           - src/**
           - vendor/study-renderer/**
@@ -32,6 +34,8 @@ ownership:
           - electron/**
           - electron-builder.json
           - icons/**
+          - scripts/branding/**
+          - scripts/edgeone/**
       ownerRepo: next
     - id: repo-governance-and-bootstrap-docs
       paths:
@@ -62,7 +66,11 @@ ownership:
           - jsconfig.json
           - tsconfig.json
           - tsconfig.electron.json
+          - vitest.config.mts
+          - vitest.data-workflows.config.mts
           - playwright.config.ts
+          - playwright.branding.config.ts
+          - playwright.closure-download.config.ts
           - playwright.dataset-lists.config.ts
           - playwright.result-preview.config.ts
           - config/docs-capture/**
@@ -102,6 +110,7 @@ coverage:
     - README_CN.md
     - .docpact/**
     - docs/agents/repo-validation.md
+    - docs/agents/dependency-maintenance.md
     - docs/agents/repo-architecture.md
     - docs/agents/browser-support-contract.md
     - docs/agents/i18n-language-delivery-goal.md
@@ -124,6 +133,10 @@ coverage:
     - docs/plans/i18n/**
     - docs/plans/i18n-*/**
     - .github/PULL_REQUEST_TEMPLATE/*.md
+    - index.html
+    - vite.config.mts
+    - vitest.config.mts
+    - vitest.data-workflows.config.mts
     - config/**
     - src/**
     - vendor/study-renderer/**
@@ -144,6 +157,8 @@ coverage:
     - tsconfig.json
     - tsconfig.electron.json
     - playwright.config.ts
+    - playwright.branding.config.ts
+    - playwright.closure-download.config.ts
     - playwright.dataset-lists.config.ts
     - playwright.result-preview.config.ts
     - config/docs-capture/**
@@ -158,6 +173,8 @@ coverage:
     - .husky/pre-push
     - .github/workflows/**
     - .github/dependabot.yml
+    - scripts/branding/**
+    - scripts/edgeone/**
     - scripts/docpact
     - scripts/docpact-gate.js
     - scripts/test-runner.cjs
@@ -204,10 +221,18 @@ routing:
         - docs/agents/dependency-maintenance.md
     page-ui:
       paths:
+        - index.html
+        - vite.config.mts
         - config/routes.ts
+        - src/App.tsx
+        - src/main.tsx
+        - src/app/**
         - src/app.tsx
+        - src/features/**
         - src/pages/**
         - src/components/**
+        - src/lib/**
+        - src/styles/**
         - src/wrappers/**
         - src/locales/**
         - src/services/general/localeRegistry.ts
@@ -228,8 +253,11 @@ routing:
     oauth-authorization:
       paths:
         - config/routes.ts
+        - src/app/router.tsx
         - public/edgeone.json
         - public/oauth-consent-bridge.*
+        - src/features/oauth/**
+        - src/features/account/OAuthConnectionsSection.tsx
         - src/pages/OAuth/**
         - src/pages/Account/OAuthConnections.tsx
         - src/services/auth/oauth.ts
@@ -541,6 +569,12 @@ rules:
         kind: editor-module-resolution
       - path: tsconfig*.json
         kind: typecheck-config
+      - path: index.html
+        kind: spa-entry
+      - path: vite.config.mts
+        kind: bundler-config
+      - path: vitest*.config.mts
+        kind: test-runner-config
       - path: scripts/oxlint-plugin-tiangong.mjs
         kind: lint-plugin
     requiredDocs:
@@ -589,6 +623,14 @@ rules:
     triggers:
       - path: docs/agents/i18n-language-delivery-goal.md
         kind: goal-template
+      - path: src/app/layout/AppShell.tsx
+        kind: locale-selector
+      - path: src/app/providers/AppIntlProvider.tsx
+        kind: locale-runtime
+      - path: src/features/auth/AuthChrome.tsx
+        kind: locale-selector
+      - path: src/components/shared/LangTextInput.tsx
+        kind: content-language-ui
       - path: src/components/RightContent/index.tsx
         kind: locale-selector
       - path: src/pages/User/Login/Components/LoginTopActions.tsx
@@ -647,6 +689,8 @@ rules:
     triggers:
       - path: config/browserSupport.ts
         kind: browser-policy
+      - path: vite.config.mts
+        kind: compiler-policy
       - path: config/plugins/babelTargets.ts
         kind: compiler-policy
       - path: config/config.ts
@@ -675,6 +719,22 @@ rules:
     scope: repo
     repo: next
     triggers:
+      - path: index.html
+        kind: spa-entry
+      - path: vite.config.mts
+        kind: bundler-config
+      - path: src/App.tsx
+        kind: app-runtime
+      - path: src/main.tsx
+        kind: app-runtime
+      - path: src/app/**
+        kind: app-runtime
+      - path: src/features/**
+        kind: page-ui
+      - path: src/lib/**
+        kind: shared-ui
+      - path: src/styles/**
+        kind: app-runtime
       - path: config/routes.ts
         kind: route-tree
       - path: config/config.ts
@@ -684,6 +744,8 @@ rules:
         kind: retired-compiler-config
       - path: config/browserSupport.ts
         kind: browser-policy
+      - path: vite.config.mts
+        kind: compiler-policy
       - path: config/plugins/babelTargets.ts
         kind: compiler-policy
       - path: config/defaultSettings.ts
@@ -772,10 +834,16 @@ rules:
     triggers:
       - path: config/routes.ts
         kind: oauth-route
+      - path: src/app/router.tsx
+        kind: oauth-route
       - path: public/edgeone.json
         kind: oauth-edge-rewrite
       - path: public/oauth-consent-bridge.*
         kind: oauth-hash-bridge
+      - path: src/features/oauth/**
+        kind: oauth-consent-ui
+      - path: src/features/account/OAuthConnectionsSection.tsx
+        kind: oauth-grant-ui
       - path: src/pages/OAuth/**
         kind: oauth-consent-ui
       - path: src/pages/Account/OAuthConnections.tsx
@@ -822,6 +890,8 @@ rules:
     triggers:
       - path: config/branding.ts
         kind: app-branding
+      - path: config/brandPalette.ts
+        kind: app-branding
       - path: config/brandProfile.ts
         kind: app-branding
       - path: config/brandAssets.ts
@@ -830,7 +900,13 @@ rules:
         kind: app-branding
       - path: src/locales/brandMessages.ts
         kind: app-branding
+      - path: src/styles/atlas.css
+        kind: app-branding
+      - path: src/styles/globals.css
+        kind: app-branding
       - path: scripts/branding/**
+        kind: packaging
+      - path: scripts/edgeone/**
         kind: packaging
       - path: electron-builder.json
         kind: packaging
@@ -898,7 +974,13 @@ rules:
         kind: editor-module-resolution
       - path: tsconfig*.json
         kind: typecheck-gate
+      - path: vitest*.config.mts
+        kind: test-gate
       - path: playwright.config.ts
+        kind: semantic-e2e-config
+      - path: playwright.branding.config.ts
+        kind: semantic-e2e-config
+      - path: playwright.closure-download.config.ts
         kind: semantic-e2e-config
       - path: playwright.dataset-lists.config.ts
         kind: semantic-e2e-config
@@ -1036,6 +1118,12 @@ rules:
     triggers:
       - path: src/services/lcaReleases/**
         kind: release-read-service
+      - path: src/features/data-processing/**
+        kind: calculation-bundle-ui
+      - path: src/features/display/LcaReleaseReadPanel.tsx
+        kind: release-read-ui
+      - path: src/features/display/PublishedResultsPage.tsx
+        kind: release-read-ui
       - path: src/components/LcaReleaseReadPanel/**
         kind: release-read-ui
       - path: src/pages/DataProcessing/CalculationBundlePanel.tsx
@@ -1074,6 +1162,14 @@ rules:
         kind: domain-ui
       - path: src/services/lca/**
         kind: domain-ui
+      - path: src/components/flow-canvas/**
+        kind: domain-ui
+      - path: src/features/datasets/lifecyclemodels/**
+        kind: domain-ui
+      - path: src/features/datasets/processes/ProcessAnalysisPage.tsx
+        kind: domain-ui
+      - path: src/features/shell-widgets/LcaTaskCenterDrawer.tsx
+        kind: domain-ui
       - path: src/components/LcaTaskCenter/**
         kind: domain-ui
       - path: src/pages/Processes/Analysis/**
@@ -1108,6 +1204,12 @@ rules:
     scope: repo
     repo: next
     triggers:
+      - path: src/features/review/**
+        kind: domain-ui
+      - path: src/features/manage-system/**
+        kind: domain-ui
+      - path: src/features/teams/**
+        kind: domain-ui
       - path: src/pages/Review/**
         kind: domain-ui
       - path: src/pages/ManageSystem/**

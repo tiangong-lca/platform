@@ -445,17 +445,15 @@ export function ReviewQueuePanel({
       return true;
     } catch {
       toast.error(
-        intl.formatMessage(
-          current.role === 'admin'
-            ? {
-                id: 'component.rejectReview.error',
-                defaultMessage: 'Failed to reject, please try again!',
-              }
-            : {
-                id: 'pages.review.simpleDecision.error',
-                defaultMessage: 'Unable to submit the review decision.',
-              },
-        ),
+        current.role === 'admin'
+          ? intl.formatMessage({
+              id: 'component.rejectReview.error',
+              defaultMessage: 'Failed to reject, please try again!',
+            })
+          : intl.formatMessage({
+              id: 'pages.review.simpleDecision.error',
+              defaultMessage: 'Unable to submit the review decision.',
+            }),
       );
       return false;
     }

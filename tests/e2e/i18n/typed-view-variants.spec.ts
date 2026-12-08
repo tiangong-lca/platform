@@ -474,7 +474,7 @@ async function expectNativeOptionsRemainHorizontal(page: Page, tableRoot: Locato
         .filter(
           ({ bounds, icon }) =>
             isVisible(icon) &&
-            Boolean(icon.closest('.ant-pro-table-list-toolbar-setting-item')) &&
+            Boolean(icon.closest('button, [role="button"]')) &&
             bounds.y + bounds.height / 2 < tableBounds.y,
         )
         .map(({ bounds, svgIndex }) => ({

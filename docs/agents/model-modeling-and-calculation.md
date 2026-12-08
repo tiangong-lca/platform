@@ -17,9 +17,9 @@ checkPaths:
   - src/services/lifeCycleModels/**
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1559. Reviewed linked Process and Model identities used by canvas navigation.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed LifeCycleModels graph editor migrated from @antv/x6 to @xyflow/react v13 + Dagre in src/components/flow-canvas/** and src/features/datasets/lifecyclemodels/** with lossless json_tg.xflow compatibility and product-demand parity.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

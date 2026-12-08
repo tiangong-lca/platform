@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1559. Reviewed the distinction between canvas navigation and contribution-path computation.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed Process contribution-path analysis parity in src/features/datasets/processes/ProcessAnalysisPage.tsx using Recharts; domain analysis semantics and service boundaries remain unchanged.'
 ---
 
 # Contribution Path Analysis Design

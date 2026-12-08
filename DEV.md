@@ -26,16 +26,20 @@ checkPaths:
   - .ncurc.json
   - jsconfig.json
   - tsconfig*.json
-  - jest.config.cjs
+  - index.html
+  - vite.config.mts
+  - vitest*.config.mts
   - playwright.config.ts
+  - playwright.branding.config.ts
+  - playwright.closure-download.config.ts
   - playwright.dataset-lists.config.ts
   - playwright.result-preview.config.ts
   - config/docs-capture/**
+  - scripts/branding/**
+  - scripts/edgeone/**
   - scripts/e2e/**
   - scripts/release/**
-  - scripts/jest-sequencer.cjs
   - scripts/oxlint-plugin-tiangong.mjs
-  - scripts/test-runner.cjs
   - scripts/prepush-gate-receipt.cjs
   - scripts/typescript-native-parser.*
   - docker/e2e/**
@@ -46,9 +50,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: updated local bootstrap, dual-brand Tailwind v4 token preview/build notes, Vite 8 dev/build workflow, and Vitest 4 test commands after the SPA rewrite.'
 ---
 
 # Development Bootstrap
@@ -78,22 +82,19 @@ pnpm start:atlas       # ATLAS UI, existing non-production dev environment
 pnpm start:tiangong    # TianGong UI, same dev environment
 pnpm build:atlas      # selected web bundle in dist/
 pnpm build:tiangong   # replaces dist/ with the TianGong bundle
-pnpm dist:atlas --dir # local unpacked desktop build; publication disabled
 ```
 
-Run Umi dev/build/test commands serially in one checkout because they share generated files and caches. Use `PORT=<free-port> pnpm start:atlas` to choose another local port. Stop an earlier process before switching brands. A local preview does not need a Git tag, deployment, or a production configuration change.
+Run brand-switching builds serially in one checkout because `pnpm generate:brand-css` writes `src/styles/brand.generated.css` and `vite build` writes `dist/`. Use `PORT=<free-port> pnpm start:atlas` to choose another local port. Stop an earlier process before switching brands. A local preview does not need a Git tag, deployment, or a production configuration change.
 
-Edit `config/brands/atlas.json` or `tiangong.json` for localized titles, slogans, footer/legal links, light/dark theme, favicon, static manifest and desktop identity. ATLAS has independent four-locale product copy and a local application-home link; source and legal links retain their factual destinations. Existing `APP_LIGHT_PRIMARY`, `APP_DARK_PRIMARY`, `APP_LIGHT_LOGO`, `APP_DARK_LOGO`, `APP_FAVICON`, `APP_TITLE_<LOCALE>` and `APP_LOGIN_SUBTITLE_<LOCALE>` overrides take precedence over the selected profile. Restart/rebuild after changing build-time settings.
+Edit `config/brands/atlas.json` or `tiangong.json` for localized titles, slogans, footer/legal links, light/dark theme, favicon, static manifest and desktop identity. ATLAS uses warm gold (`#765A12` light / `#E8BC47` dark), warm paper (`#F7F5EF`), deep navy (`#061629`), and `2px` sharp radius via `src/styles/atlas.css` and `scripts/branding/generate-brand-css.mjs`, while TianGong uses its violet palette (`#5C246A` / `#9e3ffd`). Existing `APP_LIGHT_PRIMARY`, `APP_DARK_PRIMARY`, `APP_LIGHT_LOGO`, `APP_DARK_LOGO`, `APP_FAVICON`, `APP_TITLE_<LOCALE>` and `APP_LOGIN_SUBTITLE_<LOCALE>` overrides take precedence over the selected profile. Restart/rebuild after changing build-time settings.
 
-Both brands default to native ProLayout `mix` with `splitMenus`: scopes appear across the desktop header and the active scope's objects occupy the sidebar. Supporting Data is a collapsible menu-only group with the native ProjectOutlined icon; its nested entries retain their original route icons and order (Flow Properties, Unit Groups, Sources, Contacts), and existing routes stay intact. It starts expanded in each data scope and can be manually collapsed. Scope links retain the current available object type, and a nonempty `tid` keeps the existing tgdata/codata-only navigation context. Welcome and Account have no active-scope sidebar. The top menu starts at the main content region boundary and follows native sidebar expansion/collapse; the collapsed logo column shows only the logo. Tools/account stay in the native header; mobile navigation uses the native complete-menu drawer. `APP_LAYOUT=side|top|mix` overrides the profile and enables split menus only for `mix`. Atlas's sidebar account/tool styles remain available with the `side` override.
-
-`APP_BRAND=atlas` selects Ant Design's standard dark top and side menus in both page modes, with component tokens, split login and task-oriented welcome. Navigation stays `#001529` with white title/selected text and translucent white ordinary text; the content area and non-menu overlays still follow the light/dark page setting. The brand JSON `layout` config also accepts `siderWidth`, `fixedHeader`, `fixSiderbar`, `contentWidth` (top only) and native `menuProps`; Atlas selects `menuProps.theme=dark`. Each theme mode can supply `tokens`, `components` and `layoutTokens` (ProLayout header, sider and pageContainer tokens). The resolved Ant Design theme is applied at startup and after light/dark switches, including layout-free routes. Atlas reapplies native Menu popup/submenu tokens below ProLayout's side and header Menu providers, keeping collapsed and overflow navigation dark while other overlays retain the page mode. Existing primary overrides drive the native selected-menu background as well as page interactions; existing logo overrides keep their precedence. Edit per-mode profile tokens for broader customization without adding palette environment variables.
+Both brands share the Tailwind v4 + Radix `AppShell` layout (`src/app/layout/AppShell.tsx`): data scopes appear across the desktop header and the active scope's objects occupy the collapsible left sidebar with a Supporting Data group (Flow Properties, Unit Groups, Sources, Contacts). Scope links retain the current available object type, and a nonempty `tid` keeps the existing tgdata/codata-only navigation context. Welcome and Account have no active-scope sidebar; mobile navigation opens a Radix Sheet drawer.
 
 `presentation.login` selects `standard|split`, and `presentation.welcome` selects `overview|workspace`. Optional `presentation.navigationTitle` gives navigation a short label while localized product titles remain available to page consumers. Presentation copy must cover every supported locale. Layout variants only compose the shared auth forms and existing business routes; they do not select permissions or datasets. Atlas workspace omits TianGong's promotional counters instead of claiming them as Atlas statistics. Dataset source labels, TIDAS descriptions and legal/operator identities retain their actual attribution.
 
-Brand settings are build inputs. Build once for each brand before uploading static assets; changing a hosting environment variable after a manual upload does not rewrite the uploaded bundle. For local visual proof, build with `APP_BRAND=<brand> REACT_APP_ENV=qualification pnpm build`, serve that bundle on loopback, then run `E2E_BRAND=<brand> E2E_QUALIFICATION=true E2E_EXTERNAL_SERVER=true E2E_BASE_URL=http://127.0.0.1:<port> pnpm exec playwright test --config=playwright.branding.config.ts`. This suite uses only the existing semantic backend simulator and is not hosted/release qualification. Ordinary `pnpm start:atlas` retains the configured dev backend for user preview.
+Brand settings are build inputs. Build once for each brand before uploading static assets; changing a hosting environment variable after a manual upload does not rewrite the uploaded bundle. For local visual proof, run `E2E_BRAND=<brand> APP_BRAND=<brand> E2E_QUALIFICATION=true pnpm exec playwright test --config=playwright.branding.config.ts`. This suite uses only the existing semantic backend simulator and is not hosted/release qualification. Ordinary `pnpm start:atlas` retains the configured dev backend for user preview.
 
-`pnpm dist` and `pnpm dist:atlas` use the local packaging adapter with `--publish never`. Brand-specific desktop outputs are named distinctly; ATLAS has its own application identity and icon resources. Formal `Build/release` publication builds both TianGong and Atlas separately from the same qualified `release_head`. Atlas web publication targets only `atlas-lca-platform` / `makers-dtpthotshhpt`; desktop publication remains TianGong-only. Local preview/packaging never publishes. Exact Atlas destination checks, production publication receipts and recovery policy are owned by `docs/agents/prepush-gate-policy.md`.
+Electron desktop packaging is deferred in the initial Vite SPA rewrite while `electron/` source remains preserved on disk. Formal `Build/release` web publication builds both TianGong and Atlas separately from the same qualified `release_head`. Atlas web publication targets only `atlas-lca-platform` / `makers-dtpthotshhpt`. Exact Atlas destination checks, production publication receipts and recovery policy are owned by `docs/agents/prepush-gate-policy.md`.
 
 ### Atlas release recovery
 
@@ -122,7 +123,7 @@ corepack enable
 pnpm install --frozen-lockfile
 ```
 
-`pnpm install --frozen-lockfile` installs the exact dependency graph from the committed `pnpm-lock.yaml`. The project keeps pnpm's isolated linker and exposes only the narrow `@babel/*` and `umi` compatibility patterns recorded in `pnpm-workspace.yaml`; do not broaden them or enable `shamefully-hoist`. Narrow overrides collapse Umi's published React 18 / antd 4 / ProComponents 2 fallback metadata to the repository's one reviewed React 19 / antd 6 / ProComponents 3 generation. Run a non-frozen `pnpm install` only when intentionally changing dependencies, and commit the resulting lockfile update.
+`pnpm install --frozen-lockfile` installs the exact dependency graph from the committed `pnpm-lock.yaml`. The project keeps pnpm's isolated linker (`pnpm-workspace.yaml`); do not enable `shamefully-hoist`. Run a non-frozen `pnpm install` only when intentionally changing dependencies, and commit the resulting lockfile update.
 
 The direct development browser harness uses `@playwright/test` `1.65.0`. Install its browser engines only when using `pnpm e2e:dev` or `pnpm test:e2e:i18n` directly on the host:
 
@@ -175,7 +176,7 @@ If no push will occur and a standalone handoff needs final evidence, run `pnpm d
 | run an exact committed release candidate | `pnpm e2e:release <release options>` |
 | resume one exact pre-fixture failure | `pnpm e2e:release:resume` (no arguments) |
 | clean project-owned release E2E runtime state | `pnpm e2e:env:clean` (`--purge-images` is opt-in) |
-| focused Jest suite | `pnpm test:ci <jest-args>` |
+| focused Vitest suite | `pnpm test:ci <vitest-args>` |
 | data workflow unit proof | `pnpm test:data-workflows:unit` |
 | focused live data workflow | `pnpm test:workflows --<workflow> <workflow-args>` |
 | live API smoke workflows | `pnpm test:api:smoke <workflow-args>` |
@@ -224,15 +225,11 @@ Every owned GitHub Actions pnpm bootstrap uses the repository-reviewed, peeled e
 
 `pnpm lint` runs Oxlint, Prettier verification, and the native TypeScript 7 web typecheck. Oxlint owns unused and deprecated API correctness; the repo-local `tiangong/no-invalid-this` plugin preserves the legacy strict-context rule that Oxlint does not yet provide natively. Prettier owns formatting only and does not organize imports.
 
-The qualified production bundle remains Umi's current Webpack path followed by the repo-owned TypeScript checks. Do not enable the optional Umi/Mako `forkTSChecker` path until its dependencies are proved compatible with TypeScript 7; the TypeScript 7 package's CommonJS root intentionally does not expose the legacy JavaScript Compiler API that this optional path currently expects.
+The qualified production bundle is built with Vite `8.3.5` (`pnpm build`) plus native TypeScript 7 checking (`pnpm tsc`).
 
-The UI dependency track is exact-pinned to React/React DOM `19.3.1`, antd `6.6.6`, icons `6.3.4`, and ProComponents `3.1.14-6`. Umi `4.7.33` supplies the single global ConfigProvider and App; `src/app.tsx` owns initial/dynamic theme synchronization, while `src/contexts/AntdAppContext.tsx` registers its feedback API for non-component callers. Do not restore antd 5 render patches, split ProComponents packages, static `message`/`Modal`/`notification` calls, or legacy component-member APIs. `skipLibCheck: true` remains only because the exact ProComponents prerelease still publishes invalid external declaration references; web source remains strict and must pass `pnpm tsc`.
+The UI dependency track is pinned to React/React DOM `19.3.1`, Vite `8.3.5`, Tailwind CSS `4.3.5`, `radix-ui` `1.6.7`, React Router `8.5.3`, `@xyflow/react` `13.0.3`, `recharts` `3.11.3`, and `sonner` `2.0.8`. Umi, Ant Design, ProComponents, `@antv/x6`, and Jest are retired from runtime and tests.
 
-The reviewed test and packaging majors are Jest / `jest-environment-jsdom` / `@jest/test-sequencer` `30.5.2`, `@testing-library/jest-dom` `7.0.1`, Electron `44.1.0`, and `npm-check-updates` `23.1.0`. Jest 30 proof must preserve the explicit test inventory and slow-first sequencer, Electron publication remains on the four supported 64-bit targets, and the package manifest's canonical GitHub repository metadata must remain available to electron-builder from both normal checkouts and Git worktrees.
-
-`pnpm test` still discovers and executes the complete Jest inventory. The repository sequencer starts the three known process-heavy suites first, while preserving Jest's normal ordering within the remaining group. The pre-push receipt contract builds one reusable seed and gives every test its own copied repository and bare remote; never share mutable Git state between cases.
-
-On macOS, the Jest child process disables V8 concurrent recompilation and Maglev after the documented Node 24 `ClearStaleLeftTrimmedPointerVisitor` crash reproduced while those optimization tiers were active. The unit stage also keeps its 25% worker pool with Jest's `512MB` idle-memory recycle boundary, so the mitigation does not turn the complete suite into a serial run.
+The test runner is Vitest `4.1.12` (`@vitest/coverage-v8` `4.1.12`, `@testing-library/jest-dom` `^7.0.1`, `jsdom`, and `npm-check-updates` `^23.1.0`). `pnpm test` executes the complete Vitest inventory; `pnpm test:coverage && pnpm test:coverage:assert-full` enforces 100.00% statements/branches/functions/lines across all tracked `src/` files. The pre-push receipt contract builds one reusable seed and gives every test its own copied repository and bare remote; never share mutable Git state between cases.
 
 For the normal deterministic flow, select browser evidence before `release:to-dev`, while the relevant business/fix PR is still open. When the change risk warrants it, dispatch `i18n-semantic-e2e.yml` for that PR branch or exact SHA; it always runs the credential-free hermetic qualification, including the complete Chromium route/view matrix and Firefox/WebKit critical scenarios, so a failure can be fixed on the same PR. The bounded ordinary dependency PR job also runs canonical synthetic qualification; its source/resource/artifact boundary lives in [dependency maintenance](docs/agents/dependency-maintenance.md). Browser proof remains separate from release proof.
 
@@ -313,9 +310,9 @@ Both release commands default to read-only planning when `--apply` is omitted. `
 - before any create, authenticated E2E writes a UUID-scoped `codex-e2e` intent ledger; before any delete, it must read the production row and verify the UUID, authenticated owner, and exact marker coverage for all five multilingual fields across every registry authoring language
 - use one protected `E2E_RECOVERY_LEDGER_PATH` per active invocation; recovery may proceed from the external copy alone after a crash, but a primary ledger without the configured recovery copy fails closed so a stale teardown cannot adopt another run
 - teardown deletes only the verified exact-ID rows, records created/cleaned counts, and must prove `created=cleaned` and `leaked=0`
-- shared Header language switching uses Umi `SelectLang` with `reload={false}`; semantic proof must retain the same document identity while refreshing locale-dependent state and reject a delayed old-locale reference response
+- shared Header and Login language switching use `AppIntlProvider` in place without reloading the document; semantic proof retains the same document identity while refreshing locale-dependent state and rejects delayed old-locale reference responses
 - never persist or upload credentials, auth state, screenshots, traces, or video; the digest-bound semantic evidence contains assertions and non-secret digests only
-- prefer `pnpm test:ci <jest-args>` over stacking flags after `pnpm test`
+- prefer `pnpm test:ci <vitest-args>` for focused runs
 - use `pnpm test:workflows --processes:create --frontend-url <url> --supabase-url <url> --supabase-publishable-key <key>` for one live data workflow script; use `--processes:all` or `--teams:all` when a full workflow suite is needed
 - run `pnpm test:api:smoke <workflow-args>` only with a target Supabase environment and configured test users; inspect its summary because child workflow failures are reported without making the command exit non-zero
 - ordinary local pushes run the Husky pre-push hook, which runs `pnpm docpact:gate` first and `pnpm prepush:gate` last; main-semantic pushes additionally run static `release:preflight`. No-update and raw deletion-only pushes skip gates, normal exact-branch `HEAD` refspecs are accepted, and every other ineligible checked ref shape fails before Docpact/full tests. Only the deterministic release commands may select the exact release-candidate or immutable-promotion profile, which validates its generated branch/state/path identity and runs Docpact plus static preflight without the full gate
@@ -332,7 +329,7 @@ Both release commands default to read-only planning when `--apply` is omitted. `
 - active locale commands and clean-runner proof must pass with `.local/**confirmation*` absent; historical reviewer forms and identity remain outside Git and GitHub
 - a successful managed push leaves no retry receipt; only a non-zero transport result after both hook gates passed activates the ignored, one-hour, exact-intent receipt used by argument-free `pnpm push:retry`
 - a raw `git push` still runs the hook but cannot create that bounded recovery receipt; never invoke `git push --no-verify` or `HUSKY=0` manually
-- run `pnpm test:ci`, coverage commands, and `pnpm prepush:gate` serially because they regenerate shared `.umi-test` state; do not add broad test/coverage runs around a full gate that already contains coverage
+- run coverage commands and `pnpm prepush:gate` serially; do not add broad test/coverage runs around a full gate that already contains coverage
 
 ## If You Need More Than This File
 

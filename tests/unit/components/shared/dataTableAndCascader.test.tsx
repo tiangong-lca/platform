@@ -92,7 +92,7 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     expect(onPageChange).toHaveBeenCalledWith(1, 10);
     await user.click(screen.getByRole('button', { name: 'Next page' }));
     expect(onPageChange).toHaveBeenCalledWith(3, 10);
-    await user.click(screen.getByRole('combobox', { name: 'Page size' }));
+    await user.click(screen.getByRole('combobox', { name: 'Results per page' }));
     await user.click(screen.getByRole('option', { name: '20 / page' }));
     expect(onPageChange).toHaveBeenCalledWith(1, 20);
 

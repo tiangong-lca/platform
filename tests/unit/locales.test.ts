@@ -56,6 +56,7 @@ type AuditSummary = {
   activeDynamicKeyCount: number;
   activeStaticKeyCount: number;
   canonicalCandidateKeyCount: number;
+  enforceable?: boolean;
   reservedKeyCount: number;
   violationCount: number;
   violationCounts: {
@@ -277,25 +278,10 @@ describe('locale bundle baseline', () => {
       ),
     ).toBe(true);
 
-    // shortcut: during the Phases 1-6 SPA rewrite, pages are migrated incrementally so
-    // docs/plans/i18n-de-DE/manifest.json & dynamic-families.json callsites lag until Phase 7.
-    // Keep all 12 static/catalog/ICU/defaultMessage invariants strictly enforced here; restore
-    // `--mode enforce --check` and refresh the manifest in Phase 7 after all domain pages land.
-    const audit = runAudit('--mode', 'report');
-    expect(audit.summary.violationCounts).toMatchObject({
-      scanErrors: 0,
-      invalidIcuMessages: 0,
-      dynamicRegistryErrors: 0,
-      unsupportedSyntax: 0,
-      localeModuleDrift: 0,
-      duplicateLocaleKeys: 0,
-      oneSidedKeys: 0,
-      missingActiveIds: 0,
-      multipleDefaultMessageConflicts: 0,
-      defaultMessageVsEnglish: 0,
-      placeholderMismatches: 0,
-      reservedDynamicFallbacks: 0,
-    });
+    const audit = runAudit('--mode', 'enforce', '--check');
+    expect(audit.summary.enforceable).toBe(true);
+    expect(audit.summary.violationCount).toBe(0);
+    expect(audit.staleManifest).toBe(false);
 
     const manifest = JSON.parse(
       fs.readFileSync('docs/plans/i18n-de-DE/manifest.json', 'utf8'),

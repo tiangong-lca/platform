@@ -1,5 +1,6 @@
 import type { Edge, Node } from '@xyflow/react';
 
+import { CANONICAL_CONTENT_LANGUAGE } from '@/services/general/contentLanguageRegistry';
 import type {
   LifeCycleModelEdgeData,
   LifeCycleModelGraphData,
@@ -80,7 +81,7 @@ function extractEndpointExtra(
 
 export function xflowToReactFlow(
   graph: Partial<LifeCycleModelGraphData> | null | undefined,
-  lang = 'en',
+  lang: string = CANONICAL_CONTENT_LANGUAGE,
 ): { nodes: FlowProcessNode[]; edges: FlowExchangeEdge[] } {
   const rawNodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
   const rawEdges = Array.isArray(graph?.edges) ? graph.edges : [];

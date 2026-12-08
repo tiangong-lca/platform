@@ -154,6 +154,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   const deepLinkVersion = searchParams.get('version') ?? '';
   const deepLinkRequired =
     resolveRouteViewState('dataset-required', searchParams.get('required')) === 'required';
+  const deepLinkMode = resolveRouteViewState('dataset-drawer-mode', searchParams.get('mode'));
 
   const currentLangRef = useRef(lang);
   const requestEpochRef = useRef(0);
@@ -207,15 +208,19 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   }, [classificationCategory, lang]);
 
   useEffect(() => {
-    if (dataSource === 'my' && deepLinkId && deepLinkVersion) {
-      setFormState({
-        action: 'edit',
-        id: deepLinkId,
-        version: deepLinkVersion,
-        required: deepLinkRequired,
-      });
+    if (deepLinkId && deepLinkVersion) {
+      if (dataSource === 'my' && deepLinkMode === 'edit') {
+        setFormState({
+          action: 'edit',
+          id: deepLinkId,
+          version: deepLinkVersion,
+          required: deepLinkRequired,
+        });
+      } else {
+        setViewTarget({ id: deepLinkId, version: deepLinkVersion });
+      }
     }
-  }, [dataSource, deepLinkId, deepLinkRequired, deepLinkVersion]);
+  }, [dataSource, deepLinkId, deepLinkMode, deepLinkRequired, deepLinkVersion]);
 
   const classificationFilters: DatasetClassificationFilterValue[] = useMemo(() => {
     const code = classificationSel.ids[classificationSel.ids.length - 1];
@@ -556,7 +561,13 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
               value={draftMode}
               onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}
             >
-              <SelectTrigger className='h-9 w-44 text-xs' aria-label='Search mode'>
+              <SelectTrigger
+                className='h-9 w-44 text-xs'
+                aria-label={intl.formatMessage({
+                  id: 'menu.list.search-list',
+                  defaultMessage: 'Search List',
+                })}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -583,7 +594,13 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                   setPage(1);
                 }}
               >
-                <SelectTrigger className='h-9 w-52 text-xs' aria-label='Workflow status'>
+                <SelectTrigger
+                  className='h-9 w-52 text-xs'
+                  aria-label={intl.formatMessage({
+                    id: 'pages.table.filter.all.workflowStatus',
+                    defaultMessage: 'All workflow statuses',
+                  })}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

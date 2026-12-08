@@ -24,7 +24,8 @@ checkPaths:
   - .ncurc.json
   - jsconfig.json
   - tsconfig*.json
-  - jest.config.cjs
+  - vite.config.mts
+  - vitest*.config.mts
   - playwright.config.ts
   - playwright.dataset-lists.config.ts
   - playwright.result-preview.config.ts
@@ -35,8 +36,6 @@ checkPaths:
   - tests/e2e/dataset-lists/**
   - .github/workflows/i18n-semantic-e2e.yml
   - tests/**
-  - scripts/test-runner.cjs
-  - scripts/jest-sequencer.cjs
   - scripts/oxlint-plugin-tiangong.mjs
   - scripts/prepush-gate-receipt.cjs
   - scripts/typescript-native-parser.*
@@ -44,9 +43,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Reviewed the current artifact and OAuth bridge test coverage for the explicit file route.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed complete SPA unit, component, service, data-workflow, script/config/i18n contract, and Chromium Playwright verification under Vitest 4 with 100% source coverage.'
 ---
 
 # Testing Execution State

@@ -522,7 +522,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                       }
                     >
                       <SelectTrigger aria-label='Location of supply'>
-                        <SelectValue placeholder='-' />
+                        <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {locationOptions.map((loc) => (
@@ -860,7 +860,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                   }
                 >
                   <SelectTrigger aria-label='Uncertainty distribution type'>
-                    <SelectValue placeholder='-' />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {UNCERTAINTY_DISTRIBUTION_OPTIONS.map((opt) => (
@@ -906,7 +906,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                 }
               >
                 <SelectTrigger aria-label='Data derivation type'>
-                  <SelectValue placeholder='-' />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {DATA_DERIVATION_OPTIONS.map((opt) => (

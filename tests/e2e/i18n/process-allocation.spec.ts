@@ -167,9 +167,9 @@ test('Process allocation survives deletion, batch editing and save/reopen', asyn
       ),
     );
     await page.reload({ waitUntil: 'domcontentloaded' });
-    const drawer = page.locator('.tg-process-drawer:visible');
+    const drawer = page.getByRole('dialog').last();
     await expect(drawer).toBeVisible();
-    await expect(drawer.locator('.ant-spin-spinning')).toHaveCount(0);
+    await expect(drawer.locator('[aria-busy="true"]')).toHaveCount(0);
     await expect(drawer.locator('textarea').first()).not.toBeEmpty();
     const tab = drawer.getByRole('tab', { name: 'Inputs and Outputs', exact: true });
     // The drawer's initial data/form remount can replace the tab during opening.

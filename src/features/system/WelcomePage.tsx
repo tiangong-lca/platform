@@ -321,7 +321,15 @@ export function WelcomePage() {
                 })}
               </video>
             ) : (
-              <Skeleton className='aspect-video w-full' />
+              <div className='bg-muted/40 flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border p-4'>
+                <Skeleton className='h-6 w-32' />
+                <span className='text-muted-foreground text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.welcome.carbonFootprintGuide.videoLoading',
+                    defaultMessage: 'Loading video...',
+                  })}
+                </span>
+              </div>
             )}
           </CardContent>
         </Card>
@@ -555,7 +563,7 @@ export function WelcomePage() {
   if (isWorkspaceBrand && copy) {
     return (
       <>
-        <div className='mx-auto flex max-w-6xl flex-col gap-8'>
+        <div data-testid='atlas-workspace' className='mx-auto flex max-w-6xl flex-col gap-8'>
           <title>{appTitle}</title>
           <section className='border-foreground border-b-2 pb-6'>
             <p className='text-primary text-xs font-semibold tracking-[0.16em] uppercase'>
@@ -589,7 +597,7 @@ export function WelcomePage() {
               </CardHeader>
               <CardContent>
                 <Button variant='outline' size='sm' asChild className='w-fit'>
-                  <Link to='/mydata/processes'>
+                  <Link data-testid='atlas-workspace-action' to='/mydata/processes'>
                     <FormattedMessage id='menu.mydata' defaultMessage='My Data' />
                     <ArrowRight className='size-3.5' />
                   </Link>
@@ -605,7 +613,7 @@ export function WelcomePage() {
               </CardHeader>
               <CardContent>
                 <Button variant='outline' size='sm' asChild className='w-fit'>
-                  <Link to='/mydata/models'>
+                  <Link data-testid='atlas-workspace-action' to='/mydata/models'>
                     <FormattedMessage id='menu.tgdata.models' defaultMessage='Models' />
                     <ArrowRight className='size-3.5' />
                   </Link>
@@ -620,7 +628,13 @@ export function WelcomePage() {
                 <CardDescription>{copy.guideDescription}</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant='outline' size='sm' onClick={openGuide} className='w-fit'>
+                <Button
+                  data-testid='atlas-workspace-action'
+                  variant='outline'
+                  size='sm'
+                  onClick={openGuide}
+                  className='w-fit'
+                >
                   <span>{guideEntryLabel}</span>
                   <ArrowRight className='size-3.5' />
                 </Button>

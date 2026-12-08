@@ -5,9 +5,7 @@ export type RouteViewStateRegistryId =
   | 'dataset-drawer-mode'
   | 'dataset-required'
   | 'team-action'
-  | 'data-processing-tab'
-  | 'national-carbon-screen'
-  | 'national-carbon-autoplay';
+  | 'data-processing-tab';
 
 type RouteViewStateVariant = {
   id: string;

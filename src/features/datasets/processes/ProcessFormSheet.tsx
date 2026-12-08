@@ -180,7 +180,7 @@ function ProcessSelect({
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
       >
         <SelectTrigger className='h-8 text-xs'>
-          <SelectValue placeholder='-' />
+          <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value='__empty__'>-</SelectItem>
@@ -606,7 +606,7 @@ export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetPr
                 }
               >
                 <SelectTrigger className='h-8 text-xs' aria-label='Process location'>
-                  <SelectValue placeholder='-' />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value='__empty__'>-</SelectItem>

@@ -379,7 +379,10 @@ export function LoginPage() {
     return (
       <div className='grid min-h-screen lg:grid-cols-12'>
         <title>{title}</title>
-        <section className='relative flex flex-col justify-between bg-[#061629] px-8 py-10 text-[#f7f5ef] lg:col-span-5 lg:px-12'>
+        <section
+          data-testid='atlas-introduction'
+          className='relative flex flex-col justify-between bg-[#061629] px-8 py-10 text-[#f7f5ef] lg:col-span-5 lg:px-12'
+        >
           <div className='flex items-center gap-3'>
             <img src={brandTheme.logo} alt={title} className='size-9 object-contain' />
             <span className='font-heading text-lg font-semibold tracking-wide'>
@@ -400,7 +403,9 @@ export function LoginPage() {
           </div>
 
           <div className='border-t border-[#354454] pt-4 text-xs tracking-wider text-[#b7c3cb] uppercase'>
-            {brandProfile.displayName} · TIDAS / ILCD
+            {brandProfile.displayName}
+            {' · '}
+            <span>TIDAS / ILCD</span>
           </div>
         </section>
 

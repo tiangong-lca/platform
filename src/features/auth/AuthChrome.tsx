@@ -24,6 +24,7 @@ export function AuthTopActions({ className }: { className?: string }) {
       <Button
         variant='ghost'
         size='icon-sm'
+        data-testid='login-dark-mode'
         onClick={toggleDarkMode}
         aria-label={intl.formatMessage({
           id: 'app.setting.pagestyle',
@@ -38,8 +39,9 @@ export function AuthTopActions({ className }: { className?: string }) {
           <Button
             variant='ghost'
             size='sm'
+            data-testid='login-language-frame'
             aria-label={intl.formatMessage({ id: 'navBar.lang', defaultMessage: 'Languages' })}
-            className='gap-1.5 px-2'
+            className='tg-global-language-selector tg-global-language-action gap-1.5 px-2'
           >
             <Globe className='size-4' />
             <span className='text-xs'>{locale}</span>

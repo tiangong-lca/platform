@@ -362,7 +362,7 @@ test('opens exact process results with readable names, units and a usable narrow
         const range = document.createRange();
         range.selectNodeContents(el);
         const text = range.getBoundingClientRect();
-        const body = el.closest('.ant-table-body')!.getBoundingClientRect();
+        const body = el.closest('[data-slot="table-container"], table')!.getBoundingClientRect();
         const cellBox = el.getBoundingClientRect();
         return (
           text.left >= Math.max(body.left, cellBox.left, 0) &&
@@ -378,9 +378,9 @@ test('opens exact process results with readable names, units and a usable narrow
   ] as const) {
     if (!cached) holdNames();
     // Keyboard activation keeps the pointer stationary throughout the page change.
-    await dialog.locator(`li.ant-pagination-item-${number}`).press('Enter');
-    const first = dialog.locator('tbody .ant-table-row td:first-child span').first();
-    await expect(dialog.locator('tbody .ant-table-row code').first()).toHaveText(
+    await dialog.getByRole('button', { name: String(number), exact: true }).press('Enter');
+    const first = dialog.locator('tbody tr td:first-child span').first();
+    await expect(dialog.locator('tbody tr code').first()).toHaveText(
       inventory[(number - 1) * 25].flow.id,
     );
     if (!cached) {
@@ -396,7 +396,7 @@ test('opens exact process results with readable names, units and a usable narrow
   expect(JSON.parse(await downloadResult('LCI', 'JSON'))).toEqual(rows.lci);
   await expect(page.getByRole('menu', { name: 'Export LCI', exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 1280, height: 960 });
-  await dialog.locator('.ant-drawer-body').evaluate((body) => (body.scrollTop = 0));
+  await dialog.evaluate((body) => (body.scrollTop = 0));
   await page.screenshot({
     path: testInfo.outputPath('process-lci-desktop.png'),
     animations: 'disabled',
@@ -405,17 +405,17 @@ test('opens exact process results with readable names, units and a usable narrow
   await expect
     .poll(() =>
       dialog
-        .locator('tbody .ant-table-row td')
+        .locator('tbody tr td')
         .first()
         .evaluate((el) => el.getBoundingClientRect().width),
     )
     .toBeGreaterThan(80);
   await completeAmount();
-  await dialog.locator('.ant-drawer-body').evaluate((body) => (body.scrollTop = 0));
+  await dialog.evaluate((body) => (body.scrollTop = 0));
   await expect
     .poll(() =>
       dialog
-        .locator('tbody .ant-table-row td:first-child span')
+        .locator('tbody tr td:first-child span')
         .first()
         .evaluate((summary) => {
           const range = document.createRange();

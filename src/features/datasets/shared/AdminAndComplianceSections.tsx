@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/select';
 import { ContactPickerDialog } from '@/features/datasets/contacts/ContactPickerDialog';
 import { SourcePickerDialog } from '@/features/datasets/sources/SourcePickerDialog';
+import { initVersion } from '@/services/general/data';
 import { getLang, getLangText } from '@/services/general/util';
 
 import { FormSectionCard, ViewFieldRow } from './DatasetFormShell';
@@ -151,7 +152,7 @@ export function AdminInfoFormSection({
           <Input
             id='admin-dataset-version'
             disabled={versionDisabled}
-            placeholder='01.01.000'
+            placeholder={initVersion}
             value={pub['common:dataSetVersion'] ?? ''}
             onChange={(event) =>
               onUpdate(
@@ -425,7 +426,7 @@ export function ComplianceFormSection({
           }
         >
           <SelectTrigger aria-label='Approval of overall compliance'>
-            <SelectValue placeholder='-' />
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {COMPLIANCE_OPTIONS.map((opt) => (

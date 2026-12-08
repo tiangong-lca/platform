@@ -230,7 +230,7 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                   }
                 >
                   <SelectTrigger aria-label='Publication type'>
-                    <SelectValue placeholder='-' />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {PUBLICATION_TYPE_OPTIONS.map((opt) => (

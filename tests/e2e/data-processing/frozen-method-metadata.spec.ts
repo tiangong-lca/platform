@@ -69,7 +69,7 @@ test('published process results retain frozen revisions and units', async ({
   );
   await page.goto(`${app}/#/tgdata/processes`);
   await page.getByRole('button', { name: 'profile', exact: true }).first().click();
-  const drawer = page.locator('.ant-drawer:visible').last();
+  const drawer = page.getByRole('dialog').last();
   await expect(drawer).toBeVisible();
   await drawer.getByRole('tab', { name: /LCIA/ }).click();
   const frozen = drawer.locator(

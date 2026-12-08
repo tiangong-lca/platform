@@ -746,7 +746,7 @@ export function LcaReleaseReadPanel({
   releaseRunId?: string;
 }) {
   const intl = useIntl();
-  const t = (id: string, defaultMessage: string) => intl.formatMessage({ id, defaultMessage });
+  const tr = (id: string, defaultMessage: string) => intl.formatMessage({ id, defaultMessage });
 
   const [release, setRelease] = useState<LcaReleaseProjection | null>(null);
   const [issue, setIssue] = useState<{ code: string; message: string } | null>(null);
@@ -796,7 +796,7 @@ export function LcaReleaseReadPanel({
     if (result.error || !result.data?.signedDownloadUrl) {
       setDownloadError(
         result.error?.message ??
-          t(
+          tr(
             'pages.dataProcessing.release.downloadExpired',
             'The secure download link could not be refreshed. Please retry.',
           ),
@@ -822,7 +822,7 @@ export function LcaReleaseReadPanel({
         <Alert variant={isEmpty ? 'default' : 'destructive'}>
           <AlertTitle>
             {isEmpty
-              ? t(
+              ? tr(
                   'pages.dataProcessing.release.empty',
                   'No canonical Model / Result Release is available for this Process. Legacy LCIA results remain separate.',
                 )
@@ -832,7 +832,7 @@ export function LcaReleaseReadPanel({
         <div>
           <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
             <RefreshCw className='size-3.5' />
-            {t('pages.dataProcessing.release.retry', 'Retry')}
+            {tr('pages.dataProcessing.release.retry', 'Retry')}
           </Button>
         </div>
       </div>
@@ -842,8 +842,8 @@ export function LcaReleaseReadPanel({
   if (!release) return null;
 
   const title = processId
-    ? t('pages.dataProcessing.release.processTitle', 'Process release')
-    : t('pages.dataProcessing.release.title', 'Model / Result Release');
+    ? tr('pages.dataProcessing.release.processTitle', 'Process release')
+    : tr('pages.dataProcessing.release.title', 'Model / Result Release');
 
   const unitProcess = datasetForRole(release.datasets, 'unit_process');
   const lifecycleModel = datasetForRole(release.datasets, 'lifecycle_model');
@@ -855,38 +855,38 @@ export function LcaReleaseReadPanel({
         <CardTitle className='text-base'>{title}</CardTitle>
         <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
           <RefreshCw className='size-3.5' />
-          {t('pages.dataProcessing.release.refresh', 'Refresh')}
+          {tr('pages.dataProcessing.release.refresh', 'Refresh')}
         </Button>
       </CardHeader>
       <CardContent className='flex flex-col gap-4'>
         <div className='grid gap-3 rounded-lg border p-3 sm:grid-cols-3'>
           <div>
             <div className='text-muted-foreground text-xs'>
-              {t('pages.dataProcessing.release.version', 'Release version')}
+              {tr('pages.dataProcessing.release.version', 'Release version')}
             </div>
             <div className='font-semibold'>{release.releaseVersion}</div>
           </div>
           <div>
             <div className='text-muted-foreground text-xs'>
-              {t('pages.dataProcessing.release.status', 'Status')}
+              {tr('pages.dataProcessing.release.status', 'Status')}
             </div>
             <div className='font-semibold'>{release.status}</div>
           </div>
           <div>
             <div className='text-muted-foreground text-xs'>
-              {t('pages.dataProcessing.release.readback', 'Readback')}
+              {tr('pages.dataProcessing.release.readback', 'Readback')}
             </div>
             <div className='font-semibold'>
               {release.readbackVerifiedAt
-                ? t('pages.dataProcessing.release.verified', 'Verified')
-                : t('pages.dataProcessing.release.pending', 'Pending')}
+                ? tr('pages.dataProcessing.release.verified', 'Verified')
+                : tr('pages.dataProcessing.release.pending', 'Pending')}
             </div>
           </div>
         </div>
 
         {release.blockers && release.blockers.length > 0 && (
           <Alert variant='destructive'>
-            <AlertTitle>{`${t('pages.dataProcessing.release.blockers', 'Blockers')}: ${release.blockers.join(', ')}`}</AlertTitle>
+            <AlertTitle>{`${tr('pages.dataProcessing.release.blockers', 'Blockers')}: ${release.blockers.join(', ')}`}</AlertTitle>
           </Alert>
         )}
 
@@ -894,19 +894,19 @@ export function LcaReleaseReadPanel({
           <dl className='grid gap-2 rounded-lg border p-3 text-xs'>
             <div className='flex flex-wrap gap-2'>
               <dt className='text-muted-foreground w-40 shrink-0'>
-                {t('pages.dataProcessing.release.runId', 'Release run ID')}
+                {tr('pages.dataProcessing.release.runId', 'Release run ID')}
               </dt>
               <dd className='font-mono break-all'>{release.releaseRunId}</dd>
             </div>
             <div className='flex flex-wrap gap-2'>
               <dt className='text-muted-foreground w-40 shrink-0'>
-                {t('pages.dataProcessing.release.manifestHash', 'Release manifest hash')}
+                {tr('pages.dataProcessing.release.manifestHash', 'Release manifest hash')}
               </dt>
               <dd className='font-mono break-all'>{release.releaseManifestHash ?? '-'}</dd>
             </div>
             <div className='flex flex-wrap gap-2'>
               <dt className='text-muted-foreground w-40 shrink-0'>
-                {t('pages.dataProcessing.release.artifactSetHash', 'Artifact set hash')}
+                {tr('pages.dataProcessing.release.artifactSetHash', 'Artifact set hash')}
               </dt>
               <dd className='font-mono break-all'>{release.artifactSetHash}</dd>
             </div>
@@ -991,7 +991,7 @@ export function LcaReleaseReadPanel({
                   onClick={() => void downloadArtifact(artifact, release.releaseVersion)}
                 >
                   <Download className='size-3.5' />
-                  {t('pages.dataProcessing.release.download', 'Download ZIP')}
+                  {tr('pages.dataProcessing.release.download', 'Download ZIP')}
                 </Button>
               </div>
             </div>

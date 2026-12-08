@@ -112,7 +112,7 @@ function SelectOptions({
         disabled={disabled}
       >
         <SelectTrigger className='h-8 text-xs'>
-          <SelectValue placeholder='-' />
+          <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value='__empty__'>-</SelectItem>
@@ -565,7 +565,7 @@ export function ProcessExchangeEditor({
                     }
                   >
                     <SelectTrigger className='h-8 text-xs' aria-label='Exchange location'>
-                      <SelectValue placeholder='-' />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value='__empty__'>-</SelectItem>
@@ -803,7 +803,6 @@ export function ProcessExchangeEditor({
                       <Input
                         className='h-8 text-xs'
                         aria-label={`Allocated fraction ${aIdx + 1}`}
-                        placeholder='%'
                         value={String(entry['@allocatedFraction'] ?? '')}
                         onChange={(e) =>
                           setDraft({
