@@ -1,13 +1,10 @@
-jest.mock('umi', () => ({
-  __esModule: true,
-}));
-
 import {
   DEFAULT_BROWSER_APP_LOCALE,
   getDocumentationUrl,
   getRuntimeLocale,
   normalizeRuntimeLocale,
   publishRuntimeIntlChange,
+  registerRuntimeLocaleProvider,
   rememberManualRuntimeLocale,
   MANUAL_LOCALE_STORAGE_KEY,
   resolveBrowserRuntimeLocale,
@@ -129,6 +126,16 @@ describe('runtimeLocale', () => {
     const unsubscribe = subscribeRuntimeIntlChange(listener, null);
     expect(() => unsubscribe()).not.toThrow();
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('uses a registered runtime locale provider by default and falls back when reset', () => {
+    registerRuntimeLocaleProvider({ getLocale: () => 'fr_CA' });
+    try {
+      expect(getRuntimeLocale()).toBe('fr-FR');
+    } finally {
+      registerRuntimeLocaleProvider({});
+    }
+    expect(getRuntimeLocale(undefined, { LANG: 'de_DE.UTF-8' })).toBe('de-DE');
   });
 
   it('prefers the Umi locale getter when it returns a supported locale', () => {

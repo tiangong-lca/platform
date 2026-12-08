@@ -1,4 +1,4 @@
-import type { Key } from 'react';
+export type DataRowKey = string | number | bigint;
 
 import {
   CONTENT_LANGUAGE_OPTIONS,
@@ -95,7 +95,7 @@ export async function guardLocaleMaterializedTableRequest<
 export type DataTabKey = 'tg' | 'co' | 'my' | 'te';
 
 export type VersionedDataRow = {
-  key?: Key;
+  key?: DataRowKey;
   id: string;
   version: string;
   modifiedAt: Date;

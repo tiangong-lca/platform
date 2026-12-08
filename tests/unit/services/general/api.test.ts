@@ -50,11 +50,6 @@ jest.mock('@/contexts/AntdAppContext', () => ({
   dispatchAntdAppAction: (action: any) => action({ message: mockAntdMessage }),
 }));
 
-jest.mock('umi', () => ({
-  __esModule: true,
-  getLocale: (...args: any[]) => mockGetLocale.apply(null, args),
-}));
-
 jest.mock('@/services/classifications/api', () => ({
   __esModule: true,
   getILCDClassification: (...args: any[]) => mockGetILCDClassification.apply(null, args),
@@ -81,7 +76,12 @@ jest.mock('@/services/general/util', () => {
 });
 
 import * as generalApi from '@/services/general/api';
+import { registerRuntimeLocaleProvider } from '@/services/general/runtimeLocale';
 import { FunctionRegion } from '@supabase/supabase-js';
+
+registerRuntimeLocaleProvider({
+  getLocale: (...args: any[]) => mockGetLocale.apply(null, args),
+});
 
 const deTeamMessages = require('@/locales/de-DE/pages_teams').default as Record<string, string>;
 const frTeamMessages = require('@/locales/fr-FR/pages_teams').default as Record<string, string>;

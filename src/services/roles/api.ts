@@ -2,8 +2,7 @@ import { supabase } from '@/services/supabase';
 import { addTeam } from '@/services/teams/api';
 import { getUserId, getUserIdByEmail } from '@/services/users/api';
 import { FunctionRegion } from '@supabase/supabase-js';
-import type { SortOrder } from 'antd/es/table/interface';
-import { resolveTableSort } from '../general/tableSort';
+import { resolveTableSort, type SortOrder } from '../general/tableSort';
 
 const SYSTEM_TEAM_ID = '00000000-0000-0000-0000-000000000000';
 

@@ -18,7 +18,6 @@ import {
 } from '@/services/taskCenter/sessionGuard';
 import { normalizeTidasPackageExportErrorMessage } from '@/services/tidasPackage/exportErrors';
 import { FunctionRegion } from '@supabase/supabase-js';
-import type { SortOrder } from 'antd/es/table/interface';
 import { getILCDClassification, getILCDFlowCategorizationAll } from '../classifications/api';
 import { genFlowName } from '../flows/util';
 import {
@@ -38,7 +37,7 @@ import {
   TRANSLATION_SOURCE_CONTENT_LANGUAGE,
 } from './contentLanguageRegistry';
 import { getRuntimeLocale } from './runtimeLocale';
-import { resolveAllVersionsSort } from './tableSort';
+import { resolveAllVersionsSort, type SortOrder } from './tableSort';
 import { sortDataSetVersionRows } from './version';
 
 const NO_TEAM_MESSAGE_ID = 'teams.modal.noTeam.title';

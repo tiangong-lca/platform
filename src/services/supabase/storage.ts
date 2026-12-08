@@ -1,5 +1,3 @@
-import { GetProp, UploadFile, UploadProps } from 'antd';
-import path from 'path';
 import { v4 } from 'uuid';
 import { supabase } from '../supabase';
 import { supabaseStorageBucket } from '../supabase/key';
@@ -7,9 +5,30 @@ import { isStorageObjectKey, resolveFileLocator } from './fileLocator';
 
 const imageExtensions = ['.jpeg', '.jpg', '.png', '.gif', '.bmp', '.webp', '.svg'];
 
-export type FileType = Parameters<GetProp<UploadProps, 'beforeUpload'>>[0];
+export type FileType = File & { uid?: string };
 
-export const getBase64 = (file: FileType): Promise<string> =>
+export type StorageUploadFileStatus = 'error' | 'done' | 'uploading' | 'removed';
+
+export type StorageUploadFile = {
+  uid: string;
+  name: string;
+  status?: StorageUploadFileStatus;
+  url?: string;
+  thumbUrl?: string;
+  preview?: string;
+  type?: string;
+  size?: number;
+};
+
+function getFileExtension(input: string): string {
+  const normalized = input.replace(/\\/g, '/');
+  const slashIndex = normalized.lastIndexOf('/');
+  const base = slashIndex >= 0 ? normalized.slice(slashIndex + 1) : normalized;
+  const dotIndex = base.lastIndexOf('.');
+  return dotIndex > 0 ? base.slice(dotIndex) : '';
+}
+
+export const getBase64 = (file: Blob): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -17,12 +36,12 @@ export const getBase64 = (file: FileType): Promise<string> =>
     reader.onerror = (error) => reject(error);
   });
 
-export const isImage = (file: UploadFile) => {
-  return imageExtensions.includes(path.extname(file.name).toLowerCase());
+export const isImage = (file: Pick<StorageUploadFile, 'name'>) => {
+  return imageExtensions.includes(getFileExtension(file.name).toLowerCase());
 };
 
 export type FilePreviewState = 'unchecked' | 'resolved' | 'unavailable' | 'unsupported';
-export type StorageFilePreview = UploadFile & {
+export type StorageFilePreview = StorageUploadFile & {
   previewState?: FilePreviewState;
   previewError?: 'permission' | 'not-found' | 'transport' | 'unknown';
 };
@@ -30,7 +49,7 @@ export type StorageFilePreview = UploadFile & {
 // A completed thumbnail is created only after downloading Blob bytes and always has a URL.
 export type StorageFileThumbnail =
   | (StorageFilePreview & { status: 'done'; thumbUrl: string })
-  | (StorageFilePreview & { status?: Exclude<UploadFile['status'], 'done'> });
+  | (StorageFilePreview & { status?: Exclude<StorageUploadFileStatus, 'done'> });
 
 const previewErrorKind = (error: unknown): StorageFilePreview['previewError'] => {
   const status = String((error as { statusCode?: unknown } | null)?.statusCode ?? '');
@@ -91,9 +110,9 @@ export async function getThumbFileUrls(fileList: any): Promise<StorageFileThumbn
     files.map(async (fileJson: any, index: number): Promise<StorageFileThumbnail> => {
       const file = typeof fileJson?.['@uri'] === 'string' ? fileJson['@uri'] : '';
       const locator = resolveFileLocator(file);
-      const extension = path
-        .extname(locator.kind === 'external' ? new URL(locator.url).pathname : file)
-        .toLowerCase();
+      const extension = getFileExtension(
+        locator.kind === 'external' ? new URL(locator.url).pathname : file,
+      ).toLowerCase();
       const name = `${index + 1}${extension}`;
       if (locator.kind === 'external')
         return { uid: file, name, url: locator.url, previewState: 'unchecked' };

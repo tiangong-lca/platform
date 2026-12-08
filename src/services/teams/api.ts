@@ -1,6 +1,6 @@
 import { supabase } from '@/services/supabase';
 import { FunctionRegion } from '@supabase/supabase-js';
-import type { SortOrder } from 'antd/es/table/interface';
+import type { SortOrder } from '../general/tableSort';
 import { getTeamRoles, getUserIdsByTeamIds } from '../roles/api';
 import { findTeamInvitableUserByEmail, getUserEmailByUserIds } from '../users/api';
 
