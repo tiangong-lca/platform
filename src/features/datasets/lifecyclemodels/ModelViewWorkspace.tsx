@@ -28,6 +28,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ActionTooltip } from '@/components/ui/tooltip';
 import { getLang, getLangText } from '@/services/general/util';
 import { getLifeCycleModelDetail } from '@/services/lifeCycleModels/api';
 import type {
@@ -141,9 +142,27 @@ export function ModelViewWorkspace({
   const resultingProcesses = infoData?.lifeCycleModelInformation?.dataSetInformation
     ?.referenceToResultingProcess as TidasReferenceValue | TidasReferenceValue[] | undefined;
 
+  const backToListLabel = intl.formatMessage({
+    id: 'pages.button.backToList',
+    defaultMessage: 'Back to list',
+  });
+  const inspectorLabel = intl.formatMessage({
+    id: 'pages.model.inspector',
+    defaultMessage: 'Inspector',
+  });
+
   const headerToolbar = (
-    <div className='flex flex-wrap items-center gap-2'>
-      <Button type='button' variant='outline' size='sm' onClick={() => setInfoOpen(true)}>
+    <div
+      data-slot='model-view-actions'
+      className='flex shrink-0 flex-wrap items-center gap-1.5 xl:flex-nowrap'
+    >
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        className='shrink-0 whitespace-nowrap'
+        onClick={() => setInfoOpen(true)}
+      >
         <Info className='size-3.5' />
         <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
       </Button>
@@ -151,31 +170,41 @@ export function ModelViewWorkspace({
         type='button'
         variant='outline'
         size='sm'
+        className='shrink-0 whitespace-nowrap'
         disabled={!refNode}
         onClick={() => setTargetOpen(true)}
       >
         <Star className='size-3.5' />
         <FormattedMessage id='pages.lifeCycleModel.targetAmount' defaultMessage='Target amount' />
       </Button>
-      <Button type='button' variant='outline' size='sm' onClick={() => setResultsOpen(true)}>
-        <Package className='size-3.5' />
-        <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
-      </Button>
       <Button
         type='button'
         variant='outline'
         size='sm'
-        className='hidden lg:inline-flex'
-        aria-pressed={inspectorOpen}
-        onClick={() => setInspectorOpen((prev) => !prev)}
+        className='shrink-0 whitespace-nowrap'
+        onClick={() => setResultsOpen(true)}
       >
-        {inspectorOpen ? (
-          <PanelRightClose className='size-3.5' />
-        ) : (
-          <PanelRightOpen className='size-3.5' />
-        )}
-        <FormattedMessage id='pages.model.inspector' defaultMessage='Inspector' />
+        <Package className='size-3.5' />
+        <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
       </Button>
+      <ActionTooltip label={inspectorLabel}>
+        <Button
+          type='button'
+          variant={inspectorOpen ? 'secondary' : 'ghost'}
+          size='sm'
+          className='hidden shrink-0 px-2 whitespace-nowrap lg:inline-flex 2xl:px-3'
+          aria-pressed={inspectorOpen}
+          aria-label={inspectorLabel}
+          onClick={() => setInspectorOpen((prev) => !prev)}
+        >
+          {inspectorOpen ? (
+            <PanelRightClose className='size-3.5' />
+          ) : (
+            <PanelRightOpen className='size-3.5' />
+          )}
+          <span className='hidden 2xl:inline'>{inspectorLabel}</span>
+        </Button>
+      </ActionTooltip>
     </div>
   );
 
@@ -339,29 +368,48 @@ export function ModelViewWorkspace({
           data-slot='model-view-page'
           className='-mx-4 -my-4 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden sm:-mx-5 lg:-mx-6'
         >
-          <div className='border-border bg-background flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5'>
-            <div className='flex min-w-0 items-center gap-3'>
-              <Button type='button' variant='ghost' size='sm' onClick={onClose}>
-                <ArrowLeft className='size-4' />
-                <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
-              </Button>
-              <div className='border-border min-w-0 border-l pl-3'>
-                <h1 className='flex items-center gap-2 text-base font-semibold'>
-                  <span>
+          <div
+            data-slot='model-view-header'
+            className='border-border bg-background flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2.5 xl:flex-nowrap'
+          >
+            <div className='flex min-w-[min(100%,18rem)] flex-1 items-center gap-2.5 xl:min-w-0'>
+              <ActionTooltip label={backToListLabel}>
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='sm'
+                  className='shrink-0 px-2 2xl:px-3'
+                  aria-label={backToListLabel}
+                  onClick={onClose}
+                >
+                  <ArrowLeft className='size-4' />
+                  <span className='hidden 2xl:inline'>{backToListLabel}</span>
+                </Button>
+              </ActionTooltip>
+              <div className='border-border min-w-0 flex-1 border-l pl-2.5'>
+                <h1 className='flex min-w-0 items-center gap-2 text-base font-semibold'>
+                  <span className='max-w-full shrink-0 truncate'>
                     <FormattedMessage
                       id='pages.flow.model.drawer.title.view'
                       defaultMessage='View Model'
                     />
                   </span>
                   {titleText !== '-' && (
-                    <span className='text-muted-foreground truncate text-sm font-normal'>
+                    <span
+                      className='text-muted-foreground min-w-0 truncate text-sm font-normal'
+                      title={titleText}
+                    >
                       — {titleText}
                     </span>
                   )}
                 </h1>
-                <div className='text-muted-foreground flex items-center gap-2 font-mono text-xs'>
-                  <span>{id}</span>
-                  <Badge variant='outline'>v{version}</Badge>
+                <div className='text-muted-foreground flex min-w-0 items-center gap-2 overflow-hidden font-mono text-xs'>
+                  <span className='min-w-0 truncate' title={id}>
+                    {id}
+                  </span>
+                  <Badge variant='outline' className='shrink-0'>
+                    v{version}
+                  </Badge>
                 </div>
               </div>
             </div>
@@ -386,24 +434,34 @@ export function ModelViewWorkspace({
           closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
           className='flex h-screen w-[96vw] max-w-none flex-col gap-0 p-0 sm:max-w-none'
         >
-          <SheetHeader className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-14'>
-            <div className='min-w-0'>
-              <SheetTitle className='flex items-center gap-2 text-base'>
-                <span>
+          <SheetHeader
+            data-slot='model-view-header'
+            className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-14 xl:flex-nowrap'
+          >
+            <div className='min-w-[min(100%,18rem)] flex-1 xl:min-w-0'>
+              <SheetTitle className='flex min-w-0 items-center gap-2 text-base'>
+                <span className='max-w-full shrink-0 truncate'>
                   <FormattedMessage
                     id='pages.flow.model.drawer.title.view'
                     defaultMessage='View Model'
                   />
                 </span>
                 {titleText !== '-' && (
-                  <span className='text-muted-foreground truncate text-sm font-normal'>
+                  <span
+                    className='text-muted-foreground min-w-0 truncate text-sm font-normal'
+                    title={titleText}
+                  >
                     — {titleText}
                   </span>
                 )}
               </SheetTitle>
-              <SheetDescription className='flex items-center gap-2 font-mono text-xs'>
-                <span>{id}</span>
-                {version && <Badge variant='outline'>v{version}</Badge>}
+              <SheetDescription className='flex min-w-0 items-center gap-2 overflow-hidden font-mono text-xs'>
+                <span className='min-w-0 truncate'>{id}</span>
+                {version && (
+                  <Badge variant='outline' className='shrink-0'>
+                    v{version}
+                  </Badge>
+                )}
               </SheetDescription>
             </div>
             {headerToolbar}

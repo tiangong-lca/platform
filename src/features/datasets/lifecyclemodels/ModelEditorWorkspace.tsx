@@ -1213,7 +1213,7 @@ export function ModelEditorWorkspace({
   );
 
   const metaDescription = (
-    <div className='text-muted-foreground flex min-w-0 items-center gap-2 font-mono text-xs'>
+    <div className='text-muted-foreground flex min-w-0 items-center gap-2 overflow-hidden font-mono text-xs'>
       <span className='min-w-0 truncate' title={modelId}>
         {modelId}
       </span>
@@ -1221,18 +1221,25 @@ export function ModelEditorWorkspace({
         v{modelVersion}
       </Badge>
       {dirty && (
-        <Badge variant='secondary' className='shrink-0 gap-1 font-sans'>
-          <span aria-hidden='true' className='bg-warning inline-block size-1.5 rounded-full' />
-          <FormattedMessage id='pages.form.unsavedChanges' defaultMessage='Unsaved changes' />
+        <Badge variant='secondary' className='min-w-0 max-w-full shrink gap-1 font-sans'>
+          <span
+            aria-hidden='true'
+            className='bg-warning inline-block size-1.5 shrink-0 rounded-full'
+          />
+          <span className='truncate'>
+            <FormattedMessage id='pages.form.unsavedChanges' defaultMessage='Unsaved changes' />
+          </span>
         </Badge>
       )}
       {saving && (
-        <span className='text-primary inline-flex shrink-0 items-center gap-1 font-sans'>
-          <Loader2 className='size-3 animate-spin' />
-          <FormattedMessage
-            id='pages.lifecyclemodel.calculation.status.calculating'
-            defaultMessage='Calculating the model…'
-          />
+        <span className='text-primary inline-flex min-w-0 items-center gap-1 font-sans'>
+          <Loader2 className='size-3 shrink-0 animate-spin' />
+          <span className='truncate'>
+            <FormattedMessage
+              id='pages.lifecyclemodel.calculation.status.calculating'
+              defaultMessage='Calculating the model…'
+            />
+          </span>
         </span>
       )}
     </div>
@@ -1273,7 +1280,7 @@ export function ModelEditorWorkspace({
             data-slot='model-editor-header'
             className='border-border bg-background flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2.5 xl:flex-nowrap'
           >
-            <div className='flex min-w-0 flex-1 items-center gap-2.5'>
+            <div className='flex min-w-[min(100%,18rem)] flex-1 items-center gap-2.5 xl:min-w-0'>
               <ActionTooltip label={backToListLabel}>
                 <Button
                   type='button'
@@ -1289,9 +1296,14 @@ export function ModelEditorWorkspace({
               </ActionTooltip>
               <div className='border-border min-w-0 flex-1 border-l pl-2.5'>
                 <h1 className='flex min-w-0 items-center gap-2 text-base font-semibold'>
-                  <span className='truncate'>{titleByAction[state.action]}</span>
+                  <span className='max-w-full shrink-0 truncate'>
+                    {titleByAction[state.action]}
+                  </span>
                   {titleName !== '-' && (
-                    <span className='text-muted-foreground truncate text-sm font-normal'>
+                    <span
+                      className='text-muted-foreground min-w-0 truncate text-sm font-normal'
+                      title={titleName}
+                    >
                       — {titleName}
                     </span>
                   )}
@@ -1319,11 +1331,16 @@ export function ModelEditorWorkspace({
             data-slot='model-editor-header'
             className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-14 xl:flex-nowrap'
           >
-            <div className='min-w-0 flex-1'>
+            <div className='min-w-[min(100%,18rem)] flex-1 xl:min-w-0'>
               <SheetTitle className='flex min-w-0 items-center gap-2 text-base'>
-                <span className='truncate'>{state ? titleByAction[state.action] : ''}</span>
+                <span className='max-w-full shrink-0 truncate'>
+                  {state ? titleByAction[state.action] : ''}
+                </span>
                 {titleName !== '-' && (
-                  <span className='text-muted-foreground truncate text-sm font-normal'>
+                  <span
+                    className='text-muted-foreground min-w-0 truncate text-sm font-normal'
+                    title={titleName}
+                  >
                     — {titleName}
                   </span>
                 )}

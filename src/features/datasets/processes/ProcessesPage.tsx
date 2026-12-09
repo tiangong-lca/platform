@@ -282,7 +282,7 @@ export function ProcessesPage() {
   const extraFilter = (
     <Select value={typeOfDataSet} onValueChange={setTypeOfDataSet}>
       <SelectTrigger
-        className='h-9 w-auto min-w-[9.5rem] max-w-[16rem] shrink-0'
+        className='h-9 w-auto min-w-[8.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[16rem]'
         aria-label={intl.formatMessage({
           id: 'pages.process.view.modellingAndValidation.typeOfDataSet',
           defaultMessage: 'Dataset type',

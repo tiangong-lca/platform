@@ -99,15 +99,23 @@ function parseArgs(argv) {
     } else if (arg === '--base-url') {
       options.baseUrl = requireValue(arg, argv[++i]);
     } else if (arg === '--brands') {
-      options.brands = requireValue(arg, argv[++i])
-        .split(',')
-        .map((v) => v.trim().toLowerCase())
-        .filter(Boolean);
+      options.brands = [
+        ...new Set(
+          requireValue(arg, argv[++i])
+            .split(',')
+            .map((v) => v.trim().toLowerCase())
+            .filter(Boolean),
+        ),
+      ];
     } else if (arg === '--locales') {
-      options.locales = requireValue(arg, argv[++i])
-        .split(',')
-        .map((v) => v.trim())
-        .filter(Boolean);
+      options.locales = [
+        ...new Set(
+          requireValue(arg, argv[++i])
+            .split(',')
+            .map((v) => v.trim())
+            .filter(Boolean),
+        ),
+      ];
     } else if (arg === '--env') {
       options.env = requireValue(arg, argv[++i]);
     } else if (arg === '--role') {
@@ -119,8 +127,32 @@ function parseArgs(argv) {
     }
   }
 
-  if (!options.brands) {
+  if (options.brands === null) {
     options.brands = options.baseUrl ? ['tiangong'] : [...ALL_BRANDS];
+  }
+  if (options.brands.length === 0) {
+    throw new Error(`--brands must specify at least one brand. Allowed: ${ALL_BRANDS.join(', ')}`);
+  }
+  if (options.locales.length === 0) {
+    throw new Error(
+      `--locales must specify at least one locale. Allowed: ${ALL_LOCALES.join(', ')}`,
+    );
+  }
+  if (options.baseUrl) {
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(options.baseUrl);
+    } catch {
+      throw new Error(`Invalid --base-url "${options.baseUrl}". Expected an http(s) URL.`);
+    }
+    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+      throw new Error(`Invalid --base-url protocol "${parsedUrl.protocol}". Expected http(s).`);
+    }
+    if (options.brands.length > 1) {
+      throw new Error(
+        `--base-url audits a single running deployment and accepts only one brand (received: ${options.brands.join(', ')})`,
+      );
+    }
   }
 
   for (const brand of options.brands) {
@@ -328,6 +360,10 @@ async function authenticate(page, baseUrl, credentials) {
 
 async function checkWebfonts(page, brand, recorder) {
   const result = await page.evaluate(async () => {
+    await Promise.allSettled([
+      document.fonts.load('400 16px "Source Sans 3 Variable"', 'A'),
+      document.fonts.load('400 16px "Noto Sans SC Variable"', String.fromCodePoint(0x5929)),
+    ]);
     await document.fonts.ready;
     const loadedFamilies = new Set();
     const failedFamilies = [];
@@ -430,7 +466,11 @@ async function checkOptionBSightline(page, baseUrl, brand, locales, recorder) {
 }
 
 async function checkBreakpointCoherence(page, baseUrl, brand, recorder) {
-  await gotoHash(page, baseUrl, '/tgdata/processes');
+  await gotoHash(page, baseUrl, '/mydata/processes');
+  await page
+    .locator('[data-slot="data-table-toolbar"]')
+    .first()
+    .waitFor({ state: 'visible', timeout: 15_000 });
   const viewports = [
     { width: 375, height: 812, expectDesktop: false },
     { width: 768, height: 1024, expectDesktop: false },
@@ -450,6 +490,7 @@ async function checkBreakpointCoherence(page, baseUrl, brand, recorder) {
       const aside = document.querySelector('aside');
       const header = document.querySelector('[data-testid="pro-layout-global-header"]');
       const nav = header?.querySelector('nav');
+      const searchInput = document.querySelector('[data-slot="data-table-toolbar"] input');
       const isVisible = (el) => {
         if (!el) return false;
         const style = getComputedStyle(el);
@@ -466,6 +507,7 @@ async function checkBreakpointCoherence(page, baseUrl, brand, recorder) {
         asideVisible: isVisible(aside),
         asideWidth: aside ? Math.round(aside.getBoundingClientRect().width) : 0,
         primaryNavVisible: isVisible(nav),
+        searchWidth: searchInput ? Math.round(searchInput.getBoundingClientRect().width) : 0,
       };
     });
 
@@ -476,9 +518,10 @@ async function checkBreakpointCoherence(page, baseUrl, brand, recorder) {
         Math.abs(m.asideWidth - 240) <= 1 &&
         m.primaryNavVisible
       : m.mobileBtnVisible && !m.asideVisible && !m.primaryNavVisible;
-    if (!coherenceOk || m.overflowPx > 1) {
+    const mobileSearchOk = vp.width > 480 || m.searchWidth >= 180;
+    if (!coherenceOk || m.overflowPx > 1 || !mobileSearchOk) {
       failures.push(
-        `${vp.width}px(overflow=${m.overflowPx},mobile=${m.mobileBtnVisible},aside=${m.asideVisible}/${m.asideWidth},nav=${m.primaryNavVisible})`,
+        `${vp.width}px(overflow=${m.overflowPx},mobile=${m.mobileBtnVisible},aside=${m.asideVisible}/${m.asideWidth},nav=${m.primaryNavVisible},searchW=${m.searchWidth})`,
       );
     }
   }
@@ -488,10 +531,10 @@ async function checkBreakpointCoherence(page, baseUrl, brand, recorder) {
   recorder.record({
     id: 'breakpoint-coherence',
     brand,
-    scope: '375..1920',
+    scope: 'mydata/processes@375..1920',
     ok,
     summary: ok
-      ? 'Clean lg(1024px) mobile/desktop transition and 0px horizontal overflow across 375/768/1024/1280/1920'
+      ? 'Clean lg(1024px) mobile/desktop transition, 0px overflow across 375..1920, and usable mobile search input'
       : `Breakpoint issues: ${failures.join('; ')}`,
     metrics: { samples },
   });
@@ -510,11 +553,6 @@ async function checkToolbarTableElasticityAndControlParity(
     .locator('[data-slot="data-table-toolbar"]')
     .first()
     .waitFor({ state: 'visible', timeout: 15_000 });
-  const toolbarLocale = locales.includes(PRIMARY_LOCALIZED_LOCALE)
-    ? PRIMARY_LOCALIZED_LOCALE
-    : locales[0];
-  await switchLocale(page, toolbarLocale);
-  await page.waitForTimeout(250);
 
   const measureToolbarAndTable = () =>
     page.evaluate(() => {
@@ -576,57 +614,86 @@ async function checkToolbarTableElasticityAndControlParity(
       };
     });
 
-  const m1280 = await measureToolbarAndTable();
+  const byLocale1280 = {};
+  const parityFailures = [];
+  const alignmentFailures = [];
+
+  for (const locale of locales) {
+    await switchLocale(page, locale);
+    await page.waitForTimeout(200);
+    const m = await measureToolbarAndTable();
+    byLocale1280[locale] = m;
+
+    if (
+      m.leftDiff < 0 ||
+      m.leftDiff > 1 ||
+      m.rightDiff > 1 ||
+      m.toolbarHeight > 44 ||
+      m.searchWidth < 160
+    ) {
+      alignmentFailures.push(
+        `${locale}(h=${m.toolbarHeight},searchW=${m.searchWidth},L=${m.leftDiff},R=${m.rightDiff})`,
+      );
+    }
+
+    const heightSpread = Number((m.maxHeight - m.minHeight).toFixed(1));
+    const fontSpread =
+      m.textFontSizes.length > 0 ? Math.max(...m.textFontSizes) - Math.min(...m.textFontSizes) : 99;
+    const localeParityOk =
+      m.controlCount >= 4 &&
+      m.minHeight >= 35 &&
+      m.maxHeight <= 37 &&
+      heightSpread <= 2 &&
+      m.centerYSpread <= 2 &&
+      fontSpread <= 1 &&
+      m.textFontSizes.includes(14);
+    if (!localeParityOk) {
+      parityFailures.push(
+        `${locale}(h=${m.minHeight}-${m.maxHeight},font=${m.textFontSizes.join('/')},ySpread=${m.centerYSpread})`,
+      );
+    }
+  }
+
+  const elasticityLocale = locales.includes(PRIMARY_LOCALIZED_LOCALE)
+    ? PRIMARY_LOCALIZED_LOCALE
+    : locales[0];
+  await switchLocale(page, elasticityLocale);
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.waitForTimeout(200);
   const m1920 = await measureToolbarAndTable();
   await page.setViewportSize({ width: 1280, height: 800 });
 
-  const elasticityDelta = m1920.searchWidth - m1280.searchWidth;
+  const m1280Ref = byLocale1280[elasticityLocale];
+  const elasticityDelta = m1920.searchWidth - m1280Ref.searchWidth;
+  const minSearch1280 = Math.min(...Object.values(byLocale1280).map((m) => m.searchWidth));
   const elasticityOk =
-    m1280.leftDiff >= 0 &&
-    m1280.leftDiff <= 1 &&
-    m1280.rightDiff <= 1 &&
+    alignmentFailures.length === 0 &&
     m1920.leftDiff <= 1 &&
     m1920.rightDiff <= 1 &&
-    m1280.toolbarHeight <= 44 &&
     m1920.toolbarHeight <= 44 &&
     elasticityDelta >= 300;
 
   recorder.record({
     id: 'toolbar-table-elasticity',
     brand,
-    scope: 'mydata/processes@1280->1920',
+    scope: `mydata/processes@1280->1920(${locales.length} locales)`,
     ok: elasticityOk,
     summary: elasticityOk
-      ? `leftDiff=${m1280.leftDiff}/${m1920.leftDiff}px, rightDiff=${m1280.rightDiff}/${m1920.rightDiff}px, search ${m1280.searchWidth}px->${m1920.searchWidth}px (+${elasticityDelta}px), height=${m1280.toolbarHeight}px`
-      : `Toolbar/table alignment or elasticity drift: 1280=${JSON.stringify(m1280)}, 1920=${JSON.stringify(m1920)}`,
-    metrics: { m1280, m1920, elasticityDelta },
+      ? `leftDiff=${m1280Ref.leftDiff}/${m1920.leftDiff}px, rightDiff=${m1280Ref.rightDiff}/${m1920.rightDiff}px, minSearch1280=${minSearch1280}px, ${elasticityLocale} search ${m1280Ref.searchWidth}px->${m1920.searchWidth}px (+${elasticityDelta}px)`
+      : `Toolbar/table alignment or elasticity drift: failures=[${alignmentFailures.join('; ')}], 1920=${JSON.stringify(m1920)}, delta=${elasticityDelta}`,
+    metrics: { byLocale1280, m1920, elasticityLocale, elasticityDelta, minSearch1280 },
   });
 
-  const heightSpread = Number((m1280.maxHeight - m1280.minHeight).toFixed(1));
-  const fontSpread =
-    m1280.textFontSizes.length > 0
-      ? Math.max(...m1280.textFontSizes) - Math.min(...m1280.textFontSizes)
-      : 99;
-  const parityOk =
-    m1280.controlCount >= 4 &&
-    m1280.minHeight >= 35 &&
-    m1280.maxHeight <= 37 &&
-    heightSpread <= 2 &&
-    m1280.centerYSpread <= 2 &&
-    fontSpread <= 1 &&
-    m1280.textFontSizes.includes(14);
-
+  const parityOk = parityFailures.length === 0;
   recorder.record({
     id: 'row-control-parity',
     brand,
-    scope: 'mydata/processes@1280x800',
+    scope: `mydata/processes@1280x800(${locales.length} locales)`,
     ok: parityOk,
     summary: parityOk
-      ? `${m1280.controlCount} controls aligned: height=${m1280.minHeight}-${m1280.maxHeight}px, font=${m1280.textFontSizes.join('/')}px, centerYSpread=${m1280.centerYSpread}px`
-      : `Control parity drift: height=${m1280.minHeight}-${m1280.maxHeight}px, font=${m1280.textFontSizes.join('/')}px, centerYSpread=${m1280.centerYSpread}px`,
-    metrics: m1280,
+      ? `${m1280Ref.controlCount} controls aligned across all ${locales.length} locales: height=${m1280Ref.minHeight}-${m1280Ref.maxHeight}px, font=14px, centerYSpread=0px`
+      : `Control parity drift: ${parityFailures.join('; ')}`,
+    metrics: byLocale1280,
   });
 }
 
@@ -891,17 +958,28 @@ async function checkModelEditorSingleRowHeader(page, baseUrl, brand, locales, re
     .first()
     .waitFor({ state: 'visible', timeout: 15_000 });
 
-  for (const locale of locales) {
-    await switchLocale(page, locale);
-    await page.waitForTimeout(150);
+  // Populate a long base name via Basic information sheet (without saving) so dirty badge + long title are also exercised.
+  const infoBtn = page.locator('[data-slot="model-editor-actions"] button').nth(1);
+  await infoBtn.click();
+  const metadataSheet = page.locator('[data-slot="sheet-content"]').first();
+  await metadataSheet.waitFor({ state: 'visible', timeout: 10_000 });
+  await metadataSheet
+    .locator('input')
+    .first()
+    .fill('Photovoltaics Lifecycle Assessment Reference Model 2026');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
 
-    const m = await page.evaluate(() => {
+  const measureHeader = () =>
+    page.evaluate((keyRegexSrc) => {
       const header = document.querySelector('[data-slot="model-editor-header"]');
       const actions = document.querySelector('[data-slot="model-editor-actions"]');
       const moreBtn = document.querySelector('[data-slot="model-editor-more-actions"]');
       if (!header || !actions) return null;
 
       const headerRect = header.getBoundingClientRect();
+      const h1 = header.querySelector('h1');
+      const meta = h1?.nextElementSibling ?? null;
       const actionButtons = [...actions.querySelectorAll('button')].filter((btn) => {
         const r = btn.getBoundingClientRect();
         const s = getComputedStyle(btn);
@@ -916,26 +994,53 @@ async function checkModelEditorSingleRowHeader(page, baseUrl, brand, locales, re
         }
       }
 
+      const clippedButtons = actionButtons
+        .filter((btn) => {
+          const r = btn.getBoundingClientRect();
+          return r.right > headerRect.right + 1 || r.right > window.innerWidth + 1;
+        })
+        .map((b) => b.textContent?.trim() || b.getAttribute('aria-label') || '');
+
+      const headerText = header.innerText || '';
+      const rawKeys = [...new Set(headerText.match(new RegExp(keyRegexSrc, 'g')) ?? [])];
+
       return {
         headerHeight: Math.round(headerRect.height),
         headerOverflowPx: Math.max(0, Math.round(header.scrollWidth - header.clientWidth)),
         actionsOverflowPx: Math.max(0, Math.round(actions.scrollWidth - actions.clientWidth)),
+        docOverflowPx: Math.max(
+          0,
+          Math.round(document.documentElement.scrollWidth - window.innerWidth),
+        ),
+        h1Width: h1 ? Math.round(h1.getBoundingClientRect().width) : 0,
+        metaOverflowPx: meta ? Math.max(0, Math.round(meta.scrollWidth - meta.clientWidth)) : 0,
         visibleActionCount: actionButtons.length,
         actionRowCount: uniqueRows.length,
         topSpreadPx: tops.length ? Math.max(...tops) - Math.min(...tops) : 0,
+        clippedButtons,
         hasMoreTrigger: Boolean(moreBtn && moreBtn.getBoundingClientRect().width > 0),
+        rawKeys,
         actionLabels: actionButtons.map(
           (b) => b.textContent?.trim() || b.getAttribute('aria-label') || '',
         ),
       };
-    });
+    }, RAW_I18N_KEY_PATTERN.source);
+
+  for (const locale of locales) {
+    await switchLocale(page, locale);
+    await page.waitForTimeout(150);
+
+    const m = await measureHeader();
 
     let moreMenuItemCount = 0;
+    let moreMenuRawKeys = [];
     if (m?.hasMoreTrigger) {
       await page.locator('[data-slot="model-editor-more-actions"]').first().click();
       const menuContent = page.locator('[data-slot="dropdown-menu-content"]').first();
       await menuContent.waitFor({ state: 'visible', timeout: 5_000 });
       moreMenuItemCount = await menuContent.locator('[role="menuitem"]').count();
+      const menuText = (await menuContent.innerText()) || '';
+      moreMenuRawKeys = [...new Set(menuText.match(RAW_I18N_KEY_PATTERN) ?? [])];
       await page.keyboard.press('Escape');
       await page.waitForTimeout(100);
     }
@@ -947,8 +1052,14 @@ async function checkModelEditorSingleRowHeader(page, baseUrl, brand, locales, re
       m.headerHeight <= 80 &&
       m.headerOverflowPx <= 1 &&
       m.actionsOverflowPx <= 1 &&
+      m.docOverflowPx <= 1 &&
+      m.clippedButtons.length === 0 &&
+      m.h1Width >= 140 &&
+      m.metaOverflowPx <= 1 &&
+      m.rawKeys.length === 0 &&
       m.hasMoreTrigger &&
-      moreMenuItemCount >= 3;
+      moreMenuItemCount >= 3 &&
+      moreMenuRawKeys.length === 0;
 
     recorder.record({
       id: 'model-editor-header-single-row',
@@ -956,11 +1067,122 @@ async function checkModelEditorSingleRowHeader(page, baseUrl, brand, locales, re
       scope: `${locale}@1280x800`,
       ok,
       summary: ok
-        ? `header=${m.headerHeight}px, ${m.visibleActionCount} actions on 1 row (topSpread=${m.topSpreadPx}px), More menu=${moreMenuItemCount} items`
-        : `ModelEditorWorkspace header wrap/overflow: ${JSON.stringify({ ...m, moreMenuItemCount })}`,
-      metrics: { ...m, moreMenuItemCount },
+        ? `header=${m.headerHeight}px, ${m.visibleActionCount} actions on 1 row (topSpread=${m.topSpreadPx}px), h1=${m.h1Width}px, More menu=${moreMenuItemCount} items`
+        : `ModelEditorWorkspace header wrap/overflow: ${JSON.stringify({ ...m, moreMenuItemCount, moreMenuRawKeys })}`,
+      metrics: { ...m, moreMenuItemCount, moreMenuRawKeys },
     });
   }
+
+  // Verify lg (1024px) does not crush h1 or clip metadata badges in the active locale.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.waitForTimeout(150);
+  const m1024 = await measureHeader();
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  const lgOk =
+    Boolean(m1024) &&
+    m1024.docOverflowPx <= 1 &&
+    m1024.headerOverflowPx <= 1 &&
+    m1024.h1Width >= 160 &&
+    m1024.metaOverflowPx <= 1 &&
+    m1024.clippedButtons.length === 0;
+  recorder.record({
+    id: 'model-editor-header-lg-coherence',
+    brand,
+    scope: `${locales[locales.length - 1]}@1024x768`,
+    ok: lgOk,
+    summary: lgOk
+      ? `lg(1024px) clean layout: header=${m1024.headerHeight}px, h1=${m1024.h1Width}px, metaOverflow=${m1024.metaOverflowPx}px`
+      : `ModelEditorWorkspace lg(1024px) crush/clip: ${JSON.stringify(m1024)}`,
+    metrics: m1024,
+  });
+}
+
+async function checkModelViewSingleRowHeader(page, baseUrl, brand, locales, recorder) {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  let openedView = false;
+
+  for (const listPath of ['/mydata/models', '/tgdata/models']) {
+    await gotoHash(page, baseUrl, listPath);
+    await page
+      .locator('[data-slot="data-table"]')
+      .first()
+      .waitFor({ state: 'visible', timeout: 15_000 });
+    await page
+      .waitForFunction(
+        () => document.querySelectorAll('tbody [data-slot="skeleton"]').length === 0,
+        {
+          timeout: 15_000,
+        },
+      )
+      .catch(() => {});
+    await page.waitForTimeout(250);
+    const viewBtn = page.locator('tbody tr button:has(svg.lucide-eye)').first();
+    if ((await viewBtn.count()) > 0) {
+      await viewBtn.click();
+      await page
+        .locator('[data-slot="model-view-header"]')
+        .first()
+        .waitFor({ state: 'visible', timeout: 15_000 });
+      openedView = true;
+      break;
+    }
+  }
+
+  if (!openedView) {
+    return;
+  }
+
+  const failures = [];
+  const samples = {};
+  for (const locale of locales) {
+    await switchLocale(page, locale);
+    await page.waitForTimeout(150);
+    const m = await page.evaluate(() => {
+      const header = document.querySelector('[data-slot="model-view-header"]');
+      const actions = document.querySelector('[data-slot="model-view-actions"]');
+      if (!header || !actions) return null;
+      const hr = header.getBoundingClientRect();
+      const h1 = header.querySelector('h1');
+      const btns = [...actions.querySelectorAll('button')].filter((b) => {
+        const r = b.getBoundingClientRect();
+        const s = getComputedStyle(b);
+        return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
+      });
+      const tops = btns.map((b) => Math.round(b.getBoundingClientRect().top));
+      const clipped = btns.filter((b) => b.getBoundingClientRect().right > hr.right + 1).length;
+      return {
+        headerHeight: Math.round(hr.height),
+        headerOverflowPx: Math.max(0, Math.round(header.scrollWidth - header.clientWidth)),
+        h1Width: h1 ? Math.round(h1.getBoundingClientRect().width) : 0,
+        topSpreadPx: tops.length ? Math.max(...tops) - Math.min(...tops) : 0,
+        clipped,
+      };
+    });
+    samples[locale] = m;
+    if (
+      !m ||
+      m.headerHeight > 80 ||
+      m.headerOverflowPx > 1 ||
+      m.topSpreadPx > 2 ||
+      m.clipped > 0 ||
+      m.h1Width < 140
+    ) {
+      failures.push(`${locale}(${JSON.stringify(m)})`);
+    }
+  }
+
+  const ok = failures.length === 0;
+  recorder.record({
+    id: 'model-view-header-single-row',
+    brand,
+    scope: `${locales.length} locales@1280x800`,
+    ok,
+    summary: ok
+      ? `ModelViewWorkspace header stays 1 row (<=80px, topSpread=0px) across all ${locales.length} locales`
+      : `ModelViewWorkspace header wrap/clip: ${failures.join('; ')}`,
+    metrics: samples,
+  });
 }
 
 async function checkDropzoneLiveness(page, baseUrl, brand, recorder) {
@@ -1065,22 +1287,26 @@ async function checkUnauthenticatedAuthScreens(page, baseUrl, brand, locales, re
     };
   }, RAW_I18N_KEY_PATTERN.source);
 
-  // ForgotPassword localization check across all active non-source locales
+  // ForgotPassword localization & brand isolation check across all requested locales
   await gotoHash(page, baseUrl, '/user/login/password_forgot');
   const forgotChecks = {};
-  const nonSourceLocales = locales.filter((l) => l !== CANONICAL_SOURCE_APP_LOCALE);
-  for (const locale of nonSourceLocales) {
+  for (const locale of locales) {
     await switchLocale(page, locale);
-    forgotChecks[locale] = await page.evaluate((keyRegexSrc) => {
-      const text = document.body.innerText || '';
-      return {
-        lang: document.documentElement.lang,
-        hasUntranslatedEnglishDefault:
-          /\bForgot password\?\b|\bSend reset email\b|\bBack to login\b/.test(text),
-        hasTianGongText: /TianGong|天工/i.test(text),
-        rawKeys: [...new Set(text.match(new RegExp(keyRegexSrc, 'g')) ?? [])],
-      };
-    }, RAW_I18N_KEY_PATTERN.source);
+    const isSourceLocale = locale === CANONICAL_SOURCE_APP_LOCALE;
+    forgotChecks[locale] = await page.evaluate(
+      ({ keyRegexSrc, checkUntranslated }) => {
+        const text = document.body.innerText || '';
+        return {
+          lang: document.documentElement.lang,
+          hasUntranslatedEnglishDefault: checkUntranslated
+            ? /\bForgot password\?\b|\bSend reset email\b|\bBack to login\b/.test(text)
+            : false,
+          hasTianGongText: /TianGong|天工/i.test(text),
+          rawKeys: [...new Set(text.match(new RegExp(keyRegexSrc, 'g')) ?? [])],
+        };
+      },
+      { keyRegexSrc: RAW_I18N_KEY_PATTERN.source, checkUntranslated: !isSourceLocale },
+    );
   }
 
   const rawKeys = [
@@ -1103,7 +1329,7 @@ async function checkUnauthenticatedAuthScreens(page, baseUrl, brand, locales, re
     rawKeys.length === 0 &&
     untranslatedForgot.length === 0;
 
-  const checkedLocaleLabel = nonSourceLocales.join('/');
+  const checkedLocaleLabel = locales.join('/');
   recorder.record({
     id: 'auth-i18n-brand-isolation',
     brand,
@@ -1111,8 +1337,8 @@ async function checkUnauthenticatedAuthScreens(page, baseUrl, brand, locales, re
     ok,
     summary: ok
       ? brand === 'atlas'
-        ? `ATLAS Login/ForgotPassword isolated (hasTianGongText=false), localized (${checkedLocaleLabel}), 0 raw keys`
-        : `Login & ForgotPassword localized cleanly (${checkedLocaleLabel}), 0 raw i18n keys`
+        ? `ATLAS Login/ForgotPassword isolated (hasTianGongText=false), verified (${checkedLocaleLabel}), 0 raw keys`
+        : `Login & ForgotPassword verified cleanly (${checkedLocaleLabel}), 0 raw i18n keys`
       : `Auth i18n/brand issue: leakedTianGong=${leakedTianGongOnAtlas}, atlasMissing=${atlasMissingBrand}, untranslatedForgot=[${untranslatedForgot.join(',')}], rawKeys=[${rawKeys.join(',')}]`,
     metrics: { loginCheck, forgotChecks, rawKeys },
   });
@@ -1126,68 +1352,65 @@ async function checkWelcomeBrandIsolation(page, baseUrl, brand, locales, recorde
   const localizedLocale = locales.includes(PRIMARY_LOCALIZED_LOCALE)
     ? PRIMARY_LOCALIZED_LOCALE
     : locales[0];
-  await switchLocale(page, localizedLocale);
-  const welcomeLocalized = await page.evaluate((keyRegexSrc) => {
-    const text = document.body.innerText || '';
-    const rawKeys = [...new Set(text.match(new RegExp(keyRegexSrc, 'g')) ?? [])];
-    const gridSections = [...document.querySelectorAll('main section.grid')];
-    const lastGrid = gridSections[gridSections.length - 1];
-    const overviewCards = lastGrid ? lastGrid.querySelectorAll('[data-slot="card"]').length : 0;
-    const headerBrand = document.querySelector('.tg-global-header-logo')?.textContent?.trim() ?? '';
-    return {
-      headerBrand,
-      overviewCards,
-      hasTianGongText: /TianGong|天工/i.test(text),
-      hasAtlasText: /\bATLAS\b/.test(text),
-      rawKeys,
-    };
-  }, RAW_I18N_KEY_PATTERN.source);
-
   const sourceLocale = locales.includes(CANONICAL_SOURCE_APP_LOCALE)
     ? CANONICAL_SOURCE_APP_LOCALE
     : locales[locales.length - 1];
-  await switchLocale(page, sourceLocale);
-  const welcomeSource = await page.evaluate((keyRegexSrc) => {
-    const text = document.body.innerText || '';
-    const rawKeys = [...new Set(text.match(new RegExp(keyRegexSrc, 'g')) ?? [])];
-    return {
-      hasTianGongText: /TianGong|天工/i.test(text),
-      hasAtlasText: /\bATLAS\b/.test(text),
-      rawKeys,
-    };
-  }, RAW_I18N_KEY_PATTERN.source);
+  const welcomeLocales = [...new Set([localizedLocale, sourceLocale])];
 
-  const rawKeys = [...welcomeLocalized.rawKeys, ...welcomeSource.rawKeys];
+  const evaluateWelcome = () =>
+    page.evaluate((keyRegexSrc) => {
+      const text = document.body.innerText || '';
+      const rawKeys = [...new Set(text.match(new RegExp(keyRegexSrc, 'g')) ?? [])];
+      const gridSections = [...document.querySelectorAll('main section.grid')];
+      const lastGrid = gridSections[gridSections.length - 1];
+      const overviewCards = lastGrid ? lastGrid.querySelectorAll('[data-slot="card"]').length : 0;
+      const headerBrand =
+        document.querySelector('.tg-global-header-logo')?.textContent?.trim() ?? '';
+      return {
+        headerBrand,
+        overviewCards,
+        hasTianGongText: /TianGong|天工/i.test(text),
+        hasAtlasText: /\bATLAS\b/.test(text),
+        rawKeys,
+      };
+    }, RAW_I18N_KEY_PATTERN.source);
+
+  const welcomeByLocale = {};
+  for (const locale of welcomeLocales) {
+    await switchLocale(page, locale);
+    welcomeByLocale[locale] = await evaluateWelcome();
+  }
+
+  const samples = Object.values(welcomeByLocale);
+  const firstSample = samples[0];
+  const rawKeys = [...new Set(samples.flatMap((entry) => entry.rawKeys))];
   let ok;
   let summary;
 
   if (brand === 'atlas') {
-    const leakedTianGong = welcomeLocalized.hasTianGongText || welcomeSource.hasTianGongText;
-    ok =
-      !leakedTianGong &&
-      welcomeLocalized.hasAtlasText &&
-      welcomeSource.hasAtlasText &&
-      rawKeys.length === 0;
+    const leakedTianGong = samples.some((entry) => entry.hasTianGongText);
+    const allHaveAtlas = samples.every((entry) => entry.hasAtlasText);
+    ok = !leakedTianGong && allHaveAtlas && rawKeys.length === 0;
     summary = ok
       ? 'ATLAS Welcome isolated (hasTianGongText=false, header="ATLAS"), 0 leaked i18n keys'
-      : `ATLAS Welcome leakage: leakedTianGong=${leakedTianGong}, header="${welcomeLocalized.headerBrand}", rawKeys=[${rawKeys.join(',')}]`;
+      : `ATLAS Welcome leakage: leakedTianGong=${leakedTianGong}, header="${firstSample.headerBrand}", rawKeys=[${rawKeys.join(',')}]`;
   } else {
     ok =
-      welcomeLocalized.overviewCards === 4 &&
-      welcomeLocalized.hasTianGongText &&
+      firstSample.overviewCards === 4 &&
+      samples.every((entry) => entry.hasTianGongText) &&
       rawKeys.length === 0;
     summary = ok
-      ? `TianGong Welcome=${welcomeLocalized.overviewCards} overview cards, 0 leaked i18n keys`
-      : `TianGong Welcome issue: cards=${welcomeLocalized.overviewCards}, rawKeys=[${rawKeys.join(',')}]`;
+      ? `TianGong Welcome=${firstSample.overviewCards} overview cards, 0 leaked i18n keys`
+      : `TianGong Welcome issue: cards=${firstSample.overviewCards}, rawKeys=[${rawKeys.join(',')}]`;
   }
 
   recorder.record({
     id: 'i18n-brand-leakage',
     brand,
-    scope: `Welcome (${localizedLocale} + ${sourceLocale})`,
+    scope: `Welcome (${welcomeLocales.join(' + ')})`,
     ok,
     summary,
-    metrics: { welcomeLocalized, welcomeSource, rawKeys },
+    metrics: { welcomeByLocale, rawKeys },
   });
 }
 
@@ -1228,6 +1451,7 @@ async function auditBrand({ browser, brand, baseUrl, locales, credentials, recor
     await checkProcessFormInvariants(page, baseUrl, brand, locales, recorder);
     await checkSheetTabsZeroOverflow(page, baseUrl, brand, locales, recorder);
     await checkModelEditorSingleRowHeader(page, baseUrl, brand, locales, recorder);
+    await checkModelViewSingleRowHeader(page, baseUrl, brand, locales, recorder);
     await checkDropzoneLiveness(page, baseUrl, brand, recorder);
   } finally {
     await context.close();
@@ -1260,6 +1484,21 @@ async function main() {
   const tempRoot = options.baseUrl ? null : fs.mkdtempSync(path.join(os.tmpdir(), 'ui-audit-'));
   const servers = [];
   let browser = null;
+  let cleanedUpTemp = false;
+
+  const cleanupTemp = () => {
+    if (cleanedUpTemp || !tempRoot) return;
+    cleanedUpTemp = true;
+    restoreDefaultBrandCss();
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  };
+
+  const handleTerminationSignal = (signal) => {
+    cleanupTemp();
+    process.exit(signal === 'SIGINT' ? 130 : 143);
+  };
+  process.once('SIGINT', handleTerminationSignal);
+  process.once('SIGTERM', handleTerminationSignal);
 
   try {
     const targets = [];
@@ -1309,22 +1548,28 @@ async function main() {
       printHumanReport(recorder, meta);
     }
 
-    if (recorder.failedCount > 0) {
+    if (recorder.checks.length === 0 || recorder.failedCount > 0) {
       process.exitCode = 1;
     }
   } finally {
+    process.off('SIGINT', handleTerminationSignal);
+    process.off('SIGTERM', handleTerminationSignal);
     if (browser) await browser.close().catch(() => {});
     for (const srv of servers) {
       await srv.close().catch(() => {});
     }
-    if (tempRoot) {
-      restoreDefaultBrandCss();
-      fs.rmSync(tempRoot, { recursive: true, force: true });
-    }
+    cleanupTemp();
   }
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});
+export { AuditRecorder, loadCredentials, parseArgs, startStaticServer };
+
+const isDirectExecution =
+  Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectExecution) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  });
+}

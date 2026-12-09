@@ -207,7 +207,7 @@ export function FlowsPage() {
       extraFilter={
         <Select value={flowTypeFilter} onValueChange={setFlowTypeFilter}>
           <SelectTrigger
-            className='h-9 w-auto min-w-[8.5rem] max-w-[15rem] shrink-0'
+            className='h-9 w-auto min-w-[8.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[15rem]'
             aria-label={intl.formatMessage({
               id: 'pages.flow.flowType',
               defaultMessage: 'Flow type',

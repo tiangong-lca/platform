@@ -3,8 +3,8 @@
   "locale": "en-US",
   "source": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "sourceManifestDigest": "9fae0f8d5950b8037c96aa2d940d4c9181f8696b88f3f82137d27103da7c3ed9",
-    "contextDigest": "87335792a8627b3bc8df1a25525a36af548c7628f24a3d6111bf7d94a8ac9a88"
+    "sourceManifestDigest": "7620d9f9631eb645e6c6d779758ecf21b7a59e19d7425408d267e75b122c0338",
+    "contextDigest": "4eee40725a9a072176c6e5576d25d7976c733fdbdd988cee5c432f9e406bb63f"
   },
   "catalog": {
     "messageCount": 3741,
@@ -42,8 +42,8 @@
   },
   "structuralValidation": {
     "path": "docs/plans/i18n-en-US/structural-validation.json",
-    "digest": "2b695b783127091a86d1e5e87ffade14dbb0eb59ce823a5969cd9646aaa466af",
-    "validationDigest": "e5ac535b42a4276addccd4f067a3de0f930d0b7850ca9844717d5de0f8f2dc61",
+    "digest": "d64af8065c7e53361f21ab08e6fef5cd19d95a20379284fe724f29b722b73690",
+    "validationDigest": "2ced9b747c1f930174e01a7c80283a356c8fe7fd44b65d5f030dd549c368f2ba",
     "laneCount": 1,
     "validatedMessageCount": 3741,
     "validatedModuleCount": 32,
@@ -53,5 +53,5 @@
     "blockedItems": 0,
     "semanticReviewPerformed": false
   },
-  "qualityDigest": "6e52d97bd2176821543d8883e521ae79a87396a14bc6c4d8258d05313eae3c8a"
+  "qualityDigest": "4e22527e2f0859a4bc2dad031274b0836f619bbea52d58085381ebc2bf694b76"
 }
