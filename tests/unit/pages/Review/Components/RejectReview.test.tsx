@@ -39,13 +39,22 @@ jest.mock('antd', () => {
 
   const Tooltip = ({ children }: any) => <>{children}</>;
 
-  const Modal = ({ open, children, onCancel, onOk, okText, cancelText, confirmLoading }: any) => {
+  const Modal = ({
+    open,
+    children,
+    onCancel,
+    onOk,
+    okText,
+    cancelText,
+    confirmLoading,
+    okButtonProps,
+  }: any) => {
     if (!open) return null;
 
     return (
       <div data-testid='modal'>
         <div>{children}</div>
-        <button type='button' onClick={onOk} disabled={confirmLoading}>
+        <button type='button' onClick={onOk} disabled={confirmLoading || okButtonProps?.disabled}>
           {toText(okText) || 'ok'}
         </button>
         <button type='button' onClick={onCancel}>
@@ -114,6 +123,36 @@ jest.mock('@/services/reviews/api', () => ({
   rejectReviewApi: (...args: any[]) => mockRejectReviewApi(...args),
 }));
 
+const mockLoadEligiblePendingLinkedReferences = jest.fn();
+jest.mock('@/pages/Review/Components/LinkedReferenceDecision', () => ({
+  __esModule: true,
+  loadEligiblePendingLinkedReferences: (...args: any[]) =>
+    mockLoadEligiblePendingLinkedReferences(...args),
+  LinkedReferenceSelectionSection: ({
+    items,
+    selectedIds,
+    loading,
+    loadError,
+    onSelectionChange,
+    onRetry,
+  }: any) => (
+    <div
+      data-testid='linked-ref-section'
+      data-loading={String(loading)}
+      data-error={String(loadError)}
+      data-items={items.map((item: any) => item.reviewId).join(',')}
+      data-selected={selectedIds.join(',')}
+    >
+      <button type='button' onClick={() => onSelectionChange(['ref-2'])}>
+        select-ref-2
+      </button>
+      <button type='button' onClick={onRetry}>
+        retry-linked
+      </button>
+    </div>
+  ),
+}));
+
 const { message } = require('antd');
 
 describe('RejectReview component', () => {
@@ -123,6 +162,10 @@ describe('RejectReview component', () => {
     mockRejectReviewApi.mockResolvedValue({
       data: [{ review: { id: 'review-1' } }],
       error: null,
+    });
+    mockLoadEligiblePendingLinkedReferences.mockResolvedValue({
+      items: [],
+      error: false,
     });
     message.success.mockReset();
     message.error.mockReset();
@@ -314,5 +357,78 @@ describe('RejectReview component', () => {
     fireEvent.click(screen.getByRole('button', { name: /Cancel/i }));
 
     await waitFor(() => expect(screen.queryByTestId('modal')).not.toBeInTheDocument());
+  });
+
+  it('loads pending linked references, supports retry and selection, and passes selected IDs to onOk', async () => {
+    const onOk = jest.fn().mockResolvedValue(true);
+    mockLoadEligiblePendingLinkedReferences
+      .mockResolvedValueOnce({ items: [], error: true })
+      .mockResolvedValueOnce({
+        items: [
+          { reviewId: 'ref-1', targetTable: 'flows', dataVersion: '01.00.000', name: 'Flow 1' },
+          { reviewId: 'ref-2', targetTable: 'sources', dataVersion: '01.00.000', name: 'Source 2' },
+        ],
+        error: false,
+      });
+
+    renderComponent({ onOk, includeLinkedReferences: true, lang: 'zh' });
+
+    fireEvent.click(screen.getByRole('button', { name: /Reject Review/i }));
+    await waitFor(() =>
+      expect(screen.getByTestId('linked-ref-section')).toHaveAttribute('data-error', 'true'),
+    );
+    expect(mockLoadEligiblePendingLinkedReferences).toHaveBeenCalledWith(
+      'review-1',
+      'reject',
+      'zh',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'retry-linked' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('linked-ref-section')).toHaveAttribute(
+        'data-selected',
+        'ref-1,ref-2',
+      ),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'select-ref-2' }));
+    expect(screen.getByTestId('linked-ref-section')).toHaveAttribute('data-selected', 'ref-2');
+
+    formApi.validateFields.mockResolvedValue({ reason: 'Fix linked items' });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Confirm Reject/i }));
+    });
+
+    expect(onOk).toHaveBeenCalledWith('Fix linked items', ['ref-2']);
+    await waitFor(() => expect(screen.queryByTestId('modal')).not.toBeInTheDocument());
+  });
+
+  it('ignores stale linked reference responses after closing the modal', async () => {
+    let resolveLinked: (value: any) => void = () => {};
+    mockLoadEligiblePendingLinkedReferences.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveLinked = resolve;
+        }),
+    );
+
+    renderComponent({ onOk: jest.fn(), includeLinkedReferences: true });
+
+    fireEvent.click(screen.getByRole('button', { name: /Reject Review/i }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Confirm Reject/i })).toBeDisabled(),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/i }));
+    await waitFor(() => expect(screen.queryByTestId('modal')).not.toBeInTheDocument());
+
+    await act(async () => {
+      resolveLinked({
+        items: [{ reviewId: 'stale-ref', targetTable: 'flows', dataVersion: '1', name: 'Stale' }],
+        error: false,
+      });
+    });
+
+    expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
   });
 });

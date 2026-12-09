@@ -47,9 +47,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: da93e1a3ac4d7c960eca05a981bf3c395d4019b8
-lastReviewedNote: 'Platform #1612: reviewed focused auth/passwordPolicy/Login/Account Jest coverage, four-locale audits, lint, build, and docpact verification; backend auth/HIBP policy remains Supabase-owned.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: b3dcd1a6fef4223da2a83fa917504c28367b2642
+lastReviewedNote: 'Platform #1647 follow-up: Added legacy result membership, no-op revision races, metadata edits, editor-session races and highlight-versus-data-change regression expectations.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -211,6 +211,8 @@ The [Platform #1564 Linux comparison](https://github.com/tiangong-lca/platform/i
 
 The default Jest sequencer starts `prepushGateReceipt.test.ts`, `localeDeliveryContracts.test.ts`, and `releaseWorkflow.test.ts` before ordinary suites on a cold runner. This is scheduling only: it does not alter discovery, assertions, workers, coverage collection, or the complete inventory. The receipt suite may construct its expensive seed once, but every case must receive an isolated copied repository and bare remote with `origin` rebound to that case; focused proof must detect any cross-case Git or receipt leakage.
 
+Lifecycle Model validation regressions must execute the installed SDK and real reference traversal with only data-access boundaries mocked. Cover stale root/result flags, pending create/copy/version/update bundles, deleted and wrong-version references, shared/cyclic references, incomplete reads, read-only checks, guarded review refresh conflicts and modal/report field-reason parity. Include legacy singleton/array result references without `json_tg.submodels`, exact result versions, no-op refresh revision/state changes, metadata dirty state, edits during asynchronous save/review checks, stale editor-session callbacks, and acceptance of visual-only highlighting while quantity or connection edits still block review. The focused `tests/unit/services/lifeCycleModels/ruleVerification.test.ts` fixture uses the real package exposed by the Jest SDK adapter; service and toolbar suites separately prove persistence and submission orchestration. These checks do not attest a deployed backend or a production review transition.
+
 Treat dataset-validation work under `src/pages/*/sdkValidation.ts`, `src/pages/Utils/validation/**`, `src/components/ValidationIssueModal/index.tsx`, and localized validator copy under `src/locales/**` as shipped runtime work even when most of the change looks like error-message plumbing.
 
 `CalculationBundlePanel` and `LcaReleaseReadPanel` are framework-heavy read-orchestration wrappers excluded from statement instrumentation, matching the existing wrapper policy. Their shipped behavior is still proved by focused component tests covering persisted refresh, directional LCI/LCIA rendering, legacy and authorization empty states, oversized-result protection, source-Process identity resolution, validation evidence, short-lived signed-link retry, and download actions. The underlying `src/services/lcaReleases/api.ts` transport, integrity, error, and decompression contracts remain inside the 100% coverage gate.
@@ -364,11 +366,11 @@ For Platform #1378, focused service/component tests cover exact identities, publ
 
 ## Maintained Axios request compatibility
 
-`tests/unit/config/installedAxiosContract.test.ts` launches the parent-bound installed Axios and real generated Umi facade outside Jest's package/service mappers. Native contracts execute the installed PluginManager and actual app error callbacks, isolating only bootstrap registration and UI/localization ports. Verify public declaration consumers with native TypeScript 7 and retain development, test and production generated-import identities. The fixture must not replace Axios, its transport or the generated request implementation.
+`tests/unit/config/installedAxiosContract.test.ts` launches the parent-bound installed Axios and real generated Umi facade outside Jest's package/service mappers. Native contracts execute the installed PluginManager and fixture request-config error callbacks (after retiring the unused `src/requestErrorConfig.ts` scaffold), isolating only bootstrap registration and UI/localization ports. Verify public declaration consumers with native TypeScript 7 and retain development, test and production generated-import identities. The fixture must not replace Axios, its transport or the generated request implementation.
 
 Exercise facade response modes, request/response interceptor order and ejection, error identity and callbacks, cancellation, query/form/body encoding, proxy selection and redirects. Direct `getRequestInstance()` synchronous interceptors require separate rejection/recovery/dispatch-count tests because Umi's asynchronous wrappers cannot enter those paths. Stream limits need small below/above-limit controls for returned `responseType: 'stream'` errors and streamed uploads with `maxRedirects: 0`; buffered/default-redirect requests do not qualify those guards. Bind `beforeRedirect` arguments, response headers, option mutation, thrown cancellation and proxy-before-config ordering to the real installed Node adapter.
 
-`installedAxiosBrowser.contract.cjs` verifies actual XHR and `useRequest` behavior in the supported native browser engines, including app error branches and same/cross-origin XSRF behavior. Node credential-routing tests separately cover same/changed-origin destination headers, proxy authorization and `no_proxy` transitions with dummy credentials. Restore proxy environment variables and verify every owned browser, listener, stream, type fixture and build service is closed. These fixtures do not attest whole-app bootstrap, production endpoints or every Axios option; the unchanged build, complete gate, canonical semantic qualification and actual hosted artifact/resource proof remain required. Preserve baseline differences and the known Umi temporary-interceptor overlap rather than claiming that this update introduces isolation.
+`installedAxiosBrowser.contract.cjs` verifies actual XHR and `useRequest` behavior in the supported native browser engines, including fixture request-config error branches and same/cross-origin XSRF behavior. Node credential-routing tests separately cover same/changed-origin destination headers, proxy authorization and `no_proxy` transitions with dummy credentials. Restore proxy environment variables and verify every owned browser, listener, stream, type fixture and build service is closed. These fixtures do not attest whole-app bootstrap, production endpoints or every Axios option; the unchanged build, complete gate, canonical semantic qualification and actual hosted artifact/resource proof remain required. Preserve baseline differences and the known Umi temporary-interceptor overlap rather than claiming that this update introduces isolation.
 
 ## Maintained MockJS merge compatibility
 

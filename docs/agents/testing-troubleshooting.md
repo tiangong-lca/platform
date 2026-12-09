@@ -43,9 +43,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: da93e1a3ac4d7c960eca05a981bf3c395d4019b8
-lastReviewedNote: 'Reviewed routing artifact diagnostics and the production consent bridge readback.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: b3dcd1a6fef4223da2a83fa917504c28367b2642
+lastReviewedNote: 'Platform #1645: Reviewed focused test and pinned-toolchain recovery; ordinary full-gate and runtime workaround guidance remains applicable.'
 ---
 
 # Testing Troubleshooting

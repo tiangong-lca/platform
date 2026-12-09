@@ -57,7 +57,7 @@ checkPaths:
   - .github/workflows/build.yml
   - package.json
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: f2b191351fe64aff887c9ac2e37fc3f24ba861ae
+lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
 lastReviewedNote: 'Platform #1572. Reviewed responsive team-title language selection against the default translation rows and duplicate-language rule.'
 baselineObservedAt: 2026-07-18
 related:

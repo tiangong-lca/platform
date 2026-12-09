@@ -18,9 +18,9 @@ checkPaths:
   - docs/agents/data_audit_instruction.md
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-11-28
-lastReviewedCommit: 2ff0ce0279c1efaedcccef65142465941bec2875
-lastReviewedNote: 'Platform #1596 reviewed dedicated review-submission labels, ReviewerProfile validation/error feedback, and review drawer onFinishFailed wiring.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: 731576f709b304213b717d0fcca1d9aed2d9cfa1
+lastReviewedNote: 'Platform #1647 follow-up: Covered legacy result membership, metadata dirty state, final save/review checks, stale sessions and presentation-only highlight changes.'
 ---
 
 # Audit Status Reference
@@ -104,6 +104,15 @@ Process and Lifecycle Model Root Reviews retain their metadata form and metadata
 
 Author data checks and review submission for Process and Lifecycle Model exclude only the current dataset root's direct `modellingAndValidation.validation` and `modellingAndValidation.complianceDeclarations` subtrees, including SDK errors on their containers. Same-named fields at other roots or within author-owned sections remain validation errors. Supplied Process complete-review-report references retain their existing validation. Author fields, model instances and reference checks remain required; reviewer approval uses the separate comment-validation boundary described above.
 
+## Lifecycle Model Author Validation
+
+- Data Check evaluates the current model payload and graph plus each saved result Process with the current SDK and exact-version references. A previously saved root or owned-result `rule_verification=false` does not replace this check. Other referenced datasets retain their saved validation status, with its origin identified in the issue list.
+- The issue modal and HTML report retain field labels (falling back to field paths) and repair guidance. Unavailable exact references and incomplete reads are explicit failures; neither may fall back to a newer version or a successful empty result. Data Check never persists flags or changes model contents.
+- Full create/copy/version/update saves validate the pending parent and result mutations together before the guarded bundle write. Pending create/update/delete identities override database rows only at their exact type, ID and version; SDK and recursive reference checks still apply to every pending dataset. Recheck graph and metadata edits after asynchronous reference validation and before persistence. Metadata form changes mark the editor unsaved.
+- Submit Review rechecks the saved draft bundle, verifies its revision and member ownership, and refreshes changed validation flags through the existing guarded save before submission. Result membership includes both `json_tg.submodels` and legacy `referenceToResultingProcess` entries, deduplicated by exact ID/version. This refresh preserves model/result JSON and does not recalculate. When no flags need writing, reread the guarded revision and draft state after validation. Invalid data, unavailable reads, revision conflicts or editor changes prevent submission; late callbacks from a closed or replaced editor cannot submit or close the new editor. Layout-only saves and existing review-state gates retain their behavior; historical flags are repaired per model, without a bulk migration.
+
+- Review edit detection compares metadata and calculation inputs. Validation's own node-highlighting updates do not invalidate the result; changes to quantities or connections still block submission.
+
 ## Review Admin Quality Diagnostic
 
 Only Review Admin can manually start or read the joint pending-review quality diagnostic. The report combines completeness and numerical-stability information for the server-selected pending-review scope. It is evidence for operational judgment, not a workflow transition: `findings`, `not_evaluable`, request failure, and runtime failure do not block assignment, approval, rejection, or resubmission. Review Member does not see this control.
@@ -128,7 +137,7 @@ Before Review Members can access their task tabs, they must publish and bind a v
 14. task names are non-interactive; the adjacent view icon opens readable data, while review actions remain in the action column and completed tasks remain read-only
 15. the Review Admin in-progress main-table progress cell shows submitted/assigned reviewer counts; hover or keyboard focus reveals approve/reject/pending reviewer-opinion totals, or an unassigned message when no reviewer is assigned
 16. the action column stays fixed on the right and centers its heading and controls during horizontal scrolling in both the top-level review table and actionable expanded Reference tables
-17. editable Process and Lifecycle Model Root opinion forms use the same footer order: `Reject Review`, `Temporary Save`, `Save`; rejection submits the current member's metadata and non-empty reason as `comments.state_code = -3`, while read-only views expose no mutation footer
+17. editable Process and Lifecycle Model Root opinion forms use the same footer order: `Reject Review`, `Temporary Save`, `Save`; rejection submits the current member's metadata and non-empty reason as `comments.state_code = -3`, while read-only views expose no mutation footer. When approving or rejecting from an editable Process or Lifecycle Model Root drawer, the UI checks for eligible pending Reference Reviews assigned to the current member and offers an explicit checklist (defaulting to all eligible pending references selected, with opt-out per item to protect shared references); after the Root opinion succeeds, any selected Reference Reviews are submitted independently via `app_review_batch_decision` without rolling back succeeded items on partial failure.
 
 ## Review Queue Search
 

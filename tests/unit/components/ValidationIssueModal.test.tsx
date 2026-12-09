@@ -818,7 +818,7 @@ describe('ValidationIssueModal', () => {
       'title',
       '对应 tab 下的问题数据会标红，请补充后重试。',
     );
-    expect(screen.queryByText(/Text length 520 exceeds maximum 500/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Text length 520 exceeds maximum 500/)).toBeInTheDocument();
 
     fireEvent.click(tabButton);
 
@@ -1348,6 +1348,98 @@ describe('ValidationIssueModal', () => {
     await act(async () => {
       modalHandle?.destroy();
     });
+  });
+
+  it('exports current field reasons, stored-state provenance and incomplete checks as shown in the modal', async () => {
+    const createUrl = jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:1645');
+    let handle: { destroy: () => void } | null = null;
+    await act(async () => {
+      handle = showValidationIssueModal({
+        intl,
+        issues: [
+          {
+            code: 'ruleVerificationFailed',
+            ref: { '@type': 'process data set', '@refObjectId': 'result', '@version': '01.01.000' },
+            link: '/result',
+            sdkDetails: [
+              {
+                key: 'field',
+                fieldLabel: 'General comment',
+                fieldPath: 'processInformation.dataSetInformation.common:generalComment',
+                reasonMessage: 'Missing comment <required>',
+              },
+              {
+                key: 'fallback-field',
+                fieldLabel: '',
+                fieldPath: 'processInformation.dataSetInformation.name.baseName',
+                reasonMessage: 'Missing base name',
+              },
+            ],
+          },
+          {
+            code: 'storedRuleVerificationFailed',
+            ref: { '@type': 'flow data set', '@refObjectId': 'flow', '@version': '01.01.000' },
+            link: '/flow',
+          },
+          {
+            code: 'referenceUnavailable',
+            ref: {
+              '@type': 'process data set',
+              '@refObjectId': 'missing',
+              '@version': '01.01.001',
+            },
+            link: '/missing',
+          },
+          {
+            code: 'checkIncomplete',
+            ref: {
+              '@type': 'lifeCycleModel data set',
+              '@refObjectId': 'root',
+              '@version': '01.01.000',
+            },
+            link: '',
+          },
+        ],
+      });
+    });
+    await waitFor(() =>
+      expect(screen.getByText('General comment: Missing comment <required>')).toBeInTheDocument(),
+    );
+    expect(
+      screen.getByText('processInformation.dataSetInformation.name.baseName: Missing base name'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'The referenced dataset has a saved failed-validation status. Validate and save that dataset again.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Validation could not finish because data could not be loaded. Retry the check.',
+      ),
+    ).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '下载数据校验报告' }));
+    });
+    const html = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(createUrl.mock.calls[0][0] as Blob);
+    });
+    expect(html).toContain('General comment: Missing comment &lt;required&gt;');
+    expect(html).toContain(
+      'processInformation.dataSetInformation.name.baseName: Missing base name',
+    );
+    expect(html).toContain('The referenced dataset has a saved failed-validation status.');
+    expect(html).toContain(
+      'The referenced version does not exist or is not readable by the current user.',
+    );
+    expect(html).toContain('Validation could not finish because data could not be loaded.');
+    expect(html).not.toContain('href="/missing"');
+    await act(async () => {
+      handle?.destroy();
+    });
+    createUrl.mockRestore();
   });
 
   it('exports html table with the same action column content as the modal', async () => {

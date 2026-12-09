@@ -84,9 +84,10 @@ test('binds the exact installed Umi parent, generated facade and native CJS/ESM 
   assert.equal(closure('form-data/package.json').version, '4.0.6');
   assert.equal(closure('follow-redirects/package.json').version, '1.16.2');
   if (candidate) assert.equal(closure('proxy-from-env/package.json').version, '1.1.0');
-  assert.match(
+  assert.equal(fs.existsSync(path.join(repositoryRoot, 'src/requestErrorConfig.ts')), false);
+  assert.doesNotMatch(
     fs.readFileSync(path.join(repositoryRoot, 'src/app.tsx'), 'utf8'),
-    /export const request[^=]*=\s*\{\s*\.\.\.errorConfig/,
+    /requestErrorConfig|export const request\b/,
   );
   const actual = await facade();
   assert.equal(typeof actual.useRequest, 'function');
@@ -168,12 +169,12 @@ test('generated facade runs real runtime config, tuple/url options, LIFO/FIFO ca
   assert.deepEqual(order, ['global-two', 'global-one', 'adapter', 'global-response']);
 });
 
-test('actual app callbacks preserve URL transformation, business error feedback and skip behavior', async () => {
+test('request config callbacks preserve URL transformation, business error feedback and skip behavior', async () => {
   const actual = await facade();
   let data = { success: true, value: 7 };
-  Object.assign(actual.fixture.config, actual.appErrorConfig, {
+  Object.assign(actual.fixture.config, actual.fixtureErrorConfig, {
     adapter: async (config) => {
-      assert.equal(config.url, '/owned?token = 123');
+      assert.equal(config.url, '/owned?fixture = 123');
       return response(config, data);
     },
   });

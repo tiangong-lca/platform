@@ -14,13 +14,87 @@ assert.ok(['.umi', '.umi-test', '.umi-production'].includes(generatedMode));
 const generatedPath = path.join(repositoryRoot, 'src', generatedMode, 'plugin-request/request.ts');
 const expectedVersion = process.env.AXIOS_CONTRACT_BASELINE === '1' ? '0.27.2' : '0.34.0';
 
-// Only the application bootstrap and UI feedback/localization ports are fixtures.
+// Only the application bootstrap, request-config fixture, and UI feedback/localization ports are fixtures.
 // The generated facade, Axios, use-request and Umi PluginManager execute installed bytes.
 // Loading src/app.tsx itself would start unrelated service/auth/runtime integrations.
+const fixtureRequestErrorConfigSource = `
+const ErrorShowType = {
+  SILENT: 0,
+  WARN_MESSAGE: 1,
+  ERROR_MESSAGE: 2,
+  NOTIFICATION: 3,
+  REDIRECT: 9,
+};
+
+export const fixtureErrorConfig = {
+  errorConfig: {
+    errorThrower: (res) => {
+      const { success, data, errorCode, errorMessage, showType } = res;
+      if (!success) {
+        const error = new Error(errorMessage);
+        error.name = 'BizError';
+        error.info = { errorCode, errorMessage, showType, data };
+        throw error;
+      }
+    },
+    errorHandler: (error, opts) => {
+      if (opts?.skipErrorHandler) throw error;
+      if (error.name === 'BizError') {
+        const errorInfo = error.info;
+        if (errorInfo) {
+          const { errorMessage, errorCode } = errorInfo;
+          switch (errorInfo.showType) {
+            case ErrorShowType.SILENT:
+              break;
+            case ErrorShowType.WARN_MESSAGE:
+              __fixture.ui.message.warning(errorMessage);
+              break;
+            case ErrorShowType.ERROR_MESSAGE:
+              __fixture.ui.message.error(errorMessage);
+              break;
+            case ErrorShowType.NOTIFICATION:
+              __fixture.ui.notification.open({
+                description: errorMessage,
+                title: errorCode,
+              });
+              break;
+            case ErrorShowType.REDIRECT:
+              break;
+            default:
+              __fixture.ui.message.error(errorMessage);
+          }
+        }
+      } else if (error.response) {
+        __fixture.ui.message.error('component.request.responseStatus:' + error.response.status);
+      } else if (error.request) {
+        __fixture.ui.message.error('component.request.noResponse');
+      } else {
+        __fixture.ui.message.error('component.request.failed');
+      }
+    },
+  },
+  requestInterceptors: [
+    (config) => {
+      const url = config?.url?.concat('?fixture = 123');
+      return { ...config, url };
+    },
+  ],
+  responseInterceptors: [
+    (response) => {
+      const { data } = response;
+      if (data?.success === false) {
+        __fixture.ui.message.error('component.request.failed');
+      }
+      return response;
+    },
+  ],
+};
+`;
+
 async function bundleFacade(platform = 'node') {
   const result = await esbuild.build({
     stdin: {
-      contents: `export * from ${JSON.stringify(generatedPath)}; export {errorConfig as appErrorConfig} from ${JSON.stringify(path.join(repositoryRoot, 'src/requestErrorConfig.ts'))};${
+      contents: `export * from ${JSON.stringify(generatedPath)};\n${fixtureRequestErrorConfigSource}${
         platform === 'browser'
           ? `
 import React from ${JSON.stringify(require.resolve('react'))};
@@ -58,24 +132,11 @@ export function mountRequest(container, service, options, observe) {
             path: 'runtime',
             namespace: 'owned-fixture',
           }));
-          build.onResolve({ filter: /^@\/contexts\/AntdAppContext$/ }, () => ({
-            path: 'feedback',
-            namespace: 'owned-fixture',
-          }));
-          build.onResolve({ filter: /^@umijs\/max$/ }, () => ({
-            path: 'intl',
-            namespace: 'owned-fixture',
-          }));
-          build.onLoad({ filter: /.*/, namespace: 'owned-fixture' }, ({ path: name }) => ({
+          build.onLoad({ filter: /.*/, namespace: 'owned-fixture' }, () => ({
             resolveDir: repositoryRoot,
-            contents:
-              name === 'runtime'
-                ? `import {PluginManager} from ${JSON.stringify(runtimePath)};
+            contents: `import {PluginManager} from ${JSON.stringify(runtimePath)};
             let manager; export function getPluginManager() { return manager ||= PluginManager.create({
-              plugins:[{apply:{request:()=>__fixture.config},path:'owned-installed-axios-fixture'}],validKeys:['request']}); }`
-                : name === 'feedback'
-                  ? 'export const dispatchAntdAppAction = (callback) => callback(__fixture.ui);'
-                  : 'export const getIntl = () => ({formatMessage: (message, values) => values ? message.id + ":" + values.status : message.id});',
+              plugins:[{apply:{request:()=>__fixture.config},path:'owned-installed-axios-fixture'}],validKeys:['request']}); }`,
           }));
         },
       },

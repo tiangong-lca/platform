@@ -179,15 +179,6 @@ jest.mock('../../config/defaultSettings', () => ({
   getLocalizedAppTitle: (...args: any[]) => mockGetLocalizedAppTitle(...args),
 }));
 
-jest.mock('@/requestErrorConfig', () => ({
-  __esModule: true,
-  errorConfig: {
-    errorConfig: {
-      errorHandler: jest.fn(),
-    },
-  },
-}));
-
 jest.mock('@/contexts/AntdAppContext', () => ({
   __esModule: true,
   AntdAppApiRegistrar: ({ children }: any) => <div data-testid='antd-app-provider'>{children}</div>,

@@ -49,9 +49,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: da93e1a3ac4d7c960eca05a981bf3c395d4019b8
-lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: b3dcd1a6fef4223da2a83fa917504c28367b2642
+lastReviewedNote: 'Platform #1645: Reviewed frontend-owned Model validation repair and dev delivery; existing ownership, branch, dependency and proof boundaries remain applicable.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

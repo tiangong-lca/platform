@@ -14,6 +14,7 @@ import {
   createLifeCycleModel,
   getLifeCycleModelDetail,
   recoverLifecycleModelSave,
+  refreshLifeCycleModelRuleVerification,
   updateLifeCycleModel,
 } from '@/services/lifeCycleModels/api';
 import type {
@@ -286,6 +287,9 @@ const ToolbarEdit: FC<Props> = ({
   const bundleRevisionRef = useRef<string | null>(null);
   const pendingBundleOperationRef = useRef<ModelBundleOperation | null>(null);
   const savedFormRef = useRef<LifeCycleModelEditorFormState | null>(null);
+  // Async save/review continuations must observe metadata edits after their initial render.
+  const latestEditorStateRef = useRef({ isSave, infoData });
+  latestEditorStateRef.current = { isSave, infoData };
   const resizeToolRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const nodes: GraphNode[] = useGraphStore((state) => state.nodes);
@@ -786,6 +790,7 @@ const ToolbarEdit: FC<Props> = ({
 
   const updateInfoData = (data: LifeCycleModelEditorFormState) => {
     setInfoData({ ...data, id: thisId, version: thisVersion });
+    markModelDirty();
   };
 
   const handleProcessInstanceValidationChange = useCallback(
@@ -1150,6 +1155,34 @@ const ToolbarEdit: FC<Props> = ({
     [nodes, contentLanguage, intl, modal],
   );
 
+  /**
+   * zh-CN: 模型内存摘要：捕获于保存开始，计算完成后由 hasModelChanged
+   * 复核，防止旧结果覆盖新编辑态。摘要不进入持久化数据。
+   * en-US: In-memory model signature: captured at save start and re-checked
+   * via hasModelChanged after calculation so stale results never overwrite
+   * the newer edit state. The signature is never persisted.
+   */
+  const buildModelSignature = (
+    signatureNodes: LifeCycleModelGraphNode[],
+    signatureEdges: LifeCycleModelGraphEdge[],
+  ) =>
+    JSON.stringify({
+      nodes: signatureNodes.map((node) => [
+        node.id,
+        node.data?.index,
+        node.data?.id,
+        node.data?.version,
+        node.data?.quantitativeReference,
+        node.data?.targetAmount,
+      ]),
+      edges: signatureEdges.map((edge) => [
+        edge.id,
+        edge.source,
+        edge.target,
+        edge.data?.connection,
+      ]),
+    });
+
   const saveData = async (
     setLoadingData: boolean,
     options?: { silent?: boolean; langIntent?: 'save' | 'validation' },
@@ -1401,33 +1434,6 @@ const ToolbarEdit: FC<Props> = ({
 
         message.error(resolveActionErrorMessage(result, intl));
       };
-      /**
-       * zh-CN: 模型内存摘要：捕获于保存开始，计算完成后由 hasModelChanged
-       * 复核，防止旧结果覆盖新编辑态。摘要不进入持久化数据。
-       * en-US: In-memory model signature: captured at save start and re-checked
-       * via hasModelChanged after calculation so stale results never overwrite
-       * the newer edit state. The signature is never persisted.
-       */
-      const buildModelSignature = (
-        signatureNodes: LifeCycleModelGraphNode[],
-        signatureEdges: LifeCycleModelGraphEdge[],
-      ) =>
-        JSON.stringify({
-          nodes: signatureNodes.map((node) => [
-            node.id,
-            node.data?.index,
-            node.data?.id,
-            node.data?.version,
-            node.data?.quantitativeReference,
-            node.data?.targetAmount,
-          ]),
-          edges: signatureEdges.map((edge) => [
-            edge.id,
-            edge.source,
-            edge.target,
-            edge.data?.connection,
-          ]),
-        });
       const readLiveGraphCells = (): {
         liveNodes: LifeCycleModelGraphNode[];
         liveEdges: LifeCycleModelGraphEdge[];
@@ -1452,6 +1458,7 @@ const ToolbarEdit: FC<Props> = ({
           : (edges as LifeCycleModelGraphEdge[]),
       });
       const modelSignatureAtSaveStart = buildModelSignature(currentNodes, currentEdges);
+      const metadataSignatureAtSaveStart = JSON.stringify(infoData);
       // 覆盖整个保存操作（源加载 → 求解 → LCIA → 提交）的取消标识
       const saveOperation = new CalculationOperation();
       const runMutation = async (
@@ -1477,7 +1484,10 @@ const ToolbarEdit: FC<Props> = ({
         hasModelChanged: () => {
           if (!isCurrentSession()) return true;
           const { liveNodes, liveEdges } = readLiveGraphCells();
-          return buildModelSignature(liveNodes, liveEdges) !== modelSignatureAtSaveStart;
+          return (
+            buildModelSignature(liveNodes, liveEdges) !== modelSignatureAtSaveStart ||
+            JSON.stringify(latestEditorStateRef.current.infoData) !== metadataSignatureAtSaveStart
+          );
         },
         operation: saveOperation,
       };
@@ -2286,6 +2296,20 @@ const ToolbarEdit: FC<Props> = ({
     };
   };
 
+  const latestValidationSnapshotRef = useRef(currentValidationSnapshot);
+  latestValidationSnapshotRef.current = currentValidationSnapshot;
+  const buildReviewSignature = (snapshot: ReturnType<typeof currentValidationSnapshot>) => {
+    // Validation itself updates visual node highlights; only data edits invalidate its result.
+    const { model, ...metadata } = snapshot.validationSnapshot.payload;
+    void model;
+    return JSON.stringify({
+      modelId: snapshot.validationSnapshot.modelId,
+      version: snapshot.validationSnapshot.version,
+      metadata,
+      graph: buildModelSignature(snapshot.currentNodes, snapshot.currentEdges),
+    });
+  };
+
   const handleCheckData = async (options?: { silent?: boolean }) => {
     setSpinning(true);
     try {
@@ -2315,6 +2339,41 @@ const ToolbarEdit: FC<Props> = ({
     void handleCheckData({ silent: true });
   }, [autoCheckRequired, autoCheckTriggered, drawerVisible, handleCheckData, infoData]);
 
+  const resolveReviewRefreshErrorMessage = (code: string | undefined) => {
+    switch (code) {
+      case 'RESULT_DISCARDED':
+        return intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.changedDuringCheck',
+          defaultMessage:
+            'The model was edited during validation. Save your changes and submit again.',
+        });
+      case 'MODEL_BUNDLE_CONFLICT':
+        return intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.bundleConflict',
+          defaultMessage:
+            'The saved model changed in another session. Reload the model, validate it and submit again.',
+        });
+      case 'MODEL_MEMBERSHIP_INVALID':
+        return intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.membershipInvalid',
+          defaultMessage:
+            'A result process linked to this model is missing or not owned by this model version. Re-save the model and try again.',
+        });
+      case 'MODEL_VALIDATION_FAILED':
+        return intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.validationFailed',
+          defaultMessage:
+            'The model or its result processes no longer pass validation. Run Data Check and fix the reported issues before submitting.',
+        });
+      default:
+        return intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.refreshFailed',
+          defaultMessage:
+            'Validation could not be refreshed. Reload the model, validate it and submit again.',
+        });
+    }
+  };
+
   const handelSubmitReview = async () => {
     if (!isSave) {
       message.info(
@@ -2325,24 +2384,58 @@ const ToolbarEdit: FC<Props> = ({
       );
       return;
     }
+    const session = editorSessionRef.current;
+    const isCurrentSession = () => editorSessionRef.current === session;
     setSpinning(true);
     try {
+      const revision = bundleRevisionRef.current;
       const current = currentValidationSnapshot();
+      const signature = buildReviewSignature(current);
+      const hasModelChanged = () =>
+        !isCurrentSession() ||
+        !latestEditorStateRef.current.isSave ||
+        bundleRevisionRef.current !== revision ||
+        buildReviewSignature(latestValidationSnapshotRef.current()) !== signature;
       const reviewResult = await editInfoRef.current?.handleCheckData(
         'review',
         current.currentNodes,
         current.currentEdges,
         { validationSnapshot: current.validationSnapshot },
       );
+      if (!isCurrentSession()) return;
+      if (hasModelChanged()) {
+        message.error(resolveReviewRefreshErrorMessage('RESULT_DISCARDED'));
+        return;
+      }
       setProblemNodes(reviewResult?.problemNodes ?? []);
       if (reviewResult?.checkResult) {
+        const refreshed = await refreshLifeCycleModelRuleVerification(
+          thisId,
+          thisVersion,
+          revision,
+          hasModelChanged,
+        );
+        if (!isCurrentSession()) return;
+        if (!refreshed.ok) {
+          const failureCode = hasModelChanged() ? 'RESULT_DISCARDED' : refreshed.code;
+          message.error(resolveReviewRefreshErrorMessage(failureCode));
+          return;
+        }
+        if (hasModelChanged()) {
+          message.error(resolveReviewRefreshErrorMessage('RESULT_DISCARDED'));
+          return;
+        }
+        bundleRevisionRef.current = refreshed.bundleRevision ?? null;
         const submitSucceeded = await editInfoRef.current?.submitReview(
           reviewResult.unReview ?? [],
         );
-        if (submitSucceeded) onSubmitReviewSuccess();
+        if (submitSucceeded && isCurrentSession()) onSubmitReviewSuccess();
       }
+    } catch {
+      if (!isCurrentSession()) return;
+      message.error(resolveReviewRefreshErrorMessage(undefined));
     } finally {
-      setSpinning(false);
+      if (isCurrentSession()) setSpinning(false);
     }
   };
 

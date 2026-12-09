@@ -1,22 +1,16 @@
-import {
-  getAllRefObj,
-  getRefTableName,
-  validateDatasetRuleVerification,
-} from '@/pages/Utils/review';
-import { getCurrentUser } from '@/services/auth';
+import { validateDatasetRuleVerification } from '@/pages/Utils/review';
 import { readMatchedHybridRows } from '@/services/general/hybridVersions';
 import {
   attachLangNormalizationMetadata,
   buildLangNormalizationMetadata,
-  contributeSource,
   createLegacyMutationRemovedError,
-  getRefData,
   invokeDatasetCommand,
   invokeDatasetCreateVersion,
   normalizeLangPayloadForSave,
   type LangNormalizationMetadata,
   type NormalizeLangPayloadForSaveOptions,
 } from '@/services/general/api';
+import { contributeDatasetWithRefs } from '@/services/general/contribute';
 import { type SupportedContentLanguage } from '@/services/general/contentLanguageRegistry';
 import { getLifeCyclesByIdAndVersion } from '@/services/lifeCycleModels/api';
 import { supabase } from '@/services/supabase';
@@ -1355,10 +1349,14 @@ export async function getProcessDetailByIdAndVersion(
   });
 }
 
-export async function getProcessDetail(id: string, version: string) {
+export async function getProcessDetail(
+  id: string,
+  version: string,
+  options: { fallbackToLatest?: boolean } = {},
+) {
   let result: any = {};
   if (id && id.length === 36) {
-    if (version && version.length === 9) {
+    if ((version && version.length === 9) || options.fallbackToLatest === false) {
       result = await publicEntity('processes')
         .select('json,version, modified_at,state_code,rule_verification,team_id,reviews')
         .eq('id', id)
@@ -1614,137 +1612,10 @@ export async function validateProcessesByIdAndVersion(id: string, version: strin
 }
 
 export async function contributeProcess(id: string, version: string) {
-  const currentUser = await getCurrentUser();
-  const userid = currentUser?.userid;
-
-  if (!userid) {
-    console.error('Failed to get current user');
-    return { error: true, message: 'Failed to get current user' };
-  }
-
-  const processDetail = await getProcessDetailByIdAndVersion([{ id, version }]);
-  const refs = getAllRefObj(processDetail);
-
-  const needContributeMap = new Map<string, any>();
-  const processedRefsSet = new Set<string>();
-
-  const processRefsRecursively = async (refsList: any[]): Promise<void> => {
-    const uniqueRefsMap = new Map<string, any>();
-    refsList.forEach((ref: any) => {
-      const key = `${ref['@refObjectId']}:${ref['@version']}:${ref['@type']}`;
-      if (!processedRefsSet.has(key)) {
-        uniqueRefsMap.set(key, ref);
-        processedRefsSet.add(key);
-      }
-    });
-
-    if (uniqueRefsMap.size === 0) {
-      return;
-    }
-
-    const uniqueRefs = Array.from(uniqueRefsMap.values());
-    const refDataPromises = uniqueRefs.map(async (ref: any) => {
-      const tableName = getRefTableName(ref['@type']);
-
-      if (!tableName) {
-        return null;
-      }
-
-      try {
-        const refData = await getRefData(ref['@refObjectId'], ref['@version'], tableName);
-        return {
-          ref,
-          refData: refData?.data,
-          success: refData?.success,
-        };
-      } catch (error) {
-        console.error('Error fetching ref data:', error);
-        return null;
-      }
-    });
-
-    const refResults = await Promise.all(refDataPromises);
-
-    const nextLevelRefs: any[] = [];
-
-    refResults.forEach((item) => {
-      if (item && item.success && item.refData) {
-        const refKey = `${item.ref['@refObjectId']}:${item.ref['@version']}:${item.ref['@type']}`;
-
-        if (
-          item.refData.stateCode !== 100 &&
-          item.refData.stateCode !== 200 &&
-          item.refData.userId === userid
-        ) {
-          if (!needContributeMap.has(refKey)) {
-            needContributeMap.set(refKey, {
-              type: item.ref['@type'],
-              ...item.refData,
-              id: item.ref['@refObjectId'],
-              version: item.ref['@version'],
-            });
-          }
-        }
-
-        if (item.refData.json) {
-          const subRefs = getAllRefObj(item.refData.json);
-          if (subRefs && subRefs.length > 0) {
-            nextLevelRefs.push(...subRefs);
-          }
-        }
-      }
-    });
-
-    if (nextLevelRefs.length > 0) {
-      await processRefsRecursively(nextLevelRefs);
-    }
-  };
-
-  await processRefsRecursively(refs);
-
-  const result = Array.from(needContributeMap.values());
-  result.push({
-    id: id,
-    version: version,
-    type: 'process data set',
+  return contributeDatasetWithRefs({
+    id,
+    version,
+    rootType: 'process data set',
+    loadDetail: () => getProcessDetailByIdAndVersion([{ id, version }]),
   });
-
-  const contributePromises = result.map(async (item) => {
-    const tableName = getRefTableName(item.type);
-    if (!tableName) {
-      return {
-        success: false,
-        error: 'Invalid table name',
-        id: item.id,
-        version: item.version,
-      };
-    }
-
-    try {
-      const contributeResult = await contributeSource(tableName, item.id, item.version);
-      return {
-        success: true,
-        data: contributeResult,
-        id: item.id,
-        version: item.version,
-        type: item.type,
-      };
-    } catch (error) {
-      console.error('Error contributing data:', error);
-      return {
-        success: false,
-        error,
-        id: item.id,
-        version: item.version,
-      };
-    }
-  });
-
-  const contributeResults = await Promise.all(contributePromises);
-
-  return {
-    success: true,
-    needContribute: result,
-    contributeResults,
-  };
 }

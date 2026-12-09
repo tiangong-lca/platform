@@ -1,4 +1,7 @@
 export default {
+  'pages.validationIssues.issue.storedRuleVerificationFailed': 'Der referenzierte Datensatz hat einen gespeicherten fehlgeschlagenen Validierungsstatus. Prüfen und speichern Sie diesen Datensatz erneut.',
+  'pages.validationIssues.issue.referenceUnavailable': 'Die referenzierte Version existiert nicht oder kann vom aktuellen Benutzer nicht gelesen werden.',
+  'pages.validationIssues.issue.checkIncomplete': 'Die Validierung konnte nicht abgeschlossen werden, da die Daten nicht geladen werden konnten. Bitte erneut prüfen.',
   'pages.form.validationFailedWithSections': 'Bitte vervollständigen Sie die Pflichtfelder oder beheben Sie Validierungsfehler in {sections}, bevor Sie fortfahren.',
   'pages.form.validationFailed': 'Bitte prüfen Sie die markierten Formularfelder, bevor Sie fortfahren.',
 
