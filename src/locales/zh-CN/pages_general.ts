@@ -1,4 +1,7 @@
 export default {
+  'pages.validationIssues.issue.storedRuleVerificationFailed': '引用数据集保存的校验状态为未通过，请重新校验并保存该数据集。',
+  'pages.validationIssues.issue.referenceUnavailable': '指定的引用版本不存在或当前用户无法读取。',
+  'pages.validationIssues.issue.checkIncomplete': '未能读取校验所需的数据，本次校验未完成。请重试校验。',
   'pages.form.validationFailedWithSections': '请先完善 {sections} 中的必填项或修正校验错误后再继续。',
   'pages.form.validationFailed': '请检查表单中标红的校验错误后再继续。',
 

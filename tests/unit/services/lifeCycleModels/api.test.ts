@@ -141,6 +141,8 @@ jest.mock('@/pages/Utils/review', () => ({
   getAllRefObj: (...args: any[]) => mockGetAllRefObj(...args),
   getRefTableName: (...args: any[]) => mockGetRefTableName(...args),
   validateDatasetRuleVerification: (...args: any[]) => mockValidateDatasetRuleVerification(...args),
+  validateDatasetWithSdk: () => ({ success: true, issues: [] }),
+  validationReferenceKey: (ref: any) => `${ref['@refObjectId']}:${ref['@version']}:${ref['@type']}`,
 }));
 
 import * as lifeCycleModelsApi from '@/services/lifeCycleModels/api';
@@ -1496,9 +1498,9 @@ describe('createLifeCycleModel', () => {
       },
     });
     mockFunctionsInvoke.mockResolvedValueOnce(createMockEdgeFunctionResponse(edgePayload));
-    mockValidateDatasetRuleVerification
-      .mockResolvedValueOnce({ ruleVerification: false })
-      .mockResolvedValue({ ruleVerification: true });
+    mockValidateDatasetRuleVerification.mockImplementation(async (type: string) => ({
+      ruleVerification: type !== 'lifeCycleModel data set',
+    }));
 
     const result = await lifeCycleModelsApi.createLifeCycleModel({
       id: sampleModelId,
@@ -5194,5 +5196,176 @@ describe('Guarded model save operationId HTTP fallback', () => {
         delete (globalThis as any).crypto;
       }
     }
+  });
+});
+
+describe('refreshLifeCycleModelRuleVerification', () => {
+  const revision = 'a'.repeat(64);
+  const nextRevision = 'b'.repeat(64);
+  const target = { modelId: sampleModelId, version: sampleVersion, protocol: 'model-bundle.v1' };
+  const setup = (
+    parentFlag = false,
+    childFlag = false,
+    memberVersion: string | undefined = sampleVersion,
+  ) => {
+    const model = {
+      id: sampleModelId,
+      version: sampleVersion,
+      state_code: 0,
+      json_ordered: buildLifecycleModelJsonOrdered(),
+      json_tg: { submodels: [{ id: sampleProcessId, version: memberVersion, type: 'primary' }] },
+      rule_verification: parentFlag,
+    };
+    const row = {
+      id: sampleProcessId,
+      version: sampleVersion,
+      model_id: sampleModelId,
+      model_version: sampleVersion,
+      json_ordered: { processDataSet: buildProcessDataSet() },
+      rule_verification: childFlag,
+    };
+    mockFrom.mockReturnValue(baseCreateQueryBuilder({ data: [row], error: null }));
+    let observedRevision = revision;
+    mockFunctionsInvoke.mockImplementation(async (_name, { body }) => {
+      if (body.action === 'inspect')
+        return {
+          data: {
+            ok: true,
+            ...target,
+            status: 'observed',
+            snapshot: { model, revision: observedRevision },
+          },
+        };
+      observedRevision = nextRevision;
+      model.rule_verification = body.plan.parent.ruleVerification;
+      return {
+        data: {
+          ok: true,
+          ...target,
+          operationId: body.operationId,
+          status: 'committed',
+          revision: observedRevision,
+        },
+      };
+    });
+    return { model, row };
+  };
+  const refresh = (rev: string | null = revision, changed = () => false) =>
+    lifeCycleModelsApi.refreshLifeCycleModelRuleVerification(
+      sampleModelId,
+      sampleVersion,
+      rev,
+      changed,
+    );
+
+  it.each([
+    [false, false],
+    [false, true],
+    [true, false],
+  ])(
+    'refreshes stale parent=%s child=%s flags without changing source JSON or computing',
+    async (parentFlag, childFlag) => {
+      const { model, row } = setup(parentFlag, childFlag);
+      const parentBefore = JSON.stringify(model.json_ordered);
+      const resultBefore = JSON.stringify(row.json_ordered);
+      expect(await refresh()).toMatchObject({ ok: true, bundleRevision: nextRevision });
+      const plan = mockFunctionsInvoke.mock.calls.find((call) => call[1].body.action === 'save')[1]
+        .body.plan;
+      expect(JSON.stringify(plan.parent.jsonOrdered)).toBe(parentBefore);
+      expect(plan.parent.ruleVerification).toBe(true);
+      expect(plan.processMutations).toHaveLength(childFlag ? 0 : 1);
+      expect(
+        plan.processMutations.map((mutation: any) => ({
+          json: JSON.stringify(mutation.jsonOrdered),
+          passed: mutation.ruleVerification,
+        })),
+      ).toEqual(childFlag ? [] : [{ json: resultBefore, passed: true }]);
+      expect(mockGenLifeCycleModelProcesses).not.toHaveBeenCalled();
+      expect(mockNormalizeLangPayloadForSave).not.toHaveBeenCalled();
+    },
+  );
+
+  it('does not write already-current flags and accepts legacy member version metadata', async () => {
+    const { model, row } = setup(true, true);
+    delete (model.json_tg.submodels[0] as { version?: string }).version;
+    row.model_version = null as any;
+    expect(await refresh()).toMatchObject({ ok: true, bundleRevision: revision });
+    expect(mockFunctionsInvoke).toHaveBeenCalledTimes(1);
+    delete (model.json_tg as any).submodels;
+    expect(await refresh()).toMatchObject({ ok: true });
+  });
+
+  it.each(['revision', 'snapshot', 'state', 'null-revision', 'read-failure'])(
+    'refuses %s before validating or writing',
+    async (failure) => {
+      const { model } = setup();
+      if (failure === 'state') model.state_code = 20;
+      if (failure === 'snapshot')
+        mockFunctionsInvoke.mockResolvedValue({
+          data: { ok: true, ...target, status: 'observed', snapshot: null },
+        });
+      if (failure === 'read-failure')
+        mockFunctionsInvoke.mockResolvedValue({
+          data: { ok: false, code: 'FORBIDDEN', message: 'denied' },
+        });
+      const result = await refresh(
+        failure === 'null-revision' ? null : failure === 'revision' ? nextRevision : revision,
+      );
+      expect(result.ok).toBe(false);
+      expect(mockValidateDatasetRuleVerification).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['missing', 'id', 'version', 'model_id', 'model_version', 'query-error'])(
+    'refuses an invalid result member: %s',
+    async (failure) => {
+      const { row } = setup();
+      if (['id', 'version', 'model_id', 'model_version'].includes(failure))
+        (row as any)[failure] = 'different';
+      mockFrom.mockReturnValue(
+        baseCreateQueryBuilder({
+          data: failure === 'missing' ? [] : [row],
+          error: failure === 'query-error' ? new Error('offline') : null,
+        }),
+      );
+      const result = await refresh().catch((error) => error);
+      expect(result).toMatchObject(
+        failure === 'query-error'
+          ? { message: 'offline' }
+          : { ok: false, code: 'MODEL_MEMBERSHIP_INVALID' },
+      );
+      expect(mockFunctionsInvoke.mock.calls.some((call) => call[1].body.action === 'save')).toBe(
+        false,
+      );
+    },
+  );
+
+  it.each(['lifeCycleModel data set', 'process data set'])(
+    'does not write or submit invalid %s data',
+    async (type) => {
+      setup();
+      mockValidateDatasetRuleVerification.mockImplementation(async (t) => ({
+        ruleVerification: t !== type,
+      }));
+      expect(await refresh()).toMatchObject({ ok: false, code: 'MODEL_VALIDATION_FAILED' });
+      expect(mockFunctionsInvoke).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('stops when the editor changed and preserves a write conflict', async () => {
+    setup();
+    expect(await refresh(revision, () => true)).toMatchObject({
+      ok: false,
+      code: 'RESULT_DISCARDED',
+    });
+    expect(mockFunctionsInvoke).toHaveBeenCalledTimes(1);
+    setup();
+    const inspect = mockFunctionsInvoke.getMockImplementation()!;
+    mockFunctionsInvoke.mockImplementation(async (name, args) =>
+      args.body.action === 'inspect'
+        ? inspect(name, args)
+        : { data: { ok: false, code: 'MODEL_BUNDLE_CONFLICT', message: 'changed' } },
+    );
+    expect(await refresh()).toMatchObject({ ok: false, code: 'MODEL_BUNDLE_CONFLICT' });
   });
 });

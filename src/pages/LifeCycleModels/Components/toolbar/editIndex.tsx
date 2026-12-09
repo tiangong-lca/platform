@@ -14,6 +14,7 @@ import {
   createLifeCycleModel,
   getLifeCycleModelDetail,
   recoverLifecycleModelSave,
+  refreshLifeCycleModelRuleVerification,
   updateLifeCycleModel,
 } from '@/services/lifeCycleModels/api';
 import type {
@@ -2327,6 +2328,7 @@ const ToolbarEdit: FC<Props> = ({
     }
     setSpinning(true);
     try {
+      const session = editorSessionRef.current;
       const current = currentValidationSnapshot();
       const reviewResult = await editInfoRef.current?.handleCheckData(
         'review',
@@ -2336,11 +2338,40 @@ const ToolbarEdit: FC<Props> = ({
       );
       setProblemNodes(reviewResult?.problemNodes ?? []);
       if (reviewResult?.checkResult) {
+        const signature = JSON.stringify(current.validationSnapshot);
+        const hasModelChanged = () =>
+          editorSessionRef.current !== session ||
+          JSON.stringify(currentValidationSnapshot().validationSnapshot) !== signature;
+        const refreshed = await refreshLifeCycleModelRuleVerification(
+          thisId,
+          thisVersion,
+          bundleRevisionRef.current,
+          hasModelChanged,
+        );
+        if (!refreshed.ok || hasModelChanged()) {
+          message.error(
+            intl.formatMessage({
+              id: 'pages.lifecyclemodel.review.refreshFailed',
+              defaultMessage:
+                'Validation could not be refreshed. Reload the model, validate it and submit again.',
+            }),
+          );
+          return;
+        }
+        bundleRevisionRef.current = refreshed.bundleRevision ?? null;
         const submitSucceeded = await editInfoRef.current?.submitReview(
           reviewResult.unReview ?? [],
         );
         if (submitSucceeded) onSubmitReviewSuccess();
       }
+    } catch {
+      message.error(
+        intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.refreshFailed',
+          defaultMessage:
+            'Validation could not be refreshed. Reload the model, validate it and submit again.',
+        }),
+      );
     } finally {
       setSpinning(false);
     }

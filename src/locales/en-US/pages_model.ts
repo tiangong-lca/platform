@@ -1,4 +1,5 @@
 export default {
+  'pages.lifecyclemodel.review.refreshFailed': 'Validation could not be refreshed. Reload the model, validate it and submit again.',
   'pages.lifecyclemodel.review.saveFirst': 'Save your changes before submitting for review.',
   'pages.lifeCycleModel.modelResults.subProduct': 'Other Products',
   'pages.lifeCycleModel.modelResults.mainProduct': 'Main Product',

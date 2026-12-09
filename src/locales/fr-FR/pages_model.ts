@@ -1,4 +1,5 @@
 export default {
+  'pages.lifecyclemodel.review.refreshFailed': 'Le statut de validation n’a pas pu être actualisé. Rechargez le modèle, validez-le et soumettez-le à nouveau.',
   'pages.lifecyclemodel.review.saveFirst': 'Enregistrez vos modifications avant de les soumettre à la révision.',
   'pages.lifeCycleModel.modelResults.subProduct': 'Autres produits',
   'pages.lifeCycleModel.modelResults.mainProduct': 'Produit principal',

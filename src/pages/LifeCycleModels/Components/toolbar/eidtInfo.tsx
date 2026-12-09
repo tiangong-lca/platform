@@ -44,6 +44,8 @@ import {
   ReffPath,
   submitDatasetReview,
   validateDatasetWithSdk,
+  validationReferenceKey,
+  type ReferenceValidationSnapshot,
 } from '@/pages/Utils/review';
 import {
   getRefsOfCurrentVersion,
@@ -68,6 +70,7 @@ import type {
 import { genLifeCycleModelJsonOrdered } from '@/services/lifeCycleModels/util';
 import { jsonToList, normalizeLangPayloadForReadOnlyValidation } from '@/services/general/util';
 import { getProcessDetail } from '@/services/processes/api';
+import { normalizeProcessSdkValidationDetails } from '@/pages/Processes/sdkValidation';
 import { getUserTeamId } from '@/services/roles/api';
 
 export type ToolbarEditInfoHandle = LifeCycleModelToolbarEditInfoHandle<refDataType>;
@@ -330,7 +333,7 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
       onReset();
     }, [drawerVisible, onProcessInstanceValidationChange]);
 
-    const handleCheckData = async (
+    const runCheckData = async (
       from: 'review' | 'checkData',
       nodes: LifeCycleModelGraphNode[],
       edges: LifeCycleModelGraphEdge[],
@@ -396,6 +399,7 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
         ? await getLifeCycleModelDetail(validationModelId, validationVersion)
         : { data: {}, success: false };
       const currentModelDetail = modelDetailResp.success ? modelDetailResp.data : undefined;
+      if (hasPersistedModelIdentity && !currentModelDetail) throw new Error('Model unavailable');
       modelDetailRef.current = currentModelDetail;
       if (
         currentModelDetail &&
@@ -512,7 +516,9 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
         }
       });
       if (currentModelDetail) {
-        dealModel(currentModelDetail, unReview, underReview, unRuleVerification, nonExistentRef);
+        dealModel(currentModelDetail, unReview, underReview, unRuleVerification, nonExistentRef, {
+          includeRuleVerification: false,
+        });
       }
 
       const submodels: LifeCycleModelSubModel[] = currentModelDetail?.json_tg?.submodels ?? [];
@@ -528,22 +534,59 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
         : resultRefs.length === 1
           ? { id: resultRefs[0]['@refObjectId'], version: resultRefs[0]['@version'] }
           : undefined;
-      const sameProcressWithModelResult =
-        primaryRef?.id && primaryRef.version
-          ? await getProcessDetail(primaryRef.id, primaryRef.version)
-          : undefined;
-      const sameProcressWithModel = sameProcressWithModelResult?.data;
-      if (sameProcressWithModel) {
-        dealProcress(
-          sameProcressWithModel,
-          unReview,
-          underReview,
-          unRuleVerification,
-          nonExistentRef,
-        );
+      const referenceOverrides = new Map<string, ReferenceValidationSnapshot | null>();
+      const resultSdkDetails = new Map<string, ValidationIssueSdkDetail[]>();
+      // Result contents are checked now; their persisted flags may predate a repaired reference.
+      const resultReferences = new Map<string, refDataType>();
+      resultRefs.forEach((ref: refDataType) =>
+        resultReferences.set(validationReferenceKey(ref), ref),
+      );
+      submodels.forEach((member) => {
+        const ref = {
+          '@type': 'process data set',
+          '@refObjectId': member.id,
+          '@version': member.version ?? validationVersion,
+        };
+        resultReferences.set(validationReferenceKey(ref), ref);
+      });
+      if (primaryRef?.id && primaryRef.version) {
+        const ref = {
+          '@type': 'process data set',
+          '@refObjectId': primaryRef.id,
+          '@version': primaryRef.version,
+        };
+        resultReferences.set(validationReferenceKey(ref), ref);
       }
+      for (const [key, ref] of resultReferences) {
+        const result = await getProcessDetail(ref['@refObjectId'], ref['@version'], {
+          fallbackToLatest: false,
+        });
+        if (result?.success === false) throw new Error('Result lookup failed');
+        const detail = result?.data;
+        if (detail) {
+          const validation = validateDatasetWithSdk('process data set', detail.json);
+          const snapshot = { ...detail, ruleVerification: validation.success };
+          referenceOverrides.set(key, snapshot);
+          resultSdkDetails.set(
+            key,
+            normalizeProcessSdkValidationDetails(validation.issues, detail.json),
+          );
+          dealProcress(snapshot, unReview, underReview, unRuleVerification, nonExistentRef);
+        } else {
+          referenceOverrides.set(key, null);
+        }
+      }
+      const sameProcressWithModel =
+        primaryRef &&
+        referenceOverrides.get(
+          validationReferenceKey({
+            '@type': 'process data set',
+            '@refObjectId': primaryRef.id,
+            '@version': primaryRef.version,
+          }),
+        );
 
-      const refObjs = getAllRefObj(orderedValidationDataset);
+      const refObjs = [...getAllRefObj(orderedValidationDataset), ...resultReferences.values()];
       const path = await checkReferences(
         refObjs,
         new Map<string, unknown>(),
@@ -552,10 +595,12 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
         underReview,
         unRuleVerification,
         nonExistentRef,
-        new ReffPath(rootRef, currentModelDetail?.ruleVerification ?? true, false),
+        new ReffPath(rootRef, currentDatasetValid, false),
         allRefs,
         {
           rootRef,
+          exactVersion: true,
+          referenceOverrides,
         },
       );
       if (hasPersistedModelIdentity) {
@@ -573,16 +618,7 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
         nonExistentRef.length > 0 ||
         unRuleVerification.length > 0;
       if (hasVersionCheckFailure && !hasCollectedValidationIssues) {
-        if (!silent) {
-          message.error(
-            intl.formatMessage({
-              id: 'pages.button.check.error',
-              defaultMessage: 'Data check failed, please check the data!',
-            }),
-          );
-        }
-        setSpinning(false);
-        return { checkResult: false, unReview, problemNodes: [] };
+        throw new Error('Reference version check failed');
       }
 
       const problemNodes = (path?.findProblemNodes(from) ?? []) as ReviewProblemNode[];
@@ -613,6 +649,19 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
         sdkInvalidDetails: sdkIssueDetails,
         sdkInvalidTabNames: currentDatasetTabNames,
         unRuleVerification,
+      });
+      if (hasVersionCheckFailure)
+        validationIssues.push({ code: 'checkIncomplete', ref: rootRef, link: '' });
+      validationIssues.forEach((issue) => {
+        if (issue.code === 'nonExistentRef') issue.code = 'referenceUnavailable';
+        if (
+          issue.code === 'ruleVerificationFailed' &&
+          !resultSdkDetails.has(validationReferenceKey(issue.ref))
+        ) {
+          issue.code = 'storedRuleVerificationFailed';
+        }
+        const details = resultSdkDetails.get(validationReferenceKey(issue.ref));
+        if (details?.length) issue.sdkDetails = details;
       });
       setValidationIssueTabNames(referenceValidationTabNames);
       if (validationIssues.length > 0) {
@@ -733,6 +782,36 @@ const ToolbarEditInfo = forwardRef<ToolbarEditInfoHandle, Props>(
 
       setSpinning(false);
       return { checkResult: false, unReview, problemNodes };
+    };
+
+    const handleCheckData = async (...args: Parameters<typeof runCheckData>) => {
+      try {
+        return await runCheckData(...args);
+      } catch {
+        const options = args[3];
+        if (!options?.silent)
+          showValidationIssueModal({
+            intl,
+            issues: [
+              {
+                code: 'checkIncomplete',
+                ref: {
+                  '@type': 'lifeCycleModel data set',
+                  '@refObjectId': options?.validationSnapshot?.modelId ?? data.id ?? '',
+                  '@version': options?.validationSnapshot?.version ?? data.version ?? '',
+                },
+                link: '',
+              },
+            ],
+            title:
+              args[0] === 'review'
+                ? { id: 'pages.validationIssues.modal.reviewTitle' }
+                : { id: 'pages.validationIssues.modal.checkDataTitle' },
+          });
+        return { checkResult: false, unReview: [], problemNodes: [] };
+      } finally {
+        setSpinning(false);
+      }
     };
 
     const submitReview = async (): Promise<boolean> => {

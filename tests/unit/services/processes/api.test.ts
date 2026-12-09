@@ -731,6 +731,19 @@ describe('deleteProcess', () => {
 });
 
 describe('getProcessDetail', () => {
+  it.each(['', 'latest'])(
+    'keeps exact result lookups from selecting the latest version (%s)',
+    async (version) => {
+      const builder = createQueryBuilder({ data: [], error: null });
+      mockFrom.mockReturnValue(builder);
+      await expect(
+        processesApi.getProcessDetail(sampleId, version, { fallbackToLatest: false }),
+      ).resolves.toEqual({ data: null, success: true });
+      expect(builder.eq).toHaveBeenCalledWith('version', version);
+      expect(builder.order).not.toHaveBeenCalled();
+    },
+  );
+
   it('distinguishes a query failure from an unreadable exact version', async () => {
     for (const [error, success] of [
       [{ message: 'query failed' }, false],

@@ -104,6 +104,13 @@ Process and Lifecycle Model Root Reviews retain their metadata form and metadata
 
 Author data checks and review submission for Process and Lifecycle Model exclude only the current dataset root's direct `modellingAndValidation.validation` and `modellingAndValidation.complianceDeclarations` subtrees, including SDK errors on their containers. Same-named fields at other roots or within author-owned sections remain validation errors. Supplied Process complete-review-report references retain their existing validation. Author fields, model instances and reference checks remain required; reviewer approval uses the separate comment-validation boundary described above.
 
+## Lifecycle Model Author Validation
+
+- Data Check evaluates the current model payload and graph plus each saved result Process with the current SDK and exact-version references. A previously saved root or owned-result `rule_verification=false` does not replace this check. Other referenced datasets retain their saved validation status, with its origin identified in the issue list.
+- The issue modal and HTML report retain field paths and repair guidance. Unavailable exact references and incomplete reads are explicit failures; neither may fall back to a newer version or a successful empty result. Data Check never persists flags or changes model contents.
+- Full create/copy/version/update saves validate the pending parent and result mutations together before the guarded bundle write. Pending create/update/delete identities override database rows only at their exact type, ID and version; SDK and recursive reference checks still apply to every pending dataset.
+- Submit Review rechecks the saved draft bundle, verifies its revision and member ownership, and refreshes changed validation flags through the existing guarded save before submission. This refresh preserves model/result JSON and does not recalculate. Invalid data, unavailable reads, revision conflicts or editor changes prevent submission. Layout-only saves and existing review-state gates retain their behavior; historical flags are repaired per model, without a bulk migration.
+
 ## Review Admin Quality Diagnostic
 
 Only Review Admin can manually start or read the joint pending-review quality diagnostic. The report combines completeness and numerical-stability information for the server-selected pending-review scope. It is evidence for operational judgment, not a workflow transition: `findings`, `not_evaluable`, request failure, and runtime failure do not block assignment, approval, rejection, or resubmission. Review Member does not see this control.

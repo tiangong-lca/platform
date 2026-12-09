@@ -383,12 +383,15 @@ const mockCreateLifeCycleModel = jest.fn().mockResolvedValue({});
 const mockGetLifeCycleModelDetail = jest.fn().mockResolvedValue({ data: {} });
 const mockUpdateLifeCycleModel = jest.fn().mockResolvedValue({});
 const mockRecoverLifecycleModelSave = jest.fn();
+const mockRefreshLifeCycleModelRuleVerification = jest.fn();
 
 jest.mock('@/services/lifeCycleModels/api', () => ({
   __esModule: true,
   createLifeCycleModel: (...args: any[]) => mockCreateLifeCycleModel(...args),
   getLifeCycleModelDetail: (...args: any[]) => mockGetLifeCycleModelDetail(...args),
   recoverLifecycleModelSave: (...args: any[]) => mockRecoverLifecycleModelSave(...args),
+  refreshLifeCycleModelRuleVerification: (...args: any[]) =>
+    mockRefreshLifeCycleModelRuleVerification(...args),
   updateLifeCycleModel: (...args: any[]) => mockUpdateLifeCycleModel(...args),
 }));
 
@@ -480,6 +483,9 @@ jest.mock('uuid', () => ({
 }));
 
 beforeEach(() => {
+  mockRefreshLifeCycleModelRuleVerification
+    .mockReset()
+    .mockResolvedValue({ ok: true, bundleRevision: 'refreshed' });
   mockUpdateNode.mockReset();
   mockAddNodes.mockReset();
   mockRemoveNodes.mockReset();
@@ -1756,6 +1762,37 @@ describe('ToolbarEdit', () => {
       { '@refObjectId': 'proc-1', '@version': '1.0', '@type': 'process data set' },
     ]);
   });
+
+  it.each(['conflict', 'network', 'edited'])(
+    'does not submit after validation refresh %s',
+    async (failure) => {
+      let changedResult = false;
+      mockToolbarHandleCheckData.mockResolvedValue({ checkResult: true, unReview: [] });
+      if (failure === 'network')
+        mockRefreshLifeCycleModelRuleVerification.mockRejectedValue(new Error('offline'));
+      else if (failure === 'conflict')
+        mockRefreshLifeCycleModelRuleVerification.mockResolvedValue({
+          ok: false,
+          code: 'MODEL_BUNDLE_CONFLICT',
+        });
+      else
+        mockRefreshLifeCycleModelRuleVerification.mockImplementation(
+          async (_id, _version, _revision, hasChanged) => {
+            mockGraphStoreState.nodes = [
+              ...mockGraphStoreState.nodes,
+              { id: 'new-node', data: {} },
+            ];
+            changedResult = hasChanged();
+            return { ok: false, code: 'RESULT_DISCARDED' };
+          },
+        );
+      render(<ToolbarEdit {...baseProps} isSave={true} />);
+      await userEvent.click(screen.getByRole('button', { name: 'send-icon' }));
+      await waitFor(() => expect(mockRefreshLifeCycleModelRuleVerification).toHaveBeenCalled());
+      expect(mockToolbarSubmitReview).not.toHaveBeenCalled();
+      expect(changedResult).toBe(failure === 'edited');
+    },
+  );
 
   it('notifies the outer editor when review submission succeeds', async () => {
     mockToolbarHandleCheckData.mockResolvedValue({

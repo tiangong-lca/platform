@@ -103,6 +103,24 @@ const getSdkInvalidIssueLabel = (intl: IntlShapeLike) =>
 
 const getIssueDescription = (intl: IntlShapeLike, issue: ValidationIssue) => {
   switch (issue.code) {
+    case 'storedRuleVerificationFailed':
+      return intl.formatMessage({
+        id: 'pages.validationIssues.issue.storedRuleVerificationFailed',
+        defaultMessage:
+          'The referenced dataset has a saved failed-validation status. Validate and save that dataset again.',
+      });
+    case 'referenceUnavailable':
+      return intl.formatMessage({
+        id: 'pages.validationIssues.issue.referenceUnavailable',
+        defaultMessage:
+          'The referenced version does not exist or is not readable by the current user.',
+      });
+    case 'checkIncomplete':
+      return intl.formatMessage({
+        id: 'pages.validationIssues.issue.checkIncomplete',
+        defaultMessage:
+          'Validation could not finish because data could not be loaded. Retry the check.',
+      });
     case 'sdkInvalid': {
       const description = getSdkInvalidIssueLabel(intl);
       const tabLabels = getValidationIssueTabLabels(intl, issue);
@@ -432,17 +450,36 @@ const groupValidationIssues = (issues: ValidationIssue[]): GroupedValidationIssu
   return sortGroupedValidationIssues(Array.from(groupedIssues.values()));
 };
 
+const getIssueDetailDescriptions = (intl: IntlShapeLike, issue: ValidationIssue): string[] =>
+  getValidationIssueInteractiveDetails(issue)
+    .filter(
+      (detail) =>
+        detail.presentation !== 'highlight-only' && !isLifecycleModelProcessInstanceDetail(detail),
+    )
+    .map((detail) => {
+      const reason = detail.validationCode
+        ? getSdkSuggestedFixMessage(intl, detail)
+        : detail.reasonMessage;
+      return `${detail.fieldPath || detail.fieldLabel}: ${reason}`;
+    });
+
 const getGroupedIssueDescriptions = (
   intl: IntlShapeLike,
   groupedIssue: GroupedValidationIssue,
 ): string[] => {
-  const descriptions = groupedIssue.issues.map((issue) => getIssueDescription(intl, issue));
+  const descriptions = groupedIssue.issues.flatMap((issue) => [
+    getIssueDescription(intl, issue),
+    ...getIssueDetailDescriptions(intl, issue),
+    ...getSdkInvalidProcessInstanceDetailActionItems(intl, issue).map((item) => item.text),
+  ]);
 
   return descriptions.filter((description, index) => descriptions.indexOf(description) === index);
 };
 
 const isValidationIssueLinkDisabled = (groupedIssue: GroupedValidationIssue) =>
-  groupedIssue.issues.some((issue) => issue.code === 'nonExistentRef');
+  groupedIssue.issues.some(
+    (issue) => issue.code === 'nonExistentRef' || issue.code === 'referenceUnavailable',
+  );
 
 const getValidationIssueActionLabel = (
   intl: IntlShapeLike,
@@ -815,7 +852,7 @@ const ValidationIssueModalContent = ({
     );
   };
 
-  const renderIssueCell = (issue: ValidationIssue) => {
+  const renderIssueSummary = (issue: ValidationIssue) => {
     if (issue.code !== 'sdkInvalid' || !onNavigate) {
       return getIssueDescription(intl, issue);
     }
@@ -848,6 +885,17 @@ const ValidationIssueModalContent = ({
       </div>
     );
   };
+
+  const renderIssueCell = (issue: ValidationIssue) => (
+    <div>
+      {renderIssueSummary(issue)}
+      {getIssueDetailDescriptions(intl, issue).map((description, index) => (
+        <div key={index} style={validationIssueCellTextStyle}>
+          {description}
+        </div>
+      ))}
+    </div>
+  );
 
   const handleNotifyDataOwner = async (groupedIssue: GroupedValidationIssue) => {
     const issueKey = getValidationIssueGroupKey(groupedIssue);

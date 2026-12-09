@@ -1,4 +1,5 @@
 export default {
+  'pages.lifecyclemodel.review.refreshFailed': '无法刷新校验状态。请重新加载模型，校验后再次提交。',
   'pages.lifecyclemodel.review.saveFirst': '请先保存修改，再提交审核。',
   'pages.lifeCycleModel.modelResults.subProduct': '其他产品',
   'pages.lifeCycleModel.modelResults.mainProduct': '主产品',
