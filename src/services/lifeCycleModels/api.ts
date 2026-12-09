@@ -652,10 +652,30 @@ export async function refreshLifeCycleModelRuleVerification(
     return buildMutationError('MODEL_BUNDLE_CONFLICT', 'Reload the Model before submitting');
   }
   const model = snapshot.model;
-  const members = model.json_tg.submodels ?? [];
-  const rows = await Promise.all(
-    members.map(async (member) => {
+  // Older Models may only declare their results in the standard dataset reference.
+  // Preserve that representation while refreshing every exact owned result once.
+  const members = new Map(
+    (model.json_tg.submodels ?? []).map((member) => {
       const memberVersion = member.version ?? version;
+      return [`${member.id}:${memberVersion}`, { id: member.id, version: memberVersion }];
+    }),
+  );
+  const resultRefs = jsonToList(
+    (model.json_ordered as any).lifeCycleModelDataSet?.lifeCycleModelInformation?.dataSetInformation
+      ?.referenceToResultingProcess,
+  );
+  for (const ref of resultRefs) {
+    if (ref['@type'] !== 'process data set' || !ref['@refObjectId'] || !ref['@version']) {
+      return buildMutationError('MODEL_MEMBERSHIP_INVALID', 'A Model result identity is invalid');
+    }
+    members.set(`${ref['@refObjectId']}:${ref['@version']}`, {
+      id: ref['@refObjectId'],
+      version: ref['@version'],
+    });
+  }
+  const rows = await Promise.all(
+    [...members.values()].map(async (member) => {
+      const memberVersion = member.version;
       const result = await publicEntity('processes')
         .select('id,version,json_ordered,model_id,model_version,rule_verification')
         .eq('id', member.id)
@@ -710,6 +730,17 @@ export async function refreshLifeCycleModelRuleVerification(
       mutation.op !== 'delete' && mutation.ruleVerification !== rows[index]!.rule_verification,
   );
   if (plan.parent.ruleVerification === model.rule_verification && changedProcesses.length === 0) {
+    // A no-op has no guarded write to reject edits made during reference validation.
+    const verified = await readGuardedModel(modelId, version);
+    if (!verified.ok) return verified;
+    if (
+      !verified.snapshot ||
+      verified.snapshot.revision !== revision ||
+      verified.snapshot.model.state_code !== 0
+    ) {
+      return buildMutationError('MODEL_BUNDLE_CONFLICT', 'Reload the Model before submitting');
+    }
+    if (hasModelChanged()) return buildMutationError('RESULT_DISCARDED', '');
     return { ok: true, modelId, version, bundleRevision: revision };
   }
   return saveGuardedModel({ ...plan, processMutations: changedProcesses }, revision);
@@ -786,6 +817,13 @@ export async function createLifeCycleModel(
   }
   const userTeamId = (await getTeamIdByUserId()) ?? '';
   const plan = await validateLifeCycleModelPlan(planResult.plan, userTeamId);
+  if (options?.hasModelChanged?.()) {
+    return attachLangNormalizationMetadata(
+      buildMutationError('RESULT_DISCARDED', ''),
+      langMetadata,
+      options,
+    );
+  }
   const savePlan = createVersionOptions?.sourceVersion
     ? {
         ...plan,
@@ -1030,6 +1068,13 @@ export async function updateLifeCycleModel(
   }
   const userTeamId = (await getTeamIdByUserId()) ?? '';
   const plan = await validateLifeCycleModelPlan(planResult.plan, userTeamId);
+  if (options?.hasModelChanged?.()) {
+    return attachLangNormalizationMetadata(
+      buildMutationError('RESULT_DISCARDED', ''),
+      langMetadata,
+      options,
+    );
+  }
   // 提交前复核操作级取消：已取消则不发起保存
   if (options?.operation) {
     if (options.operation.isCancelled()) {

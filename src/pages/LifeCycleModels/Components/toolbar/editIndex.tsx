@@ -287,6 +287,9 @@ const ToolbarEdit: FC<Props> = ({
   const bundleRevisionRef = useRef<string | null>(null);
   const pendingBundleOperationRef = useRef<ModelBundleOperation | null>(null);
   const savedFormRef = useRef<LifeCycleModelEditorFormState | null>(null);
+  // Async save/review continuations must observe metadata edits after their initial render.
+  const latestEditorStateRef = useRef({ isSave, infoData });
+  latestEditorStateRef.current = { isSave, infoData };
   const resizeToolRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const nodes: GraphNode[] = useGraphStore((state) => state.nodes);
@@ -787,6 +790,7 @@ const ToolbarEdit: FC<Props> = ({
 
   const updateInfoData = (data: LifeCycleModelEditorFormState) => {
     setInfoData({ ...data, id: thisId, version: thisVersion });
+    markModelDirty();
   };
 
   const handleProcessInstanceValidationChange = useCallback(
@@ -1453,6 +1457,7 @@ const ToolbarEdit: FC<Props> = ({
           : (edges as LifeCycleModelGraphEdge[]),
       });
       const modelSignatureAtSaveStart = buildModelSignature(currentNodes, currentEdges);
+      const metadataSignatureAtSaveStart = JSON.stringify(infoData);
       // 覆盖整个保存操作（源加载 → 求解 → LCIA → 提交）的取消标识
       const saveOperation = new CalculationOperation();
       const runMutation = async (
@@ -1478,7 +1483,10 @@ const ToolbarEdit: FC<Props> = ({
         hasModelChanged: () => {
           if (!isCurrentSession()) return true;
           const { liveNodes, liveEdges } = readLiveGraphCells();
-          return buildModelSignature(liveNodes, liveEdges) !== modelSignatureAtSaveStart;
+          return (
+            buildModelSignature(liveNodes, liveEdges) !== modelSignatureAtSaveStart ||
+            JSON.stringify(latestEditorStateRef.current.infoData) !== metadataSignatureAtSaveStart
+          );
         },
         operation: saveOperation,
       };
@@ -2287,6 +2295,9 @@ const ToolbarEdit: FC<Props> = ({
     };
   };
 
+  const latestValidationSnapshotRef = useRef(currentValidationSnapshot);
+  latestValidationSnapshotRef.current = currentValidationSnapshot;
+
   const handleCheckData = async (options?: { silent?: boolean }) => {
     setSpinning(true);
     try {
@@ -2326,28 +2337,35 @@ const ToolbarEdit: FC<Props> = ({
       );
       return;
     }
+    const session = editorSessionRef.current;
+    const isCurrentSession = () => editorSessionRef.current === session;
     setSpinning(true);
     try {
-      const session = editorSessionRef.current;
+      const revision = bundleRevisionRef.current;
       const current = currentValidationSnapshot();
+      const signature = JSON.stringify(current.validationSnapshot);
+      const hasModelChanged = () =>
+        !isCurrentSession() ||
+        !latestEditorStateRef.current.isSave ||
+        bundleRevisionRef.current !== revision ||
+        JSON.stringify(latestValidationSnapshotRef.current().validationSnapshot) !== signature;
       const reviewResult = await editInfoRef.current?.handleCheckData(
         'review',
         current.currentNodes,
         current.currentEdges,
         { validationSnapshot: current.validationSnapshot },
       );
+      if (!isCurrentSession()) return;
+      if (hasModelChanged()) throw new Error('The Model changed during review validation');
       setProblemNodes(reviewResult?.problemNodes ?? []);
       if (reviewResult?.checkResult) {
-        const signature = JSON.stringify(current.validationSnapshot);
-        const hasModelChanged = () =>
-          editorSessionRef.current !== session ||
-          JSON.stringify(currentValidationSnapshot().validationSnapshot) !== signature;
         const refreshed = await refreshLifeCycleModelRuleVerification(
           thisId,
           thisVersion,
-          bundleRevisionRef.current,
+          revision,
           hasModelChanged,
         );
+        if (!isCurrentSession()) return;
         if (!refreshed.ok || hasModelChanged()) {
           message.error(
             intl.formatMessage({
@@ -2362,9 +2380,10 @@ const ToolbarEdit: FC<Props> = ({
         const submitSucceeded = await editInfoRef.current?.submitReview(
           reviewResult.unReview ?? [],
         );
-        if (submitSucceeded) onSubmitReviewSuccess();
+        if (submitSucceeded && isCurrentSession()) onSubmitReviewSuccess();
       }
     } catch {
+      if (!isCurrentSession()) return;
       message.error(
         intl.formatMessage({
           id: 'pages.lifecyclemodel.review.refreshFailed',
@@ -2373,7 +2392,7 @@ const ToolbarEdit: FC<Props> = ({
         }),
       );
     } finally {
-      setSpinning(false);
+      if (isCurrentSession()) setSpinning(false);
     }
   };
 

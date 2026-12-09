@@ -48,8 +48,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
-lastReviewedNote: 'Platform #1645: Added real-SDK and reference-traversal regression expectations for Model bundle validation and guarded submission refresh; production proof remains separate.'
+lastReviewedCommit: 7382cc76c2a825d84f9b701e11084125825d2b0b
+lastReviewedNote: 'Platform #1647 follow-up: Added legacy result membership, no-op revision races, metadata dirty state and asynchronous save/review editor-session regression expectations.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -211,7 +211,7 @@ The [Platform #1564 Linux comparison](https://github.com/tiangong-lca/platform/i
 
 The default Jest sequencer starts `prepushGateReceipt.test.ts`, `localeDeliveryContracts.test.ts`, and `releaseWorkflow.test.ts` before ordinary suites on a cold runner. This is scheduling only: it does not alter discovery, assertions, workers, coverage collection, or the complete inventory. The receipt suite may construct its expensive seed once, but every case must receive an isolated copied repository and bare remote with `origin` rebound to that case; focused proof must detect any cross-case Git or receipt leakage.
 
-Lifecycle Model validation regressions must execute the installed SDK and real reference traversal with only data-access boundaries mocked. Cover stale root/result flags, pending create/copy/version/update bundles, deleted and wrong-version references, shared/cyclic references, incomplete reads, read-only checks, guarded review refresh conflicts and modal/report field-reason parity. The focused `tests/unit/services/lifeCycleModels/ruleVerification.test.ts` fixture uses the real package exposed by the Jest SDK adapter; service and toolbar suites separately prove persistence and submission orchestration. These checks do not attest a deployed backend or a production review transition.
+Lifecycle Model validation regressions must execute the installed SDK and real reference traversal with only data-access boundaries mocked. Cover stale root/result flags, pending create/copy/version/update bundles, deleted and wrong-version references, shared/cyclic references, incomplete reads, read-only checks, guarded review refresh conflicts and modal/report field-reason parity. Include legacy singleton/array result references without `json_tg.submodels`, exact result versions, no-op refresh revision/state changes, metadata dirty state, edits during asynchronous save/review checks, and stale editor-session callbacks. The focused `tests/unit/services/lifeCycleModels/ruleVerification.test.ts` fixture uses the real package exposed by the Jest SDK adapter; service and toolbar suites separately prove persistence and submission orchestration. These checks do not attest a deployed backend or a production review transition.
 
 Treat dataset-validation work under `src/pages/*/sdkValidation.ts`, `src/pages/Utils/validation/**`, `src/components/ValidationIssueModal/index.tsx`, and localized validator copy under `src/locales/**` as shipped runtime work even when most of the change looks like error-message plumbing.
 

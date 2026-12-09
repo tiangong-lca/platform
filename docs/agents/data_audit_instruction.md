@@ -19,8 +19,8 @@ checkPaths:
   - src/pages/Review/**
   - src/pages/ManageSystem/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
-lastReviewedNote: 'Platform #1645: Documented current Model/result validation, exact references, read-only checks, pending-bundle saves and guarded flag refresh before review submission.'
+lastReviewedCommit: 7382cc76c2a825d84f9b701e11084125825d2b0b
+lastReviewedNote: 'Platform #1647 follow-up: Covered legacy result membership, metadata dirty state, final save validation checks, no-op review revision checks and stale editor sessions.'
 ---
 
 # Audit Status Reference
@@ -108,8 +108,8 @@ Author data checks and review submission for Process and Lifecycle Model exclude
 
 - Data Check evaluates the current model payload and graph plus each saved result Process with the current SDK and exact-version references. A previously saved root or owned-result `rule_verification=false` does not replace this check. Other referenced datasets retain their saved validation status, with its origin identified in the issue list.
 - The issue modal and HTML report retain field paths and repair guidance. Unavailable exact references and incomplete reads are explicit failures; neither may fall back to a newer version or a successful empty result. Data Check never persists flags or changes model contents.
-- Full create/copy/version/update saves validate the pending parent and result mutations together before the guarded bundle write. Pending create/update/delete identities override database rows only at their exact type, ID and version; SDK and recursive reference checks still apply to every pending dataset.
-- Submit Review rechecks the saved draft bundle, verifies its revision and member ownership, and refreshes changed validation flags through the existing guarded save before submission. This refresh preserves model/result JSON and does not recalculate. Invalid data, unavailable reads, revision conflicts or editor changes prevent submission. Layout-only saves and existing review-state gates retain their behavior; historical flags are repaired per model, without a bulk migration.
+- Full create/copy/version/update saves validate the pending parent and result mutations together before the guarded bundle write. Pending create/update/delete identities override database rows only at their exact type, ID and version; SDK and recursive reference checks still apply to every pending dataset. Recheck graph and metadata edits after asynchronous reference validation and before persistence. Metadata form changes mark the editor unsaved.
+- Submit Review rechecks the saved draft bundle, verifies its revision and member ownership, and refreshes changed validation flags through the existing guarded save before submission. Result membership includes both `json_tg.submodels` and legacy `referenceToResultingProcess` entries, deduplicated by exact ID/version. This refresh preserves model/result JSON and does not recalculate. When no flags need writing, reread the guarded revision and draft state after validation. Invalid data, unavailable reads, revision conflicts or editor changes prevent submission; late callbacks from a closed or replaced editor cannot submit or close the new editor. Layout-only saves and existing review-state gates retain their behavior; historical flags are repaired per model, without a bulk migration.
 
 ## Review Admin Quality Diagnostic
 

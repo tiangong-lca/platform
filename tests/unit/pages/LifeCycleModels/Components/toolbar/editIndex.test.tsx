@@ -32,6 +32,7 @@ const mockHasLangNormalizationDraftChanges = jest.fn();
 
 let mockGraphStoreState: any = { nodes: [], edges: [] };
 let lastControlProps: any;
+let mockToolbarInfoOnData: (data: any) => void;
 let mockGraph: any;
 
 jest.mock('umi', () => ({
@@ -195,6 +196,7 @@ jest.mock('@/pages/LifeCycleModels/Components/toolbar/eidtInfo', () => {
   return {
     __esModule: true,
     default: React.forwardRef((props: any, ref: any) => {
+      mockToolbarInfoOnData = props.onData;
       React.useImperativeHandle(ref, () => ({
         handleCheckData: (...args: any[]) => mockToolbarHandleCheckData(...args),
         submitReview: (...args: any[]) => mockToolbarSubmitReview(...args),
@@ -1794,6 +1796,92 @@ describe('ToolbarEdit', () => {
     },
   );
 
+  it.each(['check', 'refresh'])(
+    'rejects metadata edits made while the review %s is pending',
+    async (stage) => {
+      let complete!: (result: any) => void;
+      const pending = new Promise((resolve) => {
+        complete = resolve;
+      });
+      mockToolbarHandleCheckData.mockResolvedValue({ checkResult: true, unReview: [] });
+      if (stage === 'check') mockToolbarHandleCheckData.mockReturnValue(pending);
+      else mockRefreshLifeCycleModelRuleVerification.mockReturnValue(pending);
+      render(<ToolbarEdit {...baseProps} isSave={true} />);
+      await userEvent.click(screen.getByRole('button', { name: 'send-icon' }));
+      await waitFor(() =>
+        expect(
+          stage === 'check'
+            ? mockToolbarHandleCheckData
+            : mockRefreshLifeCycleModelRuleVerification,
+        ).toHaveBeenCalled(),
+      );
+      // A callback from an already-open metadata form can finish while the toolbar is disabled.
+      await act(async () =>
+        mockToolbarInfoOnData({
+          administrativeInformation: {
+            publicationAndOwnership: { 'common:dataSetVersion': '2.2.2' },
+          },
+        }),
+      );
+      expect(screen.getByText('toolbar-edit-info:edit:2.2.2')).toBeInTheDocument();
+      await act(async () =>
+        complete(
+          stage === 'check'
+            ? { checkResult: true, unReview: [] }
+            : { ok: true, bundleRevision: 'refreshed' },
+        ),
+      );
+      expect(mockToolbarSubmitReview).not.toHaveBeenCalled();
+      expect(mockRefreshLifeCycleModelRuleVerification).toHaveBeenCalledTimes(
+        stage === 'check' ? 0 : 1,
+      );
+    },
+  );
+
+  it.each(['check', 'refresh', 'submit', 'reject'])(
+    'ignores a stale review continuation after the editor changes during %s',
+    async (stage) => {
+      let complete!: (result: any) => void;
+      let reject!: (error: Error) => void;
+      const pending = new Promise((resolve, fail) => {
+        complete = resolve;
+        reject = fail;
+      });
+      mockToolbarHandleCheckData.mockResolvedValue({ checkResult: true, unReview: [] });
+      const waiting =
+        stage === 'check' || stage === 'reject'
+          ? mockToolbarHandleCheckData
+          : stage === 'refresh'
+            ? mockRefreshLifeCycleModelRuleVerification
+            : mockToolbarSubmitReview;
+      waiting.mockReturnValueOnce(pending);
+      const onSubmitReviewSuccess = jest.fn();
+      const props = { ...baseProps, drawerVisible: true, isSave: true, onSubmitReviewSuccess };
+      const { rerender } = render(<ToolbarEdit {...props} />);
+      await waitFor(() => expect(screen.queryByTestId('spin')).not.toBeInTheDocument());
+      await userEvent.click(screen.getByRole('button', { name: 'send-icon' }));
+      await waitFor(() => expect(waiting).toHaveBeenCalled());
+      rerender(<ToolbarEdit {...props} id='model-2' />);
+      await waitFor(() => expect(screen.queryByTestId('spin')).not.toBeInTheDocument());
+      const message = jest.requireMock('antd').message;
+      message.error.mockClear();
+      await act(async () => {
+        if (stage === 'reject') reject(new Error('Late validation failure'));
+        else
+          complete(
+            stage === 'check'
+              ? { checkResult: true, unReview: [] }
+              : stage === 'refresh'
+                ? { ok: true, bundleRevision: 'refreshed' }
+                : true,
+          );
+      });
+      expect(mockToolbarSubmitReview).toHaveBeenCalledTimes(stage === 'submit' ? 1 : 0);
+      expect(onSubmitReviewSuccess).not.toHaveBeenCalled();
+      expect(message.error).not.toHaveBeenCalled();
+    },
+  );
+
   it('notifies the outer editor when review submission succeeds', async () => {
     mockToolbarHandleCheckData.mockResolvedValue({
       checkResult: true,
@@ -2273,13 +2361,15 @@ describe('ToolbarEdit', () => {
   });
 
   it('updates info data through the toolbar form and highlights problem nodes after data checks', async () => {
-    render(<ToolbarEdit {...baseProps} />);
+    const setIsSave = jest.fn();
+    render(<ToolbarEdit {...baseProps} setIsSave={setIsSave} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'emit-info-data' }));
 
     await waitFor(() => {
       expect(screen.getByText('toolbar-edit-info:edit:2.2.2')).toBeInTheDocument();
     });
+    expect(setIsSave).toHaveBeenLastCalledWith(false);
 
     mockUpdateNode.mockClear();
     mockToolbarHandleCheckData.mockResolvedValueOnce({
@@ -4241,6 +4331,34 @@ describe('ToolbarEdit', () => {
         { ignoreHistory: true },
       ),
     );
+  });
+
+  it('discards a save when metadata changes while its calculation is pending', async () => {
+    let hasModelChanged!: () => boolean;
+    let complete!: (result: any) => void;
+    mockUpdateLifeCycleModel.mockImplementationOnce((_payload, options) => {
+      hasModelChanged = options.hasModelChanged;
+      return new Promise((resolve) => {
+        complete = resolve;
+      });
+    });
+    const setIsSave = jest.fn();
+    await renderVisibleToolbarEdit({ setIsSave });
+    await userEvent.click(screen.getByRole('button', { name: 'save-icon' }));
+    await waitFor(() => expect(mockUpdateLifeCycleModel).toHaveBeenCalled());
+    expect(hasModelChanged()).toBe(false);
+    await act(async () =>
+      mockToolbarInfoOnData({
+        administrativeInformation: {
+          publicationAndOwnership: { 'common:dataSetVersion': '2.2.2' },
+        },
+      }),
+    );
+    expect(hasModelChanged()).toBe(true);
+    setIsSave.mockClear();
+    await act(async () => complete({ ok: false, code: 'RESULT_DISCARDED', message: '' }));
+    expect(setIsSave).not.toHaveBeenCalledWith(true);
+    expect(screen.getByText('toolbar-edit-info:edit:2.2.2')).toBeInTheDocument();
   });
 
   it('cancels the whole save operation when cancel is clicked before persistence', async () => {
