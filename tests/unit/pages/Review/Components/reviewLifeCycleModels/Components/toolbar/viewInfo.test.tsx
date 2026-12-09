@@ -1256,4 +1256,47 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     });
     expect(mockMessage.error).toHaveBeenCalledWith('Action failed');
   });
+
+  it('ignores stale model approve-modal linked-reference retry responses after cancel', async () => {
+    let resolveRetry: (value: any) => void = () => {};
+    mockLoadEligiblePendingLinkedReferences
+      .mockResolvedValueOnce({ items: [], error: true })
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveRetry = resolve;
+          }),
+      );
+
+    renderComponent();
+    await userEvent.click(screen.getByRole('button', { name: /info/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
+    await waitFor(() =>
+      expect(screen.getByTestId('linked-approve-modal')).toHaveAttribute('data-error', 'true'),
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'retry-linked-approve' }));
+    await userEvent.click(screen.getByRole('button', { name: 'cancel-linked-approve' }));
+    expect(screen.queryByTestId('linked-approve-modal')).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolveRetry({
+        items: [
+          {
+            reviewId: 'ref-stale',
+            targetTable: 'processes',
+            dataVersion: '01.00.000',
+            name: 'Stale Proc',
+          },
+        ],
+        error: false,
+      });
+    });
+
+    expect(screen.queryByTestId('linked-approve-modal')).not.toBeInTheDocument();
+    expect(mockApproveModalProps.items).toEqual([]);
+    expect(mockApproveModalProps.selectedIds).toEqual([]);
+    expect(mockApproveModalProps.loading).toBe(false);
+    expect(mockApproveModalProps.loadError).toBe(false);
+  });
 });

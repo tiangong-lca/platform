@@ -213,6 +213,7 @@ const ReviewProcessDetail: FC<Props> = ({
   const [approveLinkedLoading, setApproveLinkedLoading] = useState(false);
   const [approveLinkedLoadError, setApproveLinkedLoadError] = useState(false);
   const mutationPendingRef = useRef(false);
+  const approveLinkedRequestEpochRef = useRef(0);
 
   const handletFromData = () => {
     if (fromData?.id) {
@@ -478,6 +479,16 @@ const ReviewProcessDetail: FC<Props> = ({
     }
   };
 
+  const resetApproveModalState = () => {
+    approveLinkedRequestEpochRef.current += 1;
+    setApproveModalOpen(false);
+    setPendingApproveJson(null);
+    setApproveLinkedLoading(false);
+    setApproveLinkedLoadError(false);
+    setApproveLinkedItems([]);
+    setApproveSelectedIds([]);
+  };
+
   const finalizeApprove = async (approvedJson: any, selectedReferenceReviewIds: string[]) => {
     const result = await submitReviewCommentApi(reviewId, approvedJson);
     if (result.error) throw result.error;
@@ -486,22 +497,22 @@ const ReviewProcessDetail: FC<Props> = ({
       'approve',
     );
     notifyLinkedReviewDecisionResult('approve', linkedOutcome, intl, message);
-    setApproveModalOpen(false);
-    setPendingApproveJson(null);
+    resetApproveModalState();
     setDrawerVisible(false);
     actionRef?.current?.reload();
     return true;
   };
 
   const handleCancelApproveModal = () => {
-    setApproveModalOpen(false);
-    setPendingApproveJson(null);
+    resetApproveModalState();
   };
 
   const handleRetryApproveLinked = async () => {
+    const requestEpoch = ++approveLinkedRequestEpochRef.current;
     setApproveLinkedLoading(true);
     setApproveLinkedLoadError(false);
     const linkedResult = await loadEligiblePendingLinkedReferences(reviewId, 'approve', lang);
+    if (requestEpoch !== approveLinkedRequestEpochRef.current) return;
     setApproveLinkedItems(linkedResult.items);
     setApproveSelectedIds(linkedResult.items.map((item) => item.reviewId));
     setApproveLinkedLoadError(linkedResult.error);
@@ -660,6 +671,8 @@ const ReviewProcessDetail: FC<Props> = ({
                   if (!linkedResult.error && linkedResult.items.length === 0) {
                     return await finalizeApprove(prepared.json, []);
                   }
+                  approveLinkedRequestEpochRef.current += 1;
+                  setApproveLinkedLoading(false);
                   setPendingApproveJson(prepared.json);
                   setApproveLinkedItems(linkedResult.items);
                   setApproveSelectedIds(linkedResult.items.map((item) => item.reviewId));

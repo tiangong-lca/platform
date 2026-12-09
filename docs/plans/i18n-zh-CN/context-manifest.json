@@ -5,8 +5,8 @@
     "repository": "tiangong-lca/platform",
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "sourceManifestPath": "docs/plans/i18n-de-DE/manifest.json",
-    "sourceManifestDigest": "d653a8cb0fa79d4b9a1f622b6ef1fb9fb55dd487cfab7ea4893053b04a033450",
-    "auditedInputDigest": "6b537ddb4395bf35b01a9004df71eb8c012d971f836fc5a45cb8320db7c6accb"
+    "sourceManifestDigest": "313b46b54f4534a85e200cac5318378e20d05b879ba02b315db4ae74bccba215",
+    "auditedInputDigest": "fb355e2a73f18eebee045ae8a05480166066724d5f662571a2d2e422e94234e9"
   },
   "inventory": {
     "sourceMessageCount": 3719,
@@ -47,7 +47,7 @@
     "messageCount": 3719,
     "completeCount": 3719,
     "blockedCount": 0,
-    "dossierDigest": "203bd2e17062a10fe7a9a39d970df3e270da8667a0d10c3614b8fd44f56df2d5",
+    "dossierDigest": "737849045ed9c7c5c2af1c22447871d44e444fd8a3c6c94bb3f53183ddffc2a4",
     "catalogDigest": "c8a1472407c565ea63f873d544a10461d41779ebca7c87bd5649efffa2aa18c7",
     "moduleCount": 32,
     "moduleDigest": "3b4f2df2201d552cc6e09b75bcebf64a30ac3511d401d79c50d4eb6e806195d3",
@@ -1358,5 +1358,5 @@
     "docs/plans/i18n-zh-CN/style-guide.md": "8da9e9fe011c1f93e682c7d22bfc580945de0e4cfd785115c5b5d2ed6585acfb"
   },
   "blockedContext": [],
-  "contextDigest": "2610eccc60bd5e87938f8a172a81a636ab7b1346f2dd407776ff7d34de869d81"
+  "contextDigest": "d427f407d270d9a76386a4d7448c67bdf1c61b17fb80bb3f1574a0aa445f9bfa"
 }
