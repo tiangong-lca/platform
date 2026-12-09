@@ -36,6 +36,7 @@ ownership:
           - icons/**
           - scripts/branding/**
           - scripts/edgeone/**
+          - edgeone.json
       ownerRepo: next
     - id: repo-governance-and-bootstrap-docs
       paths:
@@ -874,6 +875,8 @@ rules:
         kind: unknown-path-response
       - path: public/edgeone.json
         kind: hosting-response-headers
+      - path: edgeone.json
+        kind: hosting-git-build-config
     requiredDocs:
       - path: AGENTS.md
         mode: review_or_update
