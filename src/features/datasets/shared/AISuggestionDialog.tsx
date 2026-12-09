@@ -217,7 +217,9 @@ export function AISuggestionDialog({
               <Skeleton className='h-12 w-full' />
             </div>
           ) : diffEntries.length === 0 ? (
-            <p className='text-muted-foreground py-8 text-center text-sm'>-</p>
+            <p className='text-muted-foreground py-8 text-center text-sm'>
+              <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
+            </p>
           ) : (
             <div className='flex flex-col gap-3'>
               <div className='flex flex-wrap items-center justify-between gap-2'>

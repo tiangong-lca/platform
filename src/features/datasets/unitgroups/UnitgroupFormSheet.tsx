@@ -389,7 +389,10 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
                       {unitList.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={6} className='text-muted-foreground h-16 text-center'>
-                            -
+                            <FormattedMessage
+                              id='pages.table.empty'
+                              defaultMessage='No records found'
+                            />
                           </TableCell>
                         </TableRow>
                       ) : (

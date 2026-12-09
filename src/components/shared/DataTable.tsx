@@ -165,17 +165,22 @@ export function DataTable<TData>({
   const allVisibleSelected =
     visibleRowIds.length > 0 && visibleRowIds.every((id) => selectedSet.has(id));
 
+  const searchLabel = intl.formatMessage({
+    id: 'pages.button.search',
+    defaultMessage: 'Search',
+  });
+
   return (
     <div
       data-slot='data-table'
       className={cn('responsive-data-list-table flex flex-col gap-3', className)}
     >
       {(onSearch || toolbarStart || toolbarEnd || onRefresh) && (
-        <div className='flex flex-wrap items-start justify-between gap-2'>
-          <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
-            {onSearch && (
-              <div className='relative flex w-full max-w-xl items-center gap-1.5'>
-                {searchAddonStart}
+        <div data-slot='data-table-toolbar' className='flex w-full flex-wrap items-center gap-2'>
+          {onSearch && (
+            <div className='flex min-w-[280px] flex-1 items-center gap-1.5'>
+              {searchAddonStart}
+              <div className='flex min-w-0 flex-1 items-center'>
                 <div className='relative min-w-0 flex-1'>
                   <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
                   <Input
@@ -191,11 +196,8 @@ export function DataTable<TData>({
                         defaultMessage: 'Full-text search: Enter one or more keywords.',
                       })
                     }
-                    className='pr-8 pl-8'
-                    aria-label={intl.formatMessage({
-                      id: 'component.globalHeader.search',
-                      defaultMessage: 'Search',
-                    })}
+                    className='rounded-r-none border-r-0 pr-8 pl-8'
+                    aria-label={searchLabel}
                   />
                   {draftSearch && (
                     <ActionTooltip
@@ -218,37 +220,47 @@ export function DataTable<TData>({
                     </ActionTooltip>
                   )}
                 </div>
-                <Button variant='outline' onClick={handleSearchSubmit}>
-                  <FormattedMessage id='component.globalHeader.search' defaultMessage='Search' />
-                </Button>
+                <ActionTooltip label={searchLabel}>
+                  <Button
+                    size='icon'
+                    onClick={handleSearchSubmit}
+                    className='rounded-l-none shadow-xs'
+                  >
+                    <Search className='size-4' />
+                    <span className='sr-only'>{searchLabel}</span>
+                  </Button>
+                </ActionTooltip>
               </div>
-            )}
-            {toolbarStart}
-          </div>
+            </div>
+          )}
 
-          <div className='flex flex-wrap items-center gap-2'>
-            {toolbarEnd}
-            {onRefresh && (
-              <ActionTooltip
-                label={intl.formatMessage({
-                  id: 'pages.button.refresh',
-                  defaultMessage: 'Refresh',
-                })}
-              >
-                <Button
-                  variant='outline'
-                  size='icon'
-                  onClick={onRefresh}
-                  aria-label={intl.formatMessage({
+          {toolbarStart}
+
+          {(toolbarEnd || onRefresh) && (
+            <div className='ml-auto flex shrink-0 flex-wrap items-center gap-2'>
+              {toolbarEnd}
+              {onRefresh && (
+                <ActionTooltip
+                  label={intl.formatMessage({
                     id: 'pages.button.refresh',
                     defaultMessage: 'Refresh',
                   })}
                 >
-                  <RefreshCw className={cn('size-4', loading && 'animate-spin')} />
-                </Button>
-              </ActionTooltip>
-            )}
-          </div>
+                  <Button
+                    variant='outline'
+                    size='icon'
+                    onClick={onRefresh}
+                    aria-label={intl.formatMessage({
+                      id: 'pages.button.refresh',
+                      defaultMessage: 'Refresh',
+                    })}
+                  >
+                    <RefreshCw className={cn('size-4', loading && 'animate-spin')} />
+                  </Button>
+                </ActionTooltip>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -358,7 +370,13 @@ export function DataTable<TData>({
                         <Checkbox
                           checked={isSelected}
                           onCheckedChange={() => toggleRow(row.id)}
-                          aria-label={`Select row ${row.id}`}
+                          aria-label={intl.formatMessage(
+                            {
+                              id: 'pages.table.selectRow',
+                              defaultMessage: 'Select row {rowId}',
+                            },
+                            { rowId: row.id },
+                          )}
                         />
                       </TableCell>
                     )}
@@ -382,9 +400,9 @@ export function DataTable<TData>({
         <div className='flex items-center gap-2'>
           <Select value={String(pageSize)} onValueChange={(next) => onPageChange(1, Number(next))}>
             <SelectTrigger
-              className='h-8 w-auto min-w-[7rem] text-xs'
+              className='h-8 w-auto min-w-[7rem]'
               aria-label={intl.formatMessage({
-                id: 'pages.process.lca.hotspots.field.topN',
+                id: 'pages.table.pagination.pageSize',
                 defaultMessage: 'Results per page',
               })}
             >
@@ -393,7 +411,13 @@ export function DataTable<TData>({
             <SelectContent>
               {pageSizeOptions.map((size) => (
                 <SelectItem key={size} value={String(size)}>
-                  {`${size} / page`}
+                  {intl.formatMessage(
+                    {
+                      id: 'pages.table.pagination.perPage',
+                      defaultMessage: '{size} / page',
+                    },
+                    { size },
+                  )}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -401,7 +425,7 @@ export function DataTable<TData>({
 
           <ActionTooltip
             label={intl.formatMessage({
-              id: 'pages.process.lca.hotspots.action.previous',
+              id: 'pages.table.pagination.previous',
               defaultMessage: 'Previous page',
             })}
           >
@@ -411,7 +435,7 @@ export function DataTable<TData>({
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1, pageSize)}
               aria-label={intl.formatMessage({
-                id: 'pages.process.lca.hotspots.action.previous',
+                id: 'pages.table.pagination.previous',
                 defaultMessage: 'Previous page',
               })}
             >
@@ -420,7 +444,7 @@ export function DataTable<TData>({
           </ActionTooltip>
           <ActionTooltip
             label={intl.formatMessage({
-              id: 'pages.process.lca.hotspots.action.next',
+              id: 'pages.table.pagination.next',
               defaultMessage: 'Next page',
             })}
           >
@@ -430,7 +454,7 @@ export function DataTable<TData>({
               disabled={page >= totalPages}
               onClick={() => onPageChange(page + 1, pageSize)}
               aria-label={intl.formatMessage({
-                id: 'pages.process.lca.hotspots.action.next',
+                id: 'pages.table.pagination.next',
                 defaultMessage: 'Next page',
               })}
             >

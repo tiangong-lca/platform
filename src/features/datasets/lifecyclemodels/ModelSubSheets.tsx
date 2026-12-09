@@ -166,7 +166,7 @@ export function TargetAmountDialog({
           <div className='space-y-4'>
             <div className='grid gap-3 sm:grid-cols-3'>
               <div className='space-y-1.5'>
-                <Label htmlFor='lcm-target-amount' className='text-xs'>
+                <Label htmlFor='lcm-target-amount'>
                   <FormattedMessage
                     id='pages.lifeCycleModel.targetAmount'
                     defaultMessage='Target amount'
@@ -180,7 +180,7 @@ export function TargetAmountDialog({
                 />
               </div>
               <div className='space-y-1.5'>
-                <Label htmlFor='lcm-original-amount' className='text-xs'>
+                <Label htmlFor='lcm-original-amount'>
                   <FormattedMessage
                     id='pages.lifeCycleModel.originalAmount'
                     defaultMessage='Original amount'
@@ -189,7 +189,7 @@ export function TargetAmountDialog({
                 <Input id='lcm-original-amount' disabled value={originalAmount} />
               </div>
               <div className='space-y-1.5'>
-                <Label htmlFor='lcm-scaling-factor' className='text-xs'>
+                <Label htmlFor='lcm-scaling-factor'>
                   <FormattedMessage
                     id='pages.lifeCycleModel.scalingFactor'
                     defaultMessage='Scaling factor'
@@ -380,7 +380,12 @@ export function IoPortSelectDialog({
               }
               defaultMessage={readOnly ? 'View flow port' : 'Select flow port'}
             />{' '}
-            ({direction})
+            (
+            <FormattedMessage
+              id={direction === 'Input' ? 'pages.button.input' : 'pages.button.output'}
+              defaultMessage={direction === 'Input' ? 'Input' : 'Output'}
+            />
+            )
           </DialogTitle>
         </DialogHeader>
 
@@ -420,9 +425,9 @@ export function IoPortSelectDialog({
                   <TableRow>
                     <TableCell
                       colSpan={readOnly ? 4 : 5}
-                      className='text-muted-foreground text-center text-xs'
+                      className='text-muted-foreground py-6 text-center text-sm'
                     >
-                      -
+                      <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -435,7 +440,13 @@ export function IoPortSelectDialog({
                         {!readOnly && (
                           <TableCell>
                             <Checkbox
-                              aria-label={`Select port ${idx}`}
+                              aria-label={intl.formatMessage(
+                                {
+                                  id: 'pages.table.selectRow',
+                                  defaultMessage: 'Select row {rowId}',
+                                },
+                                { rowId: String(idx) },
+                              )}
                               checked={checked}
                               onCheckedChange={(val) => toggleFlowId(flowId, val === true)}
                             />
@@ -784,16 +795,16 @@ export function ConnectableProcessesDialog({
         <Tabs value={scope} onValueChange={(v) => setScope(v as DataTabKey)}>
           <TabsList>
             <TabsTrigger value='tg'>
-              <FormattedMessage id='pages.tab.title.tgdata' defaultMessage='TianGong Data' />
+              <FormattedMessage id='menu.tgdata' defaultMessage='Open Data' />
             </TabsTrigger>
             <TabsTrigger value='co'>
-              <FormattedMessage id='pages.tab.title.co' defaultMessage='Business Data' />
+              <FormattedMessage id='menu.codata' defaultMessage='Commercial Data' />
             </TabsTrigger>
             <TabsTrigger value='my'>
-              <FormattedMessage id='pages.tab.title.mydata' defaultMessage='My Data' />
+              <FormattedMessage id='menu.mydata' defaultMessage='My Data' />
             </TabsTrigger>
             <TabsTrigger value='te'>
-              <FormattedMessage id='pages.tab.title.tedata' defaultMessage='Team Data' />
+              <FormattedMessage id='menu.tedata' defaultMessage='Team Data' />
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -820,8 +831,11 @@ export function ConnectableProcessesDialog({
               <TableBody>
                 {rows.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className='text-muted-foreground text-center text-xs'>
-                      -
+                    <TableCell
+                      colSpan={4}
+                      className='text-muted-foreground py-6 text-center text-sm'
+                    >
+                      <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -831,7 +845,13 @@ export function ConnectableProcessesDialog({
                       <TableRow key={key}>
                         <TableCell>
                           <Checkbox
-                            aria-label={`Select connectable ${idx}`}
+                            aria-label={intl.formatMessage(
+                              {
+                                id: 'pages.table.selectRow',
+                                defaultMessage: 'Select row {rowId}',
+                              },
+                              { rowId: String(idx) },
+                            )}
                             checked={selectedKeys.includes(key)}
                             onCheckedChange={(v) => toggleKey(key, v === true)}
                           />
@@ -982,8 +1002,8 @@ export function ModelResultsSheet({
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className='text-muted-foreground text-center text-xs'>
-                  -
+                <TableCell colSpan={4} className='text-muted-foreground py-6 text-center text-sm'>
+                  <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
                 </TableCell>
               </TableRow>
             ) : (
@@ -998,7 +1018,7 @@ export function ModelResultsSheet({
                         type='button'
                         variant='ghost'
                         size='icon-sm'
-                        aria-label={`View result ${row.id}`}
+                        aria-label={`${intl.formatMessage({ id: 'pages.button.view', defaultMessage: 'View' })} ${row.id}`}
                         onClick={() =>
                           setViewingProcess({ id: row.id, version: row.version || modelVersion })
                         }
@@ -1010,7 +1030,7 @@ export function ModelResultsSheet({
                           type='button'
                           variant='ghost'
                           size='icon-sm'
-                          aria-label={`Edit result ${row.id}`}
+                          aria-label={`${intl.formatMessage({ id: 'pages.button.edit', defaultMessage: 'Edit' })} ${row.id}`}
                           onClick={() =>
                             setEditingProcess({
                               action: 'edit',

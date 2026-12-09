@@ -361,14 +361,20 @@ export function NotificationDrawer() {
           closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
           className='flex w-full flex-col gap-0 p-0 sm:max-w-xl'
         >
-          <SheetHeader className='border-border border-b px-6 py-4'>
-            <div className='flex flex-wrap items-center justify-between gap-2 pr-8'>
+          <SheetHeader className='border-border border-b px-6 py-4 pr-14'>
+            <div className='flex flex-wrap items-center justify-between gap-2'>
               <SheetTitle>{notifTitle}</SheetTitle>
               <Select
                 value={String(timeFilter)}
                 onValueChange={(value) => setTimeFilter(Number(value))}
               >
-                <SelectTrigger className='w-36' aria-label='Time filter'>
+                <SelectTrigger
+                  className='w-36'
+                  aria-label={intl.formatMessage({
+                    id: 'pages.notification.timeFilter',
+                    defaultMessage: 'Time range',
+                  })}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -406,7 +412,7 @@ export function NotificationDrawer() {
               value={activeTab}
               onValueChange={(value) => setActiveTab(value as NotificationTabKey)}
             >
-              <TabsList className='flex-wrap'>
+              <TabsList className='h-auto flex-wrap gap-1'>
                 <TabsTrigger value='team' className='gap-1.5'>
                   <span>
                     {intl.formatMessage({
@@ -483,7 +489,10 @@ export function NotificationDrawer() {
                               colSpan={3}
                               className='text-muted-foreground h-16 text-center'
                             >
-                              -
+                              {intl.formatMessage({
+                                id: 'pages.table.empty',
+                                defaultMessage: 'No records found',
+                              })}
                             </TableCell>
                           </TableRow>
                         ) : (
@@ -582,7 +591,10 @@ export function NotificationDrawer() {
                               colSpan={5}
                               className='text-muted-foreground h-16 text-center'
                             >
-                              -
+                              {intl.formatMessage({
+                                id: 'pages.table.empty',
+                                defaultMessage: 'No records found',
+                              })}
                             </TableCell>
                           </TableRow>
                         ) : (
@@ -674,7 +686,10 @@ export function NotificationDrawer() {
                       size='icon-sm'
                       variant='outline'
                       disabled={dataPage <= 1}
-                      aria-label='Previous data page'
+                      aria-label={intl.formatMessage({
+                        id: 'pages.table.pagination.previous',
+                        defaultMessage: 'Previous page',
+                      })}
                       onClick={() => void loadData(dataPage - 1)}
                     >
                       <ChevronLeft className='size-4' />
@@ -683,7 +698,10 @@ export function NotificationDrawer() {
                       size='icon-sm'
                       variant='outline'
                       disabled={dataPage >= dataTotalPages}
-                      aria-label='Next data page'
+                      aria-label={intl.formatMessage({
+                        id: 'pages.table.pagination.next',
+                        defaultMessage: 'Next page',
+                      })}
                       onClick={() => void loadData(dataPage + 1)}
                     >
                       <ChevronRight className='size-4' />
@@ -745,7 +763,10 @@ export function NotificationDrawer() {
                               colSpan={5}
                               className='text-muted-foreground h-16 text-center'
                             >
-                              -
+                              {intl.formatMessage({
+                                id: 'pages.table.empty',
+                                defaultMessage: 'No records found',
+                              })}
                             </TableCell>
                           </TableRow>
                         ) : (
@@ -807,7 +828,10 @@ export function NotificationDrawer() {
                       size='icon-sm'
                       variant='outline'
                       disabled={issuePage <= 1}
-                      aria-label='Previous issue page'
+                      aria-label={intl.formatMessage({
+                        id: 'pages.table.pagination.previous',
+                        defaultMessage: 'Previous page',
+                      })}
                       onClick={() => void loadIssue(issuePage - 1)}
                     >
                       <ChevronLeft className='size-4' />
@@ -816,7 +840,10 @@ export function NotificationDrawer() {
                       size='icon-sm'
                       variant='outline'
                       disabled={issuePage >= issueTotalPages}
-                      aria-label='Next issue page'
+                      aria-label={intl.formatMessage({
+                        id: 'pages.table.pagination.next',
+                        defaultMessage: 'Next page',
+                      })}
                       onClick={() => void loadIssue(issuePage + 1)}
                     >
                       <ChevronRight className='size-4' />

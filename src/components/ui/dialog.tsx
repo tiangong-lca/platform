@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import type * as React from 'react';
+import { useContext, type ComponentProps } from 'react';
+import { IntlContext } from 'react-intl';
 
 import { cn } from '@/lib/cn';
 
@@ -12,11 +13,14 @@ export const DialogClose = DialogPrimitive.Close;
 export function DialogOverlay({
   className,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+}: ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
       data-slot='dialog-overlay'
-      className={cn('fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px]', className)}
+      className={cn(
+        'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] duration-150',
+        className,
+      )}
       {...props}
     />
   );
@@ -26,19 +30,24 @@ export function DialogContent({
   className,
   children,
   showCloseButton = true,
-  closeLabel = 'Close',
+  closeLabel,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+}: ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
   closeLabel?: string;
 }) {
+  const intl = useContext(IntlContext);
+  const resolvedCloseLabel =
+    closeLabel ??
+    (intl ? intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' }) : 'Close');
+
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot='dialog-content'
         className={cn(
-          'bg-background text-foreground border-border focus-visible:ring-ring/50 fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overscroll-contain rounded-xl border p-5 shadow-xl outline-none focus-visible:ring-2',
+          'bg-background text-foreground border-border focus-visible:ring-ring/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overscroll-contain rounded-xl border p-5 shadow-xl duration-150 outline-none focus-visible:ring-2',
           className,
         )}
         {...props}
@@ -46,7 +55,7 @@ export function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
-            aria-label={closeLabel}
+            aria-label={resolvedCloseLabel}
             className='text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md outline-none focus-visible:ring-3'
           >
             <X className='size-4' />
@@ -57,7 +66,7 @@ export function DialogContent({
   );
 }
 
-export function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
+export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot='dialog-header'
@@ -67,7 +76,7 @@ export function DialogHeader({ className, ...props }: React.ComponentProps<'div'
   );
 }
 
-export function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
+export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot='dialog-footer'
@@ -77,10 +86,7 @@ export function DialogFooter({ className, ...props }: React.ComponentProps<'div'
   );
 }
 
-export function DialogTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Title>) {
+export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
       data-slot='dialog-title'
@@ -93,7 +99,7 @@ export function DialogTitle({
 export function DialogDescription({
   className,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Description>) {
+}: ComponentProps<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description
       data-slot='dialog-description'

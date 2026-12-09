@@ -324,7 +324,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
               })}
               className='pr-8 pl-8'
               aria-label={intl.formatMessage({
-                id: 'component.globalHeader.search',
+                id: 'pages.button.search',
                 defaultMessage: 'Search',
               })}
             />
@@ -343,7 +343,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
             )}
           </div>
           <Button variant='outline' onClick={handleSearch}>
-            <FormattedMessage id='component.globalHeader.search' defaultMessage='Search' />
+            <FormattedMessage id='pages.button.search' defaultMessage='Search' />
           </Button>
         </div>
 
@@ -434,7 +434,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
                       colSpan={columnCount}
                       className='text-muted-foreground h-24 text-center text-sm'
                     >
-                      -
+                      <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -465,7 +465,10 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
             variant='outline'
             size='icon-sm'
             disabled={page <= 1}
-            aria-label='Previous page'
+            aria-label={intl.formatMessage({
+              id: 'pages.table.pagination.previous',
+              defaultMessage: 'Previous page',
+            })}
             onClick={() => setPage((p) => p - 1)}
           >
             <ChevronLeft className='size-4' />
@@ -474,7 +477,10 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
             variant='outline'
             size='icon-sm'
             disabled={page >= totalPages}
-            aria-label='Next page'
+            aria-label={intl.formatMessage({
+              id: 'pages.table.pagination.next',
+              defaultMessage: 'Next page',
+            })}
             onClick={() => setPage((p) => p + 1)}
           >
             <ChevronRight className='size-4' />

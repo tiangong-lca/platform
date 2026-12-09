@@ -36,7 +36,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  ActionTooltip,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 describe('Phase 2 shadcn/Radix UI primitives', () => {
   it('renders Textarea, Switch, Progress, Skeleton, ScrollArea, Table, and Tooltip', async () => {
@@ -72,6 +78,9 @@ describe('Phase 2 shadcn/Radix UI primitives', () => {
           </TooltipTrigger>
           <TooltipContent>Tooltip copy</TooltipContent>
         </Tooltip>
+        <ActionTooltip label='Shared tooltip'>
+          <Button>Shared trigger</Button>
+        </ActionTooltip>
       </TooltipProvider>,
     );
 

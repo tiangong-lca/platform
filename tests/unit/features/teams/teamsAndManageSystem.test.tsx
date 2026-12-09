@@ -524,7 +524,7 @@ describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => 
         <AllTeamsPanel tableType='manageSystem' />
       </AppIntlProvider>,
     );
-    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.getByText('No records found')).toBeInTheDocument();
     emptyManage.unmount();
 
     // Active manageSystem mode

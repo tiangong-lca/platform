@@ -345,9 +345,9 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     fireEvent.change(meanInput, { target: { value: '15' } });
 
     // Exercise direction, location, uncertainty/derivation/sourceType/functionType selects, comment & functional unit
-    await user.click(screen.getByRole('combobox', { name: 'Exchange location' }));
+    await user.click(screen.getByRole('combobox', { name: 'Location' }));
     await user.click(await screen.findByRole('option', { name: /China/i }));
-    await user.click(screen.getByRole('combobox', { name: 'Exchange location' }));
+    await user.click(screen.getByRole('combobox', { name: 'Location' }));
     await user.click(await screen.findByRole('option', { name: '-' }));
 
     const dialogCombos = screen.getAllByRole('combobox');
@@ -453,9 +453,9 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     const batchCombos = screen.getAllByRole('combobox');
     await user.click(batchCombos[0]);
     await user.click(await screen.findByRole('option', { name: /Replace selected allocations/i }));
-    await user.click(screen.getByRole('combobox', { name: 'Batch target product' }));
+    await user.click(screen.getByRole('combobox', { name: 'Target product' }));
     await user.click(await screen.findByRole('option', { name: /Main Product/i }));
-    fireEvent.change(screen.getByLabelText('Batch fraction 1'), { target: { value: '40' } });
+    fireEvent.change(screen.getByLabelText('Allocated fraction'), { target: { value: '40' } });
     await user.click(screen.getByRole('button', { name: /^Save$/i }));
     expect(mocks.toastError).toHaveBeenCalledTimes(3);
 
@@ -463,7 +463,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     await user.click(screen.getByRole('button', { name: /Batch allocation/i }));
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: /Batch allocation/i }));
-    fireEvent.change(screen.getByLabelText('Batch fraction 1'), { target: { value: '100' } });
+    fireEvent.change(screen.getByLabelText('Allocated fraction'), { target: { value: '100' } });
     await user.click(screen.getByRole('button', { name: /^Save$/i }));
 
     rerender(
@@ -658,9 +658,9 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     fireEvent.change(screen.getByLabelText(/Reference year/i), { target: { value: '2025' } });
     fireEvent.change(screen.getByLabelText(/Data set valid until/i), { target: { value: '2035' } });
 
-    await user.click(screen.getByRole('combobox', { name: 'Process location' }));
+    await user.click(screen.getByRole('combobox', { name: 'Location' }));
     await user.click(await screen.findByRole('option', { name: /United States/i }));
-    await user.click(screen.getByRole('combobox', { name: 'Process location' }));
+    await user.click(screen.getByRole('combobox', { name: 'Location' }));
     await user.click(await screen.findByRole('option', { name: '-' }));
 
     // Classification cascader
@@ -1001,7 +1001,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await user.type(searchInput, 'cement{Enter}');
     await waitFor(() => expect(mocks.getProcessTablePgroongaSearch).toHaveBeenCalled());
 
-    const modeSelect = screen.getByRole('combobox', { name: 'Search List' });
+    const modeSelect = screen.getByRole('combobox', { name: 'Search mode' });
     await user.click(modeSelect);
     await user.click(await screen.findByRole('option', { name: /AI Recommendation/i }));
     await user.type(searchInput, '2{Enter}');

@@ -153,11 +153,9 @@ describe('Auth pages (Login, ForgotPassword, ResetPassword)', () => {
     renderWithProviders(<LoginPage />);
 
     // Toggle theme and switch locale via AuthTopActions
-    await user.click(
-      screen.getByRole('button', { name: /Page style setting|Toggle color theme/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /Toggle dark mode/i }));
     await user.click(screen.getByRole('button', { name: /Languages/i }));
-    await user.click(screen.getByText('English'));
+    await user.click(screen.getByRole('menuitem', { name: 'English' }));
 
     await user.type(screen.getByTestId('docs-capture-login-email'), 'user@example.com');
     await user.type(screen.getByTestId('docs-capture-login-password'), 'Secret123!');
@@ -239,10 +237,10 @@ describe('Auth pages (Login, ForgotPassword, ResetPassword)', () => {
 
     renderWithProviders(<ForgotPasswordPage />, '/user/login/password_forgot');
     await user.type(screen.getByLabelText('Email'), 'user@example.com');
-    await user.click(screen.getByRole('button', { name: /Send Login Email/i }));
+    await user.click(screen.getByRole('button', { name: /Send reset link/i }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Send Login Email/i }));
+    await user.click(screen.getByRole('button', { name: /Send reset link/i }));
     expect(await screen.findByText(/Validation email was sent/i)).toBeInTheDocument();
   });
 

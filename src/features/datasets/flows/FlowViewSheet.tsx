@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
@@ -22,7 +22,11 @@ import {
   FormSectionCard,
   ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
-import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
+import {
+  FLOW_TYPE_OPTIONS,
+  formatClassificationValues,
+  formatLocalizedOption,
+} from '@/features/datasets/shared/datasetOptions';
 import { getFlowDetail } from '@/services/flows/api';
 import type { FlowPropertyData } from '@/services/flows/data';
 import { genFlowFromData } from '@/services/flows/util';
@@ -34,6 +38,7 @@ export interface FlowViewSheetProps {
 }
 
 export function FlowViewSheet({ target, onClose }: FlowViewSheetProps) {
+  const intl = useIntl();
   const { locale } = useAppLocale();
   const lang = getLang(locale);
   const [activeTab, setActiveTab] = useState('flowInformation');
@@ -130,7 +135,7 @@ export function FlowViewSheet({ target, onClose }: FlowViewSheetProps) {
                         defaultMessage='Type of flow'
                       />
                     ),
-                    value: flowType || '-',
+                    value: formatLocalizedOption(FLOW_TYPE_OPTIONS, flowType, intl),
                     alwaysShow: true,
                   },
                   {
@@ -334,7 +339,10 @@ export function FlowViewSheet({ target, onClose }: FlowViewSheetProps) {
                     {flowProps.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={4} className='text-muted-foreground h-16 text-center'>
-                          -
+                          <FormattedMessage
+                            id='pages.table.empty'
+                            defaultMessage='No records found'
+                          />
                         </TableCell>
                       </TableRow>
                     ) : (

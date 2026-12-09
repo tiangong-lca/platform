@@ -14,10 +14,15 @@ import {
   DatasetListWorkbench,
   type DatasetWorkbenchFetchParams,
 } from '@/features/datasets/shared/DatasetListWorkbench';
-import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
+import {
+  dispatchDatasetSearch,
+  formatCellText,
+  formatDateCell,
+} from '@/features/datasets/shared/datasetFormUtils';
 import {
   ALL_VERSIONS_COLUMNS_SQL,
   FLOW_TYPE_OPTIONS,
+  formatLocalizedOption,
 } from '@/features/datasets/shared/datasetOptions';
 import {
   deleteFlows,
@@ -42,13 +47,24 @@ export function FlowsPage() {
       {
         accessorKey: 'name',
         header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
+        cell: ({ row }) => {
+          const text = formatCellText(row.original.name);
+          return (
+            <div
+              className='line-clamp-2 max-w-[180px] leading-snug font-medium xl:max-w-[230px] 2xl:max-w-[360px]'
+              title={text}
+            >
+              {text}
+            </div>
+          );
+        },
       },
       {
         accessorKey: 'flowType',
         header: () => <FormattedMessage id='pages.flow.flowType' defaultMessage='Flow type' />,
         cell: ({ row }) => (
-          <Badge variant='secondary' className='text-xs'>
-            {row.original.flowType}
+          <Badge variant='secondary' className='text-xs whitespace-nowrap'>
+            {formatLocalizedOption(FLOW_TYPE_OPTIONS, row.original.flowType, intl)}
           </Badge>
         ),
       },
@@ -58,10 +74,10 @@ export function FlowsPage() {
           <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
         ),
         cell: ({ row }) => {
-          const text = row.original.classification || '-';
+          const text = formatCellText(row.original.classification);
           return (
             <span
-              className='text-muted-foreground line-clamp-2 max-w-[220px] text-xs leading-snug'
+              className='text-muted-foreground line-clamp-2 max-w-[130px] text-xs leading-snug xl:max-w-[165px] 2xl:max-w-[220px]'
               title={text}
             >
               {text}
@@ -72,12 +88,25 @@ export function FlowsPage() {
       {
         accessorKey: 'CASNumber',
         header: () => <FormattedMessage id='pages.flow.CASNumber' defaultMessage='CAS Number' />,
+        cell: ({ row }) => (
+          <span className='font-mono text-xs whitespace-nowrap'>
+            {formatCellText(row.original.CASNumber)}
+          </span>
+        ),
       },
       {
         accessorKey: 'locationOfSupply',
         header: () => (
           <FormattedMessage id='pages.flow.locationOfSupply' defaultMessage='Location of supply' />
         ),
+        cell: ({ row }) => {
+          const text = formatCellText(row.original.locationOfSupply);
+          return (
+            <span className='block max-w-[72px] truncate text-xs xl:max-w-[96px]' title={text}>
+              {text}
+            </span>
+          );
+        },
       },
       {
         id: 'version',
@@ -96,13 +125,13 @@ export function FlowsPage() {
           <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
         ),
         cell: ({ row }) => (
-          <span className='text-muted-foreground text-xs'>
+          <span className='text-muted-foreground text-xs whitespace-nowrap'>
             {formatDateCell(row.original.modifiedAt)}
           </span>
         ),
       },
     ],
-    [],
+    [intl],
   );
 
   const fetchRows = useCallback(
@@ -178,7 +207,7 @@ export function FlowsPage() {
       extraFilter={
         <Select value={flowTypeFilter} onValueChange={setFlowTypeFilter}>
           <SelectTrigger
-            className='h-9 w-44 text-xs'
+            className='h-9 w-36 2xl:w-44'
             aria-label={intl.formatMessage({
               id: 'pages.flow.flowType',
               defaultMessage: 'Flow type',
@@ -189,8 +218,8 @@ export function FlowsPage() {
           <SelectContent>
             <SelectItem value='all'>
               <FormattedMessage
-                id='pages.table.filter.all.datasetType'
-                defaultMessage='Type of data set'
+                id='pages.table.filter.all.flowType'
+                defaultMessage='All flow types'
               />
             </SelectItem>
             {FLOW_TYPE_OPTIONS.map((opt) => (

@@ -714,7 +714,7 @@ describe('Phase 6C dataProcessingHelpers, ClosureTaskDetail & ResultSetDirectory
     await user.click(await screen.findByRole('option', { name: /Status unavailable/i }));
     await user.click(screen.getByLabelText('Creation order'));
     await user.click(await screen.findByRole('option', { name: /Oldest first/i }));
-    await user.click(screen.getByLabelText('Page size'));
+    await user.click(screen.getByLabelText('Results per page'));
     await user.click(await screen.findByRole('option', { name: '50 / page' }));
 
     // Rerender with query + oldest + page 2 -> clear query & prev page
@@ -789,6 +789,6 @@ describe('Phase 6C dataProcessingHelpers, ClosureTaskDetail & ResultSetDirectory
         />
       </AppIntlProvider>,
     );
-    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.getByText('No records found')).toBeInTheDocument();
   });
 });

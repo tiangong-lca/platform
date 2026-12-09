@@ -61,7 +61,7 @@ import { ActionTooltip } from '@/components/ui/tooltip';
 import { LcaTaskCenterDrawer } from '@/features/shell-widgets/LcaTaskCenterDrawer';
 import { NotificationDrawer } from '@/features/shell-widgets/NotificationDrawer';
 import { cn } from '@/lib/cn';
-import { LOCALE_REGISTRY } from '@/services/general/localeRegistry';
+import { getLocaleDefinition, LOCALE_REGISTRY } from '@/services/general/localeRegistry';
 import { LOGIN_PATH } from '@/services/general/publicRoutePolicy';
 import { getDocumentationUrl } from '@/services/general/runtimeLocale';
 
@@ -135,9 +135,9 @@ function SidebarLinks({
             type='button'
             aria-expanded={supportingOpen}
             onClick={() => setSupportingOpen((prev) => !prev)}
-            className='text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors'
+            className='text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors'
           >
-            <span className='flex items-center gap-2.5'>
+            <span className='flex min-w-0 items-center gap-2.5'>
               <FolderKanban className='size-4 shrink-0' />
               <FormattedMessage id='menu.supportingData' defaultMessage='Supporting Data' />
             </span>
@@ -199,7 +199,7 @@ function SidebarLinks({
 
 function topNavLinkClass(isActive: boolean, isAtlas: boolean): string {
   return cn(
-    'flex h-14 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors 2xl:px-3 2xl:text-sm',
+    'flex h-14 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2 text-sm font-medium whitespace-nowrap transition-colors xl:px-3',
     isActive
       ? isAtlas
         ? 'border-[#e8bc47] text-white'
@@ -240,6 +240,7 @@ export function AppShell() {
   const visibleScopes = getVisibleScopes(location.search);
   const brandTheme = getBrandTheme(isDarkMode);
   const appTitle = brandProfile.presentation?.navigationTitle ?? getLocalizedAppTitle(locale);
+  const localeLabel = getLocaleDefinition(locale).nativeLabel;
   const isAtlas = brandProfile.id === 'atlas';
   const showDataManagerLinks = Boolean(currentUser) && access.canDataProductManager;
 
@@ -263,19 +264,19 @@ export function AppShell() {
       <header
         data-testid='pro-layout-global-header'
         className={cn(
-          'app-shell-header border-border bg-background/95 sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-sm',
+          'app-shell-header border-border bg-background/95 sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b px-4 backdrop-blur-sm lg:pl-0',
         )}
       >
-        <div className='flex min-w-0 flex-1 items-center gap-3 overflow-hidden'>
+        <div className='flex min-w-0 flex-1 items-center gap-2 overflow-hidden'>
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <SheetTrigger asChild>
               <Button
                 variant='ghost'
                 size='icon-sm'
-                className='tg-pro-layout-mobile-menu-action shrink-0 xl:hidden'
+                className='tg-pro-layout-mobile-menu-action shrink-0 lg:hidden'
                 aria-label={intl.formatMessage({
-                  id: 'app.setting.navigationmode',
-                  defaultMessage: 'Navigation Mode',
+                  id: 'pages.shell.mobileMenu',
+                  defaultMessage: 'Open navigation menu',
                 })}
               >
                 <Menu className='size-4' />
@@ -354,7 +355,7 @@ export function AppShell() {
 
           <Link
             to='/welcome'
-            className='tg-global-header-logo flex shrink-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2'
+            className='tg-global-header-logo flex shrink-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 lg:min-w-60 lg:pr-3 lg:pl-4'
           >
             <img
               src={brandTheme.logo}
@@ -370,10 +371,10 @@ export function AppShell() {
 
           <nav
             aria-label={intl.formatMessage({
-              id: 'app.setting.navigationmode',
-              defaultMessage: 'Navigation Mode',
+              id: 'pages.shell.primaryNavigation',
+              defaultMessage: 'Primary navigation',
             })}
-            className='hidden min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] xl:flex'
+            className='hidden min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] lg:flex'
           >
             {visibleScopes.map((scope) => {
               const isActive = activeScope === scope.key;
@@ -420,8 +421,8 @@ export function AppShell() {
               data-testid='app-shell-theme-toggle'
               onClick={toggleDarkMode}
               aria-label={intl.formatMessage({
-                id: 'app.setting.pagestyle',
-                defaultMessage: 'Page style setting',
+                id: 'pages.theme.toggleDarkMode',
+                defaultMessage: 'Toggle dark mode',
               })}
             >
               {isDarkMode ? <Sun className='size-4' /> : <Moon className='size-4' />}
@@ -437,7 +438,7 @@ export function AppShell() {
                 className='tg-global-language-selector tg-global-language-action gap-1.5 px-2'
               >
                 <Globe className='size-4' />
-                <span className='hidden text-xs sm:inline'>{locale}</span>
+                <span className='hidden text-xs xl:inline'>{localeLabel}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end'>
@@ -507,6 +508,7 @@ export function AppShell() {
                   variant='ghost'
                   size='sm'
                   data-testid='docs-capture-authenticated'
+                  title={currentUser.name || currentUser.email}
                   aria-label={intl.formatMessage({
                     id: 'menu.account.center',
                     defaultMessage: 'Account Center',
@@ -514,7 +516,9 @@ export function AppShell() {
                   className='tg-global-header-avatar-trigger max-w-44 gap-2 px-2'
                 >
                   <User className='size-4 shrink-0' />
-                  <span className='truncate'>{currentUser.name || currentUser.email}</span>
+                  <span className='hidden truncate xl:inline'>
+                    {currentUser.name || currentUser.email}
+                  </span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align='end' className='w-52'>
@@ -589,10 +593,9 @@ export function AppShell() {
               >
                 <Button
                   variant='ghost'
-                  size='sm'
                   className={cn(
                     'w-full',
-                    sidebarCollapsed ? 'justify-center px-0' : 'justify-start',
+                    sidebarCollapsed ? 'justify-center px-0' : 'justify-start px-3',
                   )}
                   aria-expanded={!sidebarCollapsed}
                   aria-label={
@@ -613,12 +616,10 @@ export function AppShell() {
                   ) : (
                     <>
                       <ChevronLeft className='size-4' />
-                      <span className='text-sm'>
-                        <FormattedMessage
-                          id='pages.sidebar.collapse'
-                          defaultMessage='Collapse sidebar'
-                        />
-                      </span>
+                      <FormattedMessage
+                        id='pages.sidebar.collapse'
+                        defaultMessage='Collapse sidebar'
+                      />
                     </>
                   )}
                 </Button>
@@ -627,7 +628,7 @@ export function AppShell() {
           </aside>
         )}
 
-        <main id='main-content' className='min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8'>
+        <main id='main-content' className='min-w-0 flex-1 px-4 py-4 sm:px-5 lg:px-6'>
           <Outlet />
         </main>
       </div>

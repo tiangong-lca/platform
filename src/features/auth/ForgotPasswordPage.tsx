@@ -56,8 +56,8 @@ export function ForgotPasswordPage() {
           </CardTitle>
           <CardDescription>
             <FormattedMessage
-              id='pages.login.email.required'
-              defaultMessage='Please input your email!'
+              id='pages.login.password.forgot.description'
+              defaultMessage='Enter the email address associated with your account to receive a password reset link.'
             />
           </CardDescription>
         </CardHeader>
@@ -93,7 +93,10 @@ export function ForgotPasswordPage() {
                 />
               </div>
               <Button type='submit' disabled={submitting} className='w-full'>
-                <FormattedMessage id='pages.login.email.submit' defaultMessage='Send Login Email' />
+                <FormattedMessage
+                  id='pages.login.password.forgot.submit'
+                  defaultMessage='Send reset link'
+                />
               </Button>
             </form>
           )}

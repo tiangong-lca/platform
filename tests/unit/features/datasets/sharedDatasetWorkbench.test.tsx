@@ -132,6 +132,7 @@ import {
 } from '@/features/datasets/shared/DatasetListWorkbench';
 import { DatasetPickerDialog } from '@/features/datasets/shared/DatasetPickerDialog';
 import {
+  formatCellText,
   formatDateCell,
   handleDatasetSaveFeedback,
   setIn,
@@ -140,8 +141,10 @@ import {
   buildReferenceValue,
   classificationTreeToTaxonomyNodes,
   findTaxonomyLabelsForValues,
+  FLOW_TYPE_OPTIONS,
   formClassToTaxonomySelection,
   formatClassificationValues,
+  formatLocalizedOption,
   loadClassificationTaxonomy,
   loadLocationOptions,
   refreshReferenceToLatest,
@@ -203,6 +206,13 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     expect(setIn({ a: 'leaf' }, ['a', 'nested'], 3)).toEqual({ a: { nested: 3 } });
 
     const intl = { formatMessage: ({ defaultMessage, id }: any) => defaultMessage ?? id };
+    expect(formatCellText(undefined)).toBe('-');
+    expect(formatCellText('hello')).toBe('hello');
+    expect(formatLocalizedOption(FLOW_TYPE_OPTIONS, undefined, intl)).toBe('-');
+    expect(formatLocalizedOption(FLOW_TYPE_OPTIONS, 'Product flow', intl)).toBe('Product flow');
+    expect(formatLocalizedOption(FLOW_TYPE_OPTIONS, 'Custom unmapped type', intl)).toBe(
+      'Custom unmapped type',
+    );
     expect(handleDatasetSaveFeedback({ error: { code: '23505' } }, intl, 'create')).toBe(false);
     expect(handleDatasetSaveFeedback({ error: { message: 'boom' } }, intl, 'create')).toBe(false);
     expect(handleDatasetSaveFeedback({ error: {} }, intl, 'edit')).toBe(false);
@@ -344,6 +354,10 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     const badTypeFile = new File(['hello'], 'notes.txt', { type: 'text/plain' });
     fireEvent.change(fileInput, { target: { files: [badTypeFile] } });
     expect(mocks.toastError).toHaveBeenCalled();
+    const dropzone = screen.getByTestId('dataset-import-dropzone');
+    await user.click(dropzone);
+    fireEvent.dragOver(dropzone);
+    fireEvent.dragLeave(dropzone);
     await user.click(screen.getByRole('button', { name: 'Select' }));
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: 'Import' }));
@@ -351,8 +365,8 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
 
     const invalidJson = new File(['{broken'], 'bad.json', { type: 'application/json' });
     Object.defineProperty(invalidJson, 'text', { value: () => Promise.resolve('{broken') });
-    fireEvent.change(screen.getByTestId('dataset-import-file-input'), {
-      target: { files: [invalidJson] },
+    fireEvent.drop(screen.getByTestId('dataset-import-dropzone'), {
+      dataTransfer: { files: [invalidJson] },
     });
     await user.click(confirmBtn2);
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledTimes(2));
@@ -941,7 +955,7 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     await waitFor(() => expect(fetchPicker).toHaveBeenCalledTimes(3));
 
     // Reference lookup invalid UUID warning then valid search + refresh + next page
-    await user.click(screen.getByLabelText('Search List'));
+    await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     const pickerSearch = screen.getByRole('textbox', { name: 'Search' });
     await user.type(pickerSearch, 'bad-uuid');
@@ -1163,14 +1177,14 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
     await user.click(screen.getByRole('button', { name: 'Refresh' }));
 
-    await user.click(screen.getByLabelText('Search List'));
+    await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     const searchInput = screen.getByRole('textbox', { name: 'Search' });
     await user.type(searchInput, 'invalid-uuid');
     await user.click(screen.getByRole('button', { name: 'Search' }));
 
-    await user.click(screen.getByLabelText('Search List'));
-    await user.click(screen.getByRole('option', { name: 'Search' }));
+    await user.click(screen.getByLabelText('Search mode'));
+    await user.click(screen.getByRole('option', { name: 'Full-text search' }));
     await user.clear(searchInput);
     await user.type(searchInput, 'alpha');
     await user.click(screen.getByRole('button', { name: 'Search' }));
@@ -1178,15 +1192,16 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
       expect(fetchRows).toHaveBeenCalledWith(expect.objectContaining({ keyword: 'alpha' })),
     );
 
-    // Import into Create + Create button
+    // Import into Create + Create button (including drag-over/leave/drop on dropzone)
     await user.click(screen.getByRole('button', { name: 'Import' }));
+    const dropzone = screen.getByTestId('dataset-import-dropzone');
+    fireEvent.dragOver(dropzone);
+    fireEvent.dragLeave(dropzone);
     const impFile = new File(['[{"contactDataSet":{}}]'], 'c.json', { type: 'application/json' });
     Object.defineProperty(impFile, 'text', {
       value: () => Promise.resolve('[{"contactDataSet":{}}]'),
     });
-    fireEvent.change(screen.getByTestId('dataset-import-file-input'), {
-      target: { files: [impFile] },
-    });
+    fireEvent.drop(dropzone, { dataTransfer: { files: [impFile] } });
     await user.click(screen.getAllByRole('button', { name: 'Import' }).at(-1)!);
     await waitFor(() => expect(screen.getByTestId('mock-form')).toHaveTextContent('create'));
     await user.click(screen.getByRole('button', { name: 'FormClose' }));

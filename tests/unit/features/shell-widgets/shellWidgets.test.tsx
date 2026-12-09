@@ -304,6 +304,7 @@ describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitC
         title: 'Package build 1',
         workerStatus: 'completed',
         runState: 'succeeded',
+        phase: 'custom_worker_phase',
         domainValidity: 'none',
         updatedAt: '2026-05-01T08:00:00Z',
         capabilities: { canDownloadReport: false },
@@ -581,7 +582,7 @@ describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitC
       success: true,
       data: { team_id: 't-4', user_id: 'u-1', teamTitle: [], role: 'member' },
     });
-    await user.click(screen.getByLabelText('Time filter'));
+    await user.click(screen.getByLabelText('Time range'));
     await user.click(await screen.findByRole('option', { name: 'Last 7 Days' }));
     expect(await screen.findByText('Unknown Team')).toBeInTheDocument();
 
@@ -589,7 +590,7 @@ describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitC
       success: true,
       data: { team_id: 't-5', user_id: 'u-1', teamTitle: null, role: 'member' },
     });
-    await user.click(screen.getByLabelText('Time filter'));
+    await user.click(screen.getByLabelText('Time range'));
     await user.click(await screen.findByRole('option', { name: 'Last 30 Days' }));
 
     // Data tab: open rejection modal -> Close button -> reopen -> Escape -> reopen -> Fix Data link
@@ -611,16 +612,16 @@ describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitC
     await user.click(screen.getByLabelText('Notification Center'));
     await user.click(screen.getByRole('tab', { name: /Data Notifications/i }));
     expect(await screen.findByText('Approved Model')).toBeInTheDocument();
-    await user.click(screen.getByLabelText('Next data page'));
-    await user.click(screen.getByLabelText('Previous data page'));
+    await user.click(screen.getByLabelText('Next page'));
+    await user.click(screen.getByLabelText('Previous page'));
 
     // Issue tab: click safe link + pagination
     await user.click(screen.getByRole('tab', { name: /Issue Notifications/i }));
     expect(await screen.findByText('sdkInvalid')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'View' }));
     expect(openSpy).toHaveBeenCalled();
-    await user.click(screen.getByLabelText('Next issue page'));
-    await user.click(screen.getByLabelText('Previous issue page'));
+    await user.click(screen.getByLabelText('Next page'));
+    await user.click(screen.getByLabelText('Previous page'));
 
     // Click a non-rejected View link on Data tab (closes dialog via L635)
     await user.click(screen.getByRole('tab', { name: /Data Notifications/i }));

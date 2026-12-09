@@ -380,7 +380,7 @@ describe('Phase 6C CalculationExportsPanel & CalculationBundlePanel', () => {
     expect(screen.getByText('Coal')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Flow UUID'), { target: { value: 'no-match' } });
-    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.getByText('No records found')).toBeInTheDocument();
 
     // Switch process to #1 (no LCI/LCIA artifact covers processIndex 1 -> warning alert!)
     await user.click(screen.getByLabelText('Process'));

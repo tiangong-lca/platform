@@ -7,6 +7,7 @@ import {
 } from '@/services/classifications/cache';
 import { getDataDetail } from '@/services/general/api';
 import type { Classification, LangTextValue } from '@/services/general/data';
+import type { RuntimeIntlShapeLike } from '@/services/general/runtimeLocale';
 import { getLangList } from '@/services/general/util';
 import { getILCDLocationAll } from '@/services/locations/api';
 import { getSourceDetail } from '@/services/sources/api';
@@ -16,6 +17,16 @@ export interface LocalizedOption {
   value: string;
   id: string;
   defaultMessage: string;
+}
+
+export function formatLocalizedOption(
+  options: readonly LocalizedOption[],
+  value: string | undefined | null,
+  intl: RuntimeIntlShapeLike,
+): string {
+  if (!value) return '-';
+  const match = options.find((opt) => opt.value === value);
+  return match ? intl.formatMessage({ id: match.id, defaultMessage: match.defaultMessage }) : value;
 }
 
 export const WORKFLOW_STATUS_OPTIONS = [

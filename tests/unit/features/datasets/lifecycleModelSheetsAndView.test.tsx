@@ -339,17 +339,17 @@ describe('ModelMetadataEditSheet and ModelMetadataViewSheet', () => {
     await user.click(screen.getAllByText('Pick Mock Contact')[0]);
     rerenderEdit();
 
-    await user.click(screen.getByRole('combobox', { name: 'Model copyright' }));
+    await user.click(screen.getByRole('combobox', { name: 'Copyright?' }));
     await user.click(await screen.findByRole('option', { name: /^No$/i }));
     rerenderEdit();
-    await user.click(screen.getByRole('combobox', { name: 'Model copyright' }));
+    await user.click(screen.getByRole('combobox', { name: 'Copyright?' }));
     await user.click(await screen.findByRole('option', { name: '-' }));
     rerenderEdit();
 
-    await user.click(screen.getByRole('combobox', { name: 'Model license type' }));
+    await user.click(screen.getByRole('combobox', { name: 'License type' }));
     await user.click(await screen.findByRole('option', { name: /License fee/i }));
     rerenderEdit();
-    await user.click(screen.getByRole('combobox', { name: 'Model license type' }));
+    await user.click(screen.getByRole('combobox', { name: 'License type' }));
     await user.click(await screen.findByRole('option', { name: '-' }));
     rerenderEdit();
 
@@ -550,7 +550,7 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
       />,
     );
     await waitFor(() => expect(screen.getByText('Coal')).toBeInTheDocument());
-    const cb = screen.getByRole('checkbox', { name: 'Select port 0' });
+    const cb = screen.getByRole('checkbox', { name: 'Select row 0' });
     await user.click(cb); // uncheck
     await user.click(cb); // re-check
     await user.click(screen.getByRole('button', { name: /^Submit$/i }));
@@ -570,7 +570,7 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
         </AppIntlProvider>
       </MemoryRouter>,
     );
-    await waitFor(() => expect(screen.getByText('-')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('No records found')).toBeInTheDocument());
     await user.keyboard('{Escape}');
     p.unmount();
 
@@ -669,7 +669,7 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
       />,
     );
     await waitFor(() => expect(screen.getByText('Upstream Power')).toBeInTheDocument());
-    const connCb = screen.getByRole('checkbox', { name: 'Select connectable 0' });
+    const connCb = screen.getByRole('checkbox', { name: 'Select row 0' });
     await user.click(connCb);
     await user.click(connCb);
     await user.click(connCb);
@@ -678,7 +678,7 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
 
     mocks.getConnectableProcessesTable.mockResolvedValueOnce({});
     await user.click(screen.getByRole('tab', { name: /My Data/i }));
-    await waitFor(() => expect(screen.getByText('-')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('No records found')).toBeInTheDocument());
     await user.keyboard('{Escape}');
     cp.rerender(
       <MemoryRouter>
@@ -723,15 +723,15 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
     await waitFor(() =>
       expect(screen.getAllByText('Main Result').length).toBeGreaterThanOrEqual(1),
     );
-    await user.click(screen.getAllByRole('button', { name: 'View result res-2' })[0]);
+    await user.click(screen.getAllByRole('button', { name: 'View res-2' })[0]);
     fireEvent.click(screen.getByText('Close ProcessView'));
-    await user.click(screen.getAllByRole('button', { name: 'Edit result res-2' })[0]);
+    await user.click(screen.getAllByRole('button', { name: 'Edit res-2' })[0]);
     fireEvent.click(screen.getByText('Close ProcessForm'));
-    await user.click(screen.getAllByRole('button', { name: 'View result res-1' })[0]);
+    await user.click(screen.getAllByRole('button', { name: 'View res-1' })[0]);
     expect(screen.getByTestId('mock-process-view')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Close ProcessView'));
 
-    await user.click(screen.getAllByRole('button', { name: 'Edit result res-1' })[0]);
+    await user.click(screen.getAllByRole('button', { name: 'Edit res-1' })[0]);
     expect(screen.getByTestId('mock-process-form')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Save ProcessForm'));
     await waitFor(() => expect(mocks.getProcessesByIdAndVersion).toHaveBeenCalledTimes(4));

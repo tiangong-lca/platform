@@ -112,7 +112,7 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
                     colSpan={renderActions ? 4 : 3}
                     className='text-muted-foreground h-20 text-center text-sm'
                   >
-                    -
+                    <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
                   </TableCell>
                 </TableRow>
               ) : (

@@ -1406,7 +1406,7 @@ export function DataProcessingPage() {
 
       {isWorkspace && (
         <Tabs value={activeTabKey} onValueChange={handleTabChange}>
-          <TabsList className='flex-wrap'>
+          <TabsList className='h-auto flex-wrap gap-1'>
             <TabsTrigger value='builds'>
               {t('pages.dataProcessing.tabs.builds', 'Completeness & Calculation')}
             </TabsTrigger>
@@ -2159,7 +2159,10 @@ export function DataProcessingPage() {
                                     colSpan={5}
                                     className='text-muted-foreground h-20 text-center text-sm'
                                   >
-                                    -
+                                    {intl.formatMessage({
+                                      id: 'pages.table.empty',
+                                      defaultMessage: 'No records found',
+                                    })}
                                   </TableCell>
                                 </TableRow>
                               ) : (
@@ -2243,10 +2246,7 @@ export function DataProcessingPage() {
                               disabled={
                                 previewCurrentPage <= 1 || submittingAction === 'previewPackage'
                               }
-                              aria-label={t(
-                                'pages.process.lca.hotspots.action.previous',
-                                'Previous page',
-                              )}
+                              aria-label={t('pages.table.pagination.previous', 'Previous page')}
                               onClick={() =>
                                 reloadPreviewDetailPage(
                                   (previewCurrentPage - 2) * previewDetailLimit,
@@ -2262,7 +2262,7 @@ export function DataProcessingPage() {
                                 previewCurrentPage >= previewTotalPages ||
                                 submittingAction === 'previewPackage'
                               }
-                              aria-label={t('pages.process.lca.hotspots.action.next', 'Next page')}
+                              aria-label={t('pages.table.pagination.next', 'Next page')}
                               onClick={() =>
                                 reloadPreviewDetailPage(previewCurrentPage * previewDetailLimit)
                               }

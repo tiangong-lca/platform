@@ -554,7 +554,12 @@ export function ModelMetadataEditSheet({
                     )
                   }
                 >
-                  <SelectTrigger aria-label='Model copyright'>
+                  <SelectTrigger
+                    aria-label={intl.formatMessage({
+                      id: 'pages.lifeCycleModel.administrativeInformation.copyright',
+                      defaultMessage: 'Copyright?',
+                    })}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -587,7 +592,12 @@ export function ModelMetadataEditSheet({
                     )
                   }
                 >
-                  <SelectTrigger aria-label='Model license type'>
+                  <SelectTrigger
+                    aria-label={intl.formatMessage({
+                      id: 'pages.lifeCycleModel.administrativeInformation.licenseType',
+                      defaultMessage: 'License type',
+                    })}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

@@ -40,8 +40,8 @@ export interface DatasetTabSpec {
 }
 
 export const FIELD_SPAN = {
-  xs: 'col-span-12 @md/form:col-span-6 @2xl/form:col-span-4',
-  sm: 'col-span-12 @md/form:col-span-6 @2xl/form:col-span-4',
+  xs: 'col-span-12 @md/form:col-span-6 @xl/form:col-span-4',
+  sm: 'col-span-12 @md/form:col-span-6 @xl/form:col-span-4',
   md: 'col-span-12 @xl/form:col-span-6',
   full: 'col-span-12',
 } as const;
@@ -198,7 +198,7 @@ export function DatasetFormShell({
       <>
         <div
           data-slot='dataset-form-page'
-          className='-mx-4 -my-6 flex min-h-[calc(100vh-3.5rem)] flex-col sm:-mx-6 lg:-mx-8'
+          className='-mx-4 -my-4 flex min-h-[calc(100vh-3.5rem)] flex-col sm:-mx-5 lg:-mx-6'
         >
           <div className='border-border bg-background/95 sticky top-14 z-30 flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3 backdrop-blur-xs'>
             <div className='flex min-w-0 items-center gap-3'>
@@ -219,8 +219,8 @@ export function DatasetFormShell({
           <div className='flex flex-1 flex-col lg:flex-row'>
             <nav
               aria-label={intl.formatMessage({
-                id: 'app.setting.navigationmode',
-                defaultMessage: 'Navigation Mode',
+                id: 'pages.form.sectionNavigation',
+                defaultMessage: 'Form sections',
               })}
               className='border-border bg-muted/20 flex shrink-0 gap-1 overflow-x-auto border-b px-4 py-2 lg:w-60 lg:flex-col lg:overflow-visible lg:border-r lg:border-b-0 lg:p-4'
             >
@@ -285,8 +285,8 @@ export function DatasetFormShell({
           closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
           className={cn('flex w-full flex-col gap-0 p-0', sheetWidthClass)}
         >
-          <SheetHeader className='border-border border-b px-6 py-4'>
-            <div className='flex flex-wrap items-center justify-between gap-2 pr-8'>
+          <SheetHeader className='border-border border-b px-6 py-4 pr-14'>
+            <div className='flex flex-wrap items-center justify-between gap-2'>
               <div className='min-w-0'>
                 <SheetTitle>{title}</SheetTitle>
                 {subtitle && (
@@ -309,7 +309,7 @@ export function DatasetFormShell({
                     <TabsTrigger
                       key={tab.id}
                       value={tab.id}
-                      className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none gap-1.5 rounded-none border-b-2 border-transparent px-3 py-2 text-xs shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
+                      className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none gap-1.5 rounded-none border-b-2 border-transparent px-3 py-2 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
                     >
                       {tab.label}
                       {tab.badge}
@@ -466,7 +466,7 @@ export function DatasetViewShell({
           <TabsTrigger
             key={tab.id}
             value={tab.id}
-            className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none rounded-none border-b-2 border-transparent px-3 py-2 text-xs shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
+            className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none rounded-none border-b-2 border-transparent px-3 py-2 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
           >
             {tab.label}
           </TabsTrigger>
@@ -509,8 +509,8 @@ export function DatasetViewShell({
         closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
         className={cn('flex w-full flex-col gap-0 p-0', sheetWidthClass)}
       >
-        <SheetHeader className='border-border border-b px-6 py-4'>
-          <div className='flex flex-wrap items-start justify-between gap-2 pr-8'>
+        <SheetHeader className='border-border border-b px-6 py-4 pr-14'>
+          <div className='flex flex-wrap items-start justify-between gap-2'>
             <div className='min-w-0 flex-1'>
               <SheetTitle>{title}</SheetTitle>
               {(id || version || metaBadges) && (
@@ -539,12 +539,12 @@ export function FormSectionCard({
   className?: string;
 }) {
   return (
-    <Card className={cn('gap-3 py-4', className)}>
-      <CardHeader className='flex flex-row items-center justify-between gap-2 px-4 py-0'>
+    <Card className={cn('gap-3 p-4', className)}>
+      <CardHeader className='flex flex-row items-center justify-between gap-2'>
         <CardTitle className='text-sm font-semibold'>{title}</CardTitle>
         {actions}
       </CardHeader>
-      <CardContent className='flex flex-col gap-3.5 px-4 py-0'>{children}</CardContent>
+      <CardContent className='flex flex-col gap-3.5'>{children}</CardContent>
     </Card>
   );
 }

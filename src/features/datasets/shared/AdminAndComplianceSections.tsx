@@ -174,7 +174,7 @@ export function AdminInfoFormSection({
             />
           </div>
 
-          <div className='col-span-12 @2xl/form:col-span-8'>
+          <div className='col-span-12 @md/form:col-span-6 @xl/form:col-span-8'>
             <ReferencePickerField
               required
               label={intl.formatMessage({

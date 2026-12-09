@@ -291,7 +291,7 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
       </AppIntlProvider>,
     );
     await waitFor(() => expect(loadEmpty).toHaveBeenCalledWith('d2'));
-    expect(await screen.findByText('-')).toBeInTheDocument();
+    expect(await screen.findByText('No records found')).toBeInTheDocument();
 
     // Closed sheet does not load, and unmounting during pending request is safe
     let resolvePending!: (rows: Array<{ id: string; version: string }>) => void;
@@ -379,7 +379,7 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     await user.click(screen.getByRole('button', { name: 'Energy / Solar' }));
     const search = screen.getByPlaceholderText('Search');
     await user.type(search, 'zzznomatch');
-    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.getAllByText('No records found').length).toBeGreaterThanOrEqual(1);
 
     await user.clear(search);
     await user.type(search, 'energy');

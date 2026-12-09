@@ -4,6 +4,7 @@ import { FormattedMessage } from 'react-intl';
 import { useLocation, useNavigate, useParams } from 'react-router';
 
 import { resolveActiveScope } from '@/app/navigation';
+import { Badge } from '@/components/ui/badge';
 import {
   deleteLifeCycleModel,
   getLifeCycleModelDetail,
@@ -34,7 +35,7 @@ export function LifeCycleModelsPage() {
         accessorKey: 'name',
         header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
         cell: ({ row }) => (
-          <div className='max-w-[360px]'>
+          <div className='max-w-[200px] xl:max-w-[270px] 2xl:max-w-[400px]'>
             <div className='truncate font-medium' title={row.original.name}>
               {row.original.name || '-'}
             </div>
@@ -55,7 +56,10 @@ export function LifeCycleModelsPage() {
           <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
         ),
         cell: ({ row }) => (
-          <span className='text-muted-foreground block max-w-[240px] truncate text-xs'>
+          <span
+            className='text-muted-foreground block max-w-[140px] truncate text-xs xl:max-w-[180px] 2xl:max-w-[240px]'
+            title={row.original.classification || ''}
+          >
             {row.original.classification || '-'}
           </span>
         ),
@@ -63,7 +67,11 @@ export function LifeCycleModelsPage() {
       {
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
-        cell: ({ row }) => <span className='font-mono text-xs'>{row.original.version}</span>,
+        cell: ({ row }) => (
+          <Badge variant='outline' className='font-mono text-xs'>
+            {row.original.version}
+          </Badge>
+        ),
       },
       {
         accessorKey: 'modifiedAt',
@@ -71,7 +79,7 @@ export function LifeCycleModelsPage() {
           <FormattedMessage id='pages.table.title.updatedAt' defaultMessage='Updated at' />
         ),
         cell: ({ row }) => (
-          <span className='text-muted-foreground text-xs'>
+          <span className='text-muted-foreground text-xs whitespace-nowrap'>
             {formatDateCell(row.original.modifiedAt)}
           </span>
         ),

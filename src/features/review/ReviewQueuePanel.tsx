@@ -589,7 +589,7 @@ export function ReviewQueuePanel({
                 size='icon'
                 variant='outline'
                 aria-label={intl.formatMessage({
-                  id: 'component.globalHeader.search',
+                  id: 'pages.button.search',
                   defaultMessage: 'Search',
                 })}
               >
@@ -780,7 +780,10 @@ export function ReviewQueuePanel({
                     colSpan={supportsBatchSelection ? 8 : 7}
                     className='text-muted-foreground h-24 text-center'
                   >
-                    -
+                    {intl.formatMessage({
+                      id: 'pages.table.empty',
+                      defaultMessage: 'No records found',
+                    })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -1190,7 +1193,10 @@ export function ReviewQueuePanel({
             size='icon-sm'
             variant='outline'
             disabled={page <= 1}
-            aria-label='Previous page'
+            aria-label={intl.formatMessage({
+              id: 'pages.table.pagination.previous',
+              defaultMessage: 'Previous page',
+            })}
             onClick={() => setPage((p) => p - 1)}
           >
             <ChevronLeft className='size-4' />
@@ -1199,7 +1205,10 @@ export function ReviewQueuePanel({
             size='icon-sm'
             variant='outline'
             disabled={page >= totalPages}
-            aria-label='Next page'
+            aria-label={intl.formatMessage({
+              id: 'pages.table.pagination.next',
+              defaultMessage: 'Next page',
+            })}
             onClick={() => setPage((p) => p + 1)}
           >
             <ChevronRight className='size-4' />
@@ -1463,7 +1472,10 @@ export function ReviewMembersTab({ userData }: { userData: { user_id: string; ro
               {members.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className='text-muted-foreground h-20 text-center'>
-                    -
+                    {intl.formatMessage({
+                      id: 'pages.table.empty',
+                      defaultMessage: 'No records found',
+                    })}
                   </TableCell>
                 </TableRow>
               ) : (

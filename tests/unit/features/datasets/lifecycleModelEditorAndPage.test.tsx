@@ -678,7 +678,7 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
         json_tg: { xflow: { nodes: [], edges: [] } },
       },
     });
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(mocks.createLifeCycleModel).toHaveBeenCalled());
     expect(mocks.toastWarning).toHaveBeenCalled();
 
@@ -723,7 +723,7 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
       modelId: 'model-1',
       version: '01.00.001',
     });
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(mocks.createLifeCycleModel).toHaveBeenCalledTimes(2));
 
     // Switch to copy mode
@@ -782,7 +782,7 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
           resolvePending = resolve;
         }),
     );
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     const cancelBtn = await screen.findByRole('button', { name: /^Cancel$/i });
     await user.click(cancelBtn);
     resolvePending({ ok: false, code: 'CALCULATION_CANCELLED', message: 'cancelled' });
@@ -820,20 +820,20 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
         message: 'unknown',
       });
 
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(screen.getByText('INVALID_ALLOCATION')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /Locate issue/i }));
     expect(screen.queryByText('INVALID_ALLOCATION')).not.toBeInTheDocument();
 
     // Open calculation failure dialog -> click Close button; open again -> press Escape
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(screen.getByText('INVALID_CONNECTION')).toBeInTheDocument());
     await user.click(screen.getAllByRole('button', { name: /^Close$/i })[0]);
 
     // Trigger plain error message (notice.id === undefined) + SAVE_STATUS_UNKNOWN without pendingBundleOperation
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('plain error msg'));
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(mocks.toastWarning).toHaveBeenCalled());
 
     // Now return SAVE_STATUS_UNKNOWN with pendingBundleOperation, then recover failure
@@ -843,14 +843,14 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
       message: 'unknown',
       pendingBundleOperation: { modelId: 'model-1', version: '01.00.000', operationId: 'op-1' },
     });
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
 
     mocks.recoverLifecycleModelSave.mockResolvedValueOnce({
       ok: false,
       code: 'MODEL_BUNDLE_READBACK_CHANGED',
       message: 'Changed remotely',
     });
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(mocks.recoverLifecycleModelSave).toHaveBeenCalledTimes(1));
 
     // Trigger Calculation failure dialog -> Escape + Calculate again -> success updating matching edge!
@@ -903,16 +903,16 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
           json_tg: { xflow: { nodes: [], edges: [] } },
         },
       });
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(screen.getByText('MODEL_NOT_SOLVABLE')).toBeInTheDocument());
     await user.keyboard('{Escape}');
 
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(screen.getByText('MODEL_NOT_SOLVABLE')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /Calculate again/i }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     // Second save where saved edge list does NOT contain liveEdgeId -> covers : edge branch!
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(4));
 
     // Unknown -> recover success path (without bundleRevision)
@@ -927,8 +927,8 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
       modelId: 'model-1',
       version: '01.00.000',
     });
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
-    await user.click(screen.getByRole('button', { name: /Save data/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(mocks.recoverLifecycleModelSave).toHaveBeenCalledTimes(2));
 
     // Data Check with processInstance (referenceToProcess -> NOT filtered!) + metadata issues -> covers problemInstanceIds, hasProblem, tabName + tabNames, & both onNavigate branches
@@ -1086,7 +1086,7 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     await user.type(searchInput, 'battery{Enter}');
     await waitFor(() => expect(mocks.getLifeCycleModelTablePgroongaSearch).toHaveBeenCalled());
 
-    const modeSelect = screen.getByRole('combobox', { name: 'Search List' });
+    const modeSelect = screen.getByRole('combobox', { name: 'Search mode' });
     await user.click(modeSelect);
     await user.click(await screen.findByRole('option', { name: /AI Recommendation/i }));
     await user.type(searchInput, '2{Enter}');

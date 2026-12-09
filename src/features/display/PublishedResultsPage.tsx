@@ -546,7 +546,7 @@ export function FinalResultDetails({
                 size='icon-sm'
                 disabled={pageIndex === 0}
                 aria-label={t({
-                  id: 'pages.process.lca.hotspots.action.previous',
+                  id: 'pages.table.pagination.previous',
                   defaultMessage: 'Previous page',
                 })}
                 onClick={() => setPageIndex((idx) => idx - 1)}

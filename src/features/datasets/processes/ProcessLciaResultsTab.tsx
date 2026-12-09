@@ -536,8 +536,11 @@ export function ProcessLciaResultsTab({
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className='text-muted-foreground text-center text-xs'>
-                  -
+                <TableCell colSpan={4} className='text-muted-foreground h-16 text-center text-sm'>
+                  {intl.formatMessage({
+                    id: 'pages.table.empty',
+                    defaultMessage: 'No records found',
+                  })}
                 </TableCell>
               </TableRow>
             ) : (

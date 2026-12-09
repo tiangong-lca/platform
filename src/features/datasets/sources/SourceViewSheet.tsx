@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { FileAssetUploader } from '@/components/shared/FileAssetUploader';
 import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
@@ -12,7 +12,11 @@ import {
   FormSectionCard,
   ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
-import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
+import {
+  formatClassificationValues,
+  formatLocalizedOption,
+  PUBLICATION_TYPE_OPTIONS,
+} from '@/features/datasets/shared/datasetOptions';
 import { getSourceDetail } from '@/services/sources/api';
 import { genSourceFromData } from '@/services/sources/util';
 
@@ -22,6 +26,7 @@ export interface SourceViewSheetProps {
 }
 
 export function SourceViewSheet({ target, onClose }: SourceViewSheetProps) {
+  const intl = useIntl();
   const [activeTab, setActiveTab] = useState('sourceInformation');
   const [loading, setLoading] = useState(false);
   const [detail, setDetail] = useState<Record<string, any> | null>(null);
@@ -110,7 +115,11 @@ export function SourceViewSheet({ target, onClose }: SourceViewSheetProps) {
                         defaultMessage='Publication type'
                       />
                     ),
-                    value: dataInfo.publicationType || '-',
+                    value: formatLocalizedOption(
+                      PUBLICATION_TYPE_OPTIONS,
+                      dataInfo.publicationType,
+                      intl,
+                    ),
                   },
                   {
                     key: 'shortName',

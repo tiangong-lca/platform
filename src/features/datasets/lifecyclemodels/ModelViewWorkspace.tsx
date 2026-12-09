@@ -337,7 +337,7 @@ export function ModelViewWorkspace({
       <>
         <div
           data-slot='model-view-page'
-          className='-mx-4 -my-6 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden sm:-mx-6 lg:-mx-8'
+          className='-mx-4 -my-4 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden sm:-mx-5 lg:-mx-6'
         >
           <div className='border-border bg-background flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5'>
             <div className='flex min-w-0 items-center gap-3'>
@@ -386,7 +386,7 @@ export function ModelViewWorkspace({
           closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
           className='flex h-screen w-[96vw] max-w-none flex-col gap-0 p-0 sm:max-w-none'
         >
-          <SheetHeader className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-12'>
+          <SheetHeader className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-14'>
             <div className='min-w-0'>
               <SheetTitle className='flex items-center gap-2 text-base'>
                 <span>

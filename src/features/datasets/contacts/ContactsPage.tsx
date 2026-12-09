@@ -7,7 +7,11 @@ import {
   DatasetListWorkbench,
   type DatasetWorkbenchFetchParams,
 } from '@/features/datasets/shared/DatasetListWorkbench';
-import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
+import {
+  dispatchDatasetSearch,
+  formatCellText,
+  formatDateCell,
+} from '@/features/datasets/shared/datasetFormUtils';
 import { ALL_VERSIONS_COLUMNS_SQL } from '@/features/datasets/shared/datasetOptions';
 import {
   contact_hybrid_search,
@@ -31,10 +35,32 @@ export function ContactsPage() {
         header: () => (
           <FormattedMessage id='pages.contact.shortName' defaultMessage='Short name for contact' />
         ),
+        cell: ({ row }) => {
+          const text = formatCellText(row.original.shortName);
+          return (
+            <span
+              className='block max-w-[130px] truncate font-medium xl:max-w-[170px]'
+              title={text}
+            >
+              {text}
+            </span>
+          );
+        },
       },
       {
         accessorKey: 'name',
         header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
+        cell: ({ row }) => {
+          const text = formatCellText(row.original.name);
+          return (
+            <div
+              className='line-clamp-2 max-w-[160px] leading-snug xl:max-w-[210px] 2xl:max-w-[320px]'
+              title={text}
+            >
+              {text}
+            </div>
+          );
+        },
       },
       {
         accessorKey: 'classification',
@@ -42,10 +68,10 @@ export function ContactsPage() {
           <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
         ),
         cell: ({ row }) => {
-          const text = row.original.classification || '-';
+          const text = formatCellText(row.original.classification);
           return (
             <span
-              className='text-muted-foreground line-clamp-2 max-w-[220px] text-xs leading-snug'
+              className='text-muted-foreground line-clamp-2 max-w-[130px] text-xs leading-snug xl:max-w-[170px] 2xl:max-w-[220px]'
               title={text}
             >
               {text}
@@ -56,6 +82,14 @@ export function ContactsPage() {
       {
         accessorKey: 'email',
         header: () => <FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />,
+        cell: ({ row }) => {
+          const text = formatCellText(row.original.email);
+          return (
+            <span className='block max-w-[150px] truncate text-xs xl:max-w-[190px]' title={text}>
+              {text}
+            </span>
+          );
+        },
       },
       {
         id: 'version',
@@ -74,7 +108,7 @@ export function ContactsPage() {
           <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
         ),
         cell: ({ row }) => (
-          <span className='text-muted-foreground text-xs'>
+          <span className='text-muted-foreground text-xs whitespace-nowrap'>
             {formatDateCell(row.original.modifiedAt)}
           </span>
         ),

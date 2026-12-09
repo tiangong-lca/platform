@@ -497,7 +497,10 @@ export function SelectReviewerSheet({
                     {members.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={4} className='text-muted-foreground h-20 text-center'>
-                          -
+                          {intl.formatMessage({
+                            id: 'pages.table.empty',
+                            defaultMessage: 'No records found',
+                          })}
                         </TableCell>
                       </TableRow>
                     ) : (
@@ -707,7 +710,10 @@ export function ReviewProgressSheet({
                   {rows.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={4} className='text-muted-foreground h-20 text-center'>
-                        -
+                        {intl.formatMessage({
+                          id: 'pages.table.empty',
+                          defaultMessage: 'No records found',
+                        })}
                       </TableCell>
                     </TableRow>
                   ) : (

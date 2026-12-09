@@ -386,6 +386,58 @@ export function LcaTaskCenterDrawer() {
     return task.error;
   };
 
+  const formatPhaseLabel = (phase?: string) => {
+    switch (phase || 'queued') {
+      case 'submitting':
+        return intl.formatMessage({
+          id: 'pages.process.lca.taskCenter.phase.submitting',
+          defaultMessage: 'Submitting',
+        });
+      case 'building_snapshot':
+        return intl.formatMessage({
+          id: 'pages.process.lca.taskCenter.phase.buildingSnapshot',
+          defaultMessage: 'Building snapshot',
+        });
+      case 'solving':
+        return intl.formatMessage({
+          id: 'pages.process.lca.taskCenter.phase.solving',
+          defaultMessage: 'Solving',
+        });
+      case 'queued':
+        return intl.formatMessage({
+          id: 'component.tidasPackage.taskCenter.phase.queued',
+          defaultMessage: 'Queued',
+        });
+      case 'collect_refs':
+        return intl.formatMessage({
+          id: 'component.tidasPackage.taskCenter.phase.collectRefs',
+          defaultMessage: 'Collecting related data',
+        });
+      case 'import_package':
+        return intl.formatMessage({
+          id: 'component.tidasPackage.taskCenter.phase.importPackage',
+          defaultMessage: 'Importing data',
+        });
+      case 'finalize_zip':
+        return intl.formatMessage({
+          id: 'component.tidasPackage.taskCenter.phase.finalizeZip',
+          defaultMessage: 'Building ZIP',
+        });
+      case 'completed':
+        return intl.formatMessage({
+          id: 'pages.process.lca.taskCenter.phase.completed',
+          defaultMessage: 'Completed',
+        });
+      case 'failed':
+        return intl.formatMessage({
+          id: 'pages.process.lca.taskCenter.phase.failed',
+          defaultMessage: 'Failed',
+        });
+      default:
+        return phase;
+    }
+  };
+
   const taskCenterTitle = intl.formatMessage({
     id: 'pages.process.lca.taskCenter.title',
     defaultMessage: 'Task Center',
@@ -422,8 +474,8 @@ export function LcaTaskCenterDrawer() {
           closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
           className='flex w-full flex-col gap-0 p-0 sm:max-w-xl'
         >
-          <SheetHeader className='border-border border-b px-6 py-4'>
-            <div className='flex flex-wrap items-center justify-between gap-2 pr-8'>
+          <SheetHeader className='border-border border-b px-6 py-4 pr-14'>
+            <div className='flex flex-wrap items-center justify-between gap-2'>
               <SheetTitle>{taskCenterTitle}</SheetTitle>
               <div className='flex items-center gap-2'>
                 <Button
@@ -461,7 +513,7 @@ export function LcaTaskCenterDrawer() {
               value={activeFilter}
               onValueChange={(value) => setActiveFilter(value as TaskKindFilter)}
             >
-              <TabsList className='flex-wrap'>
+              <TabsList className='h-auto flex-wrap gap-1'>
                 <TabsTrigger value='all'>
                   {intl.formatMessage({
                     id: 'pages.process.lca.taskCenter.filter.all',
@@ -559,7 +611,7 @@ export function LcaTaskCenterDrawer() {
                             {formatLocaleDateTime(task.updatedAt, intl.locale)}
                           </span>
                           <div className='flex flex-col gap-1'>
-                            <span className='text-xs'>{task.phase ?? 'Queued'}</span>
+                            <span className='text-xs'>{formatPhaseLabel(task.phase)}</span>
                             <div className='flex items-center gap-2'>
                               <Progress value={pct} className='flex-1' />
                               <span className='w-9 text-right text-xs tabular-nums'>{`${pct}%`}</span>
@@ -659,7 +711,7 @@ export function LcaTaskCenterDrawer() {
                             {`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.elapsedPrefix', defaultMessage: 'Elapsed' })} ${formatTaskDuration(getTaskElapsedMs(item))}`}
                           </span>
                           <div className='flex flex-col gap-1'>
-                            <span className='text-xs'>{item.task.phase}</span>
+                            <span className='text-xs'>{formatPhaseLabel(item.task.phase)}</span>
                             <div className='flex items-center gap-2'>
                               <Progress value={pct} className='flex-1' />
                               <span className='w-9 text-right text-xs tabular-nums'>{`${pct}%`}</span>
@@ -724,8 +776,8 @@ export function LcaTaskCenterDrawer() {
                             {item.kind === 'lca' ? (
                               <>
                                 <div className='flex flex-wrap gap-4'>
-                                  <span>{`Mode: ${item.task.mode}`}</span>
-                                  <span>{`Scope: ${item.task.scope}`}</span>
+                                  <span>{`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.detail.mode', defaultMessage: 'Demand type' })}: ${item.task.mode}`}</span>
+                                  <span>{`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.detail.scope', defaultMessage: 'Data scope' })}: ${item.task.scope}`}</span>
                                 </div>
                                 {item.task.state === 'completed' && !item.task.resultId && (
                                   <p>
@@ -743,21 +795,23 @@ export function LcaTaskCenterDrawer() {
                             ) : (
                               <>
                                 <div className='flex flex-wrap gap-4'>
-                                  <span>{`File: ${item.task.filename ?? 'tidas-package.zip'}`}</span>
-                                  {item.task.scope && <span>{`Scope: ${item.task.scope}`}</span>}
+                                  <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.filename', defaultMessage: 'File name' })}: ${item.task.filename ?? 'tidas-package.zip'}`}</span>
+                                  {item.task.scope && (
+                                    <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.scope', defaultMessage: 'Data scope' })}: ${item.task.scope}`}</span>
+                                  )}
                                   {item.task.rootCount !== undefined && (
-                                    <span>{`Roots: ${item.task.rootCount}`}</span>
+                                    <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.rootCount', defaultMessage: 'Root records' })}: ${item.task.rootCount}`}</span>
                                   )}
                                 </div>
                                 {item.task.kind === 'tidas_package_import' &&
                                   item.task.importSummary && (
                                     <div className='grid grid-cols-2 gap-2 sm:grid-cols-3'>
-                                      <span>{`Total: ${item.task.importSummary.total_entries}`}</span>
-                                      <span>{`Imported: ${item.task.importSummary.imported_count}`}</span>
-                                      <span>{`Skipped: ${item.task.importSummary.existing_count}`}</span>
-                                      <span>{`Not imported: ${item.task.importSummary.not_imported_count}`}</span>
-                                      <span>{`Successful roots: ${item.task.importSummary.successful_root_count}`}</span>
-                                      <span>{`Blocked roots: ${item.task.importSummary.blocked_root_count}`}</span>
+                                      <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.totalEntries', defaultMessage: 'Total records' })}: ${item.task.importSummary.total_entries}`}</span>
+                                      <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.importedCount', defaultMessage: 'Newly imported' })}: ${item.task.importSummary.imported_count}`}</span>
+                                      <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.existingCount', defaultMessage: 'Already present and skipped' })}: ${item.task.importSummary.existing_count}`}</span>
+                                      <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.notImportedCount', defaultMessage: 'Not imported' })}: ${item.task.importSummary.not_imported_count}`}</span>
+                                      <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.successfulRootCount', defaultMessage: 'Successful root groups' })}: ${item.task.importSummary.successful_root_count}`}</span>
+                                      <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.blockedRootCount', defaultMessage: 'Blocked root groups' })}: ${item.task.importSummary.blocked_root_count}`}</span>
                                     </div>
                                   )}
                                 {item.task.state === 'failed' && packageErrorText(item.task) && (

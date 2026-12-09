@@ -29,7 +29,11 @@ import {
   type DatasetFormOpenState,
   type DatasetWorkbenchFetchParams,
 } from '@/features/datasets/shared/DatasetListWorkbench';
-import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
+import {
+  dispatchDatasetSearch,
+  formatCellText,
+  formatDateCell,
+} from '@/features/datasets/shared/datasetFormUtils';
 import { getDefaultLcaDataScopeForPath } from '@/pages/Processes/Components/lcaAnalysisShared';
 import { getDataSource } from '@/services/general/util';
 import { DEFAULT_LCA_SCOPE } from '@/services/lca/scope';
@@ -75,7 +79,7 @@ export function ProcessesPage() {
         accessorKey: 'name',
         header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
         cell: ({ row }) => (
-          <div className='max-w-[280px]'>
+          <div className='min-w-[140px] max-w-[180px] xl:max-w-[200px] 2xl:max-w-[400px]'>
             <div className='line-clamp-2 leading-snug font-medium' title={row.original.name || ''}>
               {row.original.name || '-'}
             </div>
@@ -94,7 +98,7 @@ export function ProcessesPage() {
         ),
         cell: ({ row }) => (
           <span
-            className='text-muted-foreground line-clamp-2 max-w-[220px] text-xs leading-snug'
+            className='text-muted-foreground line-clamp-2 max-w-[115px] text-xs leading-snug xl:max-w-[135px] 2xl:max-w-[220px]'
             title={row.original.classification || ''}
           >
             {row.original.classification || '-'}
@@ -113,7 +117,10 @@ export function ProcessesPage() {
           const text =
             typeLabelMap.get(row.original.typeOfDataSet) ?? (row.original.typeOfDataSet || '-');
           return (
-            <span className='line-clamp-2 max-w-[160px] text-xs leading-snug' title={text}>
+            <span
+              className='line-clamp-2 max-w-[100px] text-xs leading-snug xl:max-w-[125px] 2xl:max-w-[160px]'
+              title={text}
+            >
               {text}
             </span>
           );
@@ -127,6 +134,11 @@ export function ProcessesPage() {
             defaultMessage='Reference year'
           />
         ),
+        cell: ({ row }) => (
+          <span className='text-xs whitespace-nowrap tabular-nums'>
+            {formatCellText(row.original.referenceYear)}
+          </span>
+        ),
       },
       {
         accessorKey: 'location',
@@ -136,6 +148,14 @@ export function ProcessesPage() {
             defaultMessage='Location'
           />
         ),
+        cell: ({ row }) => {
+          const text = formatCellText(row.original.location);
+          return (
+            <span className='block max-w-[72px] truncate text-xs xl:max-w-[96px]' title={text}>
+              {text}
+            </span>
+          );
+        },
       },
       {
         id: 'version',
@@ -154,7 +174,7 @@ export function ProcessesPage() {
           <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
         ),
         cell: ({ row }) => (
-          <span className='text-muted-foreground text-xs'>
+          <span className='text-muted-foreground text-xs whitespace-nowrap'>
             {formatDateCell(row.original.modifiedAt)}
           </span>
         ),
@@ -260,50 +280,49 @@ export function ProcessesPage() {
   };
 
   const extraFilter = (
-    <div className='flex flex-wrap items-center gap-2'>
-      <Select value={typeOfDataSet} onValueChange={setTypeOfDataSet}>
-        <SelectTrigger
-          className='h-9 w-[210px] text-xs'
-          aria-label={intl.formatMessage({
-            id: 'pages.process.view.modellingAndValidation.typeOfDataSet',
-            defaultMessage: 'Dataset type',
-          })}
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value='all'>
-            <FormattedMessage
-              id='pages.process.view.modellingAndValidation.typeOfDataSet'
-              defaultMessage='Dataset type'
-            />
+    <Select value={typeOfDataSet} onValueChange={setTypeOfDataSet}>
+      <SelectTrigger
+        className='h-9 w-36 2xl:w-48'
+        aria-label={intl.formatMessage({
+          id: 'pages.process.view.modellingAndValidation.typeOfDataSet',
+          defaultMessage: 'Dataset type',
+        })}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value='all'>
+          <FormattedMessage
+            id='pages.table.filter.all.processType'
+            defaultMessage='All dataset types'
+          />
+        </SelectItem>
+        {PROCESS_TYPE_OF_DATASET_OPTIONS.map((opt) => (
+          <SelectItem key={opt.value} value={opt.value}>
+            <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
           </SelectItem>
-          {PROCESS_TYPE_OF_DATASET_OPTIONS.map((opt) => (
-            <SelectItem key={opt.value} value={opt.value}>
-              <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-
-      {dataSource === 'my' && (
-        <>
-          <Button type='button' variant='outline' onClick={() => setSolveDialogOpen(true)}>
-            <Calculator className='size-4' />
-            <FormattedMessage id='pages.process.lca.toolbar.tooltip' defaultMessage='Run LCA' />
-          </Button>
-          <Button
-            type='button'
-            variant='outline'
-            onClick={() => navigate('/mydata/processes/analysis')}
-          >
-            <BarChart3 className='size-4' />
-            <FormattedMessage id='pages.process.lca.page.title' defaultMessage='LCA Analysis' />
-          </Button>
-        </>
-      )}
-    </div>
+        ))}
+      </SelectContent>
+    </Select>
   );
+
+  const headerActions =
+    dataSource === 'my' ? (
+      <>
+        <Button type='button' variant='outline' onClick={() => setSolveDialogOpen(true)}>
+          <Calculator className='size-4' />
+          <FormattedMessage id='pages.process.lca.toolbar.tooltip' defaultMessage='Run LCA' />
+        </Button>
+        <Button
+          type='button'
+          variant='outline'
+          onClick={() => navigate('/mydata/processes/analysis')}
+        >
+          <BarChart3 className='size-4' />
+          <FormattedMessage id='pages.process.lca.page.title' defaultMessage='LCA Analysis' />
+        </Button>
+      </>
+    ) : undefined;
 
   const scope = resolveActiveScope(location.pathname);
 
@@ -322,6 +341,7 @@ export function ProcessesPage() {
         deleteDataset={deleteProcess}
         extraFilter={extraFilter}
         extraFilterKey={typeOfDataSet}
+        headerActions={headerActions}
         onOpenForm={(next) => {
           if (next.id && next.version) {
             navigate(

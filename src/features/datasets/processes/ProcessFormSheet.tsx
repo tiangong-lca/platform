@@ -185,7 +185,7 @@ function ProcessSelect({
         value={value || '__empty__'}
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
       >
-        <SelectTrigger className='h-9 text-xs'>
+        <SelectTrigger className='h-9'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -559,7 +559,7 @@ export function ProcessFormSheet({
           >
             <FormGrid>
               <div className={`${FIELD_SPAN.sm} space-y-1.5`}>
-                <Label htmlFor='process-ref-year' className='text-xs'>
+                <Label htmlFor='process-ref-year'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.referenceYear',
                     defaultMessage: 'Reference year',
@@ -578,7 +578,7 @@ export function ProcessFormSheet({
                 />
               </div>
               <div className={`${FIELD_SPAN.sm} space-y-1.5`}>
-                <Label htmlFor='process-valid-until' className='text-xs'>
+                <Label htmlFor='process-valid-until'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.dataSetValidUntil',
                     defaultMessage: 'Data set valid until:',
@@ -597,7 +597,7 @@ export function ProcessFormSheet({
                 />
               </div>
               <div className={`${FIELD_SPAN.sm} space-y-1.5`}>
-                <Label htmlFor='process-location-select' className='text-xs'>
+                <Label htmlFor='process-location-select'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.location',
                     defaultMessage: 'Location',
@@ -625,8 +625,10 @@ export function ProcessFormSheet({
                 >
                   <SelectTrigger
                     id='process-location-select'
-                    className='h-9 text-xs'
-                    aria-label='Process location'
+                    aria-label={intl.formatMessage({
+                      id: 'pages.process.view.processInformation.location',
+                      defaultMessage: 'Location',
+                    })}
                   >
                     <SelectValue />
                   </SelectTrigger>

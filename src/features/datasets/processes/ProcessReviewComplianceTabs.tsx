@@ -82,7 +82,7 @@ function OptionSelectField({
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
         disabled={disabled}
       >
-        <SelectTrigger className='h-9 text-xs'>
+        <SelectTrigger className='h-9'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

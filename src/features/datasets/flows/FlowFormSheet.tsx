@@ -721,7 +721,10 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                       {flowPropList.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={5} className='text-muted-foreground h-16 text-center'>
-                            -
+                            <FormattedMessage
+                              id='pages.table.empty'
+                              defaultMessage='No records found'
+                            />
                           </TableCell>
                         </TableRow>
                       ) : (
@@ -888,7 +891,12 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                     setPropDraft((prev) => ({ ...prev, uncertaintyDistributionType: next }))
                   }
                 >
-                  <SelectTrigger aria-label='Uncertainty distribution type'>
+                  <SelectTrigger
+                    aria-label={intl.formatMessage({
+                      id: 'pages.flow.view.flowProperties.uncertaintyDistributionType',
+                      defaultMessage: 'Uncertainty distribution type',
+                    })}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -934,7 +942,12 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                   setPropDraft((prev) => ({ ...prev, dataDerivationTypeStatus: next }))
                 }
               >
-                <SelectTrigger aria-label='Data derivation type'>
+                <SelectTrigger
+                  aria-label={intl.formatMessage({
+                    id: 'pages.flow.view.flowProperties.dataDerivationType',
+                    defaultMessage: 'Data derivation type/status',
+                  })}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

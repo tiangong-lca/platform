@@ -173,7 +173,7 @@ describe('AppShell, Router, and System pages', () => {
     await user.click(expandBtn);
 
     // Also open the mobile navigation sheet and navigate via scope + data manager + sidebar links
-    const mobileMenuBtn = screen.getByRole('button', { name: /Navigation Mode/i });
+    const mobileMenuBtn = screen.getByRole('button', { name: /Open navigation menu/i });
     await user.click(mobileMenuBtn);
     const dialog = screen.getByRole('dialog');
     const mobileScopeLinks = dialog.querySelectorAll('a');
@@ -200,9 +200,7 @@ describe('AppShell, Router, and System pages', () => {
     await user.click(reopenedLinks3[reopenedLinks3.length - 1]);
 
     // Header actions: theme, language, help, account menu -> navigate & logout
-    await user.click(
-      screen.getByRole('button', { name: /Page style setting|Toggle color theme/i }),
-    );
+    await user.click(screen.getByRole('button', { name: /Toggle dark mode/i }));
     await user.click(screen.getByRole('button', { name: /Languages/i }));
     await user.click(screen.getByText('简体中文'));
     await user.click(screen.getByRole('button', { name: /语言|Languages/i }));
@@ -469,7 +467,7 @@ describe('AppShell, Router, and System pages', () => {
     expect(screen.getByText('Your work starts here')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /TIDAS Architecture/i }));
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('button', { name: /TianGong Data Ecosystem/i }));
+    await user.click(screen.getByRole('button', { name: /Contributors/i }));
     await user.keyboard('{Escape}');
     await user.click(screen.getAllByRole('button', { name: /LCA Data Quick Start/i })[0]);
     expect(await screen.findByTestId('welcome-guide-workflow-grid')).toBeInTheDocument();

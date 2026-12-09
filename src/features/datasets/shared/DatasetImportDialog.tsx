@@ -13,6 +13,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
+import { cn } from '@/lib/cn';
+
 export interface DatasetImportDialogProps {
   onImport: (items: unknown[]) => void;
   disabled?: boolean;
@@ -22,10 +24,12 @@ export function DatasetImportDialog({ onImport, disabled = false }: DatasetImpor
   const intl = useIntl();
   const [open, setOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const resetAndClose = () => {
     setSelectedFile(null);
+    setDragging(false);
     if (inputRef.current) inputRef.current.value = '';
     setOpen(false);
   };
@@ -81,7 +85,7 @@ export function DatasetImportDialog({ onImport, disabled = false }: DatasetImpor
 
   return (
     <>
-      <Button variant='outline' size='sm' disabled={disabled} onClick={() => setOpen(true)}>
+      <Button variant='outline' disabled={disabled} onClick={() => setOpen(true)}>
         <Upload className='size-4' />
         <FormattedMessage id='component.importData.import' defaultMessage='Import' />
       </Button>
@@ -105,7 +109,24 @@ export function DatasetImportDialog({ onImport, disabled = false }: DatasetImpor
             </DialogDescription>
           </DialogHeader>
 
-          <div className='border-border bg-muted/30 flex flex-col items-center gap-3 rounded-lg border border-dashed p-6 text-center'>
+          <div
+            data-testid='dataset-import-dropzone'
+            onClick={() => inputRef.current?.click()}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              handleFileChange(event.dataTransfer.files);
+            }}
+            className={cn(
+              'border-border bg-muted/30 hover:border-primary/60 flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed p-6 text-center transition-colors',
+              dragging && 'border-primary bg-primary-subtle/50',
+            )}
+          >
             <Upload className='text-muted-foreground size-7' />
             <p className='text-sm font-medium'>
               {selectedFile ? (
@@ -125,7 +146,14 @@ export function DatasetImportDialog({ onImport, disabled = false }: DatasetImpor
               className='hidden'
               onChange={(event) => handleFileChange(event.target.files)}
             />
-            <Button variant='outline' size='sm' onClick={() => inputRef.current?.click()}>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={(event) => {
+                event.stopPropagation();
+                inputRef.current?.click();
+              }}
+            >
               <FormattedMessage id='pages.button.select' defaultMessage='Select' />
             </Button>
           </div>

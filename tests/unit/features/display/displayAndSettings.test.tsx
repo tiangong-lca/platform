@@ -282,7 +282,7 @@ describe('Phase 6B DatasetDisplayControls, DatasetDisplaySettingsPage & Displaye
       ),
     );
 
-    await user.click(screen.getByLabelText(/Type of data set/i));
+    await user.click(screen.getByLabelText(/Dataset type/i));
     await user.click(await screen.findByRole('option', { name: /^Process$/i }));
     expect(await screen.findByTestId('taxonomy-cascader')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Pick Classification' }));
@@ -346,7 +346,7 @@ describe('Phase 6B DatasetDisplayControls, DatasetDisplaySettingsPage & Displaye
     // Search + Kind filter + Classification + Pagination + non-process only list
     fireEvent.change(screen.getByLabelText(/Search/i), { target: { value: 'water' } });
     await user.click(screen.getByRole('button', { name: /^Search$/i }));
-    await user.click(screen.getByLabelText(/Type of data set/i));
+    await user.click(screen.getByLabelText(/Dataset type/i));
     await user.click(await screen.findByRole('option', { name: /^Flow$/i }));
     await user.click(await screen.findByRole('button', { name: 'Pick Classification' }));
     await user.click(screen.getByLabelText('Next page'));

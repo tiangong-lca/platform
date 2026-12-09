@@ -376,7 +376,10 @@ export function CalculationExportsPanel({
                 variant='outline'
                 size='icon-sm'
                 disabled={currentPage <= 1}
-                aria-label='Previous page'
+                aria-label={intl.formatMessage({
+                  id: 'pages.table.pagination.previous',
+                  defaultMessage: 'Previous page',
+                })}
                 onClick={() => setOffset((currentPage - 2) * 20)}
               >
                 <ChevronLeft className='size-4' />
@@ -385,7 +388,10 @@ export function CalculationExportsPanel({
                 variant='outline'
                 size='icon-sm'
                 disabled={currentPage >= totalPages}
-                aria-label='Next page'
+                aria-label={intl.formatMessage({
+                  id: 'pages.table.pagination.next',
+                  defaultMessage: 'Next page',
+                })}
                 onClick={() => setOffset(currentPage * 20)}
               >
                 <ChevronRight className='size-4' />

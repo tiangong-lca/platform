@@ -236,7 +236,10 @@ export function ResultSetDirectory(props: ResultSetDirectoryProps) {
               ) : visibleRows.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className='text-muted-foreground h-24 text-center text-sm'>
-                    -
+                    {intl.formatMessage({
+                      id: 'pages.table.empty',
+                      defaultMessage: 'No records found',
+                    })}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -285,13 +288,25 @@ export function ResultSetDirectory(props: ResultSetDirectoryProps) {
               value={String(pageSize)}
               onValueChange={(next) => update({ rsPage: '1', rsSize: next })}
             >
-              <SelectTrigger className='h-8 w-auto min-w-[7rem] text-xs' aria-label='Page size'>
+              <SelectTrigger
+                className='h-8 w-auto min-w-[7rem]'
+                aria-label={intl.formatMessage({
+                  id: 'pages.table.pagination.pageSize',
+                  defaultMessage: 'Results per page',
+                })}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {DIRECTORY_PAGE_SIZES.map((size) => (
                   <SelectItem key={size} value={String(size)}>
-                    {`${size} / page`}
+                    {intl.formatMessage(
+                      {
+                        id: 'pages.table.pagination.perPage',
+                        defaultMessage: '{size} / page',
+                      },
+                      { size },
+                    )}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -300,7 +315,10 @@ export function ResultSetDirectory(props: ResultSetDirectoryProps) {
               variant='outline'
               size='icon-sm'
               disabled={page <= 1}
-              aria-label='Previous page'
+              aria-label={intl.formatMessage({
+                id: 'pages.table.pagination.previous',
+                defaultMessage: 'Previous page',
+              })}
               onClick={() => update({ rsPage: String(page - 1), rsSize: String(pageSize) })}
             >
               <ChevronLeft className='size-4' />
@@ -309,7 +327,10 @@ export function ResultSetDirectory(props: ResultSetDirectoryProps) {
               variant='outline'
               size='icon-sm'
               disabled={page >= totalPages}
-              aria-label='Next page'
+              aria-label={intl.formatMessage({
+                id: 'pages.table.pagination.next',
+                defaultMessage: 'Next page',
+              })}
               onClick={() => update({ rsPage: String(page + 1), rsSize: String(pageSize) })}
             >
               <ChevronRight className='size-4' />

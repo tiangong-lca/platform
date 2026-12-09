@@ -100,13 +100,17 @@ export function DatasetKindFilter({
 }) {
   const intl = useIntl();
   const allLabel = intl.formatMessage({
-    id: 'pages.table.filter.all.datasetType',
-    defaultMessage: 'Type of data set',
+    id: 'pages.table.filter.all.processType',
+    defaultMessage: 'All dataset types',
+  });
+  const ariaLabel = intl.formatMessage({
+    id: 'pages.validationIssues.table.datasetType',
+    defaultMessage: 'Dataset type',
   });
 
   return (
     <Select value={value} disabled={disabled} onValueChange={(next) => onChange(next as Kind)}>
-      <SelectTrigger className='w-44' aria-label={allLabel}>
+      <SelectTrigger className='w-44' aria-label={ariaLabel}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

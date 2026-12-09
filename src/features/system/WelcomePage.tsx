@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Route,
   Share2,
+  ShieldCheck,
   User,
   Users,
 } from 'lucide-react';
@@ -196,10 +197,13 @@ export function WelcomePage() {
     id: 'pages.welcome.overview.tidas.title',
     defaultMessage: 'TIDAS Architecture',
   });
-  const dataEcosystemLabel = intl.formatMessage({
-    id: 'pages.welcome.overview.actions.dataEcosystem',
-    defaultMessage: 'TianGong Data Ecosystem',
-  });
+  const dataEcosystemLabel =
+    isWorkspaceBrand && copy
+      ? copy.dataSourcesLabel
+      : intl.formatMessage({
+          id: 'pages.welcome.overview.actions.dataEcosystem',
+          defaultMessage: 'TianGong Data Ecosystem',
+        });
   const guideEntryLabel = intl.formatMessage({
     id: 'pages.welcome.carbonFootprintGuide.entryLabel',
     defaultMessage: 'LCA Data Quick Start',
@@ -417,10 +421,14 @@ export function WelcomePage() {
         <DialogContent className='max-h-[85vh] max-w-4xl overflow-y-auto'>
           <DialogHeader>
             <DialogTitle>
-              <FormattedMessage
-                id='pages.dataEcosystem'
-                defaultMessage='Data Ecosystem (A-Z Order)'
-              />
+              {isWorkspaceBrand && copy ? (
+                copy.dataSourcesLabel
+              ) : (
+                <FormattedMessage
+                  id='pages.dataEcosystem'
+                  defaultMessage='Data Ecosystem (A-Z Order)'
+                />
+              )}
             </DialogTitle>
           </DialogHeader>
           <p className='text-muted-foreground text-sm'>
@@ -759,12 +767,15 @@ export function WelcomePage() {
           </div>
         </section>
 
-        <section className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+        <section className='grid gap-4 sm:grid-cols-2'>
           <Card>
             <CardHeader>
               <Blocks className='text-primary mb-1 size-5' />
               <CardTitle>
-                <FormattedMessage id='menu.tgdata.models' defaultMessage='Models' />
+                <FormattedMessage
+                  id='pages.welcome.overview.sections.modelingTraceability.title'
+                  defaultMessage='Modeling & Traceability'
+                />
               </CardTitle>
               <CardDescription>
                 <FormattedMessage
@@ -779,7 +790,10 @@ export function WelcomePage() {
             <CardHeader>
               <Share2 className='text-primary mb-1 size-5' />
               <CardTitle>
-                <FormattedMessage id='menu.tgdata.processes' defaultMessage='Processes' />
+                <FormattedMessage
+                  id='pages.welcome.overview.sections.internationalMethodology.title'
+                  defaultMessage='Standards & Compliance'
+                />
               </CardTitle>
               <CardDescription>
                 <FormattedMessage
@@ -794,12 +808,33 @@ export function WelcomePage() {
             <CardHeader>
               <Route className='text-primary mb-1 size-5' />
               <CardTitle>
-                <FormattedMessage id='menu.tgdata.flows' defaultMessage='Flows' />
+                <FormattedMessage
+                  id='pages.welcome.overview.sections.ecosystemInteroperability.title'
+                  defaultMessage='Openness & Interoperability'
+                />
               </CardTitle>
               <CardDescription>
                 <FormattedMessage
                   id='pages.welcome.overview.sections.ecosystemInteroperability.description'
                   defaultMessage='Based on the unified TIDAS format, the platform offers native compatibility with the eILCD data structure. This allows for seamless data import and export, ensuring usability across other mainstream LCA tools that support the eILCD format.'
+                />
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <ShieldCheck className='text-primary mb-1 size-5' />
+              <CardTitle>
+                <FormattedMessage
+                  id='pages.welcome.overview.sections.architectureExtensibility.title'
+                  defaultMessage='Intelligence & Security'
+                />
+              </CardTitle>
+              <CardDescription>
+                <FormattedMessage
+                  id='pages.welcome.overview.sections.architectureExtensibility.description'
+                  defaultMessage='The platform embeds AI algorithms to assist in data modeling and validation. Its modular architecture also supports the integration of cutting-edge technologies like blockchain and privacy-enhancing computation (PEC) to ensure the integrity and confidentiality of enterprise data.'
                 />
               </CardDescription>
             </CardHeader>

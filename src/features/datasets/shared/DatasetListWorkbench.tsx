@@ -125,6 +125,7 @@ export interface DatasetListWorkbenchProps<TRow extends DatasetWorkbenchRow> {
   deleteDataset: (id: string, version: string) => Promise<{ error?: { message?: string } | null }>;
   extraFilter?: ReactNode;
   extraFilterKey?: string;
+  headerActions?: ReactNode;
   onOpenView?: (target: { id: string; version: string }) => void;
   onOpenForm?: (state: DatasetFormOpenState) => void;
   renderFormSheet: (controls: {
@@ -159,6 +160,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   deleteDataset,
   extraFilter,
   extraFilterKey = '',
+  headerActions,
   onOpenView,
   onOpenForm,
   renderFormSheet,
@@ -554,130 +556,138 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
           });
 
   return (
-    <div className='flex flex-col gap-5' data-testid={`dataset-page-${tableName}`}>
-      <div className='flex flex-wrap items-start justify-between gap-3'>
-        <div className='flex flex-col gap-1'>
-          <div className='flex flex-wrap items-center gap-2'>
-            <h1 className='text-2xl font-semibold tracking-tight'>{domainTitle}</h1>
-            <Badge variant='secondary'>
-              {teamDisplayName || (
-                <FormattedMessage id={scopeMeta.id} defaultMessage={scopeMeta.defaultMessage} />
-              )}
-            </Badge>
-          </div>
-          {domainSubtitle && <p className='text-muted-foreground text-sm'>{domainSubtitle}</p>}
+    <div className='flex flex-col gap-3' data-testid={`dataset-page-${tableName}`}>
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <div className='flex flex-wrap items-center gap-2'>
+          <h1 className='font-heading text-xl font-semibold tracking-tight'>{domainTitle}</h1>
+          <Badge variant='secondary'>
+            {teamDisplayName || (
+              <FormattedMessage id={scopeMeta.id} defaultMessage={scopeMeta.defaultMessage} />
+            )}
+          </Badge>
+          {domainSubtitle && <p className='text-muted-foreground text-xs'>{domainSubtitle}</p>}
         </div>
 
-        {dataSource === 'my' && (
+        {(headerActions || dataSource === 'my') && (
           <div className='flex flex-wrap items-center gap-2'>
-            <DatasetImportDialog
-              onImport={(items) => triggerForm({ action: 'create', importData: items })}
-            />
-            <Button size='sm' onClick={() => triggerForm({ action: 'create' })}>
-              <Plus className='size-4' />
-              <FormattedMessage id='pages.button.create' defaultMessage='Create' />
-            </Button>
+            {headerActions}
+            {dataSource === 'my' && (
+              <>
+                <DatasetImportDialog
+                  onImport={(items) => triggerForm({ action: 'create', importData: items })}
+                />
+                <Button onClick={() => triggerForm({ action: 'create' })}>
+                  <Plus className='size-4' />
+                  <FormattedMessage id='pages.button.create' defaultMessage='Create' />
+                </Button>
+              </>
+            )}
           </div>
         )}
       </div>
 
-      <DataTable
-        columns={tableColumns}
-        data={rows}
-        total={total}
-        page={page}
-        pageSize={pageSize}
-        loading={loading}
-        sort={sort}
-        sortableColumns={sortableColumns}
-        onSortChange={(nextSort) => {
-          setSort(nextSort);
-          setPage(1);
-        }}
-        onPageChange={(nextPage, nextSize) => {
-          setPage(nextPage);
-          setPageSize(nextSize);
-        }}
-        searchPlaceholder={searchPlaceholder}
-        searchValue={submitted.keyword}
-        searchAddonStart={
-          <Select value={draftMode} onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}>
-            <SelectTrigger
-              className='h-9 w-36 shrink-0 text-xs sm:w-40'
-              aria-label={intl.formatMessage({
-                id: 'menu.list.search-list',
-                defaultMessage: 'Search List',
-              })}
+      <div className='bg-card border-border rounded-xl border p-4 shadow-xs'>
+        <DataTable
+          columns={tableColumns}
+          data={rows}
+          total={total}
+          page={page}
+          pageSize={pageSize}
+          loading={loading}
+          sort={sort}
+          sortableColumns={sortableColumns}
+          onSortChange={(nextSort) => {
+            setSort(nextSort);
+            setPage(1);
+          }}
+          onPageChange={(nextPage, nextSize) => {
+            setPage(nextPage);
+            setPageSize(nextSize);
+          }}
+          searchPlaceholder={searchPlaceholder}
+          searchValue={submitted.keyword}
+          searchAddonStart={
+            <Select
+              value={draftMode}
+              onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='normal'>
-                <FormattedMessage id='component.globalHeader.search' defaultMessage='Search' />
-              </SelectItem>
-              <SelectItem value='smart'>
-                <FormattedMessage id='pages.search.openAI' defaultMessage='AI Recommendation' />
-              </SelectItem>
-              <SelectItem value='reference'>
-                <FormattedMessage
-                  id='pages.search.referenceLookup'
-                  defaultMessage='Reference Lookup'
-                />
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        }
-        onSearch={handleSearch}
-        onRefresh={() => void loadRows()}
-        onRowClick={(row) => triggerView({ id: row.id, version: row.version })}
-        getRowId={(row) => `${row.id}:${row.version}`}
-        toolbarStart={
-          <div className='flex flex-wrap items-center gap-2'>
-            {dataSource === 'my' && (
-              <Select
-                value={workflowStatus}
-                onValueChange={(val) => {
-                  setWorkflowStatus(val);
+              <SelectTrigger
+                className='h-9 w-32 shrink-0 2xl:w-36'
+                aria-label={intl.formatMessage({
+                  id: 'pages.search.mode',
+                  defaultMessage: 'Search mode',
+                })}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='normal'>
+                  <FormattedMessage id='pages.search.fullText' defaultMessage='Full-text search' />
+                </SelectItem>
+                <SelectItem value='smart'>
+                  <FormattedMessage id='pages.search.openAI' defaultMessage='AI Recommendation' />
+                </SelectItem>
+                <SelectItem value='reference'>
+                  <FormattedMessage
+                    id='pages.search.referenceLookup'
+                    defaultMessage='Reference Lookup'
+                  />
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          }
+          onSearch={handleSearch}
+          onRefresh={() => void loadRows()}
+          onRowClick={(row) => triggerView({ id: row.id, version: row.version })}
+          getRowId={(row) => `${row.id}:${row.version}`}
+          toolbarStart={
+            <div className='flex shrink-0 flex-wrap items-center gap-2'>
+              <TaxonomyCascader
+                options={taxonomyOptions}
+                value={classificationSel}
+                onChange={(next) => {
+                  setClassificationSel(next);
                   setPage(1);
                 }}
-              >
-                <SelectTrigger
-                  className='h-9 w-48 text-xs'
-                  aria-label={intl.formatMessage({
-                    id: 'pages.table.filter.all.workflowStatus',
-                    defaultMessage: 'All workflow statuses',
-                  })}
+                placeholder={intl.formatMessage({
+                  id: 'pages.table.title.classification',
+                  defaultMessage: 'Classification',
+                })}
+                className='w-36 2xl:w-44'
+              />
+
+              {extraFilter}
+
+              {dataSource === 'my' && (
+                <Select
+                  value={workflowStatus}
+                  onValueChange={(val) => {
+                    setWorkflowStatus(val);
+                    setPage(1);
+                  }}
                 >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {WORKFLOW_STATUS_OPTIONS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-
-            <TaxonomyCascader
-              options={taxonomyOptions}
-              value={classificationSel}
-              onChange={(next) => {
-                setClassificationSel(next);
-                setPage(1);
-              }}
-              placeholder={intl.formatMessage({
-                id: 'pages.table.title.classification',
-                defaultMessage: 'Classification',
-              })}
-              className='w-48 text-xs'
-            />
-
-            {extraFilter}
-          </div>
-        }
-      />
+                  <SelectTrigger
+                    className='h-9 w-36 2xl:w-44'
+                    aria-label={intl.formatMessage({
+                      id: 'pages.table.filter.all.workflowStatus',
+                      defaultMessage: 'All workflow statuses',
+                    })}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {WORKFLOW_STATUS_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+          }
+        />
+      </div>
 
       {renderFormSheet({
         state: formState,

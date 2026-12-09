@@ -12,12 +12,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/cn';
-import { LOCALE_REGISTRY } from '@/services/general/localeRegistry';
+import { getLocaleDefinition, LOCALE_REGISTRY } from '@/services/general/localeRegistry';
 
 export function AuthTopActions({ className }: { className?: string }) {
   const intl = useIntl();
   const { locale, setLocale } = useAppLocale();
   const { isDarkMode, toggleDarkMode } = useTheme();
+  const localeLabel = getLocaleDefinition(locale).nativeLabel;
 
   return (
     <div className={cn('flex items-center gap-1', className)}>
@@ -27,8 +28,8 @@ export function AuthTopActions({ className }: { className?: string }) {
         data-testid='login-dark-mode'
         onClick={toggleDarkMode}
         aria-label={intl.formatMessage({
-          id: 'app.setting.pagestyle',
-          defaultMessage: 'Page style setting',
+          id: 'pages.theme.toggleDarkMode',
+          defaultMessage: 'Toggle dark mode',
         })}
       >
         {isDarkMode ? <Sun className='size-4' /> : <Moon className='size-4' />}
@@ -44,7 +45,7 @@ export function AuthTopActions({ className }: { className?: string }) {
             className='tg-global-language-selector tg-global-language-action gap-1.5 px-2'
           >
             <Globe className='size-4' />
-            <span className='text-xs'>{locale}</span>
+            <span className='text-xs'>{localeLabel}</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>

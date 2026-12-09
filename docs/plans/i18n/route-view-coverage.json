@@ -1386,7 +1386,7 @@
       },
       "visible": {
         "kind": "locale-messages",
-        "messageIds": ["pages.login.forgotPassword", "pages.login.email.submit"]
+        "messageIds": ["pages.login.forgotPassword", "pages.login.password.forgot.submit"]
       }
     },
     "rv.login.password-reset": {
@@ -3013,7 +3013,7 @@
       },
       "unownedStaticContent": 0,
       "blockedContext": 0,
-      "pageOwnedMessageIds": ["pages.login.forgotPassword", "pages.login.email.submit"]
+      "pageOwnedMessageIds": ["pages.login.forgotPassword", "pages.login.password.forgot.submit"]
     },
     {
       "route": "/user/login/password_reset",

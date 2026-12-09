@@ -105,7 +105,7 @@ export function ReviewPage() {
 
       {isReviewAdmin ? (
         <Tabs value={activeTab || 'unassigned'} onValueChange={setActiveTab}>
-          <TabsList className='flex-wrap'>
+          <TabsList className='h-auto flex-wrap gap-1'>
             <TabsTrigger value='unassigned'>
               {intl.formatMessage({
                 id: 'pages.review.tabs.unassigned',
@@ -155,7 +155,7 @@ export function ReviewPage() {
         </Tabs>
       ) : (
         <Tabs value={activeTab || 'reviewerProfile'} onValueChange={setActiveTab}>
-          <TabsList className='flex-wrap'>
+          <TabsList className='h-auto flex-wrap gap-1'>
             <TabsTrigger value='pending' disabled={!profileReady}>
               {intl.formatMessage({
                 id: 'pages.review.tabs.pending',

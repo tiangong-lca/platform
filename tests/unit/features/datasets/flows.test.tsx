@@ -271,12 +271,12 @@ describe('Flows Domain', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getFlowTablePgroongaSearch).toHaveBeenCalled());
 
-    await user.click(screen.getByLabelText('Search List'));
+    await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'AI Recommendation' }));
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.flow_hybrid_search).toHaveBeenCalled());
 
-    await user.click(screen.getByLabelText('Search List'));
+    await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(searchInput);
     await user.type(searchInput, UUID_1);
@@ -385,7 +385,7 @@ describe('Flows Domain', () => {
     });
     await user.click(screen.getByLabelText('Uncertainty distribution type'));
     await user.click(screen.getByRole('option', { name: 'normal' }));
-    await user.click(screen.getByLabelText('Data derivation type'));
+    await user.click(screen.getByLabelText('Data derivation type/status'));
     await user.click(screen.getByRole('option', { name: 'Measured' }));
     await user.click(screen.getByLabelText('Quantitative reference'));
     await user.click(screen.getByLabelText('Quantitative reference'));
@@ -507,10 +507,10 @@ describe('Flows Domain', () => {
     const pSearch = screen.getAllByRole('textbox', { name: 'Search' }).at(-1)!;
     await user.type(pSearch, 'kw');
     await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
-    await user.click(screen.getAllByLabelText('Search List').at(-1)!);
+    await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
     await user.click(screen.getByRole('option', { name: 'AI Recommendation' }));
     await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
-    await user.click(screen.getAllByLabelText('Search List').at(-1)!);
+    await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(pSearch);
     await user.type(pSearch, UUID_1);

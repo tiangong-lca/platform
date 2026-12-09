@@ -659,7 +659,10 @@ export function CalculationBundlePanel({
                         colSpan={5}
                         className='text-muted-foreground h-20 text-center text-sm'
                       >
-                        -
+                        {intl.formatMessage({
+                          id: 'pages.table.empty',
+                          defaultMessage: 'No records found',
+                        })}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -704,7 +707,10 @@ export function CalculationBundlePanel({
                   variant='outline'
                   size='icon-sm'
                   disabled={lciPage <= 1}
-                  aria-label='Previous page'
+                  aria-label={intl.formatMessage({
+                    id: 'pages.table.pagination.previous',
+                    defaultMessage: 'Previous page',
+                  })}
                   onClick={() => setLciPage((p) => p - 1)}
                 >
                   <ChevronLeft className='size-4' />
@@ -713,7 +719,10 @@ export function CalculationBundlePanel({
                   variant='outline'
                   size='icon-sm'
                   disabled={lciPage >= lciTotalPages}
-                  aria-label='Next page'
+                  aria-label={intl.formatMessage({
+                    id: 'pages.table.pagination.next',
+                    defaultMessage: 'Next page',
+                  })}
                   onClick={() => setLciPage((p) => p + 1)}
                 >
                   <ChevronRight className='size-4' />
@@ -746,7 +755,10 @@ export function CalculationBundlePanel({
                         colSpan={4}
                         className='text-muted-foreground h-20 text-center text-sm'
                       >
-                        -
+                        {intl.formatMessage({
+                          id: 'pages.table.empty',
+                          defaultMessage: 'No records found',
+                        })}
                       </TableCell>
                     </TableRow>
                   ) : (

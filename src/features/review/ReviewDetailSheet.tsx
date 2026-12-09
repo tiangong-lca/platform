@@ -415,8 +415,10 @@ export function ReviewDetailSheet({
               : 'w-full overflow-y-auto sm:max-w-4xl'
           }
         >
-          <SheetHeader className={previewOpen ? 'border-border border-b px-6 py-4' : undefined}>
-            <SheetTitle className='flex flex-wrap items-center justify-between gap-2 pr-8'>
+          <SheetHeader
+            className={previewOpen ? 'border-border border-b px-6 py-4 pr-14' : undefined}
+          >
+            <SheetTitle className='flex flex-wrap items-center justify-between gap-2'>
               <span>
                 {target?.mode === 'edit'
                   ? target.isModel

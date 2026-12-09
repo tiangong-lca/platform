@@ -3,6 +3,10 @@ import { toast } from 'sonner';
 import { getReferenceLookupUuid, type DatasetSearchMode } from '@/pages/Utils/referenceLookup';
 import type { RuntimeIntlShapeLike } from '@/services/general/runtimeLocale';
 
+export function formatCellText(value: string | undefined | null): string {
+  return value || '-';
+}
+
 export function formatDateCell(value: Date | string | undefined | null): string {
   if (!value) return '-';
   const date = value instanceof Date ? value : new Date(value);

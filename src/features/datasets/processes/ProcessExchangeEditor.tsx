@@ -111,7 +111,7 @@ function SelectOptions({
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
         disabled={disabled}
       >
-        <SelectTrigger className='h-9 text-xs'>
+        <SelectTrigger className='h-9'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -439,9 +439,12 @@ export function ProcessExchangeEditor({
               <TableRow>
                 <TableCell
                   colSpan={disabled ? 5 : 7}
-                  className='text-muted-foreground text-center text-xs'
+                  className='text-muted-foreground h-16 text-center text-sm'
                 >
-                  -
+                  {intl.formatMessage({
+                    id: 'pages.table.empty',
+                    defaultMessage: 'No records found',
+                  })}
                 </TableCell>
               </TableRow>
             ) : (
@@ -564,7 +567,12 @@ export function ProcessExchangeEditor({
                       setDraft({ ...draft, location: next === '__empty__' ? undefined : next })
                     }
                   >
-                    <SelectTrigger className='h-9 text-xs' aria-label='Exchange location'>
+                    <SelectTrigger
+                      aria-label={intl.formatMessage({
+                        id: 'pages.process.view.exchange.location',
+                        defaultMessage: 'Location',
+                      })}
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -783,7 +791,7 @@ export function ProcessExchangeEditor({
                           })
                         }
                       >
-                        <SelectTrigger className='h-9 text-xs'>
+                        <SelectTrigger className='h-9'>
                           <SelectValue
                             placeholder={intl.formatMessage({
                               id: 'pages.process.allocation.target',
@@ -911,7 +919,7 @@ export function ProcessExchangeEditor({
               value={batchMode}
               onValueChange={(next) => setBatchMode(next as 'empty' | 'replace')}
             >
-              <SelectTrigger className='h-9 text-xs'>
+              <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -932,7 +940,12 @@ export function ProcessExchangeEditor({
 
             <div className='grid grid-cols-[1fr_100px] gap-2'>
               <Select value={batchTarget} onValueChange={setBatchTarget}>
-                <SelectTrigger className='h-9 text-xs' aria-label='Batch target product'>
+                <SelectTrigger
+                  aria-label={intl.formatMessage({
+                    id: 'pages.process.allocation.target',
+                    defaultMessage: 'Target product',
+                  })}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -944,8 +957,10 @@ export function ProcessExchangeEditor({
                 </SelectContent>
               </Select>
               <Input
-                className='h-8 text-xs'
-                aria-label='Batch fraction 1'
+                aria-label={intl.formatMessage({
+                  id: 'pages.process.view.exchange.allocatedFraction',
+                  defaultMessage: 'Allocated fraction',
+                })}
                 value={batchFraction}
                 onChange={(e) => setBatchFraction(e.target.value)}
               />
@@ -1038,8 +1053,11 @@ export function ProcessExchangeViewTable({
           <TableBody>
             {visible.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className='text-muted-foreground text-center text-xs'>
-                  -
+                <TableCell colSpan={6} className='text-muted-foreground h-16 text-center text-sm'>
+                  {intl.formatMessage({
+                    id: 'pages.table.empty',
+                    defaultMessage: 'No records found',
+                  })}
                 </TableCell>
               </TableRow>
             ) : (

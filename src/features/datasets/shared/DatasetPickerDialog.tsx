@@ -178,17 +178,20 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
                 onValueChange={(val) => setSearchMode(val as DatasetSearchMode)}
               >
                 <SelectTrigger
-                  className='h-9 w-36 shrink-0 text-xs sm:w-40'
+                  className='h-9 w-36 shrink-0 sm:w-40'
                   aria-label={intl.formatMessage({
-                    id: 'menu.list.search-list',
-                    defaultMessage: 'Search List',
+                    id: 'pages.search.mode',
+                    defaultMessage: 'Search mode',
                   })}
                 >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value='normal'>
-                    <FormattedMessage id='component.globalHeader.search' defaultMessage='Search' />
+                    <FormattedMessage
+                      id='pages.search.fullText'
+                      defaultMessage='Full-text search'
+                    />
                   </SelectItem>
                   <SelectItem value='smart'>
                     <FormattedMessage id='pages.search.openAI' defaultMessage='AI Recommendation' />

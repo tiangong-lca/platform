@@ -597,7 +597,7 @@ export function AccountPage() {
         </div>
       ) : (
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className='flex-wrap'>
+          <TabsList className='h-auto flex-wrap gap-1'>
             <TabsTrigger value='baseInfo'>
               <FormattedMessage id='pages.account.baseInfo' defaultMessage='Basic Information' />
             </TabsTrigger>

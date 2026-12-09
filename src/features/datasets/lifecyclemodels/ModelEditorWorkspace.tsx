@@ -43,6 +43,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 import {
   Dialog,
   DialogContent,
@@ -891,86 +892,96 @@ export function ModelEditorWorkspace({
 
   const editorActions = (
     <div className='flex flex-wrap items-center gap-1.5'>
-      <Button type='button' variant='outline' size='sm' onClick={() => setInfoOpen(true)}>
-        <Info className='size-3.5' />
-        <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
-        {errorTabs.length > 0 && (
-          <Badge variant='destructive' className='ml-1 px-1 py-0 text-[10px]'>
-            {errorTabs.length}
-          </Badge>
-        )}
-      </Button>
-      <Button type='button' variant='outline' size='sm' onClick={() => setAddProcessOpen(true)}>
-        <Plus className='size-3.5' />
-        <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
-      </Button>
-      <Button
-        type='button'
-        variant='outline'
-        size='sm'
-        disabled={!refNode}
-        onClick={() => setTargetOpen(true)}
-      >
-        <Star className='size-3.5' />
-        <FormattedMessage id='pages.lifeCycleModel.targetAmount' defaultMessage='Target amount' />
-      </Button>
-      {mode === 'edit' && (
-        <Button type='button' variant='outline' size='sm' onClick={() => setResultsOpen(true)}>
-          <Package className='size-3.5' />
-          <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
+      <div className='flex flex-wrap items-center gap-1'>
+        <Button type='button' variant='secondary' size='sm' onClick={() => setAddProcessOpen(true)}>
+          <Plus className='size-3.5' />
+          <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
         </Button>
-      )}
-      <Button
-        type='button'
-        variant='outline'
-        size='sm'
-        disabled={nodes.length === 0}
-        onClick={() => void handleRefreshProcessRefs()}
-      >
-        <RefreshCw className='size-3.5' />
-        <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
-      </Button>
-      <Button
-        type='button'
-        variant='outline'
-        size='sm'
-        disabled={checking || saving}
-        onClick={() => void runModelCheck('checkData')}
-      >
-        <CheckCircle2 className='size-3.5' />
-        <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
-      </Button>
-      <Button
-        type='button'
-        variant='outline'
-        size='sm'
-        disabled={submittingReview || saving}
-        onClick={() => void handleSubmitReview()}
-      >
-        <Send className='size-3.5' />
-        <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
-      </Button>
-      {saving && calcOpRef.current && (
+        <Button type='button' variant='outline' size='sm' onClick={() => setInfoOpen(true)}>
+          <Info className='size-3.5' />
+          <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
+          {errorTabs.length > 0 && (
+            <Badge variant='destructive' className='ml-1 px-1 py-0 text-[10px]'>
+              {errorTabs.length}
+            </Badge>
+          )}
+        </Button>
         <Button
           type='button'
-          variant='destructive'
+          variant='ghost'
           size='sm'
-          onClick={() => calcOpRef.current?.cancel()}
+          disabled={!refNode}
+          onClick={() => setTargetOpen(true)}
         >
-          <X className='size-3.5' />
-          <FormattedMessage
-            id='pages.lifecyclemodel.calculation.action.cancel'
-            defaultMessage='Cancel'
-          />
+          <Star className='size-3.5' />
+          <FormattedMessage id='pages.lifeCycleModel.targetAmount' defaultMessage='Target amount' />
         </Button>
-      )}
-      <Button type='button' size='sm' disabled={saving} onClick={() => void handleSave()}>
-        <Save className='size-3.5' />
-        <FormattedMessage id='pages.button.model.save' defaultMessage='Save data' />
-      </Button>
+        {mode === 'edit' && (
+          <Button type='button' variant='ghost' size='sm' onClick={() => setResultsOpen(true)}>
+            <Package className='size-3.5' />
+            <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
+          </Button>
+        )}
+        <Button
+          type='button'
+          variant='ghost'
+          size='sm'
+          disabled={nodes.length === 0}
+          onClick={() => void handleRefreshProcessRefs()}
+        >
+          <RefreshCw className='size-3.5' />
+          <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
+        </Button>
+      </div>
+
+      <Separator orientation='vertical' className='mx-0.5 hidden h-5 sm:block' />
+
+      <div className='flex flex-wrap items-center gap-1'>
+        <Button
+          type='button'
+          variant='outline'
+          size='sm'
+          disabled={checking || saving}
+          onClick={() => void runModelCheck('checkData')}
+        >
+          <CheckCircle2 className='size-3.5' />
+          <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+        </Button>
+        <Button
+          type='button'
+          variant='outline'
+          size='sm'
+          disabled={submittingReview || saving}
+          onClick={() => void handleSubmitReview()}
+        >
+          <Send className='size-3.5' />
+          <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
+        </Button>
+        {saving && calcOpRef.current && (
+          <Button
+            type='button'
+            variant='destructive'
+            size='sm'
+            onClick={() => calcOpRef.current?.cancel()}
+          >
+            <X className='size-3.5' />
+            <FormattedMessage
+              id='pages.lifecyclemodel.calculation.action.cancel'
+              defaultMessage='Cancel'
+            />
+          </Button>
+        )}
+        <Button type='button' size='sm' disabled={saving} onClick={() => void handleSave()}>
+          <Save className='size-3.5' />
+          <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+        </Button>
+      </div>
+
+      <Separator orientation='vertical' className='mx-0.5 hidden h-5 lg:block' />
+
       <Button
         type='button'
-        variant='outline'
+        variant={inspectorOpen ? 'secondary' : 'ghost'}
         size='sm'
         className='hidden lg:inline-flex'
         aria-pressed={inspectorOpen}
@@ -1200,7 +1211,7 @@ export function ModelEditorWorkspace({
       state ? (
         <div
           data-slot='model-editor-page'
-          className='-mx-4 -my-6 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden sm:-mx-6 lg:-mx-8'
+          className='-mx-4 -my-4 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden sm:-mx-5 lg:-mx-6'
         >
           <div className='border-border bg-background flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5'>
             <div className='flex min-w-0 items-center gap-3'>
@@ -1236,7 +1247,7 @@ export function ModelEditorWorkspace({
           closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
           className='flex h-screen w-[98vw] max-w-none flex-col gap-0 p-0 sm:max-w-none'
         >
-          <SheetHeader className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-12'>
+          <SheetHeader className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-14'>
             <div className='min-w-0'>
               <SheetTitle className='flex items-center gap-2 text-base'>
                 <span>{state ? titleByAction[state.action] : ''}</span>

@@ -217,7 +217,10 @@ export function UnitgroupViewSheet({ target, onClose }: UnitgroupViewSheetProps)
                     {units.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={5} className='text-muted-foreground h-16 text-center'>
-                          -
+                          <FormattedMessage
+                            id='pages.table.empty'
+                            defaultMessage='No records found'
+                          />
                         </TableCell>
                       </TableRow>
                     ) : (
