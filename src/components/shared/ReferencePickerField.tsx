@@ -191,7 +191,7 @@ export function ReferencePickerField({
         <div
           id={triggerId}
           className={cn(
-            'border-border bg-muted/20 text-muted-foreground flex h-9 items-center rounded-lg border px-3 text-xs',
+            'border-border bg-muted/20 text-muted-foreground flex h-9 items-center rounded-lg border px-3 text-sm',
             error && 'border-destructive',
           )}
         >

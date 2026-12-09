@@ -481,7 +481,15 @@ export function ReviewDetailSheet({
                     <strong className='text-sm'>{datasetTitle}</strong>
                     <Badge variant='outline'>{target.version}</Badge>
                     <Badge variant='secondary'>
-                      {target.isModel ? 'lifecyclemodels' : 'processes'}
+                      {target.isModel
+                        ? intl.formatMessage({
+                            id: 'pages.validationIssues.datasetType.lifecyclemodel',
+                            defaultMessage: 'Life cycle model',
+                          })
+                        : intl.formatMessage({
+                            id: 'pages.validationIssues.datasetType.process',
+                            defaultMessage: 'Process',
+                          })}
                     </Badge>
                   </div>
 

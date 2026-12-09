@@ -180,7 +180,7 @@ function ProcessSelect({
   const intl = useIntl();
   return (
     <div className='space-y-1.5'>
-      <Label className='text-xs'>{label}</Label>
+      <Label>{label}</Label>
       <Select
         value={value || '__empty__'}
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
@@ -472,7 +472,7 @@ export function ProcessFormSheet({
                 )}
               </div>
               <div className={`${FIELD_SPAN.md} space-y-1.5`}>
-                <Label htmlFor='process-sub-id' className='text-xs'>
+                <Label htmlFor='process-sub-id'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.identifierOfSubDataSet',
                     defaultMessage: 'Identifier of sub-data set',
@@ -491,7 +491,7 @@ export function ProcessFormSheet({
                 />
               </div>
               <div className={`${FIELD_SPAN.md} space-y-1.5`}>
-                <Label className='text-xs'>
+                <Label>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.classification',
                     defaultMessage: 'Classification',
@@ -907,7 +907,7 @@ export function ProcessFormSheet({
             />
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
               <div className='space-y-1.5'>
-                <Label htmlFor='process-supply-covered' className='text-xs'>
+                <Label htmlFor='process-supply-covered'>
                   {intl.formatMessage({
                     id: 'pages.process.view.modellingAndValidation.percentageSupplyOrProductionCovered',
                     defaultMessage: 'Percentage supply or production covered',
@@ -934,7 +934,7 @@ export function ProcessFormSheet({
                 />
               </div>
               <div className='space-y-1.5'>
-                <Label htmlFor='process-annual-volume' className='text-xs'>
+                <Label htmlFor='process-annual-volume'>
                   {intl.formatMessage({
                     id: 'pages.process.view.modellingAndValidation.annualSupplyOrProductionVolume',
                     defaultMessage: 'Annual supply or production volume',
@@ -1166,7 +1166,7 @@ export function ProcessFormSheet({
           >
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
               <div className='space-y-1.5'>
-                <Label htmlFor='process-version' className='text-xs'>
+                <Label htmlFor='process-version'>
                   {intl.formatMessage({
                     id: 'pages.process.view.administrativeInformation.dataSetVersion',
                     defaultMessage: 'Data set version',
@@ -1217,7 +1217,7 @@ export function ProcessFormSheet({
                 LICENSE_TYPE_OPTIONS,
               )}
               <div className='flex items-center justify-between rounded-md border px-3 py-2'>
-                <Label htmlFor='process-copyright' className='text-xs'>
+                <Label htmlFor='process-copyright'>
                   {intl.formatMessage({
                     id: 'pages.process.view.administrativeInformation.copyright',
                     defaultMessage: 'Copyright?',

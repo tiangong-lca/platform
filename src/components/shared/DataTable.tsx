@@ -9,7 +9,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { Button } from '@/components/ui/button';
@@ -102,6 +102,9 @@ export function DataTable<TData>({
 }: DataTableProps<TData>) {
   const intl = useIntl();
   const [draftSearch, setDraftSearch] = useState(searchValue ?? '');
+  useEffect(() => {
+    setDraftSearch(searchValue ?? '');
+  }, [searchValue]);
   const selectedSet = new Set(selectedRowKeys);
   const sortableSet = new Set(sortableColumns);
   const totalPages = Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
@@ -178,7 +181,7 @@ export function DataTable<TData>({
       {(onSearch || toolbarStart || toolbarEnd || onRefresh) && (
         <div data-slot='data-table-toolbar' className='flex w-full flex-wrap items-center gap-2'>
           {onSearch && (
-            <div className='flex min-w-[280px] flex-1 items-center gap-1.5'>
+            <div className='flex min-w-[240px] flex-1 items-center gap-1.5'>
               {searchAddonStart}
               <div className='flex min-w-0 flex-1 items-center'>
                 <div className='relative min-w-0 flex-1'>
@@ -393,14 +396,14 @@ export function DataTable<TData>({
         </Table>
       </div>
 
-      <div className='flex flex-wrap items-center justify-between gap-2 text-xs'>
+      <div className='flex flex-wrap items-center justify-between gap-2 text-sm'>
         <span className='text-muted-foreground tabular-nums'>
           {`${total} · ${page} / ${totalPages}`}
         </span>
         <div className='flex items-center gap-2'>
           <Select value={String(pageSize)} onValueChange={(next) => onPageChange(1, Number(next))}>
             <SelectTrigger
-              className='h-8 w-auto min-w-[7rem]'
+              className='h-8 w-auto min-w-[6.75rem]'
               aria-label={intl.formatMessage({
                 id: 'pages.table.pagination.pageSize',
                 defaultMessage: 'Results per page',

@@ -76,7 +76,7 @@ function OptionSelectField({
   const intl = useIntl();
   return (
     <div className='space-y-1.5'>
-      <Label className='text-xs'>{label}</Label>
+      <Label>{label}</Label>
       <Select
         value={value || '__empty__'}
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
@@ -151,7 +151,10 @@ export function ValidationReviewFormSection({
 
       {items.length === 0 ? (
         <p className='text-muted-foreground rounded-md border border-dashed p-4 text-center text-xs'>
-          -
+          {intl.formatMessage({
+            id: 'pages.table.empty',
+            defaultMessage: 'No records found',
+          })}
         </p>
       ) : (
         items.map((review, index) => {
@@ -175,8 +178,14 @@ export function ValidationReviewFormSection({
                     type='button'
                     variant='ghost'
                     size='sm'
-                    className='text-red-600'
-                    aria-label={`Remove review ${index + 1}`}
+                    className='text-destructive hover:text-destructive'
+                    aria-label={`${intl.formatMessage({
+                      id: 'pages.button.delete',
+                      defaultMessage: 'Delete',
+                    })} ${intl.formatMessage({
+                      id: 'pages.process.validation.review',
+                      defaultMessage: 'Review',
+                    })} ${index + 1}`}
                     onClick={() => onChange(items.filter((_, idx) => idx !== index))}
                   >
                     <Trash2 className='h-3.5 w-3.5' />
@@ -268,8 +277,14 @@ export function ValidationReviewFormSection({
                           type='button'
                           variant='ghost'
                           size='sm'
-                          className='mt-5 text-red-600'
-                          aria-label={`Remove scope ${sIdx + 1}`}
+                          className='text-destructive hover:text-destructive mt-5'
+                          aria-label={`${intl.formatMessage({
+                            id: 'pages.button.delete',
+                            defaultMessage: 'Delete',
+                          })} ${intl.formatMessage({
+                            id: 'pages.process.modellingAndValidation.validation.review.scope',
+                            defaultMessage: 'Scope',
+                          })} ${sIdx + 1}`}
                           onClick={() =>
                             updateItem(index, {
                               'common:scope': scopes.filter((_, i) => i !== sIdx),
@@ -356,8 +371,14 @@ export function ValidationReviewFormSection({
                         type='button'
                         variant='ghost'
                         size='sm'
-                        className='mt-5 text-red-600'
-                        aria-label={`Remove indicator ${dIdx + 1}`}
+                        className='text-destructive hover:text-destructive mt-5'
+                        aria-label={`${intl.formatMessage({
+                          id: 'pages.button.delete',
+                          defaultMessage: 'Delete',
+                        })} ${intl.formatMessage({
+                          id: 'pages.process.modellingAndValidation.validation.review.dataQualityIndicators',
+                          defaultMessage: 'Data quality indicators',
+                        })} ${dIdx + 1}`}
                         onClick={() =>
                           updateItem(index, {
                             'common:dataQualityIndicators': {
@@ -539,7 +560,14 @@ export function ValidationReviewViewSection({
   const items = jsonToList(reviews) as ProcessReviewItem[];
 
   if (items.length === 0) {
-    return <p className='text-muted-foreground text-sm'>-</p>;
+    return (
+      <p className='text-muted-foreground text-sm'>
+        {intl.formatMessage({
+          id: 'pages.table.empty',
+          defaultMessage: 'No records found',
+        })}
+      </p>
+    );
   }
 
   return (
@@ -719,7 +747,10 @@ export function ProcessComplianceFormSection({
 
       {items.length === 0 ? (
         <p className='text-muted-foreground rounded-md border border-dashed p-4 text-center text-xs'>
-          -
+          {intl.formatMessage({
+            id: 'pages.table.empty',
+            defaultMessage: 'No records found',
+          })}
         </p>
       ) : (
         items.map((item, index) => {
@@ -737,8 +768,14 @@ export function ProcessComplianceFormSection({
                     type='button'
                     variant='ghost'
                     size='sm'
-                    className='text-red-600'
-                    aria-label={`Remove compliance ${index + 1}`}
+                    className='text-destructive hover:text-destructive'
+                    aria-label={`${intl.formatMessage({
+                      id: 'pages.button.delete',
+                      defaultMessage: 'Delete',
+                    })} ${intl.formatMessage({
+                      id: 'pages.process.modellingAndValidation.compliance',
+                      defaultMessage: 'Compliance',
+                    })} ${index + 1}`}
                     onClick={() => onChange(items.filter((_, idx) => idx !== index))}
                   >
                     <Trash2 className='h-3.5 w-3.5' />
@@ -855,7 +892,14 @@ export function ProcessComplianceViewSection({
   const items = jsonToList(compliances) as ProcessComplianceItem[];
 
   if (items.length === 0) {
-    return <p className='text-muted-foreground text-sm'>-</p>;
+    return (
+      <p className='text-muted-foreground text-sm'>
+        {intl.formatMessage({
+          id: 'pages.table.empty',
+          defaultMessage: 'No records found',
+        })}
+      </p>
+    );
   }
 
   return (

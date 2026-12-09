@@ -438,6 +438,55 @@ export function LcaTaskCenterDrawer() {
     }
   };
 
+  const formatModeLabel = (mode: LcaBackgroundTask['mode']) =>
+    mode === 'all_unit'
+      ? intl.formatMessage({
+          id: 'pages.process.lca.mode.allUnit',
+          defaultMessage: 'All Processes (Reference Flow = 1)',
+        })
+      : intl.formatMessage({
+          id: 'pages.process.lca.mode.single',
+          defaultMessage: 'Single-Process Calculation',
+        });
+
+  const formatScopeLabel = (scope: string) => {
+    switch (scope) {
+      case 'full_library':
+      case 'all_data':
+        return intl.formatMessage({
+          id: 'pages.process.lca.page.dataScope.option.allData',
+          defaultMessage: 'All data',
+        });
+      case 'data_product':
+        return intl.formatMessage({
+          id: 'pages.dataProcessing.taskCenter.kind',
+          defaultMessage: 'Data Product',
+        });
+      case 'current_user':
+        return intl.formatMessage({
+          id: 'component.tidasPackage.scope.currentUser',
+          defaultMessage: 'Current user data',
+        });
+      case 'open_data':
+        return intl.formatMessage({
+          id: 'component.tidasPackage.scope.openData',
+          defaultMessage: 'Open data',
+        });
+      case 'current_user_and_open_data':
+        return intl.formatMessage({
+          id: 'component.tidasPackage.scope.currentUserAndOpenData',
+          defaultMessage: 'Current user data + open data',
+        });
+      case 'selected_roots':
+        return intl.formatMessage({
+          id: 'component.tidasPackage.taskCenter.detail.rootRef',
+          defaultMessage: 'Root data',
+        });
+      default:
+        return scope;
+    }
+  };
+
   const taskCenterTitle = intl.formatMessage({
     id: 'pages.process.lca.taskCenter.title',
     defaultMessage: 'Task Center',
@@ -776,8 +825,8 @@ export function LcaTaskCenterDrawer() {
                             {item.kind === 'lca' ? (
                               <>
                                 <div className='flex flex-wrap gap-4'>
-                                  <span>{`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.detail.mode', defaultMessage: 'Demand type' })}: ${item.task.mode}`}</span>
-                                  <span>{`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.detail.scope', defaultMessage: 'Data scope' })}: ${item.task.scope}`}</span>
+                                  <span>{`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.detail.mode', defaultMessage: 'Demand type' })}: ${formatModeLabel(item.task.mode)}`}</span>
+                                  <span>{`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.detail.scope', defaultMessage: 'Data scope' })}: ${formatScopeLabel(item.task.scope)}`}</span>
                                 </div>
                                 {item.task.state === 'completed' && !item.task.resultId && (
                                   <p>
@@ -797,7 +846,7 @@ export function LcaTaskCenterDrawer() {
                                 <div className='flex flex-wrap gap-4'>
                                   <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.filename', defaultMessage: 'File name' })}: ${item.task.filename ?? 'tidas-package.zip'}`}</span>
                                   {item.task.scope && (
-                                    <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.scope', defaultMessage: 'Data scope' })}: ${item.task.scope}`}</span>
+                                    <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.scope', defaultMessage: 'Data scope' })}: ${formatScopeLabel(item.task.scope)}`}</span>
                                   )}
                                   {item.task.rootCount !== undefined && (
                                     <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.rootCount', defaultMessage: 'Root records' })}: ${item.task.rootCount}`}</span>

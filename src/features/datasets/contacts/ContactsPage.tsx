@@ -38,10 +38,7 @@ export function ContactsPage() {
         cell: ({ row }) => {
           const text = formatCellText(row.original.shortName);
           return (
-            <span
-              className='block max-w-[130px] truncate font-medium xl:max-w-[170px]'
-              title={text}
-            >
+            <span className='block max-w-[85px] truncate font-medium xl:max-w-[170px]' title={text}>
               {text}
             </span>
           );
@@ -54,7 +51,7 @@ export function ContactsPage() {
           const text = formatCellText(row.original.name);
           return (
             <div
-              className='line-clamp-2 max-w-[160px] leading-snug xl:max-w-[210px] 2xl:max-w-[320px]'
+              className='line-clamp-2 max-w-[95px] leading-snug xl:max-w-[210px] 2xl:max-w-[320px]'
               title={text}
             >
               {text}
@@ -71,7 +68,7 @@ export function ContactsPage() {
           const text = formatCellText(row.original.classification);
           return (
             <span
-              className='text-muted-foreground line-clamp-2 max-w-[130px] text-xs leading-snug xl:max-w-[170px] 2xl:max-w-[220px]'
+              className='text-muted-foreground line-clamp-2 max-w-[85px] text-xs leading-snug xl:max-w-[170px] 2xl:max-w-[220px]'
               title={text}
             >
               {text}
@@ -85,7 +82,7 @@ export function ContactsPage() {
         cell: ({ row }) => {
           const text = formatCellText(row.original.email);
           return (
-            <span className='block max-w-[150px] truncate text-xs xl:max-w-[190px]' title={text}>
+            <span className='block max-w-[95px] truncate text-xs xl:max-w-[190px]' title={text}>
               {text}
             </span>
           );

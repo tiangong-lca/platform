@@ -446,7 +446,7 @@ export function ModelMetadataEditSheet({
               }),
             )}
             <div className='space-y-1.5'>
-              <Label htmlFor='lcm-timestamp' className='text-xs'>
+              <Label htmlFor='lcm-timestamp'>
                 <FormattedMessage
                   id='pages.lifeCycleModel.administrativeInformation.timeStamp'
                   defaultMessage='Time stamp (last saved)'
@@ -488,7 +488,7 @@ export function ModelMetadataEditSheet({
           >
             <div className='grid gap-3 sm:grid-cols-2'>
               <div className='space-y-1.5'>
-                <Label htmlFor='lcm-version' className='text-xs'>
+                <Label htmlFor='lcm-version'>
                   <FormattedMessage
                     id='pages.flow.view.administrativeInformation.dataSetVersion'
                     defaultMessage='Data set version'
@@ -511,7 +511,7 @@ export function ModelMetadataEditSheet({
                 />
               </div>
               <div className='space-y-1.5'>
-                <Label htmlFor='lcm-uri' className='text-xs'>
+                <Label htmlFor='lcm-uri'>
                   <FormattedMessage
                     id='pages.flow.view.administrativeInformation.permanentDataSetURI'
                     defaultMessage='Permanent data set URI'
@@ -539,7 +539,7 @@ export function ModelMetadataEditSheet({
             )}
             <div className='grid gap-3 sm:grid-cols-2'>
               <div className='space-y-1.5'>
-                <Label className='text-xs'>
+                <Label>
                   <FormattedMessage
                     id='pages.lifeCycleModel.administrativeInformation.copyright'
                     defaultMessage='Copyright?'
@@ -573,7 +573,7 @@ export function ModelMetadataEditSheet({
                 </Select>
               </div>
               <div className='space-y-1.5'>
-                <Label className='text-xs'>
+                <Label>
                   <FormattedMessage
                     id='pages.lifeCycleModel.administrativeInformation.licenseType'
                     defaultMessage='License type'

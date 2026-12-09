@@ -515,7 +515,10 @@ export function SelectReviewerSheet({
                               <Checkbox
                                 checked={checked}
                                 disabled={isLocked}
-                                aria-label={`Select ${member.email}`}
+                                aria-label={`${intl.formatMessage({
+                                  id: 'pages.button.select',
+                                  defaultMessage: 'Select',
+                                })} ${member.email}`}
                                 onCheckedChange={() => toggleMember(String(member.user_id))}
                               />
                             </TableCell>

@@ -229,6 +229,13 @@ export function ReviewQueuePanel({
   );
   const isAdmin = userData.role === 'review-admin';
 
+  const formatTargetTableLabel = (table?: string | null) => {
+    const opt = TARGET_TABLE_CANDIDATES.find((item) => item.value === table);
+    return opt
+      ? intl.formatMessage({ id: opt.labelId, defaultMessage: opt.defaultLabel })
+      : (table ?? '-');
+  };
+
   const loadData = useCallback(async () => {
     setLoading(true);
     setQueryFailed(false);
@@ -560,123 +567,127 @@ export function ReviewQueuePanel({
         </Alert>
       )}
 
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        <div className='flex flex-wrap items-center gap-2'>
-          {!actionFrom && (
-            <form
-              className='flex items-center gap-1.5'
-              onSubmit={(event) => {
-                event.preventDefault();
-                setPage(1);
-                setKeyword(searchInput.trim());
-              }}
-            >
-              <Input
-                className='w-72'
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                aria-label={intl.formatMessage({
-                  id: 'pages.search.keyWord',
-                  defaultMessage: 'Full-text search: Enter one or more keywords.',
-                })}
-                placeholder={intl.formatMessage({
-                  id: 'pages.search.keyWord',
-                  defaultMessage: 'Full-text search: Enter one or more keywords.',
-                })}
-              />
-              <Button
-                type='submit'
-                size='icon'
-                variant='outline'
-                aria-label={intl.formatMessage({
-                  id: 'pages.button.search',
-                  defaultMessage: 'Search',
-                })}
-              >
-                <Search className='size-4' />
-              </Button>
-            </form>
-          )}
-
-          <Select
-            value={displayMode}
-            onValueChange={(next) => {
-              const mode = next as ReviewDisplayMode;
-              setDisplayMode(mode);
+      <div className='flex w-full flex-wrap items-center gap-2'>
+        {!actionFrom && (
+          <form
+            className='flex min-w-[240px] flex-1 items-center'
+            onSubmit={(event) => {
+              event.preventDefault();
               setPage(1);
-              setTargetTable((curr) =>
-                isReviewTargetTableCompatible(mode, curr) ? curr : undefined,
-              );
+              setKeyword(searchInput.trim());
             }}
           >
-            <SelectTrigger
-              className='w-48'
+            <Input
+              className='min-w-0 flex-1 rounded-r-none border-r-0'
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
               aria-label={intl.formatMessage({
-                id: 'pages.review.filters.displayMode.label',
-                defaultMessage: 'Display mode',
+                id: 'pages.search.keyWord',
+                defaultMessage: 'Full-text search: Enter one or more keywords.',
+              })}
+              placeholder={intl.formatMessage({
+                id: 'pages.search.keyWord',
+                defaultMessage: 'Full-text search: Enter one or more keywords.',
+              })}
+            />
+            <Button
+              type='submit'
+              size='icon'
+              className='rounded-l-none shadow-xs'
+              aria-label={intl.formatMessage({
+                id: 'pages.button.search',
+                defaultMessage: 'Search',
               })}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='all'>
-                {intl.formatMessage({
-                  id: 'pages.review.filters.displayMode.all',
-                  defaultMessage: 'All reviews',
-                })}
-              </SelectItem>
-              <SelectItem value='model_process'>
-                {intl.formatMessage({
-                  id: 'pages.review.filters.displayMode.modelProcess',
-                  defaultMessage: 'Process and model reviews',
-                })}
-              </SelectItem>
-              <SelectItem value='other'>
-                {intl.formatMessage({
-                  id: 'pages.review.filters.displayMode.other',
-                  defaultMessage: 'Other reviews',
-                })}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+              <Search className='size-4' />
+            </Button>
+          </form>
+        )}
 
-          <Select
-            value={targetTable ?? 'all'}
-            onValueChange={(next) => {
-              setTargetTable(next === 'all' ? undefined : (next as ReviewSubmitDatasetTable));
-              setPage(1);
-            }}
+        <Select
+          value={displayMode}
+          onValueChange={(next) => {
+            const mode = next as ReviewDisplayMode;
+            setDisplayMode(mode);
+            setPage(1);
+            setTargetTable((curr) =>
+              isReviewTargetTableCompatible(mode, curr) ? curr : undefined,
+            );
+          }}
+        >
+          <SelectTrigger
+            className='w-auto min-w-[10rem] max-w-[16rem] shrink-0'
+            aria-label={intl.formatMessage({
+              id: 'pages.review.filters.displayMode.label',
+              defaultMessage: 'Display mode',
+            })}
           >
-            <SelectTrigger
-              className='w-44'
-              aria-label={intl.formatMessage({
-                id: 'pages.review.filters.dataType.label',
-                defaultMessage: 'Data type',
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value='all'>
+              {intl.formatMessage({
+                id: 'pages.review.filters.displayMode.all',
+                defaultMessage: 'All reviews',
               })}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='all'>
-                {intl.formatMessage({
-                  id: 'pages.review.filters.dataType.all',
-                  defaultMessage: 'All data types',
-                })}
-              </SelectItem>
-              {compatibleTargetTables.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {intl.formatMessage({ id: opt.labelId, defaultMessage: opt.defaultLabel })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+            </SelectItem>
+            <SelectItem value='model_process'>
+              {intl.formatMessage({
+                id: 'pages.review.filters.displayMode.modelProcess',
+                defaultMessage: 'Process and model reviews',
+              })}
+            </SelectItem>
+            <SelectItem value='other'>
+              {intl.formatMessage({
+                id: 'pages.review.filters.displayMode.other',
+                defaultMessage: 'Other reviews',
+              })}
+            </SelectItem>
+          </SelectContent>
+        </Select>
 
-        <div className='flex flex-wrap items-center gap-2'>
+        <Select
+          value={targetTable ?? 'all'}
+          onValueChange={(next) => {
+            setTargetTable(next === 'all' ? undefined : (next as ReviewSubmitDatasetTable));
+            setPage(1);
+          }}
+        >
+          <SelectTrigger
+            className='w-auto min-w-[9.5rem] max-w-[15rem] shrink-0'
+            aria-label={intl.formatMessage({
+              id: 'pages.review.filters.dataType.label',
+              defaultMessage: 'Data type',
+            })}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value='all'>
+              {intl.formatMessage({
+                id: 'pages.review.filters.dataType.all',
+                defaultMessage: 'All data types',
+              })}
+            </SelectItem>
+            {compatibleTargetTables.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {intl.formatMessage({ id: opt.labelId, defaultMessage: opt.defaultLabel })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <div className='ml-auto flex flex-wrap items-center gap-2'>
           {supportsBatchSelection && selectedIds.length > 0 && (
             <>
               <span className='text-muted-foreground text-xs'>
-                {`${selectedIds.length} selected`}
+                {intl.formatMessage(
+                  {
+                    id: 'pages.review.batch.count.selected',
+                    defaultMessage: 'Selected {count}',
+                  },
+                  { count: selectedIds.length },
+                )}
               </span>
               {tableType === 'unassigned' && (
                 <Button
@@ -808,7 +819,10 @@ export function ReviewQueuePanel({
                             <Checkbox
                               checked={selectedIds.includes(record.id)}
                               disabled={record.rootMatchesStatus === false}
-                              aria-label={`Select review ${record.name}`}
+                              aria-label={`${intl.formatMessage({
+                                id: 'pages.button.select',
+                                defaultMessage: 'Select',
+                              })} ${record.name}`}
                               onCheckedChange={() => toggleSelection(record.id)}
                             />
                           </TableCell>
@@ -818,7 +832,10 @@ export function ReviewQueuePanel({
                             <Button
                               size='icon-sm'
                               variant='ghost'
-                              aria-label={`Expand references ${record.name}`}
+                              aria-label={`${intl.formatMessage({
+                                id: 'pages.review.reference.paths',
+                                defaultMessage: 'Relation paths',
+                              })} ${record.name}`}
                               onClick={() => void toggleExpand(record)}
                             >
                               <ChevronDown
@@ -856,7 +873,7 @@ export function ReviewQueuePanel({
                             </div>
                             <div className='flex flex-wrap gap-1'>
                               <Badge variant='outline' className='text-[11px]'>
-                                {tbl ?? '-'}
+                                {formatTargetTableLabel(tbl)}
                               </Badge>
                               <Badge variant='outline' className='text-[11px]'>
                                 {dataVersion ?? '-'}
@@ -1131,7 +1148,12 @@ export function ReviewQueuePanel({
                             {subLoading[record.id] ? (
                               <Skeleton className='h-16 w-full' />
                             ) : refRows.length === 0 ? (
-                              <p className='text-muted-foreground text-xs'>-</p>
+                              <p className='text-muted-foreground text-xs'>
+                                {intl.formatMessage({
+                                  id: 'pages.table.empty',
+                                  defaultMessage: 'No records found',
+                                })}
+                              </p>
                             ) : (
                               <div className='flex flex-col gap-2'>
                                 {refRows.map((ref) => (
@@ -1143,7 +1165,10 @@ export function ReviewQueuePanel({
                                       {supportsBatchSelection && (
                                         <Checkbox
                                           checked={selectedIds.includes(ref.reference_review_id)}
-                                          aria-label={`Select ref ${ref.reference_review_id}`}
+                                          aria-label={`${intl.formatMessage({
+                                            id: 'pages.button.select',
+                                            defaultMessage: 'Select',
+                                          })} ${ref.reference_review_id}`}
                                           onCheckedChange={() =>
                                             toggleSelection(ref.reference_review_id)
                                           }
@@ -1152,14 +1177,19 @@ export function ReviewQueuePanel({
                                       <span className='font-medium'>
                                         {genProcessName(ref.data_name ?? {}, lang)}
                                       </span>
-                                      <Badge variant='outline'>{ref.target_table}</Badge>
+                                      <Badge variant='outline'>
+                                        {formatTargetTableLabel(ref.target_table)}
+                                      </Badge>
                                       <span>{ref.data_version}</span>
                                       <span className='text-muted-foreground'>{`${ref.completed_reviewer_count}/${ref.reviewer_count}`}</span>
                                     </div>
                                     <Button
                                       size='icon-sm'
                                       variant='ghost'
-                                      aria-label={`View ref ${ref.reference_review_id}`}
+                                      aria-label={`${intl.formatMessage({
+                                        id: 'pages.button.view',
+                                        defaultMessage: 'View',
+                                      })} ${ref.reference_review_id}`}
                                       onClick={() =>
                                         setDatasetPreview({
                                           table: ref.target_table,
@@ -1187,7 +1217,7 @@ export function ReviewQueuePanel({
       )}
 
       {totalPages > 1 && (
-        <div className='flex items-center justify-end gap-2 text-xs'>
+        <div className='flex items-center justify-end gap-2 text-sm'>
           <span className='text-muted-foreground tabular-nums'>{`${total} · ${page} / ${totalPages}`}</span>
           <Button
             size='icon-sm'

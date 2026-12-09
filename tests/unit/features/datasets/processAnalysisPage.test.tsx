@@ -249,7 +249,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await user.click(screen.getByRole('button', { name: /Refresh options/i }));
     await user.click(screen.getByRole('button', { name: /Clear selection/i }));
     await user.click(screen.getByRole('button', { name: /Select all visible/i }));
-    const checkbox = screen.getByRole('checkbox', { name: /Select process Steel Rolling/i });
+    const checkbox = screen.getByRole('checkbox', { name: /Select Steel Rolling/i });
     await user.click(checkbox);
     await user.click(checkbox);
 

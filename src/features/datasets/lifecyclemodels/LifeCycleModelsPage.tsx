@@ -35,7 +35,7 @@ export function LifeCycleModelsPage() {
         accessorKey: 'name',
         header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
         cell: ({ row }) => (
-          <div className='max-w-[200px] xl:max-w-[270px] 2xl:max-w-[400px]'>
+          <div className='max-w-[155px] xl:max-w-[250px] 2xl:max-w-[400px]'>
             <div className='truncate font-medium' title={row.original.name}>
               {row.original.name || '-'}
             </div>
@@ -57,7 +57,7 @@ export function LifeCycleModelsPage() {
         ),
         cell: ({ row }) => (
           <span
-            className='text-muted-foreground block max-w-[140px] truncate text-xs xl:max-w-[180px] 2xl:max-w-[240px]'
+            className='text-muted-foreground block max-w-[115px] truncate text-xs xl:max-w-[180px] 2xl:max-w-[240px]'
             title={row.original.classification || ''}
           >
             {row.original.classification || '-'}

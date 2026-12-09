@@ -18,7 +18,7 @@ export function TabsList({ className, ...props }: React.ComponentProps<typeof Ta
     <TabsPrimitive.List
       data-slot='tabs-list'
       className={cn(
-        'bg-muted text-muted-foreground inline-flex h-auto min-h-9 w-fit items-center gap-0.5 rounded-lg p-1',
+        'bg-muted text-muted-foreground inline-flex h-auto min-h-9 w-fit max-w-full flex-wrap items-center gap-0.5 rounded-lg p-1',
         className,
       )}
       {...props}

@@ -421,7 +421,10 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
                                     })),
                                   )
                                 }
-                                aria-label={`Quantitative reference ${item.name || item['@dataSetInternalID']}`}
+                                aria-label={`${intl.formatMessage({
+                                  id: 'pages.unitgroup.unit.quantitativeReference',
+                                  defaultMessage: 'Quantitative reference',
+                                })} ${item.name || item['@dataSetInternalID']}`}
                               />
                             </TableCell>
                             <TableCell className='text-right'>

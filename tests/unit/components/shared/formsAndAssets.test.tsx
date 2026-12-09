@@ -84,7 +84,7 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     // Expand all languages with en active + delete non-active language & change non-active language select + long single-line auto-textarea
     await user.click(screen.getByRole('button', { name: 'en' }));
     await user.click(screen.getByRole('button', { name: /All languages/i }));
-    await user.click(screen.getByRole('combobox', { name: 'Base name language 1' }));
+    await user.click(screen.getByRole('combobox', { name: 'Base name Select a language 2' }));
     await user.click(screen.getByRole('option', { name: /Deutsch/i }));
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Steel' }]);
@@ -119,7 +119,7 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     );
     await user.type(screen.getByDisplayValue('Note'), 's');
     expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'zh', '#text': 'Notes' }]);
-    await user.click(screen.getByRole('combobox', { name: 'Comment language 0' }));
+    await user.click(screen.getByRole('combobox', { name: 'Comment Select a language 1' }));
     await user.click(screen.getByRole('option', { name: /English/i }));
     expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Note' }]);
 
@@ -412,7 +412,7 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
         <FileAssetUploader value={[]} readOnly />
       </AppIntlProvider>,
     );
-    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.getByText('No records found')).toBeInTheDocument();
     openSpy.mockRestore();
   });
 });

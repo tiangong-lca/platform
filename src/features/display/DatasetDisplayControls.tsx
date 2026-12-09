@@ -110,7 +110,10 @@ export function DatasetKindFilter({
 
   return (
     <Select value={value} disabled={disabled} onValueChange={(next) => onChange(next as Kind)}>
-      <SelectTrigger className='w-44' aria-label={ariaLabel}>
+      <SelectTrigger
+        className='w-auto min-w-[10.5rem] max-w-[16rem] shrink-0'
+        aria-label={ariaLabel}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

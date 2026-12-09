@@ -79,7 +79,7 @@ export function ProcessesPage() {
         accessorKey: 'name',
         header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
         cell: ({ row }) => (
-          <div className='min-w-[140px] max-w-[180px] xl:max-w-[200px] 2xl:max-w-[400px]'>
+          <div className='min-w-[130px] max-w-[165px] xl:max-w-[200px] 2xl:max-w-[400px]'>
             <div className='line-clamp-2 leading-snug font-medium' title={row.original.name || ''}>
               {row.original.name || '-'}
             </div>
@@ -98,7 +98,7 @@ export function ProcessesPage() {
         ),
         cell: ({ row }) => (
           <span
-            className='text-muted-foreground line-clamp-2 max-w-[115px] text-xs leading-snug xl:max-w-[135px] 2xl:max-w-[220px]'
+            className='text-muted-foreground line-clamp-2 min-w-[84px] max-w-[115px] text-xs leading-snug xl:max-w-[135px] 2xl:max-w-[220px]'
             title={row.original.classification || ''}
           >
             {row.original.classification || '-'}
@@ -282,7 +282,7 @@ export function ProcessesPage() {
   const extraFilter = (
     <Select value={typeOfDataSet} onValueChange={setTypeOfDataSet}>
       <SelectTrigger
-        className='h-9 w-36 2xl:w-48'
+        className='h-9 w-auto min-w-[9.5rem] max-w-[16rem] shrink-0'
         aria-label={intl.formatMessage({
           id: 'pages.process.view.modellingAndValidation.typeOfDataSet',
           defaultMessage: 'Dataset type',

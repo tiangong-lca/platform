@@ -42,7 +42,7 @@ export function SourcesPage() {
           const text = formatCellText(row.original.shortName);
           return (
             <div
-              className='line-clamp-2 max-w-[200px] leading-snug font-medium xl:max-w-[260px] 2xl:max-w-[380px]'
+              className='line-clamp-2 max-w-[130px] leading-snug font-medium xl:max-w-[250px] 2xl:max-w-[380px]'
               title={text}
             >
               {text}
@@ -59,7 +59,7 @@ export function SourcesPage() {
           const text = formatCellText(row.original.classification);
           return (
             <span
-              className='text-muted-foreground line-clamp-2 max-w-[140px] text-xs leading-snug xl:max-w-[180px] 2xl:max-w-[240px]'
+              className='text-muted-foreground line-clamp-2 max-w-[100px] text-xs leading-snug xl:max-w-[180px] 2xl:max-w-[240px]'
               title={text}
             >
               {text}
@@ -80,7 +80,7 @@ export function SourcesPage() {
           );
           return (
             <span
-              className='line-clamp-2 max-w-[140px] text-xs leading-snug xl:max-w-[180px] 2xl:max-w-[220px]'
+              className='line-clamp-2 max-w-[110px] text-xs leading-snug xl:max-w-[180px] 2xl:max-w-[220px]'
               title={text}
             >
               {text}

@@ -251,7 +251,10 @@ export function MultiLangField({
                 >
                   <SelectTrigger
                     className='w-32 shrink-0'
-                    aria-label={`${label} language ${index}`}
+                    aria-label={`${label} ${intl.formatMessage({
+                      id: 'pages.lang.select',
+                      defaultMessage: 'Select a language',
+                    })} ${index + 1}`}
                   >
                     <SelectValue />
                   </SelectTrigger>

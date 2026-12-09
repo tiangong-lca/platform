@@ -281,7 +281,7 @@ export function ResultSetDirectory(props: ResultSetDirectoryProps) {
           </Table>
         </div>
 
-        <div className='flex flex-wrap items-center justify-between gap-2 text-xs'>
+        <div className='flex flex-wrap items-center justify-between gap-2 text-sm'>
           <span className='text-muted-foreground tabular-nums'>{`${rows.length} · ${page} / ${totalPages}`}</span>
           <div className='flex items-center gap-2'>
             <Select
@@ -289,7 +289,7 @@ export function ResultSetDirectory(props: ResultSetDirectoryProps) {
               onValueChange={(next) => update({ rsPage: '1', rsSize: next })}
             >
               <SelectTrigger
-                className='h-8 w-auto min-w-[7rem]'
+                className='h-8 w-auto min-w-[6.75rem]'
                 aria-label={intl.formatMessage({
                   id: 'pages.table.pagination.pageSize',
                   defaultMessage: 'Results per page',

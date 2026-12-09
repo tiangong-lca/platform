@@ -3,7 +3,7 @@
   "locale": "de-DE",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "129ae4e39345015d29187192b726b5467411aaabd6995af46fc348e079ea5326",
+    "auditedInputDigest": "7b3aad0948012d02565f6ef475c44190fefd3308e951efb0d688f38d5b2daa83",
     "validatedMessageCount": 3741,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1765,
     "highRiskMessageDigest": "5b2385d21aee7ad593203a897aa49abd5ed8a94b45d84dabce6832d1a3a62b93",
     "catalogDigest": "3c4f604948eacf4b2bd63d7e0b0f85d386c69c2266af4693db8c23572530b58d",
-    "dossierDigest": "4d34a523d0bd0c9c5f718e953298223d9a4d93ab7e463e87a2822df7c310e39d",
+    "dossierDigest": "ea7399a276f454ec685b7981a8996c03caec9546178b7710cc1639e9fd8179fb",
     "typedContentDossierDigest": "3d7e2672b67b20ef5b25fd6d3bbc0bd1c5cfcf2c39d33a3fdec372de137582d3",
-    "routeEvidenceDigest": "69476f2379889f099bc6be8677b71306737e5cb2953c9efc0d5f7b2011609238",
+    "routeEvidenceDigest": "6fcf14e3067a9fe5b84e9c7da6a42b1ccbde4b76634499cd734a9add09a8ec79",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "3eb21c4b8df42f75f2fc20f084f553367833e40c7f13c0b14f4a1b288abb6afa",
         "highRiskMessageCount": 1765,
         "highRiskMessageDigest": "5b2385d21aee7ad593203a897aa49abd5ed8a94b45d84dabce6832d1a3a62b93",
-        "dossierDigest": "4d34a523d0bd0c9c5f718e953298223d9a4d93ab7e463e87a2822df7c310e39d",
+        "dossierDigest": "ea7399a276f454ec685b7981a8996c03caec9546178b7710cc1639e9fd8179fb",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "0e45c7110ffcc5f0650c67bd8323220927406b5018c17fdf41381867b01ef844"
+  "validationDigest": "4334886a249155cd6a80bd08ff59cc63f48a5d9ac213bf4bc56d8dd7672080be"
 }

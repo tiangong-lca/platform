@@ -181,7 +181,9 @@ export function FileAssetUploader({
           })}
         </ul>
       ) : (
-        <p className='text-muted-foreground text-xs'>-</p>
+        <p className='text-muted-foreground text-xs'>
+          <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
+        </p>
       )}
     </div>
   );

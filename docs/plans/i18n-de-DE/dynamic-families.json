@@ -1188,7 +1188,7 @@
     },
     {
       "api": "formatMessage",
-      "count": 1,
+      "count": 2,
       "file": "src/features/review/ReviewQueuePanel.tsx",
       "expression": "opt.labelId",
       "family": "reviewTargetTables"

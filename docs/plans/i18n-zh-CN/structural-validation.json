@@ -3,7 +3,7 @@
   "locale": "zh-CN",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "129ae4e39345015d29187192b726b5467411aaabd6995af46fc348e079ea5326",
+    "auditedInputDigest": "7b3aad0948012d02565f6ef475c44190fefd3308e951efb0d688f38d5b2daa83",
     "validatedMessageCount": 3741,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1765,
     "highRiskMessageDigest": "5b2385d21aee7ad593203a897aa49abd5ed8a94b45d84dabce6832d1a3a62b93",
     "catalogDigest": "6f6244620a98ad9fb4e1be530f82f0a269a37c141fb7c4cc310346f462b866aa",
-    "dossierDigest": "85baa422396d817f11a250a7d11ba95b02e617293600bc4c686628533878c415",
+    "dossierDigest": "67d4a1f181082dcf6fe4198069f3aa1f5078a01c19195f17b506aec158a5b75d",
     "typedContentDossierDigest": "cea189a77b03f66042197c8383d684813c09e3a0356684d325e62eaf73af4c99",
-    "routeEvidenceDigest": "69476f2379889f099bc6be8677b71306737e5cb2953c9efc0d5f7b2011609238",
+    "routeEvidenceDigest": "6fcf14e3067a9fe5b84e9c7da6a42b1ccbde4b76634499cd734a9add09a8ec79",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "3eb21c4b8df42f75f2fc20f084f553367833e40c7f13c0b14f4a1b288abb6afa",
         "highRiskMessageCount": 1765,
         "highRiskMessageDigest": "5b2385d21aee7ad593203a897aa49abd5ed8a94b45d84dabce6832d1a3a62b93",
-        "dossierDigest": "85baa422396d817f11a250a7d11ba95b02e617293600bc4c686628533878c415",
+        "dossierDigest": "67d4a1f181082dcf6fe4198069f3aa1f5078a01c19195f17b506aec158a5b75d",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "93da1290c2452bdf33f10175e21344cd1e98eab1ea238e885015bbdf046f19b5"
+  "validationDigest": "d88e85282c31936bf985600a69ed7259870e26589344f6d8222b24da41cacc06"
 }

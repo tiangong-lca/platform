@@ -755,7 +755,10 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                                     })),
                                   )
                                 }
-                                aria-label={`Quantitative reference ${item['@dataSetInternalID']}`}
+                                aria-label={`${intl.formatMessage({
+                                  id: 'pages.unitgroup.unit.quantitativeReference',
+                                  defaultMessage: 'Quantitative reference',
+                                })} ${item['@dataSetInternalID']}`}
                               />
                             </TableCell>
                             <TableCell className='text-right'>

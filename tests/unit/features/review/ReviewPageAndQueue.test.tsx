@@ -413,24 +413,24 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     await user.click(screen.getByLabelText('Previous page'));
 
     // Expand references + toggle selection on/off + view ref data + collapse + re-expand (cache hit) + expand error & empty
-    await user.click(screen.getByLabelText('Expand references Process Review 1'));
+    await user.click(screen.getByLabelText('Relation paths Process Review 1'));
     expect(await screen.findByText('Coal Flow')).toBeInTheDocument();
-    await user.click(screen.getByLabelText('Select ref ref-1'));
-    await user.click(screen.getByLabelText('Select ref ref-1'));
-    await user.click(screen.getByLabelText('Select ref ref-1'));
-    await user.click(screen.getByLabelText('View ref ref-1'));
+    await user.click(screen.getByLabelText('Select ref-1'));
+    await user.click(screen.getByLabelText('Select ref-1'));
+    await user.click(screen.getByLabelText('Select ref-1'));
+    await user.click(screen.getByLabelText('View ref-1'));
     expect(screen.getByTestId('mock-dataset-preview')).toBeInTheDocument();
     await user.click(screen.getByText('ClosePreview'));
-    await user.click(screen.getByLabelText('Expand references Process Review 1'));
+    await user.click(screen.getByLabelText('Relation paths Process Review 1'));
     // Re-expand hits cached subRows
-    await user.click(screen.getByLabelText('Expand references Process Review 1'));
-    await user.click(screen.getByLabelText('Expand references Process Review 1'));
+    await user.click(screen.getByLabelText('Relation paths Process Review 1'));
+    await user.click(screen.getByLabelText('Relation paths Process Review 1'));
     // Expand Expandable Model Review with error -> empty rows fallback
     mocks.getRootReviewReferenceProgress.mockResolvedValueOnce({
       data: [],
       error: { message: 'err' },
     });
-    await user.click(screen.getByLabelText('Expand references Expandable Model Review'));
+    await user.click(screen.getByLabelText('Relation paths Expandable Model Review'));
     await waitFor(() => expect(mocks.getRootReviewReferenceProgress).toHaveBeenCalledTimes(2));
 
     // Batch actions (toolbar + single-row Assign) & clear selection + quality diagnostic
@@ -441,9 +441,9 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     await user.click(screen.getAllByLabelText('Assign for review')[0]);
     await user.click(screen.getByText('SaveReviewer'));
 
-    await user.click(screen.getByLabelText('Select review Process Review 1'));
+    await user.click(screen.getByLabelText('Select Process Review 1'));
     await user.click(screen.getByText('MockBatchAction'));
-    await user.click(screen.getByLabelText('Select review Process Review 1'));
+    await user.click(screen.getByLabelText('Select Process Review 1'));
     await user.click(screen.getByRole('button', { name: /Clear selection/i }));
 
     await user.click(screen.getByRole('button', { name: /Run quality diagnostic/i }));
@@ -474,7 +474,7 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     await user.click(screen.getAllByLabelText('Reject')[0]);
     await user.click(screen.getByText('ConfirmMockReject'));
 
-    await user.click(screen.getByLabelText('Expand references Process Review 1'));
+    await user.click(screen.getByLabelText('Relation paths Process Review 1'));
     await waitFor(() => expect(mocks.getReviewBatchEligibility).toHaveBeenCalled());
 
     await user.click(screen.getAllByLabelText('View review progress')[0]);
@@ -505,7 +505,7 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     await user.click(screen.getByText('CloseRej'));
     await user.click(screen.getAllByLabelText('View review details')[0]);
     await user.click(screen.getByText('SaveDetail'));
-    await user.click(screen.getByLabelText('Expand references Process Review 1'));
+    await user.click(screen.getByLabelText('Relation paths Process Review 1'));
 
     // Switch to Members tab -> workload sheet (with filter + view details), add member (Cancel + validation/not-found/dup/err/ok), role update, delete, load error
     mocks.getUserManageTableData.mockResolvedValueOnce({
@@ -609,7 +609,7 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     expect(await screen.findByText('Flow Review 2')).toBeInTheDocument();
     await user.click(screen.getByLabelText('Display mode'));
     await user.click(await screen.findByRole('option', { name: 'Other reviews' }));
-    await user.click(screen.getByLabelText('Select review Process Review 1'));
+    await user.click(screen.getByLabelText('Select Process Review 1'));
     await user.click(screen.getByText('MockBatchAction'));
 
     await user.click(screen.getAllByLabelText('Approve')[0]);

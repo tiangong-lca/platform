@@ -105,7 +105,7 @@ function SelectOptions({
   const intl = useIntl();
   return (
     <div className='space-y-1.5'>
-      <Label className='text-xs'>{label}</Label>
+      <Label>{label}</Label>
       <Select
         value={value || '__empty__'}
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
@@ -455,7 +455,10 @@ export function ProcessExchangeEditor({
                     {!disabled && (
                       <TableCell>
                         <Checkbox
-                          aria-label={`Select exchange ${rowId}`}
+                          aria-label={`${intl.formatMessage({
+                            id: 'pages.button.select',
+                            defaultMessage: 'Select',
+                          })} ${rowId}`}
                           checked={selectedIds.includes(rowId)}
                           onCheckedChange={(checked) => toggleSelected(rowId, Boolean(checked))}
                         />
@@ -482,7 +485,10 @@ export function ProcessExchangeEditor({
                     <TableCell>
                       {row.quantitativeReference ? (
                         <Badge variant='secondary' className='text-[10px]'>
-                          Ref
+                          {intl.formatMessage({
+                            id: 'pages.process.view.exchange.quantitativeReference',
+                            defaultMessage: 'Quantitative reference',
+                          })}
                         </Badge>
                       ) : (
                         <span className='text-muted-foreground text-xs'>-</span>
@@ -495,7 +501,10 @@ export function ProcessExchangeEditor({
                             type='button'
                             variant='ghost'
                             size='icon-sm'
-                            aria-label={`Edit exchange ${rowId}`}
+                            aria-label={`${intl.formatMessage({
+                              id: 'pages.button.edit',
+                              defaultMessage: 'Edit',
+                            })} ${rowId}`}
                             onClick={() => openEdit(index)}
                           >
                             <Pencil className='h-3.5 w-3.5' />
@@ -504,8 +513,11 @@ export function ProcessExchangeEditor({
                             type='button'
                             variant='ghost'
                             size='icon-sm'
-                            aria-label={`Delete exchange ${rowId}`}
-                            className='text-red-600'
+                            aria-label={`${intl.formatMessage({
+                              id: 'pages.button.delete',
+                              defaultMessage: 'Delete',
+                            })} ${rowId}`}
+                            className='text-destructive hover:text-destructive'
                             onClick={() => removeExchange(index)}
                           >
                             <Trash2 className='h-3.5 w-3.5' />
@@ -555,7 +567,7 @@ export function ProcessExchangeEditor({
                   EXCHANGE_DIRECTION_OPTIONS,
                 )}
                 <div className='space-y-1.5'>
-                  <Label className='text-xs'>
+                  <Label>
                     {intl.formatMessage({
                       id: 'pages.process.view.exchange.location',
                       defaultMessage: 'Location',
@@ -624,7 +636,7 @@ export function ProcessExchangeEditor({
 
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
                 <div className='space-y-1.5'>
-                  <Label htmlFor='exchange-mean-amount' className='text-xs'>
+                  <Label htmlFor='exchange-mean-amount'>
                     {intl.formatMessage({
                       id: 'pages.process.view.exchange.meanAmount',
                       defaultMessage: 'Mean amount',
@@ -637,7 +649,7 @@ export function ProcessExchangeEditor({
                   />
                 </div>
                 <div className='space-y-1.5'>
-                  <Label htmlFor='exchange-resulting-amount' className='text-xs'>
+                  <Label htmlFor='exchange-resulting-amount'>
                     {intl.formatMessage({
                       id: 'pages.process.view.exchange.resultingAmount',
                       defaultMessage: 'Resulting amount',
@@ -650,7 +662,7 @@ export function ProcessExchangeEditor({
                   />
                 </div>
                 <div className='space-y-1.5'>
-                  <Label htmlFor='exchange-variable' className='text-xs'>
+                  <Label htmlFor='exchange-variable'>
                     {intl.formatMessage({
                       id: 'pages.process.view.exchange.referenceToVariable',
                       defaultMessage: 'Variable',
@@ -700,7 +712,7 @@ export function ProcessExchangeEditor({
               </div>
 
               <div className='flex items-center justify-between rounded-md border p-3'>
-                <Label htmlFor='exchange-qref' className='text-xs font-medium'>
+                <Label htmlFor='exchange-qref' className='font-medium'>
                   {intl.formatMessage({
                     id: 'pages.process.view.exchange.quantitativeReference',
                     defaultMessage: 'Quantitative reference',
@@ -809,8 +821,10 @@ export function ProcessExchangeEditor({
                         </SelectContent>
                       </Select>
                       <Input
-                        className='h-8 text-xs'
-                        aria-label={`Allocated fraction ${aIdx + 1}`}
+                        aria-label={`${intl.formatMessage({
+                          id: 'pages.process.view.exchange.allocatedFraction',
+                          defaultMessage: 'Allocated fraction',
+                        })} ${aIdx + 1}`}
                         value={String(entry['@allocatedFraction'] ?? '')}
                         onChange={(e) =>
                           setDraft({
@@ -829,8 +843,14 @@ export function ProcessExchangeEditor({
                         type='button'
                         variant='ghost'
                         size='icon-sm'
-                        aria-label={`Remove allocation ${aIdx + 1}`}
-                        className='text-red-600'
+                        aria-label={`${intl.formatMessage({
+                          id: 'pages.button.delete',
+                          defaultMessage: 'Delete',
+                        })} ${intl.formatMessage({
+                          id: 'pages.process.view.exchange.allocation',
+                          defaultMessage: 'Allocation',
+                        })} ${aIdx + 1}`}
+                        className='text-destructive hover:text-destructive'
                         onClick={() =>
                           setDraft({
                             ...draft,
@@ -1086,7 +1106,10 @@ export function ProcessExchangeViewTable({
                   <TableCell>
                     {row.quantitativeReference ? (
                       <Badge variant='secondary' className='text-[10px]'>
-                        Ref
+                        {intl.formatMessage({
+                          id: 'pages.process.view.exchange.quantitativeReference',
+                          defaultMessage: 'Quantitative reference',
+                        })}
                       </Badge>
                     ) : (
                       <span className='text-muted-foreground text-xs'>-</span>
@@ -1097,7 +1120,10 @@ export function ProcessExchangeViewTable({
                       type='button'
                       variant='ghost'
                       size='icon-sm'
-                      aria-label={`View exchange ${row['@dataSetInternalID'] ?? index}`}
+                      aria-label={`${intl.formatMessage({
+                        id: 'pages.button.view',
+                        defaultMessage: 'View',
+                      })} ${row['@dataSetInternalID'] ?? index}`}
                       onClick={() => setInspected(row)}
                     >
                       <Eye className='h-3.5 w-3.5' />

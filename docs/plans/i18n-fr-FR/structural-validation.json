@@ -3,7 +3,7 @@
   "locale": "fr-FR",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "129ae4e39345015d29187192b726b5467411aaabd6995af46fc348e079ea5326",
+    "auditedInputDigest": "7b3aad0948012d02565f6ef475c44190fefd3308e951efb0d688f38d5b2daa83",
     "validatedMessageCount": 3741,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1765,
     "highRiskMessageDigest": "5b2385d21aee7ad593203a897aa49abd5ed8a94b45d84dabce6832d1a3a62b93",
     "catalogDigest": "891413158aee9edaabff9d08f4c985e2f53dbcbff570b7ba6e2bc82d34c76761",
-    "dossierDigest": "2d5aeb02752095b6cf9038ac37a1911b5ade99e66b674242cf48d4d2ff9b69a5",
+    "dossierDigest": "27296fb6291d90d9242a0669a2ce6be4627f48392a9439c09932802395d57045",
     "typedContentDossierDigest": "381b7b7af87d349151ab51d77de2402d93629029efa5ff964e45d5e00cddf454",
-    "routeEvidenceDigest": "69476f2379889f099bc6be8677b71306737e5cb2953c9efc0d5f7b2011609238",
+    "routeEvidenceDigest": "6fcf14e3067a9fe5b84e9c7da6a42b1ccbde4b76634499cd734a9add09a8ec79",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "3eb21c4b8df42f75f2fc20f084f553367833e40c7f13c0b14f4a1b288abb6afa",
         "highRiskMessageCount": 1765,
         "highRiskMessageDigest": "5b2385d21aee7ad593203a897aa49abd5ed8a94b45d84dabce6832d1a3a62b93",
-        "dossierDigest": "2d5aeb02752095b6cf9038ac37a1911b5ade99e66b674242cf48d4d2ff9b69a5",
+        "dossierDigest": "27296fb6291d90d9242a0669a2ce6be4627f48392a9439c09932802395d57045",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "a10f2eca4a5bb2577631bce329e3e0a560272a71e162d68d4053dfb0f057c719"
+  "validationDigest": "3b5f57b8a5d8b363a84b563e5969ee319750cd97acd76193b0cf2b54c4686a51"
 }

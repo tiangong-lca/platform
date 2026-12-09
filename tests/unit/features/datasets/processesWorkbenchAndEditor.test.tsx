@@ -334,7 +334,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     );
 
     // Edit existing input exchange (triggers amountConflict banner + amount sync + flow/source picker + allocation)
-    await user.click(screen.getByRole('button', { name: 'Edit exchange 1' }));
+    await user.click(screen.getByRole('button', { name: 'Edit 1' }));
     expect(screen.getByText(/These amounts differ without a variable/i)).toBeInTheDocument();
 
     const meanInput = screen.getByLabelText(/Mean amount/i);
@@ -405,7 +405,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     await user.click(allocTargetCombos[allocTargetCombos.length - 2]);
     await user.click(await screen.findByRole('option', { name: /Main Product/i }));
     fireEvent.change(screen.getByLabelText('Allocated fraction 1'), { target: { value: '50' } });
-    await user.click(screen.getByRole('button', { name: 'Remove allocation 2' }));
+    await user.click(screen.getByRole('button', { name: 'Delete Allocation 2' }));
     await user.click(screen.getByRole('button', { name: /^Save$/i }));
     expect(mocks.toastError).toHaveBeenCalled();
 
@@ -423,11 +423,11 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
 
     // Switch to Output tab -> edit output #0 with allocation (hits isOutputExchange self-target!) -> try deleting referenced output #0
     await user.click(screen.getByRole('tab', { name: 'Output' }));
-    await user.click(screen.getByRole('button', { name: 'Edit exchange 0' }));
+    await user.click(screen.getByRole('button', { name: 'Edit 0' }));
     await user.click(screen.getByRole('button', { name: /Add product allocation/i }));
     fireEvent.change(screen.getByLabelText('Allocated fraction 1'), { target: { value: '100' } });
     await user.click(screen.getByRole('button', { name: /^Save$/i }));
-    await user.click(screen.getByRole('button', { name: 'Delete exchange 0' }));
+    await user.click(screen.getByRole('button', { name: 'Delete 0' }));
     expect(mocks.toastError).toHaveBeenCalledTimes(2);
 
     // Create new exchange in Output tab -> close via Escape -> reopen & save with empty flow
@@ -445,7 +445,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
 
     // Batch allocation on Input tab (mode switch + target change + cancel + Escape + valid/invalid)
     await user.click(screen.getByRole('tab', { name: 'Input' }));
-    const cb1 = screen.getByRole('checkbox', { name: 'Select exchange 1' });
+    const cb1 = screen.getByRole('checkbox', { name: 'Select 1' });
     await user.click(cb1);
     await user.click(cb1); // unselect branch
     await user.click(cb1);
@@ -475,8 +475,8 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     );
 
     // Select exchange #1 before deleting it so selectedIds filter callback runs too
-    await user.click(screen.getByRole('checkbox', { name: 'Select exchange 1' }));
-    await user.click(screen.getByRole('button', { name: 'Delete exchange 1' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Select 1' }));
+    await user.click(screen.getByRole('button', { name: 'Delete 1' }));
     expect(exchanges.some((e) => e['@dataSetInternalID'] === '1')).toBe(false);
 
     rerender(
@@ -510,12 +510,12 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
         </AppIntlProvider>
       </MemoryRouter>,
     );
-    await user.click(screen.getByRole('button', { name: 'Edit exchange 0' }));
+    await user.click(screen.getByRole('button', { name: 'Edit 0' }));
     await user.click(screen.getByRole('button', { name: /Add product allocation/i }));
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('button', { name: 'Edit exchange 1' }));
+    await user.click(screen.getByRole('button', { name: 'Edit 1' }));
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('button', { name: 'Delete exchange 0' }));
+    await user.click(screen.getByRole('button', { name: 'Delete 0' }));
 
     // View table (empty + populated + undefined direction + inspect dialog + close via Escape)
     unmount();
@@ -540,10 +540,10 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
         lang='en'
       />,
     );
-    await user.click(view.getByRole('button', { name: 'View exchange 0' }));
+    await user.click(view.getByRole('button', { name: 'View 0' }));
     await user.keyboard('{Escape}');
     await user.click(view.getByRole('tab', { name: 'Output' }));
-    await user.click(view.getByRole('button', { name: 'View exchange 0' }));
+    await user.click(view.getByRole('button', { name: 'View 0' }));
     expect(view.getByText(/View Exchange/i)).toBeInTheDocument();
     await user.keyboard('{Escape}');
   });

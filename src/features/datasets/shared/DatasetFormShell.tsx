@@ -244,7 +244,10 @@ export function DatasetFormShell({
                       {tab.badge}
                       {tab.hasError && (
                         <span
-                          aria-label='validation-error'
+                          aria-label={intl.formatMessage({
+                            id: 'pages.validationIssues.modal.title',
+                            defaultMessage: 'Validation issues',
+                          })}
                           className='bg-destructive inline-block size-2 rounded-full'
                         />
                       )}
@@ -304,18 +307,21 @@ export function DatasetFormShell({
               bodySkeleton
             ) : (
               <Tabs value={activeTab} onValueChange={onTabChange} className='flex flex-col gap-4'>
-                <TabsList className='border-border flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-none border-b bg-transparent p-0 [scrollbar-width:none]'>
+                <TabsList className='border-border flex h-auto w-full flex-wrap justify-start gap-x-1 gap-y-0.5 rounded-none border-b bg-transparent p-0'>
                   {tabs.map((tab) => (
                     <TabsTrigger
                       key={tab.id}
                       value={tab.id}
-                      className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none gap-1.5 rounded-none border-b-2 border-transparent px-3 py-2 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
+                      className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none gap-1.5 rounded-none border-b-2 border-transparent px-3 py-1.5 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
                     >
                       {tab.label}
                       {tab.badge}
                       {tab.hasError && (
                         <span
-                          aria-label='validation-error'
+                          aria-label={intl.formatMessage({
+                            id: 'pages.validationIssues.modal.title',
+                            defaultMessage: 'Validation issues',
+                          })}
                           className='bg-destructive inline-block size-2 rounded-full'
                         />
                       )}
@@ -461,12 +467,12 @@ export function DatasetViewShell({
     </div>
   ) : (
     <Tabs value={activeTab} onValueChange={onTabChange} className='flex flex-col gap-4'>
-      <TabsList className='border-border flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-none border-b bg-transparent p-0 [scrollbar-width:none]'>
+      <TabsList className='border-border flex h-auto w-full flex-wrap justify-start gap-x-1 gap-y-0.5 rounded-none border-b bg-transparent p-0'>
         {tabs.map((tab) => (
           <TabsTrigger
             key={tab.id}
             value={tab.id}
-            className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none rounded-none border-b-2 border-transparent px-3 py-2 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
+            className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none rounded-none border-b-2 border-transparent px-3 py-1.5 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
           >
             {tab.label}
           </TabsTrigger>

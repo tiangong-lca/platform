@@ -102,7 +102,10 @@ function SortableTeamRow({
             <button
               type='button'
               className='text-muted-foreground hover:text-foreground cursor-grab'
-              aria-label={`Drag team ${team.id}`}
+              aria-label={`${intl.formatMessage({
+                id: 'component.allTeams.table.rank',
+                defaultMessage: 'Rank',
+              })} ${team.id}`}
               {...attributes}
               {...listeners}
             >
@@ -458,7 +461,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
         </DndContext>
       </div>
 
-      <div className='flex items-center justify-between text-xs'>
+      <div className='flex items-center justify-between text-sm'>
         <span className='text-muted-foreground tabular-nums'>{`${total} · ${page} / ${totalPages}`}</span>
         <div className='flex items-center gap-2'>
           <Button

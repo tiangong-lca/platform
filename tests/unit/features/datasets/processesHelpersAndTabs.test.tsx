@@ -468,7 +468,7 @@ describe('ProcessReviewComplianceTabs', () => {
     const { rerender } = wrap(
       <ValidationReviewFormSection reviews={currentReviews} onChange={onChange} />,
     );
-    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.getByText('No records found')).toBeInTheDocument();
 
     // Add 2 reviews so map non-matching index branches execute too
     await user.click(screen.getByRole('button', { name: /Add/i }));
@@ -610,9 +610,9 @@ describe('ProcessReviewComplianceTabs', () => {
     await user.click(clearBtns[1]);
 
     // Remove scope, DQI, and review
-    await user.click(screen.getByRole('button', { name: 'Remove scope 1' }));
-    await user.click(screen.getByRole('button', { name: 'Remove indicator 1' }));
-    await user.click(screen.getByRole('button', { name: 'Remove review 1' }));
+    await user.click(screen.getByRole('button', { name: 'Delete Scope 1' }));
+    await user.click(screen.getByRole('button', { name: 'Delete Data quality indicators 1' }));
+    await user.click(screen.getByRole('button', { name: 'Delete Review 1' }));
 
     // Disabled render (with missing nested review fields to cover ?? '' defaults)
     rerender(
@@ -629,7 +629,7 @@ describe('ProcessReviewComplianceTabs', () => {
         />
       </AppIntlProvider>,
     );
-    expect(screen.queryByRole('button', { name: 'Remove review 1' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete Review 1' })).not.toBeInTheDocument();
   });
 
   it('handles review report downloads and view sections', async () => {
@@ -679,7 +679,7 @@ describe('ProcessReviewComplianceTabs', () => {
 
     // View sections: empty + populated (including array refs, unknown option fallback, download button)
     const { rerender } = wrap(<ValidationReviewViewSection reviews={undefined} lang='en' />);
-    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.getByText('No records found')).toBeInTheDocument();
 
     rerender(
       <AppIntlProvider>
@@ -764,7 +764,7 @@ describe('ProcessReviewComplianceTabs', () => {
     }
 
     await user.click(screen.getByRole('button', { name: /Clear/i }));
-    await user.click(screen.getByRole('button', { name: 'Remove compliance 1' }));
+    await user.click(screen.getByRole('button', { name: 'Delete Compliance 1' }));
 
     // Disabled render
     rerender(
@@ -776,11 +776,11 @@ describe('ProcessReviewComplianceTabs', () => {
         />
       </AppIntlProvider>,
     );
-    expect(screen.queryByRole('button', { name: 'Remove compliance 1' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete Compliance 1' })).not.toBeInTheDocument();
 
     // Compliance view section: empty + populated
     const view = wrap(<ProcessComplianceViewSection compliances={undefined} />);
-    expect(view.getAllByText('-').length).toBeGreaterThan(0);
+    expect(view.getAllByText('No records found').length).toBeGreaterThan(0);
     view.rerender(
       <AppIntlProvider>
         <ProcessComplianceViewSection

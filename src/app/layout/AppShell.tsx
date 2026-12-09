@@ -199,7 +199,7 @@ function SidebarLinks({
 
 function topNavLinkClass(isActive: boolean, isAtlas: boolean): string {
   return cn(
-    'flex h-14 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2 text-sm font-medium whitespace-nowrap transition-colors xl:px-3',
+    'flex h-14 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2 text-sm font-medium whitespace-nowrap transition-colors xl:px-2.5 2xl:px-3',
     isActive
       ? isAtlas
         ? 'border-[#e8bc47] text-white'
@@ -355,16 +355,16 @@ export function AppShell() {
 
           <Link
             to='/welcome'
-            className='tg-global-header-logo flex shrink-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 lg:min-w-60 lg:pr-3 lg:pl-4'
+            className='tg-global-header-logo flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 lg:min-w-60 lg:shrink-0 lg:pr-3 lg:pl-4'
           >
             <img
               src={brandTheme.logo}
               alt={appTitle}
               width={28}
               height={28}
-              className='h-7 w-7 object-contain'
+              className='h-7 w-7 shrink-0 object-contain'
             />
-            <span className='font-heading text-base font-semibold tracking-tight whitespace-nowrap'>
+            <span className='font-heading truncate text-base font-semibold tracking-tight'>
               {appTitle}
             </span>
           </Link>
@@ -566,16 +566,18 @@ export function AppShell() {
         {activeScope && (
           <aside
             className={cn(
-              'bg-sidebar border-sidebar-border hidden shrink-0 flex-col justify-between border-r p-3 transition-[width] duration-150 lg:flex',
+              'bg-sidebar border-sidebar-border hidden shrink-0 flex-col justify-between border-r p-3 transition-[width] duration-150 lg:sticky lg:top-14 lg:flex lg:h-[calc(100dvh-3.5rem)]',
               sidebarCollapsed ? 'w-16' : 'w-60',
             )}
           >
-            <SidebarLinks
-              scope={activeScope}
-              activeObject={activeObject}
-              search={location.search}
-              collapsed={sidebarCollapsed}
-            />
+            <div className='min-h-0 flex-1 overflow-y-auto'>
+              <SidebarLinks
+                scope={activeScope}
+                activeObject={activeObject}
+                search={location.search}
+                collapsed={sidebarCollapsed}
+              />
+            </div>
             <div className='border-sidebar-border mt-4 border-t pt-2'>
               <ActionTooltip
                 side='right'

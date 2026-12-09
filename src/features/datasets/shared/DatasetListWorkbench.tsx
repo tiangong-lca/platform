@@ -612,7 +612,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
               onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}
             >
               <SelectTrigger
-                className='h-9 w-32 shrink-0 2xl:w-36'
+                className='h-9 w-auto min-w-[7rem] max-w-[14rem] shrink-0'
                 aria-label={intl.formatMessage({
                   id: 'pages.search.mode',
                   defaultMessage: 'Search mode',
@@ -667,7 +667,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                   }}
                 >
                   <SelectTrigger
-                    className='h-9 w-36 2xl:w-44'
+                    className='h-9 w-auto min-w-[9.5rem] max-w-[16rem] shrink-0'
                     aria-label={intl.formatMessage({
                       id: 'pages.table.filter.all.workflowStatus',
                       defaultMessage: 'All workflow statuses',

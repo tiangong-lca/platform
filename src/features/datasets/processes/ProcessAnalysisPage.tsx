@@ -628,7 +628,7 @@ export function ProcessAnalysisPage() {
             }}
           >
             <SelectTrigger
-              className='h-9 w-[200px] text-xs'
+              className='h-9 w-auto min-w-[12rem] max-w-[20rem] shrink-0'
               aria-label={intl.formatMessage({
                 id: 'pages.process.lca.page.dataScope.label',
                 defaultMessage: 'Data scope',
@@ -702,7 +702,7 @@ export function ProcessAnalysisPage() {
         <CardContent className='space-y-3'>
           <div className='flex flex-wrap items-center justify-between gap-2'>
             <Input
-              className='h-8 max-w-sm text-xs'
+              className='max-w-sm'
               aria-label={intl.formatMessage({
                 id: 'pages.process.lca.page.processes.searchLabel',
                 defaultMessage: 'Process search',
@@ -811,7 +811,10 @@ export function ProcessAnalysisPage() {
                     <TableRow key={opt.selectionKey}>
                       <TableCell>
                         <Checkbox
-                          aria-label={`Select process ${opt.name}`}
+                          aria-label={`${intl.formatMessage({
+                            id: 'pages.button.select',
+                            defaultMessage: 'Select',
+                          })} ${opt.name}`}
                           checked={selectedProcessIds.includes(opt.value)}
                           onCheckedChange={(checked) =>
                             toggleProcessSelection(opt.value, Boolean(checked))
@@ -878,7 +881,7 @@ export function ProcessAnalysisPage() {
           <Card>
             <CardContent className='flex flex-row flex-wrap items-end gap-3'>
               <div className='min-w-[240px] flex-1 space-y-1.5'>
-                <Label className='text-xs'>
+                <Label>
                   {intl.formatMessage({
                     id: 'pages.process.lca.page.profile.field.process',
                     defaultMessage: 'Process',
@@ -886,7 +889,6 @@ export function ProcessAnalysisPage() {
                 </Label>
                 <Select value={singleProcessId} onValueChange={setSingleProcessId}>
                   <SelectTrigger
-                    className='h-8 text-xs'
                     aria-label={intl.formatMessage({
                       id: 'pages.validationIssues.datasetType.process',
                       defaultMessage: 'Process',
@@ -903,7 +905,7 @@ export function ProcessAnalysisPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button type='button' size='sm' disabled={running} onClick={() => void runProfile()}>
+              <Button type='button' disabled={running} onClick={() => void runProfile()}>
                 <Play className='mr-1.5 h-3.5 w-3.5' />
                 {intl.formatMessage({
                   id: 'pages.process.lca.page.profile.action.run',
@@ -955,7 +957,7 @@ export function ProcessAnalysisPage() {
           <Card>
             <CardContent className='flex flex-row flex-wrap items-end gap-3'>
               <div className='min-w-[260px] flex-1 space-y-1.5'>
-                <Label className='text-xs'>
+                <Label>
                   {intl.formatMessage({
                     id: 'pages.process.lca.analysis.field.impact',
                     defaultMessage: 'Impact category',
@@ -963,7 +965,6 @@ export function ProcessAnalysisPage() {
                 </Label>
                 <Select value={impactId} onValueChange={setImpactId}>
                   <SelectTrigger
-                    className='h-8 text-xs'
                     aria-label={intl.formatMessage({
                       id: 'pages.process.lca.analysis.field.impact',
                       defaultMessage: 'Impact category',
@@ -980,7 +981,7 @@ export function ProcessAnalysisPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button type='button' size='sm' disabled={running} onClick={() => void runCompare()}>
+              <Button type='button' disabled={running} onClick={() => void runCompare()}>
                 <Play className='mr-1.5 h-3.5 w-3.5' />
                 {intl.formatMessage({
                   id: 'pages.process.lca.analysis.action.run',
@@ -1121,7 +1122,7 @@ export function ProcessAnalysisPage() {
           <Card>
             <CardContent className='flex flex-row flex-wrap items-end gap-3'>
               <div className='min-w-[220px] flex-1 space-y-1.5'>
-                <Label className='text-xs'>
+                <Label>
                   {intl.formatMessage({
                     id: 'pages.process.lca.analysis.field.impact',
                     defaultMessage: 'Impact category',
@@ -1129,7 +1130,6 @@ export function ProcessAnalysisPage() {
                 </Label>
                 <Select value={impactId} onValueChange={setImpactId}>
                   <SelectTrigger
-                    className='h-8 text-xs'
                     aria-label={intl.formatMessage({
                       id: 'pages.process.lca.analysis.field.impact',
                       defaultMessage: 'Impact category',
@@ -1147,7 +1147,7 @@ export function ProcessAnalysisPage() {
                 </Select>
               </div>
               <div className='w-[180px] space-y-1.5'>
-                <Label className='text-xs'>
+                <Label>
                   {intl.formatMessage({
                     id: 'pages.process.lca.page.grouped.groupBy.label',
                     defaultMessage: 'Group by',
@@ -1158,7 +1158,6 @@ export function ProcessAnalysisPage() {
                   onValueChange={(next) => setGroupBy(next as LcaGroupedResultBy)}
                 >
                   <SelectTrigger
-                    className='h-8 text-xs'
                     aria-label={intl.formatMessage({
                       id: 'pages.process.lca.page.grouped.groupBy.label',
                       defaultMessage: 'Group by',
@@ -1194,7 +1193,7 @@ export function ProcessAnalysisPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button type='button' size='sm' disabled={running} onClick={() => void runGrouped()}>
+              <Button type='button' disabled={running} onClick={() => void runGrouped()}>
                 <Play className='mr-1.5 h-3.5 w-3.5' />
                 {intl.formatMessage({
                   id: 'pages.process.lca.page.grouped.action.run',
@@ -1307,7 +1306,7 @@ export function ProcessAnalysisPage() {
             <CardContent className='space-y-3'>
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
                 <div className='space-y-1.5'>
-                  <Label className='text-xs'>
+                  <Label>
                     {intl.formatMessage({
                       id: 'pages.process.lca.page.path.field.process',
                       defaultMessage: 'Root process',
@@ -1315,7 +1314,6 @@ export function ProcessAnalysisPage() {
                   </Label>
                   <Select value={singleProcessId} onValueChange={setSingleProcessId}>
                     <SelectTrigger
-                      className='h-8 text-xs'
                       aria-label={intl.formatMessage({
                         id: 'pages.validationIssues.datasetType.process',
                         defaultMessage: 'Process',
@@ -1333,7 +1331,7 @@ export function ProcessAnalysisPage() {
                   </Select>
                 </div>
                 <div className='space-y-1.5'>
-                  <Label className='text-xs'>
+                  <Label>
                     {intl.formatMessage({
                       id: 'pages.process.lca.analysis.field.impact',
                       defaultMessage: 'Impact category',
@@ -1341,7 +1339,6 @@ export function ProcessAnalysisPage() {
                   </Label>
                   <Select value={impactId} onValueChange={setImpactId}>
                     <SelectTrigger
-                      className='h-8 text-xs'
                       aria-label={intl.formatMessage({
                         id: 'pages.process.lca.analysis.field.impact',
                         defaultMessage: 'Impact category',
@@ -1359,7 +1356,7 @@ export function ProcessAnalysisPage() {
                   </Select>
                 </div>
                 <div className='space-y-1.5'>
-                  <Label htmlFor='path-amount' className='text-xs'>
+                  <Label htmlFor='path-amount'>
                     {intl.formatMessage({
                       id: 'pages.process.lca.page.path.field.amount',
                       defaultMessage: 'Demand amount',
@@ -1367,7 +1364,6 @@ export function ProcessAnalysisPage() {
                   </Label>
                   <Input
                     id='path-amount'
-                    className='h-8 text-xs'
                     value={pathAmount}
                     onChange={(e) => setPathAmount(e.target.value)}
                   />
@@ -1375,8 +1371,8 @@ export function ProcessAnalysisPage() {
               </div>
 
               <div className='grid grid-cols-2 gap-3 sm:grid-cols-5'>
-                <div className='space-y-1'>
-                  <Label htmlFor='path-max-depth' className='text-[11px]'>
+                <div className='space-y-1.5'>
+                  <Label htmlFor='path-max-depth'>
                     {intl.formatMessage({
                       id: 'pages.process.lca.page.path.field.maxDepth',
                       defaultMessage: 'Max depth',
@@ -1384,13 +1380,12 @@ export function ProcessAnalysisPage() {
                   </Label>
                   <Input
                     id='path-max-depth'
-                    className='h-8 text-xs'
                     value={maxDepth}
                     onChange={(e) => setMaxDepth(e.target.value)}
                   />
                 </div>
-                <div className='space-y-1'>
-                  <Label htmlFor='path-top-k' className='text-[11px]'>
+                <div className='space-y-1.5'>
+                  <Label htmlFor='path-top-k'>
                     {intl.formatMessage({
                       id: 'pages.process.lca.page.path.field.topKChildren',
                       defaultMessage: 'Top-K children',
@@ -1398,13 +1393,12 @@ export function ProcessAnalysisPage() {
                   </Label>
                   <Input
                     id='path-top-k'
-                    className='h-8 text-xs'
                     value={topKChildren}
                     onChange={(e) => setTopKChildren(e.target.value)}
                   />
                 </div>
-                <div className='space-y-1'>
-                  <Label htmlFor='path-cutoff' className='text-[11px]'>
+                <div className='space-y-1.5'>
+                  <Label htmlFor='path-cutoff'>
                     {intl.formatMessage({
                       id: 'pages.process.lca.page.path.field.cutoffShare',
                       defaultMessage: 'Cutoff share',
@@ -1412,13 +1406,12 @@ export function ProcessAnalysisPage() {
                   </Label>
                   <Input
                     id='path-cutoff'
-                    className='h-8 text-xs'
                     value={cutoffShare}
                     onChange={(e) => setCutoffShare(e.target.value)}
                   />
                 </div>
-                <div className='space-y-1'>
-                  <Label htmlFor='path-max-nodes' className='text-[11px]'>
+                <div className='space-y-1.5'>
+                  <Label htmlFor='path-max-nodes'>
                     {intl.formatMessage({
                       id: 'pages.process.lca.page.path.field.maxNodes',
                       defaultMessage: 'Max nodes',
@@ -1426,7 +1419,6 @@ export function ProcessAnalysisPage() {
                   </Label>
                   <Input
                     id='path-max-nodes'
-                    className='h-8 text-xs'
                     value={maxNodes}
                     onChange={(e) => setMaxNodes(e.target.value)}
                   />
@@ -1434,7 +1426,6 @@ export function ProcessAnalysisPage() {
                 <div className='flex items-end'>
                   <Button
                     type='button'
-                    size='sm'
                     className='w-full'
                     disabled={running}
                     onClick={() => void runContributionPath()}

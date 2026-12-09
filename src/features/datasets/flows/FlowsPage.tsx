@@ -51,7 +51,7 @@ export function FlowsPage() {
           const text = formatCellText(row.original.name);
           return (
             <div
-              className='line-clamp-2 max-w-[180px] leading-snug font-medium xl:max-w-[230px] 2xl:max-w-[360px]'
+              className='line-clamp-2 max-w-[145px] leading-snug font-medium xl:max-w-[230px] 2xl:max-w-[360px]'
               title={text}
             >
               {text}
@@ -77,7 +77,7 @@ export function FlowsPage() {
           const text = formatCellText(row.original.classification);
           return (
             <span
-              className='text-muted-foreground line-clamp-2 max-w-[130px] text-xs leading-snug xl:max-w-[165px] 2xl:max-w-[220px]'
+              className='text-muted-foreground line-clamp-2 min-w-[84px] max-w-[110px] text-xs leading-snug xl:max-w-[165px] 2xl:max-w-[220px]'
               title={text}
             >
               {text}
@@ -207,7 +207,7 @@ export function FlowsPage() {
       extraFilter={
         <Select value={flowTypeFilter} onValueChange={setFlowTypeFilter}>
           <SelectTrigger
-            className='h-9 w-36 2xl:w-44'
+            className='h-9 w-auto min-w-[8.5rem] max-w-[15rem] shrink-0'
             aria-label={intl.formatMessage({
               id: 'pages.flow.flowType',
               defaultMessage: 'Flow type',
