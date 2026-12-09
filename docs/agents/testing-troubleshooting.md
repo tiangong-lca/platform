@@ -43,9 +43,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Reviewed routing artifact diagnostics and the production consent bridge readback.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: c4a27f23451560a07ddd39857a7f5528cb145a2e
+lastReviewedNote: 'Platform #1641: reviewed focused review-suite and locale-artifact recovery plus the actual missing-review diagnostics; serial Umi execution and governed-document review remain the applicable recovery paths.'
 ---
 
 # Testing Troubleshooting

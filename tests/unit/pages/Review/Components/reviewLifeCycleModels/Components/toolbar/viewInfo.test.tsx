@@ -135,6 +135,44 @@ jest.mock('@/pages/Review/Components/RejectReview', () => ({
   },
 }));
 
+const mockLoadEligiblePendingLinkedReferences = jest.fn();
+const mockSubmitLinkedReferenceDecisions = jest.fn();
+let mockApproveModalProps: any = null;
+jest.mock('@/pages/Review/Components/LinkedReferenceDecision', () => {
+  const actual = jest.requireActual('@/pages/Review/Components/LinkedReferenceDecision');
+  return {
+    __esModule: true,
+    loadEligiblePendingLinkedReferences: (...args: any[]) =>
+      mockLoadEligiblePendingLinkedReferences(...args),
+    submitLinkedReferenceDecisions: (...args: any[]) => mockSubmitLinkedReferenceDecisions(...args),
+    notifyLinkedReviewDecisionResult: actual.notifyLinkedReviewDecisionResult,
+    LinkedReferenceApproveModal: (props: any) => {
+      mockApproveModalProps = props;
+      if (!props.open) return null;
+      return (
+        <div
+          data-testid='linked-approve-modal'
+          data-error={String(props.loadError)}
+          data-selected={props.selectedIds.join(',')}
+        >
+          <button type='button' onClick={() => props.onSelectionChange(['ref-2'])}>
+            select-linked-approve
+          </button>
+          <button type='button' onClick={props.onRetry}>
+            retry-linked-approve
+          </button>
+          <button type='button' onClick={props.onCancel}>
+            cancel-linked-approve
+          </button>
+          <button type='button' onClick={props.onConfirm}>
+            confirm-linked-approve
+          </button>
+        </div>
+      );
+    },
+  };
+});
+
 jest.mock('@/style/custom.less', () => ({
   __esModule: true,
   default: { footer_right: 'footer-right' },
@@ -212,6 +250,7 @@ jest.mock('antd', () => {
   const message = {
     success: jest.fn(),
     error: jest.fn(),
+    warning: jest.fn(),
   };
 
   const App = { useApp: () => ({ message }) };
@@ -446,6 +485,9 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     proFormApi = null;
     mockRejectHandler = null;
     mockTemporarySaveHandler = null;
+    mockApproveModalProps = null;
+    mockLoadEligiblePendingLinkedReferences.mockResolvedValue({ items: [], error: false });
+    mockSubmitLinkedReferenceDecisions.mockResolvedValue({ status: 'none' });
     mockGetUserDetail.mockResolvedValue({
       data: {
         contact: {
@@ -1108,5 +1150,153 @@ describe('ReviewLifeCycleModelToolbarViewInfo', () => {
     expect(screen.queryByRole('button', { name: /^Cancel$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Temporary Save' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Submit Review$/i })).not.toBeInTheDocument();
+  });
+
+  it('rejects selected linked references after rejecting the lifecycle model', async () => {
+    mockSubmitLinkedReferenceDecisions.mockResolvedValueOnce({ status: 'success', succeeded: 2 });
+    const { actionRef, onReviewComplete } = renderComponent();
+
+    await userEvent.click(screen.getByRole('button', { name: /info/i }));
+    await waitFor(() => expect(mockRejectHandler).not.toBeNull());
+
+    await act(async () => {
+      await mockRejectHandler('Reject model with refs', ['ref-1', 'ref-2']);
+    });
+
+    expect(mockSubmitLinkedReferenceDecisions).toHaveBeenCalledWith(
+      ['ref-1', 'ref-2'],
+      'reject',
+      'Reject model with refs',
+    );
+    expect(mockMessage.success).toHaveBeenCalledWith(
+      'Rejected the current task and 2 linked datasets.',
+    );
+    expect(onReviewComplete).toHaveBeenCalled();
+    expect(actionRef.current.reload).toHaveBeenCalled();
+  });
+
+  it('opens the linked-reference confirmation modal on model approve and supports retry, selection, cancel, duplicate guard, and error handling', async () => {
+    mockLoadEligiblePendingLinkedReferences
+      .mockResolvedValueOnce({ items: [], error: true })
+      .mockResolvedValueOnce({
+        items: [
+          { reviewId: 'ref-1', targetTable: 'processes', dataVersion: '01.00.000', name: 'Proc 1' },
+          { reviewId: 'ref-2', targetTable: 'flows', dataVersion: '01.00.000', name: 'Flow 2' },
+        ],
+        error: false,
+      })
+      .mockResolvedValueOnce({
+        items: [
+          { reviewId: 'ref-1', targetTable: 'processes', dataVersion: '01.00.000', name: 'Proc 1' },
+        ],
+        error: false,
+      })
+      .mockResolvedValueOnce({
+        items: [
+          { reviewId: 'ref-1', targetTable: 'processes', dataVersion: '01.00.000', name: 'Proc 1' },
+        ],
+        error: false,
+      });
+    mockSubmitLinkedReferenceDecisions.mockResolvedValueOnce({ status: 'success', succeeded: 1 });
+
+    const { actionRef, onReviewComplete } = renderComponent();
+    await userEvent.click(screen.getByRole('button', { name: /info/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('linked-approve-modal')).toHaveAttribute('data-error', 'true'),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'retry-linked-approve' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('linked-approve-modal')).toHaveAttribute(
+        'data-selected',
+        'ref-1,ref-2',
+      ),
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'select-linked-approve' }));
+    expect(screen.getByTestId('linked-approve-modal')).toHaveAttribute('data-selected', 'ref-2');
+
+    await userEvent.click(screen.getByRole('button', { name: 'confirm-linked-approve' }));
+    await waitFor(() => expect(mockSubmitReviewCommentApi).toHaveBeenCalledTimes(1));
+    expect(mockSubmitLinkedReferenceDecisions).toHaveBeenCalledWith(['ref-2'], 'approve');
+    expect(mockMessage.success).toHaveBeenCalledWith(
+      'Review submitted for the current task and 1 linked datasets.',
+    );
+    expect(onReviewComplete).toHaveBeenCalled();
+    expect(actionRef.current.reload).toHaveBeenCalled();
+
+    // Reopen drawer to exercise cancel, duplicate confirm guard, and confirm failure.
+    await userEvent.click(screen.getByRole('button', { name: /info/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
+    await waitFor(() => expect(screen.getByTestId('linked-approve-modal')).toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole('button', { name: 'cancel-linked-approve' }));
+    expect(screen.queryByTestId('linked-approve-modal')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
+    await waitFor(() => expect(screen.getByTestId('linked-approve-modal')).toBeInTheDocument());
+
+    let resolveSubmit: (value: any) => void = () => {};
+    mockSubmitReviewCommentApi.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveSubmit = resolve;
+        }),
+    );
+
+    await act(async () => {
+      void mockApproveModalProps.onConfirm();
+      void mockApproveModalProps.onConfirm();
+    });
+    expect(mockSubmitReviewCommentApi).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      resolveSubmit({ data: [], error: new Error('model confirm failed') });
+    });
+    expect(mockMessage.error).toHaveBeenCalledWith('Action failed');
+  });
+
+  it('ignores stale model approve-modal linked-reference retry responses after cancel', async () => {
+    let resolveRetry: (value: any) => void = () => {};
+    mockLoadEligiblePendingLinkedReferences
+      .mockResolvedValueOnce({ items: [], error: true })
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveRetry = resolve;
+          }),
+      );
+
+    renderComponent();
+    await userEvent.click(screen.getByRole('button', { name: /info/i }));
+    await userEvent.click(screen.getByRole('button', { name: /^Submit Review$/i }));
+    await waitFor(() =>
+      expect(screen.getByTestId('linked-approve-modal')).toHaveAttribute('data-error', 'true'),
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'retry-linked-approve' }));
+    await userEvent.click(screen.getByRole('button', { name: 'cancel-linked-approve' }));
+    expect(screen.queryByTestId('linked-approve-modal')).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolveRetry({
+        items: [
+          {
+            reviewId: 'ref-stale',
+            targetTable: 'processes',
+            dataVersion: '01.00.000',
+            name: 'Stale Proc',
+          },
+        ],
+        error: false,
+      });
+    });
+
+    expect(screen.queryByTestId('linked-approve-modal')).not.toBeInTheDocument();
+    expect(mockApproveModalProps.items).toEqual([]);
+    expect(mockApproveModalProps.selectedIds).toEqual([]);
+    expect(mockApproveModalProps.loading).toBe(false);
+    expect(mockApproveModalProps.loadError).toBe(false);
   });
 });

@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "8c38ba1f7cd8b57caa89cf12c08238c2ac7ab0c05f289cbabc0090c77a17ab63",
+    "auditedInputDigest": "fb355e2a73f18eebee045ae8a05480166066724d5f662571a2d2e422e94234e9",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -69,13 +69,13 @@
   "summary": {
     "localeCount": 4,
     "localeLeafModuleCounts": { "en-US": 31, "zh-CN": 31, "de-DE": 31, "fr-FR": 31 },
-    "localeUniqueKeyCounts": { "en-US": 3705, "zh-CN": 3705, "de-DE": 3705, "fr-FR": 3705 },
-    "canonicalCandidateKeyCount": 3705,
-    "activeStaticKeyCount": 2474,
+    "localeUniqueKeyCounts": { "en-US": 3719, "zh-CN": 3719, "de-DE": 3719, "fr-FR": 3719 },
+    "canonicalCandidateKeyCount": 3719,
+    "activeStaticKeyCount": 2489,
     "activeDynamicKeyCount": 323,
-    "reservedKeyCount": 908,
-    "productionSourceFileCount": 546,
-    "literalReferenceCount": 4524,
+    "reservedKeyCount": 907,
+    "productionSourceFileCount": 547,
+    "literalReferenceCount": 4541,
     "dynamicCallsiteCount": 38,
     "dynamicCallsiteSummaryCount": 38,
     "registeredDynamicCallsiteCount": 38,
@@ -17991,7 +17991,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 98,
+          "line": 139,
           "column": 18,
           "symbol": "RejectReview",
           "defaultMessage": "Reject",
@@ -18006,7 +18006,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 98,
+              "line": 139,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -18074,7 +18074,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 83,
+          "line": 124,
           "column": 9,
           "symbol": "handleOk",
           "defaultMessage": "Failed to reject, please try again!",
@@ -18083,7 +18083,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1716,
+          "line": 1730,
           "column": 9,
           "symbol": "handleReject",
           "defaultMessage": "Failed to reject, please try again!",
@@ -18092,7 +18092,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 455,
+          "line": 469,
           "column": 9,
           "symbol": "handleReject",
           "defaultMessage": "Failed to reject, please try again!",
@@ -18107,19 +18107,19 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 83,
+              "line": 124,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1716,
+              "line": 1730,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 455,
+              "line": 469,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -18185,9 +18185,18 @@
       },
       "references": [
         {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 398,
+          "column": 19,
+          "symbol": "LinkedReferenceApproveModal",
+          "defaultMessage": "Cancel",
+          "defaultMessageExpression": null
+        },
+        {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 141,
+          "line": 183,
           "column": 11,
           "symbol": "RejectReview",
           "defaultMessage": "Cancel",
@@ -18201,8 +18210,14 @@
           "placeholders": [],
           "locations": [
             {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 398,
+              "column": 19,
+              "kind": "formatMessage"
+            },
+            {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 141,
+              "line": 183,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -18270,7 +18285,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 135,
+          "line": 177,
           "column": 11,
           "symbol": "RejectReview",
           "defaultMessage": "Confirm Reject",
@@ -18285,7 +18300,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 135,
+              "line": 177,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -18353,7 +18368,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 121,
+          "line": 162,
           "column": 11,
           "symbol": "RejectReview",
           "defaultMessage": "Reject Review",
@@ -18377,7 +18392,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 121,
+              "line": 162,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -18460,7 +18475,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 149,
+          "line": 191,
           "column": 15,
           "symbol": "RejectReview",
           "defaultMessage": "Reject Reason",
@@ -18490,7 +18505,7 @@
             },
             {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 149,
+              "line": 191,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -18564,7 +18579,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 168,
+          "line": 210,
           "column": 19,
           "symbol": "RejectReview",
           "defaultMessage": "Reject reason cannot exceed 1000 characters!",
@@ -18579,7 +18594,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 168,
+              "line": 210,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -18647,7 +18662,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 178,
+          "line": 220,
           "column": 28,
           "symbol": "RejectReview",
           "defaultMessage": "Please provide detailed reasons for rejection so that the submitter can understand what needs to be modified...",
@@ -18662,7 +18677,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 178,
+              "line": 220,
               "column": 28,
               "kind": "formatMessage"
             }
@@ -18730,7 +18745,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 159,
+          "line": 201,
           "column": 19,
           "symbol": "RejectReview",
           "defaultMessage": "Please enter the reject reason!",
@@ -18745,7 +18760,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 159,
+              "line": 201,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -18812,28 +18827,19 @@
       "references": [
         {
           "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 126,
+          "column": 11,
+          "symbol": "notifyLinkedReviewDecisionResult",
+          "defaultMessage": "Rejected successfully!",
+          "defaultMessageExpression": null
+        },
+        {
+          "kind": "formatMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 73,
+          "line": 114,
           "column": 9,
           "symbol": "handleOk",
-          "defaultMessage": "Rejected successfully!",
-          "defaultMessageExpression": null
-        },
-        {
-          "kind": "formatMessage",
-          "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1705,
-          "column": 9,
-          "symbol": "handleReject",
-          "defaultMessage": "Rejected successfully!",
-          "defaultMessageExpression": null
-        },
-        {
-          "kind": "formatMessage",
-          "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 444,
-          "column": 9,
-          "symbol": "handleReject",
           "defaultMessage": "Rejected successfully!",
           "defaultMessageExpression": null
         }
@@ -18845,20 +18851,14 @@
           "placeholders": [],
           "locations": [
             {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 126,
+              "column": 11,
+              "kind": "formatMessage"
+            },
+            {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 73,
-              "column": 9,
-              "kind": "formatMessage"
-            },
-            {
-              "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1705,
-              "column": 9,
-              "kind": "formatMessage"
-            },
-            {
-              "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 444,
+              "line": 114,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -49645,7 +49645,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1678,
+          "line": 1692,
           "column": 9,
           "symbol": "temporarySave",
           "defaultMessage": "Action failed",
@@ -49654,7 +49654,16 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1926,
+          "line": 1791,
+          "column": 9,
+          "symbol": "handleConfirmApprove",
+          "defaultMessage": "Action failed",
+          "defaultMessageExpression": null
+        },
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
+          "line": 2001,
           "column": 23,
           "symbol": "ToolbarViewInfo",
           "defaultMessage": "Action failed",
@@ -49663,7 +49672,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 256,
+          "line": 270,
           "column": 9,
           "symbol": "temporarySave",
           "defaultMessage": "Action failed",
@@ -49672,7 +49681,16 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 602,
+          "line": 532,
+          "column": 9,
+          "symbol": "handleConfirmApprove",
+          "defaultMessage": "Action failed",
+          "defaultMessageExpression": null
+        },
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/reviewProcess/index.tsx",
+          "line": 685,
           "column": 21,
           "symbol": "ReviewProcessDetail",
           "defaultMessage": "Action failed",
@@ -49714,25 +49732,37 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1678,
+              "line": 1692,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1926,
+              "line": 1791,
+              "column": 9,
+              "kind": "formatMessage"
+            },
+            {
+              "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
+              "line": 2001,
               "column": 23,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 256,
+              "line": 270,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 602,
+              "line": 532,
+              "column": 9,
+              "kind": "formatMessage"
+            },
+            {
+              "path": "src/pages/Review/Components/reviewProcess/index.tsx",
+              "line": 685,
               "column": 21,
               "kind": "formatMessage"
             },
@@ -56125,7 +56155,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1793,
+          "line": 1867,
           "column": 16,
           "symbol": "ToolbarViewInfo",
           "defaultMessage": "Basic information",
@@ -56152,7 +56182,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1793,
+              "line": 1867,
               "column": 16,
               "kind": "FormattedMessage"
             }
@@ -59139,7 +59169,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1843,
+          "line": 1919,
           "column": 17,
           "symbol": "ToolbarViewInfo",
           "defaultMessage": "Temporary Save",
@@ -59148,7 +59178,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 530,
+          "line": 608,
           "column": 17,
           "symbol": "ReviewProcessDetail",
           "defaultMessage": "Temporary Save",
@@ -59163,13 +59193,13 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1843,
+              "line": 1919,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 530,
+              "line": 608,
               "column": 17,
               "kind": "FormattedMessage"
             }
@@ -95638,7 +95668,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1808,
+          "line": 1882,
           "column": 11,
           "symbol": "ToolbarViewInfo",
           "defaultMessage": "Model base information",
@@ -95665,7 +95695,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1808,
+              "line": 1882,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -98087,7 +98117,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1397,
+          "line": 1411,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data set version",
@@ -98126,7 +98156,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1397,
+              "line": 1411,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -98221,7 +98251,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1433,
+          "line": 1447,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Permanent data set URI",
@@ -98254,7 +98284,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1433,
+              "line": 1447,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -127822,7 +127852,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1599,
+          "line": 1613,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Access and use restrictions",
@@ -127855,7 +127885,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1599,
+              "line": 1613,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -127941,7 +127971,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1211,
+          "line": 1225,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Commissioner and goal",
@@ -127968,7 +127998,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1211,
+              "line": 1225,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -128054,7 +128084,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1545,
+          "line": 1559,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Copyright?",
@@ -128081,7 +128111,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1545,
+              "line": 1559,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -128167,7 +128197,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1277,
+          "line": 1291,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data entry by",
@@ -128194,7 +128224,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1277,
+              "line": 1291,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -128262,7 +128292,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1375,
+          "line": 1389,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Date of last revision",
@@ -128277,7 +128307,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1375,
+              "line": 1389,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -128372,7 +128402,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1245,
+          "line": 1259,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Intended applications",
@@ -128405,7 +128435,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1245,
+              "line": 1259,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -128491,7 +128521,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1584,
+          "line": 1598,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "License type",
@@ -128518,7 +128548,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1584,
+              "line": 1598,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -129194,7 +129224,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1233,
+          "line": 1247,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Project",
@@ -129227,7 +129257,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1233,
+              "line": 1247,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -129313,7 +129343,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1361,
+          "line": 1375,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Publication and ownership",
@@ -129340,7 +129370,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1361,
+              "line": 1375,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -129426,7 +129456,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1219,
+          "line": 1233,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Commissioner of data set",
@@ -129453,7 +129483,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1219,
+              "line": 1233,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -129521,7 +129551,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1320,
+          "line": 1334,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Converted original data set from:",
@@ -129536,7 +129566,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1320,
+              "line": 1334,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -129622,7 +129652,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1305,
+          "line": 1319,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data set format(s)",
@@ -129649,7 +129679,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1305,
+              "line": 1319,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -129717,7 +129747,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1348,
+          "line": 1362,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Official approval of data set by producer/operator:",
@@ -129732,7 +129762,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1348,
+              "line": 1362,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -129818,7 +129848,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1563,
+          "line": 1577,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Entities or persons with exclusive access to this data set",
@@ -129845,7 +129875,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1563,
+              "line": 1577,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -129931,7 +129961,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1524,
+          "line": 1538,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Owner of data set",
@@ -129958,7 +129988,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1524,
+              "line": 1538,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -130044,7 +130074,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1335,
+          "line": 1349,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data entry by:",
@@ -130071,7 +130101,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1335,
+              "line": 1349,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -130157,7 +130187,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1261,
+          "line": 1275,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data set generator / modeller",
@@ -130184,7 +130214,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1261,
+              "line": 1275,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -130252,7 +130282,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1487,
+          "line": 1501,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Registration authority",
@@ -130267,7 +130297,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1487,
+              "line": 1501,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -130335,7 +130365,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1472,
+          "line": 1486,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Unchanged re-publication of:",
@@ -130350,7 +130380,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1472,
+              "line": 1486,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -130418,7 +130448,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1508,
+          "line": 1522,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Registration number",
@@ -130433,7 +130463,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1508,
+              "line": 1522,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -130519,7 +130549,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1291,
+          "line": 1305,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Time stamp (last saved)",
@@ -130546,7 +130576,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1291,
+              "line": 1305,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -130614,7 +130644,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1455,
+          "line": 1469,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Workflow and publication status",
@@ -130629,7 +130659,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1455,
+              "line": 1469,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -130890,7 +130920,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 228,
+          "line": 242,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Base name",
@@ -130923,7 +130953,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 228,
+              "line": 242,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -130991,7 +131021,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 393,
+          "line": 407,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data set valid until:",
@@ -131006,7 +131036,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 393,
+              "line": 407,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -131074,7 +131104,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 441,
+          "line": 455,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Geographical representativeness description",
@@ -131083,7 +131113,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 479,
+          "line": 493,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Geographical representativeness description",
@@ -131098,13 +131128,13 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 441,
+              "line": 455,
               "column": 13,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 479,
+              "line": 493,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -131199,7 +131229,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 263,
+          "line": 277,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Quantitative product or process properties",
@@ -131232,7 +131262,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 263,
+              "line": 277,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -131345,7 +131375,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 321,
+          "line": 335,
           "column": 11,
           "symbol": "defaultTabContent",
           "defaultMessage": "General comment",
@@ -131390,7 +131420,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 321,
+              "line": 335,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -131458,7 +131488,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 284,
+          "line": 298,
           "column": 17,
           "symbol": "defaultTabContent",
           "defaultMessage": "Identifier of sub-data set",
@@ -131473,7 +131503,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 284,
+              "line": 298,
               "column": 17,
               "kind": "FormattedMessage"
             }
@@ -131541,7 +131571,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 433,
+          "line": 447,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Location",
@@ -131556,7 +131586,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 433,
+              "line": 447,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -131624,7 +131654,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 419,
+          "line": 433,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Location",
@@ -131639,7 +131669,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 419,
+              "line": 433,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -131734,7 +131764,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 251,
+          "line": 265,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Mix and location types",
@@ -131767,7 +131797,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 251,
+              "line": 265,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -131835,7 +131865,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 550,
+          "line": 564,
           "column": 11,
           "symbol": "defaultTabContent",
           "defaultMessage": "Model description",
@@ -131850,7 +131880,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 550,
+              "line": 564,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -131972,7 +132002,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 224,
+          "line": 238,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Name",
@@ -132023,7 +132053,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 224,
+              "line": 238,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -132227,7 +132257,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 334,
+          "line": 348,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data set report, background info",
@@ -132254,7 +132284,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 334,
+              "line": 348,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -132322,7 +132352,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 537,
+          "line": 551,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Flow diagram(s) or picture(s)",
@@ -132337,7 +132367,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 537,
+              "line": 551,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -132405,7 +132435,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 524,
+          "line": 538,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Technology pictogram",
@@ -132420,7 +132450,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 524,
+              "line": 538,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -132488,7 +132518,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 374,
+          "line": 388,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Reference year",
@@ -132503,7 +132533,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 374,
+              "line": 388,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -132571,7 +132601,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 457,
+          "line": 471,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Sub-location(s)",
@@ -132580,7 +132610,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 471,
+          "line": 485,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Sub-location(s)",
@@ -132595,13 +132625,13 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 457,
+              "line": 471,
               "column": 13,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 471,
+              "line": 485,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -132669,7 +132699,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 296,
+          "line": 310,
           "column": 11,
           "symbol": "defaultTabContent",
           "defaultMessage": "Synonyms",
@@ -132684,7 +132714,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 296,
+              "line": 310,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -132752,7 +132782,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 513,
+          "line": 527,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Technical purpose of product or process",
@@ -132767,7 +132797,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 513,
+              "line": 527,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -132835,7 +132865,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 495,
+          "line": 509,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Technological representativeness",
@@ -132850,7 +132880,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 495,
+              "line": 509,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -132936,7 +132966,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 348,
+          "line": 362,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Life cycle model diagram(s) or screenshot(s)",
@@ -132963,7 +132993,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 348,
+              "line": 362,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -133031,7 +133061,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 502,
+          "line": 516,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Technology description including background system",
@@ -133046,7 +133076,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 502,
+              "line": 516,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -133114,7 +133144,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 360,
+          "line": 374,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Time representativeness",
@@ -133129,7 +133159,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 360,
+              "line": 374,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -133197,7 +133227,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 404,
+          "line": 418,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Time representativeness description",
@@ -133212,7 +133242,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 404,
+              "line": 418,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -133307,7 +133337,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 238,
+          "line": 252,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Treatment, standards, routes",
@@ -133340,7 +133370,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 238,
+              "line": 252,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -133408,7 +133438,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 562,
+          "line": 576,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Variable / parameter",
@@ -133423,7 +133453,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 562,
+              "line": 576,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -133491,7 +133521,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 719,
+          "line": 733,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Comment, units, defaults",
@@ -133506,7 +133536,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 719,
+              "line": 733,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -133574,7 +133604,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 598,
+          "line": 612,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Formula",
@@ -133589,7 +133619,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 598,
+              "line": 612,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -133657,7 +133687,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 661,
+          "line": 675,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Maximum value",
@@ -133672,7 +133702,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 661,
+              "line": 675,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -133740,7 +133770,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 619,
+          "line": 633,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Mean value",
@@ -133755,7 +133785,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 619,
+              "line": 633,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -133823,7 +133853,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 640,
+          "line": 654,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Minimum value",
@@ -133838,7 +133868,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 640,
+              "line": 654,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -133906,7 +133936,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 576,
+          "line": 590,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Name of variable",
@@ -133921,7 +133951,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 576,
+              "line": 590,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -133989,7 +134019,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 704,
+          "line": 718,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Relative standard deviation (95%) in %",
@@ -134004,7 +134034,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 704,
+              "line": 718,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -134072,7 +134102,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 682,
+          "line": 696,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Uncertainty distribution type",
@@ -134087,7 +134117,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 682,
+              "line": 696,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -134352,7 +134382,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1003,
+          "line": 1017,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Annual supply or production volume",
@@ -134367,7 +134397,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1003,
+              "line": 1017,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -134671,7 +134701,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1067,
+          "line": 1081,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Completeness",
@@ -134686,7 +134716,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1067,
+              "line": 1081,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -134931,7 +134961,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1097,
+          "line": 1111,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Completeness elementary flows, per topic",
@@ -134946,7 +134976,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1097,
+              "line": 1111,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -135014,7 +135044,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1111,
+          "line": 1125,
           "column": 21,
           "symbol": "defaultTabContent",
           "defaultMessage": "completeness type",
@@ -135029,7 +135059,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1111,
+              "line": 1125,
               "column": 21,
               "kind": "FormattedMessage"
             }
@@ -135097,7 +135127,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1134,
+          "line": 1148,
           "column": 21,
           "symbol": "defaultTabContent",
           "defaultMessage": "value",
@@ -135112,7 +135142,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1134,
+              "line": 1148,
               "column": 21,
               "kind": "FormattedMessage"
             }
@@ -135180,7 +135210,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1150,
+          "line": 1164,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Completeness other problem field(s)",
@@ -135195,7 +135225,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1150,
+              "line": 1164,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -135263,7 +135293,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1081,
+          "line": 1095,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Completeness product model",
@@ -135278,7 +135308,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1081,
+              "line": 1095,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -136526,7 +136556,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1027,
+          "line": 1041,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data collection period",
@@ -136541,7 +136571,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1027,
+              "line": 1041,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -136609,7 +136639,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 882,
+          "line": 896,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data cut-off and completeness principles",
@@ -136624,7 +136654,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 882,
+              "line": 896,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -136692,7 +136722,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 906,
+          "line": 920,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data selection and combination principles",
@@ -136707,7 +136737,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 906,
+              "line": 920,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -136775,7 +136805,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 875,
+          "line": 889,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data sources, treatment, and representativeness",
@@ -136790,7 +136820,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 875,
+              "line": 889,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -136858,7 +136888,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 930,
+          "line": 944,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data treatment and extrapolations principles",
@@ -136873,7 +136903,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 930,
+              "line": 944,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -136941,7 +136971,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 894,
+          "line": 908,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Deviation from data cut-off and completeness principles / explanations",
@@ -136956,7 +136986,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 894,
+              "line": 908,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -137024,7 +137054,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 827,
+          "line": 841,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Deviations from LCI method approaches / explanations",
@@ -137039,7 +137069,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 827,
+              "line": 841,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -137107,7 +137137,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 794,
+          "line": 808,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Deviation from LCI method principle / explanations",
@@ -137122,7 +137152,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 794,
+              "line": 808,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -137190,7 +137220,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 847,
+          "line": 861,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Deviation from modelling constants / explanations",
@@ -137205,7 +137235,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 847,
+              "line": 861,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -137273,7 +137303,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 918,
+          "line": 932,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Deviation from data selection and combination principles / explanations",
@@ -137288,7 +137318,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 918,
+              "line": 932,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -137356,7 +137386,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 942,
+          "line": 956,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Deviation from data treatment and extrapolations principles / explanations",
@@ -137371,7 +137401,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 942,
+              "line": 956,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -137675,7 +137705,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 746,
+          "line": 760,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "LCI method and allocation",
@@ -137690,7 +137720,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 746,
+              "line": 760,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -137758,7 +137788,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 813,
+          "line": 827,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "LCI method approaches",
@@ -137773,7 +137803,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 813,
+              "line": 827,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -137841,7 +137871,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 781,
+          "line": 795,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "LCI method principle",
@@ -137856,7 +137886,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 781,
+              "line": 795,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -138160,7 +138190,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 838,
+          "line": 852,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Modelling constants",
@@ -138175,7 +138205,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 838,
+              "line": 852,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -138479,7 +138509,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 990,
+          "line": 1004,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Percentage supply or production covered",
@@ -138494,7 +138524,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 990,
+              "line": 1004,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -138857,7 +138887,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 956,
+          "line": 970,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data handling report",
@@ -138872,7 +138902,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 956,
+              "line": 970,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -138940,7 +138970,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 970,
+          "line": 984,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "Data source(s) used for this data set",
@@ -138955,7 +138985,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 970,
+              "line": 984,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -139023,7 +139053,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 860,
+          "line": 874,
           "column": 15,
           "symbol": "defaultTabContent",
           "defaultMessage": "LCA methodology report",
@@ -139038,7 +139068,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 860,
+              "line": 874,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -139460,7 +139490,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1015,
+          "line": 1029,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Sampling procedure",
@@ -139475,7 +139505,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1015,
+              "line": 1029,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -139602,7 +139632,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 760,
+          "line": 774,
           "column": 19,
           "symbol": "defaultTabContent",
           "defaultMessage": "Type of data set",
@@ -139617,7 +139647,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 760,
+              "line": 774,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -139685,7 +139715,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1039,
+          "line": 1053,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Uncertainty adjustments",
@@ -139700,7 +139730,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1039,
+              "line": 1053,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -139795,7 +139825,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 734,
+          "line": 748,
           "column": 11,
           "symbol": "defaultTabContent",
           "defaultMessage": "Use advice for data set",
@@ -139804,7 +139834,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1051,
+          "line": 1065,
           "column": 13,
           "symbol": "defaultTabContent",
           "defaultMessage": "Use advice for data set",
@@ -139837,13 +139867,13 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 734,
+              "line": 748,
               "column": 11,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1051,
+              "line": 1065,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -140473,7 +140503,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 179,
+          "line": 193,
           "column": 9,
           "symbol": "tabList",
           "defaultMessage": "Administrative information",
@@ -140500,7 +140530,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 179,
+              "line": 193,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -141215,7 +141245,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 194,
+          "line": 208,
           "column": 9,
           "symbol": "tabList",
           "defaultMessage": "Compliance declarations",
@@ -141236,7 +141266,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 194,
+              "line": 208,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -141340,7 +141370,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 161,
+          "line": 175,
           "column": 9,
           "symbol": "tabList",
           "defaultMessage": "Life cycle model information",
@@ -141379,7 +141409,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 161,
+              "line": 175,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -141465,7 +141495,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 170,
+          "line": 184,
           "column": 9,
           "symbol": "tabList",
           "defaultMessage": "Modelling and validation",
@@ -141492,7 +141522,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 170,
+              "line": 184,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -145463,7 +145493,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 188,
+          "line": 202,
           "column": 9,
           "symbol": "tabList",
           "defaultMessage": "Validation",
@@ -145484,7 +145514,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 188,
+              "line": 202,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -238776,7 +238806,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/RejectReview/index.tsx",
-          "line": 113,
+          "line": 154,
           "column": 11,
           "symbol": "RejectReview",
           "defaultMessage": "Reject Review",
@@ -238791,7 +238821,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/RejectReview/index.tsx",
-              "line": 113,
+              "line": 154,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -239035,19 +239065,10 @@
       "references": [
         {
           "kind": "formatMessage",
-          "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1915,
-          "column": 23,
-          "symbol": "ToolbarViewInfo",
-          "defaultMessage": "Review submitted successfully",
-          "defaultMessageExpression": null
-        },
-        {
-          "kind": "formatMessage",
-          "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 591,
-          "column": 21,
-          "symbol": "ReviewProcessDetail",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 122,
+          "column": 11,
+          "symbol": "notifyLinkedReviewDecisionResult",
           "defaultMessage": "Review submitted successfully",
           "defaultMessageExpression": null
         }
@@ -239059,15 +239080,9 @@
           "placeholders": [],
           "locations": [
             {
-              "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1915,
-              "column": 23,
-              "kind": "formatMessage"
-            },
-            {
-              "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 591,
-              "column": 21,
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 122,
+              "column": 11,
               "kind": "formatMessage"
             }
           ]
@@ -239134,7 +239149,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 492,
+          "line": 568,
           "column": 13,
           "symbol": "ReviewProcessDetail",
           "defaultMessage": "Review Process",
@@ -239149,7 +239164,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 492,
+              "line": 568,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -239217,7 +239232,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 497,
+          "line": 573,
           "column": 13,
           "symbol": "ReviewProcessDetail",
           "defaultMessage": "View Review",
@@ -239232,7 +239247,7 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 497,
+              "line": 573,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -239482,7 +239497,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 472,
+          "line": 548,
           "column": 18,
           "symbol": "ReviewProcessDetail",
           "defaultMessage": "Review",
@@ -239503,7 +239518,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 472,
+              "line": 548,
               "column": 18,
               "kind": "FormattedMessage"
             }
@@ -239722,7 +239737,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 479,
+          "line": 555,
           "column": 13,
           "symbol": "ReviewProcessDetail",
           "defaultMessage": "View review details",
@@ -239743,7 +239758,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 479,
+              "line": 555,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -243063,7 +243078,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1846,
+          "line": 1922,
           "column": 17,
           "symbol": "ToolbarViewInfo",
           "defaultMessage": "Submit Review",
@@ -243072,7 +243087,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 537,
+          "line": 615,
           "column": 17,
           "symbol": "ReviewProcessDetail",
           "defaultMessage": "Submit Review",
@@ -243087,13 +243102,13 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1846,
+              "line": 1922,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 537,
+              "line": 615,
               "column": 17,
               "kind": "FormattedMessage"
             }
@@ -244537,6 +244552,1228 @@
               "path": "src/pages/Review/Components/AssignmentReview.tsx",
               "line": 421,
               "column": 14,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.approveError",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Current task submitted, but linked datasets could not be processed.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 291,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "当前任务已提交，但关联数据集未能处理，请在审核列表中继续处理。",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 291,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Aktuelle Aufgabe eingereicht, aber verknüpfte Datensätze konnten nicht verarbeitet werden.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 291,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Tâche actuelle soumise, mais les jeux de données liés n’ont pas pu être traités.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 291,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 180,
+          "column": 9,
+          "symbol": "notifyLinkedReviewDecisionResult",
+          "defaultMessage": "Current task submitted, but linked datasets could not be processed.",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Current task submitted, but linked datasets could not be processed.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 180,
+              "column": 9,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.approveModal.description",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "The current task will be submitted as approved. Selected linked pending datasets will also receive your approval opinion.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 284,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "当前任务将提交通过意见，已勾选的关联待审核数据集也将一并提交通过意见。",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 284,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Die aktuelle Aufgabe wird mit einer zustimmenden Stellungnahme eingereicht. Ausgewählte verknüpfte ausstehende Datensätze erhalten ebenfalls Ihre Zustimmung.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 284,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "La tâche actuelle sera soumise comme approuvée. Les jeux de données liés en attente sélectionnés recevront également votre avis favorable.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 284,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 412,
+          "column": 10,
+          "symbol": "LinkedReferenceApproveModal",
+          "defaultMessage": "The current task will be submitted as approved. Selected linked pending datasets will also receive your approval opinion.",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "The current task will be submitted as approved. Selected linked pending datasets will also receive your approval opinion.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 412,
+              "column": 10,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.approveModal.okCurrentOnly",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Submit current only",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 286,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "仅提交当前任务",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 286,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Nur aktuelle Aufgabe einreichen",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 286,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Soumettre uniquement la tâche actuelle",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 286,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 393,
+          "column": 13,
+          "symbol": "LinkedReferenceApproveModal",
+          "defaultMessage": "Submit current only",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Submit current only",
+          "argumentSignature": [],
+          "placeholders": [],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 393,
+              "column": 13,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.approveModal.okWithLinked",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Submit current and {count} linked",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 285,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "提交当前及 {count} 条关联数据",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 285,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Aktuelle Aufgabe und {count} verknüpfte einreichen",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 285,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Soumettre la tâche actuelle et {count} liés",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 285,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 386,
+          "column": 13,
+          "symbol": "LinkedReferenceApproveModal",
+          "defaultMessage": "Submit current and {count} linked",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Submit current and {count} linked",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 386,
+              "column": 13,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.approveModal.title",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Confirm review submission",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 283,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "确认提交审核意见",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 283,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Einreichung der Prüfung bestätigen",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 283,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Confirmer la soumission de la revue",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 283,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 380,
+          "column": 14,
+          "symbol": "LinkedReferenceApproveModal",
+          "defaultMessage": "Confirm review submission",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Confirm review submission",
+          "argumentSignature": [],
+          "placeholders": [],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 380,
+              "column": 14,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.approvePartial",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Current task submitted; linked datasets: {succeeded} succeeded, {failed} failed.",
+          "argumentSignature": [
+            { "name": "failed", "type": "simple" },
+            { "name": "succeeded", "type": "simple" }
+          ],
+          "placeholders": ["failed", "succeeded"],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 289,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "当前任务已提交；关联数据成功 {succeeded} 条，失败 {failed} 条。",
+          "argumentSignature": [
+            { "name": "failed", "type": "simple" },
+            { "name": "succeeded", "type": "simple" }
+          ],
+          "placeholders": ["failed", "succeeded"],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 289,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Aktuelle Aufgabe eingereicht; verknüpfte Datensätze: {succeeded} erfolgreich, {failed} fehlgeschlagen.",
+          "argumentSignature": [
+            { "name": "failed", "type": "simple" },
+            { "name": "succeeded", "type": "simple" }
+          ],
+          "placeholders": ["failed", "succeeded"],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 289,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Tâche actuelle soumise ; jeux de données liés : {succeeded} réussis, {failed} échoués.",
+          "argumentSignature": [
+            { "name": "failed", "type": "simple" },
+            { "name": "succeeded", "type": "simple" }
+          ],
+          "placeholders": ["failed", "succeeded"],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 289,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 158,
+          "column": 11,
+          "symbol": "notifyLinkedReviewDecisionResult",
+          "defaultMessage": "Current task submitted; linked datasets: {succeeded} succeeded, {failed} failed.",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Current task submitted; linked datasets: {succeeded} succeeded, {failed} failed.",
+          "argumentSignature": [
+            { "name": "failed", "type": "simple" },
+            { "name": "succeeded", "type": "simple" }
+          ],
+          "placeholders": ["failed", "succeeded"],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 158,
+              "column": 11,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.approveSuccess",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Review submitted for the current task and {count} linked datasets.",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 287,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "已提交当前任务及 {count} 条关联数据的通过意见。",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 287,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Stellungnahme für die aktuelle Aufgabe und {count} verknüpfte Datensätze eingereicht.",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 287,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Revue soumise pour la tâche actuelle et {count} jeux de données liés.",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 287,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 137,
+          "column": 11,
+          "symbol": "notifyLinkedReviewDecisionResult",
+          "defaultMessage": "Review submitted for the current task and {count} linked datasets.",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Review submitted for the current task and {count} linked datasets.",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 137,
+              "column": 11,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.loadError",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Unable to load linked pending datasets. Retry, or continue to submit only the current task.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 282,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "无法加载关联的待审核数据集。请重试，或继续仅提交当前任务。",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 282,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Verknüpfte ausstehende Datensätze konnten nicht geladen werden. Versuchen Sie es erneut oder fahren Sie fort, um nur die aktuelle Aufgabe einzureichen.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 282,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Impossible de charger les jeux de données liés en attente. Réessayez ou continuez pour soumettre uniquement la tâche actuelle.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 282,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 235,
+          "column": 16,
+          "symbol": "LinkedReferenceSelectionSection",
+          "defaultMessage": "Unable to load linked pending datasets. Retry, or continue to submit only the current task.",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Unable to load linked pending datasets. Retry, or continue to submit only the current task.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 235,
+              "column": 16,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.rejectError",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Current task rejected, but linked datasets could not be processed.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 292,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "当前任务已驳回，但关联数据集未能处理，请在审核列表中继续处理。",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 292,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Aktuelle Aufgabe abgelehnt, aber verknüpfte Datensätze konnten nicht verarbeitet werden.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 292,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Tâche actuelle rejetée, mais les jeux de données liés n’ont pas pu être traités.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 292,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 184,
+          "column": 9,
+          "symbol": "notifyLinkedReviewDecisionResult",
+          "defaultMessage": "Current task rejected, but linked datasets could not be processed.",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Current task rejected, but linked datasets could not be processed.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 184,
+              "column": 9,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.rejectPartial",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Current task rejected; linked datasets: {succeeded} succeeded, {failed} failed.",
+          "argumentSignature": [
+            { "name": "failed", "type": "simple" },
+            { "name": "succeeded", "type": "simple" }
+          ],
+          "placeholders": ["failed", "succeeded"],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 290,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "当前任务已驳回；关联数据成功 {succeeded} 条，失败 {failed} 条。",
+          "argumentSignature": [
+            { "name": "failed", "type": "simple" },
+            { "name": "succeeded", "type": "simple" }
+          ],
+          "placeholders": ["failed", "succeeded"],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 290,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Aktuelle Aufgabe abgelehnt; verknüpfte Datensätze: {succeeded} erfolgreich, {failed} fehlgeschlagen.",
+          "argumentSignature": [
+            { "name": "failed", "type": "simple" },
+            { "name": "succeeded", "type": "simple" }
+          ],
+          "placeholders": ["failed", "succeeded"],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 290,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Tâche actuelle rejetée ; jeux de données liés : {succeeded} réussis, {failed} échoués.",
+          "argumentSignature": [
+            { "name": "failed", "type": "simple" },
+            { "name": "succeeded", "type": "simple" }
+          ],
+          "placeholders": ["failed", "succeeded"],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 290,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 166,
+          "column": 11,
+          "symbol": "notifyLinkedReviewDecisionResult",
+          "defaultMessage": "Current task rejected; linked datasets: {succeeded} succeeded, {failed} failed.",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Current task rejected; linked datasets: {succeeded} succeeded, {failed} failed.",
+          "argumentSignature": [
+            { "name": "failed", "type": "simple" },
+            { "name": "succeeded", "type": "simple" }
+          ],
+          "placeholders": ["failed", "succeeded"],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 166,
+              "column": 11,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.rejectSuccess",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Rejected the current task and {count} linked datasets.",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 288,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "已驳回当前任务及 {count} 条关联数据。",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 288,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Aktuelle Aufgabe und {count} verknüpfte Datensätze abgelehnt.",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 288,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Tâche actuelle et {count} jeux de données liés rejetés.",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 288,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 144,
+          "column": 11,
+          "symbol": "notifyLinkedReviewDecisionResult",
+          "defaultMessage": "Rejected the current task and {count} linked datasets.",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Rejected the current task and {count} linked datasets.",
+          "argumentSignature": [{ "name": "count", "type": "simple" }],
+          "placeholders": ["count"],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 144,
+              "column": 11,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.selectAllApprove",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Also approve linked pending datasets ({selected}/{total})",
+          "argumentSignature": [
+            { "name": "selected", "type": "simple" },
+            { "name": "total", "type": "simple" }
+          ],
+          "placeholders": ["selected", "total"],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 279,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "同时通过关联的待审核数据集（{selected}/{total}）",
+          "argumentSignature": [
+            { "name": "selected", "type": "simple" },
+            { "name": "total", "type": "simple" }
+          ],
+          "placeholders": ["selected", "total"],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 279,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Verknüpfte ausstehende Datensätze ebenfalls zustimmen ({selected}/{total})",
+          "argumentSignature": [
+            { "name": "selected", "type": "simple" },
+            { "name": "total", "type": "simple" }
+          ],
+          "placeholders": ["selected", "total"],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 279,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Approuver également les jeux de données liés en attente ({selected}/{total})",
+          "argumentSignature": [
+            { "name": "selected", "type": "simple" },
+            { "name": "total", "type": "simple" }
+          ],
+          "placeholders": ["selected", "total"],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 279,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 282,
+          "column": 15,
+          "symbol": "LinkedReferenceSelectionSection",
+          "defaultMessage": "Also approve linked pending datasets ({selected}/{total})",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Also approve linked pending datasets ({selected}/{total})",
+          "argumentSignature": [
+            { "name": "selected", "type": "simple" },
+            { "name": "total", "type": "simple" }
+          ],
+          "placeholders": ["selected", "total"],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 282,
+              "column": 15,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.selectAllReject",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Also reject linked pending datasets ({selected}/{total})",
+          "argumentSignature": [
+            { "name": "selected", "type": "simple" },
+            { "name": "total", "type": "simple" }
+          ],
+          "placeholders": ["selected", "total"],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 280,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "同时驳回关联的待审核数据集（{selected}/{total}）",
+          "argumentSignature": [
+            { "name": "selected", "type": "simple" },
+            { "name": "total", "type": "simple" }
+          ],
+          "placeholders": ["selected", "total"],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 280,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Verknüpfte ausstehende Datensätze ebenfalls ablehnen ({selected}/{total})",
+          "argumentSignature": [
+            { "name": "selected", "type": "simple" },
+            { "name": "total", "type": "simple" }
+          ],
+          "placeholders": ["selected", "total"],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 280,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Rejeter également les jeux de données liés en attente ({selected}/{total})",
+          "argumentSignature": [
+            { "name": "selected", "type": "simple" },
+            { "name": "total", "type": "simple" }
+          ],
+          "placeholders": ["selected", "total"],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 280,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 289,
+          "column": 15,
+          "symbol": "LinkedReferenceSelectionSection",
+          "defaultMessage": "Also reject linked pending datasets ({selected}/{total})",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Also reject linked pending datasets ({selected}/{total})",
+          "argumentSignature": [
+            { "name": "selected", "type": "simple" },
+            { "name": "total", "type": "simple" }
+          ],
+          "placeholders": ["selected", "total"],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 289,
+              "column": 15,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages.review.linkedReferences.sharedHint",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_review"],
+        "zh-CN": ["pages_review"],
+        "de-DE": ["pages_review"],
+        "fr-FR": ["pages_review"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Linked datasets may be shared by other review tasks. Uncheck any item you want to handle separately.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/en-US/pages_review.ts",
+            "line": 281,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "zh-CN": {
+          "value": "关联数据集可能被其他审核任务共享，取消勾选可单独处理该项。",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/zh-CN/pages_review.ts",
+            "line": 281,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "de-DE": {
+          "value": "Verknüpfte Datensätze können von anderen Prüfaufgaben geteilt werden. Entfernen Sie das Häkchen für Einträge, die separat bearbeitet werden sollen.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/de-DE/pages_review.ts",
+            "line": 281,
+            "column": 3,
+            "module": "pages_review"
+          }
+        },
+        "fr-FR": {
+          "value": "Les jeux de données liés peuvent être partagés par d’autres tâches de revue. Décochez tout élément à traiter séparément.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/fr-FR/pages_review.ts",
+            "line": 281,
+            "column": 3,
+            "module": "pages_review"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 299,
+          "column": 10,
+          "symbol": "LinkedReferenceSelectionSection",
+          "defaultMessage": "Linked datasets may be shared by other review tasks. Uncheck any item you want to handle separately.",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Linked datasets may be shared by other review tasks. Uncheck any item you want to handle separately.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 299,
+              "column": 10,
               "kind": "formatMessage"
             }
           ]
@@ -255785,6 +257022,15 @@
       },
       "references": [
         {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 242,
+          "column": 14,
+          "symbol": "LinkedReferenceSelectionSection",
+          "defaultMessage": "Retry",
+          "defaultMessageExpression": null
+        },
+        {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/ReviewerProfile.tsx",
           "line": 211,
@@ -255800,6 +257046,12 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 242,
+              "column": 14,
+              "kind": "formatMessage"
+            },
             {
               "path": "src/pages/Review/Components/ReviewerProfile.tsx",
               "line": 211,
@@ -256664,7 +257916,7 @@
     },
     {
       "id": "pages.review.selection.loading",
-      "category": "reserved",
+      "category": "active-static",
       "dynamicFamilies": [],
       "moduleOwnership": {
         "en-US": ["pages_review"],
@@ -256718,8 +257970,32 @@
           }
         }
       },
-      "references": [],
-      "defaultMessages": []
+      "references": [
+        {
+          "kind": "formatMessage",
+          "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+          "line": 220,
+          "column": 12,
+          "symbol": "LinkedReferenceSelectionSection",
+          "defaultMessage": "Loading referenced reviews...",
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": [
+        {
+          "value": "Loading referenced reviews...",
+          "argumentSignature": [],
+          "placeholders": [],
+          "locations": [
+            {
+              "path": "src/pages/Review/Components/LinkedReferenceDecision/index.tsx",
+              "line": 220,
+              "column": 12,
+              "kind": "formatMessage"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pages.review.selection.summary",
@@ -259940,7 +261216,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 1668,
+          "line": 1682,
           "column": 9,
           "symbol": "temporarySave",
           "defaultMessage": "Temporarily saved successfully.",
@@ -259949,7 +261225,7 @@
         {
           "kind": "formatMessage",
           "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-          "line": 243,
+          "line": 257,
           "column": 11,
           "symbol": "temporarySave",
           "defaultMessage": "Temporarily saved successfully.",
@@ -259964,13 +261240,13 @@
           "locations": [
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 1668,
+              "line": 1682,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/pages/Review/Components/reviewProcess/index.tsx",
-              "line": 243,
+              "line": 257,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -270405,7 +271681,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-          "line": 213,
+          "line": 227,
           "column": 17,
           "symbol": "defaultTabContent",
           "defaultMessage": "ID",
@@ -270435,7 +271711,7 @@
             },
             {
               "path": "src/pages/Review/Components/reviewLifeCycleModels/Components/toolbar/viewInfo.tsx",
-              "line": 213,
+              "line": 227,
               "column": 17,
               "kind": "FormattedMessage"
             },

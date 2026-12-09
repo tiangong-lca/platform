@@ -46,9 +46,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Reviewed the existing checked-push requirements for the EdgeOne OAuth routing regression.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: c4a27f23451560a07ddd39857a7f5528cb145a2e
+lastReviewedNote: 'Platform #1641: reviewed the ordinary dev-bound checked-push requirements for linked-reference review changes; the full gate, strict coverage, and separate browser qualification policy remain applicable.'
 ---
 
 # Pre-Push Gate Policy

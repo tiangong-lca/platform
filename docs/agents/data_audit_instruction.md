@@ -18,9 +18,9 @@ checkPaths:
   - docs/agents/data_audit_instruction.md
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-11-28
-lastReviewedCommit: 2ff0ce0279c1efaedcccef65142465941bec2875
-lastReviewedNote: 'Platform #1596 reviewed dedicated review-submission labels, ReviewerProfile validation/error feedback, and review drawer onFinishFailed wiring.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: 602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5
+lastReviewedNote: 'Platform #1641: documented explicit in-drawer linked pending reference selection when Review Members approve or reject Process/Lifecycle Model Root Reviews.'
 ---
 
 # Audit Status Reference
@@ -128,7 +128,7 @@ Before Review Members can access their task tabs, they must publish and bind a v
 14. task names are non-interactive; the adjacent view icon opens readable data, while review actions remain in the action column and completed tasks remain read-only
 15. the Review Admin in-progress main-table progress cell shows submitted/assigned reviewer counts; hover or keyboard focus reveals approve/reject/pending reviewer-opinion totals, or an unassigned message when no reviewer is assigned
 16. the action column stays fixed on the right and centers its heading and controls during horizontal scrolling in both the top-level review table and actionable expanded Reference tables
-17. editable Process and Lifecycle Model Root opinion forms use the same footer order: `Reject Review`, `Temporary Save`, `Save`; rejection submits the current member's metadata and non-empty reason as `comments.state_code = -3`, while read-only views expose no mutation footer
+17. editable Process and Lifecycle Model Root opinion forms use the same footer order: `Reject Review`, `Temporary Save`, `Save`; rejection submits the current member's metadata and non-empty reason as `comments.state_code = -3`, while read-only views expose no mutation footer. When approving or rejecting from an editable Process or Lifecycle Model Root drawer, the UI checks for eligible pending Reference Reviews assigned to the current member and offers an explicit checklist (defaulting to all eligible pending references selected, with opt-out per item to protect shared references); after the Root opinion succeeds, any selected Reference Reviews are submitted independently via `app_review_batch_decision` without rolling back succeeded items on partial failure.
 
 ## Review Queue Search
 

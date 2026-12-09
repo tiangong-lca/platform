@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1634: removed retired config/oneapi.json and src/requestErrorConfig.ts references from the path map and reviewed unified team-contribution helper and dead scaffold removals.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: 602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5
+lastReviewedNote: 'Platform #1641: reviewed shared in-drawer LinkedReferenceDecision helper/modal under src/pages/Review/Components/ and existing reviews/comments service boundaries.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
