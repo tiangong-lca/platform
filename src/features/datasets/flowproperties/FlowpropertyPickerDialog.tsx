@@ -3,12 +3,13 @@ import { useCallback, useMemo } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import {
   DatasetPickerDialog,
   type DatasetPickerQueryParams,
 } from '@/features/datasets/shared/DatasetPickerDialog';
-import { dispatchDatasetSearch } from '@/features/datasets/shared/datasetFormUtils';
+import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
 import { buildReferenceValue } from '@/features/datasets/shared/datasetOptions';
 import {
   flowproperty_hybrid_search,
@@ -35,14 +36,29 @@ export function FlowpropertyPickerDialog({
     () => [
       {
         accessorKey: 'name',
-        header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={row.original.name}
+            description={row.original.generalComment}
+            className='font-medium'
+          />
+        ),
       },
       {
         accessorKey: 'refUnitGroup',
+        meta: { width: 220 },
         header: () => (
           <FormattedMessage
             id='pages.flowproperty.referenceToReferenceUnitGroup'
             defaultMessage='Reference unit'
+          />
+        ),
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.refUnitGroup)}
+            fallback='—'
+            as='span'
+            className='text-xs'
           />
         ),
       },
@@ -53,6 +69,20 @@ export function FlowpropertyPickerDialog({
           <Badge variant='outline' className='font-mono text-xs'>
             {row.original.version}
           </Badge>
+        ),
+      },
+      {
+        accessorKey: 'modifiedAt',
+        header: () => (
+          <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
+        ),
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatDateCell(row.original.modifiedAt)}
+            fallback='—'
+            as='span'
+            className='text-muted-foreground text-xs tabular-nums'
+          />
         ),
       },
     ],
@@ -88,6 +118,9 @@ export function FlowpropertyPickerDialog({
           id='pages.flowproperty.drawer.title.select'
           defaultMessage='Select Flow property'
         />
+      }
+      defaultDataType={
+        <FormattedMessage id='menu.tgdata.flowproperties' defaultMessage='Flow Properties' />
       }
       columns={columns}
       fetchRows={fetchRows}

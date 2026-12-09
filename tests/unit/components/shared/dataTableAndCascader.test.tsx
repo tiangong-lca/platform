@@ -7,11 +7,22 @@ import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import { AllVersionsSheet } from '@/components/shared/AllVersionsSheet';
 import { DataTable, nextSortOrder } from '@/components/shared/DataTable';
 import {
+  DATA_LIST_COLUMN_WIDTHS,
+  getDataListColumnId,
+  normalizeDataListColumns,
+} from '@/components/shared/dataListColumns';
+import {
   buildCascaderColumns,
   flattenTaxonomyPaths,
   TaxonomyCascader,
   type TaxonomyNode,
 } from '@/components/shared/TaxonomyCascader';
+import {
+  formatMetadataValue,
+  isTextElementTruncated,
+  TruncatedCell,
+} from '@/components/shared/TruncatedCell';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 type SampleRow = { id: string; name: string };
 
@@ -265,7 +276,15 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
 
   it('loads and renders versions in AllVersionsSheet including empty and unmount states', async () => {
     const loadVersions = vi.fn().mockResolvedValueOnce([
-      { id: 'd1', version: '01.00.000', name: 'Steel', modifiedAt: '2026-01-01' },
+      {
+        id: 'd1',
+        version: '01.00.000',
+        name: 'Steel',
+        location: 'CN',
+        referenceYear: '2025',
+        dataType: 'Unit process',
+        modifiedAt: '2026-01-01',
+      },
       { id: 'd1', version: '01.00.001' },
     ]);
 
@@ -275,13 +294,27 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
         onOpenChange={vi.fn()}
         datasetId='d1'
         title='Steel'
+        defaultDataType='Processes'
         loadVersions={loadVersions}
         renderActions={(item) => <span>{`Open ${item.version}`}</span>}
       />,
     );
 
     expect(await screen.findByText('01.00.000')).toBeInTheDocument();
+    expect(screen.getByText('Unit process')).toBeInTheDocument();
+    expect(screen.getByText('Processes')).toBeInTheDocument();
     expect(screen.getByText('Open 01.00.000')).toBeInTheDocument();
+
+    // Without defaultDataType fallback
+    const loadNoDefault = vi
+      .fn()
+      .mockResolvedValueOnce([{ id: 'd3', version: '02.00.000', name: 'Iron' }]);
+    view.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <AllVersionsSheet open onOpenChange={vi.fn()} datasetId='d3' loadVersions={loadNoDefault} />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('02.00.000')).toBeInTheDocument();
 
     // Empty versions without title or renderActions
     const loadEmpty = vi.fn().mockResolvedValueOnce([]);
@@ -394,5 +427,252 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     await user.click(screen.getByRole('button', { name: 'Energy / Solar' }));
     await user.click(screen.getByRole('button', { name: 'Clear' }));
     expect(onChange).toHaveBeenLastCalledWith({ ids: [], values: [], labels: [] });
+  });
+
+  it('covers TruncatedCell overflow-aware tooltip, fallbacks, and DataTable column meta classes', async () => {
+    const user = userEvent.setup();
+
+    expect(isTextElementTruncated(null)).toBe(false);
+    const mockEl = document.createElement('div');
+    Object.defineProperty(mockEl, 'clientWidth', { value: 100, configurable: true });
+    Object.defineProperty(mockEl, 'scrollWidth', { value: 100, configurable: true });
+    Object.defineProperty(mockEl, 'clientHeight', { value: 20, configurable: true });
+    Object.defineProperty(mockEl, 'scrollHeight', { value: 20, configurable: true });
+    expect(isTextElementTruncated(mockEl)).toBe(false);
+    Object.defineProperty(mockEl, 'scrollWidth', { value: 150, configurable: true });
+    expect(isTextElementTruncated(mockEl)).toBe(true);
+    Object.defineProperty(mockEl, 'scrollWidth', { value: 100, configurable: true });
+    Object.defineProperty(mockEl, 'scrollHeight', { value: 44, configurable: true });
+    expect(isTextElementTruncated(mockEl)).toBe(true);
+
+    // 1. Standalone without outer TooltipProvider, fallback text, lines=2, as='span'
+    const { unmount } = render(<TruncatedCell text='   ' lines={2} as='span' />);
+    const fallbackEl = screen.getByText('-');
+    expect(fallbackEl.tagName).toBe('SPAN');
+    expect(fallbackEl.className).toContain('line-clamp-2');
+    unmount();
+
+    // 2. Inside shared TooltipProvider: truncated opens tooltip, non-truncated stays silent
+    wrap(
+      <TooltipProvider delayDuration={0}>
+        <div>
+          <TruncatedCell text='Short text' lines={1} />
+          <TruncatedCell
+            text='Very long process name that overflows its cell container'
+            lines={1}
+          />
+          <DataTable
+            columns={[
+              {
+                id: 'name',
+                accessorKey: 'name',
+                meta: { headerClassName: 'w-[60%]', cellClassName: 'max-w-0' },
+                header: 'Name',
+              },
+            ]}
+            tableClassName='min-w-[680px]'
+            data={[{ id: 'r1', name: 'Row 1' }]}
+            total={1}
+            page={1}
+            pageSize={10}
+            onPageChange={vi.fn()}
+          />
+        </div>
+      </TooltipProvider>,
+    );
+
+    const shortCell = screen.getByText('Short text');
+    Object.defineProperty(shortCell, 'clientWidth', { value: 200, configurable: true });
+    Object.defineProperty(shortCell, 'scrollWidth', { value: 100, configurable: true });
+    Object.defineProperty(shortCell, 'clientHeight', { value: 20, configurable: true });
+    Object.defineProperty(shortCell, 'scrollHeight', { value: 20, configurable: true });
+    await user.hover(shortCell);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    const longCell = screen.getByText('Very long process name that overflows its cell container');
+    Object.defineProperty(longCell, 'clientWidth', { value: 120, configurable: true });
+    Object.defineProperty(longCell, 'scrollWidth', { value: 360, configurable: true });
+    Object.defineProperty(longCell, 'clientHeight', { value: 20, configurable: true });
+    Object.defineProperty(longCell, 'scrollHeight', { value: 20, configurable: true });
+
+    await user.hover(longCell);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Very long process name that overflows its cell container',
+    );
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+
+    const table = screen.getByRole('table');
+    expect(table.className).toContain('min-w-[680px]');
+    expect(screen.getByText('Name').closest('th')?.className).toContain('w-[60%]');
+    expect(screen.getByText('Row 1').closest('td')?.className).toContain('max-w-0');
+
+    // 3. formatMetadataValue, TruncatedCell description & children branches
+    expect(formatMetadataValue(undefined)).toBe('—');
+    expect(formatMetadataValue(null)).toBe('—');
+    expect(formatMetadataValue('')).toBe('—');
+    expect(formatMetadataValue('-')).toBe('—');
+    expect(formatMetadataValue('—')).toBe('—');
+    expect(formatMetadataValue('undefined')).toBe('—');
+    expect(formatMetadataValue(2025)).toBe('2025');
+
+    const descView = wrap(
+      <TooltipProvider delayDuration={0}>
+        <div>
+          <TruncatedCell text='TG' description='TianGong Full Name' />
+          <TruncatedCell as='span'>
+            <span>Overflowed child label</span>
+          </TruncatedCell>
+          <TruncatedCell as='span' fallback='—'>
+            <span />
+          </TruncatedCell>
+        </div>
+      </TooltipProvider>,
+    );
+    await user.hover(screen.getByText('TG'));
+    const descTooltip = await screen.findByRole('tooltip');
+    expect(descTooltip).toHaveTextContent('TG');
+    expect(descTooltip).toHaveTextContent('TianGong Full Name');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+
+    const childTrigger = screen.getByText('Overflowed child label').parentElement!;
+    Object.defineProperty(childTrigger, 'clientWidth', { value: 40, configurable: true });
+    Object.defineProperty(childTrigger, 'scrollWidth', { value: 180, configurable: true });
+    await user.hover(childTrigger);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Overflowed child label');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+
+    const emptyChildTrigger = descView.container.querySelectorAll(
+      '[data-slot="truncated-cell"]',
+    )[2]!;
+    Object.defineProperty(emptyChildTrigger, 'clientWidth', { value: 10, configurable: true });
+    Object.defineProperty(emptyChildTrigger, 'scrollWidth', { value: 100, configurable: true });
+    await user.hover(emptyChildTrigger);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('—');
+    await user.keyboard('{Escape}');
+    descView.unmount();
+  });
+
+  it('covers DataTable fixed layout and normalizeDataListColumns canonical ordering and defaults', () => {
+    expect(getDataListColumnId({ header: 'Anonymous' })).toBe('');
+    expect(getDataListColumnId({ accessorKey: 'name', header: 'Name' })).toBe('name');
+    expect(getDataListColumnId({ id: 'custom', header: 'Custom' })).toBe('custom');
+
+    type MixedRow = {
+      id: string;
+      name?: string;
+      location?: string;
+      referenceYear?: number;
+      typeOfDataSet?: string;
+      version?: string;
+      cas?: string;
+      modifiedAt?: string;
+    };
+
+    // Default synthesis (no base columns supplied, classification stripped, custom business + date + actions)
+    const synthesized = normalizeDataListColumns<MixedRow>(
+      [
+        { accessorKey: 'classification', header: 'Classification' },
+        { accessorKey: 'cas', header: 'CAS' },
+        { id: 'customWide', meta: { width: 200 }, header: 'Wide', cell: () => 'W' },
+        { accessorKey: 'modifiedAt', header: 'Updated at' },
+        { id: 'option', header: 'Actions', cell: () => 'Act' },
+      ],
+      { page: 2, pageSize: 20, defaultDataType: 'Models' },
+    );
+    expect(synthesized.map((col) => getDataListColumnId(col))).toEqual([
+      'index',
+      'name',
+      'location',
+      'referenceYear',
+      'dataType',
+      'version',
+      'cas',
+      'customWide',
+      'modifiedAt',
+      'option',
+    ]);
+    expect((synthesized[0].meta as { width?: number }).width).toBe(DATA_LIST_COLUMN_WIDTHS.index);
+    expect((synthesized[1].meta as { width?: number; minWidth?: number }).width).toBeUndefined();
+    expect((synthesized[6].meta as { width?: number }).width).toBe(
+      DATA_LIST_COLUMN_WIDTHS.business,
+    );
+    expect((synthesized[7].meta as { width?: number }).width).toBe(200);
+    expect((synthesized[8].meta as { width?: number }).width).toBe(
+      DATA_LIST_COLUMN_WIDTHS.dateTime,
+    );
+    expect((synthesized[9].meta as { width?: number }).width).toBe(DATA_LIST_COLUMN_WIDTHS.actions);
+
+    const fixedView = wrap(
+      <DataTable
+        columns={synthesized}
+        tableLayout='fixed'
+        selectable='multiple'
+        sortableColumns={['name']}
+        onSortChange={vi.fn()}
+        data={[
+          {
+            id: '1',
+            name: 'Steel production',
+            location: 'CN',
+            referenceYear: 2024,
+            typeOfDataSet: 'Unit process',
+            version: '01.00.000',
+            cas: '7439-89-6',
+            modifiedAt: '2026-01-01',
+          },
+          {
+            id: '2',
+            name: '-',
+            location: 'undefined',
+            typeOfDataSet: '',
+            version: '',
+          },
+        ]}
+        total={22}
+        page={2}
+        pageSize={20}
+        onPageChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('21')).toBeInTheDocument();
+    expect(screen.getByText('22')).toBeInTheDocument();
+    expect(screen.getByText('Steel production')).toBeInTheDocument();
+    expect(screen.getByText('Unit process')).toBeInTheDocument();
+    expect(screen.getByText('Models')).toBeInTheDocument();
+    expect(fixedView.container.querySelector('table')?.className).toContain('table-fixed');
+    expect(fixedView.container.querySelectorAll('colgroup col').length).toBe(
+      synthesized.length + 1,
+    );
+    fixedView.unmount();
+
+    // Explicit base columns + default options (no defaultDataType)
+    const explicit = normalizeDataListColumns<MixedRow>([
+      { id: 'index', header: 'No.', cell: ({ row }) => <span>{`#${row.index + 1}`}</span> },
+      { accessorKey: 'name', header: 'Name', cell: ({ row }) => <span>{row.original.name}</span> },
+      {
+        accessorKey: 'version',
+        header: 'Ver',
+        cell: ({ row }) => <span>{row.original.version}</span>,
+      },
+      { id: 'actions', meta: { width: 120 }, header: 'Act', cell: () => <span>Go</span> },
+    ]);
+    const explicitView = wrap(
+      <DataTable
+        columns={[...explicit, { id: 'plainFluid', header: 'Notes', cell: () => 'ok' }]}
+        tableLayout='fixed'
+        data={[{ id: '1', name: 'Row A', version: '01.01.000' }]}
+        total={1}
+        page={1}
+        pageSize={20}
+        onPageChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('#1')).toBeInTheDocument();
+    expect(screen.getByText('Row A')).toBeInTheDocument();
+    explicitView.unmount();
   });
 });

@@ -2,6 +2,7 @@ import { History } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { FormattedMessage } from 'react-intl';
 
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import {
   Sheet,
@@ -24,6 +25,9 @@ export interface VersionListItem {
   id: string;
   version: string;
   name?: string;
+  location?: string;
+  referenceYear?: string;
+  dataType?: string;
   modifiedAt?: string;
   stateCode?: number;
 }
@@ -33,6 +37,7 @@ export interface AllVersionsSheetProps<TItem extends VersionListItem> {
   onOpenChange: (open: boolean) => void;
   datasetId: string;
   title?: string;
+  defaultDataType?: ReactNode;
   loadVersions: (id: string) => Promise<TItem[]>;
   renderActions?: (item: TItem) => ReactNode;
 }
@@ -42,6 +47,7 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
   onOpenChange,
   datasetId,
   title,
+  defaultDataType,
   loadVersions,
   renderActions,
 }: AllVersionsSheetProps<TItem>) {
@@ -64,9 +70,11 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
     };
   }, [datasetId, loadVersions, open]);
 
+  const colCount = renderActions ? 8 : 7;
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side='right' className='w-full sm:max-w-2xl'>
+      <SheetContent side='right' className='w-full sm:max-w-5xl'>
         <SheetHeader>
           <SheetTitle className='flex items-center gap-2'>
             <History className='text-primary size-4' />
@@ -78,17 +86,62 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
         </SheetHeader>
 
         <div className='border-border flex-1 overflow-auto rounded-lg border'>
-          <Table>
+          <Table className='min-w-[1020px] table-fixed'>
+            <colgroup>
+              <col style={{ width: '72px' }} />
+              <col />
+              <col style={{ width: '128px' }} />
+              <col style={{ width: '100px' }} />
+              <col style={{ width: '148px' }} />
+              <col style={{ width: '116px' }} />
+              <col style={{ width: '156px' }} />
+              {renderActions && <col style={{ width: '148px' }} />}
+            </colgroup>
             <TableHeader>
               <TableRow>
-                <TableHead>
-                  <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />
+                <TableHead className='text-center'>
+                  <TruncatedCell as='span' className='block'>
+                    <FormattedMessage id='pages.table.title.index' defaultMessage='Index' />
+                  </TruncatedCell>
                 </TableHead>
                 <TableHead>
-                  <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />
+                  <TruncatedCell as='span' className='block'>
+                    <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />
+                  </TruncatedCell>
                 </TableHead>
                 <TableHead>
-                  <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
+                  <TruncatedCell as='span' className='block'>
+                    <FormattedMessage id='pages.process.location' defaultMessage='Location' />
+                  </TruncatedCell>
+                </TableHead>
+                <TableHead>
+                  <TruncatedCell as='span' className='block'>
+                    <FormattedMessage
+                      id='pages.process.referenceYear'
+                      defaultMessage='Reference year'
+                    />
+                  </TruncatedCell>
+                </TableHead>
+                <TableHead>
+                  <TruncatedCell as='span' className='block'>
+                    <FormattedMessage
+                      id='pages.table.filter.all.datasetType'
+                      defaultMessage='Type of data set'
+                    />
+                  </TruncatedCell>
+                </TableHead>
+                <TableHead>
+                  <TruncatedCell as='span' className='block'>
+                    <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />
+                  </TruncatedCell>
+                </TableHead>
+                <TableHead>
+                  <TruncatedCell as='span' className='block'>
+                    <FormattedMessage
+                      id='pages.table.title.modifiedAt'
+                      defaultMessage='Updated at'
+                    />
+                  </TruncatedCell>
                 </TableHead>
                 {renderActions && (
                   <TableHead className='text-right'>
@@ -101,7 +154,7 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
               {loading ? (
                 Array.from({ length: 3 }).map((_, idx) => (
                   <TableRow key={`ver-sk-${idx}`}>
-                    <TableCell colSpan={renderActions ? 4 : 3}>
+                    <TableCell colSpan={colCount}>
                       <Skeleton className='h-5 w-full' />
                     </TableCell>
                   </TableRow>
@@ -109,26 +162,64 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
               ) : rows.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={renderActions ? 4 : 3}
+                    colSpan={colCount}
                     className='text-muted-foreground h-20 text-center text-sm'
                   >
                     <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
                   </TableCell>
                 </TableRow>
               ) : (
-                rows.map((item) => (
+                rows.map((item, idx) => (
                   <TableRow key={`${item.id}-${item.version}`}>
-                    <TableCell>
-                      <Badge variant='outline' className='font-mono'>
+                    <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                      {idx + 1}
+                    </TableCell>
+                    <TableCell className='max-w-0'>
+                      <TruncatedCell text={item.name} fallback='-' className='font-medium' />
+                    </TableCell>
+                    <TableCell className='max-w-0'>
+                      <TruncatedCell
+                        text={formatMetadataValue(item.location)}
+                        fallback='—'
+                        className='text-muted-foreground text-xs'
+                      />
+                    </TableCell>
+                    <TableCell className='max-w-0'>
+                      <TruncatedCell
+                        text={formatMetadataValue(item.referenceYear)}
+                        fallback='—'
+                        className='text-muted-foreground text-xs tabular-nums'
+                      />
+                    </TableCell>
+                    <TableCell className='max-w-0'>
+                      {item.dataType ? (
+                        <TruncatedCell
+                          text={item.dataType}
+                          fallback='—'
+                          className='text-muted-foreground text-xs'
+                        />
+                      ) : (
+                        <TruncatedCell fallback='—' className='text-muted-foreground text-xs'>
+                          {defaultDataType ?? '—'}
+                        </TruncatedCell>
+                      )}
+                    </TableCell>
+                    <TableCell className='whitespace-nowrap'>
+                      <Badge variant='outline' className='font-mono text-xs'>
                         {item.version}
                       </Badge>
                     </TableCell>
-                    <TableCell className='max-w-xs truncate'>{item.name ?? '-'}</TableCell>
-                    <TableCell className='text-muted-foreground text-xs whitespace-nowrap'>
-                      {item.modifiedAt ?? '-'}
+                    <TableCell className='max-w-0'>
+                      <TruncatedCell
+                        text={formatMetadataValue(item.modifiedAt)}
+                        fallback='—'
+                        className='text-muted-foreground text-xs tabular-nums'
+                      />
                     </TableCell>
                     {renderActions && (
-                      <TableCell className='text-right'>{renderActions(item)}</TableCell>
+                      <TableCell className='text-right whitespace-nowrap'>
+                        {renderActions(item)}
+                      </TableCell>
                     )}
                   </TableRow>
                 ))

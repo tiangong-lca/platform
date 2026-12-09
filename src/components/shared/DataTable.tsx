@@ -12,6 +12,7 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -36,6 +37,13 @@ import { cn } from '@/lib/cn';
 import type { SortOrder } from '@/services/general/tableSort';
 
 export type DataTableSortState = Record<string, SortOrder>;
+
+export interface DataTableColumnMeta {
+  headerClassName?: string;
+  cellClassName?: string;
+  width?: number;
+  minWidth?: number;
+}
 
 export interface DataTableProps<TData> {
   columns: ColumnDef<TData, unknown>[];
@@ -63,6 +71,8 @@ export interface DataTableProps<TData> {
   emptyText?: string;
   pageSizeOptions?: readonly number[];
   className?: string;
+  tableClassName?: string;
+  tableLayout?: 'auto' | 'fixed';
 }
 
 const DEFAULT_PAGE_SIZES = [10, 20, 50, 100] as const;
@@ -99,6 +109,8 @@ export function DataTable<TData>({
   emptyText,
   pageSizeOptions = DEFAULT_PAGE_SIZES,
   className,
+  tableClassName,
+  tableLayout = 'auto',
 }: DataTableProps<TData>) {
   const intl = useIntl();
   const [draftSearch, setDraftSearch] = useState(searchValue ?? '');
@@ -172,6 +184,15 @@ export function DataTable<TData>({
     id: 'pages.button.search',
     defaultMessage: 'Search',
   });
+
+  const isFixedLayout = tableLayout === 'fixed';
+  const fixedMinWidth = isFixedLayout
+    ? (selectable ? 40 : 0) +
+      table.getVisibleLeafColumns().reduce((sum, column) => {
+        const meta = column.columnDef.meta as DataTableColumnMeta | undefined;
+        return sum + (meta?.width ?? meta?.minWidth ?? 320);
+      }, 0)
+    : undefined;
 
   return (
     <div
@@ -268,7 +289,24 @@ export function DataTable<TData>({
       )}
 
       <div className='border-border bg-card overflow-hidden rounded-lg border'>
-        <Table>
+        <Table
+          className={cn(isFixedLayout && 'table-fixed', tableClassName)}
+          style={fixedMinWidth ? { minWidth: `${fixedMinWidth}px` } : undefined}
+        >
+          {isFixedLayout && (
+            <colgroup>
+              {selectable && <col style={{ width: '40px' }} />}
+              {table.getVisibleLeafColumns().map((column) => {
+                const colMeta = column.columnDef.meta as DataTableColumnMeta | undefined;
+                return (
+                  <col
+                    key={column.id}
+                    style={colMeta?.width ? { width: `${colMeta.width}px` } : undefined}
+                  />
+                );
+              })}
+            </colgroup>
+          )}
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -288,27 +326,42 @@ export function DataTable<TData>({
                 )}
                 {headerGroup.headers.map((header) => {
                   const colId = header.column.id;
+                  const colMeta = header.column.columnDef.meta as DataTableColumnMeta | undefined;
                   const canSort = Boolean(onSortChange) && sortableSet.has(colId);
                   const currentOrder = sort[colId];
+                  const headerNode = flexRender(
+                    header.column.columnDef.header,
+                    header.getContext(),
+                  );
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead key={header.id} className={colMeta?.headerClassName}>
                       {canSort && onSortChange ? (
                         <button
                           type='button'
                           onClick={() => handleSortClick(colId, onSortChange)}
-                          className='hover:text-foreground inline-flex items-center gap-1 font-medium'
+                          className='hover:text-foreground inline-flex max-w-full min-w-0 items-center gap-1 font-medium'
                         >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {currentOrder === 'ascend' ? (
-                            <ArrowUp className='text-primary size-3.5' />
-                          ) : currentOrder === 'descend' ? (
-                            <ArrowDown className='text-primary size-3.5' />
+                          {isFixedLayout ? (
+                            <TruncatedCell as='span' className='min-w-0 flex-1'>
+                              {headerNode}
+                            </TruncatedCell>
                           ) : (
-                            <ArrowUpDown className='text-muted-foreground/70 size-3.5' />
+                            headerNode
+                          )}
+                          {currentOrder === 'ascend' ? (
+                            <ArrowUp className='text-primary size-3.5 shrink-0' />
+                          ) : currentOrder === 'descend' ? (
+                            <ArrowDown className='text-primary size-3.5 shrink-0' />
+                          ) : (
+                            <ArrowUpDown className='text-muted-foreground/70 size-3.5 shrink-0' />
                           )}
                         </button>
+                      ) : isFixedLayout ? (
+                        <TruncatedCell as='span' className='block'>
+                          {headerNode}
+                        </TruncatedCell>
                       ) : (
-                        flexRender(header.column.columnDef.header, header.getContext())
+                        headerNode
                       )}
                     </TableHead>
                   );
@@ -351,7 +404,7 @@ export function DataTable<TData>({
                   <TableRow
                     key={row.id}
                     data-state={isSelected ? 'selected' : undefined}
-                    className={cn(onRowClick && 'cursor-pointer')}
+                    className={cn('group', onRowClick && 'cursor-pointer')}
                     onClick={
                       onRowClick
                         ? (event) => {
@@ -383,11 +436,14 @@ export function DataTable<TData>({
                         />
                       </TableCell>
                     )}
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    ))}
+                    {row.getVisibleCells().map((cell) => {
+                      const colMeta = cell.column.columnDef.meta as DataTableColumnMeta | undefined;
+                      return (
+                        <TableCell key={cell.id} className={colMeta?.cellClassName}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      );
+                    })}
                   </TableRow>
                 );
               })

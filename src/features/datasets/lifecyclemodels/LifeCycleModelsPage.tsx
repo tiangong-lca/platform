@@ -4,6 +4,7 @@ import { FormattedMessage } from 'react-intl';
 import { useLocation, useNavigate, useParams } from 'react-router';
 
 import { resolveActiveScope } from '@/app/navigation';
+import { TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import {
   deleteLifeCycleModel,
@@ -33,35 +34,12 @@ export function LifeCycleModelsPage() {
     () => [
       {
         accessorKey: 'name',
-        header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
         cell: ({ row }) => (
-          <div className='max-w-[155px] xl:max-w-[250px] 2xl:max-w-[400px]'>
-            <div className='truncate font-medium' title={row.original.name}>
-              {row.original.name || '-'}
-            </div>
-            {row.original.generalComment && (
-              <div
-                className='text-muted-foreground truncate text-xs'
-                title={row.original.generalComment}
-              >
-                {row.original.generalComment}
-              </div>
-            )}
-          </div>
-        ),
-      },
-      {
-        accessorKey: 'classification',
-        header: () => (
-          <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
-        ),
-        cell: ({ row }) => (
-          <span
-            className='text-muted-foreground block max-w-[115px] truncate text-xs xl:max-w-[180px] 2xl:max-w-[240px]'
-            title={row.original.classification || ''}
-          >
-            {row.original.classification || '-'}
-          </span>
+          <TruncatedCell
+            text={row.original.name}
+            description={row.original.generalComment}
+            className='font-medium'
+          />
         ),
       },
       {
@@ -79,9 +57,12 @@ export function LifeCycleModelsPage() {
           <FormattedMessage id='pages.table.title.updatedAt' defaultMessage='Updated at' />
         ),
         cell: ({ row }) => (
-          <span className='text-muted-foreground text-xs whitespace-nowrap'>
-            {formatDateCell(row.original.modifiedAt)}
-          </span>
+          <TruncatedCell
+            text={formatDateCell(row.original.modifiedAt)}
+            fallback='—'
+            as='span'
+            className='text-muted-foreground text-xs tabular-nums'
+          />
         ),
       },
     ],

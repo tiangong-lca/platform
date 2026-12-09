@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { DataTable, type DataTableSortState } from '@/components/shared/DataTable';
+import { TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -150,16 +151,19 @@ export function ManageSystemPage() {
   const memberColumns: ColumnDef<TeamMemberTable>[] = [
     {
       id: 'email',
+      meta: { minWidth: 240, cellClassName: 'max-w-0' },
       header: () => <FormattedMessage id='teams.members.email' defaultMessage='Email' />,
-      cell: ({ row }) => row.original.email,
+      cell: ({ row }) => <TruncatedCell text={row.original.email} />,
     },
     {
       id: 'display_name',
+      meta: { width: 220, cellClassName: 'max-w-0' },
       header: () => <FormattedMessage id='teams.members.memberName' defaultMessage='Member Name' />,
-      cell: ({ row }) => row.original.display_name,
+      cell: ({ row }) => <TruncatedCell text={row.original.display_name} />,
     },
     {
       id: 'role',
+      meta: { width: 132 },
       header: () => <FormattedMessage id='teams.members.role' defaultMessage='Role' />,
       cell: ({ row }) => (
         <Badge variant='outline'>{renderSystemRoleLabel(row.original.role)}</Badge>
@@ -167,6 +171,7 @@ export function ManageSystemPage() {
     },
     {
       id: 'actions',
+      meta: { width: 132 },
       header: () => <FormattedMessage id='teams.members.actions' defaultMessage='Actions' />,
       cell: ({ row }) => {
         const record = row.original;
@@ -245,6 +250,7 @@ export function ManageSystemPage() {
         <TabsContent value='settings'>
           <DataTable
             columns={memberColumns}
+            tableLayout='fixed'
             data={members}
             total={membersTotal}
             page={membersPage}

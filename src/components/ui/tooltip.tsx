@@ -53,6 +53,10 @@ export function TooltipContent({
   );
 }
 
+export function useHasTooltipProvider(): boolean {
+  return useContext(TooltipProviderMountedContext);
+}
+
 export function ActionTooltip({
   label,
   side,
@@ -62,7 +66,7 @@ export function ActionTooltip({
   side?: ComponentProps<typeof TooltipPrimitive.Content>['side'];
   children: ReactElement;
 }) {
-  const hasProvider = useContext(TooltipProviderMountedContext);
+  const hasProvider = useHasTooltipProvider();
   const content = (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>

@@ -1,4 +1,3 @@
-import type { ColumnDef } from '@tanstack/react-table';
 import { Eye, EyeOff } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -6,6 +5,8 @@ import { toast } from 'sonner';
 
 import { useAuthSession } from '@/app/providers/AuthSessionProvider';
 import { DataTable } from '@/components/shared/DataTable';
+import { normalizeDataListColumns } from '@/components/shared/dataListColumns';
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -138,60 +139,78 @@ export function DatasetDisplaySettingsPage() {
     }
   };
 
-  const columns: ColumnDef<DatasetDisplayRow>[] = [
-    {
-      id: 'name',
-      header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
-      cell: ({ row }) => (
-        <span className='block max-w-md truncate font-medium' title={row.original.name}>
-          {row.original.name}
-        </span>
-      ),
-    },
-    {
-      id: 'version',
-      header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
-      cell: ({ row }) => <span className='font-mono text-xs'>{row.original.version}</span>,
-    },
-    {
-      id: 'location',
-      header: () => <FormattedMessage id='pages.process.location' defaultMessage='Location' />,
-      cell: ({ row }) => row.original.location ?? '-',
-    },
-    {
-      id: 'referenceYear',
-      header: () => (
-        <FormattedMessage id='pages.process.referenceYear' defaultMessage='Reference year' />
-      ),
-      cell: ({ row }) => row.original.referenceYear ?? '-',
-    },
-    {
-      id: 'datasetKind',
-      header: () => (
-        <FormattedMessage id='pages.datasetUuidMention.entityKind' defaultMessage='Data type' />
-      ),
-      cell: ({ row }) =>
-        formatDatasetKindLabel(intl, row.original.datasetKind, row.original.typeOfDataSet),
-    },
-    {
-      id: 'isVisible',
-      header: () => (
-        <FormattedMessage id='pages.datasetDisplay.visibility' defaultMessage='Visibility' />
-      ),
-      cell: ({ row }) => (
-        <Badge variant={row.original.isVisible ? 'default' : 'secondary'}>
-          <FormattedMessage
-            id={
-              row.original.isVisible
-                ? 'pages.datasetDisplay.visible'
-                : 'pages.datasetDisplay.hidden'
-            }
-            defaultMessage={row.original.isVisible ? 'Displayed' : 'Not displayed'}
+  const columns = normalizeDataListColumns<DatasetDisplayRow>(
+    [
+      {
+        id: 'name',
+        cell: ({ row }) => (
+          <TruncatedCell text={row.original.name} lines={1} as='span' className='font-medium' />
+        ),
+      },
+      {
+        id: 'location',
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.location)}
+            fallback='—'
+            as='span'
+            className='text-xs'
           />
-        </Badge>
-      ),
-    },
-  ];
+        ),
+      },
+      {
+        id: 'referenceYear',
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.referenceYear)}
+            fallback='—'
+            as='span'
+            className='text-xs tabular-nums'
+          />
+        ),
+      },
+      {
+        id: 'datasetKind',
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatDatasetKindLabel(
+              intl,
+              row.original.datasetKind,
+              row.original.typeOfDataSet,
+            )}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
+        ),
+      },
+      {
+        id: 'version',
+        header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
+        cell: ({ row }) => <span className='font-mono text-xs'>{row.original.version}</span>,
+      },
+      {
+        id: 'isVisible',
+        meta: { width: 144 },
+        header: () => (
+          <FormattedMessage id='pages.datasetDisplay.visibility' defaultMessage='Visibility' />
+        ),
+        cell: ({ row }) => (
+          <Badge variant={row.original.isVisible ? 'default' : 'secondary'}>
+            <FormattedMessage
+              id={
+                row.original.isVisible
+                  ? 'pages.datasetDisplay.visible'
+                  : 'pages.datasetDisplay.hidden'
+              }
+              defaultMessage={row.original.isVisible ? 'Displayed' : 'Not displayed'}
+            />
+          </Badge>
+        ),
+      },
+    ],
+    { page, pageSize },
+  );
 
   return (
     <div className='flex flex-col gap-4'>
@@ -214,6 +233,7 @@ export function DatasetDisplaySettingsPage() {
 
       <DataTable
         columns={columns}
+        tableLayout='fixed'
         data={rows}
         total={total}
         page={page}

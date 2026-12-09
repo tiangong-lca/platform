@@ -1414,6 +1414,282 @@ async function checkWelcomeBrandIsolation(page, baseUrl, brand, locales, recorde
   });
 }
 
+async function check4KCellUtilizationAndHoverTooltip(page, baseUrl, brand, locales, recorder) {
+  const probeLocale = locales.includes(CANONICAL_SOURCE_APP_LOCALE)
+    ? CANONICAL_SOURCE_APP_LOCALE
+    : locales[0];
+  const localeCatalog = (await import(`../../src/locales/${probeLocale}.ts`)).default;
+  const expectedBaseHeaders = [
+    localeCatalog['pages.table.title.index'],
+    localeCatalog['pages.table.title.name'],
+    localeCatalog['pages.process.location'],
+    localeCatalog['pages.process.referenceYear'],
+    localeCatalog['pages.table.filter.all.datasetType'],
+    localeCatalog['pages.table.title.version'],
+  ];
+  const forbiddenClassificationHeader = localeCatalog['pages.table.title.classification'];
+
+  // 1. Canonical 6-column dataset table schema (NO Classification) across all 7 catalog pages
+  const allCatalogRoutes = [
+    '/tgdata/models',
+    '/tgdata/processes',
+    '/tgdata/flows',
+    '/tgdata/flowproperties',
+    '/tgdata/unitgroups',
+    '/tgdata/sources',
+    '/tgdata/contacts',
+  ];
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const schemaViolations = [];
+  for (const route of allCatalogRoutes) {
+    await gotoHash(page, baseUrl, route);
+    await switchLocale(page, probeLocale);
+    await page
+      .locator('[data-slot="data-table"] thead th')
+      .first()
+      .waitFor({ state: 'visible', timeout: 15_000 });
+    await page.waitForTimeout(150);
+
+    const schema = await page.evaluate(() => {
+      const table = document.querySelector('[data-slot="data-table"] table');
+      if (!table) return { layout: '', headers: [] };
+      const headers = [...table.querySelectorAll('thead th')].map((th) =>
+        (th.textContent ?? '').trim(),
+      );
+      return { layout: getComputedStyle(table).tableLayout, headers };
+    });
+
+    const prefixMatches =
+      schema.headers.length >= 6 &&
+      expectedBaseHeaders.every((expected, idx) => schema.headers[idx] === expected);
+    const hasClassification = schema.headers.includes(forbiddenClassificationHeader);
+    if (schema.layout !== 'fixed' || !prefixMatches || hasClassification) {
+      schemaViolations.push({ route, ...schema });
+    }
+  }
+
+  const schemaOk = schemaViolations.length === 0;
+  recorder.record({
+    id: 'dataset-table-canonical-columns',
+    brand,
+    scope: `7 catalog pages (${probeLocale}@1920x1080)`,
+    ok: schemaOk,
+    summary: schemaOk
+      ? `All 7 dataset tables use table-layout:fixed with canonical 6 base columns (${expectedBaseHeaders.join(' | ')}) and no Classification column`
+      : `Canonical table schema drift: ${JSON.stringify(schemaViolations)}`,
+    metrics: { allCatalogRoutes, schemaViolations },
+  });
+
+  // 2. 2K (2560x1440) and 4K 16:9 (3840x2160) fixed-column width & fluid-Name growth audit
+  const routes = ['/tgdata/processes', '/tgdata/models', '/tgdata/flows'];
+  const voidViolations = [];
+  const compactBloatViolations = [];
+  const processNameWidths = {};
+  let totalCheckedCells = 0;
+
+  for (const vp of [
+    { width: 2560, height: 1440 },
+    { width: 3840, height: 2160 },
+  ]) {
+    await page.setViewportSize(vp);
+    for (const route of routes) {
+      await gotoHash(page, baseUrl, route);
+      await switchLocale(page, probeLocale);
+      await page
+        .locator('[data-slot="data-table"] tbody tr [data-slot="truncated-cell"]')
+        .first()
+        .waitFor({ state: 'visible', timeout: 15_000 })
+        .catch(() => {});
+      await page.waitForTimeout(300);
+
+      const result = await page.evaluate(() => {
+        const table = document.querySelector('[data-slot="data-table"] table');
+        if (!table) return { checked: 0, voids: [], bloatedCompact: [], colWidths: [] };
+
+        const voids = [];
+        const cells = [...table.querySelectorAll('tbody td [data-slot="truncated-cell"]')];
+        for (const el of cells) {
+          const td = el.closest('td');
+          if (!td) continue;
+          const parent = el.parentElement;
+          const parentRect = parent ? parent.getBoundingClientRect() : td.getBoundingClientRect();
+          const tdRect = td.getBoundingClientRect();
+          const tdStyle = getComputedStyle(td);
+          const tdInnerWidth =
+            tdRect.width - parseFloat(tdStyle.paddingLeft) - parseFloat(tdStyle.paddingRight);
+          // Account for optional sibling badges (e.g. inline Model pill) inside a flex row
+          const siblingsWidth =
+            parent && parent !== td
+              ? [...parent.children]
+                  .filter((child) => child !== el)
+                  .reduce((sum, child) => sum + child.getBoundingClientRect().width + 6, 0)
+              : 0;
+          const availableWidth =
+            parent && parent !== td ? parentRect.width - siblingsWidth : tdInnerWidth;
+          const elRect = el.getBoundingClientRect();
+          const truncated =
+            el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+          const voidPx = availableWidth - elRect.width;
+          // A cell either fills its full slot or fits without truncation (e.g. inline badge beside short name).
+          // Flag any truncated cell that leaves >12px of unused dead void beside it, or any block cell that fails to expand.
+          const isInlineFlexChild =
+            parent && parent !== td && getComputedStyle(parent).display.includes('flex');
+          if (voidPx > 12 && (truncated || !isInlineFlexChild)) {
+            voids.push({
+              text: (el.textContent ?? '').trim().slice(0, 40),
+              truncated,
+              availableWidth: Math.round(availableWidth),
+              elWidth: Math.round(elRect.width),
+              voidPx: Math.round(voidPx),
+            });
+          }
+        }
+
+        const headers = [...table.querySelectorAll('thead th')];
+        const colWidths = headers.map((th) => ({
+          header: (th.textContent ?? '').trim(),
+          width: Math.round(th.getBoundingClientRect().width),
+        }));
+        const bloatedCompact = [];
+        // Every column except Name (index 1) must stay fixed & compact (<= 240px) even at 4K
+        colWidths.forEach((col, idx) => {
+          if (idx === 1) return;
+          if (col.width > 240) {
+            bloatedCompact.push(col);
+          }
+        });
+
+        return { checked: cells.length, voids, bloatedCompact, colWidths };
+      });
+
+      if (route === '/tgdata/processes' && result.colWidths[1]) {
+        processNameWidths[vp.width] = result.colWidths[1].width;
+      }
+
+      totalCheckedCells += result.checked;
+      for (const v of result.voids) {
+        voidViolations.push({ viewport: `${vp.width}x${vp.height}`, route, ...v });
+      }
+      for (const b of result.bloatedCompact) {
+        compactBloatViolations.push({ viewport: `${vp.width}x${vp.height}`, route, ...b });
+      }
+    }
+  }
+
+  const nameGrowthDelta =
+    processNameWidths[3840] && processNameWidths[2560]
+      ? processNameWidths[3840] - processNameWidths[2560]
+      : 0;
+  const nameGrowthOk = Math.abs(nameGrowthDelta - 1280) <= 12;
+
+  const voidOk =
+    totalCheckedCells > 0 &&
+    voidViolations.length === 0 &&
+    compactBloatViolations.length === 0 &&
+    nameGrowthOk;
+  recorder.record({
+    id: 'table-4k-cell-void-zero',
+    brand,
+    scope: 'Processes+Models+Flows@2560x1440..3840x2160',
+    ok: voidOk,
+    summary: voidOk
+      ? `${totalCheckedCells} fluid cells fill 100% of slot width (0 voids, 0 bloated fixed cols); Processes Name grew ${processNameWidths[2560]}px->${processNameWidths[3840]}px (+${nameGrowthDelta}px for +1280px viewport)`
+      : `4K void/bloat/growth violations: nameGrowth=${nameGrowthDelta}px (${JSON.stringify(processNameWidths)}), voids=${JSON.stringify(voidViolations.slice(0, 3))}, compactBloat=${JSON.stringify(compactBloatViolations.slice(0, 3))}`,
+    metrics: {
+      totalCheckedCells,
+      processNameWidths,
+      nameGrowthDelta,
+      voidViolations,
+      compactBloatViolations,
+    },
+  });
+
+  // 3. Truncated cell hover tooltip verification at 1280x800 (and non-truncated silence check)
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await gotoHash(page, baseUrl, '/tgdata/processes');
+  await switchLocale(page, probeLocale);
+  await page
+    .locator('[data-slot="data-table"] tbody tr [data-slot="truncated-cell"]')
+    .first()
+    .waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(300);
+
+  const cellIndices = await page.evaluate(() => {
+    const els = [
+      ...document.querySelectorAll('[data-slot="data-table"] tbody [data-slot="truncated-cell"]'),
+    ];
+    let truncatedIdx = -1;
+    let truncatedFullText = '';
+    let nonTruncatedIdx = -1;
+    els.forEach((el, idx) => {
+      const td = el.closest('td');
+      const colIndex = td ? [...td.parentElement.children].indexOf(td) : -1;
+      const isTrunc = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+      const full = el.getAttribute('data-full-text') ?? '';
+      if (isTrunc && truncatedIdx === -1 && full.length > 15) {
+        truncatedIdx = idx;
+        truncatedFullText = full;
+      }
+      // Pick a non-truncated plain metadata cell (Location or Reference year, colIndex 2 or 3)
+      // that has no secondary description tooltip
+      if (
+        !isTrunc &&
+        nonTruncatedIdx === -1 &&
+        (colIndex === 2 || colIndex === 3) &&
+        full.length > 0 &&
+        full !== '-' &&
+        full !== '—'
+      ) {
+        nonTruncatedIdx = idx;
+      }
+    });
+    return { total: els.length, truncatedIdx, truncatedFullText, nonTruncatedIdx };
+  });
+
+  let tooltipMatches = false;
+  let tooltipText = '';
+  let nonTruncatedStayedSilent = true;
+
+  const cellsLocator = page.locator('[data-slot="data-table"] tbody [data-slot="truncated-cell"]');
+  if (cellIndices.truncatedIdx >= 0) {
+    const target = cellsLocator.nth(cellIndices.truncatedIdx);
+    await target.scrollIntoViewIfNeeded();
+    await target.hover();
+    const tip = page.locator('[data-slot="tooltip-content"]').first();
+    try {
+      await tip.waitFor({ state: 'visible', timeout: 3000 });
+      tooltipText = (await tip.innerText()).trim();
+      tooltipMatches = tooltipText.includes(cellIndices.truncatedFullText);
+    } catch {
+      tooltipMatches = false;
+    }
+    await page.mouse.move(4, 4);
+    await page.waitForTimeout(250);
+  }
+
+  if (cellIndices.nonTruncatedIdx >= 0) {
+    const shortCell = cellsLocator.nth(cellIndices.nonTruncatedIdx);
+    await shortCell.scrollIntoViewIfNeeded();
+    await shortCell.hover();
+    await page.waitForTimeout(350);
+    const visibleTips = await page.locator('[data-slot="tooltip-content"]:visible').count();
+    nonTruncatedStayedSilent = visibleTips === 0;
+    await page.mouse.move(4, 4);
+  }
+
+  const tooltipOk = cellIndices.truncatedIdx >= 0 && tooltipMatches && nonTruncatedStayedSilent;
+  recorder.record({
+    id: 'truncated-cell-hover-tooltip',
+    brand,
+    scope: `tgdata/processes(${probeLocale}@1280x800)`,
+    ok: tooltipOk,
+    summary: tooltipOk
+      ? `Truncated cell hover displays full Radix tooltip (${tooltipText.length} chars); non-truncated metadata cells stay silent`
+      : `Hover tooltip check failed: truncatedIdx=${cellIndices.truncatedIdx}, tooltipMatches=${tooltipMatches}, nonTruncatedSilent=${nonTruncatedStayedSilent}`,
+    metrics: { cellIndices, tooltipMatches, nonTruncatedStayedSilent },
+  });
+}
+
 async function auditBrand({ browser, brand, baseUrl, locales, credentials, recorder, fullMatrix }) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
@@ -1448,6 +1724,7 @@ async function auditBrand({ browser, brand, baseUrl, locales, credentials, recor
     // 3. Full authenticated heuristic matrix
     await checkBreakpointCoherence(page, baseUrl, brand, recorder);
     await checkToolbarTableElasticityAndControlParity(page, baseUrl, brand, locales, recorder);
+    await check4KCellUtilizationAndHoverTooltip(page, baseUrl, brand, locales, recorder);
     await checkProcessFormInvariants(page, baseUrl, brand, locales, recorder);
     await checkSheetTabsZeroOverflow(page, baseUrl, brand, locales, recorder);
     await checkModelEditorSingleRowHeader(page, baseUrl, brand, locales, recorder);

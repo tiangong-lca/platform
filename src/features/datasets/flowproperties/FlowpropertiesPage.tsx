@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
 import { FormattedMessage } from 'react-intl';
 
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import {
   DatasetListWorkbench,
@@ -32,52 +33,31 @@ export function FlowpropertiesPage() {
     () => [
       {
         accessorKey: 'name',
-        header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.name);
-          return (
-            <div
-              className='line-clamp-2 max-w-[145px] leading-snug font-medium xl:max-w-[250px] 2xl:max-w-[380px]'
-              title={text}
-            >
-              {text}
-            </div>
-          );
-        },
-      },
-      {
-        accessorKey: 'classification',
-        header: () => (
-          <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatCellText(row.original.name)}
+            description={row.original.generalComment}
+            className='font-medium'
+          />
         ),
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.classification);
-          return (
-            <span
-              className='text-muted-foreground line-clamp-2 max-w-[110px] text-xs leading-snug xl:max-w-[180px] 2xl:max-w-[240px]'
-              title={text}
-            >
-              {text}
-            </span>
-          );
-        },
       },
       {
         accessorKey: 'refUnitGroup',
+        meta: { width: 220 },
         header: () => (
           <FormattedMessage
             id='pages.flowproperty.referenceToReferenceUnitGroup'
             defaultMessage='Reference unit'
           />
         ),
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.refUnitGroup);
-          return (
-            <span className='block max-w-[110px] truncate text-xs xl:max-w-[190px]' title={text}>
-              {text}
-            </span>
-          );
-        },
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.refUnitGroup)}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
+        ),
       },
       {
         id: 'version',
@@ -96,9 +76,12 @@ export function FlowpropertiesPage() {
           <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
         ),
         cell: ({ row }) => (
-          <span className='text-muted-foreground text-xs whitespace-nowrap'>
-            {formatDateCell(row.original.modifiedAt)}
-          </span>
+          <TruncatedCell
+            text={formatDateCell(row.original.modifiedAt)}
+            fallback='—'
+            as='span'
+            className='text-muted-foreground text-xs tabular-nums'
+          />
         ),
       },
     ],

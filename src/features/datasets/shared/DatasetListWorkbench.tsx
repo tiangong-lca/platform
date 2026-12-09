@@ -23,6 +23,7 @@ import {
 import { AllVersionsSheet, type VersionListItem } from '@/components/shared/AllVersionsSheet';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { DataTable, type DataTableSortState } from '@/components/shared/DataTable';
+import { normalizeDataListColumns } from '@/components/shared/dataListColumns';
 import {
   TaxonomyCascader,
   type TaxonomyNode,
@@ -117,6 +118,7 @@ export interface DatasetListWorkbenchProps<TRow extends DatasetWorkbenchRow> {
   domainTitle: ReactNode;
   domainSubtitle?: ReactNode;
   columns: ColumnDef<TRow, unknown>[];
+  tableClassName?: string;
   sortableColumns?: readonly string[];
   fetchRows: (
     params: DatasetWorkbenchFetchParams,
@@ -154,6 +156,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   domainTitle,
   domainSubtitle,
   columns,
+  tableClassName,
   sortableColumns = ['modifiedAt', 'version'],
   fetchRows,
   loadDetailForContribute,
@@ -411,13 +414,20 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         list.map((item) => ({ version: String(item.version) })),
       );
       setNextVersionHint(computedNext);
-      return list.map((item) => ({
-        id: String(item.id),
-        version: String(item.version),
-        name: String(item.name ?? item.shortName ?? '-'),
-        modifiedAt: formatDateCell(item.modifiedAt as Date | string | undefined),
-        stateCode: typeof item.stateCode === 'number' ? item.stateCode : undefined,
-      }));
+      return list.map((item) => {
+        const locationValue = item.location ?? item.locationOfSupply;
+        const dataTypeValue = item.typeOfDataSet ?? item.flowType;
+        return {
+          id: String(item.id),
+          version: String(item.version),
+          name: String(item.name ?? item.shortName ?? '-'),
+          location: locationValue ? String(locationValue) : undefined,
+          referenceYear: item.referenceYear ? String(item.referenceYear) : undefined,
+          dataType: dataTypeValue ? String(dataTypeValue) : undefined,
+          modifiedAt: formatDateCell(item.modifiedAt as Date | string | undefined),
+          stateCode: typeof item.stateCode === 'number' ? item.stateCode : undefined,
+        };
+      });
     },
     [allVersionsColumnsSql, dataSource, lang, parsedStateCode, tableName],
   );
@@ -425,11 +435,11 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   const tableColumns = useMemo<ColumnDef<TRow, unknown>[]>(() => {
     const actionsCol: ColumnDef<TRow, unknown> = {
       id: 'actions',
-      header: () => (
-        <div className='text-right'>
-          <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />
-        </div>
-      ),
+      meta: {
+        width: dataSource === 'my' ? 128 : 104,
+        headerClassName: 'text-right',
+      },
+      header: () => <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />,
       cell: ({ row }) => {
         const record = row.original;
         const underReview = isDataUnderReview(record.stateCode);
@@ -532,8 +542,12 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         );
       },
     };
-    return [...columns, actionsCol];
-  }, [columns, dataSource, intl, triggerForm, triggerView]);
+    return normalizeDataListColumns([...columns, actionsCol], {
+      page,
+      pageSize,
+      defaultDataType: domainTitle,
+    });
+  }, [columns, dataSource, domainTitle, intl, page, pageSize, triggerForm, triggerView]);
 
   const scopeMeta = SCOPE_TITLE_META[dataSource];
   const teamDisplayName = team ? getLangText(team.json?.title, lang) : '';
@@ -589,6 +603,8 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
       <div className='bg-card border-border rounded-xl border p-4 shadow-xs'>
         <DataTable
           columns={tableColumns}
+          tableLayout='fixed'
+          tableClassName={tableClassName}
           data={rows}
           total={total}
           page={page}
@@ -710,6 +726,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         }}
         datasetId={versionsTarget?.id ?? ''}
         title={versionsTarget?.title}
+        defaultDataType={domainTitle}
         loadVersions={loadVersions}
         renderActions={(item) => (
           <div className='flex items-center justify-end gap-1'>

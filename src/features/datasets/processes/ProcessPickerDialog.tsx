@@ -3,13 +3,18 @@ import { useCallback, useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import {
   DatasetPickerDialog,
   type DatasetPickerQueryParams,
 } from '@/features/datasets/shared/DatasetPickerDialog';
-import { dispatchDatasetSearch } from '@/features/datasets/shared/datasetFormUtils';
-import { buildReferenceValue } from '@/features/datasets/shared/datasetOptions';
+import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
+import {
+  buildReferenceValue,
+  formatLocalizedOption,
+} from '@/features/datasets/shared/datasetOptions';
+import { PROCESS_TYPE_OF_DATASET_OPTIONS } from './processOptions';
 import { CANONICAL_CONTENT_LANGUAGE } from '@/services/general/contentLanguageRegistry';
 import type { DataTabKey } from '@/services/general/data';
 import {
@@ -41,29 +46,52 @@ export function ProcessPickerDialog({
     () => [
       {
         accessorKey: 'name',
-        header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
-      },
-      {
-        accessorKey: 'classification',
-        header: () => (
-          <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={row.original.name}
+            description={row.original.generalComment}
+            className='font-medium'
+          />
         ),
       },
       {
         accessorKey: 'location',
-        header: () => (
-          <FormattedMessage
-            id='pages.process.view.processInformation.location'
-            defaultMessage='Location'
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.location)}
+            fallback='—'
+            as='span'
+            className='text-xs'
           />
         ),
       },
       {
         accessorKey: 'referenceYear',
-        header: () => (
-          <FormattedMessage
-            id='pages.process.view.processInformation.referenceYear'
-            defaultMessage='Reference year'
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.referenceYear)}
+            fallback='—'
+            as='span'
+            className='text-xs tabular-nums'
+          />
+        ),
+      },
+      {
+        accessorKey: 'typeOfDataSet',
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={
+              row.original.typeOfDataSet
+                ? formatLocalizedOption(
+                    PROCESS_TYPE_OF_DATASET_OPTIONS,
+                    row.original.typeOfDataSet,
+                    intl,
+                  )
+                : '—'
+            }
+            fallback='—'
+            as='span'
+            className='text-xs'
           />
         ),
       },
@@ -76,8 +104,22 @@ export function ProcessPickerDialog({
           </Badge>
         ),
       },
+      {
+        accessorKey: 'modifiedAt',
+        header: () => (
+          <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
+        ),
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatDateCell(row.original.modifiedAt)}
+            fallback='—'
+            as='span'
+            className='text-muted-foreground text-xs tabular-nums'
+          />
+        ),
+      },
     ],
-    [],
+    [intl],
   );
 
   const fetchRows = useCallback(
@@ -119,6 +161,7 @@ export function ProcessPickerDialog({
       open={open}
       onClose={onClose}
       title={intl.formatMessage({ id: 'pages.button.select', defaultMessage: 'Select' })}
+      defaultDataType={<FormattedMessage id='menu.tgdata.processes' defaultMessage='Processes' />}
       columns={columns}
       fetchRows={fetchRows}
       onConfirm={(row) => void handleConfirm(row)}

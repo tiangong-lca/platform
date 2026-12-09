@@ -1,9 +1,10 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import { DataTable, type DataTableSortState } from '@/components/shared/DataTable';
+import { normalizeDataListColumns } from '@/components/shared/dataListColumns';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -43,6 +44,7 @@ export interface DatasetPickerDialogProps<TRow extends { id: string; version: st
   onClose: () => void;
   title: ReactNode;
   columns: ColumnDef<TRow, unknown>[];
+  defaultDataType?: ReactNode;
   fetchRows: (
     params: DatasetPickerQueryParams,
   ) => Promise<{ data?: TRow[]; total?: number; success?: boolean }>;
@@ -62,6 +64,7 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
   onClose,
   title,
   columns,
+  defaultDataType,
   fetchRows,
   onConfirm,
   defaultScope = 'tg',
@@ -131,6 +134,11 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
     }
   };
 
+  const normalizedColumns = useMemo(
+    () => normalizeDataListColumns(columns, { page, pageSize, defaultDataType }),
+    [columns, defaultDataType, page, pageSize],
+  );
+
   return (
     <Dialog
       open={open}
@@ -138,7 +146,7 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
         if (!next) onClose();
       }}
     >
-      <DialogContent className='flex max-h-[85vh] flex-col sm:max-w-4xl'>
+      <DialogContent className='flex max-h-[85vh] flex-col sm:max-w-5xl'>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -155,7 +163,8 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
 
         <div className='min-h-0 flex-1 overflow-y-auto'>
           <DataTable
-            columns={columns}
+            columns={normalizedColumns}
+            tableLayout='fixed'
             data={rows}
             total={total}
             page={page}

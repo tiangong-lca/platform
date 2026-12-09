@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
 import { FormattedMessage } from 'react-intl';
 
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import {
   DatasetListWorkbench,
@@ -32,61 +33,26 @@ export function ContactsPage() {
     () => [
       {
         accessorKey: 'shortName',
-        header: () => (
-          <FormattedMessage id='pages.contact.shortName' defaultMessage='Short name for contact' />
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatCellText(row.original.shortName)}
+            description={row.original.name}
+            className='font-medium'
+          />
         ),
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.shortName);
-          return (
-            <span className='block max-w-[85px] truncate font-medium xl:max-w-[170px]' title={text}>
-              {text}
-            </span>
-          );
-        },
-      },
-      {
-        accessorKey: 'name',
-        header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.name);
-          return (
-            <div
-              className='line-clamp-2 max-w-[95px] leading-snug xl:max-w-[210px] 2xl:max-w-[320px]'
-              title={text}
-            >
-              {text}
-            </div>
-          );
-        },
-      },
-      {
-        accessorKey: 'classification',
-        header: () => (
-          <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
-        ),
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.classification);
-          return (
-            <span
-              className='text-muted-foreground line-clamp-2 max-w-[85px] text-xs leading-snug xl:max-w-[170px] 2xl:max-w-[220px]'
-              title={text}
-            >
-              {text}
-            </span>
-          );
-        },
       },
       {
         accessorKey: 'email',
+        meta: { width: 220 },
         header: () => <FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />,
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.email);
-          return (
-            <span className='block max-w-[95px] truncate text-xs xl:max-w-[190px]' title={text}>
-              {text}
-            </span>
-          );
-        },
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.email)}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
+        ),
       },
       {
         id: 'version',
@@ -105,9 +71,12 @@ export function ContactsPage() {
           <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
         ),
         cell: ({ row }) => (
-          <span className='text-muted-foreground text-xs whitespace-nowrap'>
-            {formatDateCell(row.original.modifiedAt)}
-          </span>
+          <TruncatedCell
+            text={formatDateCell(row.original.modifiedAt)}
+            fallback='—'
+            as='span'
+            className='text-muted-foreground text-xs tabular-nums'
+          />
         ),
       },
     ],

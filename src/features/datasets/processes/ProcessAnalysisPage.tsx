@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 
 import AlignedNumber from '@/components/AlignedNumber';
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,6 +38,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { formatLocalizedOption } from '@/features/datasets/shared/datasetOptions';
+import { PROCESS_TYPE_OF_DATASET_OPTIONS } from './processOptions';
 import {
   buildLcaProcessOptions,
   buildMergedLcaRows,
@@ -784,30 +787,72 @@ export function ProcessAnalysisPage() {
               })}
             </p>
           ) : (
-            <div className='max-h-48 overflow-auto rounded-md border'>
-              <Table>
+            <div className='max-h-60 overflow-auto rounded-md border'>
+              <Table className='min-w-[928px] table-fixed'>
+                <colgroup>
+                  <col style={{ width: '40px' }} />
+                  <col style={{ width: '72px' }} />
+                  <col />
+                  <col style={{ width: '128px' }} />
+                  <col style={{ width: '100px' }} />
+                  <col style={{ width: '160px' }} />
+                  <col style={{ width: '128px' }} />
+                </colgroup>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className='w-8' />
-                    <TableHead>
-                      {intl.formatMessage({ id: 'pages.table.title.name', defaultMessage: 'Name' })}
+                    <TableHead className='w-10' />
+                    <TableHead className='text-center'>
+                      <TruncatedCell as='span' className='block'>
+                        {intl.formatMessage({
+                          id: 'pages.table.title.index',
+                          defaultMessage: 'Index',
+                        })}
+                      </TruncatedCell>
                     </TableHead>
                     <TableHead>
-                      {intl.formatMessage({
-                        id: 'pages.process.view.processInformation.location',
-                        defaultMessage: 'Location',
-                      })}
+                      <TruncatedCell as='span' className='block'>
+                        {intl.formatMessage({
+                          id: 'pages.table.title.name',
+                          defaultMessage: 'Name',
+                        })}
+                      </TruncatedCell>
                     </TableHead>
                     <TableHead>
-                      {intl.formatMessage({
-                        id: 'pages.table.title.version',
-                        defaultMessage: 'Version',
-                      })}
+                      <TruncatedCell as='span' className='block'>
+                        {intl.formatMessage({
+                          id: 'pages.process.location',
+                          defaultMessage: 'Location',
+                        })}
+                      </TruncatedCell>
+                    </TableHead>
+                    <TableHead>
+                      <TruncatedCell as='span' className='block'>
+                        {intl.formatMessage({
+                          id: 'pages.process.referenceYear',
+                          defaultMessage: 'Reference year',
+                        })}
+                      </TruncatedCell>
+                    </TableHead>
+                    <TableHead>
+                      <TruncatedCell as='span' className='block'>
+                        {intl.formatMessage({
+                          id: 'pages.table.filter.all.datasetType',
+                          defaultMessage: 'Type of data set',
+                        })}
+                      </TruncatedCell>
+                    </TableHead>
+                    <TableHead>
+                      <TruncatedCell as='span' className='block'>
+                        {intl.formatMessage({
+                          id: 'pages.table.title.version',
+                          defaultMessage: 'Version',
+                        })}
+                      </TruncatedCell>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {processOptions.map((opt) => (
+                  {processOptions.map((opt, idx) => (
                     <TableRow key={opt.selectionKey}>
                       <TableCell>
                         <Checkbox
@@ -821,11 +866,42 @@ export function ProcessAnalysisPage() {
                           }
                         />
                       </TableCell>
-                      <TableCell className='text-xs font-medium'>{opt.name}</TableCell>
-                      <TableCell className='text-muted-foreground text-xs'>
-                        {opt.location || '-'}
+                      <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                        {(page - 1) * PAGE_SIZE + idx + 1}
                       </TableCell>
-                      <TableCell className='font-mono text-xs'>{opt.version}</TableCell>
+                      <TableCell className='max-w-0'>
+                        <TruncatedCell text={opt.name} className='text-xs font-medium' />
+                      </TableCell>
+                      <TableCell className='max-w-0'>
+                        <TruncatedCell
+                          text={formatMetadataValue(opt.location)}
+                          fallback='—'
+                          className='text-muted-foreground text-xs'
+                        />
+                      </TableCell>
+                      <TableCell className='max-w-0'>
+                        <TruncatedCell
+                          text={formatMetadataValue(opt.referenceYear)}
+                          fallback='—'
+                          className='text-muted-foreground text-xs tabular-nums'
+                        />
+                      </TableCell>
+                      <TableCell className='max-w-0'>
+                        <TruncatedCell
+                          text={formatMetadataValue(
+                            formatLocalizedOption(
+                              PROCESS_TYPE_OF_DATASET_OPTIONS,
+                              opt.typeOfDataSet,
+                              intl,
+                            ),
+                          )}
+                          fallback='—'
+                          className='text-muted-foreground text-xs'
+                        />
+                      </TableCell>
+                      <TableCell className='font-mono text-xs whitespace-nowrap'>
+                        {opt.version}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

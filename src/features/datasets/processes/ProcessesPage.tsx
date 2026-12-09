@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { resolveActiveScope } from '@/app/navigation';
 
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,11 +30,7 @@ import {
   type DatasetFormOpenState,
   type DatasetWorkbenchFetchParams,
 } from '@/features/datasets/shared/DatasetListWorkbench';
-import {
-  dispatchDatasetSearch,
-  formatCellText,
-  formatDateCell,
-} from '@/features/datasets/shared/datasetFormUtils';
+import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
 import { getDefaultLcaDataScopeForPath } from '@/pages/Processes/Components/lcaAnalysisShared';
 import { getDataSource } from '@/services/general/util';
 import { DEFAULT_LCA_SCOPE } from '@/services/lca/scope';
@@ -77,14 +74,15 @@ export function ProcessesPage() {
     () => [
       {
         accessorKey: 'name',
-        header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
         cell: ({ row }) => (
-          <div className='min-w-[130px] max-w-[165px] xl:max-w-[200px] 2xl:max-w-[400px]'>
-            <div className='line-clamp-2 leading-snug font-medium' title={row.original.name || ''}>
-              {row.original.name || '-'}
-            </div>
+          <div className='flex w-full min-w-0 items-center gap-1.5'>
+            <TruncatedCell
+              text={row.original.name}
+              description={row.original.generalComment}
+              className='w-auto max-w-full min-w-0 font-medium'
+            />
             {row.original.modelId && (
-              <Badge variant='outline' className='mt-0.5 text-[10px]'>
+              <Badge variant='outline' className='shrink-0 px-1.5 py-0 text-[10px]'>
                 <FormattedMessage id='pages.button.model' defaultMessage='Model' />
               </Badge>
             )}
@@ -92,69 +90,34 @@ export function ProcessesPage() {
         ),
       },
       {
-        accessorKey: 'classification',
-        header: () => (
-          <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
-        ),
+        accessorKey: 'location',
         cell: ({ row }) => (
-          <span
-            className='text-muted-foreground line-clamp-2 min-w-[84px] max-w-[115px] text-xs leading-snug xl:max-w-[135px] 2xl:max-w-[220px]'
-            title={row.original.classification || ''}
-          >
-            {row.original.classification || '-'}
-          </span>
+          <TruncatedCell
+            text={formatMetadataValue(row.original.location)}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
+        ),
+      },
+      {
+        accessorKey: 'referenceYear',
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.referenceYear)}
+            fallback='—'
+            as='span'
+            className='text-xs tabular-nums'
+          />
         ),
       },
       {
         accessorKey: 'typeOfDataSet',
-        header: () => (
-          <FormattedMessage
-            id='pages.process.view.modellingAndValidation.typeOfDataSet'
-            defaultMessage='Dataset type'
-          />
-        ),
         cell: ({ row }) => {
           const text =
-            typeLabelMap.get(row.original.typeOfDataSet) ?? (row.original.typeOfDataSet || '-');
-          return (
-            <span
-              className='line-clamp-2 max-w-[100px] text-xs leading-snug xl:max-w-[125px] 2xl:max-w-[160px]'
-              title={text}
-            >
-              {text}
-            </span>
-          );
-        },
-      },
-      {
-        accessorKey: 'referenceYear',
-        header: () => (
-          <FormattedMessage
-            id='pages.process.view.processInformation.referenceYear'
-            defaultMessage='Reference year'
-          />
-        ),
-        cell: ({ row }) => (
-          <span className='text-xs whitespace-nowrap tabular-nums'>
-            {formatCellText(row.original.referenceYear)}
-          </span>
-        ),
-      },
-      {
-        accessorKey: 'location',
-        header: () => (
-          <FormattedMessage
-            id='pages.process.view.processInformation.location'
-            defaultMessage='Location'
-          />
-        ),
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.location);
-          return (
-            <span className='block max-w-[72px] truncate text-xs xl:max-w-[96px]' title={text}>
-              {text}
-            </span>
-          );
+            typeLabelMap.get(row.original.typeOfDataSet) ??
+            formatMetadataValue(row.original.typeOfDataSet);
+          return <TruncatedCell text={text} fallback='—' as='span' className='text-xs' />;
         },
       },
       {
@@ -174,9 +137,12 @@ export function ProcessesPage() {
           <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
         ),
         cell: ({ row }) => (
-          <span className='text-muted-foreground text-xs whitespace-nowrap'>
-            {formatDateCell(row.original.modifiedAt)}
-          </span>
+          <TruncatedCell
+            text={formatDateCell(row.original.modifiedAt)}
+            fallback='—'
+            as='span'
+            className='text-muted-foreground text-xs tabular-nums'
+          />
         ),
       },
     ],
@@ -335,7 +301,7 @@ export function ProcessesPage() {
         allVersionsColumnsSql={PROCESS_ALL_VERSIONS_COLUMNS_SQL}
         domainTitle={<FormattedMessage id='menu.tgdata.processes' defaultMessage='Processes' />}
         columns={columns}
-        sortableColumns={['version', 'modifiedAt']}
+        sortableColumns={['name', 'version', 'modifiedAt']}
         fetchRows={fetchRows}
         loadDetailForContribute={getProcessDetail}
         deleteDataset={deleteProcess}

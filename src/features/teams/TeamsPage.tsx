@@ -9,6 +9,7 @@ import { v4 } from 'uuid';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { DataTable, type DataTableSortState } from '@/components/shared/DataTable';
 import { MultiLangField, type MultiLangEntry } from '@/components/shared/MultiLangField';
+import { TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -388,16 +389,19 @@ export function TeamsPage() {
   const memberColumns: ColumnDef<TeamMemberTable>[] = [
     {
       id: 'email',
+      meta: { minWidth: 240, cellClassName: 'max-w-0' },
       header: () => <FormattedMessage id='teams.members.email' defaultMessage='Email' />,
-      cell: ({ row }) => row.original.email,
+      cell: ({ row }) => <TruncatedCell text={row.original.email} />,
     },
     {
       id: 'display_name',
+      meta: { width: 220, cellClassName: 'max-w-0' },
       header: () => <FormattedMessage id='teams.members.memberName' defaultMessage='Member Name' />,
-      cell: ({ row }) => row.original.display_name,
+      cell: ({ row }) => <TruncatedCell text={row.original.display_name} />,
     },
     {
       id: 'role',
+      meta: { width: 132 },
       header: () => <FormattedMessage id='teams.members.role' defaultMessage='Role' />,
       cell: ({ row }) => (
         <Badge variant='outline'>{renderMemberRoleLabel(row.original.role)}</Badge>
@@ -405,6 +409,7 @@ export function TeamsPage() {
     },
     {
       id: 'actions',
+      meta: { width: 144 },
       header: () => <FormattedMessage id='teams.members.actions' defaultMessage='Actions' />,
       cell: ({ row }) => {
         const record = row.original;
@@ -713,6 +718,7 @@ export function TeamsPage() {
           <TabsContent value='members'>
             <DataTable
               columns={memberColumns}
+              tableLayout='fixed'
               data={members}
               total={members.length}
               page={membersPage}

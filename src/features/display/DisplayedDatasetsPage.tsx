@@ -1,9 +1,10 @@
-import type { ColumnDef } from '@tanstack/react-table';
 import { Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { DataTable } from '@/components/shared/DataTable';
+import { normalizeDataListColumns } from '@/components/shared/dataListColumns';
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import {
   DatasetClassificationPicker,
@@ -88,84 +89,102 @@ export function DisplayedDatasetsPage() {
     };
   }, [loadRows]);
 
-  const columns: ColumnDef<DatasetDisplayRow>[] = [
-    {
-      id: 'name',
-      header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
-      cell: ({ row }) => (
-        <span className='block max-w-md truncate font-medium' title={row.original.name}>
-          {row.original.name}
-        </span>
-      ),
-    },
-    {
-      id: 'version',
-      header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
-      cell: ({ row }) => <span className='font-mono text-xs'>{row.original.version}</span>,
-    },
-    {
-      id: 'location',
-      header: () => <FormattedMessage id='pages.process.location' defaultMessage='Location' />,
-      cell: ({ row }) => row.original.location ?? '-',
-    },
-    {
-      id: 'referenceYear',
-      header: () => (
-        <FormattedMessage id='pages.process.referenceYear' defaultMessage='Reference year' />
-      ),
-      cell: ({ row }) => row.original.referenceYear ?? '-',
-    },
-    {
-      id: 'datasetKind',
-      header: () => (
-        <FormattedMessage id='pages.datasetUuidMention.entityKind' defaultMessage='Data type' />
-      ),
-      cell: ({ row }) =>
-        formatDatasetKindLabel(intl, row.original.datasetKind, row.original.typeOfDataSet),
-    },
-    {
-      id: 'calculationResult',
-      header: () => (
-        <FormattedMessage
-          id='pages.process.published.table.calculationResult'
-          defaultMessage='Calculation result ({unit})'
-          values={{ unit: 'kg CO2 Equivalents' }}
-        />
-      ),
-      cell: ({ row }) => {
-        const record = row.original;
-        if (record.datasetKind !== 'process') return '—';
-        if (climateState.status === 'loading') {
-          return <Loader2 className='text-muted-foreground size-4 animate-spin' />;
-        }
-        if (climateState.status === 'error') {
-          return (
-            <span className='text-destructive text-xs'>
-              <FormattedMessage
-                id='pages.process.published.climate.error'
-                defaultMessage='Failed to load'
-              />
-            </span>
-          );
-        }
-        const entry = climateState.values.get(publishedProcessKey(record));
-        if (!entry || entry.status === 'missing') {
-          return (
-            <span
-              className='text-muted-foreground'
-              title={intl.formatMessage({
-                id: 'pages.process.published.climate.missing',
-                defaultMessage: 'No result for this version in the current publication',
-              })}
-            >
-              —
-            </span>
-          );
-        }
-        return <span className='font-mono text-xs tabular-nums'>{String(entry.value)}</span>;
+  const columns = normalizeDataListColumns<DatasetDisplayRow>(
+    [
+      {
+        id: 'name',
+        cell: ({ row }) => (
+          <TruncatedCell text={row.original.name} lines={1} as='span' className='font-medium' />
+        ),
       },
-    },
-  ];
+      {
+        id: 'location',
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.location)}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
+        ),
+      },
+      {
+        id: 'referenceYear',
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.referenceYear)}
+            fallback='—'
+            as='span'
+            className='text-xs tabular-nums'
+          />
+        ),
+      },
+      {
+        id: 'datasetKind',
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatDatasetKindLabel(
+              intl,
+              row.original.datasetKind,
+              row.original.typeOfDataSet,
+            )}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
+        ),
+      },
+      {
+        id: 'version',
+        header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
+        cell: ({ row }) => <span className='font-mono text-xs'>{row.original.version}</span>,
+      },
+      {
+        id: 'calculationResult',
+        meta: { width: 184 },
+        header: () => (
+          <FormattedMessage
+            id='pages.process.published.table.calculationResult'
+            defaultMessage='Calculation result ({unit})'
+            values={{ unit: 'kg CO2 Equivalents' }}
+          />
+        ),
+        cell: ({ row }) => {
+          const record = row.original;
+          if (record.datasetKind !== 'process') return '—';
+          if (climateState.status === 'loading') {
+            return <Loader2 className='text-muted-foreground size-4 animate-spin' />;
+          }
+          if (climateState.status === 'error') {
+            return (
+              <span className='text-destructive text-xs'>
+                <FormattedMessage
+                  id='pages.process.published.climate.error'
+                  defaultMessage='Failed to load'
+                />
+              </span>
+            );
+          }
+          const entry = climateState.values.get(publishedProcessKey(record));
+          if (!entry || entry.status === 'missing') {
+            return (
+              <span
+                className='text-muted-foreground'
+                title={intl.formatMessage({
+                  id: 'pages.process.published.climate.missing',
+                  defaultMessage: 'No result for this version in the current publication',
+                })}
+              >
+                —
+              </span>
+            );
+          }
+          return <span className='font-mono text-xs tabular-nums'>{String(entry.value)}</span>;
+        },
+      },
+    ],
+    { page, pageSize },
+  );
 
   return (
     <div className='flex flex-col gap-4'>
@@ -188,6 +207,7 @@ export function DisplayedDatasetsPage() {
 
       <DataTable
         columns={columns}
+        tableLayout='fixed'
         data={rows}
         total={total}
         page={page}

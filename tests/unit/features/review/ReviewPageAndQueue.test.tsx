@@ -173,6 +173,7 @@ const sampleReviewRows = [
     name: 'Process Review 1',
     userName: 'Alice',
     createAt: '2026-05-01T00:00:00Z',
+    deadline: '2026-06-01T00:00:00Z',
     stateCode: 1,
     reviewKind: 'root',
     targetTable: 'processes',

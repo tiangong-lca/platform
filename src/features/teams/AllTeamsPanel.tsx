@@ -33,6 +33,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -96,8 +97,8 @@ function SortableTeamRow({
       }}
       className={cn(isDragging && 'bg-muted/60 opacity-80')}
     >
-      <TableCell className='w-16 tabular-nums'>
-        <div className='flex items-center gap-1.5'>
+      <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+        <div className='flex items-center justify-center gap-1.5'>
           {manageMode && (
             <button
               type='button'
@@ -115,13 +116,17 @@ function SortableTeamRow({
           <span>{index}</span>
         </div>
       </TableCell>
-      <TableCell className='font-medium'>{getLangText(team.json?.title, lang)}</TableCell>
-      <TableCell title={description}>
-        <span className='block max-w-sm truncate'>{description}</span>
+      <TableCell className='max-w-0 font-medium'>
+        <TruncatedCell text={getLangText(team.json?.title, lang)} lines={1} />
       </TableCell>
-      <TableCell>{team.ownerEmail || '-'}</TableCell>
+      <TableCell className='max-w-0'>
+        <TruncatedCell text={description} lines={1} />
+      </TableCell>
+      <TableCell className='max-w-0'>
+        <TruncatedCell text={team.ownerEmail} fallback='—' />
+      </TableCell>
       {manageMode && (
-        <TableCell className='w-32'>
+        <TableCell className='whitespace-nowrap'>
           <div className='flex items-center gap-1'>
             <Button
               variant='ghost'
@@ -386,36 +391,56 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
       <div className='border-border bg-card overflow-hidden rounded-lg border'>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={rows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
-            <Table>
+            <Table className='min-w-[820px] table-fixed'>
+              <colgroup>
+                <col style={{ width: '72px' }} />
+                <col style={{ width: '220px' }} />
+                <col />
+                <col style={{ width: '220px' }} />
+                {manageMode && <col style={{ width: '132px' }} />}
+              </colgroup>
               <TableHeader>
                 <TableRow>
-                  <TableHead className='w-16'>
-                    <FormattedMessage id='component.allTeams.table.index' defaultMessage='Index' />
+                  <TableHead className='text-center'>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='component.allTeams.table.index'
+                        defaultMessage='Index'
+                      />
+                    </TruncatedCell>
                   </TableHead>
                   <TableHead>
-                    <FormattedMessage
-                      id='component.allTeams.table.name'
-                      defaultMessage='Team Name'
-                    />
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='component.allTeams.table.name'
+                        defaultMessage='Team Name'
+                      />
+                    </TruncatedCell>
                   </TableHead>
                   <TableHead>
-                    <FormattedMessage
-                      id='component.allTeams.table.description'
-                      defaultMessage='Description'
-                    />
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='component.allTeams.table.description'
+                        defaultMessage='Description'
+                      />
+                    </TruncatedCell>
                   </TableHead>
                   <TableHead>
-                    <FormattedMessage
-                      id='component.allTeams.table.contact'
-                      defaultMessage='Contact'
-                    />
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='component.allTeams.table.contact'
+                        defaultMessage='Contact'
+                      />
+                    </TruncatedCell>
                   </TableHead>
                   {manageMode && (
-                    <TableHead className='w-32'>
-                      <FormattedMessage
-                        id='component.allTeams.table.option'
-                        defaultMessage='Actions'
-                      />
+                    <TableHead>
+                      <TruncatedCell as='span' className='block'>
+                        <FormattedMessage
+                          id='component.allTeams.table.option'
+                          defaultMessage='Actions'
+                        />
+                      </TruncatedCell>
                     </TableHead>
                   )}
                 </TableRow>

@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 
+import { TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -459,7 +460,12 @@ export function NotificationDrawer() {
                   <Skeleton className='h-28 w-full' />
                 ) : (
                   <div className='rounded-lg border'>
-                    <Table>
+                    <Table className='min-w-[460px] table-fixed'>
+                      <colgroup>
+                        <col />
+                        <col style={{ width: '116px' }} />
+                        <col style={{ width: '148px' }} />
+                      </colgroup>
                       <TableHeader>
                         <TableRow>
                           <TableHead>
@@ -498,7 +504,9 @@ export function NotificationDrawer() {
                         ) : (
                           teamRows.map((row) => (
                             <TableRow key={row.teamId}>
-                              <TableCell>{row.teamTitle}</TableCell>
+                              <TableCell className='max-w-0'>
+                                <TruncatedCell text={row.teamTitle} />
+                              </TableCell>
                               <TableCell>
                                 <Badge variant='outline'>{row.role}</Badge>
                               </TableCell>
@@ -549,7 +557,14 @@ export function NotificationDrawer() {
                   <Skeleton className='h-28 w-full' />
                 ) : (
                   <div className='rounded-lg border'>
-                    <Table>
+                    <Table className='min-w-[640px] table-fixed'>
+                      <colgroup>
+                        <col />
+                        <col style={{ width: '140px' }} />
+                        <col style={{ width: '112px' }} />
+                        <col style={{ width: '144px' }} />
+                        <col style={{ width: '76px' }} />
+                      </colgroup>
                       <TableHeader>
                         <TableRow>
                           <TableHead>
@@ -605,8 +620,12 @@ export function NotificationDrawer() {
                                 : String(record.name ?? '-');
                             return (
                               <TableRow key={record.id}>
-                                <TableCell>{displayName}</TableCell>
-                                <TableCell>{record.teamName}</TableCell>
+                                <TableCell className='max-w-0'>
+                                  <TruncatedCell text={displayName} />
+                                </TableCell>
+                                <TableCell className='max-w-0'>
+                                  <TruncatedCell text={record.teamName} />
+                                </TableCell>
                                 <TableCell>
                                   <Badge
                                     variant={
@@ -721,7 +740,14 @@ export function NotificationDrawer() {
                   <Skeleton className='h-28 w-full' />
                 ) : (
                   <div className='rounded-lg border'>
-                    <Table>
+                    <Table className='min-w-[680px] table-fixed'>
+                      <colgroup>
+                        <col style={{ width: '112px' }} />
+                        <col style={{ width: '180px' }} />
+                        <col style={{ width: '116px' }} />
+                        <col />
+                        <col style={{ width: '76px' }} />
+                      </colgroup>
                       <TableHeader>
                         <TableRow>
                           <TableHead>
@@ -780,20 +806,32 @@ export function NotificationDrawer() {
                               : [];
                             return (
                               <TableRow key={record.id}>
-                                <TableCell>{record.datasetType}</TableCell>
-                                <TableCell className='font-mono text-xs'>
-                                  {`${record.datasetId} @ ${record.datasetVersion}`}
+                                <TableCell className='max-w-0'>
+                                  <TruncatedCell text={record.datasetType} />
                                 </TableCell>
-                                <TableCell>
-                                  {record.senderName === '-'
-                                    ? intl.formatMessage({
-                                        id: 'notifications.validationIssue.unknownSender',
-                                        defaultMessage: 'A user',
-                                      })
-                                    : record.senderName}
+                                <TableCell className='max-w-0 font-mono text-xs'>
+                                  <TruncatedCell
+                                    text={`${record.datasetId} @ ${record.datasetVersion}`}
+                                    className='font-mono text-xs'
+                                  />
                                 </TableCell>
-                                <TableCell className='text-xs'>
-                                  {issueCodes.length > 0 ? issueCodes.join(', ') : '-'}
+                                <TableCell className='max-w-0'>
+                                  <TruncatedCell
+                                    text={
+                                      record.senderName === '-'
+                                        ? intl.formatMessage({
+                                            id: 'notifications.validationIssue.unknownSender',
+                                            defaultMessage: 'A user',
+                                          })
+                                        : record.senderName
+                                    }
+                                  />
+                                </TableCell>
+                                <TableCell className='max-w-0 text-xs'>
+                                  <TruncatedCell
+                                    text={issueCodes.length > 0 ? issueCodes.join(', ') : '-'}
+                                    className='text-xs'
+                                  />
                                 </TableCell>
                                 <TableCell>
                                   {safeLink ? (

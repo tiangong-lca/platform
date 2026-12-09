@@ -232,7 +232,7 @@ describe('Contacts and Sources Domains', () => {
   it('exercises ContactsPage, ContactFormSheet (create/edit/copy/createVersion), ContactViewSheet, and ContactPickerDialog', async () => {
     const user = userEvent.setup();
     render(wrap(<ContactsPage />, '/mydata/contacts'));
-    await waitFor(() => expect(screen.getByText('TianGong')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('TG')).toBeInTheDocument());
 
     // Trigger normal, smart, reference searches, and Contribute detail loader
     const searchInput = screen.getByRole('textbox', { name: 'Search' });

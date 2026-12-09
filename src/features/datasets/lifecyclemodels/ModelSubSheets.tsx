@@ -6,6 +6,7 @@ import AlignedNumber from '@/components/AlignedNumber';
 import type { FlowExchangeEdge, FlowProcessNode } from '@/components/flow-canvas/xflowCodec';
 import { MultiLangDisplay, type MultiLangEntry } from '@/components/shared/MultiLangField';
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -36,6 +37,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PROCESS_TYPE_OF_DATASET_OPTIONS } from '@/features/datasets/processes/processOptions';
+import { formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
+import { formatLocalizedOption } from '@/features/datasets/shared/datasetOptions';
 import { toBigNumberOrZero } from '@/services/general/bignumber';
 import type { DataTabKey } from '@/services/general/data';
 import { getLang, getLangList, getLangText } from '@/services/general/util';
@@ -393,30 +397,51 @@ export function IoPortSelectDialog({
           <Skeleton className='h-32 w-full' />
         ) : (
           <div className='overflow-x-auto rounded-md border'>
-            <Table>
+            <Table className='min-w-[680px] table-fixed'>
+              <colgroup>
+                {!readOnly && <col style={{ width: '40px' }} />}
+                <col style={{ width: '72px' }} />
+                <col />
+                <col style={{ width: '116px' }} />
+                <col style={{ width: '132px' }} />
+                <col style={{ width: '144px' }} />
+              </colgroup>
               <TableHeader>
                 <TableRow>
                   {!readOnly && <TableHead className='w-10' />}
-                  <TableHead>
-                    <FormattedMessage
-                      id='pages.process.view.exchange.referenceToFlowDataSet'
-                      defaultMessage='Flow'
-                    />
+                  <TableHead className='text-center'>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage id='pages.table.title.index' defaultMessage='Index' />
+                    </TruncatedCell>
                   </TableHead>
                   <TableHead>
-                    <FormattedMessage id='pages.version' defaultMessage='Version' />
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='pages.process.view.exchange.referenceToFlowDataSet'
+                        defaultMessage='Flow'
+                      />
+                    </TruncatedCell>
                   </TableHead>
                   <TableHead>
-                    <FormattedMessage
-                      id='pages.process.view.exchange.meanAmount'
-                      defaultMessage='Mean amount'
-                    />
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage id='pages.version' defaultMessage='Version' />
+                    </TruncatedCell>
                   </TableHead>
                   <TableHead>
-                    <FormattedMessage
-                      id='pages.process.view.exchange.quantitativeReference'
-                      defaultMessage='Quantitative reference'
-                    />
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='pages.process.view.exchange.meanAmount'
+                        defaultMessage='Mean amount'
+                      />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='pages.process.view.exchange.quantitativeReference'
+                        defaultMessage='Quantitative reference'
+                      />
+                    </TruncatedCell>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -424,7 +449,7 @@ export function IoPortSelectDialog({
                 {exchanges.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={readOnly ? 4 : 5}
+                      colSpan={readOnly ? 5 : 6}
                       className='text-muted-foreground py-6 text-center text-sm'
                     >
                       <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
@@ -452,13 +477,19 @@ export function IoPortSelectDialog({
                             />
                           </TableCell>
                         )}
-                        <TableCell className='text-xs'>
-                          {getLangText(refFlow?.['common:shortDescription'], lang)}
+                        <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                          {idx + 1}
                         </TableCell>
-                        <TableCell className='font-mono text-xs'>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={getLangText(refFlow?.['common:shortDescription'], lang)}
+                            className='text-xs'
+                          />
+                        </TableCell>
+                        <TableCell className='font-mono text-xs whitespace-nowrap'>
                           {refFlow?.['@version'] ?? '-'}
                         </TableCell>
-                        <TableCell className='font-mono text-xs'>
+                        <TableCell className='font-mono text-xs whitespace-nowrap'>
                           {ex.meanAmount !== undefined ? (
                             <AlignedNumber value={ex.meanAmount} />
                           ) : (
@@ -813,18 +844,63 @@ export function ConnectableProcessesDialog({
           <Skeleton className='h-32 w-full' />
         ) : (
           <div className='overflow-x-auto rounded-md border'>
-            <Table>
+            <Table className='min-w-[1060px] table-fixed'>
+              <colgroup>
+                <col style={{ width: '40px' }} />
+                <col style={{ width: '72px' }} />
+                <col />
+                <col style={{ width: '128px' }} />
+                <col style={{ width: '100px' }} />
+                <col style={{ width: '160px' }} />
+                <col style={{ width: '128px' }} />
+                <col style={{ width: '156px' }} />
+              </colgroup>
               <TableHeader>
                 <TableRow>
                   <TableHead className='w-10' />
-                  <TableHead>
-                    <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />
+                  <TableHead className='text-center'>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage id='pages.table.title.index' defaultMessage='Index' />
+                    </TruncatedCell>
                   </TableHead>
                   <TableHead>
-                    <FormattedMessage id='pages.process.location' defaultMessage='Location' />
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />
+                    </TruncatedCell>
                   </TableHead>
                   <TableHead>
-                    <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage id='pages.process.location' defaultMessage='Location' />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='pages.process.referenceYear'
+                        defaultMessage='Reference year'
+                      />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='pages.table.filter.all.datasetType'
+                        defaultMessage='Type of data set'
+                      />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='pages.table.title.modifiedAt'
+                        defaultMessage='Updated at'
+                      />
+                    </TruncatedCell>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -832,7 +908,7 @@ export function ConnectableProcessesDialog({
                 {rows.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={4}
+                      colSpan={8}
                       className='text-muted-foreground py-6 text-center text-sm'
                     >
                       <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
@@ -856,9 +932,53 @@ export function ConnectableProcessesDialog({
                             onCheckedChange={(v) => toggleKey(key, v === true)}
                           />
                         </TableCell>
-                        <TableCell className='text-xs font-medium'>{row.name || '-'}</TableCell>
-                        <TableCell className='text-xs'>{row.location || '-'}</TableCell>
-                        <TableCell className='font-mono text-xs'>{row.version}</TableCell>
+                        <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                          {idx + 1}
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={row.name}
+                            description={row.generalComment}
+                            className='text-xs font-medium'
+                          />
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={formatMetadataValue(row.location)}
+                            fallback='—'
+                            className='text-xs'
+                          />
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={formatMetadataValue(row.referenceYear)}
+                            fallback='—'
+                            className='text-xs tabular-nums'
+                          />
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={formatMetadataValue(
+                              formatLocalizedOption(
+                                PROCESS_TYPE_OF_DATASET_OPTIONS,
+                                row.typeOfDataSet,
+                                intl,
+                              ),
+                            )}
+                            fallback='—'
+                            className='text-xs'
+                          />
+                        </TableCell>
+                        <TableCell className='font-mono text-xs whitespace-nowrap'>
+                          {row.version}
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={formatDateCell(row.modifiedAt)}
+                            fallback='—'
+                            className='text-muted-foreground text-xs tabular-nums'
+                          />
+                        </TableCell>
                       </TableRow>
                     );
                   })
@@ -982,19 +1102,61 @@ export function ModelResultsSheet({
   const renderTable = (title: React.ReactNode, rows: ProcessTable[]) => (
     <FormSectionCard title={title}>
       <div className='overflow-x-auto rounded-md border'>
-        <Table>
+        <Table className='min-w-[1060px] table-fixed'>
+          <colgroup>
+            <col style={{ width: '72px' }} />
+            <col />
+            <col style={{ width: '128px' }} />
+            <col style={{ width: '100px' }} />
+            <col style={{ width: '160px' }} />
+            <col style={{ width: '128px' }} />
+            <col style={{ width: '156px' }} />
+            <col style={{ width: '104px' }} />
+          </colgroup>
           <TableHeader>
             <TableRow>
-              <TableHead>
-                <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />
+              <TableHead className='text-center'>
+                <TruncatedCell as='span' className='block'>
+                  <FormattedMessage id='pages.table.title.index' defaultMessage='Index' />
+                </TruncatedCell>
               </TableHead>
               <TableHead>
-                <FormattedMessage id='pages.process.location' defaultMessage='Location' />
+                <TruncatedCell as='span' className='block'>
+                  <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />
+                </TruncatedCell>
               </TableHead>
               <TableHead>
-                <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />
+                <TruncatedCell as='span' className='block'>
+                  <FormattedMessage id='pages.process.location' defaultMessage='Location' />
+                </TruncatedCell>
               </TableHead>
-              <TableHead className='w-24 text-right'>
+              <TableHead>
+                <TruncatedCell as='span' className='block'>
+                  <FormattedMessage
+                    id='pages.process.referenceYear'
+                    defaultMessage='Reference year'
+                  />
+                </TruncatedCell>
+              </TableHead>
+              <TableHead>
+                <TruncatedCell as='span' className='block'>
+                  <FormattedMessage
+                    id='pages.table.filter.all.datasetType'
+                    defaultMessage='Type of data set'
+                  />
+                </TruncatedCell>
+              </TableHead>
+              <TableHead>
+                <TruncatedCell as='span' className='block'>
+                  <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />
+                </TruncatedCell>
+              </TableHead>
+              <TableHead>
+                <TruncatedCell as='span' className='block'>
+                  <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
+                </TruncatedCell>
+              </TableHead>
+              <TableHead className='text-right'>
                 <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />
               </TableHead>
             </TableRow>
@@ -1002,17 +1164,61 @@ export function ModelResultsSheet({
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className='text-muted-foreground py-6 text-center text-sm'>
+                <TableCell colSpan={8} className='text-muted-foreground py-6 text-center text-sm'>
                   <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
                 </TableCell>
               </TableRow>
             ) : (
-              rows.map((row) => (
+              rows.map((row, idx) => (
                 <TableRow key={`${row.id}:${row.version}`}>
-                  <TableCell className='text-xs font-medium'>{row.name || '-'}</TableCell>
-                  <TableCell className='text-xs'>{row.location || '-'}</TableCell>
-                  <TableCell className='font-mono text-xs'>{row.version}</TableCell>
-                  <TableCell className='text-right'>
+                  <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                    {idx + 1}
+                  </TableCell>
+                  <TableCell className='max-w-0'>
+                    <TruncatedCell
+                      text={row.name}
+                      description={row.generalComment}
+                      className='text-xs font-medium'
+                    />
+                  </TableCell>
+                  <TableCell className='max-w-0'>
+                    <TruncatedCell
+                      text={formatMetadataValue(row.location)}
+                      fallback='—'
+                      className='text-xs'
+                    />
+                  </TableCell>
+                  <TableCell className='max-w-0'>
+                    <TruncatedCell
+                      text={formatMetadataValue(row.referenceYear)}
+                      fallback='—'
+                      className='text-xs tabular-nums'
+                    />
+                  </TableCell>
+                  <TableCell className='max-w-0'>
+                    <TruncatedCell
+                      text={formatMetadataValue(
+                        formatLocalizedOption(
+                          PROCESS_TYPE_OF_DATASET_OPTIONS,
+                          row.typeOfDataSet,
+                          intl,
+                        ),
+                      )}
+                      fallback='—'
+                      className='text-xs'
+                    />
+                  </TableCell>
+                  <TableCell className='font-mono text-xs whitespace-nowrap'>
+                    {row.version}
+                  </TableCell>
+                  <TableCell className='max-w-0'>
+                    <TruncatedCell
+                      text={formatDateCell(row.modifiedAt)}
+                      fallback='—'
+                      className='text-muted-foreground text-xs tabular-nums'
+                    />
+                  </TableCell>
+                  <TableCell className='text-right whitespace-nowrap'>
                     <div className='inline-flex items-center gap-1'>
                       <Button
                         type='button'

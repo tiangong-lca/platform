@@ -3,12 +3,13 @@ import { useCallback, useMemo } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import {
   DatasetPickerDialog,
   type DatasetPickerQueryParams,
 } from '@/features/datasets/shared/DatasetPickerDialog';
-import { dispatchDatasetSearch } from '@/features/datasets/shared/datasetFormUtils';
+import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
 import { buildReferenceValue } from '@/features/datasets/shared/datasetOptions';
 import {
   getUnitGroupDetail,
@@ -31,14 +32,24 @@ export function UnitgroupPickerDialog({ open, onClose, onSelect }: UnitgroupPick
     () => [
       {
         accessorKey: 'name',
-        header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
+        cell: ({ row }) => <TruncatedCell text={row.original.name} className='font-medium' />,
       },
       {
         accessorKey: 'refUnitName',
+        meta: { width: 180 },
         header: () => (
           <FormattedMessage
             id='pages.unitgroup.unit.quantitativeReference'
             defaultMessage='Quantitative reference'
+          />
+        ),
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.refUnitName)}
+            description={row.original.refUnitGeneralComment}
+            fallback='—'
+            as='span'
+            className='text-xs'
           />
         ),
       },
@@ -49,6 +60,20 @@ export function UnitgroupPickerDialog({ open, onClose, onSelect }: UnitgroupPick
           <Badge variant='outline' className='font-mono text-xs'>
             {row.original.version}
           </Badge>
+        ),
+      },
+      {
+        accessorKey: 'modifiedAt',
+        header: () => (
+          <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
+        ),
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatDateCell(row.original.modifiedAt)}
+            fallback='—'
+            as='span'
+            className='text-muted-foreground text-xs tabular-nums'
+          />
         ),
       },
     ],
@@ -81,6 +106,9 @@ export function UnitgroupPickerDialog({ open, onClose, onSelect }: UnitgroupPick
           id='pages.unitgroup.drawer.title.select'
           defaultMessage='Select Unit groups'
         />
+      }
+      defaultDataType={
+        <FormattedMessage id='menu.tgdata.unitgroups' defaultMessage='Unit Groups' />
       }
       columns={columns}
       fetchRows={fetchRows}

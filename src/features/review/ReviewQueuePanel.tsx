@@ -22,6 +22,7 @@ import { useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -742,45 +743,84 @@ export function ReviewQueuePanel({
         <Skeleton className='h-48 w-full' />
       ) : (
         <div className='rounded-lg border'>
-          <Table>
+          <Table className='min-w-[1160px] table-fixed'>
+            <colgroup>
+              {supportsBatchSelection && <col style={{ width: '40px' }} />}
+              <col style={{ width: '40px' }} />
+              <col style={{ width: '72px' }} />
+              <col />
+              <col style={{ width: '180px' }} />
+              <col style={{ width: '156px' }} />
+              <col style={{ width: '156px' }} />
+              <col style={{ width: '140px' }} />
+              {(tableType === 'in-progress' || tableType === 'assigned') && (
+                <col style={{ width: '140px' }} />
+              )}
+              <col style={{ width: '160px' }} />
+            </colgroup>
             <TableHeader>
               <TableRow>
                 {supportsBatchSelection && <TableHead className='w-10' />}
                 <TableHead className='w-10' />
-                <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.review.table.column.dataName',
-                    defaultMessage: 'Data name',
-                  })}
+                <TableHead className='text-center'>
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({ id: 'pages.table.title.index', defaultMessage: 'Index' })}
+                  </TruncatedCell>
                 </TableHead>
                 <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.review.table.column.userName',
-                    defaultMessage: 'User Name',
-                  })}
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({
+                      id: 'pages.review.table.column.dataName',
+                      defaultMessage: 'Data name',
+                    })}
+                  </TruncatedCell>
                 </TableHead>
                 <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.review.table.column.createAt',
-                    defaultMessage: 'Submitted at',
-                  })}
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({
+                      id: 'pages.review.table.column.userName',
+                      defaultMessage: 'User Name',
+                    })}
+                  </TruncatedCell>
                 </TableHead>
                 <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.review.table.status',
-                    defaultMessage: 'Status',
-                  })}
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({
+                      id: 'pages.review.table.column.createAt',
+                      defaultMessage: 'Submitted at',
+                    })}
+                  </TruncatedCell>
+                </TableHead>
+                <TableHead>
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({
+                      id: 'pages.review.table.column.deadline',
+                      defaultMessage: 'Deadline',
+                    })}
+                  </TruncatedCell>
+                </TableHead>
+                <TableHead>
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({
+                      id: 'pages.review.table.status',
+                      defaultMessage: 'Status',
+                    })}
+                  </TruncatedCell>
                 </TableHead>
                 {(tableType === 'in-progress' || tableType === 'assigned') && (
                   <TableHead>
-                    {intl.formatMessage({
-                      id: 'pages.review.progress.button',
-                      defaultMessage: 'Review Progress',
-                    })}
+                    <TruncatedCell as='span' className='block'>
+                      {intl.formatMessage({
+                        id: 'pages.review.progress.button',
+                        defaultMessage: 'Review Progress',
+                      })}
+                    </TruncatedCell>
                   </TableHead>
                 )}
                 <TableHead>
-                  {intl.formatMessage({ id: 'pages.review.actions', defaultMessage: 'Actions' })}
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({ id: 'pages.review.actions', defaultMessage: 'Actions' })}
+                  </TruncatedCell>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -788,7 +828,10 @@ export function ReviewQueuePanel({
               {rows.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={supportsBatchSelection ? 8 : 7}
+                    colSpan={
+                      (supportsBatchSelection ? 1 : 0) +
+                      (tableType === 'in-progress' || tableType === 'assigned' ? 9 : 8)
+                    }
                     className='text-muted-foreground h-24 text-center'
                   >
                     {intl.formatMessage({
@@ -798,7 +841,7 @@ export function ReviewQueuePanel({
                   </TableCell>
                 </TableRow>
               ) : (
-                rows.map((record) => {
+                rows.map((record, rowIdx) => {
                   const expandable = isExpandableRootReview(record);
                   const expanded = expandedRowIds.includes(record.id);
                   const tbl = record.targetTable as ReviewSubmitDatasetTable | undefined;
@@ -847,14 +890,21 @@ export function ReviewQueuePanel({
                             </Button>
                           )}
                         </TableCell>
-                        <TableCell>
-                          <div className='flex flex-col gap-1'>
-                            <div className='flex items-center gap-1.5'>
-                              <span className='font-medium'>{record.name}</span>
+                        <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                          {(page - 1) * pageSize + rowIdx + 1}
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <div className='flex min-w-0 flex-col gap-1'>
+                            <div className='flex min-w-0 items-center gap-1.5'>
+                              <TruncatedCell
+                                text={record.name}
+                                className='min-w-0 flex-1 font-medium'
+                              />
                               {record.rootCanRead !== false && tbl && dataId && dataVersion && (
                                 <Button
                                   size='icon-sm'
                                   variant='ghost'
+                                  className='shrink-0'
                                   aria-label={intl.formatMessage({
                                     id: 'pages.review.actions.viewData',
                                     defaultMessage: 'View data',
@@ -881,11 +931,34 @@ export function ReviewQueuePanel({
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className='text-sm'>{record.userName}</TableCell>
-                        <TableCell className='text-xs tabular-nums'>
-                          {record.createAt
-                            ? formatLocaleDateTime(record.createAt, intl.locale)
-                            : '-'}
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={formatMetadataValue(record.userName)}
+                            fallback='—'
+                            className='text-sm'
+                          />
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={
+                              record.createAt
+                                ? formatLocaleDateTime(record.createAt, intl.locale)
+                                : '—'
+                            }
+                            fallback='—'
+                            className='text-xs tabular-nums'
+                          />
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={
+                              record.deadline
+                                ? formatLocaleDateTime(record.deadline, intl.locale)
+                                : '—'
+                            }
+                            fallback='—'
+                            className='text-xs tabular-nums'
+                          />
                         </TableCell>
                         <TableCell>{renderStatus(record)}</TableCell>
                         {(tableType === 'in-progress' || tableType === 'assigned') && (
@@ -1142,7 +1215,10 @@ export function ReviewQueuePanel({
                       {expanded && (
                         <TableRow>
                           <TableCell
-                            colSpan={supportsBatchSelection ? 8 : 7}
+                            colSpan={
+                              (supportsBatchSelection ? 1 : 0) +
+                              (tableType === 'in-progress' || tableType === 'assigned' ? 9 : 8)
+                            }
                             className='bg-muted/20 p-3'
                           >
                             {subLoading[record.id] ? (
@@ -1463,38 +1539,61 @@ export function ReviewMembersTab({ userData }: { userData: { user_id: string; ro
         <Skeleton className='h-40 w-full' />
       ) : (
         <div className='rounded-lg border'>
-          <Table>
+          <Table className='min-w-[820px] table-fixed'>
+            <colgroup>
+              <col />
+              <col style={{ width: '128px' }} />
+              <col style={{ width: '120px' }} />
+              <col style={{ width: '180px' }} />
+              <col style={{ width: '132px' }} />
+              <col style={{ width: '132px' }} />
+            </colgroup>
             <TableHeader>
               <TableRow>
                 <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.review.members.email',
-                    defaultMessage: 'Email',
-                  })}
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({
+                      id: 'pages.review.members.email',
+                      defaultMessage: 'Email',
+                    })}
+                  </TruncatedCell>
                 </TableHead>
                 <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.review.members.pending',
-                    defaultMessage: 'Pending Review',
-                  })}
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({
+                      id: 'pages.review.members.pending',
+                      defaultMessage: 'Pending Review',
+                    })}
+                  </TruncatedCell>
                 </TableHead>
                 <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.review.members.reviewed',
-                    defaultMessage: 'Reviewed',
-                  })}
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({
+                      id: 'pages.review.members.reviewed',
+                      defaultMessage: 'Reviewed',
+                    })}
+                  </TruncatedCell>
                 </TableHead>
                 <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.review.members.memberName',
-                    defaultMessage: 'Member Name',
-                  })}
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({
+                      id: 'pages.review.members.memberName',
+                      defaultMessage: 'Member Name',
+                    })}
+                  </TruncatedCell>
                 </TableHead>
                 <TableHead>
-                  {intl.formatMessage({ id: 'pages.review.members.role', defaultMessage: 'Role' })}
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({
+                      id: 'pages.review.members.role',
+                      defaultMessage: 'Role',
+                    })}
+                  </TruncatedCell>
                 </TableHead>
                 <TableHead>
-                  {intl.formatMessage({ id: 'pages.review.actions', defaultMessage: 'Actions' })}
+                  <TruncatedCell as='span' className='block'>
+                    {intl.formatMessage({ id: 'pages.review.actions', defaultMessage: 'Actions' })}
+                  </TruncatedCell>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -1514,7 +1613,9 @@ export function ReviewMembersTab({ userData }: { userData: { user_id: string; ro
                   const reviewedCount = Number(member.reviewedCount ?? 0);
                   return (
                     <TableRow key={member.email}>
-                      <TableCell>{member.email}</TableCell>
+                      <TableCell className='max-w-0'>
+                        <TruncatedCell text={member.email} />
+                      </TableCell>
                       <TableCell>
                         <Button
                           size='sm'
@@ -1545,7 +1646,9 @@ export function ReviewMembersTab({ userData }: { userData: { user_id: string; ro
                           {reviewedCount}
                         </Button>
                       </TableCell>
-                      <TableCell>{member.display_name}</TableCell>
+                      <TableCell className='max-w-0'>
+                        <TruncatedCell text={member.display_name} />
+                      </TableCell>
                       <TableCell>
                         <Badge variant='outline'>
                           {member.role === 'review-admin'

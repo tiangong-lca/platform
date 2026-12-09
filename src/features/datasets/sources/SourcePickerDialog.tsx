@@ -1,15 +1,20 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import { TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import {
   DatasetPickerDialog,
   type DatasetPickerQueryParams,
 } from '@/features/datasets/shared/DatasetPickerDialog';
-import { dispatchDatasetSearch } from '@/features/datasets/shared/datasetFormUtils';
-import { buildReferenceValue } from '@/features/datasets/shared/datasetOptions';
+import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
+import {
+  buildReferenceValue,
+  formatLocalizedOption,
+  PUBLICATION_TYPE_OPTIONS,
+} from '@/features/datasets/shared/datasetOptions';
 import {
   getSourceDetail,
   getSourceTableAll,
@@ -27,16 +32,30 @@ export interface SourcePickerDialogProps {
 }
 
 export function SourcePickerDialog({ open, onClose, onSelect }: SourcePickerDialogProps) {
+  const intl = useIntl();
   const columns = useMemo<ColumnDef<SourceTable, unknown>[]>(
     () => [
       {
         accessorKey: 'shortName',
-        header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
+        cell: ({ row }) => <TruncatedCell text={row.original.shortName} className='font-medium' />,
       },
       {
         accessorKey: 'publicationType',
+        meta: { width: 180 },
         header: () => (
           <FormattedMessage id='pages.source.publicationType' defaultMessage='Publication type' />
+        ),
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatLocalizedOption(
+              PUBLICATION_TYPE_OPTIONS,
+              row.original.publicationType,
+              intl,
+            )}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
         ),
       },
       {
@@ -48,8 +67,22 @@ export function SourcePickerDialog({ open, onClose, onSelect }: SourcePickerDial
           </Badge>
         ),
       },
+      {
+        accessorKey: 'modifiedAt',
+        header: () => (
+          <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
+        ),
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatDateCell(row.original.modifiedAt)}
+            fallback='—'
+            as='span'
+            className='text-muted-foreground text-xs tabular-nums'
+          />
+        ),
+      },
     ],
-    [],
+    [intl],
   );
 
   const fetchRows = useCallback((q: DatasetPickerQueryParams) => {
@@ -78,6 +111,7 @@ export function SourcePickerDialog({ open, onClose, onSelect }: SourcePickerDial
       title={
         <FormattedMessage id='pages.source.drawer.title.select' defaultMessage='Select Source' />
       }
+      defaultDataType={<FormattedMessage id='menu.tgdata.sources' defaultMessage='Sources' />}
       columns={columns}
       fetchRows={fetchRows}
       onConfirm={(row) => void handleConfirm(row)}

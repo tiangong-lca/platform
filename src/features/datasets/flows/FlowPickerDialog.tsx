@@ -1,15 +1,20 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import {
   DatasetPickerDialog,
   type DatasetPickerQueryParams,
 } from '@/features/datasets/shared/DatasetPickerDialog';
-import { dispatchDatasetSearch } from '@/features/datasets/shared/datasetFormUtils';
-import { buildReferenceValue } from '@/features/datasets/shared/datasetOptions';
+import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
+import {
+  buildReferenceValue,
+  FLOW_TYPE_OPTIONS,
+  formatLocalizedOption,
+} from '@/features/datasets/shared/datasetOptions';
 import {
   flow_hybrid_search,
   getFlowDetail,
@@ -27,20 +32,39 @@ export interface FlowPickerDialogProps {
 }
 
 export function FlowPickerDialog({ open, onClose, onSelect }: FlowPickerDialogProps) {
+  const intl = useIntl();
   const columns = useMemo<ColumnDef<FlowTable, unknown>[]>(
     () => [
       {
         accessorKey: 'name',
-        header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
-      },
-      {
-        accessorKey: 'flowType',
-        header: () => <FormattedMessage id='pages.flow.flowType' defaultMessage='Flow type' />,
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={row.original.name}
+            description={row.original.synonyms}
+            className='font-medium'
+          />
+        ),
       },
       {
         accessorKey: 'locationOfSupply',
-        header: () => (
-          <FormattedMessage id='pages.flow.locationOfSupply' defaultMessage='Location of supply' />
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.locationOfSupply)}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
+        ),
+      },
+      {
+        accessorKey: 'flowType',
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatLocalizedOption(FLOW_TYPE_OPTIONS, row.original.flowType, intl)}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
         ),
       },
       {
@@ -52,8 +76,35 @@ export function FlowPickerDialog({ open, onClose, onSelect }: FlowPickerDialogPr
           </Badge>
         ),
       },
+      {
+        accessorKey: 'CASNumber',
+        meta: { width: 132 },
+        header: () => <FormattedMessage id='pages.flow.CASNumber' defaultMessage='CAS Number' />,
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.CASNumber)}
+            fallback='—'
+            as='span'
+            className='font-mono text-xs'
+          />
+        ),
+      },
+      {
+        accessorKey: 'modifiedAt',
+        header: () => (
+          <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
+        ),
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatDateCell(row.original.modifiedAt)}
+            fallback='—'
+            as='span'
+            className='text-muted-foreground text-xs tabular-nums'
+          />
+        ),
+      },
     ],
-    [],
+    [intl],
   );
 
   const fetchRows = useCallback((q: DatasetPickerQueryParams) => {
@@ -78,6 +129,7 @@ export function FlowPickerDialog({ open, onClose, onSelect }: FlowPickerDialogPr
       open={open}
       onClose={onClose}
       title={<FormattedMessage id='pages.flow.drawer.title.select' defaultMessage='Select Flow' />}
+      defaultDataType={<FormattedMessage id='menu.tgdata.flows' defaultMessage='Flows' />}
       columns={columns}
       fetchRows={fetchRows}
       onConfirm={(row) => void handleConfirm(row)}

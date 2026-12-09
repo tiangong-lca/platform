@@ -1142,7 +1142,7 @@
         "kind": "locale-messages",
         "messageIds": [
           "menu.tgdata.contacts",
-          "pages.contact.shortName",
+          "pages.contact.email",
           "pages.table.title.name",
           "pages.table.title.version"
         ]
@@ -1163,7 +1163,7 @@
         "kind": "locale-messages",
         "messageIds": [
           "menu.tgdata.contacts",
-          "pages.contact.shortName",
+          "pages.contact.email",
           "pages.table.title.name",
           "pages.table.title.version"
         ]
@@ -1184,7 +1184,7 @@
         "kind": "locale-messages",
         "messageIds": [
           "menu.tgdata.contacts",
-          "pages.contact.shortName",
+          "pages.contact.email",
           "pages.table.title.name",
           "pages.table.title.version"
         ]
@@ -1205,7 +1205,7 @@
         "kind": "locale-messages",
         "messageIds": [
           "menu.tgdata.contacts",
-          "pages.contact.shortName",
+          "pages.contact.email",
           "pages.table.title.name",
           "pages.table.title.version"
         ]
@@ -1595,7 +1595,7 @@
         "kind": "locale-messages",
         "messageIds": [
           "menu.tgdata.contacts",
-          "pages.contact.shortName",
+          "pages.contact.email",
           "pages.table.title.name",
           "pages.table.title.version"
         ]
@@ -1704,6 +1704,7 @@
           "src/app/router.tsx",
           "src/features/datasets/lifecyclemodels/LifeCycleModelsPage.tsx",
           "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
           "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
@@ -1891,6 +1892,7 @@
           "src/app/router.tsx",
           "src/features/datasets/lifecyclemodels/LifeCycleModelsPage.tsx",
           "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
           "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
@@ -2002,6 +2004,7 @@
           "src/features/display/DisplayedDatasetsPage.tsx",
           "src/features/display/DatasetDisplayControls.tsx",
           "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
           "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
@@ -2068,6 +2071,7 @@
           "src/app/router.tsx",
           "src/features/datasets/processes/ProcessesPage.tsx",
           "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
           "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
@@ -2142,6 +2146,7 @@
           "src/app/router.tsx",
           "src/features/datasets/flows/FlowsPage.tsx",
           "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
           "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
@@ -2213,6 +2218,7 @@
           "src/app/router.tsx",
           "src/features/datasets/flowproperties/FlowpropertiesPage.tsx",
           "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
           "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
@@ -2283,6 +2289,7 @@
           "src/app/router.tsx",
           "src/features/datasets/unitgroups/UnitgroupsPage.tsx",
           "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
           "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
@@ -2353,6 +2360,7 @@
           "src/app/router.tsx",
           "src/features/datasets/sources/SourcesPage.tsx",
           "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
           "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
@@ -2412,7 +2420,7 @@
       "viewState": "dataset-list-and-drawers",
       "pageOwnedMessageIds": [
         "menu.tgdata.contacts",
-        "pages.contact.shortName",
+        "pages.contact.email",
         "pages.table.title.name",
         "pages.table.title.version"
       ],
@@ -2424,6 +2432,7 @@
           "src/app/router.tsx",
           "src/features/datasets/contacts/ContactsPage.tsx",
           "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
           "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
@@ -2636,6 +2645,7 @@
           "src/features/display/DatasetDisplaySettingsPage.tsx",
           "src/features/display/DatasetDisplayControls.tsx",
           "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
           "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],

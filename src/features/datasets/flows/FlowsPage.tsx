@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { useCallback, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Badge } from '@/components/ui/badge';
 import {
   Select,
@@ -46,67 +47,35 @@ export function FlowsPage() {
     () => [
       {
         accessorKey: 'name',
-        header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.name);
-          return (
-            <div
-              className='line-clamp-2 max-w-[145px] leading-snug font-medium xl:max-w-[230px] 2xl:max-w-[360px]'
-              title={text}
-            >
-              {text}
-            </div>
-          );
-        },
-      },
-      {
-        accessorKey: 'flowType',
-        header: () => <FormattedMessage id='pages.flow.flowType' defaultMessage='Flow type' />,
         cell: ({ row }) => (
-          <Badge variant='secondary' className='text-xs whitespace-nowrap'>
-            {formatLocalizedOption(FLOW_TYPE_OPTIONS, row.original.flowType, intl)}
-          </Badge>
-        ),
-      },
-      {
-        accessorKey: 'classification',
-        header: () => (
-          <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
-        ),
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.classification);
-          return (
-            <span
-              className='text-muted-foreground line-clamp-2 min-w-[84px] max-w-[110px] text-xs leading-snug xl:max-w-[165px] 2xl:max-w-[220px]'
-              title={text}
-            >
-              {text}
-            </span>
-          );
-        },
-      },
-      {
-        accessorKey: 'CASNumber',
-        header: () => <FormattedMessage id='pages.flow.CASNumber' defaultMessage='CAS Number' />,
-        cell: ({ row }) => (
-          <span className='font-mono text-xs whitespace-nowrap'>
-            {formatCellText(row.original.CASNumber)}
-          </span>
+          <TruncatedCell
+            text={formatCellText(row.original.name)}
+            description={row.original.synonyms}
+            className='font-medium'
+          />
         ),
       },
       {
         accessorKey: 'locationOfSupply',
-        header: () => (
-          <FormattedMessage id='pages.flow.locationOfSupply' defaultMessage='Location of supply' />
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.locationOfSupply)}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
         ),
-        cell: ({ row }) => {
-          const text = formatCellText(row.original.locationOfSupply);
-          return (
-            <span className='block max-w-[72px] truncate text-xs xl:max-w-[96px]' title={text}>
-              {text}
-            </span>
-          );
-        },
+      },
+      {
+        accessorKey: 'flowType',
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatLocalizedOption(FLOW_TYPE_OPTIONS, row.original.flowType, intl)}
+            fallback='—'
+            as='span'
+            className='text-xs'
+          />
+        ),
       },
       {
         id: 'version',
@@ -119,15 +88,31 @@ export function FlowsPage() {
         ),
       },
       {
+        accessorKey: 'CASNumber',
+        meta: { width: 132 },
+        header: () => <FormattedMessage id='pages.flow.CASNumber' defaultMessage='CAS Number' />,
+        cell: ({ row }) => (
+          <TruncatedCell
+            text={formatMetadataValue(row.original.CASNumber)}
+            fallback='—'
+            as='span'
+            className='font-mono text-xs'
+          />
+        ),
+      },
+      {
         id: 'modifiedAt',
         accessorKey: 'modifiedAt',
         header: () => (
           <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
         ),
         cell: ({ row }) => (
-          <span className='text-muted-foreground text-xs whitespace-nowrap'>
-            {formatDateCell(row.original.modifiedAt)}
-          </span>
+          <TruncatedCell
+            text={formatDateCell(row.original.modifiedAt)}
+            fallback='—'
+            as='span'
+            className='text-muted-foreground text-xs tabular-nums'
+          />
         ),
       },
     ],
