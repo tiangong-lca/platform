@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "7b3aad0948012d02565f6ef475c44190fefd3308e951efb0d688f38d5b2daa83",
+    "auditedInputDigest": "90b8f2c069c05d5baea0bf26769a8c16994d9ad9a1f5196c7ea5a14775732ccb",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -75,7 +75,7 @@
     "activeDynamicKeyCount": 604,
     "reservedKeyCount": 1817,
     "productionSourceFileCount": 389,
-    "literalReferenceCount": 2364,
+    "literalReferenceCount": 2365,
     "dynamicCallsiteCount": 56,
     "dynamicCallsiteSummaryCount": 49,
     "registeredDynamicCallsiteCount": 49,
@@ -11948,7 +11948,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1104,
+          "line": 1156,
           "column": 25,
           "symbol": "editorCanvasBody",
           "defaultMessage": "Connectable Processes",
@@ -11981,7 +11981,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1104,
+              "line": 1156,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -47663,11 +47663,11 @@
       },
       "references": [
         {
-          "kind": "FormattedMessage",
+          "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1220,
-          "column": 17,
-          "symbol": "editorHost",
+          "line": 892,
+          "column": 27,
+          "symbol": "backToListLabel",
           "defaultMessage": "Back to list",
           "defaultMessageExpression": null
         },
@@ -47707,9 +47707,9 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1220,
-              "column": 17,
-              "kind": "FormattedMessage"
+              "line": 892,
+              "column": 27,
+              "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/lifecyclemodels/ModelViewWorkspace.tsx",
@@ -48149,8 +48149,8 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 948,
-          "column": 11,
+          "line": 952,
+          "column": 9,
           "symbol": "editorActions",
           "defaultMessage": "Data Check",
           "defaultMessageExpression": null
@@ -48173,8 +48173,8 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 948,
-              "column": 11,
+              "line": 952,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -48413,7 +48413,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 759,
+          "line": 767,
           "column": 13,
           "symbol": "runModelCheck",
           "defaultMessage": "Data validation passed.",
@@ -48437,7 +48437,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 759,
+              "line": 767,
               "column": 13,
               "kind": "formatMessage"
             },
@@ -48687,7 +48687,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1247,
+          "line": 1315,
           "column": 23,
           "symbol": "editorHost",
           "defaultMessage": "Close",
@@ -48768,7 +48768,7 @@
             },
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1247,
+              "line": 1315,
               "column": 23,
               "kind": "formatMessage"
             },
@@ -50430,7 +50430,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1083,
+          "line": 1135,
           "column": 23,
           "symbol": "editorCanvasBody",
           "defaultMessage": "Input",
@@ -50472,7 +50472,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1083,
+              "line": 1135,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -50753,8 +50753,8 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 898,
-          "column": 11,
+          "line": 926,
+          "column": 9,
           "symbol": "editorActions",
           "defaultMessage": "Add node",
           "defaultMessageExpression": null
@@ -50768,8 +50768,8 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 898,
-              "column": 11,
+              "line": 926,
+              "column": 9,
               "kind": "FormattedMessage"
             }
           ]
@@ -51017,7 +51017,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 888,
+          "line": 908,
           "column": 27,
           "symbol": "deleteElemLabel",
           "defaultMessage": "Delete element",
@@ -51032,7 +51032,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 888,
+              "line": 908,
               "column": 27,
               "kind": "formatMessage"
             }
@@ -51159,7 +51159,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 884,
+          "line": 904,
           "column": 26,
           "symbol": "duplicateLabel",
           "defaultMessage": "Duplicate selection",
@@ -51174,7 +51174,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 884,
+              "line": 904,
               "column": 26,
               "kind": "formatMessage"
             }
@@ -51491,7 +51491,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1134,
+          "line": 1186,
           "column": 21,
           "symbol": "editorCanvasBody",
           "defaultMessage": "Exchange relation",
@@ -51524,7 +51524,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1134,
+              "line": 1186,
               "column": 21,
               "kind": "FormattedMessage"
             },
@@ -51604,8 +51604,8 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 902,
-          "column": 11,
+          "line": 936,
+          "column": 9,
           "symbol": "editorActions",
           "defaultMessage": "Basic information",
           "defaultMessageExpression": null
@@ -51628,8 +51628,8 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 902,
-              "column": 11,
+              "line": 936,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -51820,7 +51820,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1118,
+          "line": 1170,
           "column": 23,
           "symbol": "editorCanvasBody",
           "defaultMessage": "Process information",
@@ -51853,7 +51853,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1118,
+              "line": 1170,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -52099,8 +52099,8 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 922,
-          "column": 13,
+          "line": 980,
+          "column": 15,
           "symbol": "editorActions",
           "defaultMessage": "Model Results",
           "defaultMessageExpression": null
@@ -52132,8 +52132,8 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 922,
-              "column": 13,
+              "line": 980,
+              "column": 15,
               "kind": "FormattedMessage"
             },
             {
@@ -52271,7 +52271,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1070,
+          "line": 1122,
           "column": 23,
           "symbol": "editorCanvasBody",
           "defaultMessage": "Set as reference",
@@ -52295,7 +52295,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1070,
+              "line": 1122,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -52854,7 +52854,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1093,
+          "line": 1145,
           "column": 23,
           "symbol": "editorCanvasBody",
           "defaultMessage": "Output",
@@ -52896,7 +52896,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1093,
+              "line": 1145,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -53231,8 +53231,8 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 958,
-          "column": 11,
+          "line": 996,
+          "column": 13,
           "symbol": "editorActions",
           "defaultMessage": "Submit for Review",
           "defaultMessageExpression": null
@@ -53255,8 +53255,8 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 958,
-              "column": 11,
+              "line": 996,
+              "column": 13,
               "kind": "FormattedMessage"
             },
             {
@@ -53329,8 +53329,8 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 976,
-          "column": 11,
+          "line": 1026,
+          "column": 9,
           "symbol": "editorActions",
           "defaultMessage": "Save",
           "defaultMessageExpression": null
@@ -53389,8 +53389,8 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 976,
-              "column": 11,
+              "line": 1026,
+              "column": 9,
               "kind": "FormattedMessage"
             },
             {
@@ -53487,7 +53487,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 492,
+          "line": 500,
           "column": 9,
           "symbol": "handleRefreshProcessRefs",
           "defaultMessage": "Saved successfully!",
@@ -53520,7 +53520,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 492,
+              "line": 500,
               "column": 9,
               "kind": "formatMessage"
             },
@@ -54240,8 +54240,8 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 933,
-          "column": 11,
+          "line": 988,
+          "column": 13,
           "symbol": "editorActions",
           "defaultMessage": "Update Reference",
           "defaultMessageExpression": null
@@ -54261,8 +54261,8 @@
             },
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 933,
-              "column": 11,
+              "line": 988,
+              "column": 13,
               "kind": "FormattedMessage"
             }
           ]
@@ -88246,7 +88246,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 850,
+          "line": 858,
           "column": 11,
           "symbol": "titleByAction",
           "defaultMessage": "Copy Model",
@@ -88261,7 +88261,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 850,
+              "line": 858,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -88329,7 +88329,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 854,
+          "line": 862,
           "column": 20,
           "symbol": "titleByAction",
           "defaultMessage": "Create Version",
@@ -88344,7 +88344,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 854,
+              "line": 862,
               "column": 20,
               "kind": "formatMessage"
             }
@@ -88810,7 +88810,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 846,
+          "line": 854,
           "column": 11,
           "symbol": "titleByAction",
           "defaultMessage": "Edit Model",
@@ -88825,7 +88825,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 846,
+              "line": 854,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -98023,7 +98023,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1198,
+          "line": 1254,
           "column": 21,
           "symbol": "discardDialog",
           "defaultMessage": "Discard",
@@ -98047,7 +98047,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1198,
+              "line": 1254,
               "column": 21,
               "kind": "formatMessage"
             },
@@ -98121,7 +98121,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1194,
+          "line": 1250,
           "column": 20,
           "symbol": "discardDialog",
           "defaultMessage": "You have unsaved changes. Leaving now will discard them.",
@@ -98145,7 +98145,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1194,
+              "line": 1250,
               "column": 20,
               "kind": "formatMessage"
             },
@@ -98219,7 +98219,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1190,
+          "line": 1246,
           "column": 14,
           "symbol": "discardDialog",
           "defaultMessage": "Discard unsaved changes?",
@@ -98243,7 +98243,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1190,
+              "line": 1246,
               "column": 14,
               "kind": "formatMessage"
             },
@@ -98400,7 +98400,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1170,
+          "line": 1226,
           "column": 11,
           "symbol": "metaDescription",
           "defaultMessage": "Unsaved changes",
@@ -98424,7 +98424,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1170,
+              "line": 1226,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -118025,7 +118025,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 228,
+          "line": 236,
           "column": 24,
           "symbol": "defaultUri",
           "defaultMessage": "Automatically generated",
@@ -118040,7 +118040,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 228,
+              "line": 236,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -119337,7 +119337,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 842,
+          "line": 850,
           "column": 13,
           "symbol": "titleByAction",
           "defaultMessage": "Create Model",
@@ -119352,7 +119352,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 842,
+              "line": 850,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -127104,8 +127104,8 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 917,
-          "column": 11,
+          "line": 972,
+          "column": 13,
           "symbol": "editorActions",
           "defaultMessage": "Target amount",
           "defaultMessageExpression": null
@@ -127146,8 +127146,8 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 917,
-              "column": 11,
+              "line": 972,
+              "column": 13,
               "kind": "FormattedMessage"
             },
             {
@@ -132319,7 +132319,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1472,
+          "line": 1543,
           "column": 15,
           "symbol": "ModelEditorWorkspace",
           "defaultMessage": "Calculate again",
@@ -132334,7 +132334,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1472,
+              "line": 1543,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -132402,8 +132402,8 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 968,
-          "column": 13,
+          "line": 1012,
+          "column": 11,
           "symbol": "editorActions",
           "defaultMessage": "Cancel",
           "defaultMessageExpression": null
@@ -132417,8 +132417,8 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 968,
-              "column": 13,
+              "line": 1012,
+              "column": 11,
               "kind": "FormattedMessage"
             }
           ]
@@ -132485,7 +132485,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1460,
+          "line": 1531,
           "column": 15,
           "symbol": "ModelEditorWorkspace",
           "defaultMessage": "Close",
@@ -132527,7 +132527,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1460,
+              "line": 1531,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -132601,7 +132601,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1446,
+          "line": 1517,
           "column": 27,
           "symbol": "ModelEditorWorkspace",
           "defaultMessage": "Locate issue",
@@ -132616,7 +132616,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1446,
+              "line": 1517,
               "column": 27,
               "kind": "FormattedMessage"
             }
@@ -132802,7 +132802,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 393,
+          "line": 401,
           "column": 13,
           "symbol": "handleConnect",
           "defaultMessage": "This input flow already has a provider. Remove the existing provider connection before connecting a new one.",
@@ -132817,7 +132817,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 393,
+              "line": 401,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -133121,7 +133121,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 401,
+          "line": 409,
           "column": 13,
           "symbol": "handleConnect",
           "defaultMessage": "The connection is invalid. Check the processes and input/output flows at both ends.",
@@ -133136,7 +133136,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 401,
+              "line": 409,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -133794,7 +133794,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1421,
+          "line": 1492,
           "column": 30,
           "symbol": "ModelEditorWorkspace",
           "defaultMessage": "Flow: {flowName}",
@@ -133809,7 +133809,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1421,
+              "line": 1492,
               "column": 30,
               "kind": "formatMessage"
             }
@@ -133936,7 +133936,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1409,
+          "line": 1480,
           "column": 33,
           "symbol": "ModelEditorWorkspace",
           "defaultMessage": "Node {index}",
@@ -133951,7 +133951,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1409,
+              "line": 1480,
               "column": 33,
               "kind": "formatMessage"
             }
@@ -134019,7 +134019,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1401,
+          "line": 1472,
           "column": 28,
           "symbol": "ModelEditorWorkspace",
           "defaultMessage": "Process: {processName}",
@@ -134034,7 +134034,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1401,
+              "line": 1472,
               "column": 28,
               "kind": "formatMessage"
             }
@@ -134220,7 +134220,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 1176,
+          "line": 1232,
           "column": 11,
           "symbol": "metaDescription",
           "defaultMessage": "Calculating the model…",
@@ -134235,7 +134235,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 1176,
+              "line": 1232,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -134362,7 +134362,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 615,
+          "line": 623,
           "column": 13,
           "symbol": "handleSave",
           "defaultMessage": "The inventory calculation completed, but impact assessment factors are incomplete. Some impact results are unavailable.",
@@ -134377,7 +134377,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 615,
+              "line": 623,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -134823,7 +134823,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 528,
+          "line": 536,
           "column": 13,
           "symbol": "handleSave",
           "defaultMessage": "The model and calculation results have been saved.",
@@ -134832,7 +134832,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 608,
+          "line": 616,
           "column": 11,
           "symbol": "handleSave",
           "defaultMessage": "The model and calculation results have been saved.",
@@ -134847,13 +134847,13 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 528,
+              "line": 536,
               "column": 13,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 608,
+              "line": 616,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -135334,7 +135334,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 807,
+          "line": 815,
           "column": 9,
           "symbol": "handleSubmitReview",
           "defaultMessage": "Save your changes before submitting for review.",
@@ -135349,7 +135349,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 807,
+              "line": 815,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -135476,7 +135476,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 822,
+          "line": 830,
           "column": 13,
           "symbol": "handleSubmitReview",
           "defaultMessage": "Submit review failed",
@@ -135491,7 +135491,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 822,
+              "line": 830,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -135559,7 +135559,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 830,
+          "line": 838,
           "column": 9,
           "symbol": "handleSubmitReview",
           "defaultMessage": "Review submitted successfully",
@@ -135574,7 +135574,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 830,
+              "line": 838,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -136961,7 +136961,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 675,
+          "line": 683,
           "column": 11,
           "symbol": "runModelCheck",
           "defaultMessage": "Please select a node as reference",
@@ -136976,7 +136976,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 675,
+              "line": 683,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -137044,7 +137044,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 666,
+          "line": 674,
           "column": 11,
           "symbol": "runModelCheck",
           "defaultMessage": "Please add node",
@@ -137059,7 +137059,7 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 666,
+              "line": 674,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -143600,11 +143600,11 @@
       },
       "references": [
         {
-          "kind": "FormattedMessage",
+          "kind": "formatMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-          "line": 995,
-          "column": 9,
-          "symbol": "editorActions",
+          "line": 900,
+          "column": 26,
+          "symbol": "inspectorLabel",
           "defaultMessage": "Inspector",
           "defaultMessageExpression": null
         },
@@ -143635,9 +143635,9 @@
           "locations": [
             {
               "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
-              "line": 995,
-              "column": 9,
-              "kind": "FormattedMessage"
+              "line": 900,
+              "column": 26,
+              "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/lifecyclemodels/ModelSubSheets.tsx",
@@ -243329,6 +243329,15 @@
       "references": [
         {
           "kind": "formatMessage",
+          "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
+          "line": 896,
+          "column": 28,
+          "symbol": "moreActionsLabel",
+          "defaultMessage": "More actions",
+          "defaultMessageExpression": null
+        },
+        {
+          "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetListWorkbench.tsx",
           "line": 439,
           "column": 27,
@@ -243343,6 +243352,12 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
+            {
+              "path": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
+              "line": 896,
+              "column": 28,
+              "kind": "formatMessage"
+            },
             {
               "path": "src/features/datasets/shared/DatasetListWorkbench.tsx",
               "line": 439,
@@ -271198,7 +271213,7 @@
       "count": 1,
       "file": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
       "expression": "catalog.id",
-      "locations": ["637:25"],
+      "locations": ["645:25"],
       "category": "active-dynamic",
       "family": "lifecycleModelCalculationErrors",
       "reviewStatus": "reviewed"
@@ -271208,7 +271223,7 @@
       "count": 1,
       "file": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
       "expression": "notice.id",
-      "locations": ["645:13"],
+      "locations": ["653:13"],
       "category": "active-dynamic",
       "family": "lifecycleModelSaveNotices",
       "reviewStatus": "reviewed"
@@ -271218,7 +271233,7 @@
       "count": 1,
       "file": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
       "expression": "repairId",
-      "locations": ["1432:30"],
+      "locations": ["1503:30"],
       "category": "active-dynamic",
       "family": "lifecycleModelAllocationRepair",
       "reviewStatus": "reviewed"

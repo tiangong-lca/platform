@@ -181,7 +181,7 @@ export function DataTable<TData>({
       {(onSearch || toolbarStart || toolbarEnd || onRefresh) && (
         <div data-slot='data-table-toolbar' className='flex w-full flex-wrap items-center gap-2'>
           {onSearch && (
-            <div className='flex min-w-[240px] flex-1 items-center gap-1.5'>
+            <div className='flex min-w-0 max-w-full flex-1 flex-wrap items-center gap-1.5 sm:min-w-[240px] sm:flex-nowrap'>
               {searchAddonStart}
               <div className='flex min-w-0 flex-1 items-center'>
                 <div className='relative min-w-0 flex-1'>

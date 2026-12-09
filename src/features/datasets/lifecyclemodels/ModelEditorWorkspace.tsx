@@ -14,6 +14,7 @@ import {
   Info,
   Link2,
   Loader2,
+  MoreHorizontal,
   Package,
   PanelRightClose,
   PanelRightOpen,
@@ -51,6 +52,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Sheet,
   SheetContent,
@@ -881,6 +889,18 @@ export function ModelEditorWorkspace({
   const resultingProcesses = infoData.lifeCycleModelInformation?.dataSetInformation
     ?.referenceToResultingProcess as TidasReferenceValue | TidasReferenceValue[] | undefined;
 
+  const backToListLabel = intl.formatMessage({
+    id: 'pages.button.backToList',
+    defaultMessage: 'Back to list',
+  });
+  const moreActionsLabel = intl.formatMessage({
+    id: 'pages.table.moreActions',
+    defaultMessage: 'More actions',
+  });
+  const inspectorLabel = intl.formatMessage({
+    id: 'pages.model.inspector',
+    defaultMessage: 'Inspector',
+  });
   const duplicateLabel = intl.formatMessage({
     id: 'pages.button.model.duplicate',
     defaultMessage: 'Duplicate selection',
@@ -891,109 +911,141 @@ export function ModelEditorWorkspace({
   });
 
   const editorActions = (
-    <div className='flex flex-wrap items-center gap-1.5'>
-      <div className='flex flex-wrap items-center gap-1'>
-        <Button type='button' variant='secondary' size='sm' onClick={() => setAddProcessOpen(true)}>
-          <Plus className='size-3.5' />
-          <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
-        </Button>
-        <Button type='button' variant='outline' size='sm' onClick={() => setInfoOpen(true)}>
-          <Info className='size-3.5' />
-          <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
-          {errorTabs.length > 0 && (
-            <Badge variant='destructive' className='ml-1 px-1 py-0 text-[10px]'>
-              {errorTabs.length}
-            </Badge>
-          )}
-        </Button>
-        <Button
-          type='button'
-          variant='ghost'
-          size='sm'
-          disabled={!refNode}
-          onClick={() => setTargetOpen(true)}
-        >
-          <Star className='size-3.5' />
-          <FormattedMessage id='pages.lifeCycleModel.targetAmount' defaultMessage='Target amount' />
-        </Button>
-        {mode === 'edit' && (
-          <Button type='button' variant='ghost' size='sm' onClick={() => setResultsOpen(true)}>
-            <Package className='size-3.5' />
-            <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
-          </Button>
+    <div
+      data-slot='model-editor-actions'
+      className='flex shrink-0 flex-wrap items-center gap-1.5 xl:flex-nowrap'
+    >
+      <Button
+        type='button'
+        variant='secondary'
+        size='sm'
+        className='shrink-0 whitespace-nowrap'
+        onClick={() => setAddProcessOpen(true)}
+      >
+        <Plus className='size-3.5' />
+        <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
+      </Button>
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        className='shrink-0 whitespace-nowrap'
+        onClick={() => setInfoOpen(true)}
+      >
+        <Info className='size-3.5' />
+        <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
+        {errorTabs.length > 0 && (
+          <Badge variant='destructive' className='ml-1 px-1 py-0 text-[10px]'>
+            {errorTabs.length}
+          </Badge>
         )}
-        <Button
-          type='button'
-          variant='ghost'
-          size='sm'
-          disabled={nodes.length === 0}
-          onClick={() => void handleRefreshProcessRefs()}
-        >
-          <RefreshCw className='size-3.5' />
-          <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
-        </Button>
-      </div>
+      </Button>
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        className='shrink-0 whitespace-nowrap'
+        disabled={checking || saving}
+        onClick={() => void runModelCheck('checkData')}
+      >
+        <CheckCircle2 className='size-3.5' />
+        <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+      </Button>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type='button'
+            variant='outline'
+            size='icon-sm'
+            className='shrink-0'
+            aria-label={moreActionsLabel}
+            title={moreActionsLabel}
+            data-slot='model-editor-more-actions'
+          >
+            <MoreHorizontal className='size-4' />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align='end' className='w-56'>
+          <DropdownMenuItem disabled={!refNode} onSelect={() => setTargetOpen(true)}>
+            <Star className='size-3.5' />
+            <FormattedMessage
+              id='pages.lifeCycleModel.targetAmount'
+              defaultMessage='Target amount'
+            />
+          </DropdownMenuItem>
+          {mode === 'edit' && (
+            <DropdownMenuItem onSelect={() => setResultsOpen(true)}>
+              <Package className='size-3.5' />
+              <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem
+            disabled={nodes.length === 0}
+            onSelect={() => void handleRefreshProcessRefs()}
+          >
+            <RefreshCw className='size-3.5' />
+            <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            disabled={submittingReview || saving}
+            onSelect={() => void handleSubmitReview()}
+          >
+            <Send className='size-3.5' />
+            <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <Separator orientation='vertical' className='mx-0.5 hidden h-5 sm:block' />
 
-      <div className='flex flex-wrap items-center gap-1'>
+      {saving && calcOpRef.current && (
         <Button
           type='button'
-          variant='outline'
+          variant='destructive'
           size='sm'
-          disabled={checking || saving}
-          onClick={() => void runModelCheck('checkData')}
+          className='shrink-0 whitespace-nowrap'
+          onClick={() => calcOpRef.current?.cancel()}
         >
-          <CheckCircle2 className='size-3.5' />
-          <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+          <X className='size-3.5' />
+          <FormattedMessage
+            id='pages.lifecyclemodel.calculation.action.cancel'
+            defaultMessage='Cancel'
+          />
         </Button>
-        <Button
-          type='button'
-          variant='outline'
-          size='sm'
-          disabled={submittingReview || saving}
-          onClick={() => void handleSubmitReview()}
-        >
-          <Send className='size-3.5' />
-          <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
-        </Button>
-        {saving && calcOpRef.current && (
-          <Button
-            type='button'
-            variant='destructive'
-            size='sm'
-            onClick={() => calcOpRef.current?.cancel()}
-          >
-            <X className='size-3.5' />
-            <FormattedMessage
-              id='pages.lifecyclemodel.calculation.action.cancel'
-              defaultMessage='Cancel'
-            />
-          </Button>
-        )}
-        <Button type='button' size='sm' disabled={saving} onClick={() => void handleSave()}>
-          <Save className='size-3.5' />
-          <FormattedMessage id='pages.button.save' defaultMessage='Save' />
-        </Button>
-      </div>
+      )}
+      <Button
+        type='button'
+        size='sm'
+        className='shrink-0 whitespace-nowrap'
+        disabled={saving}
+        onClick={() => void handleSave()}
+      >
+        <Save className='size-3.5' />
+        <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+      </Button>
 
       <Separator orientation='vertical' className='mx-0.5 hidden h-5 lg:block' />
 
-      <Button
-        type='button'
-        variant={inspectorOpen ? 'secondary' : 'ghost'}
-        size='sm'
-        className='hidden lg:inline-flex'
-        aria-pressed={inspectorOpen}
-        onClick={() => setInspectorOpen((prev) => !prev)}
-      >
-        {inspectorOpen ? (
-          <PanelRightClose className='size-3.5' />
-        ) : (
-          <PanelRightOpen className='size-3.5' />
-        )}
-        <FormattedMessage id='pages.model.inspector' defaultMessage='Inspector' />
-      </Button>
+      <ActionTooltip label={inspectorLabel}>
+        <Button
+          type='button'
+          variant={inspectorOpen ? 'secondary' : 'ghost'}
+          size='sm'
+          className='hidden shrink-0 px-2 whitespace-nowrap lg:inline-flex 2xl:px-3'
+          aria-pressed={inspectorOpen}
+          aria-label={inspectorLabel}
+          onClick={() => setInspectorOpen((prev) => !prev)}
+        >
+          {inspectorOpen ? (
+            <PanelRightClose className='size-3.5' />
+          ) : (
+            <PanelRightOpen className='size-3.5' />
+          )}
+          <span className='hidden 2xl:inline'>{inspectorLabel}</span>
+        </Button>
+      </ActionTooltip>
     </div>
   );
 
@@ -1161,17 +1213,21 @@ export function ModelEditorWorkspace({
   );
 
   const metaDescription = (
-    <div className='text-muted-foreground flex flex-wrap items-center gap-2 font-mono text-xs'>
-      <span>{modelId}</span>
-      <Badge variant='outline'>v{modelVersion}</Badge>
+    <div className='text-muted-foreground flex min-w-0 items-center gap-2 font-mono text-xs'>
+      <span className='min-w-0 truncate' title={modelId}>
+        {modelId}
+      </span>
+      <Badge variant='outline' className='shrink-0'>
+        v{modelVersion}
+      </Badge>
       {dirty && (
-        <Badge variant='secondary' className='gap-1 font-sans'>
+        <Badge variant='secondary' className='shrink-0 gap-1 font-sans'>
           <span aria-hidden='true' className='bg-warning inline-block size-1.5 rounded-full' />
           <FormattedMessage id='pages.form.unsavedChanges' defaultMessage='Unsaved changes' />
         </Badge>
       )}
       {saving && (
-        <span className='text-primary inline-flex items-center gap-1 font-sans'>
+        <span className='text-primary inline-flex shrink-0 items-center gap-1 font-sans'>
           <Loader2 className='size-3 animate-spin' />
           <FormattedMessage
             id='pages.lifecyclemodel.calculation.status.calculating'
@@ -1213,15 +1269,27 @@ export function ModelEditorWorkspace({
           data-slot='model-editor-page'
           className='-mx-4 -my-4 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden sm:-mx-5 lg:-mx-6'
         >
-          <div className='border-border bg-background flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5'>
-            <div className='flex min-w-0 items-center gap-3'>
-              <Button type='button' variant='ghost' size='sm' onClick={requestClose}>
-                <ArrowLeft className='size-4' />
-                <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
-              </Button>
-              <div className='border-border min-w-0 border-l pl-3'>
-                <h1 className='flex items-center gap-2 text-base font-semibold'>
-                  <span>{titleByAction[state.action]}</span>
+          <div
+            data-slot='model-editor-header'
+            className='border-border bg-background flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2.5 xl:flex-nowrap'
+          >
+            <div className='flex min-w-0 flex-1 items-center gap-2.5'>
+              <ActionTooltip label={backToListLabel}>
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='sm'
+                  className='shrink-0 px-2 2xl:px-3'
+                  aria-label={backToListLabel}
+                  onClick={requestClose}
+                >
+                  <ArrowLeft className='size-4' />
+                  <span className='hidden 2xl:inline'>{backToListLabel}</span>
+                </Button>
+              </ActionTooltip>
+              <div className='border-border min-w-0 flex-1 border-l pl-2.5'>
+                <h1 className='flex min-w-0 items-center gap-2 text-base font-semibold'>
+                  <span className='truncate'>{titleByAction[state.action]}</span>
                   {titleName !== '-' && (
                     <span className='text-muted-foreground truncate text-sm font-normal'>
                       — {titleName}
@@ -1247,10 +1315,13 @@ export function ModelEditorWorkspace({
           closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
           className='flex h-screen w-[98vw] max-w-none flex-col gap-0 p-0 sm:max-w-none'
         >
-          <SheetHeader className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-14'>
-            <div className='min-w-0'>
-              <SheetTitle className='flex items-center gap-2 text-base'>
-                <span>{state ? titleByAction[state.action] : ''}</span>
+          <SheetHeader
+            data-slot='model-editor-header'
+            className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-14 xl:flex-nowrap'
+          >
+            <div className='min-w-0 flex-1'>
+              <SheetTitle className='flex min-w-0 items-center gap-2 text-base'>
+                <span className='truncate'>{state ? titleByAction[state.action] : ''}</span>
                 {titleName !== '-' && (
                   <span className='text-muted-foreground truncate text-sm font-normal'>
                     — {titleName}

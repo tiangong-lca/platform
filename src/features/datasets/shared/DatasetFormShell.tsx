@@ -207,7 +207,7 @@ export function DatasetFormShell({
                 <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
               </Button>
               <div className='border-border min-w-0 border-l pl-3'>
-                <h1 className='truncate text-base font-semibold'>{title}</h1>
+                <h1 className='truncate text-lg font-semibold'>{title}</h1>
                 {subtitle && (
                   <p className='text-muted-foreground truncate font-mono text-xs'>{subtitle}</p>
                 )}
@@ -291,7 +291,7 @@ export function DatasetFormShell({
           <SheetHeader className='border-border border-b px-6 py-4 pr-14'>
             <div className='flex flex-wrap items-center justify-between gap-2'>
               <div className='min-w-0'>
-                <SheetTitle>{title}</SheetTitle>
+                <SheetTitle className='text-lg'>{title}</SheetTitle>
                 {subtitle && (
                   <SheetDescription className='mt-0.5 truncate font-mono text-xs'>
                     {subtitle}
@@ -518,7 +518,7 @@ export function DatasetViewShell({
         <SheetHeader className='border-border border-b px-6 py-4 pr-14'>
           <div className='flex flex-wrap items-start justify-between gap-2'>
             <div className='min-w-0 flex-1'>
-              <SheetTitle>{title}</SheetTitle>
+              <SheetTitle className='text-lg'>{title}</SheetTitle>
               {(id || version || metaBadges) && (
                 <SheetDescription asChild>{metaStrip}</SheetDescription>
               )}
@@ -547,7 +547,7 @@ export function FormSectionCard({
   return (
     <Card className={cn('gap-3 p-4', className)}>
       <CardHeader className='flex flex-row items-center justify-between gap-2'>
-        <CardTitle className='text-sm font-semibold'>{title}</CardTitle>
+        <CardTitle className='text-base font-semibold'>{title}</CardTitle>
         {actions}
       </CardHeader>
       <CardContent className='flex flex-col gap-3.5'>{children}</CardContent>

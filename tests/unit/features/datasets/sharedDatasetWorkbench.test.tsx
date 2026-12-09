@@ -722,6 +722,7 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     );
 
     expect(screen.getByText('HeaderSlot')).toBeInTheDocument();
+    expect(screen.getByText('ViewCard')).toHaveClass('text-base', 'font-semibold');
     expect(screen.getByLabelText('Validation issues')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Data Check' }));
     await user.click(screen.getByRole('button', { name: 'Submit for Review' }));

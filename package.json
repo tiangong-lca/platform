@@ -100,7 +100,8 @@
     "e2e:qualify": "node scripts/e2e/release-e2e.cjs qualify",
     "e2e:release": "node scripts/e2e/release-e2e.cjs run",
     "e2e:release:resume": "node scripts/e2e/release-e2e.cjs resume",
-    "tsc": "node ./node_modules/typescript/bin/tsc --noEmit"
+    "tsc": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "ui:audit": "node --import tsx scripts/e2e/ui-heuristic-audit.mjs"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": "pnpm lint-staged:js",

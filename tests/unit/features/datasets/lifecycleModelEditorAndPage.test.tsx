@@ -496,7 +496,8 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     // Select node 1 -> set reference, open input/output ports (pruning edge whose port was replaced), connectable processes, inspect process
     await user.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
     await user.click(screen.getByRole('button', { name: /Set as reference/i }));
-    await user.click(screen.getByRole('button', { name: /Target amount/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Target amount/i }));
     fireEvent.click(screen.getByText('Confirm Target Amount'));
 
     await user.click(screen.getByRole('button', { name: /Connectable Processes/i }));
@@ -543,9 +544,11 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
 
     // Refresh with empty response fallback, then normal refresh (populates detail map!)
     mocks.getProcessDetailByIdAndVersion.mockResolvedValueOnce({});
-    await user.click(screen.getByRole('button', { name: /Update Reference/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Update Reference/i }));
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
-    await user.click(screen.getByRole('button', { name: /Update Reference/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Update Reference/i }));
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledTimes(2));
 
     // Click Connectable Processes on n2 (port without flowVersion -> covers ?? '')
@@ -563,7 +566,8 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     fireEvent.click(screen.getByText('Close Metadata'));
     expect(screen.getByText(/Edited Title/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Model Results/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Model Results/i }));
     fireEvent.click(screen.getByText('Close ModelResults'));
 
     // beforeunload guard fires when dirty, and Escape prompts discard confirmation
@@ -618,7 +622,8 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     await user.click(screen.getByRole('button', { name: /Data Check/i }));
     expect(mocks.toastError).toHaveBeenCalledWith('Please add node');
 
-    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Submit for Review/i }));
     expect(mocks.toastWarning).toHaveBeenCalled();
 
     // Create with importData (missing quantitativeReference node check)
@@ -770,7 +775,8 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
       </MemoryRouter>,
     );
     await waitFor(() => expect(screen.getByTestId('node-count')).toHaveTextContent('3'));
-    await user.click(screen.getByRole('button', { name: /Update Reference/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Update Reference/i }));
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
 
     // Pending save -> click Cancel button, then resolve CALCULATION_CANCELLED (info toast)
@@ -998,7 +1004,8 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
         },
       ],
     });
-    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Submit for Review/i }));
     await waitFor(() => expect(mocks.showValidationIssueModal).toHaveBeenCalledTimes(2));
 
     // Clean Data Check + Submit for Review (fail check, fail RPC, then succeed)
@@ -1007,15 +1014,18 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
 
     mocks.submitDatasetReview.mockResolvedValueOnce({ error: { message: 'review err' } });
-    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Submit for Review/i }));
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('review err'));
 
     mocks.submitDatasetReview.mockResolvedValueOnce({ error: { message: '' } });
-    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Submit for Review/i }));
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('Submit review failed'));
 
     mocks.submitDatasetReview.mockResolvedValueOnce({ error: null });
-    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Submit for Review/i }));
     await waitFor(() =>
       expect(mocks.toastSuccess).toHaveBeenCalledWith('Review submitted successfully'),
     );

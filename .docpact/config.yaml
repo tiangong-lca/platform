@@ -306,6 +306,7 @@ routing:
         - scripts/validate-lcia-cache.cjs
         - scripts/prepush-gate-receipt.cjs
         - scripts/release/**
+        - scripts/e2e/**
         - scripts/qualification/**
         - scripts/i18n/**
         - scripts/reference-data/**
@@ -381,6 +382,7 @@ routing:
         - scripts/typescript-native-parser.*
         - scripts/prepush-gate-receipt.cjs
         - scripts/release/**
+        - scripts/e2e/**
         - scripts/qualification/**
         - scripts/i18n/**
         - scripts/reference-data/**
