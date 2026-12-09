@@ -1155,6 +1155,34 @@ const ToolbarEdit: FC<Props> = ({
     [nodes, contentLanguage, intl, modal],
   );
 
+  /**
+   * zh-CN: 模型内存摘要：捕获于保存开始，计算完成后由 hasModelChanged
+   * 复核，防止旧结果覆盖新编辑态。摘要不进入持久化数据。
+   * en-US: In-memory model signature: captured at save start and re-checked
+   * via hasModelChanged after calculation so stale results never overwrite
+   * the newer edit state. The signature is never persisted.
+   */
+  const buildModelSignature = (
+    signatureNodes: LifeCycleModelGraphNode[],
+    signatureEdges: LifeCycleModelGraphEdge[],
+  ) =>
+    JSON.stringify({
+      nodes: signatureNodes.map((node) => [
+        node.id,
+        node.data?.index,
+        node.data?.id,
+        node.data?.version,
+        node.data?.quantitativeReference,
+        node.data?.targetAmount,
+      ]),
+      edges: signatureEdges.map((edge) => [
+        edge.id,
+        edge.source,
+        edge.target,
+        edge.data?.connection,
+      ]),
+    });
+
   const saveData = async (
     setLoadingData: boolean,
     options?: { silent?: boolean; langIntent?: 'save' | 'validation' },
@@ -1406,33 +1434,6 @@ const ToolbarEdit: FC<Props> = ({
 
         message.error(resolveActionErrorMessage(result, intl));
       };
-      /**
-       * zh-CN: 模型内存摘要：捕获于保存开始，计算完成后由 hasModelChanged
-       * 复核，防止旧结果覆盖新编辑态。摘要不进入持久化数据。
-       * en-US: In-memory model signature: captured at save start and re-checked
-       * via hasModelChanged after calculation so stale results never overwrite
-       * the newer edit state. The signature is never persisted.
-       */
-      const buildModelSignature = (
-        signatureNodes: LifeCycleModelGraphNode[],
-        signatureEdges: LifeCycleModelGraphEdge[],
-      ) =>
-        JSON.stringify({
-          nodes: signatureNodes.map((node) => [
-            node.id,
-            node.data?.index,
-            node.data?.id,
-            node.data?.version,
-            node.data?.quantitativeReference,
-            node.data?.targetAmount,
-          ]),
-          edges: signatureEdges.map((edge) => [
-            edge.id,
-            edge.source,
-            edge.target,
-            edge.data?.connection,
-          ]),
-        });
       const readLiveGraphCells = (): {
         liveNodes: LifeCycleModelGraphNode[];
         liveEdges: LifeCycleModelGraphEdge[];
@@ -2297,6 +2298,17 @@ const ToolbarEdit: FC<Props> = ({
 
   const latestValidationSnapshotRef = useRef(currentValidationSnapshot);
   latestValidationSnapshotRef.current = currentValidationSnapshot;
+  const buildReviewSignature = (snapshot: ReturnType<typeof currentValidationSnapshot>) => {
+    // Validation itself updates visual node highlights; only data edits invalidate its result.
+    const { model, ...metadata } = snapshot.validationSnapshot.payload;
+    void model;
+    return JSON.stringify({
+      modelId: snapshot.validationSnapshot.modelId,
+      version: snapshot.validationSnapshot.version,
+      metadata,
+      graph: buildModelSignature(snapshot.currentNodes, snapshot.currentEdges),
+    });
+  };
 
   const handleCheckData = async (options?: { silent?: boolean }) => {
     setSpinning(true);
@@ -2343,12 +2355,12 @@ const ToolbarEdit: FC<Props> = ({
     try {
       const revision = bundleRevisionRef.current;
       const current = currentValidationSnapshot();
-      const signature = JSON.stringify(current.validationSnapshot);
+      const signature = buildReviewSignature(current);
       const hasModelChanged = () =>
         !isCurrentSession() ||
         !latestEditorStateRef.current.isSave ||
         bundleRevisionRef.current !== revision ||
-        JSON.stringify(latestValidationSnapshotRef.current().validationSnapshot) !== signature;
+        buildReviewSignature(latestValidationSnapshotRef.current()) !== signature;
       const reviewResult = await editInfoRef.current?.handleCheckData(
         'review',
         current.currentNodes,

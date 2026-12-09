@@ -19,8 +19,8 @@ checkPaths:
   - src/pages/Review/**
   - src/pages/ManageSystem/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: 7382cc76c2a825d84f9b701e11084125825d2b0b
-lastReviewedNote: 'Platform #1647 follow-up: Covered legacy result membership, metadata dirty state, final save validation checks, no-op review revision checks and stale editor sessions.'
+lastReviewedCommit: 731576f709b304213b717d0fcca1d9aed2d9cfa1
+lastReviewedNote: 'Platform #1647 follow-up: Covered legacy result membership, metadata dirty state, final save/review checks, stale sessions and presentation-only highlight changes.'
 ---
 
 # Audit Status Reference
@@ -110,6 +110,8 @@ Author data checks and review submission for Process and Lifecycle Model exclude
 - The issue modal and HTML report retain field paths and repair guidance. Unavailable exact references and incomplete reads are explicit failures; neither may fall back to a newer version or a successful empty result. Data Check never persists flags or changes model contents.
 - Full create/copy/version/update saves validate the pending parent and result mutations together before the guarded bundle write. Pending create/update/delete identities override database rows only at their exact type, ID and version; SDK and recursive reference checks still apply to every pending dataset. Recheck graph and metadata edits after asynchronous reference validation and before persistence. Metadata form changes mark the editor unsaved.
 - Submit Review rechecks the saved draft bundle, verifies its revision and member ownership, and refreshes changed validation flags through the existing guarded save before submission. Result membership includes both `json_tg.submodels` and legacy `referenceToResultingProcess` entries, deduplicated by exact ID/version. This refresh preserves model/result JSON and does not recalculate. When no flags need writing, reread the guarded revision and draft state after validation. Invalid data, unavailable reads, revision conflicts or editor changes prevent submission; late callbacks from a closed or replaced editor cannot submit or close the new editor. Layout-only saves and existing review-state gates retain their behavior; historical flags are repaired per model, without a bulk migration.
+
+- Review edit detection compares metadata and calculation inputs. Validation's own node-highlighting updates do not invalidate the result; changes to quantities or connections still block submission.
 
 ## Review Admin Quality Diagnostic
 

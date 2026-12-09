@@ -1765,10 +1765,47 @@ describe('ToolbarEdit', () => {
     ]);
   });
 
-  it.each(['conflict', 'network', 'edited'])(
+  it.each(['check', 'refresh'])(
+    'allows visual validation highlights to change during review %s',
+    async (stage) => {
+      const clearHighlights = () => {
+        mockGraphStoreState.nodes = mockGraphStoreState.nodes.map((node) => ({
+          ...node,
+          attrs: { ...node.attrs, body: { stroke: '#1890ff' } },
+        }));
+      };
+      mockToolbarHandleCheckData.mockImplementation(async () => {
+        if (stage === 'check') clearHighlights();
+        return { checkResult: true, unReview: [] };
+      });
+      mockRefreshLifeCycleModelRuleVerification.mockImplementation(
+        async (_id, _version, _revision, hasChanged) => {
+          if (stage === 'refresh') clearHighlights();
+          return hasChanged()
+            ? { ok: false, code: 'RESULT_DISCARDED' }
+            : { ok: true, bundleRevision: 'refreshed' };
+        },
+      );
+      render(<ToolbarEdit {...baseProps} isSave={true} />);
+      await userEvent.click(screen.getByRole('button', { name: 'send-icon' }));
+      await waitFor(() => expect(mockToolbarSubmitReview).toHaveBeenCalledWith([]));
+    },
+  );
+
+  it.each(['conflict', 'network', 'edited', 'amount', 'connection'])(
     'does not submit after validation refresh %s',
     async (failure) => {
       let changedResult = false;
+      if (failure === 'connection') {
+        mockGraphStoreState.edges = [
+          {
+            id: 'edge-1',
+            source: { cell: 'node-1' },
+            target: { cell: 'node-2' },
+            data: { connection: { exchangeAmount: 1 } },
+          },
+        ];
+      }
       mockToolbarHandleCheckData.mockResolvedValue({ checkResult: true, unReview: [] });
       if (failure === 'network')
         mockRefreshLifeCycleModelRuleVerification.mockRejectedValue(new Error('offline'));
@@ -1780,10 +1817,22 @@ describe('ToolbarEdit', () => {
       else
         mockRefreshLifeCycleModelRuleVerification.mockImplementation(
           async (_id, _version, _revision, hasChanged) => {
-            mockGraphStoreState.nodes = [
-              ...mockGraphStoreState.nodes,
-              { id: 'new-node', data: {} },
-            ];
+            if (failure === 'amount') {
+              mockGraphStoreState.nodes = mockGraphStoreState.nodes.map((node) => ({
+                ...node,
+                data: { ...node.data, targetAmount: 42 },
+              }));
+            } else if (failure === 'connection') {
+              mockGraphStoreState.edges = mockGraphStoreState.edges.map((edge) => ({
+                ...edge,
+                data: { ...edge.data, connection: { exchangeAmount: 42 } },
+              }));
+            } else {
+              mockGraphStoreState.nodes = [
+                ...mockGraphStoreState.nodes,
+                { id: 'new-node', data: {} },
+              ];
+            }
             changedResult = hasChanged();
             return { ok: false, code: 'RESULT_DISCARDED' };
           },
@@ -1792,7 +1841,7 @@ describe('ToolbarEdit', () => {
       await userEvent.click(screen.getByRole('button', { name: 'send-icon' }));
       await waitFor(() => expect(mockRefreshLifeCycleModelRuleVerification).toHaveBeenCalled());
       expect(mockToolbarSubmitReview).not.toHaveBeenCalled();
-      expect(changedResult).toBe(failure === 'edited');
+      expect(changedResult).toBe(['edited', 'amount', 'connection'].includes(failure));
     },
   );
 
