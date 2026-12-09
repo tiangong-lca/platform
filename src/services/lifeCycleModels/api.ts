@@ -188,7 +188,7 @@ function buildMutationError(
   code: string,
   message: string,
   details?: unknown,
-): LifeCycleModelMutationResult {
+): Extract<LifeCycleModelMutationResult, { ok: false }> {
   return {
     ok: false,
     code,
@@ -647,7 +647,7 @@ export async function refreshLifeCycleModelRuleVerification(
 ): Promise<LifeCycleModelMutationResult> {
   const current = await readGuardedModel(modelId, version);
   if (!current.ok) return current;
-  const snapshot = 'snapshot' in current ? current.snapshot : null;
+  const snapshot = current.snapshot;
   if (!revision || !snapshot || snapshot.revision !== revision || snapshot.model.state_code !== 0) {
     return buildMutationError('MODEL_BUNDLE_CONFLICT', 'Reload the Model before submitting');
   }

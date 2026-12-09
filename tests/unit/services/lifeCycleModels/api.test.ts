@@ -5295,7 +5295,20 @@ describe('refreshLifeCycleModelRuleVerification', () => {
     expect(await refresh()).toMatchObject({ ok: true });
   });
 
-  it.each(['revision', 'snapshot', 'state', 'null-revision', 'read-failure'])(
+  it('validates a personal draft without team membership in the personal reference scope', async () => {
+    const { model } = setup(true, true);
+    mockGetTeamIdByUserId.mockResolvedValueOnce(null);
+    expect(await refresh()).toMatchObject({ ok: true, bundleRevision: revision });
+    expect(mockValidateDatasetRuleVerification).toHaveBeenCalledWith(
+      'lifeCycleModel data set',
+      model.json_ordered,
+      '',
+      expect.any(Map),
+    );
+    expect(mockFunctionsInvoke).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['revision', 'snapshot', 'missing-snapshot', 'state', 'null-revision', 'read-failure'])(
     'refuses %s before validating or writing',
     async (failure) => {
       const { model } = setup();
@@ -5303,6 +5316,10 @@ describe('refreshLifeCycleModelRuleVerification', () => {
       if (failure === 'snapshot')
         mockFunctionsInvoke.mockResolvedValue({
           data: { ok: true, ...target, status: 'observed', snapshot: null },
+        });
+      if (failure === 'missing-snapshot')
+        mockFunctionsInvoke.mockResolvedValue({
+          data: { ok: true, ...target, status: 'observed' },
         });
       if (failure === 'read-failure')
         mockFunctionsInvoke.mockResolvedValue({
