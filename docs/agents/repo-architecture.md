@@ -28,7 +28,7 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedCommit: b3dcd1a6fef4223da2a83fa917504c28367b2642
 lastReviewedNote: 'Platform #1645: Added the Model bundle-validation service and guarded refresh ownership pointer; existing service access boundaries remain applicable.'
 related:
   - ../AGENTS.md
