@@ -1,7 +1,9 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { useCallback, useMemo } from 'react';
 import { FormattedMessage } from 'react-intl';
+import { useLocation, useNavigate, useParams } from 'react-router';
 
+import { resolveActiveScope } from '@/app/navigation';
 import {
   deleteLifeCycleModel,
   getLifeCycleModelDetail,
@@ -14,6 +16,7 @@ import type { LifeCycleModelTable } from '@/services/lifeCycleModels/data';
 import { getOpenDataCatalogArgs } from '@/services/openDataCatalog/types';
 import {
   DatasetListWorkbench,
+  type DatasetFormOpenState,
   type DatasetWorkbenchFetchParams,
 } from '../shared/DatasetListWorkbench';
 import { dispatchDatasetSearch, formatDateCell } from '../shared/datasetFormUtils';
@@ -22,6 +25,9 @@ import { ModelEditorWorkspace } from './ModelEditorWorkspace';
 import { ModelViewWorkspace } from './ModelViewWorkspace';
 
 export function LifeCycleModelsPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const scope = resolveActiveScope(location.pathname);
   const columns = useMemo<ColumnDef<LifeCycleModelTable, unknown>[]>(
     () => [
       {
@@ -146,6 +152,21 @@ export function LifeCycleModelsPage() {
       fetchRows={fetchRows}
       loadDetailForContribute={(id, version) => getLifeCycleModelDetail(id, version)}
       deleteDataset={handleDelete}
+      onOpenView={(target) =>
+        navigate(
+          `/${scope}/models/${encodeURIComponent(target.id)}/${encodeURIComponent(target.version)}`,
+        )
+      }
+      onOpenForm={(next) => {
+        if (next.id && next.version) {
+          navigate(
+            `/${scope}/models/${encodeURIComponent(next.id)}/${encodeURIComponent(next.version)}/edit`,
+            { state: next },
+          );
+          return;
+        }
+        navigate(`/${scope}/models/new`, { state: next });
+      }}
       renderFormSheet={({ state, onClose, onSaved }) => (
         <ModelEditorWorkspace state={state} onClose={onClose} onSaved={onSaved} />
       )}
@@ -157,6 +178,37 @@ export function LifeCycleModelsPage() {
         />
       )}
     />
+  );
+}
+
+export function ModelViewRoutePage() {
+  const { id, version } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const scope = resolveActiveScope(location.pathname);
+  return (
+    <ModelViewWorkspace
+      presentation='page'
+      id={id ?? null}
+      version={version ?? null}
+      onClose={() => navigate(`/${scope}/models`)}
+    />
+  );
+}
+
+export function ModelEditorRoutePage() {
+  const { id, version } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const scope = resolveActiveScope(location.pathname);
+  const routeState = (location.state as DatasetFormOpenState | null) ?? null;
+  const formState = useMemo<DatasetFormOpenState>(
+    () => routeState ?? (id && version ? { action: 'edit', id, version } : { action: 'create' }),
+    [id, routeState, version],
+  );
+  const goBack = () => navigate(`/${scope}/models`);
+  return (
+    <ModelEditorWorkspace presentation='page' state={formState} onClose={goBack} onSaved={goBack} />
   );
 }
 

@@ -167,20 +167,37 @@ describe('AppShell, Router, and System pages', () => {
     await user.click(supportingToggle);
     await user.click(supportingToggle);
 
-    const navButtons = screen.getAllByRole('button', { name: /Navigation Mode/i });
-    const collapseBtn = navButtons[navButtons.length - 1];
+    const collapseBtn = screen.getByRole('button', { name: /Collapse sidebar/i });
     await user.click(collapseBtn);
-    await user.click(collapseBtn);
+    const expandBtn = screen.getByRole('button', { name: /Expand sidebar/i });
+    await user.click(expandBtn);
 
-    // Also open the mobile navigation sheet and navigate via scope + sidebar links
-    await user.click(navButtons[0]);
+    // Also open the mobile navigation sheet and navigate via scope + data manager + sidebar links
+    const mobileMenuBtn = screen.getByRole('button', { name: /Navigation Mode/i });
+    await user.click(mobileMenuBtn);
     const dialog = screen.getByRole('dialog');
     const mobileScopeLinks = dialog.querySelectorAll('a');
     await user.click(mobileScopeLinks[0]);
-    await user.click(navButtons[0]);
+    await user.click(mobileMenuBtn);
     const reopenedDialog = screen.getByRole('dialog');
-    const reopenedLinks = reopenedDialog.querySelectorAll('a');
-    await user.click(reopenedLinks[reopenedLinks.length - 1]);
+    const managerLink = Array.from(reopenedDialog.querySelectorAll('a')).find((el) =>
+      el.textContent?.includes('Data Processing'),
+    )!;
+    await user.click(managerLink);
+    await user.click(mobileMenuBtn);
+    const reopenedDialogDisplay = screen.getByRole('dialog');
+    const displayLink = Array.from(reopenedDialogDisplay.querySelectorAll('a')).find((el) =>
+      el.textContent?.includes('Display settings'),
+    )!;
+    await user.click(displayLink);
+    await user.click(mobileMenuBtn);
+    const reopenedDialog2 = screen.getByRole('dialog');
+    const reopenedLinks = reopenedDialog2.querySelectorAll('a');
+    await user.click(reopenedLinks[0]);
+    await user.click(mobileMenuBtn);
+    const reopenedDialog3 = screen.getByRole('dialog');
+    const reopenedLinks3 = reopenedDialog3.querySelectorAll('a');
+    await user.click(reopenedLinks3[reopenedLinks3.length - 1]);
 
     // Header actions: theme, language, help, account menu -> navigate & logout
     await user.click(

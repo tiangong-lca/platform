@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
@@ -10,7 +10,11 @@ import {
 } from '@/features/datasets/processes/ProcessExchangeEditor';
 import { ProcessFormSheet } from '@/features/datasets/processes/ProcessFormSheet';
 import { ProcessViewSheet } from '@/features/datasets/processes/ProcessViewSheet';
-import { ProcessesPage } from '@/features/datasets/processes/ProcessesPage';
+import {
+  ProcessEditorRoutePage,
+  ProcessesPage,
+  ProcessViewRoutePage,
+} from '@/features/datasets/processes/ProcessesPage';
 import type { ProcessExchangeData } from '@/services/processes/data';
 
 const mocks = vi.hoisted(() => ({
@@ -943,6 +947,49 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await user.click(screen.getByRole('button', { name: /Run LCA/i }));
     await user.keyboard('{Escape}');
 
+    // Create & Edit open full-page routes; View opens Quick Peek with Open full page & Edit
+    await user.click(screen.getByRole('button', { name: 'Create' }));
+    expect(mocks.navigate).toHaveBeenCalledWith('/mydata/processes/new', {
+      state: { action: 'create' },
+    });
+
+    await user.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      '/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000/edit',
+      {
+        state: {
+          action: 'edit',
+          id: '11111111-1111-4111-8111-111111111111',
+          version: '01.00.000',
+        },
+      },
+    );
+
+    await user.click(screen.getAllByRole('button', { name: 'View' })[0]);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Open full page' })).toBeInTheDocument(),
+    );
+    await user.click(screen.getByRole('button', { name: 'Open full page' }));
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      '/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000',
+    );
+
+    await user.click(screen.getAllByRole('button', { name: 'View' })[0]);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Open full page' })).toBeInTheDocument(),
+    );
+    await user.click(screen.getAllByRole('button', { name: 'Edit' }).at(-1)!);
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      '/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000/edit',
+      {
+        state: {
+          action: 'edit',
+          id: '11111111-1111-4111-8111-111111111111',
+          version: '01.00.000',
+        },
+      },
+    );
+
     // Filter by dataset type + exercise pgroonga, hybrid, and uuidMention searches
     await user.click(screen.getByRole('combobox', { name: 'Dataset type' }));
     await user.click(await screen.findByRole('option', { name: /LCI result/i }));
@@ -965,5 +1012,84 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await user.clear(searchInput);
     await user.type(searchInput, '11111111-1111-4111-8111-111111111111{Enter}');
     await waitFor(() => expect(mocks.getProcessTableUuidMentionSearch).toHaveBeenCalled());
+  });
+
+  it('covers ProcessViewRoutePage, ProcessEditorRoutePage, and non-mydata scope fallbacks', async () => {
+    const user = userEvent.setup();
+    mocks.getProcessTableAll.mockResolvedValue({ data: [], total: 0, success: true });
+
+    const tgList = wrap(<ProcessesPage />, '/tgdata/processes');
+    await waitFor(() => expect(mocks.getProcessTableAll).toHaveBeenCalled());
+    tgList.unmount();
+
+    const viewPage = render(
+      <MemoryRouter
+        initialEntries={['/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000']}
+      >
+        <AppIntlProvider>
+          <Routes>
+            <Route path='/:scope/processes/:id/:version' element={<ProcessViewRoutePage />} />
+          </Routes>
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByText('Cement Clinker')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      '/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000/edit',
+      {
+        state: {
+          action: 'edit',
+          id: '11111111-1111-4111-8111-111111111111',
+          version: '01.00.000',
+        },
+      },
+    );
+    await user.click(screen.getByRole('button', { name: 'Back to list' }));
+    expect(mocks.navigate).toHaveBeenCalledWith('/mydata/processes');
+    viewPage.unmount();
+
+    const viewFallback = render(
+      <MemoryRouter initialEntries={['/unknown/processes/empty']}>
+        <AppIntlProvider>
+          <Routes>
+            <Route path='/:scope/processes/empty' element={<ProcessViewRoutePage />} />
+          </Routes>
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    expect(document.querySelector('[data-slot="dataset-view-page"]')).toBeNull();
+    viewFallback.unmount();
+
+    const editPage = render(
+      <MemoryRouter
+        initialEntries={['/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000/edit']}
+      >
+        <AppIntlProvider>
+          <Routes>
+            <Route
+              path='/:scope/processes/:id/:version/edit'
+              element={<ProcessEditorRoutePage />}
+            />
+          </Routes>
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(mocks.getProcessDetail).toHaveBeenCalled());
+    await user.click(screen.getByRole('button', { name: 'Back to list' }));
+    expect(mocks.navigate).toHaveBeenCalledWith('/mydata/processes');
+    editPage.unmount();
+
+    const createPage = render(
+      <MemoryRouter initialEntries={['/unknown/processes/new']}>
+        <AppIntlProvider>
+          <Routes>
+            <Route path='/:scope/processes/new' element={<ProcessEditorRoutePage />} />
+          </Routes>
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    expect(document.querySelector('[data-slot="dataset-form-page"]')).not.toBeNull();
+    createPage.unmount();
   });
 });

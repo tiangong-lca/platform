@@ -1,4 +1,13 @@
-import { Eye, Info, Layers, Package, Star } from 'lucide-react';
+import {
+  ArrowLeft,
+  Eye,
+  Info,
+  Package,
+  PanelRightClose,
+  PanelRightOpen,
+  Route,
+  Star,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -8,6 +17,7 @@ import {
   type FlowExchangeEdge,
   type FlowProcessNode,
 } from '@/components/flow-canvas/xflowCodec';
+import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,11 +41,11 @@ import {
 } from '@/services/lifeCycleModels/viewCompatibility';
 import { getProcessDetailByIdAndVersion } from '@/services/processes/api';
 import { ProcessViewSheet } from '../processes/ProcessViewSheet';
-import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import { ModelMetadataViewSheet } from './ModelMetadataSheet';
 import {
   EdgeExchangeViewDialog,
   IoPortSelectDialog,
+  ModelInspectorPanel,
   ModelResultsSheet,
   TargetAmountDialog,
 } from './ModelSubSheets';
@@ -43,10 +53,16 @@ import {
 export interface ModelViewWorkspaceProps {
   id: string | null;
   version: string | null;
+  presentation?: 'sheet' | 'page';
   onClose: () => void;
 }
 
-export function ModelViewWorkspace({ id, version, onClose }: ModelViewWorkspaceProps) {
+export function ModelViewWorkspace({
+  id,
+  version,
+  presentation = 'sheet',
+  onClose,
+}: ModelViewWorkspaceProps) {
   const intl = useIntl();
   const lang = getLang(intl.locale);
   const [loading, setLoading] = useState(false);
@@ -64,6 +80,7 @@ export function ModelViewWorkspace({ id, version, onClose }: ModelViewWorkspaceP
   );
   const [inspectEdgeOpen, setInspectEdgeOpen] = useState(false);
   const [inspectPortDir, setInspectPortDir] = useState<'Input' | 'Output' | null>(null);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
 
   useEffect(() => {
     if (!id || !version) {
@@ -124,148 +141,149 @@ export function ModelViewWorkspace({ id, version, onClose }: ModelViewWorkspaceP
   const resultingProcesses = infoData?.lifeCycleModelInformation?.dataSetInformation
     ?.referenceToResultingProcess as TidasReferenceValue | TidasReferenceValue[] | undefined;
 
-  return (
-    <>
-      <Sheet
-        open={Boolean(id && version)}
-        onOpenChange={(next) => {
-          if (!next) onClose();
-        }}
+  const headerToolbar = (
+    <div className='flex flex-wrap items-center gap-2'>
+      <Button type='button' variant='outline' size='sm' onClick={() => setInfoOpen(true)}>
+        <Info className='size-3.5' />
+        <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
+      </Button>
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        disabled={!refNode}
+        onClick={() => setTargetOpen(true)}
       >
-        <SheetContent className='flex h-screen w-[96vw] max-w-none flex-col p-0 sm:max-w-none'>
-          <SheetHeader className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-12'>
-            <div className='min-w-0'>
-              <SheetTitle className='flex items-center gap-2 text-base'>
-                <span>
-                  <FormattedMessage
-                    id='pages.flow.model.drawer.title.view'
-                    defaultMessage='View Model'
-                  />
-                </span>
-                {titleText !== '-' && (
-                  <span className='text-muted-foreground truncate text-sm font-normal'>
-                    — {titleText}
-                  </span>
-                )}
-              </SheetTitle>
-              <SheetDescription className='flex items-center gap-2 font-mono text-xs'>
-                <span>{id}</span>
-                {version && <Badge variant='outline'>v{version}</Badge>}
-              </SheetDescription>
-            </div>
+        <Star className='size-3.5' />
+        <FormattedMessage id='pages.lifeCycleModel.targetAmount' defaultMessage='Target amount' />
+      </Button>
+      <Button type='button' variant='outline' size='sm' onClick={() => setResultsOpen(true)}>
+        <Package className='size-3.5' />
+        <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
+      </Button>
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        className='hidden lg:inline-flex'
+        aria-pressed={inspectorOpen}
+        onClick={() => setInspectorOpen((prev) => !prev)}
+      >
+        {inspectorOpen ? (
+          <PanelRightClose className='size-3.5' />
+        ) : (
+          <PanelRightOpen className='size-3.5' />
+        )}
+        <FormattedMessage id='pages.model.inspector' defaultMessage='Inspector' />
+      </Button>
+    </div>
+  );
 
-            <div className='flex flex-wrap items-center gap-2'>
-              <Button type='button' variant='outline' size='sm' onClick={() => setInfoOpen(true)}>
-                <Info className='size-3.5' />
-                <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
-              </Button>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                disabled={!refNode}
-                onClick={() => setTargetOpen(true)}
-              >
-                <Star className='size-3.5' />
-                <FormattedMessage
-                  id='pages.lifeCycleModel.targetAmount'
-                  defaultMessage='Target amount'
-                />
-              </Button>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                onClick={() => setResultsOpen(true)}
-              >
-                <Package className='size-3.5' />
-                <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
-              </Button>
-            </div>
-          </SheetHeader>
+  const handleInspectSelectedProcess = () => {
+    const pid = selectedNode!.data.modelData.id;
+    const pver = selectedNode!.data.modelData.version;
+    if (pid && pver) setInspectProcess({ id: pid, version: pver });
+  };
+  const handleInspectSelectedEdge = () => setInspectEdgeOpen(true);
 
-          <div className='relative flex-1 p-4'>
-            {loading ? (
-              <Skeleton className='h-full min-h-[420px] w-full' />
-            ) : (
-              <FlowCanvas
-                nodes={nodes}
-                edges={edges}
-                readOnly
-                onNodeClick={(node) => {
-                  setSelectedNodeId(node.id);
-                  setSelectedEdgeId(null);
-                }}
-                onEdgeClick={(edge) => {
-                  setSelectedEdgeId(edge.id);
-                  setSelectedNodeId(null);
-                }}
-                toolbarExtra={
+  const canvasBody = (
+    <div className='flex min-h-0 flex-1'>
+      <div className='relative min-w-0 flex-1 p-3'>
+        {loading ? (
+          <Skeleton className='h-full min-h-[320px] w-full' />
+        ) : (
+          <FlowCanvas
+            nodes={nodes}
+            edges={edges}
+            readOnly
+            onNodeClick={(node) => {
+              setSelectedNodeId(node.id);
+              setSelectedEdgeId(null);
+              setInspectorOpen(true);
+            }}
+            onEdgeClick={(edge) => {
+              setSelectedEdgeId(edge.id);
+              setSelectedNodeId(null);
+              setInspectorOpen(true);
+            }}
+            toolbarExtra={
+              <>
+                {selectedNode && (
                   <>
-                    {selectedNode && (
-                      <>
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          size='sm'
-                          className='h-7 px-2 text-xs'
-                          onClick={() => {
-                            const pid = selectedNode.data.modelData.id;
-                            const pver = selectedNode.data.modelData.version;
-                            if (pid && pver) setInspectProcess({ id: pid, version: pver });
-                          }}
-                        >
-                          <Eye className='size-3.5' />
-                          <FormattedMessage
-                            id='pages.button.model.process'
-                            defaultMessage='Process information'
-                          />
-                        </Button>
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          size='sm'
-                          className='h-7 px-2 text-xs'
-                          onClick={() => setInspectPortDir('Input')}
-                        >
-                          <Layers className='size-3.5' />
-                          Input
-                        </Button>
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          size='sm'
-                          className='h-7 px-2 text-xs'
-                          onClick={() => setInspectPortDir('Output')}
-                        >
-                          <Layers className='size-3.5' />
-                          Output
-                        </Button>
-                      </>
-                    )}
-                    {selectedEdge && (
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        size='sm'
-                        className='h-7 px-2 text-xs'
-                        onClick={() => setInspectEdgeOpen(true)}
-                      >
-                        <Eye className='size-3.5' />
-                        <FormattedMessage
-                          id='pages.button.model.exchange'
-                          defaultMessage='Exchange relation'
-                        />
-                      </Button>
-                    )}
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='h-7 px-2 text-xs lg:hidden'
+                      onClick={handleInspectSelectedProcess}
+                    >
+                      <Eye className='size-3.5' />
+                      <FormattedMessage
+                        id='pages.button.model.process'
+                        defaultMessage='Process information'
+                      />
+                    </Button>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='h-7 px-2 text-xs lg:hidden'
+                      onClick={() => setInspectPortDir('Input')}
+                    >
+                      <Route className='size-3.5' />
+                      <FormattedMessage id='pages.button.input' defaultMessage='Input' />
+                    </Button>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='h-7 px-2 text-xs lg:hidden'
+                      onClick={() => setInspectPortDir('Output')}
+                    >
+                      <Route className='size-3.5' />
+                      <FormattedMessage id='pages.button.output' defaultMessage='Output' />
+                    </Button>
                   </>
-                }
-              />
-            )}
-          </div>
-        </SheetContent>
-      </Sheet>
+                )}
+                {selectedEdge && (
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='sm'
+                    className='h-7 px-2 text-xs lg:hidden'
+                    onClick={handleInspectSelectedEdge}
+                  >
+                    <Eye className='size-3.5' />
+                    <FormattedMessage
+                      id='pages.button.model.exchange'
+                      defaultMessage='Exchange relation'
+                    />
+                  </Button>
+                )}
+              </>
+            }
+          />
+        )}
+      </div>
+      {inspectorOpen && (
+        <ModelInspectorPanel
+          lang={lang}
+          nodesCount={nodes.length}
+          edgesCount={edges.length}
+          refNode={refNode}
+          selectedNode={selectedNode}
+          selectedEdge={selectedEdge}
+          readOnly
+          onInspectProcess={setInspectProcess}
+          onInspectPorts={setInspectPortDir}
+          onInspectEdge={handleInspectSelectedEdge}
+        />
+      )}
+    </div>
+  );
 
+  const subDialogs = (
+    <>
       <ModelMetadataViewSheet
         open={infoOpen}
         onClose={() => setInfoOpen(false)}
@@ -310,6 +328,90 @@ export function ModelViewWorkspace({ id, version, onClose }: ModelViewWorkspaceP
         direction={inspectPortDir ?? 'Input'}
         readOnly
       />
+    </>
+  );
+
+  if (presentation === 'page') {
+    if (!id || !version) return null;
+    return (
+      <>
+        <div
+          data-slot='model-view-page'
+          className='-mx-4 -my-6 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden sm:-mx-6 lg:-mx-8'
+        >
+          <div className='border-border bg-background flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5'>
+            <div className='flex min-w-0 items-center gap-3'>
+              <Button type='button' variant='ghost' size='sm' onClick={onClose}>
+                <ArrowLeft className='size-4' />
+                <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
+              </Button>
+              <div className='border-border min-w-0 border-l pl-3'>
+                <h1 className='flex items-center gap-2 text-base font-semibold'>
+                  <span>
+                    <FormattedMessage
+                      id='pages.flow.model.drawer.title.view'
+                      defaultMessage='View Model'
+                    />
+                  </span>
+                  {titleText !== '-' && (
+                    <span className='text-muted-foreground truncate text-sm font-normal'>
+                      — {titleText}
+                    </span>
+                  )}
+                </h1>
+                <div className='text-muted-foreground flex items-center gap-2 font-mono text-xs'>
+                  <span>{id}</span>
+                  <Badge variant='outline'>v{version}</Badge>
+                </div>
+              </div>
+            </div>
+            {headerToolbar}
+          </div>
+          {canvasBody}
+        </div>
+        {subDialogs}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Sheet
+        open={Boolean(id && version)}
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
+      >
+        <SheetContent
+          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+          className='flex h-screen w-[96vw] max-w-none flex-col gap-0 p-0 sm:max-w-none'
+        >
+          <SheetHeader className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-12'>
+            <div className='min-w-0'>
+              <SheetTitle className='flex items-center gap-2 text-base'>
+                <span>
+                  <FormattedMessage
+                    id='pages.flow.model.drawer.title.view'
+                    defaultMessage='View Model'
+                  />
+                </span>
+                {titleText !== '-' && (
+                  <span className='text-muted-foreground truncate text-sm font-normal'>
+                    — {titleText}
+                  </span>
+                )}
+              </SheetTitle>
+              <SheetDescription className='flex items-center gap-2 font-mono text-xs'>
+                <span>{id}</span>
+                {version && <Badge variant='outline'>v{version}</Badge>}
+              </SheetDescription>
+            </div>
+            {headerToolbar}
+          </SheetHeader>
+          {canvasBody}
+        </SheetContent>
+      </Sheet>
+      {subDialogs}
     </>
   );
 }

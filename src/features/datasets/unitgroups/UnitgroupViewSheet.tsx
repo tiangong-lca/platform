@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
-import { MultiLangDisplay } from '@/components/shared/MultiLangField';
+import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -19,7 +19,7 @@ import {
 import {
   DatasetViewShell,
   FormSectionCard,
-  ViewFieldRow,
+  ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
 import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
 import { getLang, getLangText } from '@/services/general/util';
@@ -98,39 +98,56 @@ export function UnitgroupViewSheet({ target, onClose }: UnitgroupViewSheetProps)
                 />
               }
             >
-              <dl>
-                <ViewFieldRow
-                  label={<FormattedMessage id='pages.unitgroup.id' defaultMessage='ID' />}
-                  value={dataInfo['common:UUID'] || target?.id}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.unitgroup.name'
-                      defaultMessage='Name of unit group'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo['common:name']} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.unitgroup.classification'
-                      defaultMessage='Classification'
-                    />
-                  }
-                  value={formatClassificationValues(classValues)}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.unitgroup.generalComment'
-                      defaultMessage='General comment'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo['common:generalComment']} />}
-                />
-              </dl>
+              <ViewFieldGrid
+                items={[
+                  {
+                    key: 'id',
+                    label: <FormattedMessage id='pages.unitgroup.id' defaultMessage='ID' />,
+                    value: (
+                      <span className='font-mono text-xs'>
+                        {dataInfo['common:UUID'] || target?.id}
+                      </span>
+                    ),
+                    alwaysShow: true,
+                    span: 'md',
+                  },
+                  {
+                    key: 'classification',
+                    label: (
+                      <FormattedMessage
+                        id='pages.unitgroup.classification'
+                        defaultMessage='Classification'
+                      />
+                    ),
+                    value: formatClassificationValues(classValues),
+                  },
+                  {
+                    key: 'name',
+                    label: (
+                      <FormattedMessage
+                        id='pages.unitgroup.name'
+                        defaultMessage='Name of unit group'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo['common:name']} />,
+                    isEmpty: !hasMultiLangContent(dataInfo['common:name']),
+                    alwaysShow: true,
+                    span: 'full',
+                  },
+                  {
+                    key: 'comment',
+                    label: (
+                      <FormattedMessage
+                        id='pages.unitgroup.generalComment'
+                        defaultMessage='General comment'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo['common:generalComment']} />,
+                    isEmpty: !hasMultiLangContent(dataInfo['common:generalComment']),
+                    span: 'full',
+                  },
+                ]}
+              />
             </FormSectionCard>
           ),
         },

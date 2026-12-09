@@ -126,6 +126,7 @@ import {
   ConnectableProcessesDialog,
   EdgeExchangeViewDialog,
   IoPortSelectDialog,
+  ModelInspectorPanel,
   ModelResultsSheet,
   TargetAmountDialog,
 } from '@/features/datasets/lifecyclemodels/ModelSubSheets';
@@ -834,24 +835,74 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
     await user.click(screen.getByRole('button', { name: /Model Results/i }));
     await user.keyboard('{Escape}');
 
-    // Click node -> inspect process, Input & Output ports
+    // Click node -> inspect process, Input & Output ports (multiple buttons exist: mobile toolbar + docked inspector)
     await user.click(screen.getByRole('button', { name: 'Node:n1' }));
-    await user.click(screen.getByRole('button', { name: /Process information/i }));
+    await user.click(screen.getAllByRole('button', { name: /Process information/i })[0]);
     expect(screen.getByTestId('mock-process-view')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Close ProcessView'));
-    await user.click(screen.getByRole('button', { name: /^Input$/i }));
+    await user.click(screen.getAllByRole('button', { name: /^Input$/i })[0]);
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('button', { name: /^Output$/i }));
+    await user.click(screen.getAllByRole('button', { name: /^Output$/i })[0]);
     await user.keyboard('{Escape}');
 
     // Click edge -> inspect exchange relation
     await user.click(screen.getByRole('button', { name: 'Edge:e1' }));
-    await user.click(screen.getByRole('button', { name: /Exchange relation/i }));
+    await user.click(screen.getAllByRole('button', { name: /Exchange relation/i })[0]);
     await user.keyboard('{Escape}');
 
     // Close sheet + handle empty detail and null target
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalled();
+
+    // Render page presentation mode (null returns null; populated renders Back to list)
+    const onClosePage = vi.fn();
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelViewWorkspace presentation='page' id={null} version={null} onClose={onClosePage} />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    expect(document.querySelector('[data-slot="model-view-page"]')).toBeNull();
+
+    mocks.getProcessDetailByIdAndVersion.mockResolvedValueOnce({});
+    mocks.getLifeCycleModelDetail.mockResolvedValueOnce({
+      success: true,
+      data: {
+        id: 'm-page',
+        version: '01.00.000',
+        json: {
+          lifeCycleModelDataSet: {
+            lifeCycleModelInformation: {
+              dataSetInformation: {
+                name: { baseName: [{ '@xml:lang': 'en', '#text': 'Page Model' }] },
+              },
+            },
+          },
+        },
+        json_tg: { xflow: { nodes: [], edges: [] } },
+      },
+    });
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelViewWorkspace
+            presentation='page'
+            id='m-page'
+            version='01.00.000'
+            onClose={onClosePage}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByText(/Page Model/)).toBeInTheDocument());
+    const inspectorToggle = screen.getByRole('button', { name: /Inspector/i });
+    await user.click(inspectorToggle);
+    expect(inspectorToggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(inspectorToggle);
+    expect(inspectorToggle).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'Back to list' }));
+    expect(onClosePage).toHaveBeenCalled();
 
     mocks.getProcessDetailByIdAndVersion.mockResolvedValueOnce({});
     mocks.getLifeCycleModelDetail.mockResolvedValueOnce({
@@ -865,7 +916,7 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
         </AppIntlProvider>
       </MemoryRouter>,
     );
-    await waitFor(() => expect(mocks.getLifeCycleModelDetail).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(mocks.getLifeCycleModelDetail).toHaveBeenCalledTimes(3));
 
     mocks.getLifeCycleModelDetail.mockResolvedValueOnce({ success: false, data: {} });
     rerender(
@@ -875,7 +926,7 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
         </AppIntlProvider>
       </MemoryRouter>,
     );
-    await waitFor(() => expect(mocks.getLifeCycleModelDetail).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(mocks.getLifeCycleModelDetail).toHaveBeenCalledTimes(4));
 
     rerender(
       <MemoryRouter>
@@ -884,5 +935,120 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
         </AppIntlProvider>
       </MemoryRouter>,
     );
+  });
+
+  it('covers ModelInspectorPanel overview, selected node (editable & readOnly), and selected edge states', async () => {
+    const user = userEvent.setup();
+    const onInspectProcess = vi.fn();
+    const onInspectPorts = vi.fn();
+    const onInspectEdge = vi.fn();
+    const onSetReference = vi.fn();
+    const onConnectable = vi.fn();
+
+    const { rerender } = wrap(
+      <ModelInspectorPanel
+        lang='en'
+        nodesCount={2}
+        edgesCount={1}
+        refNode={null}
+        selectedNode={null}
+        selectedEdge={null}
+        onInspectProcess={onInspectProcess}
+        onInspectPorts={onInspectPorts}
+        onInspectEdge={onInspectEdge}
+      />,
+    );
+    expect(screen.getByText(/Select a node or edge/i)).toBeInTheDocument();
+
+    // Selected node with targetAmount + edit callbacks
+    const nodeWithTarget: FlowProcessNode = {
+      ...sampleNode,
+      data: {
+        ...sampleNode.data,
+        modelData: { ...sampleNode.data.modelData, targetAmount: '100' },
+      },
+    };
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelInspectorPanel
+            lang='en'
+            nodesCount={2}
+            edgesCount={1}
+            refNode={nodeWithTarget}
+            selectedNode={nodeWithTarget}
+            selectedEdge={null}
+            onInspectProcess={onInspectProcess}
+            onInspectPorts={onInspectPorts}
+            onInspectEdge={onInspectEdge}
+            onSetReference={onSetReference}
+            onConnectable={onConnectable}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('100')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Process information/i }));
+    expect(onInspectProcess).toHaveBeenCalledWith({ id: 'proc-1', version: '01.00.000' });
+    await user.click(screen.getByRole('button', { name: /^Input$/i }));
+    expect(onInspectPorts).toHaveBeenCalledWith('Input');
+    await user.click(screen.getByRole('button', { name: /^Output$/i }));
+    expect(onInspectPorts).toHaveBeenCalledWith('Output');
+    await user.click(screen.getByRole('button', { name: /Set as reference/i }));
+    expect(onSetReference).toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Connectable Processes/i }));
+    expect(onConnectable).toHaveBeenCalled();
+
+    // Selected node without id/version -> onInspectProcess safely ignored
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelInspectorPanel
+            lang='en'
+            nodesCount={1}
+            edgesCount={0}
+            refNode={null}
+            selectedNode={{
+              ...sampleNode,
+              data: { ...sampleNode.data, ports: [], modelData: {} },
+            }}
+            selectedEdge={null}
+            readOnly
+            onInspectProcess={onInspectProcess}
+            onInspectPorts={onInspectPorts}
+            onInspectEdge={onInspectEdge}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await user.click(screen.getByRole('button', { name: /Process information/i }));
+    expect(onInspectProcess).toHaveBeenCalledTimes(1);
+
+    // Selected edge
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelInspectorPanel
+            lang='en'
+            nodesCount={2}
+            edgesCount={1}
+            refNode={sampleNode}
+            selectedNode={null}
+            selectedEdge={{
+              id: 'edge-1',
+              type: 'exchangeEdge',
+              source: 'n1',
+              target: 'n2',
+              data: { modelData: {} },
+            }}
+            onInspectProcess={onInspectProcess}
+            onInspectPorts={onInspectPorts}
+            onInspectEdge={onInspectEdge}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await user.click(screen.getByRole('button', { name: /Exchange relation/i }));
+    expect(onInspectEdge).toHaveBeenCalled();
   });
 });

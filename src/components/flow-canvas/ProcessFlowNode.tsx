@@ -22,12 +22,14 @@ export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) 
   const inputPorts = data.ports.filter((port) => port.group === 'groupInput');
   const outputPorts = data.ports.filter((port) => port.group === 'groupOutput');
 
+  const hasPorts = inputPorts.length > 0 || outputPorts.length > 0;
+
   return (
     <div
       data-slot='process-flow-node'
       data-reference={isReference ? 'true' : undefined}
       className={cn(
-        'bg-card text-card-foreground border-border min-w-64 rounded-lg border shadow-sm transition-shadow',
+        'bg-card text-card-foreground border-border w-full min-w-64 rounded-lg border shadow-sm transition-shadow',
         selected && 'border-primary ring-ring/40 ring-2',
         isReference && !selected && 'border-primary/70',
         data.hasProblem && 'border-destructive',
@@ -35,15 +37,20 @@ export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) 
     >
       <div
         className={cn(
-          'border-border flex items-start justify-between gap-2 border-b px-3 py-2',
+          'border-border flex items-start justify-between gap-2 px-3 py-2',
+          hasPorts
+            ? 'rounded-t-[calc(var(--radius-lg)-1px)] border-b'
+            : 'rounded-[calc(var(--radius-lg)-1px)]',
           isReference ? 'bg-primary-subtle' : 'bg-muted/40',
         )}
       >
         <div className='min-w-0 flex-1'>
-          <div className='flex items-center gap-1.5'>
-            {isReference && <Star className='text-primary fill-primary size-3.5 shrink-0' />}
-            {data.hasProblem && <AlertCircle className='text-destructive size-3.5 shrink-0' />}
-            <span className='truncate text-xs font-semibold' title={title}>
+          <div className='flex items-start gap-1.5'>
+            {isReference && <Star className='text-primary fill-primary mt-0.5 size-3.5 shrink-0' />}
+            {data.hasProblem && (
+              <AlertCircle className='text-destructive mt-0.5 size-3.5 shrink-0' />
+            )}
+            <span className='line-clamp-2 text-xs leading-snug font-semibold' title={title}>
               {title}
             </span>
           </div>
@@ -58,7 +65,7 @@ export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) 
         </div>
       </div>
 
-      {(inputPorts.length > 0 || outputPorts.length > 0) && (
+      {hasPorts && (
         <div className='flex flex-col divide-y py-1'>
           {inputPorts.map((port) => {
             const label = resolvePortDisplayText(port, lang);

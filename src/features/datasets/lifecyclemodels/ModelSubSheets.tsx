@@ -1,4 +1,4 @@
-import { Eye, Pencil, Star } from 'lucide-react';
+import { Eye, Link2, Pencil, Route, Star } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -39,6 +39,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toBigNumberOrZero } from '@/services/general/bignumber';
 import type { DataTabKey } from '@/services/general/data';
 import { getLang, getLangList, getLangText } from '@/services/general/util';
+import { genLifeCycleModelNodeName } from '@/services/lifeCycleModels/util';
 import type {
   LifeCycleModelSubModel,
   LifeCycleModelTargetAmount,
@@ -1102,5 +1103,215 @@ export function ModelResultsSheet({
         }}
       />
     </>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. ModelInspectorPanel (Docked Right Canvas Inspector)                     */
+/* -------------------------------------------------------------------------- */
+
+export interface ModelInspectorPanelProps {
+  lang: string;
+  nodesCount: number;
+  edgesCount: number;
+  refNode: FlowProcessNode | null;
+  selectedNode: FlowProcessNode | null;
+  selectedEdge: FlowExchangeEdge | null;
+  readOnly?: boolean;
+  onInspectProcess: (ref: { id: string; version: string }) => void;
+  onInspectPorts: (dir: 'Input' | 'Output') => void;
+  onInspectEdge: () => void;
+  onSetReference?: () => void;
+  onConnectable?: () => void;
+}
+
+export function ModelInspectorPanel({
+  lang,
+  nodesCount,
+  edgesCount,
+  refNode,
+  selectedNode,
+  selectedEdge,
+  readOnly = false,
+  onInspectProcess,
+  onInspectPorts,
+  onInspectEdge,
+  onSetReference,
+  onConnectable,
+}: ModelInspectorPanelProps) {
+  const refLabel = refNode ? genLifeCycleModelNodeName(refNode.data.modelData, lang) : '-';
+
+  return (
+    <aside
+      data-slot='model-inspector'
+      className='border-border bg-card hidden w-72 shrink-0 flex-col overflow-y-auto overscroll-contain border-l lg:flex'
+    >
+      <div className='border-border border-b px-4 py-3'>
+        <h2 className='text-xs font-semibold tracking-tight'>
+          <FormattedMessage id='pages.model.inspector' defaultMessage='Inspector' />
+        </h2>
+      </div>
+
+      <div className='flex flex-1 flex-col gap-4 p-4 text-sm'>
+        {selectedNode ? (
+          <>
+            <div className='flex flex-col gap-1'>
+              <div className='flex items-center gap-1.5'>
+                {selectedNode.data.modelData.quantitativeReference === '1' && (
+                  <Star className='text-primary fill-primary size-3.5 shrink-0' />
+                )}
+                <span className='leading-snug font-semibold'>
+                  {genLifeCycleModelNodeName(selectedNode.data.modelData, lang)}
+                </span>
+              </div>
+              <div className='text-muted-foreground flex flex-wrap items-center gap-1.5 font-mono text-xs'>
+                {selectedNode.data.modelData.version && (
+                  <Badge variant='outline' className='font-mono text-[10px]'>
+                    v{selectedNode.data.modelData.version}
+                  </Badge>
+                )}
+                {selectedNode.data.modelData.targetAmount !== undefined && (
+                  <Badge variant='secondary' className='font-mono text-[10px]'>
+                    {String(selectedNode.data.modelData.targetAmount)}
+                  </Badge>
+                )}
+              </div>
+            </div>
+
+            <div className='flex flex-col gap-1.5'>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                className='justify-start'
+                onClick={() => {
+                  const pid = selectedNode.data.modelData.id;
+                  const pver = selectedNode.data.modelData.version;
+                  if (pid && pver) onInspectProcess({ id: pid, version: pver });
+                }}
+              >
+                <Eye className='size-3.5' />
+                <FormattedMessage
+                  id='pages.button.model.process'
+                  defaultMessage='Process information'
+                />
+              </Button>
+              <div className='grid grid-cols-2 gap-1.5'>
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  onClick={() => onInspectPorts('Input')}
+                >
+                  <Route className='size-3.5' />
+                  <FormattedMessage id='pages.button.input' defaultMessage='Input' />
+                </Button>
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  onClick={() => onInspectPorts('Output')}
+                >
+                  <Route className='size-3.5' />
+                  <FormattedMessage id='pages.button.output' defaultMessage='Output' />
+                </Button>
+              </div>
+              {!readOnly && onSetReference && (
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  className='justify-start'
+                  onClick={onSetReference}
+                >
+                  <Star className='size-3.5' />
+                  <FormattedMessage
+                    id='pages.button.model.setReference'
+                    defaultMessage='Set as reference'
+                  />
+                </Button>
+              )}
+              {!readOnly && onConnectable && selectedNode.data.ports[0] && (
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  className='justify-start'
+                  onClick={onConnectable}
+                >
+                  <Link2 className='size-3.5' />
+                  <FormattedMessage
+                    id='component.connectableProcesses.title'
+                    defaultMessage='Connectable Processes'
+                  />
+                </Button>
+              )}
+            </div>
+          </>
+        ) : selectedEdge ? (
+          <div className='flex flex-col gap-3'>
+            <div className='flex flex-col gap-1'>
+              <span className='text-muted-foreground text-xs'>
+                <FormattedMessage
+                  id='pages.button.model.connection'
+                  defaultMessage='Connection relation'
+                />
+              </span>
+              <span className='font-mono text-xs'>
+                {selectedEdge.source} → {selectedEdge.target}
+              </span>
+            </div>
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              className='justify-start'
+              onClick={onInspectEdge}
+            >
+              <Eye className='size-3.5' />
+              <FormattedMessage
+                id='pages.button.model.exchange'
+                defaultMessage='Exchange relation'
+              />
+            </Button>
+          </div>
+        ) : (
+          <div className='flex flex-col gap-4'>
+            <dl className='grid grid-cols-2 gap-3 rounded-lg border p-3'>
+              <div>
+                <dt className='text-muted-foreground text-xs'>
+                  <FormattedMessage id='menu.tgdata.processes' defaultMessage='Processes' />
+                </dt>
+                <dd className='mt-0.5 text-lg font-semibold tabular-nums'>{nodesCount}</dd>
+              </div>
+              <div>
+                <dt className='text-muted-foreground text-xs'>
+                  <FormattedMessage
+                    id='pages.button.model.connection'
+                    defaultMessage='Connection relation'
+                  />
+                </dt>
+                <dd className='mt-0.5 text-lg font-semibold tabular-nums'>{edgesCount}</dd>
+              </div>
+              <div className='col-span-2 border-t pt-2'>
+                <dt className='text-muted-foreground text-xs'>
+                  <FormattedMessage
+                    id='pages.button.model.referenceNode'
+                    defaultMessage='Reference node'
+                  />
+                </dt>
+                <dd className='mt-0.5 line-clamp-2 text-xs font-medium'>{refLabel}</dd>
+              </div>
+            </dl>
+            <p className='text-muted-foreground text-xs leading-relaxed'>
+              <FormattedMessage
+                id='pages.model.selectHint'
+                defaultMessage='Select a node or edge on the canvas to inspect its details.'
+              />
+            </p>
+          </div>
+        )}
+      </div>
+    </aside>
   );
 }

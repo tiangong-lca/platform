@@ -7,9 +7,10 @@ import { toast } from 'sonner';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ActionTooltip } from '@/components/ui/tooltip';
 import { ClosureTaskDetail } from '@/features/data-processing/ClosureTaskDetail';
 import { TidasImportReportButton } from '@/features/display/DataTransferPage';
 import {
@@ -385,46 +386,45 @@ export function LcaTaskCenterDrawer() {
     return task.error;
   };
 
+  const taskCenterTitle = intl.formatMessage({
+    id: 'pages.process.lca.taskCenter.title',
+    defaultMessage: 'Task Center',
+  });
+
   return (
     <>
-      <Button
-        variant='ghost'
-        size='icon-sm'
-        className='relative'
-        aria-label={intl.formatMessage({
-          id: 'pages.process.lca.taskCenter.title',
-          defaultMessage: 'Task Center',
-        })}
-        title={intl.formatMessage({
-          id: 'pages.process.lca.taskCenter.title',
-          defaultMessage: 'Task Center',
-        })}
-        onClick={() => {
-          setOpen(true);
-          void refreshAllTasksQuietly();
-        }}
-      >
-        <Clock className='size-4' />
-        {runningCount > 0 && (
-          <span
-            data-testid='task-center-running-badge'
-            className='bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold'
-          >
-            {runningCount}
-          </span>
-        )}
-      </Button>
+      <ActionTooltip label={taskCenterTitle}>
+        <Button
+          variant='ghost'
+          size='icon-sm'
+          className='relative'
+          aria-label={taskCenterTitle}
+          onClick={() => {
+            setOpen(true);
+            void refreshAllTasksQuietly();
+          }}
+        >
+          <Clock className='size-4' />
+          {runningCount > 0 && (
+            <span
+              data-testid='task-center-running-badge'
+              className='bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold'
+            >
+              {runningCount}
+            </span>
+          )}
+        </Button>
+      </ActionTooltip>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className='max-h-[85vh] max-w-5xl overflow-y-auto'>
-          <DialogHeader>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          side='right'
+          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+          className='flex w-full flex-col gap-0 p-0 sm:max-w-xl'
+        >
+          <SheetHeader className='border-border border-b px-6 py-4'>
             <div className='flex flex-wrap items-center justify-between gap-2 pr-8'>
-              <DialogTitle>
-                {intl.formatMessage({
-                  id: 'pages.process.lca.taskCenter.title',
-                  defaultMessage: 'Task Center',
-                })}
-              </DialogTitle>
+              <SheetTitle>{taskCenterTitle}</SheetTitle>
               <div className='flex items-center gap-2'>
                 <Button
                   size='sm'
@@ -454,118 +454,218 @@ export function LcaTaskCenterDrawer() {
                 </Button>
               </div>
             </div>
-          </DialogHeader>
+          </SheetHeader>
 
-          <Tabs
-            value={activeFilter}
-            onValueChange={(value) => setActiveFilter(value as TaskKindFilter)}
-          >
-            <TabsList className='flex-wrap'>
-              <TabsTrigger value='all'>
-                {intl.formatMessage({
-                  id: 'pages.process.lca.taskCenter.filter.all',
-                  defaultMessage: 'All',
-                })}
-              </TabsTrigger>
-              <TabsTrigger value='lca'>
-                {intl.formatMessage({
-                  id: 'pages.process.lca.taskCenter.type.lca',
-                  defaultMessage: 'LCA Calculation',
-                })}
-              </TabsTrigger>
-              <TabsTrigger value='tidas_export'>
-                {intl.formatMessage({
-                  id: 'component.tidasPackage.taskCenter.kind.packageExport',
-                  defaultMessage: 'TIDAS Export',
-                })}
-              </TabsTrigger>
-              <TabsTrigger value='tidas_import'>
-                {intl.formatMessage({
-                  id: 'component.tidasPackage.taskCenter.kind.packageImport',
-                  defaultMessage: 'TIDAS Import',
-                })}
-              </TabsTrigger>
-              <TabsTrigger value='data_product'>
-                {intl.formatMessage({
-                  id: 'pages.dataProcessing.taskCenter.kind',
-                  defaultMessage: 'Data Product',
-                })}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <div className='flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-4'>
+            <Tabs
+              value={activeFilter}
+              onValueChange={(value) => setActiveFilter(value as TaskKindFilter)}
+            >
+              <TabsList className='flex-wrap'>
+                <TabsTrigger value='all'>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.taskCenter.filter.all',
+                    defaultMessage: 'All',
+                  })}
+                </TabsTrigger>
+                <TabsTrigger value='lca'>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.taskCenter.type.lca',
+                    defaultMessage: 'LCA Calculation',
+                  })}
+                </TabsTrigger>
+                <TabsTrigger value='tidas_export'>
+                  {intl.formatMessage({
+                    id: 'component.tidasPackage.taskCenter.kind.packageExport',
+                    defaultMessage: 'TIDAS Export',
+                  })}
+                </TabsTrigger>
+                <TabsTrigger value='tidas_import'>
+                  {intl.formatMessage({
+                    id: 'component.tidasPackage.taskCenter.kind.packageImport',
+                    defaultMessage: 'TIDAS Import',
+                  })}
+                </TabsTrigger>
+                <TabsTrigger value='data_product'>
+                  {intl.formatMessage({
+                    id: 'pages.dataProcessing.taskCenter.kind',
+                    defaultMessage: 'Data Product',
+                  })}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
 
-          <div className='divide-y rounded-lg border'>
-            {filteredItems.length === 0 && visibleDataProductTasks.length === 0 ? (
-              <div className='text-muted-foreground py-12 text-center text-sm'>
-                {intl.formatMessage({
-                  id: 'pages.process.lca.taskCenter.empty',
-                  defaultMessage: 'No tasks',
-                })}
-              </div>
-            ) : (
-              <>
-                {visibleDataProductTasks.map((task) => {
-                  const itemKey = `data-product:${task.id}`;
-                  const isClosureCheck = task.jobKind === 'lcia.scope_closure_check';
-                  const closureCheckId =
-                    task.deepLink?.routeKey === 'data_product.closure_check'
-                      ? task.deepLink.params.closureCheckId
-                      : task.closureCheckId;
-                  const resultSetId = task.deepLink?.params.resultSetId ?? task.resultSetId;
-                  const expanded = expandedKeys.includes(itemKey);
-                  const taskHref = `/data-processing?${new URLSearchParams({
-                    tab: 'builds',
-                    ...(resultSetId ? { resultSetId } : {}),
-                    ...(task.deepLink?.routeKey === 'data_product.closure_check' &&
-                    task.deepLink.params.closureCheckId
-                      ? { closureCheckId: task.deepLink.params.closureCheckId }
-                      : {}),
-                    ...(task.deepLink?.routeKey === 'data_product.package' &&
-                    task.deepLink.params.packageId
-                      ? { packageId: task.deepLink.params.packageId, tab: 'preview' }
-                      : {}),
-                  }).toString()}`;
-                  const pct = taskSummaryProgressPercent(task);
-                  return (
-                    <div key={itemKey} className='flex flex-col gap-3 p-4 text-sm'>
-                      <div className='grid gap-3 md:grid-cols-[1.4fr_0.7fr_1fr_auto] md:items-center'>
-                        <div className='flex flex-col gap-1'>
-                          <div className='flex flex-wrap items-center gap-1.5'>
-                            <strong className='font-medium'>{task.title}</strong>
-                            <Badge
-                              variant={
-                                task.runState === 'failed'
-                                  ? 'destructive'
-                                  : task.runState === 'succeeded'
-                                    ? 'default'
-                                    : 'secondary'
-                              }
-                            >
-                              {task.workerStatus}
-                            </Badge>
-                            {task.domainValidity !== 'none' && (
-                              <Badge variant='outline'>{`Certificate: ${task.domainValidity}`}</Badge>
+            <div className='divide-y rounded-lg border'>
+              {filteredItems.length === 0 && visibleDataProductTasks.length === 0 ? (
+                <div className='text-muted-foreground py-12 text-center text-sm'>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.taskCenter.empty',
+                    defaultMessage: 'No tasks',
+                  })}
+                </div>
+              ) : (
+                <>
+                  {visibleDataProductTasks.map((task) => {
+                    const itemKey = `data-product:${task.id}`;
+                    const isClosureCheck = task.jobKind === 'lcia.scope_closure_check';
+                    const closureCheckId =
+                      task.deepLink?.routeKey === 'data_product.closure_check'
+                        ? task.deepLink.params.closureCheckId
+                        : task.closureCheckId;
+                    const resultSetId = task.deepLink?.params.resultSetId ?? task.resultSetId;
+                    const expanded = expandedKeys.includes(itemKey);
+                    const taskHref = `/data-processing?${new URLSearchParams({
+                      tab: 'builds',
+                      ...(resultSetId ? { resultSetId } : {}),
+                      ...(task.deepLink?.routeKey === 'data_product.closure_check' &&
+                      task.deepLink.params.closureCheckId
+                        ? { closureCheckId: task.deepLink.params.closureCheckId }
+                        : {}),
+                      ...(task.deepLink?.routeKey === 'data_product.package' &&
+                      task.deepLink.params.packageId
+                        ? { packageId: task.deepLink.params.packageId, tab: 'preview' }
+                        : {}),
+                    }).toString()}`;
+                    const pct = taskSummaryProgressPercent(task);
+                    return (
+                      <div key={itemKey} className='flex flex-col gap-3 p-4 text-sm'>
+                        <div className='grid gap-3 md:grid-cols-[1.4fr_0.7fr_1fr_auto] md:items-center'>
+                          <div className='flex flex-col gap-1'>
+                            <div className='flex flex-wrap items-center gap-1.5'>
+                              <strong className='font-medium'>{task.title}</strong>
+                              <Badge
+                                variant={
+                                  task.runState === 'failed'
+                                    ? 'destructive'
+                                    : task.runState === 'succeeded'
+                                      ? 'default'
+                                      : 'secondary'
+                                }
+                              >
+                                {task.workerStatus}
+                              </Badge>
+                              {task.domainValidity !== 'none' && (
+                                <Badge variant='outline'>{`Certificate: ${task.domainValidity}`}</Badge>
+                              )}
+                            </div>
+                            <span className='text-muted-foreground text-xs'>
+                              {task.progressLabel ?? `Worker job ${task.id}`}
+                            </span>
+                            {task.runState === 'failed' && task.errorSummary && (
+                              <span className='text-destructive text-xs'>{task.errorSummary}</span>
                             )}
                           </div>
-                          <span className='text-muted-foreground text-xs'>
-                            {task.progressLabel ?? `Worker job ${task.id}`}
+                          <span className='text-muted-foreground text-xs tabular-nums'>
+                            {formatLocaleDateTime(task.updatedAt, intl.locale)}
                           </span>
-                          {task.runState === 'failed' && task.errorSummary && (
-                            <span className='text-destructive text-xs'>{task.errorSummary}</span>
-                          )}
-                        </div>
-                        <span className='text-muted-foreground text-xs tabular-nums'>
-                          {formatLocaleDateTime(task.updatedAt, intl.locale)}
-                        </span>
-                        <div className='flex flex-col gap-1'>
-                          <span className='text-xs'>{task.phase ?? 'Queued'}</span>
-                          <div className='flex items-center gap-2'>
-                            <Progress value={pct} className='flex-1' />
-                            <span className='w-9 text-right text-xs tabular-nums'>{`${pct}%`}</span>
+                          <div className='flex flex-col gap-1'>
+                            <span className='text-xs'>{task.phase ?? 'Queued'}</span>
+                            <div className='flex items-center gap-2'>
+                              <Progress value={pct} className='flex-1' />
+                              <span className='w-9 text-right text-xs tabular-nums'>{`${pct}%`}</span>
+                            </div>
+                          </div>
+                          <div className='flex items-center gap-1.5'>
+                            {isClosureCheck && (
+                              <Button
+                                size='icon-sm'
+                                variant='ghost'
+                                aria-label={intl.formatMessage({
+                                  id: 'pages.process.lca.taskCenter.view',
+                                  defaultMessage: 'View',
+                                })}
+                                onClick={() => toggleExpanded(itemKey)}
+                              >
+                                <Eye className='size-4' />
+                              </Button>
+                            )}
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              asChild
+                              onClick={() => setOpen(false)}
+                            >
+                              <Link to={taskHref}>
+                                {isClosureCheck
+                                  ? intl.formatMessage({
+                                      id: 'pages.process.lca.taskCenter.continueProcessing',
+                                      defaultMessage: 'Continue',
+                                    })
+                                  : intl.formatMessage({
+                                      id: 'pages.process.lca.taskCenter.openWorkbench',
+                                      defaultMessage: 'Open',
+                                    })}
+                              </Link>
+                            </Button>
                           </div>
                         </div>
-                        <div className='flex items-center gap-1.5'>
-                          {isClosureCheck && (
+                        {expanded && isClosureCheck && (
+                          <div className='bg-muted/30 rounded-lg border p-3'>
+                            {closureCheckId ? (
+                              <ClosureTaskDetail
+                                canDownloadReport={task.capabilities.canDownloadReport}
+                                closureCheckId={closureCheckId}
+                                errorSummary={task.errorSummary}
+                                refreshSignal={`${task.workerStatus}:${task.updatedAt}`}
+                              />
+                            ) : (
+                              <Alert variant='destructive'>
+                                <AlertTitle>
+                                  {intl.formatMessage({
+                                    id: 'pages.dataProcessing.closure.detailUnavailable',
+                                    defaultMessage: 'Task details are currently unavailable.',
+                                  })}
+                                </AlertTitle>
+                              </Alert>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  {filteredItems.map((item) => {
+                    const key = `${item.kind}:${item.task.id}`;
+                    const pct = itemProgressPercent(item);
+                    const expanded = expandedKeys.includes(key);
+                    const showDiagnostics = diagnosticsKey === key;
+                    return (
+                      <div key={key} className='flex flex-col gap-3 p-4 text-sm'>
+                        <div className='grid gap-3 md:grid-cols-[1.4fr_0.7fr_1fr_auto] md:items-center'>
+                          <div className='flex flex-col gap-1'>
+                            <div className='flex flex-wrap items-center gap-1.5'>
+                              <strong className='font-medium'>{itemTitle(item)}</strong>
+                              {renderStatusBadge(
+                                item.task.state,
+                                item.kind === 'package' ? item.task.importOutcome : undefined,
+                              )}
+                              <Button
+                                size='icon-sm'
+                                variant='ghost'
+                                aria-label={intl.formatMessage({
+                                  id: 'pages.process.lca.taskCenter.diagnostics',
+                                  defaultMessage: 'Diagnostics',
+                                })}
+                                onClick={() => setDiagnosticsKey(showDiagnostics ? null : key)}
+                              >
+                                <Info className='text-muted-foreground size-3.5' />
+                              </Button>
+                            </div>
+                            <span className='text-muted-foreground text-xs'>
+                              {`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.updated', defaultMessage: 'Updated' })} ${formatLocaleDateTime(item.task.updatedAt, intl.locale)}`}
+                            </span>
+                          </div>
+                          <span className='text-xs tabular-nums'>
+                            {`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.elapsedPrefix', defaultMessage: 'Elapsed' })} ${formatTaskDuration(getTaskElapsedMs(item))}`}
+                          </span>
+                          <div className='flex flex-col gap-1'>
+                            <span className='text-xs'>{item.task.phase}</span>
+                            <div className='flex items-center gap-2'>
+                              <Progress value={pct} className='flex-1' />
+                              <span className='w-9 text-right text-xs tabular-nums'>{`${pct}%`}</span>
+                            </div>
+                          </div>
+                          <div className='flex items-center gap-1.5'>
                             <Button
                               size='icon-sm'
                               variant='ghost'
@@ -573,206 +673,109 @@ export function LcaTaskCenterDrawer() {
                                 id: 'pages.process.lca.taskCenter.view',
                                 defaultMessage: 'View',
                               })}
-                              onClick={() => toggleExpanded(itemKey)}
+                              onClick={() => toggleExpanded(key)}
                             >
                               <Eye className='size-4' />
                             </Button>
-                          )}
-                          <Button
-                            size='sm'
-                            variant='outline'
-                            asChild
-                            onClick={() => setOpen(false)}
-                          >
-                            <Link to={taskHref}>
-                              {isClosureCheck
-                                ? intl.formatMessage({
-                                    id: 'pages.process.lca.taskCenter.continueProcessing',
-                                    defaultMessage: 'Continue',
-                                  })
-                                : intl.formatMessage({
-                                    id: 'pages.process.lca.taskCenter.openWorkbench',
-                                    defaultMessage: 'Open',
+                            {item.kind === 'package' &&
+                              item.task.kind === 'tidas_package_import' &&
+                              item.task.jobId && (
+                                <TidasImportReportButton
+                                  jobId={item.task.jobId}
+                                  reportAvailable={item.task.importReportAvailable}
+                                />
+                              )}
+                            {item.kind === 'package' &&
+                              item.task.kind === 'tidas_package_export' &&
+                              item.task.state === 'completed' && (
+                                <Button
+                                  size='icon-sm'
+                                  variant='ghost'
+                                  disabled={downloadingTaskId === item.task.id}
+                                  aria-label={intl.formatMessage({
+                                    id: 'component.tidasPackage.taskCenter.download',
+                                    defaultMessage: 'Download',
                                   })}
-                            </Link>
-                          </Button>
-                        </div>
-                      </div>
-                      {expanded && isClosureCheck && (
-                        <div className='bg-muted/30 rounded-lg border p-3'>
-                          {closureCheckId ? (
-                            <ClosureTaskDetail
-                              canDownloadReport={task.capabilities.canDownloadReport}
-                              closureCheckId={closureCheckId}
-                              errorSummary={task.errorSummary}
-                              refreshSignal={`${task.workerStatus}:${task.updatedAt}`}
-                            />
-                          ) : (
-                            <Alert variant='destructive'>
-                              <AlertTitle>
-                                {intl.formatMessage({
-                                  id: 'pages.dataProcessing.closure.detailUnavailable',
-                                  defaultMessage: 'Task details are currently unavailable.',
-                                })}
-                              </AlertTitle>
-                            </Alert>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {filteredItems.map((item) => {
-                  const key = `${item.kind}:${item.task.id}`;
-                  const pct = itemProgressPercent(item);
-                  const expanded = expandedKeys.includes(key);
-                  const showDiagnostics = diagnosticsKey === key;
-                  return (
-                    <div key={key} className='flex flex-col gap-3 p-4 text-sm'>
-                      <div className='grid gap-3 md:grid-cols-[1.4fr_0.7fr_1fr_auto] md:items-center'>
-                        <div className='flex flex-col gap-1'>
-                          <div className='flex flex-wrap items-center gap-1.5'>
-                            <strong className='font-medium'>{itemTitle(item)}</strong>
-                            {renderStatusBadge(
-                              item.task.state,
-                              item.kind === 'package' ? item.task.importOutcome : undefined,
-                            )}
-                            <Button
-                              size='icon-sm'
-                              variant='ghost'
-                              aria-label={intl.formatMessage({
-                                id: 'pages.process.lca.taskCenter.diagnostics',
-                                defaultMessage: 'Diagnostics',
-                              })}
-                              onClick={() => setDiagnosticsKey(showDiagnostics ? null : key)}
-                            >
-                              <Info className='text-muted-foreground size-3.5' />
-                            </Button>
-                          </div>
-                          <span className='text-muted-foreground text-xs'>
-                            {`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.updated', defaultMessage: 'Updated' })} ${formatLocaleDateTime(item.task.updatedAt, intl.locale)}`}
-                          </span>
-                        </div>
-                        <span className='text-xs tabular-nums'>
-                          {`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.elapsedPrefix', defaultMessage: 'Elapsed' })} ${formatTaskDuration(getTaskElapsedMs(item))}`}
-                        </span>
-                        <div className='flex flex-col gap-1'>
-                          <span className='text-xs'>{item.task.phase}</span>
-                          <div className='flex items-center gap-2'>
-                            <Progress value={pct} className='flex-1' />
-                            <span className='w-9 text-right text-xs tabular-nums'>{`${pct}%`}</span>
+                                  onClick={() => void handleDownloadExport(item.task)}
+                                >
+                                  <Download className='size-4' />
+                                </Button>
+                              )}
                           </div>
                         </div>
-                        <div className='flex items-center gap-1.5'>
-                          <Button
-                            size='icon-sm'
-                            variant='ghost'
-                            aria-label={intl.formatMessage({
-                              id: 'pages.process.lca.taskCenter.view',
-                              defaultMessage: 'View',
-                            })}
-                            onClick={() => toggleExpanded(key)}
-                          >
-                            <Eye className='size-4' />
-                          </Button>
-                          {item.kind === 'package' &&
-                            item.task.kind === 'tidas_package_import' &&
-                            item.task.jobId && (
-                              <TidasImportReportButton
-                                jobId={item.task.jobId}
-                                reportAvailable={item.task.importReportAvailable}
-                              />
+
+                        {showDiagnostics && (
+                          <pre className='bg-muted max-h-48 overflow-auto rounded-lg p-3 font-mono text-xs'>
+                            {JSON.stringify(
+                              {
+                                id: item.task.id,
+                                workerJobId: item.task.workerJobId,
+                                jobKind: item.task.jobKind,
+                                phase: item.task.phase,
+                              },
+                              null,
+                              2,
                             )}
-                          {item.kind === 'package' &&
-                            item.task.kind === 'tidas_package_export' &&
-                            item.task.state === 'completed' && (
-                              <Button
-                                size='icon-sm'
-                                variant='ghost'
-                                disabled={downloadingTaskId === item.task.id}
-                                aria-label={intl.formatMessage({
-                                  id: 'component.tidasPackage.taskCenter.download',
-                                  defaultMessage: 'Download',
-                                })}
-                                onClick={() => void handleDownloadExport(item.task)}
-                              >
-                                <Download className='size-4' />
-                              </Button>
+                          </pre>
+                        )}
+
+                        {expanded && (
+                          <div className='bg-muted/30 flex flex-col gap-2 rounded-lg border p-3 text-xs'>
+                            {item.kind === 'lca' ? (
+                              <>
+                                <div className='flex flex-wrap gap-4'>
+                                  <span>{`Mode: ${item.task.mode}`}</span>
+                                  <span>{`Scope: ${item.task.scope}`}</span>
+                                </div>
+                                {item.task.state === 'completed' && !item.task.resultId && (
+                                  <p>
+                                    {intl.formatMessage({
+                                      id: 'pages.process.lca.taskCenter.detail.noResult',
+                                      defaultMessage:
+                                        'The task completed without a returned result.',
+                                    })}
+                                  </p>
+                                )}
+                                {item.task.state === 'failed' && item.task.error && (
+                                  <p className='text-destructive'>{item.task.error}</p>
+                                )}
+                              </>
+                            ) : (
+                              <>
+                                <div className='flex flex-wrap gap-4'>
+                                  <span>{`File: ${item.task.filename ?? 'tidas-package.zip'}`}</span>
+                                  {item.task.scope && <span>{`Scope: ${item.task.scope}`}</span>}
+                                  {item.task.rootCount !== undefined && (
+                                    <span>{`Roots: ${item.task.rootCount}`}</span>
+                                  )}
+                                </div>
+                                {item.task.kind === 'tidas_package_import' &&
+                                  item.task.importSummary && (
+                                    <div className='grid grid-cols-2 gap-2 sm:grid-cols-3'>
+                                      <span>{`Total: ${item.task.importSummary.total_entries}`}</span>
+                                      <span>{`Imported: ${item.task.importSummary.imported_count}`}</span>
+                                      <span>{`Skipped: ${item.task.importSummary.existing_count}`}</span>
+                                      <span>{`Not imported: ${item.task.importSummary.not_imported_count}`}</span>
+                                      <span>{`Successful roots: ${item.task.importSummary.successful_root_count}`}</span>
+                                      <span>{`Blocked roots: ${item.task.importSummary.blocked_root_count}`}</span>
+                                    </div>
+                                  )}
+                                {item.task.state === 'failed' && packageErrorText(item.task) && (
+                                  <p className='text-destructive'>{packageErrorText(item.task)}</p>
+                                )}
+                              </>
                             )}
-                        </div>
+                          </div>
+                        )}
                       </div>
-
-                      {showDiagnostics && (
-                        <pre className='bg-muted max-h-48 overflow-auto rounded-lg p-3 font-mono text-xs'>
-                          {JSON.stringify(
-                            {
-                              id: item.task.id,
-                              workerJobId: item.task.workerJobId,
-                              jobKind: item.task.jobKind,
-                              phase: item.task.phase,
-                            },
-                            null,
-                            2,
-                          )}
-                        </pre>
-                      )}
-
-                      {expanded && (
-                        <div className='bg-muted/30 flex flex-col gap-2 rounded-lg border p-3 text-xs'>
-                          {item.kind === 'lca' ? (
-                            <>
-                              <div className='flex flex-wrap gap-4'>
-                                <span>{`Mode: ${item.task.mode}`}</span>
-                                <span>{`Scope: ${item.task.scope}`}</span>
-                              </div>
-                              {item.task.state === 'completed' && !item.task.resultId && (
-                                <p>
-                                  {intl.formatMessage({
-                                    id: 'pages.process.lca.taskCenter.detail.noResult',
-                                    defaultMessage: 'The task completed without a returned result.',
-                                  })}
-                                </p>
-                              )}
-                              {item.task.state === 'failed' && item.task.error && (
-                                <p className='text-destructive'>{item.task.error}</p>
-                              )}
-                            </>
-                          ) : (
-                            <>
-                              <div className='flex flex-wrap gap-4'>
-                                <span>{`File: ${item.task.filename ?? 'tidas-package.zip'}`}</span>
-                                {item.task.scope && <span>{`Scope: ${item.task.scope}`}</span>}
-                                {item.task.rootCount !== undefined && (
-                                  <span>{`Roots: ${item.task.rootCount}`}</span>
-                                )}
-                              </div>
-                              {item.task.kind === 'tidas_package_import' &&
-                                item.task.importSummary && (
-                                  <div className='grid grid-cols-2 gap-2 sm:grid-cols-3'>
-                                    <span>{`Total: ${item.task.importSummary.total_entries}`}</span>
-                                    <span>{`Imported: ${item.task.importSummary.imported_count}`}</span>
-                                    <span>{`Skipped: ${item.task.importSummary.existing_count}`}</span>
-                                    <span>{`Not imported: ${item.task.importSummary.not_imported_count}`}</span>
-                                    <span>{`Successful roots: ${item.task.importSummary.successful_root_count}`}</span>
-                                    <span>{`Blocked roots: ${item.task.importSummary.blocked_root_count}`}</span>
-                                  </div>
-                                )}
-                              {item.task.state === 'failed' && packageErrorText(item.task) && (
-                                <p className='text-destructive'>{packageErrorText(item.task)}</p>
-                              )}
-                            </>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </>
-            )}
+                    );
+                  })}
+                </>
+              )}
+            </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

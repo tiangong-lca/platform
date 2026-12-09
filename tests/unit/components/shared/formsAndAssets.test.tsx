@@ -26,6 +26,7 @@ import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { FileAssetUploader } from '@/components/shared/FileAssetUploader';
 import {
+  hasMultiLangContent,
   MultiLangDisplay,
   MultiLangField,
   normalizeMultiLangEntries,
@@ -59,12 +60,20 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
       />,
     );
 
+    // Compact mode defaults to current system locale (en)
     await user.type(screen.getByDisplayValue('Steel'), '!');
     expect(onChange).toHaveBeenCalledWith([
       { '@xml:lang': 'en', '#text': 'Steel!' },
       { '@xml:lang': 'zh', '#text': '钢' },
     ]);
 
+    // Switch pill to zh and remove zh in compact mode
+    await user.click(screen.getByRole('button', { name: 'zh' }));
+    expect(screen.getByDisplayValue('钢')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Steel' }]);
+
+    // Add next language (de)
     await user.click(screen.getByRole('button', { name: /Add/i }));
     expect(onChange).toHaveBeenLastCalledWith([
       { '@xml:lang': 'en', '#text': 'Steel' },
@@ -72,8 +81,30 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
       { '@xml:lang': 'de', '#text': '' },
     ]);
 
+    // Expand all languages with en active + delete non-active language & change non-active language select + long single-line auto-textarea
+    await user.click(screen.getByRole('button', { name: 'en' }));
+    await user.click(screen.getByRole('button', { name: /All languages/i }));
+    await user.click(screen.getByRole('combobox', { name: 'Base name language 1' }));
+    await user.click(screen.getByRole('option', { name: /Deutsch/i }));
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Steel' }]);
+
+    // Long non-multiline text triggers 2-row Textarea automatically
+    const longText = 'A'.repeat(90);
+    view.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <MultiLangField
+          label='Long single'
+          value={[{ '@xml:lang': 'en', '#text': longText }]}
+          onChange={onChange}
+        />
+      </AppIntlProvider>,
+    );
+    expect(screen.getByDisplayValue(longText).tagName).toBe('TEXTAREA');
+
+    expect(hasMultiLangContent(null)).toBe(false);
+    expect(hasMultiLangContent({ '@xml:lang': 'en', '#text': 'Hi' })).toBe(true);
+    expect(hasMultiLangContent([{ '@xml:lang': 'en', '#text': '' }])).toBe(false);
 
     // Multiline variant + language selection
     view.rerender(
@@ -81,28 +112,35 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
         <MultiLangField
           label='Comment'
           multiline
-          value={[{ '@xml:lang': 'en', '#text': 'Note' }]}
+          value={[{ '@xml:lang': 'zh', '#text': 'Note' }]}
           onChange={onChange}
         />
       </AppIntlProvider>,
     );
     await user.type(screen.getByDisplayValue('Note'), 's');
-    expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Notes' }]);
+    expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'zh', '#text': 'Notes' }]);
     await user.click(screen.getByRole('combobox', { name: 'Comment language 0' }));
-    await user.click(screen.getByRole('option', { name: /简体中文|Chinese/i }));
-    expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'zh', '#text': 'Note' }]);
+    await user.click(screen.getByRole('option', { name: /English/i }));
+    expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Note' }]);
 
-    // Display helper: empty, single object, array
+    // Display helper: empty, single object, multi-language array
     const displayView = wrap(
       <div>
         <MultiLangDisplay value={null} />
         <MultiLangDisplay value={{ '@xml:lang': 'en', '#text': 'Single' }} />
-        <MultiLangDisplay value={[{ '@xml:lang': 'zh', '#text': '多语' }]} />
+        <MultiLangDisplay
+          value={[
+            { '@xml:lang': 'zh', '#text': '多语' },
+            { '@xml:lang': 'en', '#text': 'Multi' },
+            { '@xml:lang': 'de', '#text': 'Mehrsprachig' },
+          ]}
+        />
       </div>,
     );
     expect(screen.getByText('-')).toBeInTheDocument();
     expect(screen.getByText('Single')).toBeInTheDocument();
     expect(screen.getByText('多语')).toBeInTheDocument();
+    expect(screen.getByText('Multi')).toBeInTheDocument();
     displayView.unmount();
   });
 
@@ -180,11 +218,18 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     await user.click(screen.getByRole('button', { name: 'Clear' }));
     expect(onChange).toHaveBeenLastCalledWith(null);
 
-    // zh-CN locale (fresh provider mount) + value without shortDescription falls back to refId
+    // zh-CN locale (fresh provider mount) + value without shortDescription + error states on populated & disabled empty
     view.unmount();
     const zhView = render(
       <AppIntlProvider initialLocale='zh-CN'>
-        <ReferencePickerField label='Contact' value={{ '@refObjectId': 'c-bare' }} />
+        <div>
+          <ReferencePickerField
+            label='Contact'
+            error='Invalid ref'
+            value={{ '@refObjectId': 'c-bare' }}
+          />
+          <ReferencePickerField label='Disabled Ref' disabled error='Missing' value={null} />
+        </div>
       </AppIntlProvider>,
     );
     expect(screen.getAllByText('c-bare').length).toBeGreaterThan(0);

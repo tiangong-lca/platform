@@ -83,6 +83,7 @@ export function useDatasetFormController({
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [errorTabs, setErrorTabs] = useState<string[]>([]);
 
   useEffect(() => {
@@ -90,6 +91,7 @@ export function useDatasetFormController({
     let active = true;
     setActiveTab(defaultTab);
     setErrorTabs([]);
+    setDirty(false);
 
     const hydrate = async () => {
       if (state.action === 'create') {
@@ -155,6 +157,7 @@ export function useDatasetFormController({
 
   const updateField = (path: readonly string[], value: unknown) => {
     setFormData((prev) => setIn(prev, path, value));
+    setDirty(true);
   };
 
   const updateReferenceToLatest = async (
@@ -192,6 +195,7 @@ export function useDatasetFormController({
         action === 'edit' ? 'edit' : 'create',
       );
       if (ok) {
+        setDirty(false);
         onSaved();
       }
     } finally {
@@ -239,6 +243,7 @@ export function useDatasetFormController({
         onNavigateTab: setActiveTab,
       });
       if (ok) {
+        setDirty(false);
         onSaved();
       }
     } finally {
@@ -257,6 +262,7 @@ export function useDatasetFormController({
     saving,
     checking,
     submittingReview,
+    dirty,
     errorTabs,
     updateField,
     updateReferenceToLatest,

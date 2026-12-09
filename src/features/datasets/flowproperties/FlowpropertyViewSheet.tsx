@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { MultiLangDisplay } from '@/components/shared/MultiLangField';
+import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
 import {
   AdminInfoViewSection,
   ComplianceViewSection,
@@ -10,7 +10,7 @@ import {
 import {
   DatasetViewShell,
   FormSectionCard,
-  ViewFieldRow,
+  ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
 import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
 import { getFlowpropertyDetail } from '@/services/flowproperties/api';
@@ -91,62 +91,86 @@ export function FlowpropertyViewSheet({ target, onClose }: FlowpropertyViewSheet
                 />
               }
             >
-              <dl>
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.FlowProperties.view.flowPropertiesInformation.id'
-                      defaultMessage='ID'
-                    />
-                  }
-                  value={dataInfo['common:UUID'] || target?.id}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.FlowProperties.view.flowPropertiesInformation.name'
-                      defaultMessage='Name of flow property'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo['common:name']} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.FlowProperties.view.flowPropertiesInformation.synonyms'
-                      defaultMessage='Synonyms'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo['common:synonyms']} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.FlowProperties.view.flowPropertiesInformation.classification'
-                      defaultMessage='Classification'
-                    />
-                  }
-                  value={formatClassificationValues(classValues)}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.FlowProperties.view.flowPropertiesInformation.generalComment'
-                      defaultMessage='General comment on data set'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo['common:generalComment']} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.FlowProperties.view.flowPropertiesInformation.referenceToReferenceUnitGroup'
-                      defaultMessage='Reference unit'
-                    />
-                  }
-                  value={<ReferenceViewValue value={quantRef.referenceToReferenceUnitGroup} />}
-                />
-              </dl>
+              <ViewFieldGrid
+                items={[
+                  {
+                    key: 'id',
+                    label: (
+                      <FormattedMessage
+                        id='pages.FlowProperties.view.flowPropertiesInformation.id'
+                        defaultMessage='ID'
+                      />
+                    ),
+                    value: (
+                      <span className='font-mono text-xs'>
+                        {dataInfo['common:UUID'] || target?.id}
+                      </span>
+                    ),
+                    alwaysShow: true,
+                    span: 'md',
+                  },
+                  {
+                    key: 'classification',
+                    label: (
+                      <FormattedMessage
+                        id='pages.FlowProperties.view.flowPropertiesInformation.classification'
+                        defaultMessage='Classification'
+                      />
+                    ),
+                    value: formatClassificationValues(classValues),
+                  },
+                  {
+                    key: 'name',
+                    label: (
+                      <FormattedMessage
+                        id='pages.FlowProperties.view.flowPropertiesInformation.name'
+                        defaultMessage='Name of flow property'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo['common:name']} />,
+                    isEmpty: !hasMultiLangContent(dataInfo['common:name']),
+                    alwaysShow: true,
+                    span: 'full',
+                  },
+                  {
+                    key: 'synonyms',
+                    label: (
+                      <FormattedMessage
+                        id='pages.FlowProperties.view.flowPropertiesInformation.synonyms'
+                        defaultMessage='Synonyms'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo['common:synonyms']} />,
+                    isEmpty: !hasMultiLangContent(dataInfo['common:synonyms']),
+                    span: 'full',
+                  },
+                  {
+                    key: 'comment',
+                    label: (
+                      <FormattedMessage
+                        id='pages.FlowProperties.view.flowPropertiesInformation.generalComment'
+                        defaultMessage='General comment on data set'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo['common:generalComment']} />,
+                    isEmpty: !hasMultiLangContent(dataInfo['common:generalComment']),
+                    span: 'full',
+                  },
+                  {
+                    key: 'refUnit',
+                    label: (
+                      <FormattedMessage
+                        id='pages.FlowProperties.view.flowPropertiesInformation.referenceToReferenceUnitGroup'
+                        defaultMessage='Reference unit'
+                      />
+                    ),
+                    value: <ReferenceViewValue value={quantRef.referenceToReferenceUnitGroup} />,
+                    isEmpty: !quantRef.referenceToReferenceUnitGroup?.['@refObjectId'],
+                    alwaysShow: true,
+                    span: 'full',
+                  },
+                ]}
+              />
             </FormSectionCard>
           ),
         },
@@ -168,24 +192,32 @@ export function FlowpropertyViewSheet({ target, onClose }: FlowpropertyViewSheet
                   />
                 }
               >
-                <dl>
-                  <ViewFieldRow
-                    label={
-                      <FormattedMessage
-                        id='pages.FlowProperties.view.modellingAndValidation.referenceToDataSource'
-                        defaultMessage='Data source'
-                      />
-                    }
-                    value={
-                      <ReferenceViewValue
-                        value={
-                          detail?.modellingAndValidation?.dataSourcesTreatmentAndRepresentativeness
-                            ?.referenceToDataSource
-                        }
-                      />
-                    }
-                  />
-                </dl>
+                <ViewFieldGrid
+                  items={[
+                    {
+                      key: 'dataSource',
+                      label: (
+                        <FormattedMessage
+                          id='pages.FlowProperties.view.modellingAndValidation.referenceToDataSource'
+                          defaultMessage='Data source'
+                        />
+                      ),
+                      value: (
+                        <ReferenceViewValue
+                          value={
+                            detail?.modellingAndValidation
+                              ?.dataSourcesTreatmentAndRepresentativeness?.referenceToDataSource
+                          }
+                        />
+                      ),
+                      isEmpty:
+                        !detail?.modellingAndValidation?.dataSourcesTreatmentAndRepresentativeness
+                          ?.referenceToDataSource?.['@refObjectId'],
+                      alwaysShow: true,
+                      span: 'full',
+                    },
+                  ]}
+                />
               </FormSectionCard>
               <ComplianceViewSection
                 compliance={detail?.modellingAndValidation?.complianceDeclarations?.compliance}

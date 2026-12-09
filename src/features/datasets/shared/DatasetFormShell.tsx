@@ -1,8 +1,20 @@
-import { CheckCircle2, Download, Send } from 'lucide-react';
-import type { ReactNode } from 'react';
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Download,
+  Maximize2,
+  Pencil,
+  Send,
+} from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,11 +36,29 @@ export interface DatasetTabSpec {
   label: ReactNode;
   content: ReactNode;
   hasError?: boolean;
+  badge?: ReactNode;
+}
+
+export const FIELD_SPAN = {
+  xs: 'col-span-12 @md/form:col-span-6 @2xl/form:col-span-4',
+  sm: 'col-span-12 @md/form:col-span-6 @2xl/form:col-span-4',
+  md: 'col-span-12 @xl/form:col-span-6',
+  full: 'col-span-12',
+} as const;
+
+export function FormGrid({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn('@container/form grid grid-cols-12 gap-x-4 gap-y-3.5', className)}>
+      {children}
+    </div>
+  );
 }
 
 export interface DatasetFormShellProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  presentation?: 'sheet' | 'page';
+  sheetWidthClass?: string;
   title: ReactNode;
   subtitle?: string;
   activeTab: string;
@@ -38,6 +68,7 @@ export interface DatasetFormShellProps {
   saving?: boolean;
   checking?: boolean;
   submittingReview?: boolean;
+  dirty?: boolean;
   headerActions?: ReactNode;
   onCheckData?: () => Promise<void> | void;
   onSubmitReview?: () => Promise<void> | void;
@@ -47,6 +78,8 @@ export interface DatasetFormShellProps {
 export function DatasetFormShell({
   open,
   onOpenChange,
+  presentation = 'sheet',
+  sheetWidthClass = 'sm:max-w-3xl',
   title,
   subtitle,
   activeTab,
@@ -56,102 +89,261 @@ export function DatasetFormShell({
   saving = false,
   checking = false,
   submittingReview = false,
+  dirty = false,
   headerActions,
   onCheckData,
   onSubmitReview,
   onSave,
 }: DatasetFormShellProps) {
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side='right' className='flex w-full flex-col gap-0 p-0 sm:max-w-3xl'>
-        <SheetHeader className='border-border border-b px-6 py-4'>
-          <div className='flex flex-wrap items-center justify-between gap-2 pr-8'>
-            <div className='min-w-0'>
-              <SheetTitle>{title}</SheetTitle>
-              {subtitle && (
-                <SheetDescription className='mt-0.5 truncate font-mono text-xs'>
-                  {subtitle}
-                </SheetDescription>
-              )}
+  const intl = useIntl();
+  const [discardOpen, setDiscardOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open || !dirty) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [dirty, open]);
+
+  const requestClose = () => {
+    if (dirty) {
+      setDiscardOpen(true);
+      return;
+    }
+    onOpenChange(false);
+  };
+
+  const footerBar = (
+    <div className='border-border bg-background/95 flex flex-wrap items-center justify-between gap-2 border-t px-6 py-3 backdrop-blur-xs'>
+      <div className='flex flex-wrap items-center gap-2'>
+        {dirty && (
+          <Badge variant='secondary' className='gap-1.5 text-xs'>
+            <span aria-hidden='true' className='bg-warning inline-block size-1.5 rounded-full' />
+            <FormattedMessage id='pages.form.unsavedChanges' defaultMessage='Unsaved changes' />
+          </Badge>
+        )}
+        {onCheckData && (
+          <Button
+            variant='outline'
+            size='sm'
+            disabled={loading || checking || saving}
+            onClick={() => void onCheckData()}
+          >
+            <CheckCircle2 className='size-4' />
+            <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+          </Button>
+        )}
+        {onSubmitReview && (
+          <Button
+            variant='outline'
+            size='sm'
+            disabled={loading || submittingReview || saving}
+            onClick={() => void onSubmitReview()}
+          >
+            <Send className='size-4' />
+            <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
+          </Button>
+        )}
+      </div>
+
+      <div className='flex items-center gap-2'>
+        <Button variant='outline' size='sm' onClick={requestClose}>
+          <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+        </Button>
+        <Button size='sm' disabled={loading || saving} onClick={() => void onSave()}>
+          <FormattedMessage id='pages.button.save' defaultMessage='Save' />
+        </Button>
+      </div>
+    </div>
+  );
+
+  const discardDialog = (
+    <ConfirmDialog
+      open={discardOpen}
+      onOpenChange={setDiscardOpen}
+      destructive
+      title={intl.formatMessage({
+        id: 'pages.form.discardTitle',
+        defaultMessage: 'Discard unsaved changes?',
+      })}
+      description={intl.formatMessage({
+        id: 'pages.form.discardDescription',
+        defaultMessage: 'You have unsaved changes. Leaving now will discard them.',
+      })}
+      confirmLabel={intl.formatMessage({
+        id: 'pages.form.discardConfirm',
+        defaultMessage: 'Discard',
+      })}
+      onConfirm={() => {
+        setDiscardOpen(false);
+        onOpenChange(false);
+      }}
+    />
+  );
+
+  const bodySkeleton = (
+    <div className='flex flex-col gap-3'>
+      <Skeleton className='h-9 w-72' />
+      <Skeleton className='h-32 w-full' />
+      <Skeleton className='h-32 w-full' />
+    </div>
+  );
+
+  if (presentation === 'page') {
+    if (!open) return null;
+    const activeSpec = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
+    return (
+      <>
+        <div
+          data-slot='dataset-form-page'
+          className='-mx-4 -my-6 flex min-h-[calc(100vh-3.5rem)] flex-col sm:-mx-6 lg:-mx-8'
+        >
+          <div className='border-border bg-background/95 sticky top-14 z-30 flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3 backdrop-blur-xs'>
+            <div className='flex min-w-0 items-center gap-3'>
+              <Button variant='ghost' size='sm' onClick={requestClose}>
+                <ArrowLeft className='size-4' />
+                <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
+              </Button>
+              <div className='border-border min-w-0 border-l pl-3'>
+                <h1 className='truncate text-base font-semibold'>{title}</h1>
+                {subtitle && (
+                  <p className='text-muted-foreground truncate font-mono text-xs'>{subtitle}</p>
+                )}
+              </div>
             </div>
             {headerActions && <div className='flex items-center gap-2'>{headerActions}</div>}
           </div>
-        </SheetHeader>
 
-        <div className='flex-1 overflow-y-auto px-6 py-4'>
-          {loading ? (
-            <div className='flex flex-col gap-3'>
-              <Skeleton className='h-9 w-72' />
-              <Skeleton className='h-32 w-full' />
-              <Skeleton className='h-32 w-full' />
-            </div>
-          ) : (
-            <Tabs value={activeTab} onValueChange={onTabChange} className='flex flex-col gap-4'>
-              <TabsList className='h-auto w-full flex-wrap justify-start'>
-                {tabs.map((tab) => (
-                  <TabsTrigger key={tab.id} value={tab.id} className='gap-1.5'>
-                    {tab.label}
-                    {tab.hasError && (
-                      <span
-                        aria-label='validation-error'
-                        className='bg-destructive inline-block size-2 rounded-full'
-                      />
+          <div className='flex flex-1 flex-col lg:flex-row'>
+            <nav
+              aria-label={intl.formatMessage({
+                id: 'app.setting.navigationmode',
+                defaultMessage: 'Navigation Mode',
+              })}
+              className='border-border bg-muted/20 flex shrink-0 gap-1 overflow-x-auto border-b px-4 py-2 lg:w-60 lg:flex-col lg:overflow-visible lg:border-r lg:border-b-0 lg:p-4'
+            >
+              {tabs.map((tab) => {
+                const isActive = tab.id === activeTab;
+                return (
+                  <button
+                    key={tab.id}
+                    type='button'
+                    onClick={() => onTabChange(tab.id)}
+                    aria-current={isActive ? 'step' : undefined}
+                    className={cn(
+                      'flex shrink-0 items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm leading-snug whitespace-nowrap transition-colors lg:whitespace-normal',
+                      isActive
+                        ? 'bg-primary-subtle text-primary font-medium'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     )}
-                  </TabsTrigger>
+                  >
+                    <span>{tab.label}</span>
+                    <span className='flex shrink-0 items-center gap-1'>
+                      {tab.badge}
+                      {tab.hasError && (
+                        <span
+                          aria-label='validation-error'
+                          className='bg-destructive inline-block size-2 rounded-full'
+                        />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className='min-w-0 flex-1 px-6 py-5'>
+              <div className='mx-auto max-w-5xl'>
+                {loading ? (
+                  bodySkeleton
+                ) : (
+                  <div className='flex flex-col gap-4'>{activeSpec?.content}</div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className='sticky bottom-0 z-20'>{footerBar}</div>
+        </div>
+        {discardDialog}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Sheet
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) requestClose();
+        }}
+      >
+        <SheetContent
+          side='right'
+          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+          className={cn('flex w-full flex-col gap-0 p-0', sheetWidthClass)}
+        >
+          <SheetHeader className='border-border border-b px-6 py-4'>
+            <div className='flex flex-wrap items-center justify-between gap-2 pr-8'>
+              <div className='min-w-0'>
+                <SheetTitle>{title}</SheetTitle>
+                {subtitle && (
+                  <SheetDescription className='mt-0.5 truncate font-mono text-xs'>
+                    {subtitle}
+                  </SheetDescription>
+                )}
+              </div>
+              {headerActions && <div className='flex items-center gap-2'>{headerActions}</div>}
+            </div>
+          </SheetHeader>
+
+          <div className='flex-1 overflow-y-auto px-6 py-4'>
+            {loading ? (
+              bodySkeleton
+            ) : (
+              <Tabs value={activeTab} onValueChange={onTabChange} className='flex flex-col gap-4'>
+                <TabsList className='border-border flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-none border-b bg-transparent p-0 [scrollbar-width:none]'>
+                  {tabs.map((tab) => (
+                    <TabsTrigger
+                      key={tab.id}
+                      value={tab.id}
+                      className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none gap-1.5 rounded-none border-b-2 border-transparent px-3 py-2 text-xs shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
+                    >
+                      {tab.label}
+                      {tab.badge}
+                      {tab.hasError && (
+                        <span
+                          aria-label='validation-error'
+                          className='bg-destructive inline-block size-2 rounded-full'
+                        />
+                      )}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+                {tabs.map((tab) => (
+                  <TabsContent key={tab.id} value={tab.id} className='mt-0 flex flex-col gap-4'>
+                    {tab.content}
+                  </TabsContent>
                 ))}
-              </TabsList>
-              {tabs.map((tab) => (
-                <TabsContent key={tab.id} value={tab.id} className='mt-0 flex flex-col gap-4'>
-                  {tab.content}
-                </TabsContent>
-              ))}
-            </Tabs>
-          )}
-        </div>
-
-        <div className='border-border flex flex-wrap items-center justify-between gap-2 border-t px-6 py-3'>
-          <div className='flex flex-wrap items-center gap-2'>
-            {onCheckData && (
-              <Button
-                variant='outline'
-                size='sm'
-                disabled={loading || checking || saving}
-                onClick={() => void onCheckData()}
-              >
-                <CheckCircle2 className='size-4' />
-                <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
-              </Button>
-            )}
-            {onSubmitReview && (
-              <Button
-                variant='outline'
-                size='sm'
-                disabled={loading || submittingReview || saving}
-                onClick={() => void onSubmitReview()}
-              >
-                <Send className='size-4' />
-                <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
-              </Button>
+              </Tabs>
             )}
           </div>
 
-          <div className='flex items-center gap-2'>
-            <Button variant='outline' size='sm' onClick={() => onOpenChange(false)}>
-              <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
-            </Button>
-            <Button size='sm' disabled={loading || saving} onClick={() => void onSave()}>
-              <FormattedMessage id='pages.button.save' defaultMessage='Save' />
-            </Button>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+          {footerBar}
+        </SheetContent>
+      </Sheet>
+      {discardDialog}
+    </>
   );
 }
 
 export interface DatasetViewShellProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  presentation?: 'sheet' | 'page';
+  sheetWidthClass?: string;
   title: ReactNode;
   id?: string;
   version?: string;
@@ -160,11 +352,16 @@ export interface DatasetViewShellProps {
   onTabChange: (tabId: string) => void;
   tabs: DatasetTabSpec[];
   loading?: boolean;
+  metaBadges?: ReactNode;
+  onEdit?: () => void;
+  onOpenFullPage?: () => void;
 }
 
 export function DatasetViewShell({
   open,
   onOpenChange,
+  presentation = 'sheet',
+  sheetWidthClass = 'sm:max-w-2xl',
   title,
   id,
   version,
@@ -173,8 +370,12 @@ export function DatasetViewShell({
   onTabChange,
   tabs,
   loading = false,
+  metaBadges,
+  onEdit,
+  onOpenFullPage,
 }: DatasetViewShellProps) {
   const intl = useIntl();
+  const [copied, setCopied] = useState(false);
 
   const handleExport = () => {
     submitTidasPackageExportTask({
@@ -188,52 +389,139 @@ export function DatasetViewShell({
     );
   };
 
+  const handleCopyId = () => {
+    void navigator.clipboard?.writeText(id!);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const copyLabel = copied
+    ? intl.formatMessage({ id: 'pages.detail.copied', defaultMessage: 'Copied' })
+    : intl.formatMessage({ id: 'pages.detail.copyId', defaultMessage: 'Copy ID' });
+
+  const metaStrip = (
+    <div className='mt-1 flex flex-wrap items-center gap-1.5 font-mono text-xs'>
+      {id && (
+        <>
+          <span className='text-muted-foreground max-w-[260px] truncate'>{id}</span>
+          <Button
+            variant='ghost'
+            size='icon-sm'
+            className='size-6'
+            onClick={handleCopyId}
+            aria-label={copyLabel}
+            title={copyLabel}
+          >
+            {copied ? <Check className='text-primary size-3' /> : <Copy className='size-3' />}
+          </Button>
+        </>
+      )}
+      {version && <Badge variant='outline'>{version}</Badge>}
+      {metaBadges}
+    </div>
+  );
+
+  const openFullPageLabel = intl.formatMessage({
+    id: 'pages.button.openFullPage',
+    defaultMessage: 'Open full page',
+  });
+
+  const actionControls = (
+    <div className='flex flex-wrap items-center gap-1.5'>
+      {onOpenFullPage && (
+        <Button
+          variant='outline'
+          size='icon-sm'
+          onClick={onOpenFullPage}
+          aria-label={openFullPageLabel}
+          title={openFullPageLabel}
+        >
+          <Maximize2 className='size-3.5' />
+        </Button>
+      )}
+      {onEdit && (
+        <Button variant='outline' size='sm' onClick={onEdit}>
+          <Pencil className='size-3.5' />
+          <FormattedMessage id='pages.button.edit' defaultMessage='Edit' />
+        </Button>
+      )}
+      {tableName && id && version && (
+        <Button variant='outline' size='sm' onClick={handleExport}>
+          <Download className='size-3.5' />
+          <FormattedMessage id='pages.button.export' defaultMessage='Export' />
+        </Button>
+      )}
+    </div>
+  );
+
+  const tabsBody = loading ? (
+    <div className='flex flex-col gap-3'>
+      <Skeleton className='h-9 w-64' />
+      <Skeleton className='h-40 w-full' />
+    </div>
+  ) : (
+    <Tabs value={activeTab} onValueChange={onTabChange} className='flex flex-col gap-4'>
+      <TabsList className='border-border flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-none border-b bg-transparent p-0 [scrollbar-width:none]'>
+        {tabs.map((tab) => (
+          <TabsTrigger
+            key={tab.id}
+            value={tab.id}
+            className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none rounded-none border-b-2 border-transparent px-3 py-2 text-xs shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
+          >
+            {tab.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {tabs.map((tab) => (
+        <TabsContent key={tab.id} value={tab.id} className='mt-0 flex flex-col gap-4'>
+          {tab.content}
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+
+  if (presentation === 'page') {
+    if (!open) return null;
+    return (
+      <div data-slot='dataset-view-page' className='flex flex-col gap-5'>
+        <div className='border-border flex flex-wrap items-start justify-between gap-3 border-b pb-4'>
+          <div className='flex min-w-0 items-start gap-3'>
+            <Button variant='ghost' size='sm' onClick={() => onOpenChange(false)}>
+              <ArrowLeft className='size-4' />
+              <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
+            </Button>
+            <div className='border-border min-w-0 border-l pl-3'>
+              <h1 className='text-lg font-semibold'>{title}</h1>
+              {metaStrip}
+            </div>
+          </div>
+          {actionControls}
+        </div>
+        <div className='max-w-5xl'>{tabsBody}</div>
+      </div>
+    );
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side='right' className='flex w-full flex-col gap-0 p-0 sm:max-w-3xl'>
+      <SheetContent
+        side='right'
+        closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+        className={cn('flex w-full flex-col gap-0 p-0', sheetWidthClass)}
+      >
         <SheetHeader className='border-border border-b px-6 py-4'>
-          <div className='flex flex-wrap items-center justify-between gap-2 pr-8'>
-            <div className='min-w-0'>
+          <div className='flex flex-wrap items-start justify-between gap-2 pr-8'>
+            <div className='min-w-0 flex-1'>
               <SheetTitle>{title}</SheetTitle>
-              {id && (
-                <SheetDescription className='mt-1 flex flex-wrap items-center gap-1.5 font-mono text-xs'>
-                  <span className='truncate'>{id}</span>
-                  {version && <Badge variant='outline'>{version}</Badge>}
-                </SheetDescription>
+              {(id || version || metaBadges) && (
+                <SheetDescription asChild>{metaStrip}</SheetDescription>
               )}
             </div>
-            {tableName && id && version && (
-              <Button variant='outline' size='sm' onClick={handleExport}>
-                <Download className='size-4' />
-                <FormattedMessage id='pages.button.export' defaultMessage='Export' />
-              </Button>
-            )}
+            {actionControls}
           </div>
         </SheetHeader>
 
-        <div className='flex-1 overflow-y-auto px-6 py-4'>
-          {loading ? (
-            <div className='flex flex-col gap-3'>
-              <Skeleton className='h-9 w-64' />
-              <Skeleton className='h-40 w-full' />
-            </div>
-          ) : (
-            <Tabs value={activeTab} onValueChange={onTabChange} className='flex flex-col gap-4'>
-              <TabsList className='h-auto w-full flex-wrap justify-start'>
-                {tabs.map((tab) => (
-                  <TabsTrigger key={tab.id} value={tab.id}>
-                    {tab.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              {tabs.map((tab) => (
-                <TabsContent key={tab.id} value={tab.id} className='mt-0 flex flex-col gap-4'>
-                  {tab.content}
-                </TabsContent>
-              ))}
-            </Tabs>
-          )}
-        </div>
+        <div className='flex-1 overflow-y-auto px-6 py-4'>{tabsBody}</div>
       </SheetContent>
     </Sheet>
   );
@@ -256,8 +544,99 @@ export function FormSectionCard({
         <CardTitle className='text-sm font-semibold'>{title}</CardTitle>
         {actions}
       </CardHeader>
-      <CardContent className='flex flex-col gap-4 px-4 py-0'>{children}</CardContent>
+      <CardContent className='flex flex-col gap-3.5 px-4 py-0'>{children}</CardContent>
     </Card>
+  );
+}
+
+export interface ViewFieldItem {
+  key: string;
+  label: ReactNode;
+  value?: ReactNode;
+  isEmpty?: boolean;
+  span?: 'default' | 'md' | 'full';
+  alwaysShow?: boolean;
+}
+
+export function isBlankDisplayValue(value: ReactNode): boolean {
+  if (value === null || value === undefined) return true;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed === '' || trimmed === '-' || trimmed === '—';
+  }
+  return false;
+}
+
+export function ViewFieldGrid({
+  items,
+  className,
+}: {
+  items: ViewFieldItem[];
+  className?: string;
+}) {
+  const [showEmpty, setShowEmpty] = useState(false);
+
+  const annotated = items.map((item) => {
+    const empty = item.isEmpty ?? isBlankDisplayValue(item.value);
+    return { ...item, empty };
+  });
+  const emptyCount = annotated.filter((item) => item.empty && !item.alwaysShow).length;
+  const visibleItems = showEmpty
+    ? annotated
+    : annotated.filter((item) => !item.empty || item.alwaysShow);
+
+  return (
+    <div className={cn('@container/detail flex flex-col gap-3', className)}>
+      {visibleItems.length > 0 && (
+        <dl className='grid grid-cols-1 gap-x-6 gap-y-3 @md/detail:grid-cols-2 @3xl/detail:grid-cols-3'>
+          {visibleItems.map((item) => (
+            <div
+              key={item.key}
+              className={cn(
+                'flex min-w-0 flex-col gap-0.5',
+                item.span === 'full' && '@md/detail:col-span-2 @3xl/detail:col-span-3',
+                item.span === 'md' && '@3xl/detail:col-span-2',
+              )}
+            >
+              <dt className='text-muted-foreground text-xs font-medium'>{item.label}</dt>
+              <dd className='text-foreground text-sm break-words'>
+                {item.empty ? <span className='text-muted-foreground'>-</span> : item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {emptyCount > 0 && (
+        <div className='border-border/60 border-t pt-2'>
+          <Button
+            variant='ghost'
+            size='xs'
+            className='text-muted-foreground hover:text-foreground -ml-2'
+            onClick={() => setShowEmpty((prev) => !prev)}
+          >
+            {showEmpty ? (
+              <>
+                <ChevronUp className='size-3.5' />
+                <FormattedMessage
+                  id='pages.detail.hideEmptyFields'
+                  defaultMessage='Hide empty fields'
+                />
+              </>
+            ) : (
+              <>
+                <ChevronDown className='size-3.5' />
+                <FormattedMessage
+                  id='pages.detail.showEmptyFields'
+                  defaultMessage='Show {count} empty fields'
+                  values={{ count: emptyCount }}
+                />
+              </>
+            )}
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 

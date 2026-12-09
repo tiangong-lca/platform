@@ -10,7 +10,12 @@ import {
   AdminInfoFormSection,
   ComplianceFormSection,
 } from '@/features/datasets/shared/AdminAndComplianceSections';
-import { DatasetFormShell, FormSectionCard } from '@/features/datasets/shared/DatasetFormShell';
+import {
+  DatasetFormShell,
+  FIELD_SPAN,
+  FormGrid,
+  FormSectionCard,
+} from '@/features/datasets/shared/DatasetFormShell';
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
 import {
   formClassToTaxonomySelection,
@@ -155,6 +160,7 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
       saving={ctrl.saving}
       checking={ctrl.checking}
       submittingReview={ctrl.submittingReview}
+      dirty={ctrl.dirty}
       onCheckData={ctrl.handleCheckData}
       onSubmitReview={state?.action === 'edit' ? ctrl.handleSubmitReview : undefined}
       onSave={ctrl.handleSave}
@@ -177,110 +183,124 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
                 />
               }
             >
-              <MultiLangField
-                required
-                idPrefix='fp-name'
-                label={intl.formatMessage({
-                  id: 'pages.FlowProperties.view.flowPropertiesInformation.name',
-                  defaultMessage: 'Name of flow property',
-                })}
-                value={dataInfo['common:name']}
-                onChange={(next) =>
-                  ctrl.updateField(
-                    ['flowPropertiesInformation', 'dataSetInformation', 'common:name'],
-                    next,
-                  )
-                }
-              />
-
-              <MultiLangField
-                idPrefix='fp-synonyms'
-                label={intl.formatMessage({
-                  id: 'pages.FlowProperties.view.flowPropertiesInformation.synonyms',
-                  defaultMessage: 'Synonyms',
-                })}
-                value={dataInfo['common:synonyms']}
-                onChange={(next) =>
-                  ctrl.updateField(
-                    ['flowPropertiesInformation', 'dataSetInformation', 'common:synonyms'],
-                    next,
-                  )
-                }
-              />
-
-              <div className='flex flex-col gap-1.5'>
-                <Label>
-                  <FormattedMessage
-                    id='pages.FlowProperties.view.flowPropertiesInformation.classification'
-                    defaultMessage='Classification'
+              <FormGrid>
+                <div className={FIELD_SPAN.full}>
+                  <MultiLangField
+                    required
+                    idPrefix='fp-name'
+                    label={intl.formatMessage({
+                      id: 'pages.FlowProperties.view.flowPropertiesInformation.name',
+                      defaultMessage: 'Name of flow property',
+                    })}
+                    value={dataInfo['common:name']}
+                    onChange={(next) =>
+                      ctrl.updateField(
+                        ['flowPropertiesInformation', 'dataSetInformation', 'common:name'],
+                        next,
+                      )
+                    }
                   />
-                </Label>
-                <TaxonomyCascader
-                  options={taxonomyOptions}
-                  value={classSelection}
-                  onChange={(next) =>
-                    ctrl.updateField(
-                      [
-                        'flowPropertiesInformation',
-                        'dataSetInformation',
-                        'classificationInformation',
-                        'common:classification',
-                        'common:class',
-                      ],
-                      taxonomySelectionToFormClass(next),
-                    )
-                  }
-                />
-              </div>
+                </div>
 
-              <MultiLangField
-                multiline
-                idPrefix='fp-comment'
-                label={intl.formatMessage({
-                  id: 'pages.FlowProperties.view.flowPropertiesInformation.generalComment',
-                  defaultMessage: 'General comment on data set',
-                })}
-                value={dataInfo['common:generalComment']}
-                onChange={(next) =>
-                  ctrl.updateField(
-                    ['flowPropertiesInformation', 'dataSetInformation', 'common:generalComment'],
-                    next,
-                  )
-                }
-              />
+                <div className={FIELD_SPAN.full}>
+                  <MultiLangField
+                    idPrefix='fp-synonyms'
+                    label={intl.formatMessage({
+                      id: 'pages.FlowProperties.view.flowPropertiesInformation.synonyms',
+                      defaultMessage: 'Synonyms',
+                    })}
+                    value={dataInfo['common:synonyms']}
+                    onChange={(next) =>
+                      ctrl.updateField(
+                        ['flowPropertiesInformation', 'dataSetInformation', 'common:synonyms'],
+                        next,
+                      )
+                    }
+                  />
+                </div>
 
-              <ReferencePickerField
-                required
-                label={intl.formatMessage({
-                  id: 'pages.FlowProperties.view.flowPropertiesInformation.referenceToReferenceUnitGroup',
-                  defaultMessage: 'Reference unit',
-                })}
-                value={quantRef.referenceToReferenceUnitGroup}
-                onChange={(next) =>
-                  ctrl.updateField(
-                    [
-                      'flowPropertiesInformation',
-                      'quantitativeReference',
-                      'referenceToReferenceUnitGroup',
-                    ],
-                    next ?? {},
-                  )
-                }
-                onUpdateLatest={() =>
-                  ctrl.updateReferenceToLatest(
-                    'unitgroups',
-                    [
-                      'flowPropertiesInformation',
-                      'quantitativeReference',
-                      'referenceToReferenceUnitGroup',
-                    ],
-                    quantRef.referenceToReferenceUnitGroup,
-                  )
-                }
-                renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
-                  <UnitgroupPickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
-                )}
-              />
+                <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
+                  <Label>
+                    <FormattedMessage
+                      id='pages.FlowProperties.view.flowPropertiesInformation.classification'
+                      defaultMessage='Classification'
+                    />
+                  </Label>
+                  <TaxonomyCascader
+                    options={taxonomyOptions}
+                    value={classSelection}
+                    onChange={(next) =>
+                      ctrl.updateField(
+                        [
+                          'flowPropertiesInformation',
+                          'dataSetInformation',
+                          'classificationInformation',
+                          'common:classification',
+                          'common:class',
+                        ],
+                        taxonomySelectionToFormClass(next),
+                      )
+                    }
+                  />
+                </div>
+
+                <div className={FIELD_SPAN.md}>
+                  <ReferencePickerField
+                    required
+                    label={intl.formatMessage({
+                      id: 'pages.FlowProperties.view.flowPropertiesInformation.referenceToReferenceUnitGroup',
+                      defaultMessage: 'Reference unit',
+                    })}
+                    value={quantRef.referenceToReferenceUnitGroup}
+                    onChange={(next) =>
+                      ctrl.updateField(
+                        [
+                          'flowPropertiesInformation',
+                          'quantitativeReference',
+                          'referenceToReferenceUnitGroup',
+                        ],
+                        next ?? {},
+                      )
+                    }
+                    onUpdateLatest={() =>
+                      ctrl.updateReferenceToLatest(
+                        'unitgroups',
+                        [
+                          'flowPropertiesInformation',
+                          'quantitativeReference',
+                          'referenceToReferenceUnitGroup',
+                        ],
+                        quantRef.referenceToReferenceUnitGroup,
+                      )
+                    }
+                    renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
+                      <UnitgroupPickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
+                    )}
+                  />
+                </div>
+
+                <div className={FIELD_SPAN.full}>
+                  <MultiLangField
+                    multiline
+                    idPrefix='fp-comment'
+                    label={intl.formatMessage({
+                      id: 'pages.FlowProperties.view.flowPropertiesInformation.generalComment',
+                      defaultMessage: 'General comment on data set',
+                    })}
+                    value={dataInfo['common:generalComment']}
+                    onChange={(next) =>
+                      ctrl.updateField(
+                        [
+                          'flowPropertiesInformation',
+                          'dataSetInformation',
+                          'common:generalComment',
+                        ],
+                        next,
+                      )
+                    }
+                  />
+                </div>
+              </FormGrid>
             </FormSectionCard>
           ),
         },

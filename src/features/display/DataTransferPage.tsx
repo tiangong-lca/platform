@@ -545,7 +545,7 @@ export function DataTransferPage() {
 
         <TabsContent value='import'>
           <Card>
-            <CardContent className='pt-6'>
+            <CardContent>
               <TidasImportPanel />
             </CardContent>
           </Card>

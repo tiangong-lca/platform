@@ -11,9 +11,17 @@ import { DataProcessingPage } from '@/features/data-processing/DataProcessingPag
 import { ContactsPage } from '@/features/datasets/contacts/ContactsPage';
 import { FlowpropertiesPage } from '@/features/datasets/flowproperties/FlowpropertiesPage';
 import { FlowsPage } from '@/features/datasets/flows/FlowsPage';
-import { LifeCycleModelsPage } from '@/features/datasets/lifecyclemodels/LifeCycleModelsPage';
+import {
+  LifeCycleModelsPage,
+  ModelEditorRoutePage,
+  ModelViewRoutePage,
+} from '@/features/datasets/lifecyclemodels/LifeCycleModelsPage';
 import { ProcessAnalysisPage } from '@/features/datasets/processes/ProcessAnalysisPage';
-import { ProcessesPage } from '@/features/datasets/processes/ProcessesPage';
+import {
+  ProcessEditorRoutePage,
+  ProcessesPage,
+  ProcessViewRoutePage,
+} from '@/features/datasets/processes/ProcessesPage';
 import { SourcesPage } from '@/features/datasets/sources/SourcesPage';
 import { UnitgroupsPage } from '@/features/datasets/unitgroups/UnitgroupsPage';
 import { DatasetDisplaySettingsPage } from '@/features/display/DatasetDisplaySettingsPage';
@@ -72,7 +80,13 @@ function buildDatasetScopeRoutes(): RouteObject[] {
     children: [
       { index: true, element: <Navigate to={`/${scope}/models`} replace /> },
       { path: 'models', element: <LifeCycleModelsPage /> },
+      { path: 'models/new', element: <ModelEditorRoutePage /> },
+      { path: 'models/:id/:version', element: <ModelViewRoutePage /> },
+      { path: 'models/:id/:version/edit', element: <ModelEditorRoutePage /> },
       { path: 'processes', element: <ProcessesPage /> },
+      { path: 'processes/new', element: <ProcessEditorRoutePage /> },
+      { path: 'processes/:id/:version', element: <ProcessViewRoutePage /> },
+      { path: 'processes/:id/:version/edit', element: <ProcessEditorRoutePage /> },
       ...(scope === 'mydata'
         ? [{ path: 'processes/analysis', element: <ProcessAnalysisPage /> }]
         : []),

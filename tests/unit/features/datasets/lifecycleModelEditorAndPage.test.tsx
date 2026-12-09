@@ -1,7 +1,7 @@
 import { EdgeChangeset, NodeChangeset } from '@xyflow/react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -217,6 +217,7 @@ vi.mock('@/features/datasets/lifecyclemodels/ModelSubSheets', () => ({
         Close ModelResults
       </button>
     ) : null,
+  ModelInspectorPanel: () => null,
 }));
 
 // Expose FlowCanvas callbacks directly as test buttons so we can drive selection, connect, layout, undo/redo deterministically
@@ -337,7 +338,11 @@ vi.mock('@/components/flow-canvas/FlowCanvas', () => ({
 }));
 
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
-import { LifeCycleModelsPage } from '@/features/datasets/lifecyclemodels/LifeCycleModelsPage';
+import {
+  LifeCycleModelsPage,
+  ModelEditorRoutePage,
+  ModelViewRoutePage,
+} from '@/features/datasets/lifecyclemodels/LifeCycleModelsPage';
 import { ModelEditorWorkspace } from '@/features/datasets/lifecyclemodels/ModelEditorWorkspace';
 
 function wrap(ui: React.ReactNode, route = '/mydata/models') {
@@ -459,7 +464,7 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     const onClose = vi.fn();
     const onSaved = vi.fn();
 
-    wrap(
+    const { unmount: unmountSheet } = wrap(
       <ModelEditorWorkspace
         state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
         onClose={onClose}
@@ -468,6 +473,13 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     );
 
     await waitFor(() => expect(screen.getByTestId('node-count')).toHaveTextContent('2'));
+
+    // Toggle collapsible right inspector off and on
+    const inspectorToggle = screen.getByRole('button', { name: /Inspector/i });
+    await user.click(inspectorToggle);
+    expect(inspectorToggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(inspectorToggle);
+    expect(inspectorToggle).toHaveAttribute('aria-pressed', 'true');
 
     // Connect valid edge, invalid edge, then add 3rd node and trigger single-provider conflict
     await user.click(screen.getByRole('button', { name: 'ConnectValid' }));
@@ -554,8 +566,44 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     await user.click(screen.getByRole('button', { name: /Model Results/i }));
     fireEvent.click(screen.getByText('Close ModelResults'));
 
+    // beforeunload guard fires when dirty, and Escape prompts discard confirmation
+    const unloadEvent = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unloadEvent);
+    expect(unloadEvent.defaultPrevented).toBe(true);
+
     await user.keyboard('{Escape}');
+    expect(screen.getByText('Discard unsaved changes?')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
     expect(onClose).toHaveBeenCalled();
+    unmountSheet();
+
+    // Clean page presentation mode (null state + populated edit state)
+    const cleanClose = vi.fn();
+    const { rerender: rerenderPage, unmount: unmountPage } = wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={null}
+        onClose={cleanClose}
+        onSaved={onSaved}
+      />,
+    );
+    expect(document.querySelector('[data-slot="model-editor-page"]')).toBeNull();
+    rerenderPage(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelEditorWorkspace
+            presentation='page'
+            state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+            onClose={cleanClose}
+            onSaved={onSaved}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByTestId('node-count')).toHaveTextContent('2'));
+    await user.click(screen.getByRole('button', { name: 'Back to list' }));
+    expect(cleanClose).toHaveBeenCalled();
+    unmountPage();
   });
 
   it('handles save, recovery, calculation failures, cancel in-flight, data check, and review submission', async () => {
@@ -1014,21 +1062,22 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
       .mockResolvedValueOnce({ ok: true, modelId: 'm1', version: '01.00.000' })
       .mockResolvedValueOnce({ ok: false, code: 'ERR', message: 'cannot delete' });
 
-    wrap(<LifeCycleModelsPage />, '/mydata/models');
+    const { unmount: unmountList } = wrap(<LifeCycleModelsPage />, '/mydata/models');
     await waitFor(() => expect(screen.getByText('Battery Model')).toBeInTheDocument());
 
-    // Delete success and error adapter + Contribute action (exercises loadDetailForContribute!)
-    const deleteBtns = screen.getAllByRole('button', { name: /Delete/i });
-    await user.click(deleteBtns[0]);
+    // Delete success and error adapter + Contribute action via More actions menu
+    await user.click(screen.getAllByRole('button', { name: 'More actions' })[0]);
+    await user.click(await screen.findByRole('menuitem', { name: /Delete/i }));
     await user.click(screen.getByRole('button', { name: /Confirm/i }));
     await waitFor(() => expect(mocks.deleteLifeCycleModel).toHaveBeenCalledTimes(1));
 
-    await user.click(screen.getAllByRole('button', { name: /Delete/i })[0]);
+    await user.click(screen.getAllByRole('button', { name: 'More actions' })[0]);
+    await user.click(await screen.findByRole('menuitem', { name: /Delete/i }));
     await user.click(screen.getByRole('button', { name: /Confirm/i }));
     await waitFor(() => expect(mocks.deleteLifeCycleModel).toHaveBeenCalledTimes(2));
 
-    const contributeBtns = screen.getAllByRole('button', { name: /Contribute/i });
-    await user.click(contributeBtns[0]);
+    await user.click(screen.getAllByRole('button', { name: 'More actions' })[0]);
+    await user.click(await screen.findByRole('menuitem', { name: /Contribute/i }));
     await user.click(screen.getByRole('button', { name: /Confirm/i }));
     await waitFor(() => expect(mocks.getLifeCycleModelDetail).toHaveBeenCalled());
 
@@ -1048,5 +1097,82 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     await user.clear(searchInput);
     await user.type(searchInput, '11111111-1111-4111-8111-111111111111{Enter}');
     await waitFor(() => expect(mocks.getLifeCycleModelTableUuidMentionSearch).toHaveBeenCalled());
+    unmountList();
+
+    // Verify full-page route navigation for View, Edit, and Create
+    const navView = render(
+      <MemoryRouter initialEntries={['/mydata/models']}>
+        <AppIntlProvider>
+          <Routes>
+            <Route path='/:scope/models' element={<LifeCycleModelsPage />} />
+            <Route path='/:scope/models/new' element={<ModelEditorRoutePage />} />
+            <Route path='/:scope/models/:id/:version' element={<ModelViewRoutePage />} />
+            <Route path='/:scope/models/:id/:version/edit' element={<ModelEditorRoutePage />} />
+          </Routes>
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByText('Battery Model')).toBeInTheDocument());
+    await user.click(screen.getAllByRole('button', { name: 'View' })[0]);
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="model-view-page"]')).not.toBeNull(),
+    );
+    await user.click(screen.getByRole('button', { name: 'Back to list' }));
+    await waitFor(() => expect(screen.getByText('Battery Model')).toBeInTheDocument());
+
+    await user.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="model-editor-page"]')).not.toBeNull(),
+    );
+    await user.click(screen.getByRole('button', { name: 'Back to list' }));
+    await waitFor(() => expect(screen.getByText('Battery Model')).toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: 'Create' }));
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="model-editor-page"]')).not.toBeNull(),
+    );
+    navView.unmount();
+
+    // Direct entry to ModelEditorRoutePage (edit without location.state + create without params) & ModelViewRoutePage without params
+    const directEdit = render(
+      <MemoryRouter initialEntries={['/unknown/models/model-1/01.00.000/edit']}>
+        <AppIntlProvider>
+          <Routes>
+            <Route path='/:scope/models/:id/:version/edit' element={<ModelEditorRoutePage />} />
+            <Route path='/:scope/models' element={<div>BackList</div>} />
+          </Routes>
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="model-editor-page"]')).not.toBeNull(),
+    );
+    await user.click(screen.getByRole('button', { name: 'Back to list' }));
+    await waitFor(() => expect(screen.getByText('BackList')).toBeInTheDocument());
+    directEdit.unmount();
+
+    const directNew = render(
+      <MemoryRouter initialEntries={['/unknown/models/new']}>
+        <AppIntlProvider>
+          <Routes>
+            <Route path='/:scope/models/new' element={<ModelEditorRoutePage />} />
+          </Routes>
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    expect(document.querySelector('[data-slot="model-editor-page"]')).not.toBeNull();
+    directNew.unmount();
+
+    const directViewFallback = render(
+      <MemoryRouter initialEntries={['/unknown/models/empty']}>
+        <AppIntlProvider>
+          <Routes>
+            <Route path='/:scope/models/empty' element={<ModelViewRoutePage />} />
+          </Routes>
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    expect(document.querySelector('[data-slot="model-view-page"]')).toBeNull();
+    directViewFallback.unmount();
   });
 });

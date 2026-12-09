@@ -12,6 +12,7 @@ import {
   StaticFallbackErrorBoundary,
 } from '@/components/SystemMaintenance/AppBootBoundary';
 import { AppToaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 function AppInner() {
   const { theme } = useTheme();
@@ -21,11 +22,13 @@ function AppInner() {
   }, [router]);
 
   return (
-    <AuthSessionProvider onPasswordRecovery={handlePasswordRecovery}>
-      <AppToaster theme={theme} />
-      <ValidationIssueDialogHost />
-      <RouterProvider router={router} />
-    </AuthSessionProvider>
+    <TooltipProvider>
+      <AuthSessionProvider onPasswordRecovery={handlePasswordRecovery}>
+        <AppToaster theme={theme} />
+        <ValidationIssueDialogHost />
+        <RouterProvider router={router} />
+      </AuthSessionProvider>
+    </TooltipProvider>
   );
 }
 

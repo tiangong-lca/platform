@@ -154,7 +154,13 @@ export function LoginPage() {
     <Card className='w-full max-w-md'>
       <CardHeader className='space-y-2'>
         <div className='flex items-center gap-3'>
-          <img src={brandTheme.logo} alt={title} className='size-9 object-contain' />
+          <img
+            src={brandTheme.logo}
+            alt={title}
+            width={36}
+            height={36}
+            className='size-9 object-contain'
+          />
           <div>
             <CardTitle className='text-lg'>{title}</CardTitle>
             <CardDescription>{subtitle}</CardDescription>
@@ -384,7 +390,13 @@ export function LoginPage() {
           className='relative flex flex-col justify-between bg-[#061629] px-8 py-10 text-[#f7f5ef] lg:col-span-5 lg:px-12'
         >
           <div className='flex items-center gap-3'>
-            <img src={brandTheme.logo} alt={title} className='size-9 object-contain' />
+            <img
+              src={brandTheme.logo}
+              alt={title}
+              width={36}
+              height={36}
+              className='size-9 object-contain'
+            />
             <span className='font-heading text-lg font-semibold tracking-wide'>
               {brandProfile.displayName}
             </span>
@@ -419,7 +431,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className='bg-muted/30 relative flex min-h-screen flex-col items-center justify-center px-4 py-12'>
+    <div className='bg-background relative flex min-h-screen flex-col items-center justify-center bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--primary)_9%,transparent),transparent_60%)] px-4 py-12'>
       <title>{title}</title>
       <AuthTopActions className='absolute top-4 right-4' />
       {authCard}

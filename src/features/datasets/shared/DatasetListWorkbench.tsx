@@ -1,5 +1,15 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { CloudUpload, Copy, Download, Eye, History, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  CloudUpload,
+  Copy,
+  Download,
+  Eye,
+  History,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocation } from 'react-router';
@@ -21,12 +31,20 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { ActionTooltip } from '@/components/ui/tooltip';
 import {
   getReferenceLookupUuid,
   showInvalidReferenceLookupUuidMessage,
@@ -107,6 +125,8 @@ export interface DatasetListWorkbenchProps<TRow extends DatasetWorkbenchRow> {
   deleteDataset: (id: string, version: string) => Promise<{ error?: { message?: string } | null }>;
   extraFilter?: ReactNode;
   extraFilterKey?: string;
+  onOpenView?: (target: { id: string; version: string }) => void;
+  onOpenForm?: (state: DatasetFormOpenState) => void;
   renderFormSheet: (controls: {
     state: DatasetFormOpenState | null;
     onClose: () => void;
@@ -139,6 +159,8 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   deleteDataset,
   extraFilter,
   extraFilterKey = '',
+  onOpenView,
+  onOpenForm,
   renderFormSheet,
   renderViewSheet,
 }: DatasetListWorkbenchProps<TRow>) {
@@ -182,6 +204,28 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   const [contributeTarget, setContributeTarget] = useState<TRow | null>(null);
   const [versionsTarget, setVersionsTarget] = useState<{ id: string; title: string } | null>(null);
   const [nextVersionHint, setNextVersionHint] = useState<string>('01.01.000');
+
+  const triggerView = useCallback(
+    (target: { id: string; version: string }) => {
+      if (onOpenView) {
+        onOpenView(target);
+        return;
+      }
+      setViewTarget(target);
+    },
+    [onOpenView],
+  );
+
+  const triggerForm = useCallback(
+    (next: DatasetFormOpenState) => {
+      if (onOpenForm) {
+        onOpenForm(next);
+        return;
+      }
+      setFormState(next);
+    },
+    [onOpenForm],
+  );
 
   useEffect(() => {
     if (!tid) {
@@ -379,111 +423,115 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   const tableColumns = useMemo<ColumnDef<TRow, unknown>[]>(() => {
     const actionsCol: ColumnDef<TRow, unknown> = {
       id: 'actions',
-      header: () => <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />,
+      header: () => (
+        <div className='text-right'>
+          <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />
+        </div>
+      ),
       cell: ({ row }) => {
         const record = row.original;
         const underReview = isDataUnderReview(record.stateCode);
         const canContribute = dataSource === 'my' && !underReview && !record.teamId;
+        const viewLabel = intl.formatMessage({ id: 'pages.button.view', defaultMessage: 'View' });
+        const editLabel = intl.formatMessage({ id: 'pages.button.edit', defaultMessage: 'Edit' });
+        const moreLabel = intl.formatMessage({
+          id: 'pages.table.moreActions',
+          defaultMessage: 'More actions',
+        });
         return (
-          <div className='flex items-center gap-1'>
-            <Button
-              variant='ghost'
-              size='icon-sm'
-              onClick={() => setViewTarget({ id: record.id, version: record.version })}
-              aria-label={intl.formatMessage({ id: 'pages.button.view', defaultMessage: 'View' })}
-            >
-              <Eye className='size-4' />
-            </Button>
+          <div className='flex items-center justify-end gap-0.5 whitespace-nowrap'>
+            <ActionTooltip label={viewLabel}>
+              <Button
+                variant='ghost'
+                size='icon-sm'
+                onClick={() => triggerView({ id: record.id, version: record.version })}
+                aria-label={viewLabel}
+              >
+                <Eye className='size-4' />
+              </Button>
+            </ActionTooltip>
             {dataSource === 'my' && (
-              <>
+              <ActionTooltip label={editLabel}>
                 <Button
                   variant='ghost'
                   size='icon-sm'
                   disabled={underReview}
                   onClick={() =>
-                    setFormState({ action: 'edit', id: record.id, version: record.version })
+                    triggerForm({ action: 'edit', id: record.id, version: record.version })
                   }
-                  aria-label={intl.formatMessage({
-                    id: 'pages.button.edit',
-                    defaultMessage: 'Edit',
-                  })}
+                  aria-label={editLabel}
                 >
                   <Pencil className='size-4' />
                 </Button>
-                <Button
-                  variant='ghost'
-                  size='icon-sm'
-                  onClick={() =>
-                    setFormState({ action: 'copy', id: record.id, version: record.version })
+              </ActionTooltip>
+            )}
+            <DropdownMenu>
+              <ActionTooltip label={moreLabel}>
+                <DropdownMenuTrigger asChild>
+                  <Button variant='ghost' size='icon-sm' aria-label={moreLabel}>
+                    <MoreHorizontal className='size-4' />
+                  </Button>
+                </DropdownMenuTrigger>
+              </ActionTooltip>
+              <DropdownMenuContent align='end' className='w-48'>
+                {dataSource === 'my' && (
+                  <>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        triggerForm({ action: 'copy', id: record.id, version: record.version })
+                      }
+                    >
+                      <Copy className='size-4' />
+                      <FormattedMessage id='pages.button.copy' defaultMessage='Copy' />
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={!canContribute}
+                      onSelect={() => setContributeTarget(record)}
+                    >
+                      <CloudUpload className='size-4' />
+                      <FormattedMessage
+                        id='pages.button.contribute'
+                        defaultMessage='Contribute to team'
+                      />
+                    </DropdownMenuItem>
+                  </>
+                )}
+                <DropdownMenuItem
+                  onSelect={() =>
+                    setVersionsTarget({
+                      id: record.id,
+                      title: record.name || record.shortName || record.id,
+                    })
                   }
-                  aria-label={intl.formatMessage({
-                    id: 'pages.button.copy',
-                    defaultMessage: 'Copy',
-                  })}
                 >
-                  <Copy className='size-4' />
-                </Button>
-                <Button
-                  variant='ghost'
-                  size='icon-sm'
-                  disabled={!canContribute}
-                  onClick={() => setContributeTarget(record)}
-                  aria-label={intl.formatMessage({
-                    id: 'pages.button.contribute',
-                    defaultMessage: 'Contribute to team',
-                  })}
-                >
-                  <CloudUpload className='size-4' />
-                </Button>
-              </>
-            )}
-            <Button
-              variant='ghost'
-              size='icon-sm'
-              onClick={() =>
-                setVersionsTarget({
-                  id: record.id,
-                  title: record.name || record.shortName || record.id,
-                })
-              }
-              aria-label={intl.formatMessage({
-                id: 'pages.button.allVersion',
-                defaultMessage: 'All Versions',
-              })}
-            >
-              <History className='size-4' />
-            </Button>
-            <Button
-              variant='ghost'
-              size='icon-sm'
-              onClick={() => handleExportRow(record)}
-              aria-label={intl.formatMessage({
-                id: 'pages.button.export',
-                defaultMessage: 'Export',
-              })}
-            >
-              <Download className='size-4' />
-            </Button>
-            {dataSource === 'my' && (
-              <Button
-                variant='ghost'
-                size='icon-sm'
-                disabled={underReview}
-                onClick={() => setDeleteTarget(record)}
-                aria-label={intl.formatMessage({
-                  id: 'pages.button.delete',
-                  defaultMessage: 'Delete',
-                })}
-              >
-                <Trash2 className='text-destructive size-4' />
-              </Button>
-            )}
+                  <History className='size-4' />
+                  <FormattedMessage id='pages.button.allVersion' defaultMessage='All Versions' />
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => handleExportRow(record)}>
+                  <Download className='size-4' />
+                  <FormattedMessage id='pages.button.export' defaultMessage='Export' />
+                </DropdownMenuItem>
+                {dataSource === 'my' && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      disabled={underReview}
+                      className='text-destructive focus:text-destructive'
+                      onSelect={() => setDeleteTarget(record)}
+                    >
+                      <Trash2 className='size-4' />
+                      <FormattedMessage id='pages.button.delete' defaultMessage='Delete' />
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         );
       },
     };
     return [...columns, actionsCol];
-  }, [columns, dataSource, intl]);
+  }, [columns, dataSource, intl, triggerForm, triggerView]);
 
   const scopeMeta = SCOPE_TITLE_META[dataSource];
   const teamDisplayName = team ? getLangText(team.json?.title, lang) : '';
@@ -523,9 +571,9 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         {dataSource === 'my' && (
           <div className='flex flex-wrap items-center gap-2'>
             <DatasetImportDialog
-              onImport={(items) => setFormState({ action: 'create', importData: items })}
+              onImport={(items) => triggerForm({ action: 'create', importData: items })}
             />
-            <Button size='sm' onClick={() => setFormState({ action: 'create' })}>
+            <Button size='sm' onClick={() => triggerForm({ action: 'create' })}>
               <Plus className='size-4' />
               <FormattedMessage id='pages.button.create' defaultMessage='Create' />
             </Button>
@@ -552,40 +600,39 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         }}
         searchPlaceholder={searchPlaceholder}
         searchValue={submitted.keyword}
+        searchAddonStart={
+          <Select value={draftMode} onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}>
+            <SelectTrigger
+              className='h-9 w-36 shrink-0 text-xs sm:w-40'
+              aria-label={intl.formatMessage({
+                id: 'menu.list.search-list',
+                defaultMessage: 'Search List',
+              })}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value='normal'>
+                <FormattedMessage id='component.globalHeader.search' defaultMessage='Search' />
+              </SelectItem>
+              <SelectItem value='smart'>
+                <FormattedMessage id='pages.search.openAI' defaultMessage='AI Recommendation' />
+              </SelectItem>
+              <SelectItem value='reference'>
+                <FormattedMessage
+                  id='pages.search.referenceLookup'
+                  defaultMessage='Reference Lookup'
+                />
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        }
         onSearch={handleSearch}
         onRefresh={() => void loadRows()}
+        onRowClick={(row) => triggerView({ id: row.id, version: row.version })}
         getRowId={(row) => `${row.id}:${row.version}`}
         toolbarStart={
           <div className='flex flex-wrap items-center gap-2'>
-            <Select
-              value={draftMode}
-              onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}
-            >
-              <SelectTrigger
-                className='h-9 w-44 text-xs'
-                aria-label={intl.formatMessage({
-                  id: 'menu.list.search-list',
-                  defaultMessage: 'Search List',
-                })}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='normal'>
-                  <FormattedMessage id='component.globalHeader.search' defaultMessage='Search' />
-                </SelectItem>
-                <SelectItem value='smart'>
-                  <FormattedMessage id='pages.search.openAI' defaultMessage='AI Recommendation' />
-                </SelectItem>
-                <SelectItem value='reference'>
-                  <FormattedMessage
-                    id='pages.search.referenceLookup'
-                    defaultMessage='Reference Lookup'
-                  />
-                </SelectItem>
-              </SelectContent>
-            </Select>
-
             {dataSource === 'my' && (
               <Select
                 value={workflowStatus}
@@ -595,7 +642,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                 }}
               >
                 <SelectTrigger
-                  className='h-9 w-52 text-xs'
+                  className='h-9 w-48 text-xs'
                   aria-label={intl.formatMessage({
                     id: 'pages.table.filter.all.workflowStatus',
                     defaultMessage: 'All workflow statuses',
@@ -624,7 +671,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                 id: 'pages.table.title.classification',
                 defaultMessage: 'Classification',
               })}
-              className='w-52 text-xs'
+              className='w-48 text-xs'
             />
 
             {extraFilter}
@@ -659,7 +706,10 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
             <Button
               variant='ghost'
               size='xs'
-              onClick={() => setViewTarget({ id: item.id, version: item.version })}
+              onClick={() => {
+                setVersionsTarget(null);
+                triggerView({ id: item.id, version: item.version });
+              }}
             >
               <FormattedMessage id='pages.button.view' defaultMessage='View' />
             </Button>
@@ -669,7 +719,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                 size='xs'
                 onClick={() => {
                   setVersionsTarget(null);
-                  setFormState({
+                  triggerForm({
                     action: 'createVersion',
                     id: item.id,
                     version: item.version,

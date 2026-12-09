@@ -7,16 +7,19 @@ import {
 } from '@xyflow/react';
 import {
   AlertTriangle,
+  ArrowLeft,
   CheckCircle2,
   Copy,
   Eye,
   Info,
-  Layers,
   Link2,
   Loader2,
   Package,
+  PanelRightClose,
+  PanelRightOpen,
   Plus,
   RefreshCw,
+  Route,
   Save,
   Send,
   Star,
@@ -113,7 +116,9 @@ import type { ProcessDetailByVersionItem } from '@/services/processes/data';
 import { ProcessPickerDialog } from '../processes/ProcessPickerDialog';
 import { ProcessViewSheet } from '../processes/ProcessViewSheet';
 import type { DatasetFormOpenState } from '../shared/DatasetListWorkbench';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import { ActionTooltip } from '@/components/ui/tooltip';
 import {
   buildEmptyModelInfoData,
   buildFlowEdgeFromConnection,
@@ -135,12 +140,14 @@ import {
   ConnectableProcessesDialog,
   EdgeExchangeViewDialog,
   IoPortSelectDialog,
+  ModelInspectorPanel,
   ModelResultsSheet,
   TargetAmountDialog,
 } from './ModelSubSheets';
 
 export interface ModelEditorWorkspaceProps {
   state: DatasetFormOpenState | null;
+  presentation?: 'sheet' | 'page';
   onClose: () => void;
   onSaved: () => void;
 }
@@ -151,12 +158,18 @@ interface CalculationFailureDialogState {
   issues: ResolvedCalculationIssue[];
 }
 
-export function ModelEditorWorkspace({ state, onClose, onSaved }: ModelEditorWorkspaceProps) {
+export function ModelEditorWorkspace({
+  state,
+  presentation = 'sheet',
+  onClose,
+  onSaved,
+}: ModelEditorWorkspaceProps) {
   const intl = useIntl();
   const lang = getLang(intl.locale);
   const history = useFlowHistory<FlowProcessNode[], FlowExchangeEdge[]>();
 
   const [mode, setMode] = useState<'create' | 'edit'>('create');
+  const [discardOpen, setDiscardOpen] = useState(false);
   const [modelId, setModelId] = useState('');
   const [modelVersion, setModelVersion] = useState(initVersion);
   const [loading, setLoading] = useState(false);
@@ -187,6 +200,7 @@ export function ModelEditorWorkspace({ state, onClose, onSaved }: ModelEditorWor
   );
   const [inspectEdgeOpen, setInspectEdgeOpen] = useState(false);
   const [calcFailure, setCalcFailure] = useState<CalculationFailureDialogState | null>(null);
+  const [inspectorOpen, setInspectorOpen] = useState(state?.action !== 'create');
 
   const bundleRevisionRef = useRef<string | null>(null);
   const pendingOpRef = useRef<ModelBundleOperation | null>(null);
@@ -208,6 +222,7 @@ export function ModelEditorWorkspace({ state, onClose, onSaved }: ModelEditorWor
     setProblemInstanceIds([]);
     setCalcFailure(null);
     setInfoTab('lifeCycleModelInformation');
+    setInspectorOpen(state.action !== 'create');
 
     const defaultUri = intl.formatMessage({
       id: 'pages.lifeCycleModel.administrativeInformation.permanentDataSetURI.default',
@@ -332,6 +347,10 @@ export function ModelEditorWorkspace({ state, onClose, onSaved }: ModelEditorWor
     () => nodes.find((n) => n.data.modelData.quantitativeReference === '1') ?? null,
     [nodes],
   );
+
+  useEffect(() => {
+    if (activeNode || activeEdge) setInspectorOpen(true);
+  }, [activeEdge, activeNode]);
 
   const commitGraphChange = useCallback(
     (nextNodes: FlowProcessNode[], nextEdges: FlowExchangeEdge[]) => {
@@ -837,6 +856,23 @@ export function ModelEditorWorkspace({ state, onClose, onSaved }: ModelEditorWor
     }),
   };
 
+  useEffect(() => {
+    if (!state || !dirty) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [dirty, state]);
+
+  const requestClose = () => {
+    if (dirty) {
+      setDiscardOpen(true);
+      return;
+    }
+    onClose();
+  };
+
   const titleName = getLangText(
     infoData.lifeCycleModelInformation?.dataSetInformation?.name?.baseName,
     lang,
@@ -844,15 +880,362 @@ export function ModelEditorWorkspace({ state, onClose, onSaved }: ModelEditorWor
   const resultingProcesses = infoData.lifeCycleModelInformation?.dataSetInformation
     ?.referenceToResultingProcess as TidasReferenceValue | TidasReferenceValue[] | undefined;
 
-  return (
-    <>
+  const duplicateLabel = intl.formatMessage({
+    id: 'pages.button.model.duplicate',
+    defaultMessage: 'Duplicate selection',
+  });
+  const deleteElemLabel = intl.formatMessage({
+    id: 'pages.button.model.delete',
+    defaultMessage: 'Delete element',
+  });
+
+  const editorActions = (
+    <div className='flex flex-wrap items-center gap-1.5'>
+      <Button type='button' variant='outline' size='sm' onClick={() => setInfoOpen(true)}>
+        <Info className='size-3.5' />
+        <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
+        {errorTabs.length > 0 && (
+          <Badge variant='destructive' className='ml-1 px-1 py-0 text-[10px]'>
+            {errorTabs.length}
+          </Badge>
+        )}
+      </Button>
+      <Button type='button' variant='outline' size='sm' onClick={() => setAddProcessOpen(true)}>
+        <Plus className='size-3.5' />
+        <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
+      </Button>
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        disabled={!refNode}
+        onClick={() => setTargetOpen(true)}
+      >
+        <Star className='size-3.5' />
+        <FormattedMessage id='pages.lifeCycleModel.targetAmount' defaultMessage='Target amount' />
+      </Button>
+      {mode === 'edit' && (
+        <Button type='button' variant='outline' size='sm' onClick={() => setResultsOpen(true)}>
+          <Package className='size-3.5' />
+          <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
+        </Button>
+      )}
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        disabled={nodes.length === 0}
+        onClick={() => void handleRefreshProcessRefs()}
+      >
+        <RefreshCw className='size-3.5' />
+        <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
+      </Button>
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        disabled={checking || saving}
+        onClick={() => void runModelCheck('checkData')}
+      >
+        <CheckCircle2 className='size-3.5' />
+        <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+      </Button>
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        disabled={submittingReview || saving}
+        onClick={() => void handleSubmitReview()}
+      >
+        <Send className='size-3.5' />
+        <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
+      </Button>
+      {saving && calcOpRef.current && (
+        <Button
+          type='button'
+          variant='destructive'
+          size='sm'
+          onClick={() => calcOpRef.current?.cancel()}
+        >
+          <X className='size-3.5' />
+          <FormattedMessage
+            id='pages.lifecyclemodel.calculation.action.cancel'
+            defaultMessage='Cancel'
+          />
+        </Button>
+      )}
+      <Button type='button' size='sm' disabled={saving} onClick={() => void handleSave()}>
+        <Save className='size-3.5' />
+        <FormattedMessage id='pages.button.model.save' defaultMessage='Save data' />
+      </Button>
+      <Button
+        type='button'
+        variant='outline'
+        size='sm'
+        className='hidden lg:inline-flex'
+        aria-pressed={inspectorOpen}
+        onClick={() => setInspectorOpen((prev) => !prev)}
+      >
+        {inspectorOpen ? (
+          <PanelRightClose className='size-3.5' />
+        ) : (
+          <PanelRightOpen className='size-3.5' />
+        )}
+        <FormattedMessage id='pages.model.inspector' defaultMessage='Inspector' />
+      </Button>
+    </div>
+  );
+
+  const handleSetActiveNodeReference = () => {
+    commitGraphChange(setReferenceProcessNode(nodesRef.current, activeNode!.id), edgesRef.current);
+  };
+  const handleOpenActiveConnectable = () => {
+    const port = activeNode!.data.ports[0];
+    setConnectableTarget({
+      portId: port.id,
+      flowVersion: port.data?.flowVersion ?? '',
+    });
+  };
+  const handleInspectActiveProcess = () => {
+    const pid = activeNode!.data.modelData.id;
+    const pver = activeNode!.data.modelData.version;
+    if (pid && pver) setInspectProcess({ id: pid, version: pver });
+  };
+  const handleInspectActiveEdge = () => setInspectEdgeOpen(true);
+
+  const editorCanvasBody = (
+    <div className='flex min-h-0 flex-1'>
+      <div className='relative min-w-0 flex-1 p-3'>
+        {loading ? (
+          <Skeleton className='h-full min-h-[320px] w-full' />
+        ) : (
+          <FlowCanvas
+            nodes={displayNodes}
+            edges={edges}
+            onNodesChange={handleNodesChange}
+            onEdgesChange={handleEdgesChange}
+            onConnect={handleConnect}
+            onAutoLayout={handleAutoLayout}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            canUndo={history.canUndo}
+            canRedo={history.canRedo}
+            toolbarExtra={
+              <>
+                <ActionTooltip label={duplicateLabel}>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon-sm'
+                    disabled={selectedNodes.length === 0}
+                    onClick={handleDuplicate}
+                    aria-label={duplicateLabel}
+                  >
+                    <Copy className='size-4' />
+                  </Button>
+                </ActionTooltip>
+                <ActionTooltip label={deleteElemLabel}>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon-sm'
+                    disabled={selectedNodes.length === 0 && selectedEdges.length === 0}
+                    onClick={handleDeleteSelection}
+                    aria-label={deleteElemLabel}
+                  >
+                    <Trash2 className='text-destructive size-4' />
+                  </Button>
+                </ActionTooltip>
+                {activeNode && (
+                  <>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='h-7 px-2 text-xs lg:hidden'
+                      onClick={handleSetActiveNodeReference}
+                    >
+                      <Star className='size-3.5' />
+                      <FormattedMessage
+                        id='pages.button.model.setReference'
+                        defaultMessage='Set as reference'
+                      />
+                    </Button>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='h-7 px-2 text-xs lg:hidden'
+                      onClick={() => setPortDialogDir('Input')}
+                    >
+                      <Route className='size-3.5' />
+                      <FormattedMessage id='pages.button.input' defaultMessage='Input' />
+                    </Button>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='h-7 px-2 text-xs lg:hidden'
+                      onClick={() => setPortDialogDir('Output')}
+                    >
+                      <Route className='size-3.5' />
+                      <FormattedMessage id='pages.button.output' defaultMessage='Output' />
+                    </Button>
+                    {activeNode.data.ports[0] && (
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='h-7 px-2 text-xs lg:hidden'
+                        onClick={handleOpenActiveConnectable}
+                      >
+                        <Link2 className='size-3.5' />
+                        <FormattedMessage
+                          id='component.connectableProcesses.title'
+                          defaultMessage='Connectable Processes'
+                        />
+                      </Button>
+                    )}
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='h-7 px-2 text-xs lg:hidden'
+                      onClick={handleInspectActiveProcess}
+                    >
+                      <Eye className='size-3.5' />
+                      <FormattedMessage
+                        id='pages.button.model.process'
+                        defaultMessage='Process information'
+                      />
+                    </Button>
+                  </>
+                )}
+                {activeEdge && (
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='sm'
+                    className='h-7 px-2 text-xs lg:hidden'
+                    onClick={handleInspectActiveEdge}
+                  >
+                    <Eye className='size-3.5' />
+                    <FormattedMessage
+                      id='pages.button.model.exchange'
+                      defaultMessage='Exchange relation'
+                    />
+                  </Button>
+                )}
+              </>
+            }
+          />
+        )}
+      </div>
+      {inspectorOpen && (
+        <ModelInspectorPanel
+          lang={lang}
+          nodesCount={nodes.length}
+          edgesCount={edges.length}
+          refNode={refNode}
+          selectedNode={activeNode}
+          selectedEdge={activeEdge}
+          onInspectProcess={setInspectProcess}
+          onInspectPorts={setPortDialogDir}
+          onInspectEdge={handleInspectActiveEdge}
+          onSetReference={activeNode ? handleSetActiveNodeReference : undefined}
+          onConnectable={activeNode?.data.ports[0] ? handleOpenActiveConnectable : undefined}
+        />
+      )}
+    </div>
+  );
+
+  const metaDescription = (
+    <div className='text-muted-foreground flex flex-wrap items-center gap-2 font-mono text-xs'>
+      <span>{modelId}</span>
+      <Badge variant='outline'>v{modelVersion}</Badge>
+      {dirty && (
+        <Badge variant='secondary' className='gap-1 font-sans'>
+          <span aria-hidden='true' className='bg-warning inline-block size-1.5 rounded-full' />
+          <FormattedMessage id='pages.form.unsavedChanges' defaultMessage='Unsaved changes' />
+        </Badge>
+      )}
+      {saving && (
+        <span className='text-primary inline-flex items-center gap-1 font-sans'>
+          <Loader2 className='size-3 animate-spin' />
+          <FormattedMessage
+            id='pages.lifecyclemodel.calculation.status.calculating'
+            defaultMessage='Calculating the model…'
+          />
+        </span>
+      )}
+    </div>
+  );
+
+  const discardDialog = (
+    <ConfirmDialog
+      open={discardOpen}
+      onOpenChange={setDiscardOpen}
+      destructive
+      title={intl.formatMessage({
+        id: 'pages.form.discardTitle',
+        defaultMessage: 'Discard unsaved changes?',
+      })}
+      description={intl.formatMessage({
+        id: 'pages.form.discardDescription',
+        defaultMessage: 'You have unsaved changes. Leaving now will discard them.',
+      })}
+      confirmLabel={intl.formatMessage({
+        id: 'pages.form.discardConfirm',
+        defaultMessage: 'Discard',
+      })}
+      onConfirm={() => {
+        setDiscardOpen(false);
+        onClose();
+      }}
+    />
+  );
+
+  const editorHost =
+    presentation === 'page' ? (
+      state ? (
+        <div
+          data-slot='model-editor-page'
+          className='-mx-4 -my-6 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden sm:-mx-6 lg:-mx-8'
+        >
+          <div className='border-border bg-background flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5'>
+            <div className='flex min-w-0 items-center gap-3'>
+              <Button type='button' variant='ghost' size='sm' onClick={requestClose}>
+                <ArrowLeft className='size-4' />
+                <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
+              </Button>
+              <div className='border-border min-w-0 border-l pl-3'>
+                <h1 className='flex items-center gap-2 text-base font-semibold'>
+                  <span>{titleByAction[state.action]}</span>
+                  {titleName !== '-' && (
+                    <span className='text-muted-foreground truncate text-sm font-normal'>
+                      — {titleName}
+                    </span>
+                  )}
+                </h1>
+                {metaDescription}
+              </div>
+            </div>
+            {editorActions}
+          </div>
+          {editorCanvasBody}
+        </div>
+      ) : null
+    ) : (
       <Sheet
         open={Boolean(state)}
         onOpenChange={(next) => {
-          if (!next) onClose();
+          if (!next) requestClose();
         }}
       >
-        <SheetContent className='flex h-screen w-[98vw] max-w-none flex-col p-0 sm:max-w-none'>
+        <SheetContent
+          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+          className='flex h-screen w-[98vw] max-w-none flex-col gap-0 p-0 sm:max-w-none'
+        >
           <SheetHeader className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-12'>
             <div className='min-w-0'>
               <SheetTitle className='flex items-center gap-2 text-base'>
@@ -863,264 +1246,19 @@ export function ModelEditorWorkspace({ state, onClose, onSaved }: ModelEditorWor
                   </span>
                 )}
               </SheetTitle>
-              <SheetDescription className='flex flex-wrap items-center gap-2 font-mono text-xs'>
-                <span>{modelId}</span>
-                <Badge variant='outline'>v{modelVersion}</Badge>
-                {dirty && <Badge variant='secondary'>*</Badge>}
-                {saving && (
-                  <span className='text-primary inline-flex items-center gap-1'>
-                    <Loader2 className='size-3 animate-spin' />
-                    <FormattedMessage
-                      id='pages.lifecyclemodel.calculation.status.calculating'
-                      defaultMessage='Calculating the model…'
-                    />
-                  </span>
-                )}
-              </SheetDescription>
+              <SheetDescription asChild>{metaDescription}</SheetDescription>
             </div>
-
-            <div className='flex flex-wrap items-center gap-1.5'>
-              <Button type='button' variant='outline' size='sm' onClick={() => setInfoOpen(true)}>
-                <Info className='size-3.5' />
-                <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
-                {errorTabs.length > 0 && (
-                  <Badge variant='destructive' className='ml-1 px-1 py-0 text-[10px]'>
-                    {errorTabs.length}
-                  </Badge>
-                )}
-              </Button>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                onClick={() => setAddProcessOpen(true)}
-              >
-                <Plus className='size-3.5' />
-                <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
-              </Button>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                disabled={!refNode}
-                onClick={() => setTargetOpen(true)}
-              >
-                <Star className='size-3.5' />
-                <FormattedMessage
-                  id='pages.lifeCycleModel.targetAmount'
-                  defaultMessage='Target amount'
-                />
-              </Button>
-              {mode === 'edit' && (
-                <Button
-                  type='button'
-                  variant='outline'
-                  size='sm'
-                  onClick={() => setResultsOpen(true)}
-                >
-                  <Package className='size-3.5' />
-                  <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
-                </Button>
-              )}
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                disabled={nodes.length === 0}
-                onClick={() => void handleRefreshProcessRefs()}
-              >
-                <RefreshCw className='size-3.5' />
-                <FormattedMessage
-                  id='pages.button.updateReference'
-                  defaultMessage='Update Reference'
-                />
-              </Button>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                disabled={checking || saving}
-                onClick={() => void runModelCheck('checkData')}
-              >
-                <CheckCircle2 className='size-3.5' />
-                <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
-              </Button>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                disabled={submittingReview || saving}
-                onClick={() => void handleSubmitReview()}
-              >
-                <Send className='size-3.5' />
-                <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
-              </Button>
-              {saving && calcOpRef.current && (
-                <Button
-                  type='button'
-                  variant='destructive'
-                  size='sm'
-                  onClick={() => calcOpRef.current?.cancel()}
-                >
-                  <X className='size-3.5' />
-                  <FormattedMessage
-                    id='pages.lifecyclemodel.calculation.action.cancel'
-                    defaultMessage='Cancel'
-                  />
-                </Button>
-              )}
-              <Button type='button' size='sm' disabled={saving} onClick={() => void handleSave()}>
-                <Save className='size-3.5' />
-                <FormattedMessage id='pages.button.model.save' defaultMessage='Save data' />
-              </Button>
-            </div>
+            {editorActions}
           </SheetHeader>
-
-          <div className='relative flex-1 p-4'>
-            {loading ? (
-              <Skeleton className='h-full min-h-[460px] w-full' />
-            ) : (
-              <FlowCanvas
-                nodes={displayNodes}
-                edges={edges}
-                onNodesChange={handleNodesChange}
-                onEdgesChange={handleEdgesChange}
-                onConnect={handleConnect}
-                onAutoLayout={handleAutoLayout}
-                onUndo={handleUndo}
-                onRedo={handleRedo}
-                canUndo={history.canUndo}
-                canRedo={history.canRedo}
-                toolbarExtra={
-                  <>
-                    <Button
-                      type='button'
-                      variant='ghost'
-                      size='icon-sm'
-                      disabled={selectedNodes.length === 0}
-                      onClick={handleDuplicate}
-                      aria-label={intl.formatMessage({
-                        id: 'pages.button.model.duplicate',
-                        defaultMessage: 'Duplicate selection',
-                      })}
-                    >
-                      <Copy className='size-4' />
-                    </Button>
-                    <Button
-                      type='button'
-                      variant='ghost'
-                      size='icon-sm'
-                      disabled={selectedNodes.length === 0 && selectedEdges.length === 0}
-                      onClick={handleDeleteSelection}
-                      aria-label={intl.formatMessage({
-                        id: 'pages.button.model.delete',
-                        defaultMessage: 'Delete element',
-                      })}
-                    >
-                      <Trash2 className='text-destructive size-4' />
-                    </Button>
-                    {activeNode && (
-                      <>
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          size='sm'
-                          className='h-7 px-2 text-xs'
-                          onClick={() =>
-                            commitGraphChange(
-                              setReferenceProcessNode(nodesRef.current, activeNode.id),
-                              edgesRef.current,
-                            )
-                          }
-                        >
-                          <Star className='size-3.5' />
-                          <FormattedMessage
-                            id='pages.button.model.setReference'
-                            defaultMessage='Set as reference'
-                          />
-                        </Button>
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          size='sm'
-                          className='h-7 px-2 text-xs'
-                          onClick={() => setPortDialogDir('Input')}
-                        >
-                          <Layers className='size-3.5' />
-                          Input
-                        </Button>
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          size='sm'
-                          className='h-7 px-2 text-xs'
-                          onClick={() => setPortDialogDir('Output')}
-                        >
-                          <Layers className='size-3.5' />
-                          Output
-                        </Button>
-                        {activeNode.data.ports[0] && (
-                          <Button
-                            type='button'
-                            variant='ghost'
-                            size='sm'
-                            className='h-7 px-2 text-xs'
-                            onClick={() => {
-                              const port = activeNode.data.ports[0];
-                              setConnectableTarget({
-                                portId: port.id,
-                                flowVersion: port.data?.flowVersion ?? '',
-                              });
-                            }}
-                          >
-                            <Link2 className='size-3.5' />
-                            <FormattedMessage
-                              id='component.connectableProcesses.title'
-                              defaultMessage='Connectable Processes'
-                            />
-                          </Button>
-                        )}
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          size='sm'
-                          className='h-7 px-2 text-xs'
-                          onClick={() => {
-                            const pid = activeNode.data.modelData.id;
-                            const pver = activeNode.data.modelData.version;
-                            if (pid && pver) setInspectProcess({ id: pid, version: pver });
-                          }}
-                        >
-                          <Eye className='size-3.5' />
-                          <FormattedMessage
-                            id='pages.button.model.process'
-                            defaultMessage='Process information'
-                          />
-                        </Button>
-                      </>
-                    )}
-                    {activeEdge && (
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        size='sm'
-                        className='h-7 px-2 text-xs'
-                        onClick={() => setInspectEdgeOpen(true)}
-                      >
-                        <Eye className='size-3.5' />
-                        <FormattedMessage
-                          id='pages.button.model.exchange'
-                          defaultMessage='Exchange relation'
-                        />
-                      </Button>
-                    )}
-                  </>
-                }
-              />
-            )}
-          </div>
+          {editorCanvasBody}
         </SheetContent>
       </Sheet>
+    );
+
+  return (
+    <>
+      {editorHost}
+      {discardDialog}
 
       <ModelMetadataEditSheet
         open={infoOpen}

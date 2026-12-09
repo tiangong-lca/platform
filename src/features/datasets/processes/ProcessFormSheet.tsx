@@ -52,7 +52,13 @@ import type {
 import { genProcessFromData, genProcessJsonOrdered } from '@/services/processes/util';
 import { ContactPickerDialog } from '../contacts/ContactPickerDialog';
 import { AISuggestionDialog } from '../shared/AISuggestionDialog';
-import { DatasetFormShell, FormSectionCard, type DatasetTabSpec } from '../shared/DatasetFormShell';
+import {
+  DatasetFormShell,
+  FIELD_SPAN,
+  FormGrid,
+  FormSectionCard,
+  type DatasetTabSpec,
+} from '../shared/DatasetFormShell';
 import type { DatasetFormOpenState } from '../shared/DatasetListWorkbench';
 import {
   formClassToTaxonomySelection,
@@ -179,7 +185,7 @@ function ProcessSelect({
         value={value || '__empty__'}
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
       >
-        <SelectTrigger className='h-8 text-xs'>
+        <SelectTrigger className='h-9 text-xs'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -197,11 +203,17 @@ function ProcessSelect({
 
 export interface ProcessFormSheetProps {
   state: DatasetFormOpenState | null;
+  presentation?: 'sheet' | 'page';
   onClose: () => void;
   onSaved: () => void;
 }
 
-export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetProps) {
+export function ProcessFormSheet({
+  state,
+  presentation = 'sheet',
+  onClose,
+  onSaved,
+}: ProcessFormSheetProps) {
   const intl = useIntl();
   const lang = getLang(intl.locale);
   const [recalculating, setRecalculating] = useState(false);
@@ -410,111 +422,133 @@ export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetPr
               defaultMessage: 'Name',
             })}
           >
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.baseName',
-                defaultMessage: 'Base name',
-              }),
-              dataInfo.name?.baseName,
-              ['processInformation', 'dataSetInformation', 'name', 'baseName'],
-              { required: true },
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.treatmentStandardsRoutes',
-                defaultMessage: 'Treatment, standards, routes',
-              }),
-              dataInfo.name?.treatmentStandardsRoutes,
-              ['processInformation', 'dataSetInformation', 'name', 'treatmentStandardsRoutes'],
-              { required: true },
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.mixAndLocationTypes',
-                defaultMessage: 'Mix and location types',
-              }),
-              dataInfo.name?.mixAndLocationTypes,
-              ['processInformation', 'dataSetInformation', 'name', 'mixAndLocationTypes'],
-              { required: true },
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.functionalUnitFlowProperties',
-                defaultMessage: 'Quantitative product or process properties',
-              }),
-              dataInfo.name?.functionalUnitFlowProperties,
-              ['processInformation', 'dataSetInformation', 'name', 'functionalUnitFlowProperties'],
-            )}
-            <div className='space-y-1.5'>
-              <Label htmlFor='process-sub-id' className='text-xs'>
-                {intl.formatMessage({
-                  id: 'pages.process.view.processInformation.identifierOfSubDataSet',
-                  defaultMessage: 'Identifier of sub-data set',
-                })}
-              </Label>
-              <Input
-                id='process-sub-id'
-                value={dataInfo.identifierOfSubDataSet ?? ''}
-                onChange={(e) =>
-                  ctrl.updateField(
-                    ['processInformation', 'dataSetInformation', 'identifierOfSubDataSet'],
-                    e.target.value,
-                  )
-                }
-              />
-            </div>
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.synonyms',
-                defaultMessage: 'Synonyms',
-              }),
-              dataInfo['common:synonyms'],
-              ['processInformation', 'dataSetInformation', 'common:synonyms'],
-            )}
-            <div className='space-y-1.5'>
-              <Label className='text-xs'>
-                {intl.formatMessage({
-                  id: 'pages.process.view.processInformation.classification',
-                  defaultMessage: 'Classification',
-                })}
-              </Label>
-              <TaxonomyCascader
-                options={taxonomyOptions}
-                value={formClassToTaxonomySelection(
-                  dataInfo.classificationInformation?.['common:classification']?.['common:class'],
-                  taxonomyOptions,
+            <FormGrid>
+              <div className={FIELD_SPAN.full}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.baseName',
+                    defaultMessage: 'Base name',
+                  }),
+                  dataInfo.name?.baseName,
+                  ['processInformation', 'dataSetInformation', 'name', 'baseName'],
+                  { required: true },
                 )}
-                onChange={(sel) =>
-                  ctrl.updateField(
-                    [
-                      'processInformation',
-                      'dataSetInformation',
-                      'classificationInformation',
-                      'common:classification',
-                      'common:class',
-                    ],
-                    taxonomySelectionToFormClass(sel),
-                  )
-                }
-              />
-            </div>
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.generalComment',
-                defaultMessage: 'General comment on data set',
-              }),
-              dataInfo['common:generalComment'],
-              ['processInformation', 'dataSetInformation', 'common:generalComment'],
-              { multiline: true, required: true },
-            )}
-            {renderSourceRef(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.referenceToExternalDocumentation',
-                defaultMessage: 'Data set LCA report, background info',
-              }),
-              ['processInformation', 'dataSetInformation', 'referenceToExternalDocumentation'],
-              dataInfo.referenceToExternalDocumentation,
-            )}
+              </div>
+              <div className={FIELD_SPAN.md}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.treatmentStandardsRoutes',
+                    defaultMessage: 'Treatment, standards, routes',
+                  }),
+                  dataInfo.name?.treatmentStandardsRoutes,
+                  ['processInformation', 'dataSetInformation', 'name', 'treatmentStandardsRoutes'],
+                  { required: true },
+                )}
+              </div>
+              <div className={FIELD_SPAN.md}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.mixAndLocationTypes',
+                    defaultMessage: 'Mix and location types',
+                  }),
+                  dataInfo.name?.mixAndLocationTypes,
+                  ['processInformation', 'dataSetInformation', 'name', 'mixAndLocationTypes'],
+                  { required: true },
+                )}
+              </div>
+              <div className={FIELD_SPAN.md}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.functionalUnitFlowProperties',
+                    defaultMessage: 'Quantitative product or process properties',
+                  }),
+                  dataInfo.name?.functionalUnitFlowProperties,
+                  [
+                    'processInformation',
+                    'dataSetInformation',
+                    'name',
+                    'functionalUnitFlowProperties',
+                  ],
+                )}
+              </div>
+              <div className={`${FIELD_SPAN.md} space-y-1.5`}>
+                <Label htmlFor='process-sub-id' className='text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.process.view.processInformation.identifierOfSubDataSet',
+                    defaultMessage: 'Identifier of sub-data set',
+                  })}
+                </Label>
+                <Input
+                  id='process-sub-id'
+                  spellCheck={false}
+                  value={dataInfo.identifierOfSubDataSet ?? ''}
+                  onChange={(e) =>
+                    ctrl.updateField(
+                      ['processInformation', 'dataSetInformation', 'identifierOfSubDataSet'],
+                      e.target.value,
+                    )
+                  }
+                />
+              </div>
+              <div className={`${FIELD_SPAN.md} space-y-1.5`}>
+                <Label className='text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.process.view.processInformation.classification',
+                    defaultMessage: 'Classification',
+                  })}
+                </Label>
+                <TaxonomyCascader
+                  options={taxonomyOptions}
+                  value={formClassToTaxonomySelection(
+                    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
+                    taxonomyOptions,
+                  )}
+                  onChange={(sel) =>
+                    ctrl.updateField(
+                      [
+                        'processInformation',
+                        'dataSetInformation',
+                        'classificationInformation',
+                        'common:classification',
+                        'common:class',
+                      ],
+                      taxonomySelectionToFormClass(sel),
+                    )
+                  }
+                />
+              </div>
+              <div className={FIELD_SPAN.md}>
+                {renderSourceRef(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.referenceToExternalDocumentation',
+                    defaultMessage: 'Data set LCA report, background info',
+                  }),
+                  ['processInformation', 'dataSetInformation', 'referenceToExternalDocumentation'],
+                  dataInfo.referenceToExternalDocumentation,
+                )}
+              </div>
+              <div className={FIELD_SPAN.full}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.synonyms',
+                    defaultMessage: 'Synonyms',
+                  }),
+                  dataInfo['common:synonyms'],
+                  ['processInformation', 'dataSetInformation', 'common:synonyms'],
+                )}
+              </div>
+              <div className={FIELD_SPAN.full}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.generalComment',
+                    defaultMessage: 'General comment on data set',
+                  }),
+                  dataInfo['common:generalComment'],
+                  ['processInformation', 'dataSetInformation', 'common:generalComment'],
+                  { multiline: true, required: true },
+                )}
+              </div>
+            </FormGrid>
           </FormSectionCard>
 
           <FormSectionCard
@@ -523,8 +557,8 @@ export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetPr
               defaultMessage: 'Time representativeness',
             })}
           >
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-              <div className='space-y-1.5'>
+            <FormGrid>
+              <div className={`${FIELD_SPAN.sm} space-y-1.5`}>
                 <Label htmlFor='process-ref-year' className='text-xs'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.referenceYear',
@@ -533,6 +567,7 @@ export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetPr
                 </Label>
                 <Input
                   id='process-ref-year'
+                  inputMode='numeric'
                   value={String(info.time?.['common:referenceYear'] ?? '')}
                   onChange={(e) =>
                     ctrl.updateField(
@@ -542,7 +577,7 @@ export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetPr
                   }
                 />
               </div>
-              <div className='space-y-1.5'>
+              <div className={`${FIELD_SPAN.sm} space-y-1.5`}>
                 <Label htmlFor='process-valid-until' className='text-xs'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.dataSetValidUntil',
@@ -551,6 +586,7 @@ export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetPr
                 </Label>
                 <Input
                   id='process-valid-until'
+                  inputMode='numeric'
                   value={String(info.time?.['common:dataSetValidUntil'] ?? '')}
                   onChange={(e) =>
                     ctrl.updateField(
@@ -560,16 +596,62 @@ export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetPr
                   }
                 />
               </div>
-            </div>
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.timeRepresentativenessDescription',
-                defaultMessage: 'Time representativeness description',
-              }),
-              info.time?.['common:timeRepresentativenessDescription'],
-              ['processInformation', 'time', 'common:timeRepresentativenessDescription'],
-              { multiline: true },
-            )}
+              <div className={`${FIELD_SPAN.sm} space-y-1.5`}>
+                <Label htmlFor='process-location-select' className='text-xs'>
+                  {intl.formatMessage({
+                    id: 'pages.process.view.processInformation.location',
+                    defaultMessage: 'Location',
+                  })}
+                </Label>
+                <Select
+                  value={
+                    typeof info.geography?.locationOfOperationSupplyOrProduction?.['@location'] ===
+                    'string'
+                      ? info.geography.locationOfOperationSupplyOrProduction['@location'] ||
+                        '__empty__'
+                      : '__empty__'
+                  }
+                  onValueChange={(next) =>
+                    ctrl.updateField(
+                      [
+                        'processInformation',
+                        'geography',
+                        'locationOfOperationSupplyOrProduction',
+                        '@location',
+                      ],
+                      next === '__empty__' ? '' : next,
+                    )
+                  }
+                >
+                  <SelectTrigger
+                    id='process-location-select'
+                    className='h-9 text-xs'
+                    aria-label='Process location'
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='__empty__'>-</SelectItem>
+                    {locations.map((loc) => (
+                      <SelectItem key={loc.value} value={loc.value}>
+                        {loc.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className={FIELD_SPAN.full}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.timeRepresentativenessDescription',
+                    defaultMessage: 'Time representativeness description',
+                  }),
+                  info.time?.['common:timeRepresentativenessDescription'],
+                  ['processInformation', 'time', 'common:timeRepresentativenessDescription'],
+                  { multiline: true },
+                )}
+              </div>
+            </FormGrid>
           </FormSectionCard>
 
           <FormSectionCard
@@ -578,46 +660,6 @@ export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetPr
               defaultMessage: 'Location',
             })}
           >
-            <div className='space-y-1.5'>
-              <Label className='text-xs'>
-                {intl.formatMessage({
-                  id: 'pages.process.view.processInformation.location',
-                  defaultMessage: 'Location',
-                })}
-              </Label>
-              <Select
-                value={
-                  typeof info.geography?.locationOfOperationSupplyOrProduction?.['@location'] ===
-                  'string'
-                    ? info.geography.locationOfOperationSupplyOrProduction['@location'] ||
-                      '__empty__'
-                    : '__empty__'
-                }
-                onValueChange={(next) =>
-                  ctrl.updateField(
-                    [
-                      'processInformation',
-                      'geography',
-                      'locationOfOperationSupplyOrProduction',
-                      '@location',
-                    ],
-                    next === '__empty__' ? '' : next,
-                  )
-                }
-              >
-                <SelectTrigger className='h-8 text-xs' aria-label='Process location'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='__empty__'>-</SelectItem>
-                  {locations.map((loc) => (
-                    <SelectItem key={loc.value} value={loc.value}>
-                      {loc.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
             {renderMultiLang(
               intl.formatMessage({
                 id: 'pages.process.view.processInformation.descriptionOfRestrictions',
@@ -1326,6 +1368,7 @@ export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetPr
   return (
     <DatasetFormShell
       open={Boolean(state)}
+      presentation={presentation}
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
@@ -1341,6 +1384,7 @@ export function ProcessFormSheet({ state, onClose, onSaved }: ProcessFormSheetPr
       saving={ctrl.saving}
       checking={ctrl.checking}
       submittingReview={ctrl.submittingReview}
+      dirty={ctrl.dirty}
       headerActions={
         <AISuggestionDialog
           type='process'

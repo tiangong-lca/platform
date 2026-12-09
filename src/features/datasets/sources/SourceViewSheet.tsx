@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { FileAssetUploader } from '@/components/shared/FileAssetUploader';
-import { MultiLangDisplay } from '@/components/shared/MultiLangField';
+import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
 import {
   AdminInfoViewSection,
   ReferenceViewValue,
@@ -10,7 +10,7 @@ import {
 import {
   DatasetViewShell,
   FormSectionCard,
-  ViewFieldRow,
+  ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
 import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
 import { getSourceDetail } from '@/services/sources/api';
@@ -84,89 +84,117 @@ export function SourceViewSheet({ target, onClose }: SourceViewSheetProps) {
                 />
               }
             >
-              <dl>
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.source.view.sourceInformation.id'
-                      defaultMessage='ID'
-                    />
-                  }
-                  value={dataInfo['common:UUID'] || target?.id}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.source.view.sourceInformation.shortName'
-                      defaultMessage='Short name of source'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo['common:shortName']} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.source.view.sourceInformation.classification'
-                      defaultMessage='Classification'
-                    />
-                  }
-                  value={formatClassificationValues(classValues)}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.source.view.sourceInformation.sourceCitation'
-                      defaultMessage='Source citation'
-                    />
-                  }
-                  value={dataInfo.sourceCitation || '-'}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.source.view.sourceInformation.publicationType'
-                      defaultMessage='Publication type'
-                    />
-                  }
-                  value={dataInfo.publicationType || '-'}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.source.view.sourceInformation.sourceDescriptionOrComment'
-                      defaultMessage='Source description or comment'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo.sourceDescriptionOrComment} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.source.view.sourceInformation.referenceToDigitalFile'
-                      defaultMessage='Link to digital file'
-                    />
-                  }
-                  value={<FileAssetUploader value={digitalFiles} readOnly />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.source.view.sourceInformation.referenceToContact'
-                      defaultMessage='Belongs to:'
-                    />
-                  }
-                  value={<ReferenceViewValue value={dataInfo.referenceToContact} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.source.view.sourceInformation.referenceToLogo'
-                      defaultMessage='Logo of organisation or source'
-                    />
-                  }
-                  value={<ReferenceViewValue value={dataInfo.referenceToLogo} />}
-                />
-              </dl>
+              <ViewFieldGrid
+                items={[
+                  {
+                    key: 'id',
+                    label: (
+                      <FormattedMessage
+                        id='pages.source.view.sourceInformation.id'
+                        defaultMessage='ID'
+                      />
+                    ),
+                    value: (
+                      <span className='font-mono text-xs'>
+                        {dataInfo['common:UUID'] || target?.id}
+                      </span>
+                    ),
+                    alwaysShow: true,
+                    span: 'md',
+                  },
+                  {
+                    key: 'publicationType',
+                    label: (
+                      <FormattedMessage
+                        id='pages.source.view.sourceInformation.publicationType'
+                        defaultMessage='Publication type'
+                      />
+                    ),
+                    value: dataInfo.publicationType || '-',
+                  },
+                  {
+                    key: 'shortName',
+                    label: (
+                      <FormattedMessage
+                        id='pages.source.view.sourceInformation.shortName'
+                        defaultMessage='Short name of source'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo['common:shortName']} />,
+                    isEmpty: !hasMultiLangContent(dataInfo['common:shortName']),
+                    alwaysShow: true,
+                    span: 'full',
+                  },
+                  {
+                    key: 'classification',
+                    label: (
+                      <FormattedMessage
+                        id='pages.source.view.sourceInformation.classification'
+                        defaultMessage='Classification'
+                      />
+                    ),
+                    value: formatClassificationValues(classValues),
+                    span: 'md',
+                  },
+                  {
+                    key: 'citation',
+                    label: (
+                      <FormattedMessage
+                        id='pages.source.view.sourceInformation.sourceCitation'
+                        defaultMessage='Source citation'
+                      />
+                    ),
+                    value: dataInfo.sourceCitation || '-',
+                    span: 'full',
+                  },
+                  {
+                    key: 'comment',
+                    label: (
+                      <FormattedMessage
+                        id='pages.source.view.sourceInformation.sourceDescriptionOrComment'
+                        defaultMessage='Source description or comment'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo.sourceDescriptionOrComment} />,
+                    isEmpty: !hasMultiLangContent(dataInfo.sourceDescriptionOrComment),
+                    span: 'full',
+                  },
+                  {
+                    key: 'digitalFile',
+                    label: (
+                      <FormattedMessage
+                        id='pages.source.view.sourceInformation.referenceToDigitalFile'
+                        defaultMessage='Link to digital file'
+                      />
+                    ),
+                    value: <FileAssetUploader value={digitalFiles} readOnly />,
+                    isEmpty: digitalFiles.length === 0,
+                    span: 'full',
+                  },
+                  {
+                    key: 'refContact',
+                    label: (
+                      <FormattedMessage
+                        id='pages.source.view.sourceInformation.referenceToContact'
+                        defaultMessage='Belongs to:'
+                      />
+                    ),
+                    value: <ReferenceViewValue value={dataInfo.referenceToContact} />,
+                    isEmpty: !dataInfo.referenceToContact?.['@refObjectId'],
+                  },
+                  {
+                    key: 'refLogo',
+                    label: (
+                      <FormattedMessage
+                        id='pages.source.view.sourceInformation.referenceToLogo'
+                        defaultMessage='Logo of organisation or source'
+                      />
+                    ),
+                    value: <ReferenceViewValue value={dataInfo.referenceToLogo} />,
+                    isEmpty: !dataInfo.referenceToLogo?.['@refObjectId'],
+                  },
+                ]}
+              />
             </FormSectionCard>
           ),
         },

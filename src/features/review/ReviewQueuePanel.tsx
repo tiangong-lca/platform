@@ -572,7 +572,7 @@ export function ReviewQueuePanel({
               }}
             >
               <Input
-                className='w-56'
+                className='w-72'
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
                 aria-label={intl.formatMessage({
@@ -584,7 +584,15 @@ export function ReviewQueuePanel({
                   defaultMessage: 'Full-text search: Enter one or more keywords.',
                 })}
               />
-              <Button type='submit' size='sm' variant='outline' aria-label='Search'>
+              <Button
+                type='submit'
+                size='icon'
+                variant='outline'
+                aria-label={intl.formatMessage({
+                  id: 'component.globalHeader.search',
+                  defaultMessage: 'Search',
+                })}
+              >
                 <Search className='size-4' />
               </Button>
             </form>
@@ -672,11 +680,10 @@ export function ReviewQueuePanel({
               </span>
               {tableType === 'unassigned' && (
                 <Button
-                  size='sm'
                   variant='outline'
                   onClick={() => setAssignTarget({ reviewIds: selectedIds, tabType: 'unassigned' })}
                 >
-                  <UserPlus className='size-3.5' />
+                  <UserPlus className='size-4' />
                   {intl.formatMessage({
                     id: 'pages.review.selectReviewer.button',
                     defaultMessage: 'Assign for review',
@@ -692,7 +699,7 @@ export function ReviewQueuePanel({
                 getReviewName={(id) => reviewNamesRef.current[id]}
                 onFinished={(failedIds) => reload(failedIds)}
               />
-              <Button size='sm' variant='ghost' onClick={() => setSelectedIds([])}>
+              <Button variant='ghost' onClick={() => setSelectedIds([])}>
                 {intl.formatMessage({
                   id: 'pages.searchTable.clearSelection',
                   defaultMessage: 'Clear selection',
@@ -703,7 +710,6 @@ export function ReviewQueuePanel({
 
           {isAdmin && tableType !== 'completed' && onOpenQualityDiagnostic && (
             <Button
-              size='sm'
               variant='outline'
               aria-label={intl.formatMessage({
                 id: 'pages.review.qualityDiagnostic.run',
@@ -711,7 +717,7 @@ export function ReviewQueuePanel({
               })}
               onClick={onOpenQualityDiagnostic}
             >
-              <FlaskConical className='size-3.5' />
+              <FlaskConical className='size-4' />
               {intl.formatMessage({
                 id: 'pages.review.qualityDiagnostic.run',
                 defaultMessage: 'Run quality diagnostic',

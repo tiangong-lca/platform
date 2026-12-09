@@ -495,7 +495,7 @@ export function TeamsPage() {
               />
             </CardDescription>
           </CardHeader>
-          <CardContent className='flex flex-wrap justify-center gap-3'>
+          <CardContent className='flex flex-row flex-wrap justify-center gap-3'>
             <Button onClick={() => navigate('/team?action=create')}>
               <FormattedMessage id='teams.modal.noTeam.create' defaultMessage='Create Team' />
             </Button>
@@ -506,7 +506,7 @@ export function TeamsPage() {
         </Card>
 
         <Dialog open={joinDialogOpen} onOpenChange={setJoinDialogOpen}>
-          <DialogContent className='max-w-4xl'>
+          <DialogContent className='max-h-[85dvh] max-w-4xl overflow-y-auto'>
             <DialogHeader>
               <DialogTitle>
                 <FormattedMessage id='component.allTeams.table.title' defaultMessage='All Teams' />
@@ -728,7 +728,6 @@ export function TeamsPage() {
               onRefresh={() => void loadMembers()}
               toolbarEnd={
                 <Button
-                  size='sm'
                   disabled={!(userRole === 'admin' || userRole === 'owner')}
                   onClick={() => setAddMemberOpen(true)}
                 >

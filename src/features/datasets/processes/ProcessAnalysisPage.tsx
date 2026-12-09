@@ -592,13 +592,8 @@ export function ProcessAnalysisPage() {
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='space-y-1'>
           <div className='flex items-center gap-2'>
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              onClick={() => navigate('/mydata/processes')}
-            >
-              <ArrowLeft className='mr-1 h-3.5 w-3.5' />
+            <Button type='button' variant='outline' onClick={() => navigate('/mydata/processes')}>
+              <ArrowLeft className='size-4' />
               {intl.formatMessage({
                 id: 'pages.process.lca.page.action.back',
                 defaultMessage: 'Back to processes',
@@ -633,7 +628,7 @@ export function ProcessAnalysisPage() {
             }}
           >
             <SelectTrigger
-              className='h-8 w-[200px] text-xs'
+              className='h-9 w-[200px] text-xs'
               aria-label={intl.formatMessage({
                 id: 'pages.process.lca.page.dataScope.label',
                 defaultMessage: 'Data scope',
@@ -672,11 +667,10 @@ export function ProcessAnalysisPage() {
           <Button
             type='button'
             variant='outline'
-            size='sm'
             disabled={loadingProcesses}
             onClick={() => void loadProcesses()}
           >
-            <RefreshCw className='mr-1 h-3.5 w-3.5' />
+            <RefreshCw className='size-4' />
             {intl.formatMessage({
               id: 'pages.process.lca.page.action.refresh',
               defaultMessage: 'Refresh options',
@@ -723,11 +717,11 @@ export function ProcessAnalysisPage() {
                 setPage(1);
               }}
             />
-            <div className='flex items-center gap-2'>
+            <div className='flex flex-wrap items-center gap-2'>
               <Button
                 type='button'
                 variant='outline'
-                size='xs'
+                size='sm'
                 onClick={() => setSelectedProcessIds(processOptions.map((o) => o.value))}
               >
                 {intl.formatMessage({
@@ -738,7 +732,7 @@ export function ProcessAnalysisPage() {
               <Button
                 type='button'
                 variant='outline'
-                size='xs'
+                size='sm'
                 onClick={() => setSelectedProcessIds([])}
               >
                 {intl.formatMessage({
@@ -749,7 +743,7 @@ export function ProcessAnalysisPage() {
               <Button
                 type='button'
                 variant='outline'
-                size='xs'
+                size='sm'
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
@@ -764,7 +758,7 @@ export function ProcessAnalysisPage() {
               <Button
                 type='button'
                 variant='outline'
-                size='xs'
+                size='sm'
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               >
@@ -882,7 +876,7 @@ export function ProcessAnalysisPage() {
         {/* Tab 1: Process Profile */}
         <TabsContent value='profile' className='space-y-4'>
           <Card>
-            <CardContent className='flex flex-wrap items-end gap-3 pt-4'>
+            <CardContent className='flex flex-row flex-wrap items-end gap-3'>
               <div className='min-w-[240px] flex-1 space-y-1.5'>
                 <Label className='text-xs'>
                   {intl.formatMessage({
@@ -959,7 +953,7 @@ export function ProcessAnalysisPage() {
         {/* Tab 2: Impact Comparison */}
         <TabsContent value='compare' className='space-y-4'>
           <Card>
-            <CardContent className='flex flex-wrap items-end gap-3 pt-4'>
+            <CardContent className='flex flex-row flex-wrap items-end gap-3'>
               <div className='min-w-[260px] flex-1 space-y-1.5'>
                 <Label className='text-xs'>
                   {intl.formatMessage({
@@ -1008,7 +1002,7 @@ export function ProcessAnalysisPage() {
             <div className='space-y-4'>
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
                 <Card>
-                  <CardContent className='pt-4'>
+                  <CardContent>
                     <div className='text-muted-foreground text-xs'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.analysis.summary.processCount',
@@ -1019,7 +1013,7 @@ export function ProcessAnalysisPage() {
                   </CardContent>
                 </Card>
                 <Card>
-                  <CardContent className='pt-4'>
+                  <CardContent>
                     <div className='text-muted-foreground text-xs'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.analysis.summary.topContributor',
@@ -1032,7 +1026,7 @@ export function ProcessAnalysisPage() {
                   </CardContent>
                 </Card>
                 <Card>
-                  <CardContent className='pt-4'>
+                  <CardContent>
                     <div className='text-muted-foreground text-xs'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.analysis.summary.totalAbsolute',
@@ -1125,7 +1119,7 @@ export function ProcessAnalysisPage() {
         {/* Tab 3: Grouped Results */}
         <TabsContent value='grouped' className='space-y-4'>
           <Card>
-            <CardContent className='flex flex-wrap items-end gap-3 pt-4'>
+            <CardContent className='flex flex-row flex-wrap items-end gap-3'>
               <div className='min-w-[220px] flex-1 space-y-1.5'>
                 <Label className='text-xs'>
                   {intl.formatMessage({
@@ -1310,7 +1304,7 @@ export function ProcessAnalysisPage() {
         {/* Tab 4: Contribution Path + Recharts Sankey */}
         <TabsContent value='path' className='space-y-4'>
           <Card>
-            <CardContent className='space-y-3 pt-4'>
+            <CardContent className='space-y-3'>
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
                 <div className='space-y-1.5'>
                   <Label className='text-xs'>
@@ -1468,7 +1462,7 @@ export function ProcessAnalysisPage() {
             <div className='space-y-4'>
               <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
                 <Card>
-                  <CardContent className='pt-4'>
+                  <CardContent>
                     <div className='text-muted-foreground text-xs'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.page.path.summary.totalImpact',
@@ -1484,7 +1478,7 @@ export function ProcessAnalysisPage() {
                   </CardContent>
                 </Card>
                 <Card>
-                  <CardContent className='pt-4'>
+                  <CardContent>
                     <div className='text-muted-foreground text-xs'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.page.path.summary.coverage',
@@ -1497,7 +1491,7 @@ export function ProcessAnalysisPage() {
                   </CardContent>
                 </Card>
                 <Card>
-                  <CardContent className='pt-4'>
+                  <CardContent>
                     <div className='text-muted-foreground text-xs'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.page.path.summary.expandedNodes',
@@ -1510,7 +1504,7 @@ export function ProcessAnalysisPage() {
                   </CardContent>
                 </Card>
                 <Card>
-                  <CardContent className='pt-4'>
+                  <CardContent>
                     <div className='text-muted-foreground text-xs'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.page.path.summary.truncatedNodes',

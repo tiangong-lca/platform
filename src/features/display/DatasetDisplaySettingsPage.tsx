@@ -305,11 +305,10 @@ export function DatasetDisplaySettingsPage() {
         toolbarEnd={
           <>
             <Button
-              size='sm'
               disabled={selectedRows.length === 0 || pending}
               onClick={() => void handleApplyVisibility(true)}
             >
-              <Eye className='size-3.5' />
+              <Eye className='size-4' />
               <FormattedMessage
                 id='pages.datasetDisplay.showSelected'
                 defaultMessage='Show selected ({count})'
@@ -317,12 +316,11 @@ export function DatasetDisplaySettingsPage() {
               />
             </Button>
             <Button
-              size='sm'
               variant='outline'
               disabled={selectedRows.length === 0 || pending}
               onClick={() => void handleApplyVisibility(false)}
             >
-              <EyeOff className='size-3.5' />
+              <EyeOff className='size-4' />
               <FormattedMessage
                 id='pages.datasetDisplay.hideSelected'
                 defaultMessage='Hide selected ({count})'

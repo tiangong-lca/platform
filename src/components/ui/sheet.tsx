@@ -27,7 +27,7 @@ export function SheetContent({
       <DialogPrimitive.Content
         data-slot='sheet-content'
         className={cn(
-          'bg-background text-foreground border-border fixed inset-y-0 z-50 flex w-80 max-w-[92vw] flex-col gap-4 border p-5 shadow-xl outline-none',
+          'bg-background text-foreground border-border focus-visible:ring-ring/50 fixed inset-y-0 z-50 flex w-80 max-w-[92vw] flex-col gap-4 overscroll-contain border p-5 shadow-xl outline-none focus-visible:ring-2',
           side === 'left' ? 'left-0 border-r' : 'right-0 border-l',
           className,
         )}

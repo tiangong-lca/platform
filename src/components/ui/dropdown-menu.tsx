@@ -18,7 +18,7 @@ export function DropdownMenuContent({
         data-slot='dropdown-menu-content'
         sideOffset={sideOffset}
         className={cn(
-          'bg-popover text-popover-foreground border-border z-50 min-w-44 overflow-hidden rounded-lg border p-1 shadow-md',
+          'bg-popover text-popover-foreground border-border z-50 min-w-44 overscroll-contain overflow-hidden rounded-lg border p-1 shadow-md',
           className,
         )}
         {...props}

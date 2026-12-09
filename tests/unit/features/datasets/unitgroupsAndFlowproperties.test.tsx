@@ -160,7 +160,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
     };
     mocks.getUnitGroupTableAll.mockResolvedValue({ data: [ugRow], total: 1, success: true });
     mocks.getUnitGroupTablePgroongaSearch.mockResolvedValue({
-      data: [ugRow],
+      data: [{ ...ugRow, classification: '' }],
       total: 1,
       success: true,
     });
@@ -218,7 +218,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
     };
     mocks.getFlowpropertyTableAll.mockResolvedValue({ data: [fpRow], total: 1, success: true });
     mocks.getFlowpropertyTablePgroongaSearch.mockResolvedValue({
-      data: [fpRow],
+      data: [{ ...fpRow, classification: '' }],
       total: 1,
       success: true,
     });
@@ -284,7 +284,8 @@ describe('Unitgroups and Flowproperties Domains', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getUnitGroupTableUuidMentionSearch).toHaveBeenCalled());
 
-    await user.click(screen.getByRole('button', { name: 'Contribute to team' }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
 
     const onSaved = vi.fn();
@@ -456,7 +457,8 @@ describe('Unitgroups and Flowproperties Domains', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getFlowpropertyTableUuidMentionSearch).toHaveBeenCalled());
 
-    await user.click(screen.getByRole('button', { name: 'Contribute to team' }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
 
     const onSaved = vi.fn();

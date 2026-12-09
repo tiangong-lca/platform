@@ -259,7 +259,7 @@ export function ManageSystemPage() {
             }}
             onRefresh={() => void loadMembers()}
             toolbarEnd={
-              <Button size='sm' disabled={!canManage} onClick={() => setAddMemberOpen(true)}>
+              <Button disabled={!canManage} onClick={() => setAddMemberOpen(true)}>
                 <Plus className='size-4' />
                 <FormattedMessage id='teams.members.add' defaultMessage='Add Member' />
               </Button>

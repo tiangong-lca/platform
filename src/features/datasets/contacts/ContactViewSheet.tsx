@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { MultiLangDisplay } from '@/components/shared/MultiLangField';
+import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
 import {
   AdminInfoViewSection,
   ReferenceViewValue,
@@ -9,7 +9,7 @@ import {
 import {
   DatasetViewShell,
   FormSectionCard,
-  ViewFieldRow,
+  ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
 import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
 import { getContactDetail } from '@/services/contacts/api';
@@ -83,101 +83,140 @@ export function ContactViewSheet({ target, onClose }: ContactViewSheetProps) {
                 />
               }
             >
-              <dl>
-                <ViewFieldRow
-                  label={<FormattedMessage id='pages.contact.id' defaultMessage='ID' />}
-                  value={dataInfo['common:UUID'] || target?.id}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.contact.shortName'
-                      defaultMessage='Short name for contact'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo['common:shortName']} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage id='pages.contact.name' defaultMessage='Name of contact' />
-                  }
-                  value={<MultiLangDisplay value={dataInfo['common:name']} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.contact.classification'
-                      defaultMessage='Classification'
-                    />
-                  }
-                  value={formatClassificationValues(classValues)}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.contact.contactAddress'
-                      defaultMessage='Contact address'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo.contactAddress} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage id='pages.contact.telephone' defaultMessage='Telephone' />
-                  }
-                  value={dataInfo.telephone || '-'}
-                />
-                <ViewFieldRow
-                  label={<FormattedMessage id='pages.contact.telefax' defaultMessage='Telefax' />}
-                  value={dataInfo.telefax || '-'}
-                />
-                <ViewFieldRow
-                  label={<FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />}
-                  value={dataInfo.email || '-'}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage id='pages.contact.WWWAddress' defaultMessage='WWW-Address' />
-                  }
-                  value={dataInfo.WWWAddress || '-'}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.contact.centralContactPoint'
-                      defaultMessage='Central contact point'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo.centralContactPoint} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.contact.contactDescriptionOrComment'
-                      defaultMessage='Contact description or comment'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo.contactDescriptionOrComment} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.contact.referenceToContact'
-                      defaultMessage='Belongs to:'
-                    />
-                  }
-                  value={<ReferenceViewValue value={dataInfo.referenceToContact} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.contact.referenceToLogo'
-                      defaultMessage='Logo of organisation or source'
-                    />
-                  }
-                  value={<ReferenceViewValue value={dataInfo.referenceToLogo} />}
-                />
-              </dl>
+              <ViewFieldGrid
+                items={[
+                  {
+                    key: 'id',
+                    label: <FormattedMessage id='pages.contact.id' defaultMessage='ID' />,
+                    value: (
+                      <span className='font-mono text-xs'>
+                        {dataInfo['common:UUID'] || target?.id}
+                      </span>
+                    ),
+                    alwaysShow: true,
+                    span: 'md',
+                  },
+                  {
+                    key: 'classification',
+                    label: (
+                      <FormattedMessage
+                        id='pages.contact.classification'
+                        defaultMessage='Classification'
+                      />
+                    ),
+                    value: formatClassificationValues(classValues),
+                  },
+                  {
+                    key: 'shortName',
+                    label: (
+                      <FormattedMessage
+                        id='pages.contact.shortName'
+                        defaultMessage='Short name for contact'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo['common:shortName']} />,
+                    isEmpty: !hasMultiLangContent(dataInfo['common:shortName']),
+                    alwaysShow: true,
+                    span: 'full',
+                  },
+                  {
+                    key: 'name',
+                    label: (
+                      <FormattedMessage id='pages.contact.name' defaultMessage='Name of contact' />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo['common:name']} />,
+                    isEmpty: !hasMultiLangContent(dataInfo['common:name']),
+                    alwaysShow: true,
+                    span: 'full',
+                  },
+                  {
+                    key: 'telephone',
+                    label: (
+                      <FormattedMessage id='pages.contact.telephone' defaultMessage='Telephone' />
+                    ),
+                    value: dataInfo.telephone || '-',
+                  },
+                  {
+                    key: 'telefax',
+                    label: <FormattedMessage id='pages.contact.telefax' defaultMessage='Telefax' />,
+                    value: dataInfo.telefax || '-',
+                  },
+                  {
+                    key: 'email',
+                    label: <FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />,
+                    value: dataInfo.email || '-',
+                  },
+                  {
+                    key: 'www',
+                    label: (
+                      <FormattedMessage
+                        id='pages.contact.WWWAddress'
+                        defaultMessage='WWW-Address'
+                      />
+                    ),
+                    value: dataInfo.WWWAddress || '-',
+                    span: 'md',
+                  },
+                  {
+                    key: 'address',
+                    label: (
+                      <FormattedMessage
+                        id='pages.contact.contactAddress'
+                        defaultMessage='Contact address'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo.contactAddress} />,
+                    isEmpty: !hasMultiLangContent(dataInfo.contactAddress),
+                    span: 'full',
+                  },
+                  {
+                    key: 'centralContactPoint',
+                    label: (
+                      <FormattedMessage
+                        id='pages.contact.centralContactPoint'
+                        defaultMessage='Central contact point'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo.centralContactPoint} />,
+                    isEmpty: !hasMultiLangContent(dataInfo.centralContactPoint),
+                    span: 'full',
+                  },
+                  {
+                    key: 'comment',
+                    label: (
+                      <FormattedMessage
+                        id='pages.contact.contactDescriptionOrComment'
+                        defaultMessage='Contact description or comment'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo.contactDescriptionOrComment} />,
+                    isEmpty: !hasMultiLangContent(dataInfo.contactDescriptionOrComment),
+                    span: 'full',
+                  },
+                  {
+                    key: 'refContact',
+                    label: (
+                      <FormattedMessage
+                        id='pages.contact.referenceToContact'
+                        defaultMessage='Belongs to:'
+                      />
+                    ),
+                    value: <ReferenceViewValue value={dataInfo.referenceToContact} />,
+                    isEmpty: !dataInfo.referenceToContact?.['@refObjectId'],
+                  },
+                  {
+                    key: 'refLogo',
+                    label: (
+                      <FormattedMessage
+                        id='pages.contact.referenceToLogo'
+                        defaultMessage='Logo of organisation or source'
+                      />
+                    ),
+                    value: <ReferenceViewValue value={dataInfo.referenceToLogo} />,
+                    isEmpty: !dataInfo.referenceToLogo?.['@refObjectId'],
+                  },
+                ]}
+              />
             </FormSectionCard>
           ),
         },

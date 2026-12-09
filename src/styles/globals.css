@@ -153,14 +153,101 @@ html {
   color-scheme: light;
 }
 
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
 body {
   min-height: 100vh;
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
 ::selection {
   background: color-mix(in oklch, var(--primary) 22%, transparent);
+}
+
+/* React Flow theme integration (TianGong + ATLAS, Light + Dark) */
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+:root .react-flow {
+  color-scheme: light;
+  --xy-background-color: var(--background);
+  background-color: var(--background);
+}
+
+:root.dark .react-flow {
+  color-scheme: dark;
+}
+
+:root .react-flow__node-processNode {
+  height: auto !important;
+}
+
+:root .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+}
+
+:root .react-flow__controls-button {
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  fill: currentColor;
+}
+
+:root .react-flow__controls-button:hover {
+  background: var(--muted);
+}
+
+:root .react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+:root .react-flow__minimap {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+}
+
+:root .react-flow__minimap-mask {
+  fill: color-mix(in oklch, var(--muted) 70%, transparent);
+}
+
+:root .react-flow__minimap-node {
+  fill: var(--border);
+  stroke: none;
+}
+
+:root .react-flow__background-pattern {
+  fill: color-mix(in oklch, var(--muted-foreground) 32%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

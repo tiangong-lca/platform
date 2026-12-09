@@ -43,7 +43,7 @@ export function SelectContent({
         position={position}
         sideOffset={4}
         className={cn(
-          'bg-popover text-popover-foreground border-border z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-lg border shadow-md',
+          'bg-popover text-popover-foreground border-border z-50 max-h-72 min-w-[8rem] overscroll-contain overflow-hidden rounded-lg border shadow-md',
           className,
         )}
         {...props}

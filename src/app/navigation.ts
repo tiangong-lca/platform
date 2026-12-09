@@ -68,6 +68,10 @@ export function extractActiveScope(pathname: string): DataScopeKey | null {
     : null;
 }
 
+export function resolveActiveScope(pathname: string): DataScopeKey {
+  return extractActiveScope(pathname) ?? 'mydata';
+}
+
 export function extractActiveDatasetObject(pathname: string): DatasetObjectKey | null {
   const segments = pathname.replace(/^\/+/, '').split('/');
   if (!ALL_DATA_SCOPE_KEYS.includes(segments[0] as DataScopeKey)) {

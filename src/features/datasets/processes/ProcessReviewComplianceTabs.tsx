@@ -9,6 +9,7 @@ import {
   type TidasReferenceValue,
 } from '@/components/shared/ReferencePickerField';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -75,13 +76,13 @@ function OptionSelectField({
   const intl = useIntl();
   return (
     <div className='space-y-1.5'>
-      <label className='text-foreground text-xs font-medium'>{label}</label>
+      <Label className='text-xs'>{label}</Label>
       <Select
         value={value || '__empty__'}
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
         disabled={disabled}
       >
-        <SelectTrigger className='h-8 text-xs'>
+        <SelectTrigger className='h-9 text-xs'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

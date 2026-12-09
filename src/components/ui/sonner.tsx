@@ -15,7 +15,8 @@ export function AppToaster({ theme }: { theme: 'light' | 'dark' }) {
 
   return (
     <SonnerToaster
-      position='top-center'
+      position='top-right'
+      offset={{ top: 64, right: 16 }}
       theme={theme}
       richColors
       closeButton

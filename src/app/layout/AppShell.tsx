@@ -1,28 +1,30 @@
 import {
   ArrowLeftRight,
+  Blocks,
   BookOpen,
-  Boxes,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   Database,
-  FileText,
+  FolderKanban,
   GitBranch,
   Globe,
   HelpCircle,
-  Layers,
   LogOut,
   Menu,
   Moon,
-  Scale,
+  Paperclip,
+  Repeat2,
+  Route,
   Settings,
+  Share2,
   SlidersHorizontal,
   Sun,
   User,
   Users,
-  Workflow,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 
@@ -55,6 +57,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { ActionTooltip } from '@/components/ui/tooltip';
 import { LcaTaskCenterDrawer } from '@/features/shell-widgets/LcaTaskCenterDrawer';
 import { NotificationDrawer } from '@/features/shell-widgets/NotificationDrawer';
 import { cn } from '@/lib/cn';
@@ -62,14 +65,14 @@ import { LOCALE_REGISTRY } from '@/services/general/localeRegistry';
 import { LOGIN_PATH } from '@/services/general/publicRoutePolicy';
 import { getDocumentationUrl } from '@/services/general/runtimeLocale';
 
-const OBJECT_ICONS: Record<DatasetObjectKey, ReactNode> = {
-  models: <Workflow className='size-4' />,
-  processes: <GitBranch className='size-4' />,
-  flows: <Layers className='size-4' />,
-  flowproperties: <SlidersHorizontal className='size-4' />,
-  unitgroups: <Scale className='size-4' />,
-  sources: <FileText className='size-4' />,
-  contacts: <Users className='size-4' />,
+const OBJECT_ICON_COMPONENTS: Record<DatasetObjectKey, typeof Blocks> = {
+  models: Blocks,
+  processes: Share2,
+  flows: Route,
+  flowproperties: SlidersHorizontal,
+  unitgroups: Repeat2,
+  sources: Paperclip,
+  contacts: Users,
 };
 
 function SidebarLinks({
@@ -93,79 +96,102 @@ function SidebarLinks({
   return (
     <nav
       aria-label={intl.formatMessage({ id: 'menu.tgdata', defaultMessage: 'Open Data' })}
-      className='flex flex-col gap-1'
+      className='flex flex-col gap-0.5'
     >
       {primaryItems.map((item) => {
         const isActive = activeObject === item.key;
         const label = intl.formatMessage({ id: item.labelId, defaultMessage: item.defaultLabel });
-        return (
+        const Icon = OBJECT_ICON_COMPONENTS[item.key];
+        const link = (
           <Link
             key={item.key}
             to={buildObjectNavigationPath(scope, item.key, search)}
             onClick={onSelect}
             aria-current={isActive ? 'page' : undefined}
-            title={collapsed ? label : undefined}
             className={cn(
-              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors',
+              'relative flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
               isActive
-                ? 'bg-primary-subtle text-primary'
-                : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                ? 'bg-primary-subtle text-primary before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full'
+                : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
               collapsed && 'justify-center px-2',
             )}
           >
-            {OBJECT_ICONS[item.key]}
+            <Icon className='size-4 shrink-0' />
             {!collapsed && <span className='truncate'>{label}</span>}
           </Link>
         );
+        return collapsed ? (
+          <ActionTooltip key={item.key} label={label} side='right'>
+            {link}
+          </ActionTooltip>
+        ) : (
+          link
+        );
       })}
 
-      <div className='mt-3 flex flex-col gap-1'>
-        {!collapsed ? (
+      <div className='mt-1 flex flex-col gap-0.5'>
+        {!collapsed && (
           <button
             type='button'
             aria-expanded={supportingOpen}
             onClick={() => setSupportingOpen((prev) => !prev)}
-            className='text-muted-foreground hover:text-foreground flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-semibold tracking-wider uppercase'
+            className='text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors'
           >
-            <span className='flex items-center gap-2'>
-              <Boxes className='size-3.5' />
+            <span className='flex items-center gap-2.5'>
+              <FolderKanban className='size-4 shrink-0' />
               <FormattedMessage id='menu.supportingData' defaultMessage='Supporting Data' />
             </span>
             <ChevronDown
-              className={cn('size-3.5 transition-transform', !supportingOpen && '-rotate-90')}
+              className={cn(
+                'size-4 shrink-0 transition-transform',
+                !supportingOpen && '-rotate-90',
+              )}
             />
           </button>
-        ) : (
-          <div className='bg-sidebar-border mx-2 my-1 h-px' />
         )}
 
-        {(collapsed || supportingOpen) &&
-          supportingItems.map((item) => {
-            const isActive = activeObject === item.key;
-            const label = intl.formatMessage({
-              id: item.labelId,
-              defaultMessage: item.defaultLabel,
-            });
-            return (
-              <Link
-                key={item.key}
-                to={buildObjectNavigationPath(scope, item.key, search)}
-                onClick={onSelect}
-                aria-current={isActive ? 'page' : undefined}
-                title={collapsed ? label : undefined}
-                className={cn(
-                  'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors',
-                  isActive
-                    ? 'bg-primary-subtle text-primary font-medium'
-                    : 'text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                  collapsed && 'justify-center px-2',
-                )}
-              >
-                {OBJECT_ICONS[item.key]}
-                {!collapsed && <span className='truncate'>{label}</span>}
-              </Link>
-            );
-          })}
+        {(collapsed || supportingOpen) && (
+          <div
+            className={cn(
+              'flex flex-col gap-0.5',
+              !collapsed && 'border-sidebar-border/80 ml-5 border-l pl-2.5',
+            )}
+          >
+            {supportingItems.map((item) => {
+              const isActive = activeObject === item.key;
+              const label = intl.formatMessage({
+                id: item.labelId,
+                defaultMessage: item.defaultLabel,
+              });
+              const Icon = OBJECT_ICON_COMPONENTS[item.key];
+              const link = (
+                <Link
+                  key={item.key}
+                  to={buildObjectNavigationPath(scope, item.key, search)}
+                  onClick={onSelect}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'relative flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                    isActive
+                      ? 'bg-primary-subtle text-primary before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full'
+                      : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                    collapsed && 'justify-center px-2',
+                  )}
+                >
+                  <Icon className='size-4 shrink-0' />
+                  {!collapsed && <span className='truncate'>{label}</span>}
+                </Link>
+              );
+              return collapsed ? (
+                <ActionTooltip key={item.key} label={label} side='right'>
+                  {link}
+                </ActionTooltip>
+              ) : (
+                link
+              );
+            })}
+          </div>
+        )}
       </div>
     </nav>
   );
@@ -173,13 +199,13 @@ function SidebarLinks({
 
 function topNavLinkClass(isActive: boolean, isAtlas: boolean): string {
   return cn(
-    'flex h-14 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-medium transition-colors',
+    'flex h-14 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors 2xl:px-3 2xl:text-sm',
     isActive
       ? isAtlas
         ? 'border-[#e8bc47] text-white'
         : 'border-primary text-primary'
       : isAtlas
-        ? 'text-white/70 hover:text-white'
+        ? 'text-white/75 hover:text-white'
         : 'text-muted-foreground hover:text-foreground',
   );
 }
@@ -224,6 +250,12 @@ export function AppShell() {
 
   return (
     <div className='bg-background text-foreground flex min-h-screen flex-col'>
+      <a
+        href='#main-content'
+        className='bg-background text-foreground focus:ring-ring sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:border focus:px-3 focus:py-1.5 focus:text-sm focus:shadow-md focus:ring-2'
+      >
+        <FormattedMessage id='pages.shell.skipToContent' defaultMessage='Skip to main content' />
+      </a>
       <LCIACacheMonitor />
       <ClassificationCacheMonitor />
       <LocationCacheMonitor />
@@ -234,13 +266,13 @@ export function AppShell() {
           'app-shell-header border-border bg-background/95 sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b px-4 backdrop-blur-sm',
         )}
       >
-        <div className='flex min-w-0 items-center gap-4'>
+        <div className='flex min-w-0 flex-1 items-center gap-3 overflow-hidden'>
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <SheetTrigger asChild>
               <Button
                 variant='ghost'
                 size='icon-sm'
-                className='tg-pro-layout-mobile-menu-action lg:hidden'
+                className='tg-pro-layout-mobile-menu-action shrink-0 xl:hidden'
                 aria-label={intl.formatMessage({
                   id: 'app.setting.navigationmode',
                   defaultMessage: 'Navigation Mode',
@@ -270,6 +302,42 @@ export function AppShell() {
                       <FormattedMessage id={scope.labelId} defaultMessage={scope.defaultLabel} />
                     </Link>
                   ))}
+                  {showDataManagerLinks && (
+                    <>
+                      <Link
+                        to='/data-processing'
+                        onClick={() => setMobileNavOpen(false)}
+                        className={cn(
+                          'flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium',
+                          location.pathname === '/data-processing'
+                            ? 'bg-primary-subtle text-primary'
+                            : 'hover:bg-muted',
+                        )}
+                      >
+                        <Database className='size-4 shrink-0' />
+                        <FormattedMessage
+                          id='menu.dataProcessing'
+                          defaultMessage='Data Processing'
+                        />
+                      </Link>
+                      <Link
+                        to='/dataset-display-settings'
+                        onClick={() => setMobileNavOpen(false)}
+                        className={cn(
+                          'flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium',
+                          location.pathname === '/dataset-display-settings'
+                            ? 'bg-primary-subtle text-primary'
+                            : 'hover:bg-muted',
+                        )}
+                      >
+                        <Settings className='size-4 shrink-0' />
+                        <FormattedMessage
+                          id='menu.datasetDisplaySettings'
+                          defaultMessage='Display settings'
+                        />
+                      </Link>
+                    </>
+                  )}
                 </div>
                 {activeScope && (
                   <SidebarLinks
@@ -288,8 +356,16 @@ export function AppShell() {
             to='/welcome'
             className='tg-global-header-logo flex shrink-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2'
           >
-            <img src={brandTheme.logo} alt={appTitle} className='h-7 w-7 object-contain' />
-            <span className='font-heading text-base font-semibold tracking-tight'>{appTitle}</span>
+            <img
+              src={brandTheme.logo}
+              alt={appTitle}
+              width={28}
+              height={28}
+              className='h-7 w-7 object-contain'
+            />
+            <span className='font-heading text-base font-semibold tracking-tight whitespace-nowrap'>
+              {appTitle}
+            </span>
           </Link>
 
           <nav
@@ -297,7 +373,7 @@ export function AppShell() {
               id: 'app.setting.navigationmode',
               defaultMessage: 'Navigation Mode',
             })}
-            className='hidden items-center gap-1 lg:flex'
+            className='hidden min-w-0 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] xl:flex'
           >
             {visibleScopes.map((scope) => {
               const isActive = activeScope === scope.key;
@@ -332,18 +408,25 @@ export function AppShell() {
         </div>
 
         <div className='flex shrink-0 items-center gap-1'>
-          <Button
-            variant='ghost'
-            size='icon-sm'
-            data-testid='app-shell-theme-toggle'
-            onClick={toggleDarkMode}
-            aria-label={intl.formatMessage({
-              id: 'app.setting.pagestyle',
-              defaultMessage: 'Page style setting',
+          <ActionTooltip
+            label={intl.formatMessage({
+              id: 'pages.theme.toggleDarkMode',
+              defaultMessage: 'Toggle dark mode',
             })}
           >
-            {isDarkMode ? <Sun className='size-4' /> : <Moon className='size-4' />}
-          </Button>
+            <Button
+              variant='ghost'
+              size='icon-sm'
+              data-testid='app-shell-theme-toggle'
+              onClick={toggleDarkMode}
+              aria-label={intl.formatMessage({
+                id: 'app.setting.pagestyle',
+                defaultMessage: 'Page style setting',
+              })}
+            >
+              {isDarkMode ? <Sun className='size-4' /> : <Moon className='size-4' />}
+            </Button>
+          </ActionTooltip>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -446,7 +529,7 @@ export function AppShell() {
                   <FormattedMessage id='menu.account.team' defaultMessage='My Team' />
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => navigate('/review')}>
-                  <FileText className='size-4' />
+                  <ClipboardCheck className='size-4' />
                   <FormattedMessage id='menu.review' defaultMessage='Review Management' />
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => navigate('/data-transfer')}>
@@ -490,33 +573,61 @@ export function AppShell() {
               collapsed={sidebarCollapsed}
             />
             <div className='border-sidebar-border mt-4 border-t pt-2'>
-              <Button
-                variant='ghost'
-                size='sm'
-                className={cn('w-full', sidebarCollapsed ? 'justify-center px-0' : 'justify-start')}
-                aria-expanded={!sidebarCollapsed}
-                aria-label={intl.formatMessage({
-                  id: 'app.setting.navigationmode',
-                  defaultMessage: 'Navigation Mode',
-                })}
-                onClick={() => setSidebarCollapsed((prev) => !prev)}
+              <ActionTooltip
+                side='right'
+                label={
+                  sidebarCollapsed
+                    ? intl.formatMessage({
+                        id: 'pages.sidebar.expand',
+                        defaultMessage: 'Expand sidebar',
+                      })
+                    : intl.formatMessage({
+                        id: 'pages.sidebar.collapse',
+                        defaultMessage: 'Collapse sidebar',
+                      })
+                }
               >
-                {sidebarCollapsed ? (
-                  <ChevronRight className='size-4' />
-                ) : (
-                  <>
-                    <ChevronLeft className='size-4' />
-                    <span className='text-xs'>
-                      <FormattedMessage id='app.settings.close' defaultMessage='Close' />
-                    </span>
-                  </>
-                )}
-              </Button>
+                <Button
+                  variant='ghost'
+                  size='sm'
+                  className={cn(
+                    'w-full',
+                    sidebarCollapsed ? 'justify-center px-0' : 'justify-start',
+                  )}
+                  aria-expanded={!sidebarCollapsed}
+                  aria-label={
+                    sidebarCollapsed
+                      ? intl.formatMessage({
+                          id: 'pages.sidebar.expand',
+                          defaultMessage: 'Expand sidebar',
+                        })
+                      : intl.formatMessage({
+                          id: 'pages.sidebar.collapse',
+                          defaultMessage: 'Collapse sidebar',
+                        })
+                  }
+                  onClick={() => setSidebarCollapsed((prev) => !prev)}
+                >
+                  {sidebarCollapsed ? (
+                    <ChevronRight className='size-4' />
+                  ) : (
+                    <>
+                      <ChevronLeft className='size-4' />
+                      <span className='text-sm'>
+                        <FormattedMessage
+                          id='pages.sidebar.collapse'
+                          defaultMessage='Collapse sidebar'
+                        />
+                      </span>
+                    </>
+                  )}
+                </Button>
+              </ActionTooltip>
             </div>
           </aside>
         )}
 
-        <main className='min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8'>
+        <main id='main-content' className='min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8'>
           <Outlet />
         </main>
       </div>

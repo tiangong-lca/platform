@@ -1,16 +1,16 @@
 import {
   ArrowRight,
+  Blocks,
   BookOpen,
   Building2,
   Database,
   FolderOpen,
-  GitBranch,
   Globe,
-  Layers,
   RefreshCw,
+  Route,
+  Share2,
   User,
   Users,
-  Workflow,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -542,6 +542,8 @@ export function WelcomePage() {
                 id: 'pages.welcome.overview.tidas.imageAlt',
                 defaultMessage: 'TIDAS data system architecture diagram',
               })}
+              width={1200}
+              height={675}
               aria-describedby={hasTidasImageFallback ? 'welcome-tidas-image-language' : undefined}
               className='w-full rounded-lg border'
             />
@@ -607,7 +609,7 @@ export function WelcomePage() {
 
             <Card className='justify-between'>
               <CardHeader>
-                <Workflow className='text-primary mb-2 size-5' />
+                <Blocks className='text-primary mb-2 size-5' />
                 <CardTitle>{copy.modelTitle}</CardTitle>
                 <CardDescription>{copy.modelDescription}</CardDescription>
               </CardHeader>
@@ -655,7 +657,7 @@ export function WelcomePage() {
           {[
             {
               key: 'processes',
-              icon: <GitBranch className='text-primary size-4' />,
+              icon: <Share2 className='text-primary size-4' />,
               label: intl.formatMessage({
                 id: 'pages.welcome.overview.metrics.unitProcessesAndInventories',
                 defaultMessage: 'Unit Processes & Inventories',
@@ -673,7 +675,7 @@ export function WelcomePage() {
             },
             {
               key: 'products',
-              icon: <Layers className='text-primary size-4' />,
+              icon: <Route className='text-primary size-4' />,
               label: intl.formatMessage({
                 id: 'pages.welcome.overview.metrics.products',
                 defaultMessage: 'Products',
@@ -700,10 +702,10 @@ export function WelcomePage() {
               onClick: () => setDataModalOpen(true),
             },
           ].map((metric) => (
-            <Card key={metric.key}>
-              <CardContent className='flex flex-col gap-1 pt-5'>
-                <div className='flex items-center gap-2 text-xs font-medium'>
-                  {metric.icon}
+            <Card key={metric.key} className='h-full py-4'>
+              <CardContent className='flex h-full flex-col justify-between gap-3'>
+                <div className='flex items-start gap-2 text-xs leading-snug font-medium'>
+                  <span className='mt-0.5 shrink-0'>{metric.icon}</span>
                   {metric.onClick ? (
                     <button
                       type='button'
@@ -750,7 +752,7 @@ export function WelcomePage() {
             </Button>
             <Button variant='ghost' asChild>
               <Link to='/tgdata/models'>
-                <Workflow className='size-4' />
+                <Blocks className='size-4' />
                 <FormattedMessage id='menu.tgdata' defaultMessage='Open Data' />
               </Link>
             </Button>
@@ -760,7 +762,7 @@ export function WelcomePage() {
         <section className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
           <Card>
             <CardHeader>
-              <Workflow className='text-primary mb-1 size-5' />
+              <Blocks className='text-primary mb-1 size-5' />
               <CardTitle>
                 <FormattedMessage id='menu.tgdata.models' defaultMessage='Models' />
               </CardTitle>
@@ -775,7 +777,7 @@ export function WelcomePage() {
 
           <Card>
             <CardHeader>
-              <GitBranch className='text-primary mb-1 size-5' />
+              <Share2 className='text-primary mb-1 size-5' />
               <CardTitle>
                 <FormattedMessage id='menu.tgdata.processes' defaultMessage='Processes' />
               </CardTitle>
@@ -790,7 +792,7 @@ export function WelcomePage() {
 
           <Card>
             <CardHeader>
-              <Layers className='text-primary mb-1 size-5' />
+              <Route className='text-primary mb-1 size-5' />
               <CardTitle>
                 <FormattedMessage id='menu.tgdata.flows' defaultMessage='Flows' />
               </CardTitle>

@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -30,6 +31,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ActionTooltip } from '@/components/ui/tooltip';
 import {
   getFreshUserMetadata,
   updateDataNotificationTime,
@@ -322,47 +324,46 @@ export function NotificationDrawer() {
   const dataTotalPages = Math.max(1, Math.ceil(dataTotal / 10));
   const issueTotalPages = Math.max(1, Math.ceil(issueTotal / 10));
 
+  const notifTitle = intl.formatMessage({
+    id: 'notification.title',
+    defaultMessage: 'Notification Center',
+  });
+
   return (
     <>
-      <Button
-        variant='ghost'
-        size='icon-sm'
-        className='relative'
-        aria-label={intl.formatMessage({
-          id: 'notification.title',
-          defaultMessage: 'Notification Center',
-        })}
-        title={intl.formatMessage({
-          id: 'notification.title',
-          defaultMessage: 'Notification Center',
-        })}
-        onClick={() => {
-          tabsViewedRef.current = { team: false, data: false, issue: false };
-          setActiveTab('team');
-          setOpen(true);
-        }}
-      >
-        <Bell className='size-4' />
-        {unreadCounts.total > 0 && (
-          <span
-            data-testid='notification-unread-badge'
-            className='bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold'
-          >
-            {unreadCounts.total}
-          </span>
-        )}
-      </Button>
+      <ActionTooltip label={notifTitle}>
+        <Button
+          variant='ghost'
+          size='icon-sm'
+          className='relative'
+          aria-label={notifTitle}
+          onClick={() => {
+            tabsViewedRef.current = { team: false, data: false, issue: false };
+            setActiveTab('team');
+            setOpen(true);
+          }}
+        >
+          <Bell className='size-4' />
+          {unreadCounts.total > 0 && (
+            <span
+              data-testid='notification-unread-badge'
+              className='bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold'
+            >
+              {unreadCounts.total}
+            </span>
+          )}
+        </Button>
+      </ActionTooltip>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className='max-h-[85vh] max-w-4xl overflow-y-auto'>
-          <DialogHeader>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          side='right'
+          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+          className='flex w-full flex-col gap-0 p-0 sm:max-w-xl'
+        >
+          <SheetHeader className='border-border border-b px-6 py-4'>
             <div className='flex flex-wrap items-center justify-between gap-2 pr-8'>
-              <DialogTitle>
-                {intl.formatMessage({
-                  id: 'notification.title',
-                  defaultMessage: 'Notification Center',
-                })}
-              </DialogTitle>
+              <SheetTitle>{notifTitle}</SheetTitle>
               <Select
                 value={String(timeFilter)}
                 onValueChange={(value) => setTimeFilter(Number(value))}
@@ -398,420 +399,435 @@ export function NotificationDrawer() {
                 </SelectContent>
               </Select>
             </div>
-          </DialogHeader>
+          </SheetHeader>
 
-          <Tabs
-            value={activeTab}
-            onValueChange={(value) => setActiveTab(value as NotificationTabKey)}
-          >
-            <TabsList className='flex-wrap'>
-              <TabsTrigger value='team' className='gap-1.5'>
-                <span>
-                  {intl.formatMessage({
-                    id: 'notification.tabs.team',
-                    defaultMessage: 'Team Notifications',
-                  })}
-                </span>
-                {unreadCounts.team > 0 && <Badge variant='destructive'>{unreadCounts.team}</Badge>}
-              </TabsTrigger>
-              <TabsTrigger value='data' className='gap-1.5'>
-                <span>
-                  {intl.formatMessage({
-                    id: 'notification.tabs.data',
-                    defaultMessage: 'Data Notifications',
-                  })}
-                </span>
-                {unreadCounts.data > 0 && <Badge variant='destructive'>{unreadCounts.data}</Badge>}
-              </TabsTrigger>
-              <TabsTrigger value='issue' className='gap-1.5'>
-                <span>
-                  {intl.formatMessage({
-                    id: 'notification.tabs.issue',
-                    defaultMessage: 'Issue Notifications',
-                  })}
-                </span>
-                {unreadCounts.issue > 0 && (
-                  <Badge variant='destructive'>{unreadCounts.issue}</Badge>
-                )}
-              </TabsTrigger>
-            </TabsList>
+          <div className='flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-4'>
+            <Tabs
+              value={activeTab}
+              onValueChange={(value) => setActiveTab(value as NotificationTabKey)}
+            >
+              <TabsList className='flex-wrap'>
+                <TabsTrigger value='team' className='gap-1.5'>
+                  <span>
+                    {intl.formatMessage({
+                      id: 'notification.tabs.team',
+                      defaultMessage: 'Team Notifications',
+                    })}
+                  </span>
+                  {unreadCounts.team > 0 && (
+                    <Badge variant='destructive'>{unreadCounts.team}</Badge>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value='data' className='gap-1.5'>
+                  <span>
+                    {intl.formatMessage({
+                      id: 'notification.tabs.data',
+                      defaultMessage: 'Data Notifications',
+                    })}
+                  </span>
+                  {unreadCounts.data > 0 && (
+                    <Badge variant='destructive'>{unreadCounts.data}</Badge>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value='issue' className='gap-1.5'>
+                  <span>
+                    {intl.formatMessage({
+                      id: 'notification.tabs.issue',
+                      defaultMessage: 'Issue Notifications',
+                    })}
+                  </span>
+                  {unreadCounts.issue > 0 && (
+                    <Badge variant='destructive'>{unreadCounts.issue}</Badge>
+                  )}
+                </TabsTrigger>
+              </TabsList>
 
-            <TabsContent value='team' className='mt-3 flex flex-col gap-3'>
-              <p className='text-muted-foreground text-xs'>
-                {intl.formatMessage({
-                  id: 'notification.source.team',
-                  defaultMessage: 'Notifications from team invitations.',
-                })}
-              </p>
-              {teamLoading ? (
-                <Skeleton className='h-28 w-full' />
-              ) : (
-                <div className='rounded-lg border'>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'teams.notifications.teamName',
-                            defaultMessage: 'Team Name',
-                          })}
-                        </TableHead>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'teams.notifications.status',
-                            defaultMessage: 'Status',
-                          })}
-                        </TableHead>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'teams.members.actions',
-                            defaultMessage: 'Actions',
-                          })}
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {teamRows.length === 0 ? (
+              <TabsContent value='team' className='mt-3 flex flex-col gap-3'>
+                <p className='text-muted-foreground text-xs'>
+                  {intl.formatMessage({
+                    id: 'notification.source.team',
+                    defaultMessage: 'Notifications from team invitations.',
+                  })}
+                </p>
+                {teamLoading ? (
+                  <Skeleton className='h-28 w-full' />
+                ) : (
+                  <div className='rounded-lg border'>
+                    <Table>
+                      <TableHeader>
                         <TableRow>
-                          <TableCell colSpan={3} className='text-muted-foreground h-16 text-center'>
-                            -
-                          </TableCell>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'teams.notifications.teamName',
+                              defaultMessage: 'Team Name',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'teams.notifications.status',
+                              defaultMessage: 'Status',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'teams.members.actions',
+                              defaultMessage: 'Actions',
+                            })}
+                          </TableHead>
                         </TableRow>
-                      ) : (
-                        teamRows.map((row) => (
-                          <TableRow key={row.teamId}>
-                            <TableCell>{row.teamTitle}</TableCell>
-                            <TableCell>
-                              <Badge variant='outline'>{row.role}</Badge>
-                            </TableCell>
-                            <TableCell>
-                              {row.role === 'is_invited' && (
-                                <div className='flex items-center gap-1.5'>
-                                  <Button
-                                    size='sm'
-                                    disabled={actionLoading !== null}
-                                    onClick={() => void handleInvitationAction(row, 'accept')}
-                                  >
-                                    {intl.formatMessage({
-                                      id: 'teams.notification.team.invite.accept',
-                                      defaultMessage: 'Accept',
-                                    })}
-                                  </Button>
-                                  <Button
-                                    size='sm'
-                                    variant='outline'
-                                    disabled={actionLoading !== null}
-                                    onClick={() => void handleInvitationAction(row, 'reject')}
-                                  >
-                                    {intl.formatMessage({
-                                      id: 'teams.notification.team.invite.reject',
-                                      defaultMessage: 'Reject',
-                                    })}
-                                  </Button>
-                                </div>
-                              )}
+                      </TableHeader>
+                      <TableBody>
+                        {teamRows.length === 0 ? (
+                          <TableRow>
+                            <TableCell
+                              colSpan={3}
+                              className='text-muted-foreground h-16 text-center'
+                            >
+                              -
                             </TableCell>
                           </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </TabsContent>
+                        ) : (
+                          teamRows.map((row) => (
+                            <TableRow key={row.teamId}>
+                              <TableCell>{row.teamTitle}</TableCell>
+                              <TableCell>
+                                <Badge variant='outline'>{row.role}</Badge>
+                              </TableCell>
+                              <TableCell>
+                                {row.role === 'is_invited' && (
+                                  <div className='flex items-center gap-1.5'>
+                                    <Button
+                                      size='sm'
+                                      disabled={actionLoading !== null}
+                                      onClick={() => void handleInvitationAction(row, 'accept')}
+                                    >
+                                      {intl.formatMessage({
+                                        id: 'teams.notification.team.invite.accept',
+                                        defaultMessage: 'Accept',
+                                      })}
+                                    </Button>
+                                    <Button
+                                      size='sm'
+                                      variant='outline'
+                                      disabled={actionLoading !== null}
+                                      onClick={() => void handleInvitationAction(row, 'reject')}
+                                    >
+                                      {intl.formatMessage({
+                                        id: 'teams.notification.team.invite.reject',
+                                        defaultMessage: 'Reject',
+                                      })}
+                                    </Button>
+                                  </div>
+                                )}
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </TabsContent>
 
-            <TabsContent value='data' className='mt-3 flex flex-col gap-3'>
-              <p className='text-muted-foreground text-xs'>
-                {intl.formatMessage({
-                  id: 'notification.source.data',
-                  defaultMessage: 'Status changes from review workflows for data you submitted.',
-                })}
-              </p>
-              {dataLoading ? (
-                <Skeleton className='h-28 w-full' />
-              ) : (
-                <div className='rounded-lg border'>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'pages.review.table.name',
-                            defaultMessage: 'Name',
-                          })}
-                        </TableHead>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'pages.review.table.teamName',
-                            defaultMessage: 'Team',
-                          })}
-                        </TableHead>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'pages.review.table.status',
-                            defaultMessage: 'Status',
-                          })}
-                        </TableHead>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'pages.review.table.modifiedAt',
-                            defaultMessage: 'Modified at',
-                          })}
-                        </TableHead>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'pages.review.table.actions',
-                            defaultMessage: 'Actions',
-                          })}
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {dataRows.length === 0 ? (
+              <TabsContent value='data' className='mt-3 flex flex-col gap-3'>
+                <p className='text-muted-foreground text-xs'>
+                  {intl.formatMessage({
+                    id: 'notification.source.data',
+                    defaultMessage: 'Status changes from review workflows for data you submitted.',
+                  })}
+                </p>
+                {dataLoading ? (
+                  <Skeleton className='h-28 w-full' />
+                ) : (
+                  <div className='rounded-lg border'>
+                    <Table>
+                      <TableHeader>
                         <TableRow>
-                          <TableCell colSpan={5} className='text-muted-foreground h-16 text-center'>
-                            -
-                          </TableCell>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'pages.review.table.name',
+                              defaultMessage: 'Name',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'pages.review.table.teamName',
+                              defaultMessage: 'Team',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'pages.review.table.status',
+                              defaultMessage: 'Status',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'pages.review.table.modifiedAt',
+                              defaultMessage: 'Modified at',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'pages.review.table.actions',
+                              defaultMessage: 'Actions',
+                            })}
+                          </TableHead>
                         </TableRow>
-                      ) : (
-                        dataRows.map((record) => {
-                          const displayName =
-                            typeof record.name === 'object' && record.name !== null
-                              ? getLangText(record.name, getLang(intl.locale))
-                              : String(record.name ?? '-');
-                          return (
-                            <TableRow key={record.id}>
-                              <TableCell>{displayName}</TableCell>
-                              <TableCell>{record.teamName}</TableCell>
-                              <TableCell>
-                                <Badge
-                                  variant={
-                                    record.stateCode === -1
-                                      ? 'destructive'
-                                      : record.stateCode === 2
-                                        ? 'default'
-                                        : 'secondary'
-                                  }
-                                >
-                                  {record.stateCode === -1
-                                    ? intl.formatMessage({
-                                        id: 'pages.review.data.rejected',
-                                        defaultMessage: 'Rejected',
-                                      })
-                                    : record.stateCode === 1
+                      </TableHeader>
+                      <TableBody>
+                        {dataRows.length === 0 ? (
+                          <TableRow>
+                            <TableCell
+                              colSpan={5}
+                              className='text-muted-foreground h-16 text-center'
+                            >
+                              -
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          dataRows.map((record) => {
+                            const displayName =
+                              typeof record.name === 'object' && record.name !== null
+                                ? getLangText(record.name, getLang(intl.locale))
+                                : String(record.name ?? '-');
+                            return (
+                              <TableRow key={record.id}>
+                                <TableCell>{displayName}</TableCell>
+                                <TableCell>{record.teamName}</TableCell>
+                                <TableCell>
+                                  <Badge
+                                    variant={
+                                      record.stateCode === -1
+                                        ? 'destructive'
+                                        : record.stateCode === 2
+                                          ? 'default'
+                                          : 'secondary'
+                                    }
+                                  >
+                                    {record.stateCode === -1
                                       ? intl.formatMessage({
-                                          id: 'pages.review.data.assigned',
-                                          defaultMessage: 'Assigned',
+                                          id: 'pages.review.data.rejected',
+                                          defaultMessage: 'Rejected',
                                         })
-                                      : record.stateCode === 2
+                                      : record.stateCode === 1
                                         ? intl.formatMessage({
-                                            id: 'pages.review.data.approved',
-                                            defaultMessage: 'Approved',
+                                            id: 'pages.review.data.assigned',
+                                            defaultMessage: 'Assigned',
                                           })
-                                        : intl.formatMessage({
-                                            id: 'pages.review.data.empty',
-                                            defaultMessage: 'No information',
-                                          })}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className='text-xs tabular-nums'>
-                                {record.modifiedAt
-                                  ? formatLocaleDateTime(record.modifiedAt, intl.locale)
-                                  : '-'}
-                              </TableCell>
-                              <TableCell>
-                                {record.stateCode === -1 ? (
-                                  <Button
-                                    size='sm'
-                                    variant='link'
-                                    onClick={() => setRejectedRecord(record)}
-                                  >
-                                    {intl.formatMessage({
-                                      id: 'pages.review.table.view',
-                                      defaultMessage: 'View',
-                                    })}
-                                  </Button>
-                                ) : (
-                                  <Button
-                                    size='sm'
-                                    variant='link'
-                                    asChild
-                                    onClick={() => setOpen(false)}
-                                  >
-                                    <Link to={getNotificationDataRoute(record, 'view')}>
+                                        : record.stateCode === 2
+                                          ? intl.formatMessage({
+                                              id: 'pages.review.data.approved',
+                                              defaultMessage: 'Approved',
+                                            })
+                                          : intl.formatMessage({
+                                              id: 'pages.review.data.empty',
+                                              defaultMessage: 'No information',
+                                            })}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell className='text-xs tabular-nums'>
+                                  {record.modifiedAt
+                                    ? formatLocaleDateTime(record.modifiedAt, intl.locale)
+                                    : '-'}
+                                </TableCell>
+                                <TableCell>
+                                  {record.stateCode === -1 ? (
+                                    <Button
+                                      size='sm'
+                                      variant='link'
+                                      onClick={() => setRejectedRecord(record)}
+                                    >
                                       {intl.formatMessage({
                                         id: 'pages.review.table.view',
                                         defaultMessage: 'View',
                                       })}
-                                    </Link>
-                                  </Button>
-                                )}
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-              {dataTotalPages > 1 && (
-                <div className='flex items-center justify-end gap-2 text-xs'>
-                  <span>{`${dataPage} / ${dataTotalPages}`}</span>
-                  <Button
-                    size='icon-sm'
-                    variant='outline'
-                    disabled={dataPage <= 1}
-                    aria-label='Previous data page'
-                    onClick={() => void loadData(dataPage - 1)}
-                  >
-                    <ChevronLeft className='size-4' />
-                  </Button>
-                  <Button
-                    size='icon-sm'
-                    variant='outline'
-                    disabled={dataPage >= dataTotalPages}
-                    aria-label='Next data page'
-                    onClick={() => void loadData(dataPage + 1)}
-                  >
-                    <ChevronRight className='size-4' />
-                  </Button>
-                </div>
-              )}
-            </TabsContent>
+                                    </Button>
+                                  ) : (
+                                    <Button
+                                      size='sm'
+                                      variant='link'
+                                      asChild
+                                      onClick={() => setOpen(false)}
+                                    >
+                                      <Link to={getNotificationDataRoute(record, 'view')}>
+                                        {intl.formatMessage({
+                                          id: 'pages.review.table.view',
+                                          defaultMessage: 'View',
+                                        })}
+                                      </Link>
+                                    </Button>
+                                  )}
+                                </TableCell>
+                              </TableRow>
+                            );
+                          })
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+                {dataTotalPages > 1 && (
+                  <div className='flex items-center justify-end gap-2 text-xs'>
+                    <span>{`${dataPage} / ${dataTotalPages}`}</span>
+                    <Button
+                      size='icon-sm'
+                      variant='outline'
+                      disabled={dataPage <= 1}
+                      aria-label='Previous data page'
+                      onClick={() => void loadData(dataPage - 1)}
+                    >
+                      <ChevronLeft className='size-4' />
+                    </Button>
+                    <Button
+                      size='icon-sm'
+                      variant='outline'
+                      disabled={dataPage >= dataTotalPages}
+                      aria-label='Next data page'
+                      onClick={() => void loadData(dataPage + 1)}
+                    >
+                      <ChevronRight className='size-4' />
+                    </Button>
+                  </div>
+                )}
+              </TabsContent>
 
-            <TabsContent value='issue' className='mt-3 flex flex-col gap-3'>
-              <p className='text-muted-foreground text-xs'>
-                {intl.formatMessage({
-                  id: 'notification.source.issue',
-                  defaultMessage: 'Validation issue notifications reported by other users.',
-                })}
-              </p>
-              {issueLoading ? (
-                <Skeleton className='h-28 w-full' />
-              ) : (
-                <div className='rounded-lg border'>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'pages.validationIssues.table.datasetType',
-                            defaultMessage: 'Dataset type',
-                          })}
-                        </TableHead>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'pages.validationIssues.table.id',
-                            defaultMessage: 'ID',
-                          })}
-                        </TableHead>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'notifications.table.requestUser',
-                            defaultMessage: 'Requester',
-                          })}
-                        </TableHead>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'notifications.table.issue',
-                            defaultMessage: 'Issue',
-                          })}
-                        </TableHead>
-                        <TableHead>
-                          {intl.formatMessage({
-                            id: 'pages.review.table.actions',
-                            defaultMessage: 'Actions',
-                          })}
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {issueRows.length === 0 ? (
+              <TabsContent value='issue' className='mt-3 flex flex-col gap-3'>
+                <p className='text-muted-foreground text-xs'>
+                  {intl.formatMessage({
+                    id: 'notification.source.issue',
+                    defaultMessage: 'Validation issue notifications reported by other users.',
+                  })}
+                </p>
+                {issueLoading ? (
+                  <Skeleton className='h-28 w-full' />
+                ) : (
+                  <div className='rounded-lg border'>
+                    <Table>
+                      <TableHeader>
                         <TableRow>
-                          <TableCell colSpan={5} className='text-muted-foreground h-16 text-center'>
-                            -
-                          </TableCell>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'pages.validationIssues.table.datasetType',
+                              defaultMessage: 'Dataset type',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'pages.validationIssues.table.id',
+                              defaultMessage: 'ID',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'notifications.table.requestUser',
+                              defaultMessage: 'Requester',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'notifications.table.issue',
+                              defaultMessage: 'Issue',
+                            })}
+                          </TableHead>
+                          <TableHead>
+                            {intl.formatMessage({
+                              id: 'pages.review.table.actions',
+                              defaultMessage: 'Actions',
+                            })}
+                          </TableHead>
                         </TableRow>
-                      ) : (
-                        issueRows.map((record) => {
-                          const safeLink = normalizeNotificationLink(record.link);
-                          const issueCodes = Array.isArray(record.json?.issueCodes)
-                            ? record.json.issueCodes.filter(
-                                (code): code is string =>
-                                  typeof code === 'string' && code.trim().length > 0,
-                              )
-                            : [];
-                          return (
-                            <TableRow key={record.id}>
-                              <TableCell>{record.datasetType}</TableCell>
-                              <TableCell className='font-mono text-xs'>
-                                {`${record.datasetId} @ ${record.datasetVersion}`}
-                              </TableCell>
-                              <TableCell>
-                                {record.senderName === '-'
-                                  ? intl.formatMessage({
-                                      id: 'notifications.validationIssue.unknownSender',
-                                      defaultMessage: 'A user',
-                                    })
-                                  : record.senderName}
-                              </TableCell>
-                              <TableCell className='text-xs'>
-                                {issueCodes.length > 0 ? issueCodes.join(', ') : '-'}
-                              </TableCell>
-                              <TableCell>
-                                {safeLink ? (
-                                  <Button
-                                    size='sm'
-                                    variant='link'
-                                    onClick={() =>
-                                      window.open(safeLink, '_blank', 'noopener,noreferrer')
-                                    }
-                                  >
-                                    {intl.formatMessage({
-                                      id: 'pages.review.table.view',
-                                      defaultMessage: 'View',
-                                    })}
-                                  </Button>
-                                ) : (
-                                  '-'
-                                )}
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-              {issueTotalPages > 1 && (
-                <div className='flex items-center justify-end gap-2 text-xs'>
-                  <span>{`${issuePage} / ${issueTotalPages}`}</span>
-                  <Button
-                    size='icon-sm'
-                    variant='outline'
-                    disabled={issuePage <= 1}
-                    aria-label='Previous issue page'
-                    onClick={() => void loadIssue(issuePage - 1)}
-                  >
-                    <ChevronLeft className='size-4' />
-                  </Button>
-                  <Button
-                    size='icon-sm'
-                    variant='outline'
-                    disabled={issuePage >= issueTotalPages}
-                    aria-label='Next issue page'
-                    onClick={() => void loadIssue(issuePage + 1)}
-                  >
-                    <ChevronRight className='size-4' />
-                  </Button>
-                </div>
-              )}
-            </TabsContent>
-          </Tabs>
-        </DialogContent>
-      </Dialog>
+                      </TableHeader>
+                      <TableBody>
+                        {issueRows.length === 0 ? (
+                          <TableRow>
+                            <TableCell
+                              colSpan={5}
+                              className='text-muted-foreground h-16 text-center'
+                            >
+                              -
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          issueRows.map((record) => {
+                            const safeLink = normalizeNotificationLink(record.link);
+                            const issueCodes = Array.isArray(record.json?.issueCodes)
+                              ? record.json.issueCodes.filter(
+                                  (code): code is string =>
+                                    typeof code === 'string' && code.trim().length > 0,
+                                )
+                              : [];
+                            return (
+                              <TableRow key={record.id}>
+                                <TableCell>{record.datasetType}</TableCell>
+                                <TableCell className='font-mono text-xs'>
+                                  {`${record.datasetId} @ ${record.datasetVersion}`}
+                                </TableCell>
+                                <TableCell>
+                                  {record.senderName === '-'
+                                    ? intl.formatMessage({
+                                        id: 'notifications.validationIssue.unknownSender',
+                                        defaultMessage: 'A user',
+                                      })
+                                    : record.senderName}
+                                </TableCell>
+                                <TableCell className='text-xs'>
+                                  {issueCodes.length > 0 ? issueCodes.join(', ') : '-'}
+                                </TableCell>
+                                <TableCell>
+                                  {safeLink ? (
+                                    <Button
+                                      size='sm'
+                                      variant='link'
+                                      onClick={() =>
+                                        window.open(safeLink, '_blank', 'noopener,noreferrer')
+                                      }
+                                    >
+                                      {intl.formatMessage({
+                                        id: 'pages.review.table.view',
+                                        defaultMessage: 'View',
+                                      })}
+                                    </Button>
+                                  ) : (
+                                    '-'
+                                  )}
+                                </TableCell>
+                              </TableRow>
+                            );
+                          })
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+                {issueTotalPages > 1 && (
+                  <div className='flex items-center justify-end gap-2 text-xs'>
+                    <span>{`${issuePage} / ${issueTotalPages}`}</span>
+                    <Button
+                      size='icon-sm'
+                      variant='outline'
+                      disabled={issuePage <= 1}
+                      aria-label='Previous issue page'
+                      onClick={() => void loadIssue(issuePage - 1)}
+                    >
+                      <ChevronLeft className='size-4' />
+                    </Button>
+                    <Button
+                      size='icon-sm'
+                      variant='outline'
+                      disabled={issuePage >= issueTotalPages}
+                      aria-label='Next issue page'
+                      onClick={() => void loadIssue(issuePage + 1)}
+                    >
+                      <ChevronRight className='size-4' />
+                    </Button>
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <Dialog
         open={Boolean(rejectedRecord)}

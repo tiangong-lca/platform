@@ -213,6 +213,7 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
         saving={ctrl.saving}
         checking={ctrl.checking}
         submittingReview={ctrl.submittingReview}
+        dirty={ctrl.dirty}
         onCheckData={ctrl.handleCheckData}
         onSubmitReview={state?.action === 'edit' ? ctrl.handleSubmitReview : undefined}
         onSave={ctrl.handleSave}

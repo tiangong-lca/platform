@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
-import { MultiLangDisplay } from '@/components/shared/MultiLangField';
+import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -20,7 +20,7 @@ import {
 import {
   DatasetViewShell,
   FormSectionCard,
-  ViewFieldRow,
+  ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
 import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
 import { getFlowDetail } from '@/services/flows/api';
@@ -104,124 +104,164 @@ export function FlowViewSheet({ target, onClose }: FlowViewSheetProps) {
                 />
               }
             >
-              <dl>
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage id='pages.flow.view.flowInformation.id' defaultMessage='ID' />
-                  }
-                  value={dataInfo['common:UUID'] || target?.id}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.baseName'
-                      defaultMessage='Base name'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo.name?.baseName} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.treatmentStandardsRoutes'
-                      defaultMessage='Treatment, standards, routes'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo.name?.treatmentStandardsRoutes} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.mixAndLocationTypes'
-                      defaultMessage='Mix and location types'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo.name?.mixAndLocationTypes} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.synonyms'
-                      defaultMessage='Synonyms'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo['common:synonyms']} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.modellingAndValidation.typeOfDataSet'
-                      defaultMessage='Type of flow'
-                    />
-                  }
-                  value={flowType || '-'}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.classification'
-                      defaultMessage='Classification'
-                    />
-                  }
-                  value={formatClassificationValues(classValues)}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.CASNumber'
-                      defaultMessage='CAS Number'
-                    />
-                  }
-                  value={dataInfo.CASNumber || '-'}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.sumFormula'
-                      defaultMessage='Sum formula'
-                    />
-                  }
-                  value={dataInfo.sumFormula || '-'}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.locationOfSupply'
-                      defaultMessage='Location of supply'
-                    />
-                  }
-                  value={geography.locationOfSupply || '-'}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.generalComment'
-                      defaultMessage='General comment on data set'
-                    />
-                  }
-                  value={<MultiLangDisplay value={dataInfo['common:generalComment']} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.technologicalApplicability'
-                      defaultMessage='Technical purpose of product or waste'
-                    />
-                  }
-                  value={<MultiLangDisplay value={technology.technologicalApplicability} />}
-                />
-                <ViewFieldRow
-                  label={
-                    <FormattedMessage
-                      id='pages.flow.view.flowInformation.referenceToTechnicalSpecification'
-                      defaultMessage='Technical specification'
-                    />
-                  }
-                  value={
-                    <ReferenceViewValue value={technology.referenceToTechnicalSpecification} />
-                  }
-                />
-              </dl>
+              <ViewFieldGrid
+                items={[
+                  {
+                    key: 'id',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.id'
+                        defaultMessage='ID'
+                      />
+                    ),
+                    value: (
+                      <span className='font-mono text-xs'>
+                        {dataInfo['common:UUID'] || target?.id}
+                      </span>
+                    ),
+                    alwaysShow: true,
+                    span: 'md',
+                  },
+                  {
+                    key: 'flowType',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.modellingAndValidation.typeOfDataSet'
+                        defaultMessage='Type of flow'
+                      />
+                    ),
+                    value: flowType || '-',
+                    alwaysShow: true,
+                  },
+                  {
+                    key: 'baseName',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.baseName'
+                        defaultMessage='Base name'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo.name?.baseName} />,
+                    isEmpty: !hasMultiLangContent(dataInfo.name?.baseName),
+                    alwaysShow: true,
+                    span: 'full',
+                  },
+                  {
+                    key: 'treatment',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.treatmentStandardsRoutes'
+                        defaultMessage='Treatment, standards, routes'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo.name?.treatmentStandardsRoutes} />,
+                    isEmpty: !hasMultiLangContent(dataInfo.name?.treatmentStandardsRoutes),
+                    span: 'md',
+                  },
+                  {
+                    key: 'mix',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.mixAndLocationTypes'
+                        defaultMessage='Mix and location types'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo.name?.mixAndLocationTypes} />,
+                    isEmpty: !hasMultiLangContent(dataInfo.name?.mixAndLocationTypes),
+                  },
+                  {
+                    key: 'classification',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.classification'
+                        defaultMessage='Classification'
+                      />
+                    ),
+                    value: formatClassificationValues(classValues),
+                    span: 'md',
+                  },
+                  {
+                    key: 'location',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.locationOfSupply'
+                        defaultMessage='Location of supply'
+                      />
+                    ),
+                    value: geography.locationOfSupply || '-',
+                  },
+                  {
+                    key: 'cas',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.CASNumber'
+                        defaultMessage='CAS Number'
+                      />
+                    ),
+                    value: dataInfo.CASNumber || '-',
+                  },
+                  {
+                    key: 'formula',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.sumFormula'
+                        defaultMessage='Sum formula'
+                      />
+                    ),
+                    value: dataInfo.sumFormula || '-',
+                  },
+                  {
+                    key: 'synonyms',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.synonyms'
+                        defaultMessage='Synonyms'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo['common:synonyms']} />,
+                    isEmpty: !hasMultiLangContent(dataInfo['common:synonyms']),
+                    span: 'full',
+                  },
+                  {
+                    key: 'comment',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.generalComment'
+                        defaultMessage='General comment on data set'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={dataInfo['common:generalComment']} />,
+                    isEmpty: !hasMultiLangContent(dataInfo['common:generalComment']),
+                    span: 'full',
+                  },
+                  {
+                    key: 'applicability',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.technologicalApplicability'
+                        defaultMessage='Technical purpose of product or waste'
+                      />
+                    ),
+                    value: <MultiLangDisplay value={technology.technologicalApplicability} />,
+                    isEmpty: !hasMultiLangContent(technology.technologicalApplicability),
+                    span: 'full',
+                  },
+                  {
+                    key: 'techSpec',
+                    label: (
+                      <FormattedMessage
+                        id='pages.flow.view.flowInformation.referenceToTechnicalSpecification'
+                        defaultMessage='Technical specification'
+                      />
+                    ),
+                    value: (
+                      <ReferenceViewValue value={technology.referenceToTechnicalSpecification} />
+                    ),
+                    isEmpty: !technology.referenceToTechnicalSpecification?.['@refObjectId'],
+                    span: 'full',
+                  },
+                ]}
+              />
             </FormSectionCard>
           ),
         },

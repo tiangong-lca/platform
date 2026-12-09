@@ -763,6 +763,14 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
       'processes',
       'lifecyclemodels',
     ] as const;
+    const emptyPreview = render(
+      <AppIntlProvider>
+        <DatasetPreviewHost target={null} onClose={onClose} />
+      </AppIntlProvider>,
+    );
+    expect(emptyPreview.container).toBeEmptyDOMElement();
+    emptyPreview.unmount();
+
     for (const table of tables) {
       const v = render(
         <AppIntlProvider>

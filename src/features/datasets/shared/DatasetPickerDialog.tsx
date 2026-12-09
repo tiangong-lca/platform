@@ -172,22 +172,13 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
               setPageSize(nextSize);
             }}
             searchValue={keyword}
-            onSearch={handleSearch}
-            onRefresh={() => void loadData()}
-            selectable='single'
-            selectedRowKeys={selectedKeys}
-            onSelectionChange={(keys, picked) => {
-              setSelectedKeys(keys);
-              setSelectedRows(picked);
-            }}
-            getRowId={(row) => `${row.id}:${row.version}`}
-            toolbarStart={
+            searchAddonStart={
               <Select
                 value={searchMode}
                 onValueChange={(val) => setSearchMode(val as DatasetSearchMode)}
               >
                 <SelectTrigger
-                  className='h-9 w-44 text-xs'
+                  className='h-9 w-36 shrink-0 text-xs sm:w-40'
                   aria-label={intl.formatMessage({
                     id: 'menu.list.search-list',
                     defaultMessage: 'Search List',
@@ -211,6 +202,15 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
                 </SelectContent>
               </Select>
             }
+            onSearch={handleSearch}
+            onRefresh={() => void loadData()}
+            selectable='single'
+            selectedRowKeys={selectedKeys}
+            onSelectionChange={(keys, picked) => {
+              setSelectedKeys(keys);
+              setSelectedRows(picked);
+            }}
+            getRowId={(row) => `${row.id}:${row.version}`}
           />
         </div>
 

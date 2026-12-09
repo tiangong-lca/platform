@@ -342,15 +342,15 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
               </button>
             )}
           </div>
-          <Button variant='outline' size='sm' onClick={handleSearch}>
+          <Button variant='outline' onClick={handleSearch}>
             <FormattedMessage id='component.globalHeader.search' defaultMessage='Search' />
           </Button>
         </div>
 
         <div className='flex items-center gap-2'>
           {manageMode && isDragged && (
-            <Button size='sm' disabled={!canReorder} onClick={() => void handleSaveRanks()}>
-              <Save className='size-3.5' />
+            <Button disabled={!canReorder} onClick={() => void handleSaveRanks()}>
+              <Save className='size-4' />
               <FormattedMessage
                 id='component.allTeams.table.saveRanks.tooltip'
                 defaultMessage='Save Ranks'
@@ -358,13 +358,8 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
             </Button>
           )}
           {manageMode && (
-            <Button
-              variant='outline'
-              size='sm'
-              disabled={!canEdit}
-              onClick={() => setSelectOpen(true)}
-            >
-              <Plus className='size-3.5' />
+            <Button variant='outline' disabled={!canEdit} onClick={() => setSelectOpen(true)}>
+              <Plus className='size-4' />
               <FormattedMessage
                 id='component.allTeams.table.select.tooltip'
                 defaultMessage='Select Team'
@@ -373,7 +368,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
           )}
           <Button
             variant='outline'
-            size='icon-sm'
+            size='icon'
             aria-label={intl.formatMessage({
               id: 'pages.button.refresh',
               defaultMessage: 'Refresh',

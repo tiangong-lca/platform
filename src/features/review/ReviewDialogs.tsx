@@ -1112,12 +1112,11 @@ export function BatchReviewActions({
       <div className='flex items-center gap-1.5'>
         {allowApprove && (
           <Button
-            size='sm'
             variant='outline'
             disabled={disabled || loading || reviewIds.length === 0}
             onClick={() => void prepare('approve')}
           >
-            <CheckCircle2 className='size-3.5' />
+            <CheckCircle2 className='size-4' />
             {intl.formatMessage({
               id: 'pages.review.batch.approve',
               defaultMessage: 'Batch approve',
@@ -1125,12 +1124,11 @@ export function BatchReviewActions({
           </Button>
         )}
         <Button
-          size='sm'
           variant='outline'
           disabled={disabled || loading || reviewIds.length === 0}
           onClick={() => void prepare('reject')}
         >
-          <XCircle className='size-3.5' />
+          <XCircle className='size-4' />
           {intl.formatMessage({
             id: 'pages.review.batch.reject',
             defaultMessage: 'Batch reject',

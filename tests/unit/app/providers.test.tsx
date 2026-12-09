@@ -54,9 +54,14 @@ import {
   useAuthSession,
 } from '@/app/providers/AuthSessionProvider';
 import { QueryProvider } from '@/app/providers/QueryProvider';
-import { ThemeProvider, useTheme } from '@/app/providers/ThemeProvider';
+import { ThemeProvider, useOptionalThemeMode, useTheme } from '@/app/providers/ThemeProvider';
 import { getRuntimeLocale } from '@/services/general/runtimeLocale';
 import { NORMAL_SYSTEM_STATUS } from '@/services/general/systemStatus';
+
+function OptionalThemeProbe() {
+  const mode = useOptionalThemeMode();
+  return <span data-testid='optional-theme-mode'>{mode}</span>;
+}
 
 function ThemeProbe() {
   const { isDarkMode, theme, setDarkMode, toggleDarkMode } = useTheme();
@@ -119,17 +124,26 @@ describe('App Providers', () => {
 
   it('toggles and persists ThemeProvider state', async () => {
     const user = userEvent.setup();
+    const { unmount } = render(<OptionalThemeProbe />);
+    expect(screen.getByTestId('optional-theme-mode')).toHaveTextContent('light');
+    unmount();
+
     render(
       <ThemeProvider initialDarkMode={false}>
         <ThemeProbe />
+        <OptionalThemeProbe />
       </ThemeProvider>,
     );
     expect(screen.getByTestId('theme-state')).toHaveTextContent('light:false');
+    expect(screen.getByTestId('optional-theme-mode')).toHaveTextContent('light');
     await user.click(screen.getByRole('button', { name: 'toggle' }));
     expect(screen.getByTestId('theme-state')).toHaveTextContent('dark:true');
+    expect(screen.getByTestId('optional-theme-mode')).toHaveTextContent('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.dataset.theme).toBe('dark');
     await user.click(screen.getByRole('button', { name: 'light' }));
     expect(screen.getByTestId('theme-state')).toHaveTextContent('light:false');
+    expect(document.documentElement.dataset.theme).toBe('light');
   });
 
   it('updates AppIntlProvider locale in place and ignores unsupported locales', async () => {

@@ -173,16 +173,15 @@ export function ResultSetDirectory(props: ResultSetDirectoryProps) {
           </div>
 
           <div className='flex items-center gap-2'>
-            <Button variant='outline' size='sm' disabled={props.loading} onClick={props.onRefresh}>
-              <RefreshCw className='size-3.5' />
+            <Button variant='outline' disabled={props.loading} onClick={props.onRefresh}>
+              <RefreshCw className='size-4' />
               {t('pages.dataProcessing.resultSets.refresh', 'Refresh')}
             </Button>
             <Button
-              size='sm'
               aria-label={t('pages.dataProcessing.resultSets.create', 'Create result set')}
               onClick={props.onCreate}
             >
-              <Plus className='size-3.5' />
+              <Plus className='size-4' />
               {t('pages.dataProcessing.resultSets.create', 'Create result set')}
             </Button>
           </div>
@@ -286,7 +285,7 @@ export function ResultSetDirectory(props: ResultSetDirectoryProps) {
               value={String(pageSize)}
               onValueChange={(next) => update({ rsPage: '1', rsSize: next })}
             >
-              <SelectTrigger className='h-8 w-24 text-xs' aria-label='Page size'>
+              <SelectTrigger className='h-8 w-auto min-w-[7rem] text-xs' aria-label='Page size'>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

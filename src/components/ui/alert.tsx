@@ -4,7 +4,7 @@ import type * as React from 'react';
 import { cn } from '@/lib/cn';
 
 const alertVariants = cva(
-  'relative flex w-full items-start gap-2.5 rounded-lg border px-3.5 py-3 text-sm',
+  'relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-3.5 py-3 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-2.5 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current',
   {
     variants: {
       variant: {
@@ -34,14 +34,20 @@ export function Alert({ className, variant = 'default', ...props }: AlertProps) 
 }
 
 export function AlertTitle({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot='alert-title' className={cn('font-medium', className)} {...props} />;
+  return (
+    <div
+      data-slot='alert-title'
+      className={cn('col-start-2 font-medium tracking-tight', className)}
+      {...props}
+    />
+  );
 }
 
 export function AlertDescription({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot='alert-description'
-      className={cn('text-sm leading-relaxed opacity-90', className)}
+      className={cn('col-start-2 text-sm leading-relaxed opacity-90', className)}
       {...props}
     />
   );

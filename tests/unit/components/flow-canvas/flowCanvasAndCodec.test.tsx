@@ -41,8 +41,9 @@ vi.mock('@xyflow/react', async () => {
   };
 });
 
+import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import { applyDagreLayout } from '@/components/flow-canvas/applyDagreLayout';
-import { ExchangeFlowEdge } from '@/components/flow-canvas/ExchangeFlowEdge';
+import { buildExchangeEdgePath, ExchangeFlowEdge } from '@/components/flow-canvas/ExchangeFlowEdge';
 import { FlowCanvas } from '@/components/flow-canvas/FlowCanvas';
 import { ProcessFlowNode } from '@/components/flow-canvas/ProcessFlowNode';
 import { useFlowHistory } from '@/components/flow-canvas/useFlowHistory';
@@ -408,7 +409,17 @@ describe('FlowCanvas, lossless xflowCodec, Dagre layout, and history stack', () 
     expect(screen.getByText('OUTPUT:bare')).toBeInTheDocument();
     nodeView.unmount();
 
-    // Direct render of ExchangeFlowEdge (balanced + unbalanced + no-label)
+    // Direct render of ExchangeFlowEdge (balanced + unbalanced + no-label + reverse detour)
+    const [reversePath] = buildExchangeEdgePath({
+      sourceX: 500,
+      sourceY: 120,
+      targetX: 200,
+      targetY: 120,
+      sourcePosition: Position.Right,
+      targetPosition: Position.Left,
+    });
+    expect(reversePath).toContain('Q 526 120');
+
     const edgeView = render(
       <svg>
         <ExchangeFlowEdge
@@ -461,24 +472,26 @@ describe('FlowCanvas, lossless xflowCodec, Dagre layout, and history stack', () 
     const onEdgeClick = vi.fn();
 
     const canvas = render(
-      <FlowCanvas
-        nodes={nodes}
-        edges={edges}
-        onUndo={onUndo}
-        onRedo={onRedo}
-        canUndo
-        canRedo
-        onAutoLayout={onAutoLayout}
-        onNodeClick={onNodeClick}
-        onEdgeClick={onEdgeClick}
-        toolbarExtra={<span>Extra tool</span>}
-      />,
+      <AppIntlProvider initialLocale='en-US'>
+        <FlowCanvas
+          nodes={nodes}
+          edges={edges}
+          onUndo={onUndo}
+          onRedo={onRedo}
+          canUndo
+          canRedo
+          onAutoLayout={onAutoLayout}
+          onNodeClick={onNodeClick}
+          onEdgeClick={onEdgeClick}
+          toolbarExtra={<span>Extra tool</span>}
+        />
+      </AppIntlProvider>,
     );
 
     await user.click(screen.getByRole('button', { name: 'Undo' }));
     await user.click(screen.getByRole('button', { name: 'Redo' }));
-    await user.click(screen.getByRole('button', { name: 'Auto layout' }));
-    await user.click(screen.getByRole('button', { name: 'Fit view' }));
+    await user.click(screen.getByRole('button', { name: 'Auto Layout' }));
+    await user.click(screen.getByRole('button', { name: 'Zoom To Fit' }));
     await user.click(screen.getByRole('button', { name: 'Trigger node click' }));
     await user.click(screen.getByRole('button', { name: 'Trigger edge click' }));
 
@@ -498,8 +511,12 @@ describe('FlowCanvas, lossless xflowCodec, Dagre layout, and history stack', () 
     ).toBe(false);
 
     // Read-only mode hides edit controls
-    canvas.rerender(<FlowCanvas nodes={nodes} edges={edges} readOnly />);
+    canvas.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <FlowCanvas nodes={nodes} edges={edges} readOnly />
+      </AppIntlProvider>,
+    );
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Fit view' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Zoom To Fit' })).toBeInTheDocument();
   });
 });

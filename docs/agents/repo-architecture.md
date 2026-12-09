@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
-lastReviewedNote: 'Platform #1637: updated Repo Shape, Stable Path Map, Browser Support, Brand Presentation, and Runtime Model for the Vite 8 + React 19 + Tailwind CSS v4 + shadcn/ui + @xyflow/react + Recharts + Vitest 4 SPA rewrite.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: b5d08f2d21ba6df116cb2cc90b0f6c097319d561
+lastReviewedNote: 'Platform #1637: updated Stable Path Map for the UX/HCI visual redesign (4-tier full-page Model/Process routes, docked collapsible ModelInspectorPanel, ReviewDetailSheet split screen, active-locale MultiLangField, @container FormGrid/ViewFieldGrid, React Flow v13 color-scheme isolation, and Dialog/Alert/Badge/Label design-system primitives).'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -50,10 +50,10 @@ This repo is a pure Vite `8.3.5` + React `19.3.1` + TypeScript `7.0.2` + Tailwin
 | `config/brandProfile.ts`, `config/branding.ts`, `config/brandPalette.ts`, `config/brands/*.json`, `scripts/branding/**` | dual-brand profiles (`tiangong` and `atlas`), Tailwind v4 CSS token generation (`src/styles/brand.generated.css`, `src/styles/atlas.css`, `src/styles/globals.css`), and Vite brand asset emission |
 | `config/supabaseEnv.ts` | frontend env selection; Dev resolves `.env.development*`, explicit shell/build values retain priority, and `E2E_QUALIFICATION=true` / `qualification` selects `docker/e2e/qualification.env` |
 | `src/access.ts`, `src/lib/cn.ts` | role/access predicates and Tailwind class-merge utility |
-| `src/components/ui/**` | shadcn/ui + Radix UI base primitives (Button, Dialog, Sheet, Tabs, Select, DropdownMenu, Table, Tooltip, Badge, Card, Alert, Sonner, etc.) |
-| `src/components/shared/**` | reusable domain-agnostic UI (`DataTable`, `LangTextInput`, `ClassificationCascader`, `ReferencePickerField`, `ValidationIssueDialog`, `DatasetFilterBar`, `AsyncStateBanner`, `ConfirmDialog`, etc.) |
-| `src/components/flow-canvas/**` | `@xyflow/react` v13 Lifecycle Model canvas, Dagre auto-layout, custom `ProcessFlowNode`, and `xflowCodec` lossless `json_tg.xflow` adapter |
-| `src/features/**` | domain feature modules: `auth`, `oauth`, `system` (`WelcomePage`, `AccessDenied`, `Maintenance`, `NotFound`), `datasets/{contacts,sources,unitgroups,flowproperties,flows,processes,lifecyclemodels,shared}`, `account`, `teams`, `manage-system`, `display` (`DatasetDisplaySettings`, `DisplayedDatasets`, `PublishedResults`, `LcaReleaseReadPanel`), `data-transfer`, `data-processing` (4.8k LOC parity), `review`, and `shell-widgets` (`LcaTaskCenterDrawer`, `NotificationDrawer`, `UnitConvertDialog`) |
+| `src/components/ui/**` | shadcn/ui + Radix UI base primitives (`Button`, responsive `Dialog`, `Sheet`, `Tabs`, `Select`, `DropdownMenu`, `Table`, `Tooltip`, `Badge`, `Card`, grid `Alert`, `Label`, `Sonner`, etc.) |
+| `src/components/shared/**` | reusable domain-agnostic UI (`DataTable` with composite search bar, active-locale `MultiLangField`, `TaxonomyCascader`, `ReferencePickerField`, `ValidationIssueDialog`, `AllVersionsSheet`, `ConfirmDialog`, `FileAssetUploader`) |
+| `src/components/flow-canvas/**` | `@xyflow/react` v13 Lifecycle Model canvas with explicit `color-scheme` theme isolation, Dagre auto-layout, custom `ProcessFlowNode`, reverse-edge routing `ExchangeFlowEdge`, and `xflowCodec` lossless `json_tg.xflow` adapter |
+| `src/features/**` | domain feature modules: `auth`, `oauth`, `system` (`WelcomePage`, `AccessDenied`, `Maintenance`, `NotFound`), `datasets/{contacts,sources,unitgroups,flowproperties,flows,processes,lifecyclemodels,shared}` (full-page Model/Process routes, collapsible docked `ModelInspectorPanel`, `@container/form` `FormGrid` & `@container/detail` `ViewFieldGrid`), `account`, `teams`, `manage-system`, `display` (`DatasetDisplaySettings`, `DisplayedDatasets`, `PublishedResults`, `LcaReleaseReadPanel`), `data-transfer`, `data-processing` (4.8k LOC parity), `review` (split-screen `ReviewDetailSheet`), and `shell-widgets` (right-side `LcaTaskCenterDrawer`, `NotificationDrawer`, `UnitConvertDialog`) |
 | `src/standalone/studyReport/**`, `scripts/study-report/**`, `vendor/study-renderer/**` | dependency-free versioned report view and separate artifact build; [renderer contract](study-report-renderer-contract.md) owns strict projection, offline, receipt and release boundaries |
 | `src/services/**` | app-side Supabase/API access (100% AntD/Umi-decoupled), ordered-dataset shaping, typed locale normalization and runtime fallback for Node-loaded services, explicit anonymous-route policy, and service logic |
 | `src/services/general/tidasScalarStorage.ts` | canonical TIDAS year/percentage scalar normalization and the Process/Flow save-boundary issue format |

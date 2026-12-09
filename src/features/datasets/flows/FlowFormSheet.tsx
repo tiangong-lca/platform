@@ -39,7 +39,12 @@ import {
   AdminInfoFormSection,
   ComplianceFormSection,
 } from '@/features/datasets/shared/AdminAndComplianceSections';
-import { DatasetFormShell, FormSectionCard } from '@/features/datasets/shared/DatasetFormShell';
+import {
+  DatasetFormShell,
+  FIELD_SPAN,
+  FormGrid,
+  FormSectionCard,
+} from '@/features/datasets/shared/DatasetFormShell';
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
 import { setIn } from '@/features/datasets/shared/datasetFormUtils';
 import {
@@ -265,6 +270,8 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
         saving={ctrl.saving}
         checking={ctrl.checking}
         submittingReview={ctrl.submittingReview}
+        dirty={ctrl.dirty}
+        sheetWidthClass='sm:max-w-4xl'
         headerActions={
           <AISuggestionDialog
             type='flow'
@@ -389,9 +396,9 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                     />
                   }
                 >
-                  <div className='grid gap-4 sm:grid-cols-2'>
-                    <div className='flex flex-col gap-1.5'>
-                      <Label>
+                  <FormGrid>
+                    <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
+                      <Label htmlFor='flow-type-select'>
                         <FormattedMessage
                           id='pages.flow.view.modellingAndValidation.typeOfDataSet'
                           defaultMessage='Type of flow'
@@ -399,7 +406,13 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                         <span className='text-destructive ml-0.5'>*</span>
                       </Label>
                       <Select value={flowType} onValueChange={handleFlowTypeChange}>
-                        <SelectTrigger aria-label='Type of flow'>
+                        <SelectTrigger
+                          id='flow-type-select'
+                          aria-label={intl.formatMessage({
+                            id: 'pages.flow.view.modellingAndValidation.typeOfDataSet',
+                            defaultMessage: 'Type of flow',
+                          })}
+                        >
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -412,7 +425,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                       </Select>
                     </div>
 
-                    <div className='flex flex-col gap-1.5'>
+                    <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
                       <Label>
                         <FormattedMessage
                           id='pages.flow.view.flowInformation.classification'
@@ -444,10 +457,8 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                         }
                       />
                     </div>
-                  </div>
 
-                  <div className='grid gap-4 sm:grid-cols-3'>
-                    <div className='flex flex-col gap-1.5'>
+                    <div className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}>
                       <Label htmlFor='flow-cas'>
                         <FormattedMessage
                           id='pages.flow.view.flowInformation.CASNumber'
@@ -456,6 +467,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                       </Label>
                       <Input
                         id='flow-cas'
+                        spellCheck={false}
                         value={dataInfo.CASNumber ?? ''}
                         onChange={(event) =>
                           ctrl.updateField(
@@ -465,7 +477,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                         }
                       />
                     </div>
-                    <div className='flex flex-col gap-1.5'>
+                    <div className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}>
                       <Label htmlFor='flow-sum-formula'>
                         <FormattedMessage
                           id='pages.flow.view.flowInformation.sumFormula'
@@ -474,6 +486,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                       </Label>
                       <Input
                         id='flow-sum-formula'
+                        spellCheck={false}
                         value={dataInfo.sumFormula ?? ''}
                         onChange={(event) =>
                           ctrl.updateField(
@@ -483,7 +496,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                         }
                       />
                     </div>
-                    <div className='flex flex-col gap-1.5'>
+                    <div className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}>
                       <Label htmlFor='flow-ec-number'>
                         <FormattedMessage
                           id='pages.flow.view.flowInformation.ECNumber'
@@ -492,6 +505,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                       </Label>
                       <Input
                         id='flow-ec-number'
+                        spellCheck={false}
                         value={dataInfo['common:other']?.['ecn:ECNumber'] ?? ''}
                         onChange={(event) =>
                           ctrl.updateField(
@@ -506,89 +520,104 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                         }
                       />
                     </div>
-                  </div>
 
-                  <div className='flex flex-col gap-1.5'>
-                    <Label>
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.locationOfSupply'
-                        defaultMessage='Location of supply'
+                    <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
+                      <Label htmlFor='flow-location-select'>
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.locationOfSupply'
+                          defaultMessage='Location of supply'
+                        />
+                      </Label>
+                      <Select
+                        value={geography.locationOfSupply ?? ''}
+                        onValueChange={(next) =>
+                          ctrl.updateField(
+                            ['flowInformation', 'geography', 'locationOfSupply'],
+                            next,
+                          )
+                        }
+                      >
+                        <SelectTrigger
+                          id='flow-location-select'
+                          aria-label={intl.formatMessage({
+                            id: 'pages.flow.view.flowInformation.locationOfSupply',
+                            defaultMessage: 'Location of supply',
+                          })}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {locationOptions.map((loc) => (
+                            <SelectItem key={loc.value} value={loc.value}>
+                              {loc.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className={FIELD_SPAN.md}>
+                      <ReferencePickerField
+                        label={intl.formatMessage({
+                          id: 'pages.flow.view.flowInformation.referenceToTechnicalSpecification',
+                          defaultMessage: 'Technical specification',
+                        })}
+                        value={technology.referenceToTechnicalSpecification}
+                        onChange={(next) =>
+                          ctrl.updateField(
+                            ['flowInformation', 'technology', 'referenceToTechnicalSpecification'],
+                            next ?? {},
+                          )
+                        }
+                        onUpdateLatest={() =>
+                          ctrl.updateReferenceToLatest(
+                            'sources',
+                            ['flowInformation', 'technology', 'referenceToTechnicalSpecification'],
+                            technology.referenceToTechnicalSpecification,
+                          )
+                        }
+                        renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
+                          <SourcePickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
+                        )}
                       />
-                    </Label>
-                    <Select
-                      value={geography.locationOfSupply ?? ''}
-                      onValueChange={(next) =>
-                        ctrl.updateField(['flowInformation', 'geography', 'locationOfSupply'], next)
-                      }
-                    >
-                      <SelectTrigger aria-label='Location of supply'>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {locationOptions.map((loc) => (
-                          <SelectItem key={loc.value} value={loc.value}>
-                            {loc.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                    </div>
 
-                  <MultiLangField
-                    multiline
-                    idPrefix='flow-comment'
-                    label={intl.formatMessage({
-                      id: 'pages.flow.view.flowInformation.generalComment',
-                      defaultMessage: 'General comment on data set',
-                    })}
-                    value={dataInfo['common:generalComment']}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['flowInformation', 'dataSetInformation', 'common:generalComment'],
-                        next,
-                      )
-                    }
-                  />
+                    <div className={FIELD_SPAN.full}>
+                      <MultiLangField
+                        multiline
+                        idPrefix='flow-comment'
+                        label={intl.formatMessage({
+                          id: 'pages.flow.view.flowInformation.generalComment',
+                          defaultMessage: 'General comment on data set',
+                        })}
+                        value={dataInfo['common:generalComment']}
+                        onChange={(next) =>
+                          ctrl.updateField(
+                            ['flowInformation', 'dataSetInformation', 'common:generalComment'],
+                            next,
+                          )
+                        }
+                      />
+                    </div>
 
-                  <MultiLangField
-                    multiline
-                    idPrefix='flow-tech-applicability'
-                    label={intl.formatMessage({
-                      id: 'pages.flow.view.flowInformation.technologicalApplicability',
-                      defaultMessage: 'Technical purpose of product or waste',
-                    })}
-                    value={technology.technologicalApplicability}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['flowInformation', 'technology', 'technologicalApplicability'],
-                        next,
-                      )
-                    }
-                  />
-
-                  <ReferencePickerField
-                    label={intl.formatMessage({
-                      id: 'pages.flow.view.flowInformation.referenceToTechnicalSpecification',
-                      defaultMessage: 'Technical specification',
-                    })}
-                    value={technology.referenceToTechnicalSpecification}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['flowInformation', 'technology', 'referenceToTechnicalSpecification'],
-                        next ?? {},
-                      )
-                    }
-                    onUpdateLatest={() =>
-                      ctrl.updateReferenceToLatest(
-                        'sources',
-                        ['flowInformation', 'technology', 'referenceToTechnicalSpecification'],
-                        technology.referenceToTechnicalSpecification,
-                      )
-                    }
-                    renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
-                      <SourcePickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
-                    )}
-                  />
+                    <div className={FIELD_SPAN.full}>
+                      <MultiLangField
+                        multiline
+                        idPrefix='flow-tech-applicability'
+                        label={intl.formatMessage({
+                          id: 'pages.flow.view.flowInformation.technologicalApplicability',
+                          defaultMessage: 'Technical purpose of product or waste',
+                        })}
+                        value={technology.technologicalApplicability}
+                        onChange={(next) =>
+                          ctrl.updateField(
+                            ['flowInformation', 'technology', 'technologicalApplicability'],
+                            next,
+                          )
+                        }
+                      />
+                    </div>
+                  </FormGrid>
                 </FormSectionCard>
               </div>
             ),

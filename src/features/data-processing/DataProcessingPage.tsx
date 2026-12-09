@@ -1190,7 +1190,7 @@ export function DataProcessingPage() {
       content
     ) : (
       <Card>
-        <CardContent className='flex flex-col gap-1 py-6'>
+        <CardContent className='flex flex-col gap-1'>
           <strong className='text-sm'>
             {t(
               'pages.dataProcessing.resultSets.selectToContinue',
@@ -1445,7 +1445,7 @@ export function DataProcessingPage() {
                 )}
 
                 <Card>
-                  <CardContent className='flex flex-col gap-4 pt-6'>
+                  <CardContent className='flex flex-col gap-4'>
                     <div className='grid gap-4 md:grid-cols-3'>
                       <div className='flex flex-col gap-1.5'>
                         <Label htmlFor='dp-build-name'>
@@ -1995,7 +1995,7 @@ export function DataProcessingPage() {
               <div className='flex flex-col gap-5'>
                 {(!previewData?.summary || packageOptions.length > 1) && (
                   <Card>
-                    <CardContent className='flex flex-wrap items-end gap-3 pt-6'>
+                    <CardContent className='flex flex-row flex-wrap items-end gap-3'>
                       <div className='flex flex-1 flex-col gap-1.5'>
                         <Label>
                           {t('pages.dataProcessing.workspace.version', 'Calculation version')}

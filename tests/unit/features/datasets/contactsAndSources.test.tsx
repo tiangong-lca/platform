@@ -135,7 +135,7 @@ describe('Contacts and Sources Domains', () => {
     };
     mocks.getContactTableAll.mockResolvedValue({ data: [contactRow], total: 1, success: true });
     mocks.getContactTablePgroongaSearch.mockResolvedValue({
-      data: [contactRow],
+      data: [{ ...contactRow, classification: '' }],
       total: 1,
       success: true,
     });
@@ -189,7 +189,7 @@ describe('Contacts and Sources Domains', () => {
     };
     mocks.getSourceTableAll.mockResolvedValue({ data: [sourceRow], total: 1, success: true });
     mocks.getSourceTablePgroongaSearch.mockResolvedValue({
-      data: [sourceRow],
+      data: [{ ...sourceRow, classification: '' }],
       total: 1,
       success: true,
     });
@@ -253,7 +253,8 @@ describe('Contacts and Sources Domains', () => {
     await waitFor(() => expect(mocks.getContactTableUuidMentionSearch).toHaveBeenCalled());
 
     // Contribute triggers loadDetailForContribute on ContactsPage
-    await user.click(screen.getByRole('button', { name: 'Contribute to team' }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
 
     // Form create (with imported JSON + all field inputs, cascader, ref pickers, updateLatest, admin preceding picker)
@@ -441,7 +442,8 @@ describe('Contacts and Sources Domains', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getSourceTableUuidMentionSearch).toHaveBeenCalled());
 
-    await user.click(screen.getByRole('button', { name: 'Contribute to team' }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
 
     const onSaved = vi.fn();

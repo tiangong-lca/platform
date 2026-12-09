@@ -218,7 +218,30 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
         />
       </AppIntlProvider>,
     );
-    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.getByText('No records found')).toBeInTheDocument();
+
+    // Row click ignores interactive controls and triggers on data cells
+    const onRowClick = vi.fn();
+    singleView.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <DataTable
+          columns={columns}
+          data={[...rows]}
+          total={2}
+          page={1}
+          pageSize={10}
+          selectable='single'
+          onSelectionChange={onSelectionChange}
+          onRowClick={onRowClick}
+          onPageChange={onPageChange}
+        />
+      </AppIntlProvider>,
+    );
+    await user.click(screen.getByText('Steel'));
+    expect(onRowClick).toHaveBeenCalledWith(rows[0]);
+    onRowClick.mockClear();
+    await user.click(screen.getByRole('checkbox', { name: 'Select row 0' }));
+    expect(onRowClick).not.toHaveBeenCalled();
 
     // Unsorted column header + unsorted icon + default search placeholder
     singleView.rerender(

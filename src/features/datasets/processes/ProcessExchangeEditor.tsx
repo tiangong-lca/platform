@@ -111,7 +111,7 @@ function SelectOptions({
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
         disabled={disabled}
       >
-        <SelectTrigger className='h-8 text-xs'>
+        <SelectTrigger className='h-9 text-xs'>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -564,7 +564,7 @@ export function ProcessExchangeEditor({
                       setDraft({ ...draft, location: next === '__empty__' ? undefined : next })
                     }
                   >
-                    <SelectTrigger className='h-8 text-xs' aria-label='Exchange location'>
+                    <SelectTrigger className='h-9 text-xs' aria-label='Exchange location'>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -783,7 +783,7 @@ export function ProcessExchangeEditor({
                           })
                         }
                       >
-                        <SelectTrigger className='h-8 text-xs'>
+                        <SelectTrigger className='h-9 text-xs'>
                           <SelectValue
                             placeholder={intl.formatMessage({
                               id: 'pages.process.allocation.target',
@@ -911,7 +911,7 @@ export function ProcessExchangeEditor({
               value={batchMode}
               onValueChange={(next) => setBatchMode(next as 'empty' | 'replace')}
             >
-              <SelectTrigger className='h-8 text-xs'>
+              <SelectTrigger className='h-9 text-xs'>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -932,7 +932,7 @@ export function ProcessExchangeEditor({
 
             <div className='grid grid-cols-[1fr_100px] gap-2'>
               <Select value={batchTarget} onValueChange={setBatchTarget}>
-                <SelectTrigger className='h-8 text-xs' aria-label='Batch target product'>
+                <SelectTrigger className='h-9 text-xs' aria-label='Batch target product'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

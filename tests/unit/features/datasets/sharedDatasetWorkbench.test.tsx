@@ -119,7 +119,10 @@ import {
 import {
   DatasetFormShell,
   DatasetViewShell,
+  FormGrid,
   FormSectionCard,
+  isBlankDisplayValue,
+  ViewFieldGrid,
   ViewFieldRow,
 } from '@/features/datasets/shared/DatasetFormShell';
 import { DatasetImportDialog } from '@/features/datasets/shared/DatasetImportDialog';
@@ -753,7 +756,9 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
       await user.click(btn);
     }
 
-    // ViewShell export & loading
+    // ViewShell export, copy ID, full-page & edit hooks, ViewFieldGrid empty toggle, and FormShell page + dirty guard
+    const onOpenFullPage = vi.fn();
+    const onEditView = vi.fn();
     const { rerender } = render(
       wrap(
         <DatasetViewShell
@@ -765,12 +770,134 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
           tableName='contacts'
           activeTab='a'
           onTabChange={vi.fn()}
-          tabs={[{ id: 'a', label: 'Info', content: <span>Body</span> }]}
+          onOpenFullPage={onOpenFullPage}
+          onEdit={onEditView}
+          metaBadges={<span>MetaPill</span>}
+          tabs={[
+            {
+              id: 'a',
+              label: 'Info',
+              content: (
+                <FormGrid>
+                  <ViewFieldGrid
+                    items={[
+                      { key: 'k1', label: 'Filled', value: 'Hello', span: 'full' },
+                      { key: 'k2', label: 'Medium', value: 'Mid', span: 'md' },
+                      { key: 'k3', label: 'EmptyDash', value: '-' },
+                      { key: 'k4', label: 'AlwaysEmpty', value: '', alwaysShow: true },
+                    ]}
+                  />
+                </FormGrid>
+              ),
+            },
+          ]}
         />,
       ),
     );
+    expect(isBlankDisplayValue(null)).toBe(true);
+    expect(isBlankDisplayValue('—')).toBe(true);
+    expect(isBlankDisplayValue(<span>x</span>)).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Copy ID' }));
+    await user.click(screen.getByRole('button', { name: 'Open full page' }));
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
     await user.click(screen.getByRole('button', { name: 'Export' }));
+    await user.click(screen.getByRole('button', { name: /Show 1 empty fields/i }));
+    await user.click(screen.getByRole('button', { name: /Hide empty fields/i }));
+    expect(onOpenFullPage).toHaveBeenCalled();
+    expect(onEditView).toHaveBeenCalled();
     expect(mocks.submitTidasPackageExportTask).toHaveBeenCalled();
+
+    // Page presentation for DatasetViewShell (open & closed) + DatasetFormShell (page + dirty guard)
+    const { rerender: rerenderPage, unmount: unmountPage } = render(
+      wrap(
+        <DatasetViewShell
+          open
+          presentation='page'
+          onOpenChange={vi.fn()}
+          title='View Page'
+          activeTab='a'
+          onTabChange={vi.fn()}
+          tabs={[{ id: 'a', label: 'Info', content: <span>PageBody</span> }]}
+        />,
+      ),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Back to list/i }));
+    rerenderPage(
+      wrap(
+        <DatasetViewShell
+          open={false}
+          presentation='page'
+          onOpenChange={vi.fn()}
+          title='View Page'
+          activeTab='a'
+          onTabChange={vi.fn()}
+          tabs={[]}
+        />,
+      ),
+    );
+
+    // Page presentation + dirty guard + beforeunload for DatasetFormShell
+    const onFormClose = vi.fn();
+    const onFormTab = vi.fn();
+    rerenderPage(
+      wrap(
+        <DatasetFormShell
+          open
+          presentation='page'
+          dirty
+          onOpenChange={onFormClose}
+          title='Edit Page'
+          subtitle='sub-page'
+          activeTab='t1'
+          onTabChange={onFormTab}
+          headerActions={<span>PageAction</span>}
+          onSave={vi.fn()}
+          tabs={[
+            { id: 't1', label: 'Section 1', hasError: true, content: <span>S1</span> },
+            { id: 't2', label: 'Section 2', content: <span>S2</span> },
+          ]}
+        />,
+      ),
+    );
+    const beforeUnloadEvent = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(beforeUnloadEvent);
+    fireEvent.click(screen.getByRole('button', { name: 'Section 2' }));
+    expect(onFormTab).toHaveBeenCalledWith('t2');
+    fireEvent.click(screen.getByRole('button', { name: /Back to list/i }));
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(onFormClose).toHaveBeenCalledWith(false);
+
+    rerenderPage(
+      wrap(
+        <DatasetFormShell
+          open
+          presentation='page'
+          loading
+          onOpenChange={vi.fn()}
+          title='Edit Page'
+          activeTab='t1'
+          onTabChange={vi.fn()}
+          onSave={vi.fn()}
+          tabs={[]}
+        />,
+      ),
+    );
+    rerenderPage(
+      wrap(
+        <DatasetFormShell
+          open={false}
+          presentation='page'
+          onOpenChange={vi.fn()}
+          title='Edit Page'
+          activeTab='t1'
+          onTabChange={vi.fn()}
+          onSave={vi.fn()}
+          tabs={[]}
+        />,
+      ),
+    );
+    unmountPage();
+
     rerender(
       wrap(
         <DatasetViewShell
@@ -940,26 +1067,39 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     expect(screen.getByTestId('mock-form')).toHaveTextContent('edit');
     await user.click(screen.getByRole('button', { name: 'FormClose' }));
 
-    // View, Copy, Export, AllVersions (on name, shortName, and id-only rows) -> CreateVersion, Contribute, Delete
+    // View (also via row click), Copy, Export, AllVersions (on name, shortName, and id-only rows) -> CreateVersion, Contribute, Delete
+    const openRowMenu = async (rowIndex: number) => {
+      await user.click(screen.getAllByRole('button', { name: 'More actions' })[rowIndex]);
+    };
+
+    await user.click(screen.getByText('Alpha Contact'));
+    expect(screen.getByTestId('mock-view')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'ViewClose' }));
+
     await user.click(screen.getAllByRole('button', { name: 'View' })[0]);
     expect(screen.getByTestId('mock-view')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'ViewClose' }));
 
-    await user.click(screen.getAllByRole('button', { name: 'Copy' })[0]);
+    await openRowMenu(0);
+    await user.click(screen.getByRole('menuitem', { name: 'Copy' }));
     expect(screen.getByTestId('mock-form')).toHaveTextContent('copy');
     await user.click(screen.getByRole('button', { name: 'FormSave' }));
 
-    await user.click(screen.getAllByRole('button', { name: 'Export' })[0]);
+    await openRowMenu(0);
+    await user.click(screen.getByRole('menuitem', { name: 'Export' }));
     expect(mocks.submitTidasPackageExportTask).toHaveBeenCalled();
 
     // Open All Versions on shortName-only and id-only rows too (plus empty data response)
     mocks.getAllVersions.mockResolvedValueOnce({ data: null });
-    await user.click(screen.getAllByRole('button', { name: 'All Versions' })[1]);
+    await openRowMenu(1);
+    await user.click(screen.getByRole('menuitem', { name: 'All Versions' }));
     await user.keyboard('{Escape}');
-    await user.click(screen.getAllByRole('button', { name: 'All Versions' })[2]);
+    await openRowMenu(2);
+    await user.click(screen.getByRole('menuitem', { name: 'All Versions' }));
     await user.keyboard('{Escape}');
 
-    await user.click(screen.getAllByRole('button', { name: 'All Versions' })[0]);
+    await openRowMenu(0);
+    await user.click(screen.getByRole('menuitem', { name: 'All Versions' }));
     await waitFor(() =>
       expect(screen.getAllByRole('button', { name: 'Create Version' }).length).toBeGreaterThan(0),
     );
@@ -967,14 +1107,16 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     expect(screen.getByTestId('mock-form')).toHaveTextContent('createVersion');
     await user.click(screen.getByRole('button', { name: 'FormClose' }));
 
-    await user.click(screen.getAllByRole('button', { name: 'Contribute to team' })[0]);
+    await openRowMenu(0);
+    await user.click(screen.getByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(mocks.contributeDatasetWithRefs).toHaveBeenCalled());
     expect(loadDetailForContribute).toHaveBeenCalled();
 
     // Contribute error branch + Delete error branch + Edit button + AllVersions view + Workflow status + Classification + Sort + Page + Refresh + Reference lookup invalid UUID + Import
     mocks.contributeDatasetWithRefs.mockResolvedValueOnce({ error: { message: 'contrib_err' } });
-    await user.click(screen.getAllByRole('button', { name: 'Contribute to team' })[0]);
+    await openRowMenu(0);
+    await user.click(screen.getByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
 
@@ -982,25 +1124,28 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     expect(screen.getByTestId('mock-form')).toHaveTextContent('edit');
     await user.click(screen.getByRole('button', { name: 'FormClose' }));
 
-    await user.click(screen.getAllByRole('button', { name: 'All Versions' })[0]);
+    await openRowMenu(0);
+    await user.click(screen.getByRole('menuitem', { name: 'All Versions' }));
     await waitFor(() =>
       expect(screen.getAllByRole('button', { name: 'Create Version' }).length).toBeGreaterThan(0),
     );
     await user.click(screen.getAllByRole('button', { name: 'View' })[0]);
     expect(screen.getByTestId('mock-view')).toBeInTheDocument();
-    await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: 'ViewClose' }));
 
     deleteDataset.mockResolvedValueOnce({ error: { message: 'del_fail' } });
-    await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+    await openRowMenu(0);
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('del_fail'));
 
     deleteDataset.mockResolvedValueOnce({ error: {} });
-    await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+    await openRowMenu(0);
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
 
-    await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+    await openRowMenu(0);
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(deleteDataset).toHaveBeenCalledWith(VALID_UUID, '01.00.000'));
 

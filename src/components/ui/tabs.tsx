@@ -34,7 +34,7 @@ export function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot='tabs-trigger'
       className={cn(
-        'data-[state=active]:bg-background data-[state=active]:text-foreground focus-visible:ring-ring/50 inline-flex flex-1 cursor-pointer items-center justify-center rounded-md px-3 py-1 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-3 data-[state=active]:shadow-xs disabled:pointer-events-none disabled:opacity-50',
+        'data-[state=active]:bg-background data-[state=active]:text-foreground focus-visible:ring-ring/50 inline-flex flex-1 cursor-pointer items-center justify-center rounded-md px-3 py-1 text-sm font-medium whitespace-nowrap transition-[color,background-color,box-shadow] outline-none focus-visible:ring-3 data-[state=active]:shadow-xs disabled:pointer-events-none disabled:opacity-50',
         className,
       )}
       {...props}
@@ -49,7 +49,10 @@ export function TabsContent({
   return (
     <TabsPrimitive.Content
       data-slot='tabs-content'
-      className={cn('outline-none', className)}
+      className={cn(
+        'focus-visible:ring-ring/50 rounded-md outline-none focus-visible:ring-2',
+        className,
+      )}
       {...props}
     />
   );

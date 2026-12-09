@@ -41,6 +41,17 @@ export function ContactsPage() {
         header: () => (
           <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
         ),
+        cell: ({ row }) => {
+          const text = row.original.classification || '-';
+          return (
+            <span
+              className='text-muted-foreground line-clamp-2 max-w-[220px] text-xs leading-snug'
+              title={text}
+            >
+              {text}
+            </span>
+          );
+        },
       },
       {
         accessorKey: 'email',

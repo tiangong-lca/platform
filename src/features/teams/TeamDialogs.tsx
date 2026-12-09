@@ -199,6 +199,8 @@ export function TeamLogoField({
           <img
             src={value.previewUrl}
             alt={label}
+            width={140}
+            height={80}
             className='max-h-20 max-w-[140px] object-contain'
           />
         ) : (
@@ -224,6 +226,10 @@ export function TeamLogoField({
             size='sm'
             variant='outline'
             disabled={disabled}
+            className={cn(
+              darkSurface &&
+                'border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white',
+            )}
             onClick={() => inputRef.current?.click()}
           >
             <Upload className='size-3.5' />
@@ -234,6 +240,7 @@ export function TeamLogoField({
               type='button'
               size='icon-sm'
               variant='ghost'
+              className={cn(darkSurface && 'text-white/80 hover:bg-white/15 hover:text-white')}
               aria-label={intl.formatMessage({
                 id: 'pages.button.delete',
                 defaultMessage: 'Delete',
@@ -391,6 +398,8 @@ export function TeamViewSheet({
                       id: 'pages.team.info.lightLogo',
                       defaultMessage: 'Light Logo',
                     })}
+                    width={160}
+                    height={80}
                     className='h-20 max-w-full rounded border bg-white object-contain p-2'
                   />
                 ) : (
@@ -408,6 +417,8 @@ export function TeamViewSheet({
                       id: 'pages.team.info.darkLogo',
                       defaultMessage: 'Dark Logo',
                     })}
+                    width={160}
+                    height={80}
                     className='h-20 max-w-full rounded border bg-[#061629] object-contain p-2'
                   />
                 ) : (

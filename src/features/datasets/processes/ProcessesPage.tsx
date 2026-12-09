@@ -2,8 +2,10 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { BarChart3, Calculator } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
+
+import { resolveActiveScope } from '@/app/navigation';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -24,6 +26,7 @@ import {
 } from '@/components/ui/select';
 import {
   DatasetListWorkbench,
+  type DatasetFormOpenState,
   type DatasetWorkbenchFetchParams,
 } from '@/features/datasets/shared/DatasetListWorkbench';
 import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
@@ -72,8 +75,10 @@ export function ProcessesPage() {
         accessorKey: 'name',
         header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
         cell: ({ row }) => (
-          <div className='max-w-[260px]'>
-            <div className='truncate font-medium'>{row.original.name || '-'}</div>
+          <div className='max-w-[280px]'>
+            <div className='line-clamp-2 leading-snug font-medium' title={row.original.name || ''}>
+              {row.original.name || '-'}
+            </div>
             {row.original.modelId && (
               <Badge variant='outline' className='mt-0.5 text-[10px]'>
                 <FormattedMessage id='pages.button.model' defaultMessage='Model' />
@@ -87,6 +92,14 @@ export function ProcessesPage() {
         header: () => (
           <FormattedMessage id='pages.table.title.classification' defaultMessage='Classification' />
         ),
+        cell: ({ row }) => (
+          <span
+            className='text-muted-foreground line-clamp-2 max-w-[220px] text-xs leading-snug'
+            title={row.original.classification || ''}
+          >
+            {row.original.classification || '-'}
+          </span>
+        ),
       },
       {
         accessorKey: 'typeOfDataSet',
@@ -96,11 +109,15 @@ export function ProcessesPage() {
             defaultMessage='Dataset type'
           />
         ),
-        cell: ({ row }) => (
-          <span className='text-xs'>
-            {typeLabelMap.get(row.original.typeOfDataSet) ?? (row.original.typeOfDataSet || '-')}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const text =
+            typeLabelMap.get(row.original.typeOfDataSet) ?? (row.original.typeOfDataSet || '-');
+          return (
+            <span className='line-clamp-2 max-w-[160px] text-xs leading-snug' title={text}>
+              {text}
+            </span>
+          );
+        },
       },
       {
         accessorKey: 'referenceYear',
@@ -246,7 +263,7 @@ export function ProcessesPage() {
     <div className='flex flex-wrap items-center gap-2'>
       <Select value={typeOfDataSet} onValueChange={setTypeOfDataSet}>
         <SelectTrigger
-          className='h-8 w-[210px] text-xs'
+          className='h-9 w-[210px] text-xs'
           aria-label={intl.formatMessage({
             id: 'pages.process.view.modellingAndValidation.typeOfDataSet',
             defaultMessage: 'Dataset type',
@@ -271,28 +288,24 @@ export function ProcessesPage() {
 
       {dataSource === 'my' && (
         <>
-          <Button
-            type='button'
-            variant='outline'
-            size='sm'
-            onClick={() => setSolveDialogOpen(true)}
-          >
-            <Calculator className='mr-1.5 h-3.5 w-3.5' />
+          <Button type='button' variant='outline' onClick={() => setSolveDialogOpen(true)}>
+            <Calculator className='size-4' />
             <FormattedMessage id='pages.process.lca.toolbar.tooltip' defaultMessage='Run LCA' />
           </Button>
           <Button
             type='button'
             variant='outline'
-            size='sm'
             onClick={() => navigate('/mydata/processes/analysis')}
           >
-            <BarChart3 className='mr-1.5 h-3.5 w-3.5' />
+            <BarChart3 className='size-4' />
             <FormattedMessage id='pages.process.lca.page.title' defaultMessage='LCA Analysis' />
           </Button>
         </>
       )}
     </div>
   );
+
+  const scope = resolveActiveScope(location.pathname);
 
   return (
     <>
@@ -309,6 +322,16 @@ export function ProcessesPage() {
         deleteDataset={deleteProcess}
         extraFilter={extraFilter}
         extraFilterKey={typeOfDataSet}
+        onOpenForm={(next) => {
+          if (next.id && next.version) {
+            navigate(
+              `/${scope}/processes/${encodeURIComponent(next.id)}/${encodeURIComponent(next.version)}/edit`,
+              { state: next },
+            );
+            return;
+          }
+          navigate(`/${scope}/processes/new`, { state: next });
+        }}
         renderFormSheet={({ state, onClose, onSaved }) => (
           <ProcessFormSheet state={state} onClose={onClose} onSaved={onSaved} />
         )}
@@ -317,6 +340,27 @@ export function ProcessesPage() {
             id={target?.id ?? null}
             version={target?.version ?? null}
             dataScope={dataScope}
+            onOpenFullPage={
+              target
+                ? () => {
+                    onClose();
+                    navigate(
+                      `/${scope}/processes/${encodeURIComponent(target.id)}/${encodeURIComponent(target.version)}`,
+                    );
+                  }
+                : undefined
+            }
+            onEdit={
+              dataSource === 'my' && target
+                ? () => {
+                    onClose();
+                    navigate(
+                      `/${scope}/processes/${encodeURIComponent(target.id)}/${encodeURIComponent(target.version)}/edit`,
+                      { state: { action: 'edit', id: target.id, version: target.version } },
+                    );
+                  }
+                : undefined
+            }
             onClose={onClose}
           />
         )}
@@ -368,6 +412,49 @@ export function ProcessesPage() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+export function ProcessViewRoutePage() {
+  const { id, version } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const scope = resolveActiveScope(location.pathname);
+  const dataScope = getDefaultLcaDataScopeForPath(location.pathname);
+  const dataSource = getDataSource(location.pathname);
+  return (
+    <ProcessViewSheet
+      presentation='page'
+      id={id ?? null}
+      version={version ?? null}
+      dataScope={dataScope}
+      onEdit={
+        dataSource === 'my' && id && version
+          ? () =>
+              navigate(
+                `/${scope}/processes/${encodeURIComponent(id)}/${encodeURIComponent(version)}/edit`,
+                { state: { action: 'edit', id, version } },
+              )
+          : undefined
+      }
+      onClose={() => navigate(`/${scope}/processes`)}
+    />
+  );
+}
+
+export function ProcessEditorRoutePage() {
+  const { id, version } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const scope = resolveActiveScope(location.pathname);
+  const routeState = (location.state as DatasetFormOpenState | null) ?? null;
+  const formState = useMemo<DatasetFormOpenState>(
+    () => routeState ?? (id && version ? { action: 'edit', id, version } : { action: 'create' }),
+    [id, routeState, version],
+  );
+  const goBack = () => navigate(`/${scope}/processes`);
+  return (
+    <ProcessFormSheet presentation='page' state={formState} onClose={goBack} onSaved={goBack} />
   );
 }
 

@@ -108,9 +108,11 @@ export interface DatasetPreviewTarget {
 
 export function DatasetPreviewHost({
   target,
+  presentation = 'sheet',
   onClose,
 }: {
   target: DatasetPreviewTarget | null;
+  presentation?: 'sheet' | 'page';
   onClose: () => void;
 }) {
   if (!target) return null;
@@ -127,9 +129,23 @@ export function DatasetPreviewHost({
     case 'flows':
       return <FlowViewSheet target={ref} onClose={onClose} />;
     case 'processes':
-      return <ProcessViewSheet id={target.id} version={target.version} onClose={onClose} />;
+      return (
+        <ProcessViewSheet
+          id={target.id}
+          version={target.version}
+          presentation={presentation}
+          onClose={onClose}
+        />
+      );
     case 'lifecyclemodels':
-      return <ModelViewWorkspace id={target.id} version={target.version} onClose={onClose} />;
+      return (
+        <ModelViewWorkspace
+          id={target.id}
+          version={target.version}
+          presentation={presentation}
+          onClose={onClose}
+        />
+      );
   }
 }
 
@@ -391,8 +407,15 @@ export function ReviewDetailSheet({
           if (!open) onClose();
         }}
       >
-        <SheetContent className='w-full overflow-y-auto sm:max-w-5xl'>
-          <SheetHeader>
+        <SheetContent
+          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+          className={
+            previewOpen
+              ? 'flex w-full flex-col gap-0 p-0 sm:max-w-[96vw] xl:max-w-[1440px]'
+              : 'w-full overflow-y-auto sm:max-w-4xl'
+          }
+        >
+          <SheetHeader className={previewOpen ? 'border-border border-b px-6 py-4' : undefined}>
             <SheetTitle className='flex flex-wrap items-center justify-between gap-2 pr-8'>
               <span>
                 {target?.mode === 'edit'
@@ -411,7 +434,11 @@ export function ReviewDetailSheet({
                     })}
               </span>
               {target && (
-                <Button size='sm' variant='outline' onClick={() => setPreviewOpen(true)}>
+                <Button
+                  size='sm'
+                  variant={previewOpen ? 'secondary' : 'outline'}
+                  onClick={() => setPreviewOpen((prev) => !prev)}
+                >
                   <Eye className='size-3.5' />
                   {intl.formatMessage({
                     id: 'pages.review.actions.viewData',
@@ -422,134 +449,145 @@ export function ReviewDetailSheet({
             </SheetTitle>
           </SheetHeader>
 
-          {loading ? (
-            <Skeleton className='mt-4 h-48 w-full' />
-          ) : target ? (
-            <div className='mt-4 flex flex-col gap-4'>
-              <div className='bg-muted/30 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs'>
-                <strong className='text-sm'>{datasetTitle}</strong>
-                <Badge variant='outline'>{target.version}</Badge>
-                <Badge variant='secondary'>
-                  {target.isModel ? 'lifecyclemodels' : 'processes'}
-                </Badge>
+          <div
+            className={
+              previewOpen
+                ? 'grid min-h-0 flex-1 grid-cols-1 overflow-hidden xl:grid-cols-12'
+                : 'flex flex-col'
+            }
+          >
+            {previewOpen && target && (
+              <div className='border-border overflow-y-auto border-b p-5 xl:col-span-7 xl:border-r xl:border-b-0'>
+                <DatasetPreviewHost
+                  presentation='page'
+                  target={{
+                    table: target.isModel ? 'lifecyclemodels' : 'processes',
+                    id: target.dataId,
+                    version: target.version,
+                  }}
+                  onClose={() => setPreviewOpen(false)}
+                />
               </div>
+            )}
 
-              {refIssues.length > 0 && (
-                <Alert variant='destructive'>
-                  <AlertTitle>
-                    {intl.formatMessage({
-                      id: 'pages.validationIssues.modal.reviewTitle',
-                      defaultMessage: 'Review submission blocked',
-                    })}
-                  </AlertTitle>
-                </Alert>
-              )}
+            <div className={previewOpen ? 'overflow-y-auto p-5 xl:col-span-5' : undefined}>
+              {loading ? (
+                <Skeleton className='mt-4 h-48 w-full' />
+              ) : target ? (
+                <div className='mt-4 flex flex-col gap-4'>
+                  <div className='bg-muted/30 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs'>
+                    <strong className='text-sm'>{datasetTitle}</strong>
+                    <Badge variant='outline'>{target.version}</Badge>
+                    <Badge variant='secondary'>
+                      {target.isModel ? 'lifecyclemodels' : 'processes'}
+                    </Badge>
+                  </div>
 
-              <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList>
-                  <TabsTrigger value='validation'>
-                    {intl.formatMessage({
-                      id: 'pages.process.validation',
-                      defaultMessage: 'Validation',
-                    })}
-                  </TabsTrigger>
-                  <TabsTrigger value='complianceDeclarations'>
-                    {intl.formatMessage({
-                      id: 'pages.process.complianceDeclarations',
-                      defaultMessage: 'Compliance declarations',
-                    })}
-                  </TabsTrigger>
-                  {rejectedComments.length > 0 && (
-                    <TabsTrigger value='rejected'>
-                      {intl.formatMessage({
-                        id: 'pages.review.rejection.drawer.title',
-                        defaultMessage: 'Rejection reasons',
-                      })}
-                    </TabsTrigger>
+                  {refIssues.length > 0 && (
+                    <Alert variant='destructive'>
+                      <AlertTitle>
+                        {intl.formatMessage({
+                          id: 'pages.validationIssues.modal.reviewTitle',
+                          defaultMessage: 'Review submission blocked',
+                        })}
+                      </AlertTitle>
+                    </Alert>
                   )}
-                </TabsList>
 
-                <TabsContent value='validation' className='mt-3'>
-                  {canEdit ? (
-                    <ValidationReviewFormSection reviews={reviews} onChange={setReviews} />
-                  ) : (
-                    <ValidationReviewViewSection reviews={reviews} lang={lang} />
-                  )}
-                </TabsContent>
+                  <Tabs value={activeTab} onValueChange={setActiveTab}>
+                    <TabsList>
+                      <TabsTrigger value='validation'>
+                        {intl.formatMessage({
+                          id: 'pages.process.validation',
+                          defaultMessage: 'Validation',
+                        })}
+                      </TabsTrigger>
+                      <TabsTrigger value='complianceDeclarations'>
+                        {intl.formatMessage({
+                          id: 'pages.process.complianceDeclarations',
+                          defaultMessage: 'Compliance declarations',
+                        })}
+                      </TabsTrigger>
+                      {rejectedComments.length > 0 && (
+                        <TabsTrigger value='rejected'>
+                          {intl.formatMessage({
+                            id: 'pages.review.rejection.drawer.title',
+                            defaultMessage: 'Rejection reasons',
+                          })}
+                        </TabsTrigger>
+                      )}
+                    </TabsList>
 
-                <TabsContent value='complianceDeclarations' className='mt-3'>
-                  {canEdit ? (
-                    <ProcessComplianceFormSection
-                      compliances={compliances}
-                      onChange={setCompliances}
-                    />
-                  ) : (
-                    <ProcessComplianceViewSection compliances={compliances} />
-                  )}
-                </TabsContent>
+                    <TabsContent value='validation' className='mt-3'>
+                      {canEdit ? (
+                        <ValidationReviewFormSection reviews={reviews} onChange={setReviews} />
+                      ) : (
+                        <ValidationReviewViewSection reviews={reviews} lang={lang} />
+                      )}
+                    </TabsContent>
 
-                {rejectedComments.length > 0 && (
-                  <TabsContent value='rejected' className='mt-3'>
-                    <div className='flex flex-col gap-2'>
-                      {rejectedComments.map((item, idx) => (
-                        <div key={idx} className='rounded-lg border p-3 text-sm'>
-                          {item?.comment?.message ?? JSON.stringify(item)}
+                    <TabsContent value='complianceDeclarations' className='mt-3'>
+                      {canEdit ? (
+                        <ProcessComplianceFormSection
+                          compliances={compliances}
+                          onChange={setCompliances}
+                        />
+                      ) : (
+                        <ProcessComplianceViewSection compliances={compliances} />
+                      )}
+                    </TabsContent>
+
+                    {rejectedComments.length > 0 && (
+                      <TabsContent value='rejected' className='mt-3'>
+                        <div className='flex flex-col gap-2'>
+                          {rejectedComments.map((item, idx) => (
+                            <div key={idx} className='rounded-lg border p-3 text-sm'>
+                              {item?.comment?.message ?? JSON.stringify(item)}
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  </TabsContent>
-                )}
-              </Tabs>
+                      </TabsContent>
+                    )}
+                  </Tabs>
 
-              {canEdit && (
-                <div className='flex flex-wrap justify-end gap-2 border-t pt-4'>
-                  <Button
-                    variant='destructive'
-                    disabled={submitting}
-                    onClick={() => setRejectOpen(true)}
-                  >
-                    {intl.formatMessage({
-                      id: 'pages.review.ReviewProcessDetail.assigned.reject',
-                      defaultMessage: 'Reject Review',
-                    })}
-                  </Button>
-                  <Button
-                    variant='outline'
-                    disabled={submitting}
-                    onClick={() => void handleTemporarySave()}
-                  >
-                    {intl.formatMessage({
-                      id: 'pages.button.temporarySave',
-                      defaultMessage: 'Temporary Save',
-                    })}
-                  </Button>
-                  <Button disabled={submitting} onClick={() => void handleSubmitReview()}>
-                    {intl.formatMessage({
-                      id: 'pages.review.button.submitReview',
-                      defaultMessage: 'Submit Review',
-                    })}
-                  </Button>
+                  {canEdit && (
+                    <div className='flex flex-wrap justify-end gap-2 border-t pt-4'>
+                      <Button
+                        variant='destructive'
+                        disabled={submitting}
+                        onClick={() => setRejectOpen(true)}
+                      >
+                        {intl.formatMessage({
+                          id: 'pages.review.ReviewProcessDetail.assigned.reject',
+                          defaultMessage: 'Reject Review',
+                        })}
+                      </Button>
+                      <Button
+                        variant='outline'
+                        disabled={submitting}
+                        onClick={() => void handleTemporarySave()}
+                      >
+                        {intl.formatMessage({
+                          id: 'pages.button.temporarySave',
+                          defaultMessage: 'Temporary Save',
+                        })}
+                      </Button>
+                      <Button disabled={submitting} onClick={() => void handleSubmitReview()}>
+                        {intl.formatMessage({
+                          id: 'pages.review.button.submitReview',
+                          defaultMessage: 'Submit Review',
+                        })}
+                      </Button>
+                    </div>
+                  )}
                 </div>
-              )}
+              ) : null}
             </div>
-          ) : null}
+          </div>
         </SheetContent>
       </Sheet>
 
       <RejectReasonDialog open={rejectOpen} onOpenChange={setRejectOpen} onConfirm={handleReject} />
-
-      <DatasetPreviewHost
-        target={
-          previewOpen && target
-            ? {
-                table: target.isModel ? 'lifecyclemodels' : 'processes',
-                id: target.dataId,
-                version: target.version,
-              }
-            : null
-        }
-        onClose={() => setPreviewOpen(false)}
-      />
     </>
   );
 }

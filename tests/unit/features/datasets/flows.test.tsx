@@ -185,7 +185,7 @@ describe('Flows Domain', () => {
     };
     mocks.getFlowTableAll.mockResolvedValue({ data: [flowRow], total: 1, success: true });
     mocks.getFlowTablePgroongaSearch.mockResolvedValue({
-      data: [flowRow],
+      data: [{ ...flowRow, classification: '' }],
       total: 1,
       success: true,
     });
@@ -283,7 +283,8 @@ describe('Flows Domain', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getFlowTableUuidMentionSearch).toHaveBeenCalled());
 
-    await user.click(screen.getByRole('button', { name: 'Contribute to team' }));
+    await user.click(screen.getByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
 
     const onSaved = vi.fn();
