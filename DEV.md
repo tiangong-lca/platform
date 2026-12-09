@@ -47,8 +47,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: c4a27f23451560a07ddd39857a7f5528cb145a2e
-lastReviewedNote: 'Platform #1641: reviewed linked-reference review drawers and locale artifacts against the existing pinned-toolchain bootstrap, focused proof, and hook-owned final push workflow.'
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Reviewed the frozen pinned-toolchain worktree workflow, focused validation and checked push; bootstrap and environment commands remain applicable.'
 ---
 
 # Development Bootstrap

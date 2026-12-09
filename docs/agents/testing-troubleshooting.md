@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: c4a27f23451560a07ddd39857a7f5528cb145a2e
-lastReviewedNote: 'Platform #1641: reviewed focused review-suite and locale-artifact recovery plus the actual missing-review diagnostics; serial Umi execution and governed-document review remain the applicable recovery paths.'
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Reviewed focused test and pinned-toolchain recovery; ordinary full-gate and runtime workaround guidance remains applicable.'
 ---
 
 # Testing Troubleshooting

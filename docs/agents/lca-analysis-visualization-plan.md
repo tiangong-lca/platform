@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1559. Reviewed the boundary between detail read failures and computed analysis displays.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Reviewed validation/report changes; proposed LCIA analysis surfaces and result-source contracts remain unchanged.'
 ---
 
 # LCA Analysis And Visualization Plan

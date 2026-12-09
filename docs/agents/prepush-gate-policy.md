@@ -47,8 +47,8 @@ checkPaths:
   - scripts/reference-data/**
   - .github/workflows/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: c4a27f23451560a07ddd39857a7f5528cb145a2e
-lastReviewedNote: 'Platform #1641: reviewed the ordinary dev-bound checked-push requirements for linked-reference review changes; the full gate, strict coverage, and separate browser qualification policy remain applicable.'
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Reviewed focused regression proof and ordinary checked-push delivery; full coverage and exact committed checkpoint requirements remain unchanged.'
 ---
 
 # Pre-Push Gate Policy

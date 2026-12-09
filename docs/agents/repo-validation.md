@@ -48,8 +48,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: 602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5
-lastReviewedNote: 'Platform #1641: reviewed 100%-coverage Jest suites for LinkedReferenceDecision, RejectReview, ReviewProcess, and Lifecycle Model viewInfo, plus ReviewWorkflow/AssignmentReview regression suites, four-locale audits, lint, and build.'
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Added real-SDK and reference-traversal regression expectations for Model bundle validation and guarded submission refresh; production proof remains separate.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml

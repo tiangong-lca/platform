@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: 602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5
-lastReviewedNote: 'Platform #1641: reviewed shared in-drawer LinkedReferenceDecision helper/modal under src/pages/Review/Components/ and existing reviews/comments service boundaries.'
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Added the Model bundle-validation service and guarded refresh ownership pointer; existing service access boundaries remain applicable.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
