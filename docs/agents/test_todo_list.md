@@ -44,9 +44,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Reviewed the current artifact and OAuth bridge test coverage for the explicit file route.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: c4a27f23451560a07ddd39857a7f5528cb145a2e
+lastReviewedNote: 'Platform #1641: reviewed linked-reference decision and drawer test additions against queue reopen conditions; final gate results belong in the PR and do not replace the historical reference baseline.'
 ---
 
 # Testing Execution State

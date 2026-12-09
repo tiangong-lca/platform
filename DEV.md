@@ -46,9 +46,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1612: reviewed shared password policy strength alignment, weak_password/rate-limit/invalid-email error propagation in auth services and Login/Reset/Account UI, and four-locale artifact updates.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: c4a27f23451560a07ddd39857a7f5528cb145a2e
+lastReviewedNote: 'Platform #1641: reviewed linked-reference review drawers and locale artifacts against the existing pinned-toolchain bootstrap, focused proof, and hook-owned final push workflow.'
 ---
 
 # Development Bootstrap
