@@ -19,8 +19,8 @@ checkPaths:
   - src/pages/Review/**
   - src/pages/ManageSystem/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: 602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5
-lastReviewedNote: 'Platform #1641: documented explicit in-drawer linked pending reference selection when Review Members approve or reject Process/Lifecycle Model Root Reviews.'
+lastReviewedCommit: 731576f709b304213b717d0fcca1d9aed2d9cfa1
+lastReviewedNote: 'Platform #1647 follow-up: Covered legacy result membership, metadata dirty state, final save/review checks, stale sessions and presentation-only highlight changes.'
 ---
 
 # Audit Status Reference
@@ -103,6 +103,15 @@ Review Member outcomes are advisory. Review Admin final approval requires at lea
 Process and Lifecycle Model Root Reviews retain their metadata form and metadata writeback. Shared comment commands remove recursively empty optional fields for drafts and submissions. Approval submission validates the supplied review/compliance sections against the installed TIDAS SDK, without applying dataset defaults to the saved comment or requiring unrelated dataset fields. Both forms validate before reference checks and display field-level issues. Partial references and noncanonical enum values must be corrected; drafts and rejection opinions remain editable without approval validation. Database #900 owns the authoritative submission/writeback guard. Contact, Source, Unit Group, Flow Property, Flow, and every Reference Review use only approve/reject actions: approve requires no opinion; reject requires a reason.
 
 Author data checks and review submission for Process and Lifecycle Model exclude only the current dataset root's direct `modellingAndValidation.validation` and `modellingAndValidation.complianceDeclarations` subtrees, including SDK errors on their containers. Same-named fields at other roots or within author-owned sections remain validation errors. Supplied Process complete-review-report references retain their existing validation. Author fields, model instances and reference checks remain required; reviewer approval uses the separate comment-validation boundary described above.
+
+## Lifecycle Model Author Validation
+
+- Data Check evaluates the current model payload and graph plus each saved result Process with the current SDK and exact-version references. A previously saved root or owned-result `rule_verification=false` does not replace this check. Other referenced datasets retain their saved validation status, with its origin identified in the issue list.
+- The issue modal and HTML report retain field labels (falling back to field paths) and repair guidance. Unavailable exact references and incomplete reads are explicit failures; neither may fall back to a newer version or a successful empty result. Data Check never persists flags or changes model contents.
+- Full create/copy/version/update saves validate the pending parent and result mutations together before the guarded bundle write. Pending create/update/delete identities override database rows only at their exact type, ID and version; SDK and recursive reference checks still apply to every pending dataset. Recheck graph and metadata edits after asynchronous reference validation and before persistence. Metadata form changes mark the editor unsaved.
+- Submit Review rechecks the saved draft bundle, verifies its revision and member ownership, and refreshes changed validation flags through the existing guarded save before submission. Result membership includes both `json_tg.submodels` and legacy `referenceToResultingProcess` entries, deduplicated by exact ID/version. This refresh preserves model/result JSON and does not recalculate. When no flags need writing, reread the guarded revision and draft state after validation. Invalid data, unavailable reads, revision conflicts or editor changes prevent submission; late callbacks from a closed or replaced editor cannot submit or close the new editor. Layout-only saves and existing review-state gates retain their behavior; historical flags are repaired per model, without a bulk migration.
+
+- Review edit detection compares metadata and calculation inputs. Validation's own node-highlighting updates do not invalidate the result; changes to quantities or connections still block submission.
 
 ## Review Admin Quality Diagnostic
 

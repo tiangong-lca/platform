@@ -1,4 +1,9 @@
 export default {
+  'pages.lifecyclemodel.review.changedDuringCheck': 'Das Modell wurde während der Validierung geändert. Speichern Sie Ihre Änderungen und reichen Sie es erneut ein.',
+  'pages.lifecyclemodel.review.bundleConflict': 'Das gespeicherte Modell wurde in einer anderen Sitzung geändert. Laden Sie das Modell neu, prüfen Sie es und reichen Sie es erneut ein.',
+  'pages.lifecyclemodel.review.membershipInvalid': 'Ein mit diesem Modell verknüpfter Ergebnisprozess fehlt oder gehört nicht zu dieser Modellversion. Speichern Sie das Modell erneut und versuchen Sie es wieder.',
+  'pages.lifecyclemodel.review.validationFailed': 'Das Modell oder seine Ergebnisprozesse bestehen die Validierung nicht mehr. Führen Sie die Datenprüfung aus und beheben Sie die gemeldeten Probleme vor der Einreichung.',
+  'pages.lifecyclemodel.review.refreshFailed': 'Der Validierungsstatus konnte nicht aktualisiert werden. Laden Sie das Modell neu, prüfen Sie es und reichen Sie es erneut ein.',
   'pages.lifecyclemodel.review.saveFirst': 'Speichern Sie Ihre Änderungen, bevor Sie sie zur Prüfung einreichen.',
   'pages.lifeCycleModel.modelResults.subProduct': 'Weitere Produkte',
   'pages.lifeCycleModel.modelResults.mainProduct': 'Hauptprodukt',

@@ -48,8 +48,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: 602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5
-lastReviewedNote: 'Platform #1641: reviewed 100%-coverage Jest suites for LinkedReferenceDecision, RejectReview, ReviewProcess, and Lifecycle Model viewInfo, plus ReviewWorkflow/AssignmentReview regression suites, four-locale audits, lint, and build.'
+lastReviewedCommit: 731576f709b304213b717d0fcca1d9aed2d9cfa1
+lastReviewedNote: 'Platform #1647 follow-up: Added legacy result membership, no-op revision races, metadata edits, editor-session races and highlight-versus-data-change regression expectations.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -210,6 +210,8 @@ The [Platform #1522 controlled comparison](https://github.com/tiangong-lca/platf
 The [Platform #1564 Linux comparison](https://github.com/tiangong-lca/platform/issues/1564) completed eight fresh trials (2, 3, 3, 2, 3, 2, 2, 3) on one retained four-vCPU GitHub-hosted Ubuntu 26 VM at source `a3ad70aa7162146c98f40b49a96e87fa0eb151bf`. Coverage median decreased from 378.92 to 333.40 seconds (12.01%); all three-worker trials finished before every two-worker trial. Receipt, coverage and full-checker median decreased from 617.58 to 564.55 seconds. Kernel-accounted average CPU rose from 2.36 to 3.06 cores. Sampled aggregate process-tree RSS median rose from 4.31 to 4.93 GiB, while kernel charged-memory peak median rose from 4.18 to 4.76 GiB. The latter includes page-cache charges. All 47 isolated receipt assertions, 557 coverage suites, 8,640 passing coverage assertions and the one existing clean-checkout pending fixture retained their identities; all 570 mapped source files remained at 100/100/100/100. These are measurements of one fixed source and host, with discovery and setup outside the reported three phases; the current implementation still requires its ordinary full gate. The new Linux selector is delivered by Platform #1565. The original failed A7 and the later bootstrap-only V1 are retained separately and contribute no samples to these medians.
 
 The default Jest sequencer starts `prepushGateReceipt.test.ts`, `localeDeliveryContracts.test.ts`, and `releaseWorkflow.test.ts` before ordinary suites on a cold runner. This is scheduling only: it does not alter discovery, assertions, workers, coverage collection, or the complete inventory. The receipt suite may construct its expensive seed once, but every case must receive an isolated copied repository and bare remote with `origin` rebound to that case; focused proof must detect any cross-case Git or receipt leakage.
+
+Lifecycle Model validation regressions must execute the installed SDK and real reference traversal with only data-access boundaries mocked. Cover stale root/result flags, pending create/copy/version/update bundles, deleted and wrong-version references, shared/cyclic references, incomplete reads, read-only checks, guarded review refresh conflicts and modal/report field-reason parity. Include legacy singleton/array result references without `json_tg.submodels`, exact result versions, no-op refresh revision/state changes, metadata dirty state, edits during asynchronous save/review checks, stale editor-session callbacks, and acceptance of visual-only highlighting while quantity or connection edits still block review. The focused `tests/unit/services/lifeCycleModels/ruleVerification.test.ts` fixture uses the real package exposed by the Jest SDK adapter; service and toolbar suites separately prove persistence and submission orchestration. These checks do not attest a deployed backend or a production review transition.
 
 Treat dataset-validation work under `src/pages/*/sdkValidation.ts`, `src/pages/Utils/validation/**`, `src/components/ValidationIssueModal/index.tsx`, and localized validator copy under `src/locales/**` as shipped runtime work even when most of the change looks like error-message plumbing.
 

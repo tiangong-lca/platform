@@ -1,4 +1,9 @@
 export default {
+  'pages.lifecyclemodel.review.changedDuringCheck': 'The model was edited during validation. Save your changes and submit again.',
+  'pages.lifecyclemodel.review.bundleConflict': 'The saved model changed in another session. Reload the model, validate it and submit again.',
+  'pages.lifecyclemodel.review.membershipInvalid': 'A result process linked to this model is missing or not owned by this model version. Re-save the model and try again.',
+  'pages.lifecyclemodel.review.validationFailed': 'The model or its result processes no longer pass validation. Run Data Check and fix the reported issues before submitting.',
+  'pages.lifecyclemodel.review.refreshFailed': 'Validation could not be refreshed. Reload the model, validate it and submit again.',
   'pages.lifecyclemodel.review.saveFirst': 'Save your changes before submitting for review.',
   'pages.lifeCycleModel.modelResults.subProduct': 'Other Products',
   'pages.lifeCycleModel.modelResults.mainProduct': 'Main Product',

@@ -47,8 +47,8 @@ checkPaths:
   - pnpm-workspace.yaml
   - Dockerfile.app
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: c4a27f23451560a07ddd39857a7f5528cb145a2e
-lastReviewedNote: 'Platform #1641: reviewed shared linked-reference helper and Process/Lifecycle Model drawer regressions against the existing behavior-level, scope-first testing strategy and full-coverage requirement.'
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Reviewed focused real-SDK validation regressions; maintenance strategy and production/browser proof boundaries remain unchanged.'
 ---
 
 # Testing Strategy

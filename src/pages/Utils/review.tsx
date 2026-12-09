@@ -139,8 +139,25 @@ type SdkValidationResult = {
   issues: SdkValidationIssue[];
 };
 
+/** A transaction-local dataset, never a shortcut around its SDK/reference checks. */
+export type ReferenceValidationSnapshot = {
+  id: string;
+  version: string;
+  json: any;
+  stateCode: number;
+  ruleVerification: boolean;
+};
+
+export type ReferenceValidationOverrides = ReadonlyMap<string, ReferenceValidationSnapshot | null>;
+
+export const validationReferenceKey = (ref: refDataType) =>
+  `${ref['@refObjectId']}:${ref['@version']}:${ref['@type']}`;
+
 export type ValidationIssueCode =
   | 'sdkInvalid'
+  | 'checkIncomplete'
+  | 'storedRuleVerificationFailed'
+  | 'referenceUnavailable'
   | 'ruleVerificationFailed'
   | 'nonExistentRef'
   | 'underReview'
@@ -452,9 +469,9 @@ export const mapValidationIssuesToRefCheckData = (issues: ValidationIssue[]): Re
         nonExistent: false,
       } satisfies RefCheckType);
 
-    if (issue.code === 'ruleVerificationFailed') {
+    if (issue.code === 'ruleVerificationFailed' || issue.code === 'storedRuleVerificationFailed') {
       current.ruleVerification = false;
-    } else if (issue.code === 'nonExistentRef') {
+    } else if (issue.code === 'nonExistentRef' || issue.code === 'referenceUnavailable') {
       current.nonExistent = true;
     } else if (issue.code === 'underReview') {
       current.stateCode = 20;
@@ -1383,6 +1400,7 @@ export const checkReferences = async (
   options: {
     exactVersion?: boolean;
     rootRef?: refDataType | null;
+    referenceOverrides?: ReferenceValidationOverrides;
   } = {},
 ): Promise<ReffPath | undefined> => {
   const requestKeys = requestKeysSet || new Set<string>();
@@ -1392,10 +1410,15 @@ export const checkReferences = async (
     currentPath?: ReffPath,
   ) => {
     if (ref['@type'] === 'process data set') {
-      const { data: sameModelWithProcress, success } = await getLifeCycleModelDetail(
-        ref['@refObjectId'],
-        ref['@version'],
-      );
+      const modelKey = validationReferenceKey({ ...ref, '@type': 'lifeCycleModel data set' });
+      const override = options.referenceOverrides?.get(modelKey);
+      const modelResult = options.referenceOverrides?.has(modelKey)
+        ? { data: override, success: !!override }
+        : await getLifeCycleModelDetail(ref['@refObjectId'], ref['@version']);
+      if (options.referenceOverrides !== undefined && 'error' in modelResult && modelResult.error) {
+        throw modelResult.error;
+      }
+      const { data: sameModelWithProcress, success } = modelResult;
       if (sameModelWithProcress && success) {
         const sameModelRef: refDataType = {
           '@type': 'lifeCycleModel data set',
@@ -1443,15 +1466,20 @@ export const checkReferences = async (
       await handelSameModelWithProcress(ref, requestKeys, currentPath);
       return;
     }
-    const refResult = await getRefData(
-      ref['@refObjectId'],
-      ref['@version'],
-      getRefTableName(ref['@type']),
-      userTeamId,
-      {
-        fallbackToLatest: options.exactVersion !== true,
-      },
-    );
+    const key = validationReferenceKey(ref);
+    const override = options.referenceOverrides?.get(key);
+    const refResult = options.referenceOverrides?.has(key)
+      ? { data: override, success: !!override }
+      : await getRefData(
+          ref['@refObjectId'],
+          ref['@version'],
+          getRefTableName(ref['@type']),
+          userTeamId,
+          {
+            fallbackToLatest: options.exactVersion !== true,
+            ...(options.referenceOverrides !== undefined ? { throwOnError: true } : {}),
+          },
+        );
     refMaps.set(`${ref['@refObjectId']}:${ref['@version']}:${ref['@type']}`, refResult?.data);
 
     let currentPath: ReffPath | undefined;
@@ -1524,8 +1552,7 @@ export const checkReferences = async (
         !nonExistentRef.find(
           (item) =>
             item['@refObjectId'] === ref['@refObjectId'] && item['@version'] === ref['@version'],
-        ) &&
-        ref['@type'] !== 'lifeCycleModel data set'
+        )
       ) {
         nonExistentRef.push(ref);
       }
@@ -1632,6 +1659,7 @@ export const validateDatasetRuleVerification = async (
   datasetType: refDataType['@type'],
   orderedJson: any,
   userTeamId: string = '',
+  referenceOverrides?: ReferenceValidationOverrides,
 ) => {
   const sdkValidation = validateDatasetWithSdk(datasetType, orderedJson);
   const unRuleVerification: refDataType[] = [];
@@ -1653,6 +1681,7 @@ export const validateDatasetRuleVerification = async (
       {
         exactVersion: true,
         rootRef,
+        referenceOverrides,
       },
     );
   }

@@ -570,6 +570,31 @@ describe('getRefDataByIds', () => {
 });
 
 describe('getRefData', () => {
+  it.each(['', 'latest'])(
+    'does not resolve a malformed exact reference to the latest version (%s)',
+    async (version) => {
+      const builder = createQueryBuilder({ data: [], error: null });
+      mockFrom.mockReturnValue(builder);
+      await expect(
+        generalApi.getRefData(sampleId, version, 'flows', '', { fallbackToLatest: false }),
+      ).resolves.toEqual({ data: null, success: false });
+      expect(builder.eq).toHaveBeenCalledWith('version', version);
+      expect(builder.order).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([sampleVersion, ''])(
+    'preserves lookup errors for strict validation (%s)',
+    async (version) => {
+      const error = new Error('unavailable');
+      mockFrom.mockReturnValue(createQueryBuilder({ data: null, error }));
+      await expect(
+        generalApi.getRefData(sampleId, version, 'flows', '', { throwOnError: true }),
+      ).rejects.toThrow('unavailable');
+      expect(mockFrom).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('should short-circuit when table is not provided', async () => {
     const result = await generalApi.getRefData(sampleId, sampleVersion, '');
     expect(result).toEqual({ data: null, success: false });
@@ -2329,6 +2354,19 @@ describe('Edge Cases and Error Handling', () => {
   });
 
   describe('getRefData', () => {
+    it.each(['', 'latest'])(
+      'does not resolve a malformed exact reference to the latest version (%s)',
+      async (version) => {
+        const builder = createQueryBuilder({ data: [], error: null });
+        mockFrom.mockReturnValue(builder);
+        await expect(
+          generalApi.getRefData(sampleId, version, 'flows', '', { fallbackToLatest: false }),
+        ).resolves.toEqual({ data: null, success: false });
+        expect(builder.eq).toHaveBeenCalledWith('version', version);
+        expect(builder.order).not.toHaveBeenCalled();
+      },
+    );
+
     it('should return failure for empty table name', async () => {
       const result = await generalApi.getRefData(sampleId, sampleVersion, '');
 

@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1559. Reviewed the distinction between canvas navigation and contribution-path computation.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Reviewed validation changes adjacent to model services; proposed contribution traversal and calculation contracts remain unchanged.'
 ---
 
 # Contribution Path Analysis Design

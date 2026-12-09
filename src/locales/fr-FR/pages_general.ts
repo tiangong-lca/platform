@@ -1,4 +1,7 @@
 export default {
+  'pages.validationIssues.issue.storedRuleVerificationFailed': 'Le statut de validation enregistré du jeu de données référencé indique un échec. Validez et enregistrez à nouveau ce jeu de données.',
+  'pages.validationIssues.issue.referenceUnavailable': 'La version référencée n’existe pas ou n’est pas accessible à l’utilisateur actuel.',
+  'pages.validationIssues.issue.checkIncomplete': 'La validation n’a pas pu être terminée car les données n’ont pas pu être chargées. Relancez la vérification.',
   'pages.form.validationFailedWithSections': 'Veuillez compléter les champs obligatoires ou corriger les erreurs de validation dans {sections} avant de continuer.',
   'pages.form.validationFailed': 'Veuillez vérifier les champs mis en évidence dans le formulaire avant de continuer.',
 

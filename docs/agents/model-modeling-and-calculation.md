@@ -17,9 +17,9 @@ checkPaths:
   - src/services/lifeCycleModels/**
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 06ce710e93017de6a2a016da01e6d115243d79e6
-lastReviewedNote: 'Platform #1559. Reviewed linked Process and Model identities used by canvas navigation.'
+lastReviewedAt: 2026-12-09
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Reviewed current-bundle validation and flag-only refresh; product-demand semantics, functional units and result calculation remain unchanged.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

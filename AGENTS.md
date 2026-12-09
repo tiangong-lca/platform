@@ -50,8 +50,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: 602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5
-lastReviewedNote: 'Platform #1641: reviewed explicit in-drawer linked pending reference selection for Process and Lifecycle Model review submission/rejection, four-locale catalog/artifact updates, and focused Jest coverage.'
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Reviewed frontend-owned Model validation repair and dev delivery; existing ownership, branch, dependency and proof boundaries remain applicable.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

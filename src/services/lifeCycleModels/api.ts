@@ -1,4 +1,4 @@
-import { validateDatasetRuleVerification } from '@/pages/Utils/review';
+import { validateLifeCycleModelPlan } from './ruleVerification';
 import {
   attachLangNormalizationMetadata,
   buildLangNormalizationMetadata,
@@ -188,7 +188,7 @@ function buildMutationError(
   code: string,
   message: string,
   details?: unknown,
-): LifeCycleModelMutationResult {
+): Extract<LifeCycleModelMutationResult, { ok: false }> {
   return {
     ok: false,
     code,
@@ -638,43 +638,112 @@ async function saveModelLayout(
   );
 }
 
-async function applyReferenceAwareRuleVerification(
-  plan: LifeCycleModelPersistencePlan,
-  userTeamId: string,
-): Promise<LifeCycleModelPersistencePlan> {
-  const parentValidation = await validateDatasetRuleVerification(
-    'lifeCycleModel data set',
-    plan.parent.jsonOrdered,
-    userTeamId,
-  );
-
-  const processMutations = await Promise.all(
-    plan.processMutations.map(async (mutation) => {
-      if (mutation.op === 'delete') {
-        return mutation;
-      }
-
-      const processValidation = await validateDatasetRuleVerification(
-        'process data set',
-        mutation.jsonOrdered,
-        userTeamId,
-      );
-
-      return {
-        ...mutation,
-        ruleVerification: processValidation.ruleVerification,
-      };
+/** Refresh a saved draft's validation flags without recalculating or rewriting its contents. */
+export async function refreshLifeCycleModelRuleVerification(
+  modelId: string,
+  version: string,
+  revision: string | null,
+  hasModelChanged: () => boolean,
+): Promise<LifeCycleModelMutationResult> {
+  const current = await readGuardedModel(modelId, version);
+  if (!current.ok) return current;
+  const snapshot = current.snapshot;
+  if (!revision || !snapshot || snapshot.revision !== revision || snapshot.model.state_code !== 0) {
+    return buildMutationError('MODEL_BUNDLE_CONFLICT', 'Reload the Model before submitting');
+  }
+  const model = snapshot.model;
+  // Older Models may only declare their results in the standard dataset reference.
+  // Preserve that representation while refreshing every exact owned result once.
+  const members = new Map(
+    (model.json_tg.submodels ?? []).map((member) => {
+      const memberVersion = member.version ?? version;
+      return [`${member.id}:${memberVersion}`, { id: member.id, version: memberVersion }];
     }),
   );
-
-  return {
-    ...plan,
-    parent: {
-      ...plan.parent,
-      ruleVerification: parentValidation.ruleVerification,
+  const resultRefs = jsonToList(
+    (model.json_ordered as any).lifeCycleModelDataSet?.lifeCycleModelInformation?.dataSetInformation
+      ?.referenceToResultingProcess,
+  );
+  for (const ref of resultRefs) {
+    if (ref['@type'] !== 'process data set' || !ref['@refObjectId'] || !ref['@version']) {
+      return buildMutationError('MODEL_MEMBERSHIP_INVALID', 'A Model result identity is invalid');
+    }
+    members.set(`${ref['@refObjectId']}:${ref['@version']}`, {
+      id: ref['@refObjectId'],
+      version: ref['@version'],
+    });
+  }
+  const rows = await Promise.all(
+    [...members.values()].map(async (member) => {
+      const memberVersion = member.version;
+      const result = await publicEntity('processes')
+        .select('id,version,json_ordered,model_id,model_version,rule_verification')
+        .eq('id', member.id)
+        .eq('version', memberVersion);
+      if (result.error) throw result.error;
+      const row = result.data?.[0];
+      return row &&
+        row.id === member.id &&
+        row.version === memberVersion &&
+        row.model_id === modelId &&
+        (row.model_version ?? row.version) === version
+        ? row
+        : null;
+    }),
+  );
+  if (rows.some((row) => !row)) {
+    return buildMutationError('MODEL_MEMBERSHIP_INVALID', 'A Model result is unavailable');
+  }
+  const plan = await validateLifeCycleModelPlan(
+    {
+      mode: 'update',
+      modelId,
+      version,
+      parent: {
+        jsonOrdered: model.json_ordered,
+        jsonTg: model.json_tg,
+        ruleVerification: model.rule_verification,
+      },
+      processMutations: rows.map((row) => ({
+        op: 'update',
+        id: row!.id,
+        version: row!.version,
+        modelId,
+        jsonOrdered: row!.json_ordered,
+        ruleVerification: row!.rule_verification,
+      })),
     },
-    processMutations,
-  };
+    (await getTeamIdByUserId()) ?? '',
+  );
+  if (
+    !plan.parent.ruleVerification ||
+    plan.processMutations.some((mutation) => mutation.op !== 'delete' && !mutation.ruleVerification)
+  ) {
+    return buildMutationError(
+      'MODEL_VALIDATION_FAILED',
+      'Validate the Model and its results before submitting',
+    );
+  }
+  if (hasModelChanged()) return buildMutationError('RESULT_DISCARDED', '');
+  const changedProcesses = plan.processMutations.filter(
+    (mutation, index) =>
+      mutation.op !== 'delete' && mutation.ruleVerification !== rows[index]!.rule_verification,
+  );
+  if (plan.parent.ruleVerification === model.rule_verification && changedProcesses.length === 0) {
+    // A no-op has no guarded write to reject edits made during reference validation.
+    const verified = await readGuardedModel(modelId, version);
+    if (!verified.ok) return verified;
+    if (
+      !verified.snapshot ||
+      verified.snapshot.revision !== revision ||
+      verified.snapshot.model.state_code !== 0
+    ) {
+      return buildMutationError('MODEL_BUNDLE_CONFLICT', 'Reload the Model before submitting');
+    }
+    if (hasModelChanged()) return buildMutationError('RESULT_DISCARDED', '');
+    return { ok: true, modelId, version, bundleRevision: revision };
+  }
+  return saveGuardedModel({ ...plan, processMutations: changedProcesses }, revision);
 }
 
 export async function createLifeCycleModel(
@@ -747,7 +816,14 @@ export async function createLifeCycleModel(
     );
   }
   const userTeamId = (await getTeamIdByUserId()) ?? '';
-  const plan = await applyReferenceAwareRuleVerification(planResult.plan, userTeamId);
+  const plan = await validateLifeCycleModelPlan(planResult.plan, userTeamId);
+  if (options?.hasModelChanged?.()) {
+    return attachLangNormalizationMetadata(
+      buildMutationError('RESULT_DISCARDED', ''),
+      langMetadata,
+      options,
+    );
+  }
   const savePlan = createVersionOptions?.sourceVersion
     ? {
         ...plan,
@@ -991,7 +1067,14 @@ export async function updateLifeCycleModel(
     );
   }
   const userTeamId = (await getTeamIdByUserId()) ?? '';
-  const plan = await applyReferenceAwareRuleVerification(planResult.plan, userTeamId);
+  const plan = await validateLifeCycleModelPlan(planResult.plan, userTeamId);
+  if (options?.hasModelChanged?.()) {
+    return attachLangNormalizationMetadata(
+      buildMutationError('RESULT_DISCARDED', ''),
+      langMetadata,
+      options,
+    );
+  }
   // 提交前复核操作级取消：已取消则不发起保存
   if (options?.operation) {
     if (options.operation.isCancelled()) {

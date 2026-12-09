@@ -418,7 +418,10 @@ const mockGetErrRefTab = jest.fn().mockReturnValue(null);
 const mockMapValidationIssuesToRefCheckData = jest.fn().mockReturnValue([]);
 const mockValidateDatasetWithSdk = jest.fn().mockReturnValue({ success: true, issues: [] });
 
-function MockReffPath() {}
+let mockUseRealReview = false;
+function MockReffPath(...args: any[]) {
+  if (mockUseRealReview) return new (jest.requireActual('@/pages/Utils/review').ReffPath)(...args);
+}
 MockReffPath.prototype.findProblemNodes = function () {
   return [];
 };
@@ -458,6 +461,7 @@ jest.mock('@/pages/Utils/review', () => ({
   ReffPath: MockReffPath,
   submitDatasetReview: (...args: any[]) => mockSubmitDatasetReview(...args),
   validateDatasetWithSdk: (...args: any[]) => mockValidateDatasetWithSdk(...args),
+  validationReferenceKey: (ref: any) => `${ref['@refObjectId']}:${ref['@version']}:${ref['@type']}`,
 }));
 
 const mockGetLifeCycleModelDetail = jest.fn();
@@ -546,6 +550,7 @@ jest.mock(
 );
 
 beforeEach(() => {
+  mockUseRealReview = false;
   Object.values(mockAntdMessage).forEach((fn) => fn.mockReset());
   mockShowValidationIssueModal.mockReset();
   mockValidateVisibleFormFields.mockReset().mockResolvedValue(undefined);
@@ -614,6 +619,165 @@ describe('ToolbarEditInfo', () => {
       ruleVerification: [],
       ...overrides,
     },
+  });
+
+  it.each(['checkData', 'review'])(
+    'uses real root validation for %s when the saved flag is false',
+    async (actionFrom) => {
+      mockUseRealReview = true;
+      const real = jest.requireActual('@/pages/Utils/review');
+      mockDealModel.mockImplementation(real.dealModel);
+      mockDealProcress.mockImplementation(real.dealProcress);
+      mockBuildValidationIssues.mockImplementation(real.buildValidationIssues);
+      mockGetAllRefObj.mockImplementation(real.getAllRefObj);
+      mockCheckReferences.mockImplementation(real.checkReferences);
+      mockGetLifeCycleModelDetail.mockResolvedValue(
+        createModelDetail({ ruleVerification: false, json_tg: { submodels: [] } }),
+      );
+      const ref = React.createRef<any>();
+      render(<ToolbarEditInfo ref={ref} {...baseProps} />);
+      let result;
+      await act(async () => {
+        result = await ref.current.handleCheckData(
+          actionFrom,
+          [{ data: { quantitativeReference: '1' } }],
+          [],
+        );
+      });
+      expect(result.checkResult).toBe(true);
+      expect(result.problemNodes).toEqual([]);
+      expect(mockShowValidationIssueModal).not.toHaveBeenCalled();
+      expect(mockNormalizeLangPayloadForSave).not.toHaveBeenCalled();
+      expect(mockSubmitDatasetReview).not.toHaveBeenCalled();
+      let submitted;
+      if (actionFrom === 'review') {
+        await act(async () => {
+          submitted = await ref.current.submitReview();
+        });
+      }
+      expect(submitted).toBe(actionFrom === 'review' ? true : undefined);
+      expect(mockSubmitDatasetReview.mock.calls).toEqual(
+        actionFrom === 'review' ? [['lifecyclemodels', 'model-1', '1.0']] : [],
+      );
+    },
+  );
+
+  it.each([true, false])(
+    'validates every saved result with current SDK results (valid=%s), including unlisted members',
+    async (valid) => {
+      mockUseRealReview = true;
+      const real = jest.requireActual('@/pages/Utils/review');
+      mockDealModel.mockImplementation(real.dealModel);
+      mockDealProcress.mockImplementation(real.dealProcress);
+      mockBuildValidationIssues.mockImplementation(real.buildValidationIssues);
+      mockGetAllRefObj.mockImplementation(real.getAllRefObj);
+      mockCheckReferences.mockImplementation(real.checkReferences);
+      mockGetLifeCycleModelDetail.mockResolvedValue(
+        createModelDetail({
+          ruleVerification: false,
+          json_tg: {
+            submodels: [
+              { id: 'model-1', type: 'primary' },
+              { id: 'result-2', version: '2.0' },
+            ],
+          },
+        }),
+      );
+      mockGetProcessDetail.mockImplementation(async (id, version) => ({
+        success: true,
+        data: { id, version, json: { resultId: id }, stateCode: 0, ruleVerification: false },
+      }));
+      mockValidateDatasetWithSdk.mockImplementation((type, json) =>
+        type === 'process data set' && json.resultId === 'result-2' && !valid
+          ? {
+              success: false,
+              issues: [
+                {
+                  code: 'required_missing',
+                  path: [
+                    'processDataSet',
+                    'processInformation',
+                    'dataSetInformation',
+                    'common:generalComment',
+                  ],
+                },
+              ],
+            }
+          : { success: true, issues: [] },
+      );
+      const ref = React.createRef<any>();
+      render(<ToolbarEditInfo ref={ref} {...baseProps} />);
+      let result;
+      await act(async () => {
+        result = await ref.current.handleCheckData(
+          'checkData',
+          [{ data: { quantitativeReference: '1' } }],
+          [],
+        );
+      });
+      expect(result.checkResult).toBe(valid);
+      expect(mockGetProcessDetail.mock.calls).toEqual([
+        ['model-1', '1.0', { fallbackToLatest: false }],
+        ['result-2', '2.0', { fallbackToLatest: false }],
+      ]);
+      const issues = mockShowValidationIssueModal.mock.calls[0]?.[0].issues ?? [];
+      const failedIssue = expect.objectContaining({
+        code: 'ruleVerificationFailed',
+        ref: expect.objectContaining({ '@refObjectId': 'result-2', '@version': '2.0' }),
+        sdkDetails: [
+          expect.objectContaining({ fieldPath: expect.stringContaining('common:generalComment') }),
+        ],
+      });
+      expect(issues).toEqual(valid ? [] : [failedIssue]);
+      expect(mockSubmitDatasetReview).not.toHaveBeenCalled();
+      expect(mockNormalizeLangPayloadForSave).not.toHaveBeenCalled();
+    },
+  );
+
+  it('keeps actual field errors when the root flag is stale and exports the same details', async () => {
+    mockUseRealReview = true;
+    const real = jest.requireActual('@/pages/Utils/review');
+    mockDealModel.mockImplementation(real.dealModel);
+    mockBuildValidationIssues.mockImplementation(real.buildValidationIssues);
+    mockCheckReferences.mockImplementation(real.checkReferences);
+    mockGetLifeCycleModelDetail.mockResolvedValue(
+      createModelDetail({ ruleVerification: false, json_tg: { submodels: [] } }),
+    );
+    mockValidateDatasetWithSdk.mockReturnValue({
+      success: false,
+      issues: [
+        {
+          code: 'required_missing',
+          path: [
+            'lifeCycleModelDataSet',
+            'lifeCycleModelInformation',
+            'dataSetInformation',
+            'name',
+            'baseName',
+          ],
+        },
+      ],
+    });
+    const ref = React.createRef<any>();
+    render(<ToolbarEditInfo ref={ref} {...baseProps} />);
+    await act(async () => {
+      expect(
+        (
+          await ref.current.handleCheckData(
+            'checkData',
+            [{ data: { quantitativeReference: '1' } }],
+            [],
+          )
+        ).checkResult,
+      ).toBe(false);
+    });
+    const issues = mockShowValidationIssueModal.mock.calls[0][0].issues;
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({
+      code: 'sdkInvalid',
+      sdkDetails: [expect.objectContaining({ fieldPath: expect.stringContaining('baseName') })],
+    });
+    expect(mockSubmitDatasetReview).not.toHaveBeenCalled();
   });
 
   it('commits hidden metadata rules before the first draft Save submits', async () => {
@@ -733,7 +897,9 @@ describe('ToolbarEditInfo', () => {
       result = await ref.current?.handleCheckData('checkData', nodes, []);
     });
 
-    expect(mockAntdMessage.error).toHaveBeenCalledWith('Data check failed, please check the data!');
+    expect(mockShowValidationIssueModal).toHaveBeenCalledWith(
+      expect.objectContaining({ issues: [expect.objectContaining({ code: 'checkIncomplete' })] }),
+    );
     expect(result).toEqual({ checkResult: false, problemNodes: [], unReview: [] });
     expect(mockBuildValidationIssues).not.toHaveBeenCalled();
   });
@@ -1054,7 +1220,7 @@ describe('ToolbarEditInfo', () => {
     expect(Array.isArray(result.unReview)).toBe(true);
   });
 
-  it('continues data check when the lifecycle model detail cannot be loaded', async () => {
+  it('reports an incomplete check when the saved lifecycle model cannot be loaded', async () => {
     const ref = React.createRef<any>();
     mockGetLifeCycleModelDetail.mockResolvedValue({ success: false });
     mockGetProcessDetail.mockResolvedValue(undefined);
@@ -1071,7 +1237,12 @@ describe('ToolbarEditInfo', () => {
     expect(mockAntdMessage.error).not.toHaveBeenCalledWith(
       'Data check failed, please check the data!',
     );
-    expect(result).toEqual({ checkResult: true, problemNodes: [], unReview: [] });
+    expect(result).toEqual({ checkResult: false, problemNodes: [], unReview: [] });
+    expect(mockShowValidationIssueModal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        issues: [expect.objectContaining({ code: 'checkIncomplete', link: '' })],
+      }),
+    );
   });
 
   it('falls back to empty id and version when the current model identity is missing', async () => {
@@ -1162,7 +1333,7 @@ describe('ToolbarEditInfo', () => {
       expect(result.checkResult).toBe(false);
       expect(mockAntdMessage.success).not.toHaveBeenCalled();
       expect(mockBuildValidationIssues).toHaveBeenCalledTimes(withIssues ? 1 : 0);
-      expect(mockShowValidationIssueModal).toHaveBeenCalledTimes(withIssues ? 1 : 0);
+      expect(mockShowValidationIssueModal).toHaveBeenCalledTimes(1);
     },
   );
 
@@ -1223,7 +1394,9 @@ describe('ToolbarEditInfo', () => {
     });
 
     expect(mockGetLifeCycleModelDetail).toHaveBeenCalledWith('model-saved', '2.0');
-    expect(mockGetProcessDetail).toHaveBeenCalledWith('model-saved', '2.0');
+    expect(mockGetProcessDetail).toHaveBeenCalledWith('model-saved', '2.0', {
+      fallbackToLatest: false,
+    });
     expect(mockGenLifeCycleModelJsonOrdered).toHaveBeenCalledWith(
       'model-saved',
       validationSnapshot.payload,
@@ -1831,7 +2004,13 @@ describe('ToolbarEditInfo', () => {
     ],
   ])('shows the validation issue modal for %s checks', async (from, expectedTitle) => {
     const ref = React.createRef<any>();
-    const validationIssues = [{ issueCode: 'MISSING_REQUIRED_FIELD', datasetType: 'model' }];
+    const validationIssues = [
+      {
+        code: 'sdkInvalid',
+        ref: { '@type': 'lifeCycleModel data set', '@refObjectId': 'model-1', '@version': '1.0' },
+        link: '',
+      },
+    ];
     const mappedRefCheckData = [{ key: 'validation-issue' }];
 
     mockValidateDatasetWithSdk.mockReturnValueOnce({
@@ -1921,7 +2100,13 @@ describe('ToolbarEditInfo', () => {
         },
       ],
     });
-    mockBuildValidationIssues.mockReturnValueOnce([{ code: 'sdkInvalid' }]);
+    mockBuildValidationIssues.mockReturnValueOnce([
+      {
+        code: 'sdkInvalid',
+        ref: { '@type': 'lifeCycleModel data set', '@refObjectId': 'model-1', '@version': '1.0' },
+        link: '',
+      },
+    ]);
     mockGetLifeCycleModelDetail.mockResolvedValue(createModelDetail());
     mockGetProcessDetail.mockResolvedValue({ data: {} });
     mockCheckReferences.mockResolvedValue({ findProblemNodes: () => [] });
@@ -1975,7 +2160,13 @@ describe('ToolbarEditInfo', () => {
         },
       },
     });
-    mockBuildValidationIssues.mockReturnValueOnce([{ code: 'sdkInvalid' }]);
+    mockBuildValidationIssues.mockReturnValueOnce([
+      {
+        code: 'sdkInvalid',
+        ref: { '@type': 'lifeCycleModel data set', '@refObjectId': 'model-1', '@version': '1.0' },
+        link: '',
+      },
+    ]);
     mockGetLifeCycleModelDetail.mockResolvedValue(createModelDetail());
     mockGetProcessDetail.mockResolvedValue({ data: {} });
     mockCheckReferences.mockResolvedValue({ findProblemNodes: () => [] });

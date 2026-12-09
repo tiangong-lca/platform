@@ -20,8 +20,8 @@ checkPaths:
   - src/pages/Review/**
   - src/pages/ManageSystem/**
 lastReviewedAt: 2026-12-09
-lastReviewedCommit: 602c8a7f3fb8f856fe3a1fbc8d3d175fa8d44fc5
-lastReviewedNote: 'Platform #1641: reviewed in-drawer linked pending reference selection for Review Members; team roles and reviewer permission boundaries remain unchanged.'
+lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedNote: 'Platform #1645: Reviewed validation refresh before existing dataset review submission; team roles, membership and owner notification contracts remain unchanged.'
 ---
 
 # Team Management Reference
