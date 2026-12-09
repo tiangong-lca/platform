@@ -1368,6 +1368,12 @@ describe('ValidationIssueModal', () => {
                 fieldPath: 'processInformation.dataSetInformation.common:generalComment',
                 reasonMessage: 'Missing comment <required>',
               },
+              {
+                key: 'fallback-field',
+                fieldLabel: '',
+                fieldPath: 'processInformation.dataSetInformation.name.baseName',
+                reasonMessage: 'Missing base name',
+              },
             ],
           },
           {
@@ -1397,12 +1403,11 @@ describe('ValidationIssueModal', () => {
       });
     });
     await waitFor(() =>
-      expect(
-        screen.getByText(
-          'processInformation.dataSetInformation.common:generalComment: Missing comment <required>',
-        ),
-      ).toBeInTheDocument(),
+      expect(screen.getByText('General comment: Missing comment <required>')).toBeInTheDocument(),
     );
+    expect(
+      screen.getByText('processInformation.dataSetInformation.name.baseName: Missing base name'),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
         'The referenced dataset has a saved failed-validation status. Validate and save that dataset again.',
@@ -1421,8 +1426,9 @@ describe('ValidationIssueModal', () => {
       reader.onload = () => resolve(String(reader.result));
       reader.readAsText(createUrl.mock.calls[0][0] as Blob);
     });
+    expect(html).toContain('General comment: Missing comment &lt;required&gt;');
     expect(html).toContain(
-      'processInformation.dataSetInformation.common:generalComment: Missing comment &lt;required&gt;',
+      'processInformation.dataSetInformation.name.baseName: Missing base name',
     );
     expect(html).toContain('The referenced dataset has a saved failed-validation status.');
     expect(html).toContain(

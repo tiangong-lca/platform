@@ -460,7 +460,7 @@ const getIssueDetailDescriptions = (intl: IntlShapeLike, issue: ValidationIssue)
       const reason = detail.validationCode
         ? getSdkSuggestedFixMessage(intl, detail)
         : detail.reasonMessage;
-      return `${detail.fieldPath || detail.fieldLabel}: ${reason}`;
+      return `${detail.fieldLabel || detail.fieldPath}: ${reason}`;
     });
 
 const getGroupedIssueDescriptions = (

@@ -1,4 +1,8 @@
 export default {
+  'pages.lifecyclemodel.review.changedDuringCheck': 'Le modèle a été modifié pendant la validation. Enregistrez vos modifications puis soumettez-le à nouveau.',
+  'pages.lifecyclemodel.review.bundleConflict': 'Le modèle enregistré a été modifié dans une autre session. Rechargez le modèle, validez-le puis soumettez-le à nouveau.',
+  'pages.lifecyclemodel.review.membershipInvalid': 'Un processus résultat lié à ce modèle est manquant ou n’appartient pas à cette version du modèle. Réenregistrez le modèle et réessayez.',
+  'pages.lifecyclemodel.review.validationFailed': 'Le modèle ou ses processus résultats ne passent plus la validation. Lancez la vérification des données et corrigez les problèmes signalés avant de soumettre.',
   'pages.lifecyclemodel.review.refreshFailed': 'Le statut de validation n’a pas pu être actualisé. Rechargez le modèle, validez-le et soumettez-le à nouveau.',
   'pages.lifecyclemodel.review.saveFirst': 'Enregistrez vos modifications avant de les soumettre à la révision.',
   'pages.lifeCycleModel.modelResults.subProduct': 'Autres produits',

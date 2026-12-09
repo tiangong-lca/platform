@@ -2339,6 +2339,41 @@ const ToolbarEdit: FC<Props> = ({
     void handleCheckData({ silent: true });
   }, [autoCheckRequired, autoCheckTriggered, drawerVisible, handleCheckData, infoData]);
 
+  const resolveReviewRefreshErrorMessage = (code: string | undefined) => {
+    switch (code) {
+      case 'RESULT_DISCARDED':
+        return intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.changedDuringCheck',
+          defaultMessage:
+            'The model was edited during validation. Save your changes and submit again.',
+        });
+      case 'MODEL_BUNDLE_CONFLICT':
+        return intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.bundleConflict',
+          defaultMessage:
+            'The saved model changed in another session. Reload the model, validate it and submit again.',
+        });
+      case 'MODEL_MEMBERSHIP_INVALID':
+        return intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.membershipInvalid',
+          defaultMessage:
+            'A result process linked to this model is missing or not owned by this model version. Re-save the model and try again.',
+        });
+      case 'MODEL_VALIDATION_FAILED':
+        return intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.validationFailed',
+          defaultMessage:
+            'The model or its result processes no longer pass validation. Run Data Check and fix the reported issues before submitting.',
+        });
+      default:
+        return intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.refreshFailed',
+          defaultMessage:
+            'Validation could not be refreshed. Reload the model, validate it and submit again.',
+        });
+    }
+  };
+
   const handelSubmitReview = async () => {
     if (!isSave) {
       message.info(
@@ -2368,7 +2403,10 @@ const ToolbarEdit: FC<Props> = ({
         { validationSnapshot: current.validationSnapshot },
       );
       if (!isCurrentSession()) return;
-      if (hasModelChanged()) throw new Error('The Model changed during review validation');
+      if (hasModelChanged()) {
+        message.error(resolveReviewRefreshErrorMessage('RESULT_DISCARDED'));
+        return;
+      }
       setProblemNodes(reviewResult?.problemNodes ?? []);
       if (reviewResult?.checkResult) {
         const refreshed = await refreshLifeCycleModelRuleVerification(
@@ -2378,14 +2416,13 @@ const ToolbarEdit: FC<Props> = ({
           hasModelChanged,
         );
         if (!isCurrentSession()) return;
-        if (!refreshed.ok || hasModelChanged()) {
-          message.error(
-            intl.formatMessage({
-              id: 'pages.lifecyclemodel.review.refreshFailed',
-              defaultMessage:
-                'Validation could not be refreshed. Reload the model, validate it and submit again.',
-            }),
-          );
+        if (!refreshed.ok) {
+          const failureCode = hasModelChanged() ? 'RESULT_DISCARDED' : refreshed.code;
+          message.error(resolveReviewRefreshErrorMessage(failureCode));
+          return;
+        }
+        if (hasModelChanged()) {
+          message.error(resolveReviewRefreshErrorMessage('RESULT_DISCARDED'));
           return;
         }
         bundleRevisionRef.current = refreshed.bundleRevision ?? null;
@@ -2396,13 +2433,7 @@ const ToolbarEdit: FC<Props> = ({
       }
     } catch {
       if (!isCurrentSession()) return;
-      message.error(
-        intl.formatMessage({
-          id: 'pages.lifecyclemodel.review.refreshFailed',
-          defaultMessage:
-            'Validation could not be refreshed. Reload the model, validate it and submit again.',
-        }),
-      );
+      message.error(resolveReviewRefreshErrorMessage(undefined));
     } finally {
       if (isCurrentSession()) setSpinning(false);
     }

@@ -1842,8 +1842,43 @@ describe('ToolbarEdit', () => {
       await waitFor(() => expect(mockRefreshLifeCycleModelRuleVerification).toHaveBeenCalled());
       expect(mockToolbarSubmitReview).not.toHaveBeenCalled();
       expect(changedResult).toBe(['edited', 'amount', 'connection'].includes(failure));
+      const message = jest.requireMock('antd').message;
+      const expectedMessage =
+        failure === 'network'
+          ? 'Validation could not be refreshed. Reload the model, validate it and submit again.'
+          : failure === 'conflict'
+            ? 'The saved model changed in another session. Reload the model, validate it and submit again.'
+            : 'The model was edited during validation. Save your changes and submit again.';
+      expect(message.error).toHaveBeenCalledWith(expectedMessage);
     },
   );
+
+  it.each([
+    [
+      'MODEL_MEMBERSHIP_INVALID',
+      'A result process linked to this model is missing or not owned by this model version. Re-save the model and try again.',
+    ],
+    [
+      'MODEL_VALIDATION_FAILED',
+      'The model or its result processes no longer pass validation. Run Data Check and fix the reported issues before submitting.',
+    ],
+    [
+      'UNKNOWN_CODE',
+      'Validation could not be refreshed. Reload the model, validate it and submit again.',
+    ],
+  ])('shows specific review refresh failure message for %s', async (code, expectedMessage) => {
+    mockToolbarHandleCheckData.mockResolvedValue({ checkResult: true, unReview: [] });
+    mockRefreshLifeCycleModelRuleVerification.mockResolvedValue({ ok: false, code });
+    const message = jest.requireMock('antd').message;
+    message.error.mockClear();
+
+    render(<ToolbarEdit {...baseProps} isSave={true} />);
+    await userEvent.click(screen.getByRole('button', { name: 'send-icon' }));
+
+    await waitFor(() => expect(mockRefreshLifeCycleModelRuleVerification).toHaveBeenCalled());
+    expect(mockToolbarSubmitReview).not.toHaveBeenCalled();
+    expect(message.error).toHaveBeenCalledWith(expectedMessage);
+  });
 
   it.each(['check', 'refresh'])(
     'rejects metadata edits made while the review %s is pending',
