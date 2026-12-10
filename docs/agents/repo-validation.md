@@ -48,7 +48,7 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-10
-lastReviewedCommit: 0216db1a839d7425887b7dd47865473cae68a99f
+lastReviewedCommit: 915d17f1f89b42e6e89ffe17db4d89872a449c03
 lastReviewedNote: 'Platform #1647 follow-up: Added legacy result membership, no-op revision races, metadata edits, editor-session races and highlight-versus-data-change regression expectations.'
 related:
   - ../AGENTS.md

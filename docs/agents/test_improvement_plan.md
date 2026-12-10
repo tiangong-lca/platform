@@ -47,7 +47,7 @@ checkPaths:
   - pnpm-workspace.yaml
   - Dockerfile.app
 lastReviewedAt: 2026-12-10
-lastReviewedCommit: 0216db1a839d7425887b7dd47865473cae68a99f
+lastReviewedCommit: 915d17f1f89b42e6e89ffe17db4d89872a449c03
 lastReviewedNote: 'Platform #1645: Reviewed focused real-SDK validation regressions; maintenance strategy and production/browser proof boundaries remain unchanged.'
 ---
 
