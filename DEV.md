@@ -46,8 +46,8 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: b3dcd1a6fef4223da2a83fa917504c28367b2642
+lastReviewedAt: 2026-12-11
+lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
 lastReviewedNote: 'Platform #1645: Reviewed the frozen pinned-toolchain worktree workflow, focused validation and checked push; bootstrap and environment commands remain applicable.'
 ---
 

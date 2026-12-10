@@ -47,8 +47,8 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: b3dcd1a6fef4223da2a83fa917504c28367b2642
+lastReviewedAt: 2026-12-11
+lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
 lastReviewedNote: 'Platform #1647 follow-up: Added legacy result membership, no-op revision races, metadata edits, editor-session races and highlight-versus-data-change regression expectations.'
 related:
   - ../AGENTS.md

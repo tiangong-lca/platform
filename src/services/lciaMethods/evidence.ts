@@ -22,7 +22,7 @@ export const STATIC_LCIA_CACHE_MANIFEST = staticCacheManifestJson as LciaStaticC
 export const STATIC_LCIA_METHOD_LIST = staticMethodListJson;
 export const STATIC_LCIA_CACHE_MANIFEST_PATH = 'lciamethods/cache_manifest.json' as const;
 export const STATIC_LCIA_CACHE_MANIFEST_SHA256 =
-  'e9b4e7f9a5125bb921efbffba9a4b50711f9ea982e22b500f35211884a0479c5';
+  '5973d9693e58c6efc3d1627a091fbbc6fc22af629074391efb1d9f03b7cf3dab';
 
 export function resolveReviewedLciaMethodIdentity(
   methodOrLocatorId: unknown,

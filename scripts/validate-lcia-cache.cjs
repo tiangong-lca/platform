@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 
-const BUNDLE_VERSION = '1.2.4';
+const BUNDLE_VERSION = '1.2.5';
 const BUNDLE_VERSION_PROVENANCE = {
   scheme: 'legacy_frontend_cache_release.v1',
   repository: 'linancn/tiangong-lca-next',
@@ -291,13 +291,13 @@ function main() {
   const manifest = JSON.parse(manifestBytes.toString('utf8'));
   assertEqual(errors, 'cache_manifest', manifest, expectedManifest);
   const manifestSha256 = sha256(manifestBytes);
-  // This prepared mapping is the exact Worker #344 source-verified artifact.
+  // This prepared mapping is the exact Worker #416 source-verified artifact.
   const defaultsBytes = fs.readFileSync(path.join(bundleDir, 'nonregional_defaults.json'));
   assertEqual(
     errors,
     'nonregional_defaults_sha256',
     sha256(defaultsBytes),
-    'd5ed7b76d96aa6640371fdba12076e129240e01f11e360d374b65fb89f9c3373',
+    'e30917446e0f36cb399a6566dab2837cac3b11b86ead73abb1294eec774e40d4',
   );
   const defaults = JSON.parse(defaultsBytes);
   assertEqual(

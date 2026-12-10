@@ -1,42 +1,42 @@
 {
   "schema_version": "lcia.static_cache_bundle.v1",
   "source_kind": "static_cache_bundle",
-  "bundle_version": "1.2.4",
+  "bundle_version": "1.2.5",
   "bundle_version_provenance": {
     "scheme": "legacy_frontend_cache_release.v1",
     "repository": "linancn/tiangong-lca-next",
     "commit": "d054b46fd99f8b981ffebe598f5d174da23dd0cd",
     "path": "src/components/LCIACacheMonitor/index.tsx",
-    "value": "1.2.4"
+    "value": "1.2.5"
   },
-  "source_snapshot_sha256": "4efbe0b027969dc2b3b151a84422b3fb749bf1fc2d334c60d1fcf37bf7cc2c11",
-  "method_manifest_sha256": "801e886d2d02fc57c6815cfae2f33904139597c1665b55ee0f57bcacdd6be609",
+  "source_snapshot_sha256": "f7179fce593e6242579aa1d5f9d10ece6dd96facb83881630cd50d2b0b5eec35",
+  "method_manifest_sha256": "e74c49ed8a328271b613f0c3029d2e42d852463346486b08fbeca3fbb2a008be",
   "method_identity_manifest_sha256": "dedd7f932f8418a2babb0a9b3ac93c7c812bda4988f974859ac6981e855a0b19",
-  "factor_manifest_sha256": "40ffd33323c9882dbd0b0d9c99982bad1752e311062231bcf1f490ee96f92e96",
+  "factor_manifest_sha256": "77e7323efddb381d9cfd1f83f9b3ed81d89195632c98ded6c8d4c48fd7b77767",
   "hash_algorithm": "sha256",
   "canonicalization": "sorted_object_keys_preserve_array_order.v1",
   "source_snapshot_hash_input": {
     "schema_version": "lcia.static_cache_bundle.v1",
     "source_kind": "static_cache_bundle",
-    "bundle_version": "1.2.4",
-    "method_manifest_sha256": "801e886d2d02fc57c6815cfae2f33904139597c1665b55ee0f57bcacdd6be609",
+    "bundle_version": "1.2.5",
+    "method_manifest_sha256": "e74c49ed8a328271b613f0c3029d2e42d852463346486b08fbeca3fbb2a008be",
     "method_identity_manifest_sha256": "dedd7f932f8418a2babb0a9b3ac93c7c812bda4988f974859ac6981e855a0b19",
-    "factor_manifest_sha256": "40ffd33323c9882dbd0b0d9c99982bad1752e311062231bcf1f490ee96f92e96",
+    "factor_manifest_sha256": "77e7323efddb381d9cfd1f83f9b3ed81d89195632c98ded6c8d4c48fd7b77767",
     "files": {
       "list": {
         "path": "list.json",
         "media_type": "application/json",
-        "byte_size": 25311,
-        "sha256": "38f4bb0c1f43589ae58798e7c6b35f7c9607861c2753c81eb16255a3225867fc"
+        "byte_size": 25312,
+        "sha256": "e78cf9435fb5a31c2e4980cd52bf73b90d20ec21c8d65cccf1734c25f896be33"
       },
       "factors": {
         "path": "flow_factors.json.gz",
         "media_type": "application/gzip",
-        "byte_size": 3900634,
-        "decompressed_byte_size": 62571421,
-        "sha256": "3803be483b8b29060e031cdfe401f3c2ed02b68bcd6e0588fd467f9459d45139",
-        "decompressed_sha256": "1f69c73ca45fd2f5a1379b6f91bb8886a85829adec317689b6039b6cc7066ba1",
-        "canonical_sha256": "40ffd33323c9882dbd0b0d9c99982bad1752e311062231bcf1f490ee96f92e96"
+        "byte_size": 3695271,
+        "decompressed_byte_size": 35512544,
+        "sha256": "6e4b65120accdb826dafab3b5ec2a3bad0e9ff8ea594307781ef914d3e340815",
+        "decompressed_sha256": "19c0139cf09c3b5e2f22c9b5e9dd2e7b5e1a9164658191b8529376d99f968587",
+        "canonical_sha256": "77e7323efddb381d9cfd1f83f9b3ed81d89195632c98ded6c8d4c48fd7b77767"
       }
     }
   },
@@ -46,17 +46,17 @@
     "list": {
       "path": "list.json",
       "media_type": "application/json",
-      "byte_size": 25311,
-      "sha256": "38f4bb0c1f43589ae58798e7c6b35f7c9607861c2753c81eb16255a3225867fc"
+      "byte_size": 25312,
+      "sha256": "e78cf9435fb5a31c2e4980cd52bf73b90d20ec21c8d65cccf1734c25f896be33"
     },
     "factors": {
       "path": "flow_factors.json.gz",
       "media_type": "application/gzip",
-      "byte_size": 3900634,
-      "decompressed_byte_size": 62571421,
-      "sha256": "3803be483b8b29060e031cdfe401f3c2ed02b68bcd6e0588fd467f9459d45139",
-      "decompressed_sha256": "1f69c73ca45fd2f5a1379b6f91bb8886a85829adec317689b6039b6cc7066ba1",
-      "canonical_sha256": "40ffd33323c9882dbd0b0d9c99982bad1752e311062231bcf1f490ee96f92e96"
+      "byte_size": 3695271,
+      "decompressed_byte_size": 35512544,
+      "sha256": "6e4b65120accdb826dafab3b5ec2a3bad0e9ff8ea594307781ef914d3e340815",
+      "decompressed_sha256": "19c0139cf09c3b5e2f22c9b5e9dd2e7b5e1a9164658191b8529376d99f968587",
+      "canonical_sha256": "77e7323efddb381d9cfd1f83f9b3ed81d89195632c98ded6c8d4c48fd7b77767"
     }
   },
   "identity_aliases": [
@@ -233,8 +233,8 @@
       "method_version": "02.01.000",
       "artifact_locator_id": "b5c610fe-def3-11e6-bf01-fe55135034f3",
       "artifact_filename": "b5c610fe-def3-11e6-bf01-fe55135034f3_02.01.000.json.gz",
-      "factor_entry_count": 1401,
-      "unique_flow_direction_key_count": 681,
+      "factor_entry_count": 1412,
+      "unique_flow_direction_key_count": 692,
       "duplicate_entry_count": 720
     },
     {
@@ -269,8 +269,8 @@
       "method_version": "02.00.012",
       "artifact_locator_id": "b5c629d6-def3-11e6-bf01-fe55135034f3",
       "artifact_filename": "b5c629d6-def3-11e6-bf01-fe55135034f3_02.00.012.json.gz",
-      "factor_entry_count": 124,
-      "unique_flow_direction_key_count": 124,
+      "factor_entry_count": 125,
+      "unique_flow_direction_key_count": 125,
       "duplicate_entry_count": 0
     },
     {
@@ -304,8 +304,8 @@
   "factor_index_summary": {
     "schema_version": "lcia.factor_index_summary.v1",
     "flow_direction_key_count": 89070,
-    "factor_entry_count": 319575,
-    "method_flow_direction_key_count": 276704,
+    "factor_entry_count": 319587,
+    "method_flow_direction_key_count": 276716,
     "duplicate_entry_count": 42871,
     "max_method_count_per_key": 9,
     "all_methods_key_count": 0,
@@ -325,11 +325,11 @@
       },
       {
         "method_count": 4,
-        "flow_direction_key_count": 39278
+        "flow_direction_key_count": 39267
       },
       {
         "method_count": 5,
-        "flow_direction_key_count": 366
+        "flow_direction_key_count": 377
       },
       {
         "method_count": 6,
@@ -341,11 +341,11 @@
       },
       {
         "method_count": 8,
-        "flow_direction_key_count": 91
+        "flow_direction_key_count": 90
       },
       {
         "method_count": 9,
-        "flow_direction_key_count": 64
+        "flow_direction_key_count": 65
       }
     ]
   }

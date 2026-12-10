@@ -3,7 +3,7 @@
         "description": "LCIA Methods compressed files list",
         "totalFiles": 25,
         "format": "gzip compressed JSON",
-        "lastUpdated": "2025-09-17",
+        "lastUpdated": "2026-12-10",
         "compressionRatio": "94%",
         "originalSize": "260.6MB",
         "totalSize": "14.8MB"
@@ -147,7 +147,7 @@
             "description": [
                 {
                     "@xml:lang": "en",
-                    "#text": "Human toxicity, cancer_inorganics"
+                    "#text": "Human toxicity, cancer-inorganics"
                 },
                 {
                     "@xml:lang": "zh",
@@ -173,7 +173,7 @@
             "description": [
                 {
                     "@xml:lang": "en",
-                    "#text": "Human toxicity, cancer_organics"
+                    "#text": "Human toxicity, cancer-organics"
                 },
                 {
                     "@xml:lang": "zh",
@@ -225,7 +225,7 @@
             "description": [
                 {
                     "@xml:lang": "en",
-                    "#text": "Human toxicity, non-cancer_inorganics"
+                    "#text": "Human toxicity, non-cancer-inorganics"
                 },
                 {
                     "@xml:lang": "zh",
@@ -251,7 +251,7 @@
             "description": [
                 {
                     "@xml:lang": "en",
-                    "#text": "Human toxicity, non-cancer_organics"
+                    "#text": "Human toxicity, non-cancer-organics"
                 },
                 {
                     "@xml:lang": "zh",
