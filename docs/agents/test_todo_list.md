@@ -45,7 +45,7 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-10
-lastReviewedCommit: 0216db1a839d7425887b7dd47865473cae68a99f
+lastReviewedCommit: 915d17f1f89b42e6e89ffe17db4d89872a449c03
 lastReviewedNote: 'Platform #1645: Reviewed added validation regressions; checked-in reference baseline and current queue remain unchanged, with per-PR final gate evidence recorded in the PR.'
 ---
 

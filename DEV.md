@@ -47,7 +47,7 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-10
-lastReviewedCommit: a6029766bedd00d1436a4aebbd4c24ba96a915fa
+lastReviewedCommit: 2de32ff7f8733699f46302424678c5bb1ffe5eee
 lastReviewedNote: 'Platform #1645: Reviewed the frozen pinned-toolchain worktree workflow, focused validation and checked push; bootstrap and environment commands remain applicable.'
 ---
 
