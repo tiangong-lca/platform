@@ -49,8 +49,8 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-10
-lastReviewedCommit: 2de32ff7f8733699f46302424678c5bb1ffe5eee
+lastReviewedAt: 2026-12-11
+lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
 lastReviewedNote: 'Platform #1645: Reviewed frontend-owned Model validation repair and dev delivery; existing ownership, branch, dependency and proof boundaries remain applicable.'
 related:
   - .docpact/config.yaml

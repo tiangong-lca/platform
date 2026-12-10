@@ -1,7 +1,7 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-10"
-lastReviewedCommit: "915d17f1f89b42e6e89ffe17db4d89872a449c03"
+lastReviewedAt: "2026-12-11"
+lastReviewedCommit: "0019d2a66286251cc994836058ac57bc7f946979"
 lastReviewedNote: 'Platform #1645: Reviewed current-bundle validation, strict reference reads, service-owned guarded refresh, SDK regressions and four-locale artifacts against existing ownership and routing rules.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
