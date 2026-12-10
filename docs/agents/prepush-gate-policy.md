@@ -46,8 +46,8 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: b3dcd1a6fef4223da2a83fa917504c28367b2642
+lastReviewedAt: 2026-12-10
+lastReviewedCommit: 0216db1a839d7425887b7dd47865473cae68a99f
 lastReviewedNote: 'Platform #1645: Reviewed focused regression proof and ordinary checked-push delivery; full coverage and exact committed checkpoint requirements remain unchanged.'
 ---
 

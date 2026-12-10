@@ -24,8 +24,8 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
+lastReviewedAt: 2026-12-10
+lastReviewedCommit: 0216db1a839d7425887b7dd47865473cae68a99f
 lastReviewedNote: 'Platform #1645: Reviewed exact-version service reads and existing guarded bundle-save use; no schema, Edge, environment or review-command contract changes.'
 ---
 
