@@ -27,16 +27,16 @@ checkPaths:
   - src/services/processes/api.ts
   - .github/workflows/ci.yml
   - .github/workflows/build.yml
-lastReviewedAt: 2026-11-26
-lastReviewedCommit: 3d4d7450f135fc8f429ad84d6983182afe7c241e
-lastReviewedNote: 'Platform #1576 reviewed exchange editing, effective LCIA amounts, coverage evidence and the installed SDK contract.'
+lastReviewedAt: 2026-12-10
+lastReviewedCommit: 3c074ee79db3fb27c3d4a01e532b5c8791a7d237
+lastReviewedNote: 'Platform #1651 updated public/lciamethods static cache bundle and nonregional_defaults.json from 1.2.4 to 1.2.5 (tiangong-lca/data@5bf698d92, Worker #416); method_identity_manifest_sha256 and calculation semantics remain unchanged.'
 ---
 
 # LCIA Method Bundle and Calculation Evidence Contract
 
 ## Reviewed static bundle
 
-The frontend and Worker share one immutable LCIA bundle. Its relative manifest path is `lciamethods/cache_manifest.json`; the client cannot choose another path or base URL. The current manifest uses `lcia.static_cache_bundle.v1`, bundle version `1.2.4`, and contains exactly 25 method identities.
+The frontend and Worker share one immutable LCIA bundle. Its relative manifest path is `lciamethods/cache_manifest.json`; the client cannot choose another path or base URL. The current manifest uses `lcia.static_cache_bundle.v1`, bundle version `1.2.5`, and contains exactly 25 method identities.
 
 Run `pnpm lcia-cache:generate` only when intentionally regenerating the reviewed manifest. Run `pnpm lcia-cache:verify` for normal validation. Both commands execute `scripts/validate-lcia-cache.cjs` with a 512 MiB V8 heap cap. Validation recomputes the exact list, factor, method, identity, source-snapshot, and raw-manifest hashes and checks the frontend's pinned raw-manifest hash. CI, the local pre-push gate, and the release gate run verification before any web or Electron publication.
 
@@ -59,7 +59,7 @@ Coverage is counted per exchange × LCIA method using the key dimensions `method
 - Calculation and gap evidence use the effective `resultingAmount`. Older unparameterized records with only a mean use `meanAmount`. An unparameterized amount conflict fails the calculation and identifies the source exchange. Parsers retain older mean-based evidence.
 - A missing factor is incomplete coverage, never an implicit zero.
 - An explicit finite zero factor remains a valid numeric result.
-- Nonregional calculation selects exactly one source default per exact method/Flow version/direction. `public/lciamethods/nonregional_defaults.json` is the byte-identical prepared mapping from Worker #344 (`d5ed7b76d96aa6640371fdba12076e129240e01f11e360d374b65fb89f9c3373`), bound to this immutable bundle and Data commit `367642d7994e0e75188e7e241fb2a4b85ffff62f`. Worker owns its XML verification/generator. Regional alternatives are never added together; unexplained duplicate families fail source integrity.
+- Nonregional calculation selects exactly one source default per exact method/Flow version/direction. `public/lciamethods/nonregional_defaults.json` is the byte-identical prepared mapping from Worker #416 (`e30917446e0f36cb399a6566dab2837cac3b11b86ead73abb1294eec774e40d4`), bound to this immutable bundle and Data commit `5bf698d92fa495356d4d93118b7836caf974ee57`. Worker owns its XML verification/generator. Regional alternatives are never added together; unexplained duplicate families fail source integrity.
 - Exchange location is optional and does not select regional factors in this nonregional profile. Missing exact-version factors do not clear other method totals or block calculation. Source quality and scientific eligibility remain separate concerns.
 - Non-finite exchange amounts and factors are invalid evidence.
 - A list/factor hash mismatch, unknown method identity, or unavailable SHA-256 implementation returns no trusted numeric result.
