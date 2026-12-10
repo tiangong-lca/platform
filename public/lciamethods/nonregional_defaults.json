@@ -1,17 +1,17 @@
 {
   "schema": "lcia.nonregional-defaults.v1",
   "source_repository": "tiangong-lca/data",
-  "source_commit": "367642d7994e0e75188e7e241fb2a4b85ffff62f",
-  "static_bundle_manifest_sha256": "e9b4e7f9a5125bb921efbffba9a4b50711f9ea982e22b500f35211884a0479c5",
-  "static_factor_manifest_sha256": "40ffd33323c9882dbd0b0d9c99982bad1752e311062231bcf1f490ee96f92e96",
-  "reused_from": "tiangong-lca/worker#340@758e484eb5bf13fd8001b9e31ce2dcc4423c05db",
+  "source_commit": "5bf698d92fa495356d4d93118b7836caf974ee57",
+  "static_bundle_manifest_sha256": "5973d9693e58c6efc3d1627a091fbbc6fc22af629074391efb1d9f03b7cf3dab",
+  "static_factor_manifest_sha256": "77e7323efddb381d9cfd1f83f9b3ed81d89195632c98ded6c8d4c48fd7b77767",
+  "reused_from": "tiangong-lca/data#49@5bf698d92fa495356d4d93118b7836caf974ee57",
   "methods": [
     {
       "method_id": "01500b74-7ffb-463e-9bd4-72f17c2263ff",
       "method_version": "01.00.000",
       "artifact_locator_id": "01500b74-7ffb-463e-9bd4-72f17c2263ff",
       "source_path": "tiangong_lca_data/lciamethods/01500b74-7ffb-463e-9bd4-72f17c2263ff.xml",
-      "source_xml_sha256": "537c9e6a898c67e2d803991a3de9507f2ec4756bcbe5b60a211b75687a331a23",
+      "source_xml_sha256": "3c5cd7ddd1e8c7b71afae707948af089cddd7cdd555498e1a7c9aea2d8f8ad80",
       "factor_count": 398,
       "default_count": 398,
       "alternatives": []
@@ -21,7 +21,7 @@
       "method_version": "01.00.000",
       "artifact_locator_id": "05316e7a-b254-4bea-9cf0-6bf33eb5c630",
       "source_path": "tiangong_lca_data/lciamethods/05316e7a-b254-4bea-9cf0-6bf33eb5c630.xml",
-      "source_xml_sha256": "252fe760308a14b647ba2a32e8e056f9d8434235be9f1bf3b0d452afe4548cd4",
+      "source_xml_sha256": "cd87ff6b60085aa6134e68c7c3bcc53189a062d6d9c40596bf20470a8206115d",
       "factor_count": 79349,
       "default_count": 79169,
       "alternatives": [
@@ -82,7 +82,7 @@
       "method_version": "01.00.000",
       "artifact_locator_id": "14af9ca7-aa1d-4832-b1d9-ab05a06dcb12",
       "source_path": "tiangong_lca_data/lciamethods/14af9ca7-aa1d-4832-b1d9-ab05a06dcb12.xml",
-      "source_xml_sha256": "f184b2f418e69aa51df17f4741674c82ff98c486d78450097140fb6e863ffe4a",
+      "source_xml_sha256": "e02d5705aab3264bcf977c354513cfee845e56a34cb27a62b7b81925ac158035",
       "factor_count": 12,
       "default_count": 12,
       "alternatives": []
@@ -92,7 +92,7 @@
       "method_version": "01.01.000",
       "artifact_locator_id": "2299222a-bbd8-474f-9d4f-4dd1f18aea7c",
       "source_path": "tiangong_lca_data/lciamethods/2299222a-bbd8-474f-9d4f-4dd1f18aea7c.xml",
-      "source_xml_sha256": "f8f23807aa68f005c4dacae10aff931c568e8a74a4faad6717438b2d2c20dc35",
+      "source_xml_sha256": "d06ef785eb04d24dff415958cfc8b76b624c264faf4c52a698f390189924dfa4",
       "factor_count": 13717,
       "default_count": 13717,
       "alternatives": []
@@ -101,8 +101,8 @@
       "method_id": "503699e0-eca9-4089-8bf8-e0f49c93e578",
       "method_version": "01.01.000",
       "artifact_locator_id": "9ec743ea-6b00-400d-a53b-61547a3fc03c",
-      "source_path": "tiangong_lca_data/lciamethods/9ec743ea-6b00-400d-a53b-61547a3fc03c.xml",
-      "source_xml_sha256": "84203510df0a0700e385cd1b08288859bff79d0127df02edb3b26882145d33c2",
+      "source_path": "tiangong_lca_data/lciamethods/503699e0-eca9-4089-8bf8-e0f49c93e578.xml",
+      "source_xml_sha256": "af5e4dc25de3572867c3c72c4ca6f74eccf58a27dfefaeffdf55642b618f2e97",
       "factor_count": 13319,
       "default_count": 13319,
       "alternatives": []
@@ -112,7 +112,7 @@
       "method_version": "01.00.000",
       "artifact_locator_id": "6209b35f-9447-40b5-b68c-a1099e3674a0",
       "source_path": "tiangong_lca_data/lciamethods/6209b35f-9447-40b5-b68c-a1099e3674a0.xml",
-      "source_xml_sha256": "c0fe31d3c045ae85b64bd85a3bfa41e1f246d664e8f8d463005f37dee003a5a8",
+      "source_xml_sha256": "70d9b9ff6994eec6dda1367048ae7b3a8ec95345bb28b591521ff2328b679cfb",
       "factor_count": 1099,
       "default_count": 1099,
       "alternatives": []
@@ -122,7 +122,7 @@
       "method_version": "01.00.000",
       "artifact_locator_id": "706261af-a357-4cc0-a50a-f3033fcbd556",
       "source_path": "tiangong_lca_data/lciamethods/706261af-a357-4cc0-a50a-f3033fcbd556.xml",
-      "source_xml_sha256": "a3d8a39e8e0bacfe7f2877b2bf1886cb733b4124cddaf362a0a5e285311878e1",
+      "source_xml_sha256": "c54b96afac331227f9084c6bbc1aeb64705df7d52bf09418dacd633b31852e58",
       "factor_count": 13,
       "default_count": 13,
       "alternatives": []
@@ -132,7 +132,7 @@
       "method_version": "01.00.000",
       "artifact_locator_id": "7cfdcfcf-b222-4b26-888a-a55f9fbf7ac8",
       "source_path": "tiangong_lca_data/lciamethods/7cfdcfcf-b222-4b26-888a-a55f9fbf7ac8.xml",
-      "source_xml_sha256": "d932a60f1615945df21b823f19321d80427a6eadb1b3e816f40153726b39993f",
+      "source_xml_sha256": "a0a80aac346078a0a4267fe567b666bf13240edd22c87a3a4d9ebaa77281a0c8",
       "factor_count": 43816,
       "default_count": 43636,
       "alternatives": [
@@ -193,7 +193,7 @@
       "method_version": "01.00.000",
       "artifact_locator_id": "7fce5b3a-66b8-4ce1-91e8-a925aee1f186",
       "source_path": "tiangong_lca_data/lciamethods/7fce5b3a-66b8-4ce1-91e8-a925aee1f186.xml",
-      "source_xml_sha256": "7925c8ad33f804723fee7a808d8bf98c8ecdca9b47a5d6f732e415137ac58991",
+      "source_xml_sha256": "6d8a95b26108ee5878253876082daeaa19805e1b870810f336c46f07ef9a980b",
       "factor_count": 1074,
       "default_count": 1074,
       "alternatives": []
@@ -203,7 +203,7 @@
       "method_version": "01.00.000",
       "artifact_locator_id": "8c3141e9-1f15-43b5-bff2-182e49893a46",
       "source_path": "tiangong_lca_data/lciamethods/8c3141e9-1f15-43b5-bff2-182e49893a46.xml",
-      "source_xml_sha256": "51caa1ad49ac65822714fca432c34ec032c90101afca6cdaeccfec3ab50e10e7",
+      "source_xml_sha256": "73ffd24338593acd86941eefad8334fee1e16efce6b3ccc4f430e145e3e60e6e",
       "factor_count": 39499,
       "default_count": 39499,
       "alternatives": []
@@ -213,7 +213,7 @@
       "method_version": "01.00.000",
       "artifact_locator_id": "9d1d43a2-e1aa-4c16-acd4-3dd8a6a2fb85",
       "source_path": "tiangong_lca_data/lciamethods/9d1d43a2-e1aa-4c16-acd4-3dd8a6a2fb85.xml",
-      "source_xml_sha256": "fee7f45542a256f03faa73b406da8d40e7042be4c3719f24e0f0fdb55feace98",
+      "source_xml_sha256": "5b400b5bc72b4225c81d7c4847ebafb665cf4b9de7fdba53bd89e286d550a467",
       "factor_count": 4317,
       "default_count": 4137,
       "alternatives": [
@@ -274,7 +274,7 @@
       "method_version": "01.00.010",
       "artifact_locator_id": "b2ad6110-c78d-11e6-9d9d-cec0c932ce01",
       "source_path": "tiangong_lca_data/lciamethods/b2ad6110-c78d-11e6-9d9d-cec0c932ce01.xml",
-      "source_xml_sha256": "d9b4f8480a8e916e37b1403fc70e68241edbe71098e26cadc41e5f5caaa9fb93",
+      "source_xml_sha256": "2383ac69dd2f4f57b7c776a82ccf72dd3c908d932968f38a66410fb2a4c49764",
       "factor_count": 6,
       "default_count": 6,
       "alternatives": []
@@ -284,7 +284,7 @@
       "method_version": "01.00.010",
       "artifact_locator_id": "b2ad6494-c78d-11e6-9d9d-cec0c932ce01",
       "source_path": "tiangong_lca_data/lciamethods/b2ad6494-c78d-11e6-9d9d-cec0c932ce01.xml",
-      "source_xml_sha256": "903dc1764187342f518c5fc00e6519cd0082cfe207569592f77adadb18568b06",
+      "source_xml_sha256": "4a530ac8bd90ac1b19c30999adbbd0de31dc84bcd2d573075f20db684c2a1101",
       "factor_count": 48,
       "default_count": 48,
       "alternatives": []
@@ -294,7 +294,7 @@
       "method_version": "03.00.014",
       "artifact_locator_id": "b2ad66ce-c78d-11e6-9d9d-cec0c932ce01",
       "source_path": "tiangong_lca_data/lciamethods/b2ad66ce-c78d-11e6-9d9d-cec0c932ce01.xml",
-      "source_xml_sha256": "f06fec854a386ecd9c2d6b2de3d735b341b9f5ac68990764a3e1fd84e91268d2",
+      "source_xml_sha256": "fa933211f39750e3187d79a8df1443aa6b696635519b90ce3e4b3aa39342e7d4",
       "factor_count": 2310,
       "default_count": 11,
       "alternatives": [
@@ -382,9 +382,9 @@
           "flow_id": "a3876d9b-a3e8-4680-861a-4e08642f1392",
           "flow_version": "01.00.008",
           "direction": "OUTPUT",
-          "value_bits": "c0457a3d70a3d70a",
+          "value_bits": "c04579999999999a",
           "source_record_index": 2100,
-          "source_record_sha256": "24a0c643ea05c016838607e94c5a6d93bf53c01242eb0c322816937afdee4f3f",
+          "source_record_sha256": "141d27bb419d4506f0e59797ae08c1a3251297e7e7a31a633989eeca6fd95260",
           "source_location": "",
           "alternative_count": 210
         },
@@ -415,7 +415,7 @@
       "method_version": "01.00.010",
       "artifact_locator_id": "b2ad6890-c78d-11e6-9d9d-cec0c932ce01",
       "source_path": "tiangong_lca_data/lciamethods/b2ad6890-c78d-11e6-9d9d-cec0c932ce01.xml",
-      "source_xml_sha256": "94f959328235d7d68b6febea36810ab29104a14f1a1be57ae9e61c58ccb47149",
+      "source_xml_sha256": "9584dd76682c89811a6cc8dee9e810de72ade412b37f0f541e9c4228b8ea9348",
       "factor_count": 36423,
       "default_count": 171,
       "alternatives": [
@@ -2136,7 +2136,7 @@
       "method_version": "01.00.010",
       "artifact_locator_id": "b53ec18f-7377-4ad3-86eb-cc3f4f276b2b",
       "source_path": "tiangong_lca_data/lciamethods/b53ec18f-7377-4ad3-86eb-cc3f4f276b2b.xml",
-      "source_xml_sha256": "15eff61b234c7564bbd41b6dd40ed0dc6dfc0d5c1704f89d143f3dc90e82d523",
+      "source_xml_sha256": "3fbd273455a019af304cbd6adf54cfeadc62a995d7710aa8b9ae6ef32095abaa",
       "factor_count": 29,
       "default_count": 29,
       "alternatives": []
@@ -2146,7 +2146,7 @@
       "method_version": "02.00.011",
       "artifact_locator_id": "b5c602c6-def3-11e6-bf01-fe55135034f3",
       "source_path": "tiangong_lca_data/lciamethods/b5c602c6-def3-11e6-bf01-fe55135034f3.xml",
-      "source_xml_sha256": "8c2168e142ac2c46d49e3f3265d1d252256f7c8cb63970f30350dcce2307f332",
+      "source_xml_sha256": "a6ddc06ce04e89a6991300cb8caa3dcb39c6f12f66955775a65db12d55b2debc",
       "factor_count": 983,
       "default_count": 83,
       "alternatives": [
@@ -2407,9 +2407,9 @@
       "method_version": "02.01.000",
       "artifact_locator_id": "b5c610fe-def3-11e6-bf01-fe55135034f3",
       "source_path": "tiangong_lca_data/lciamethods/b5c610fe-def3-11e6-bf01-fe55135034f3.xml",
-      "source_xml_sha256": "273c43df66bfd12f7884e1c3e19d23daade5af5b96bd1d7c68802d87f7755f4a",
-      "factor_count": 1401,
-      "default_count": 681,
+      "source_xml_sha256": "eaea70a0d9612cac954692dd56eab88d281006f9496c199be18c6b03cfa74b3e",
+      "factor_count": 1412,
+      "default_count": 692,
       "alternatives": [
         {
           "flow_id": "08a91e70-3ddc-11dd-96e5-0050c2490048",
@@ -2446,7 +2446,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3ff0000000000000",
-          "source_record_index": 400,
+          "source_record_index": 410,
           "source_record_sha256": "67689afa0f72d96b21c0686591e535df6110bf090ae0af6cb0e68add31e2c8dd",
           "source_location": "",
           "alternative_count": 37
@@ -2456,7 +2456,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3ff0000000000000",
-          "source_record_index": 1264,
+          "source_record_index": 1275,
           "source_record_sha256": "bb3ef781f7648de88769967b1c26f95674e737e3b47212d3747bf76bdcb1f248",
           "source_location": "",
           "alternative_count": 37
@@ -2476,7 +2476,7 @@
           "flow_version": "01.02.004",
           "direction": "OUTPUT",
           "value_bits": "3ff0000000000000",
-          "source_record_index": 905,
+          "source_record_index": 915,
           "source_record_sha256": "ab1bbe6a3609a3e1243a0e2bf69419fa9ccd4889b9248830dd5e65c49e807aff",
           "source_location": "",
           "alternative_count": 37
@@ -2486,7 +2486,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3fb4c2f837b4a234",
-          "source_record_index": 320,
+          "source_record_index": 330,
           "source_record_sha256": "f43430cdf9b97a29f61eca09b69acb80a3d93ad123d5f5b20733e9eec865a762",
           "source_location": "",
           "alternative_count": 37
@@ -2496,7 +2496,7 @@
           "flow_version": "01.00.004",
           "direction": "OUTPUT",
           "value_bits": "3ff0000000000000",
-          "source_record_index": 792,
+          "source_record_index": 802,
           "source_record_sha256": "e5f32e531e2104f01661ff306fea7643c3b459263311036d53afd1443c57e42c",
           "source_location": "",
           "alternative_count": 37
@@ -2506,7 +2506,7 @@
           "flow_version": "01.00.004",
           "direction": "OUTPUT",
           "value_bits": "3ff0000000000000",
-          "source_record_index": 1191,
+          "source_record_index": 1202,
           "source_record_sha256": "fac533bf73d5ffa428bf4ecb6052a194d5e658e4c4cf301103459302e826df3e",
           "source_location": "",
           "alternative_count": 37
@@ -2516,7 +2516,7 @@
           "flow_version": "01.00.004",
           "direction": "OUTPUT",
           "value_bits": "3ff0000000000000",
-          "source_record_index": 1343,
+          "source_record_index": 1354,
           "source_record_sha256": "d717d3af92357e6f7e1851f1056d1ed2fae5d3f392c0ffa34c03ac110cc62a15",
           "source_location": "",
           "alternative_count": 37
@@ -2526,7 +2526,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3fb4c2f837b4a234",
-          "source_record_index": 875,
+          "source_record_index": 885,
           "source_record_sha256": "eae25de0a41da5b2352ee10bcffdef873ceab30f8588e7b4114f3caa59cba472",
           "source_location": "",
           "alternative_count": 37
@@ -2536,7 +2536,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3fb4c2f837b4a234",
-          "source_record_index": 761,
+          "source_record_index": 771,
           "source_record_sha256": "7351ba2b353d654df43476a4e68e7970da42b5f38189847d1c129e9904f337c6",
           "source_location": "",
           "alternative_count": 37
@@ -2546,7 +2546,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3fb4c2f837b4a234",
-          "source_record_index": 836,
+          "source_record_index": 846,
           "source_record_sha256": "1ea0da9585be0d92be19b2fe2c7a6eefaff0a8b15ded1ff78ae811c9d738190f",
           "source_location": "",
           "alternative_count": 37
@@ -2556,7 +2556,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3fb4c2f837b4a234",
-          "source_record_index": 1103,
+          "source_record_index": 1114,
           "source_record_sha256": "95d7682dd1154a0c5b655cb981de6f96fa8388459802f85fb2df0c9751cc9577",
           "source_location": "",
           "alternative_count": 37
@@ -2566,7 +2566,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3fb4c2f837b4a234",
-          "source_record_index": 928,
+          "source_record_index": 938,
           "source_record_sha256": "c6f01da1ecb68009d8545ecf7e301534e0fc92bb2ad19a6b2ca7bf08e8f49387",
           "source_location": "",
           "alternative_count": 37
@@ -2576,7 +2576,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3fb4c2f837b4a234",
-          "source_record_index": 1117,
+          "source_record_index": 1128,
           "source_record_sha256": "86d015c6c3cb4e7948e72503b3ea095e794e8e4e96c4b04b40fd35a3d4980633",
           "source_location": "",
           "alternative_count": 37
@@ -2586,7 +2586,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3fb4c2f837b4a234",
-          "source_record_index": 986,
+          "source_record_index": 997,
           "source_record_sha256": "73ca52aab10eb085d6d597a51c3619b24503ff83db1055b484231ddb821c4835",
           "source_location": "",
           "alternative_count": 37
@@ -2596,7 +2596,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3fb4c2f837b4a234",
-          "source_record_index": 817,
+          "source_record_index": 827,
           "source_record_sha256": "86fba2d7f79e21f12a35e731e57c6ae6a5afb97423f90ab6459b319cd85c3a5b",
           "source_location": "",
           "alternative_count": 37
@@ -2606,7 +2606,7 @@
           "flow_version": "03.00.004",
           "direction": "OUTPUT",
           "value_bits": "3fb4c2f837b4a234",
-          "source_record_index": 753,
+          "source_record_index": 763,
           "source_record_sha256": "7b956154b9c9fb25f09ad83a89d051a7cf3d21e98ae4276e05bbddc739d9115a",
           "source_location": "",
           "alternative_count": 37
@@ -2618,7 +2618,7 @@
       "method_version": "01.04.000",
       "artifact_locator_id": "b5c611c6-def3-11e6-bf01-fe55135034f3",
       "source_path": "tiangong_lca_data/lciamethods/b5c611c6-def3-11e6-bf01-fe55135034f3.xml",
-      "source_xml_sha256": "1a09e9e8533cc6f1027f260c2672ca6f8dd231618fe81939ed1fc22d5e066f8f",
+      "source_xml_sha256": "3ddf1596f4b57efa5798f4d53d7a4eeccff30ff645eadb04ba3082bfc5a57d35",
       "factor_count": 935,
       "default_count": 35,
       "alternatives": [
@@ -2879,7 +2879,7 @@
       "method_version": "01.02.009",
       "artifact_locator_id": "b5c614d2-def3-11e6-bf01-fe55135034f3",
       "source_path": "tiangong_lca_data/lciamethods/b5c614d2-def3-11e6-bf01-fe55135034f3.xml",
-      "source_xml_sha256": "72f1187a0682e186bdedf74f60fe99a1e1dafa7469141af74dfe4ea21c296992",
+      "source_xml_sha256": "c7e63185782bf674b4cbac7c2d6f3733c0a964d3b3c5af8b98007d176c8331ff",
       "factor_count": 575,
       "default_count": 35,
       "alternatives": [
@@ -3040,7 +3040,7 @@
       "method_version": "02.00.010",
       "artifact_locator_id": "b5c619fa-def3-11e6-bf01-fe55135034f3",
       "source_path": "tiangong_lca_data/lciamethods/b5c619fa-def3-11e6-bf01-fe55135034f3.xml",
-      "source_xml_sha256": "a681b4b9b2d853697e2e044719d43cb7eaa6b8e185af8b00bb277aa92e735301",
+      "source_xml_sha256": "49a49e3b1eb16630ae6738528d7153e607888eb732fb8a8ddd16e73bb84e4fa7",
       "factor_count": 590,
       "default_count": 50,
       "alternatives": [
@@ -3201,9 +3201,9 @@
       "method_version": "02.00.012",
       "artifact_locator_id": "b5c629d6-def3-11e6-bf01-fe55135034f3",
       "source_path": "tiangong_lca_data/lciamethods/b5c629d6-def3-11e6-bf01-fe55135034f3.xml",
-      "source_xml_sha256": "e64477a1b282ce934a9fbeb456601589fca88c3d160289dc9680d4f1d261ead4",
-      "factor_count": 124,
-      "default_count": 124,
+      "source_xml_sha256": "5c1187b17f8429b0a74dc56f69f7c8dc724d176f8042ea644173842e1c72f8f3",
+      "factor_count": 125,
+      "default_count": 125,
       "alternatives": []
     },
     {
@@ -3211,7 +3211,7 @@
       "method_version": "01.00.011",
       "artifact_locator_id": "b5c632be-def3-11e6-bf01-fe55135034f3",
       "source_path": "tiangong_lca_data/lciamethods/b5c632be-def3-11e6-bf01-fe55135034f3.xml",
-      "source_xml_sha256": "69f7a44f3e0682e11c882d77936b5f8f79951795ac775e3e99ea975e14e7c59e",
+      "source_xml_sha256": "a39e60b7c56d71d0e89a74075ad0297505feb6084979435ba7c9ca51cdf805db",
       "factor_count": 189,
       "default_count": 189,
       "alternatives": []
@@ -3221,7 +3221,7 @@
       "method_version": "01.00.000",
       "artifact_locator_id": "dacd48b5-4da5-49aa-aff4-cd5f5495c037",
       "source_path": "tiangong_lca_data/lciamethods/dacd48b5-4da5-49aa-aff4-cd5f5495c037.xml",
-      "source_xml_sha256": "6ddbbb5a67a33caa8cbd3f6d7dc46bdce71e98830bcc73d6596a2f3b250ef26d",
+      "source_xml_sha256": "dd1c9c48270d791b6703c2f49187a1f40815a80b7b2ae68a8e2e6429321ac79f",
       "factor_count": 6198,
       "default_count": 6018,
       "alternatives": [
@@ -3282,7 +3282,7 @@
       "method_version": "01.00.000",
       "artifact_locator_id": "fd530f00-9325-424a-92ef-aaac67922fd9",
       "source_path": "tiangong_lca_data/lciamethods/fd530f00-9325-424a-92ef-aaac67922fd9.xml",
-      "source_xml_sha256": "9a5a23ee80ff03a673d5aa626db693a6a7554192495103bb553f0ef90d9b914a",
+      "source_xml_sha256": "f35d9292e3ceb25bd3d4753a40acc0ffecca248c3625082d11b8007c9b52323f",
       "factor_count": 73151,
       "default_count": 73151,
       "alternatives": []

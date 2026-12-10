@@ -37,7 +37,7 @@ it('uses the byte-identical Worker source mapping for every exact factor family'
     createHash('sha256')
       .update(readFileSync('public/lciamethods/nonregional_defaults.json'))
       .digest('hex'),
-  ).toBe('d5ed7b76d96aa6640371fdba12076e129240e01f11e360d374b65fb89f9c3373');
+  ).toBe('e30917446e0f36cb399a6566dab2837cac3b11b86ead73abb1294eec774e40d4');
   const counts = new Map<string, number>();
   for (const [key, group] of Object.entries(factors)) {
     const [flowId, direction] = key.split(':');
