@@ -43,8 +43,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-10
-lastReviewedCommit: 915d17f1f89b42e6e89ffe17db4d89872a449c03
+lastReviewedAt: 2026-12-11
+lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
 lastReviewedNote: 'Platform #1645: Reviewed focused test and pinned-toolchain recovery; ordinary full-gate and runtime workaround guidance remains applicable.'
 ---
 
