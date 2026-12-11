@@ -484,7 +484,7 @@ export function ProcessExchangeEditor({
                     </TableCell>
                     <TableCell>
                       {row.quantitativeReference ? (
-                        <Badge variant='secondary' className='text-[10px]'>
+                        <Badge variant='secondary' className='text-[0.6875rem]'>
                           {intl.formatMessage({
                             id: 'pages.process.view.exchange.quantitativeReference',
                             defaultMessage: 'Quantitative reference',
@@ -1105,7 +1105,7 @@ export function ProcessExchangeViewTable({
                   </TableCell>
                   <TableCell>
                     {row.quantitativeReference ? (
-                      <Badge variant='secondary' className='text-[10px]'>
+                      <Badge variant='secondary' className='text-[0.6875rem]'>
                         {intl.formatMessage({
                           id: 'pages.process.view.exchange.quantitativeReference',
                           defaultMessage: 'Quantitative reference',

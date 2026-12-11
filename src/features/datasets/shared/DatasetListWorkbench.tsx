@@ -436,7 +436,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     const actionsCol: ColumnDef<TRow, unknown> = {
       id: 'actions',
       meta: {
-        width: dataSource === 'my' ? 128 : 104,
+        widthRem: dataSource === 'my' ? 8 : 6,
         headerClassName: 'text-right',
       },
       header: () => <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />,

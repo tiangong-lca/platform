@@ -143,7 +143,7 @@ export function FileAssetUploader({
                   <div className='min-w-0'>
                     <p className='truncate text-sm font-medium'>{item.name}</p>
                     {stateLabel && (
-                      <Badge variant='outline' className='mt-0.5 text-[10px]'>
+                      <Badge variant='outline' className='mt-0.5 text-[0.6875rem]'>
                         {stateLabel}
                       </Badge>
                     )}

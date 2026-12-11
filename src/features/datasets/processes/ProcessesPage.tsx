@@ -82,7 +82,7 @@ export function ProcessesPage() {
               className='w-auto max-w-full min-w-0 font-medium'
             />
             {row.original.modelId && (
-              <Badge variant='outline' className='shrink-0 px-1.5 py-0 text-[10px]'>
+              <Badge variant='outline' className='shrink-0 px-1.5 py-0 text-[0.6875rem]'>
                 <FormattedMessage id='pages.button.model' defaultMessage='Model' />
               </Badge>
             )}
@@ -96,7 +96,7 @@ export function ProcessesPage() {
             text={formatMetadataValue(row.original.location)}
             fallback='—'
             as='span'
-            className='text-xs'
+            className='text-foreground/85 text-sm'
           />
         ),
       },
@@ -107,7 +107,7 @@ export function ProcessesPage() {
             text={formatMetadataValue(row.original.referenceYear)}
             fallback='—'
             as='span'
-            className='text-xs tabular-nums'
+            className='text-foreground/85 text-sm tabular-nums'
           />
         ),
       },
@@ -117,7 +117,14 @@ export function ProcessesPage() {
           const text =
             typeLabelMap.get(row.original.typeOfDataSet) ??
             formatMetadataValue(row.original.typeOfDataSet);
-          return <TruncatedCell text={text} fallback='—' as='span' className='text-xs' />;
+          return (
+            <TruncatedCell
+              text={text}
+              fallback='—'
+              as='span'
+              className='text-foreground/85 text-sm'
+            />
+          );
         },
       },
       {
@@ -125,7 +132,7 @@ export function ProcessesPage() {
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
         cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-xs'>
+          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
             {row.original.version}
           </Badge>
         ),
@@ -141,7 +148,7 @@ export function ProcessesPage() {
             text={formatDateCell(row.original.modifiedAt)}
             fallback='—'
             as='span'
-            className='text-muted-foreground text-xs tabular-nums'
+            className='text-muted-foreground text-[0.8125rem] tabular-nums'
           />
         ),
       },

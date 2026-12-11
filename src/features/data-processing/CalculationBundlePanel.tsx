@@ -492,7 +492,7 @@ export function CalculationBundlePanel({
             <span className='text-muted-foreground'>
               {`${download.recordCount} ${t('pages.dataProcessing.bundle.records', 'records')}`}
             </span>
-            <code className='text-muted-foreground font-mono text-[11px] break-all'>
+            <code className='text-muted-foreground font-mono text-xs break-all'>
               {download.sha256}
             </code>
           </div>
@@ -826,7 +826,7 @@ export function CalculationBundlePanel({
                 <section className='flex flex-col justify-between gap-2 rounded-lg border p-3 text-xs'>
                   <div className='flex flex-col gap-1'>
                     <strong className='text-sm'>calculation-bundle.json</strong>
-                    <code className='text-muted-foreground font-mono text-[11px] break-all'>
+                    <code className='text-muted-foreground font-mono text-xs break-all'>
                       {bundleData.manifestSha256}
                     </code>
                   </div>

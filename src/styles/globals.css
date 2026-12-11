@@ -155,6 +155,21 @@ html {
   color-scheme: light;
 }
 
+/* Gentle percentage-based root rem stepping on native 2K/4K ultra-wide desktops.
+   Preserves 100% browser font-size accessibility (WCAG 1.4.4) and leaves laptops,
+   FHD (1920px), and macOS Retina 2x 4K (1920 CSS px) untouched at 100%. */
+@media (min-width: 2560px) {
+  html {
+    font-size: 106.25%;
+  }
+}
+
+@media (min-width: 3440px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
 @media (pointer: fine) {
   html {
     overscroll-behavior: none;

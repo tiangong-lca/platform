@@ -389,19 +389,19 @@ export function TeamsPage() {
   const memberColumns: ColumnDef<TeamMemberTable>[] = [
     {
       id: 'email',
-      meta: { minWidth: 240, cellClassName: 'max-w-0' },
+      meta: { minWidthRem: 15, cellClassName: 'max-w-0' },
       header: () => <FormattedMessage id='teams.members.email' defaultMessage='Email' />,
       cell: ({ row }) => <TruncatedCell text={row.original.email} />,
     },
     {
       id: 'display_name',
-      meta: { width: 220, cellClassName: 'max-w-0' },
+      meta: { widthRem: 14, cellClassName: 'max-w-0' },
       header: () => <FormattedMessage id='teams.members.memberName' defaultMessage='Member Name' />,
       cell: ({ row }) => <TruncatedCell text={row.original.display_name} />,
     },
     {
       id: 'role',
-      meta: { width: 132 },
+      meta: { widthRem: 8.5 },
       header: () => <FormattedMessage id='teams.members.role' defaultMessage='Role' />,
       cell: ({ row }) => (
         <Badge variant='outline'>{renderMemberRoleLabel(row.original.role)}</Badge>
@@ -409,7 +409,7 @@ export function TeamsPage() {
     },
     {
       id: 'actions',
-      meta: { width: 144 },
+      meta: { widthRem: 9 },
       header: () => <FormattedMessage id='teams.members.actions' defaultMessage='Actions' />,
       cell: ({ row }) => {
         const record = row.original;

@@ -97,7 +97,7 @@ function SortableTeamRow({
       }}
       className={cn(isDragging && 'bg-muted/60 opacity-80')}
     >
-      <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+      <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
         <div className='flex items-center justify-center gap-1.5'>
           {manageMode && (
             <button
@@ -391,13 +391,13 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
       <div className='border-border bg-card overflow-hidden rounded-lg border'>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={rows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
-            <Table className='min-w-[820px] table-fixed'>
+            <Table className='min-w-[52rem] table-fixed'>
               <colgroup>
-                <col style={{ width: '72px' }} />
-                <col style={{ width: '220px' }} />
+                <col style={{ width: '4.5rem' }} />
+                <col style={{ width: '14rem' }} />
                 <col />
-                <col style={{ width: '220px' }} />
-                {manageMode && <col style={{ width: '132px' }} />}
+                <col style={{ width: '14rem' }} />
+                {manageMode && <col style={{ width: '8.5rem' }} />}
               </colgroup>
               <TableHeader>
                 <TableRow>

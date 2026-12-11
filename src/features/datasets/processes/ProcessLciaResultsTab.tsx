@@ -131,7 +131,7 @@ export function LcaCalculationEvidenceBanner({
       <AlertTitle className='flex flex-wrap items-center gap-2 text-xs font-semibold'>
         <span>{intl.formatMessage(EVIDENCE_TITLE_KEYS[resolved.status])}</span>
         {incompleteCount > 0 && (
-          <Badge variant='outline' className='text-[10px]'>
+          <Badge variant='outline' className='text-[0.6875rem]'>
             {intl.formatMessage(
               {
                 id: 'pages.process.lca.evidence.gaps',
@@ -239,7 +239,7 @@ export function LcaCalculationEvidenceBanner({
               <TableBody>
                 {resolved.matrix.by_method.map((row) => (
                   <TableRow key={`${row.method_id}:${row.method_version}`}>
-                    <TableCell className='font-mono text-[11px]'>
+                    <TableCell className='font-mono text-xs'>
                       {row.method_id} ({row.method_version})
                     </TableCell>
                     <TableCell className='text-xs'>{row.counts.matched}</TableCell>
@@ -290,7 +290,7 @@ export function LcaProfileSummaryCard({
       <CardContent className='space-y-4'>
         <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
           <div className='rounded border p-2.5'>
-            <div className='text-muted-foreground text-[11px]'>
+            <div className='text-muted-foreground text-xs'>
               {intl.formatMessage({
                 id: 'pages.process.view.lciaresults.profile.categoryCount',
                 defaultMessage: 'Impact categories',
@@ -299,7 +299,7 @@ export function LcaProfileSummaryCard({
             <div className='mt-1 text-lg font-semibold'>{model.totalCount}</div>
           </div>
           <div className='rounded border p-2.5'>
-            <div className='text-muted-foreground text-[11px]'>
+            <div className='text-muted-foreground text-xs'>
               {intl.formatMessage({
                 id: 'pages.process.view.lciaresults.profile.nonZeroCount',
                 defaultMessage: 'Non-zero categories',
@@ -308,7 +308,7 @@ export function LcaProfileSummaryCard({
             <div className='mt-1 text-lg font-semibold'>{model.nonZeroCount}</div>
           </div>
           <div className='rounded border p-2.5'>
-            <div className='text-muted-foreground text-[11px]'>
+            <div className='text-muted-foreground text-xs'>
               {intl.formatMessage({
                 id: 'pages.process.view.lciaresults.profile.topPositive',
                 defaultMessage: 'Largest positive category',
@@ -319,7 +319,7 @@ export function LcaProfileSummaryCard({
             </div>
           </div>
           <div className='rounded border p-2.5'>
-            <div className='text-muted-foreground text-[11px]'>
+            <div className='text-muted-foreground text-xs'>
               {intl.formatMessage({
                 id: 'pages.process.view.lciaresults.profile.topNegative',
                 defaultMessage: 'Largest negative category',

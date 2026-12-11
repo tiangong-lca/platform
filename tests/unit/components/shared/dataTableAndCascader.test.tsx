@@ -576,7 +576,7 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
       [
         { accessorKey: 'classification', header: 'Classification' },
         { accessorKey: 'cas', header: 'CAS' },
-        { id: 'customWide', meta: { width: 200 }, header: 'Wide', cell: () => 'W' },
+        { id: 'customWide', meta: { widthRem: 12.5 }, header: 'Wide', cell: () => 'W' },
         { accessorKey: 'modifiedAt', header: 'Updated at' },
         { id: 'option', header: 'Actions', cell: () => 'Act' },
       ],
@@ -594,16 +594,20 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
       'modifiedAt',
       'option',
     ]);
-    expect((synthesized[0].meta as { width?: number }).width).toBe(DATA_LIST_COLUMN_WIDTHS.index);
-    expect((synthesized[1].meta as { width?: number; minWidth?: number }).width).toBeUndefined();
-    expect((synthesized[6].meta as { width?: number }).width).toBe(
+    expect((synthesized[0].meta as { widthRem?: number }).widthRem).toBe(
+      DATA_LIST_COLUMN_WIDTHS.index,
+    );
+    expect((synthesized[1].meta as { widthRem?: number }).widthRem).toBeUndefined();
+    expect((synthesized[6].meta as { widthRem?: number }).widthRem).toBe(
       DATA_LIST_COLUMN_WIDTHS.business,
     );
-    expect((synthesized[7].meta as { width?: number }).width).toBe(200);
-    expect((synthesized[8].meta as { width?: number }).width).toBe(
+    expect((synthesized[7].meta as { widthRem?: number }).widthRem).toBe(12.5);
+    expect((synthesized[8].meta as { widthRem?: number }).widthRem).toBe(
       DATA_LIST_COLUMN_WIDTHS.dateTime,
     );
-    expect((synthesized[9].meta as { width?: number }).width).toBe(DATA_LIST_COLUMN_WIDTHS.actions);
+    expect((synthesized[9].meta as { widthRem?: number }).widthRem).toBe(
+      DATA_LIST_COLUMN_WIDTHS.actions,
+    );
 
     const fixedView = wrap(
       <DataTable
@@ -658,7 +662,7 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
         header: 'Ver',
         cell: ({ row }) => <span>{row.original.version}</span>,
       },
-      { id: 'actions', meta: { width: 120 }, header: 'Act', cell: () => <span>Go</span> },
+      { id: 'actions', meta: { widthRem: 7.5 }, header: 'Act', cell: () => <span>Go</span> },
     ]);
     const explicitView = wrap(
       <DataTable

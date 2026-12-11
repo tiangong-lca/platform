@@ -54,10 +54,10 @@ export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) 
               {title}
             </span>
           </div>
-          <div className='text-muted-foreground mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px]'>
+          <div className='text-muted-foreground mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[0.6875rem]'>
             {data.modelData.version && <span>v{data.modelData.version}</span>}
             {data.modelData.targetAmount !== undefined && (
-              <Badge variant='outline' className='px-1 py-0 text-[10px]'>
+              <Badge variant='outline' className='px-1 py-0 text-[0.6875rem]'>
                 {String(data.modelData.targetAmount)}
               </Badge>
             )}
@@ -72,7 +72,7 @@ export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) 
             return (
               <div
                 key={port.id}
-                className='relative flex items-center justify-start px-3 py-1 text-[11px]'
+                className='relative flex items-center justify-start px-3 py-1 text-xs'
               >
                 <Handle
                   id={port.id}
@@ -98,7 +98,7 @@ export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) 
             return (
               <div
                 key={port.id}
-                className='relative flex items-center justify-end px-3 py-1 text-[11px]'
+                className='relative flex items-center justify-end px-3 py-1 text-xs'
               >
                 <span
                   className={cn(

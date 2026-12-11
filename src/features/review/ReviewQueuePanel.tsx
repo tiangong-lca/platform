@@ -743,20 +743,20 @@ export function ReviewQueuePanel({
         <Skeleton className='h-48 w-full' />
       ) : (
         <div className='rounded-lg border'>
-          <Table className='min-w-[1160px] table-fixed'>
+          <Table className='min-w-[74rem] table-fixed'>
             <colgroup>
-              {supportsBatchSelection && <col style={{ width: '40px' }} />}
-              <col style={{ width: '40px' }} />
-              <col style={{ width: '72px' }} />
+              {supportsBatchSelection && <col style={{ width: '2.5rem' }} />}
+              <col style={{ width: '2.5rem' }} />
+              <col style={{ width: '4.5rem' }} />
               <col />
-              <col style={{ width: '180px' }} />
-              <col style={{ width: '156px' }} />
-              <col style={{ width: '156px' }} />
-              <col style={{ width: '140px' }} />
+              <col style={{ width: '11.5rem' }} />
+              <col style={{ width: '10rem' }} />
+              <col style={{ width: '10rem' }} />
+              <col style={{ width: '9rem' }} />
               {(tableType === 'in-progress' || tableType === 'assigned') && (
-                <col style={{ width: '140px' }} />
+                <col style={{ width: '9rem' }} />
               )}
-              <col style={{ width: '160px' }} />
+              <col style={{ width: '10rem' }} />
             </colgroup>
             <TableHeader>
               <TableRow>
@@ -890,7 +890,7 @@ export function ReviewQueuePanel({
                             </Button>
                           )}
                         </TableCell>
-                        <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                        <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
                           {(page - 1) * pageSize + rowIdx + 1}
                         </TableCell>
                         <TableCell className='max-w-0'>
@@ -922,10 +922,10 @@ export function ReviewQueuePanel({
                               )}
                             </div>
                             <div className='flex flex-wrap gap-1'>
-                              <Badge variant='outline' className='text-[11px]'>
+                              <Badge variant='outline' className='text-xs'>
                                 {formatTargetTableLabel(tbl)}
                               </Badge>
-                              <Badge variant='outline' className='text-[11px]'>
+                              <Badge variant='outline' className='text-xs'>
                                 {dataVersion ?? '-'}
                               </Badge>
                             </div>
@@ -946,7 +946,7 @@ export function ReviewQueuePanel({
                                 : '—'
                             }
                             fallback='—'
-                            className='text-xs tabular-nums'
+                            className='text-muted-foreground text-[0.8125rem] tabular-nums'
                           />
                         </TableCell>
                         <TableCell className='max-w-0'>
@@ -957,7 +957,7 @@ export function ReviewQueuePanel({
                                 : '—'
                             }
                             fallback='—'
-                            className='text-xs tabular-nums'
+                            className='text-muted-foreground text-[0.8125rem] tabular-nums'
                           />
                         </TableCell>
                         <TableCell>{renderStatus(record)}</TableCell>
@@ -1539,14 +1539,14 @@ export function ReviewMembersTab({ userData }: { userData: { user_id: string; ro
         <Skeleton className='h-40 w-full' />
       ) : (
         <div className='rounded-lg border'>
-          <Table className='min-w-[820px] table-fixed'>
+          <Table className='min-w-[52rem] table-fixed'>
             <colgroup>
               <col />
-              <col style={{ width: '128px' }} />
-              <col style={{ width: '120px' }} />
-              <col style={{ width: '180px' }} />
-              <col style={{ width: '132px' }} />
-              <col style={{ width: '132px' }} />
+              <col style={{ width: '8.5rem' }} />
+              <col style={{ width: '7.5rem' }} />
+              <col style={{ width: '11.5rem' }} />
+              <col style={{ width: '8.5rem' }} />
+              <col style={{ width: '8.5rem' }} />
             </colgroup>
             <TableHeader>
               <TableRow>

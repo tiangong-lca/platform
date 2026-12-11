@@ -44,7 +44,7 @@ export function SourcesPage() {
       },
       {
         accessorKey: 'publicationType',
-        meta: { width: 180 },
+        meta: { widthRem: 11.5 },
         header: () => (
           <FormattedMessage id='pages.source.publicationType' defaultMessage='Publication type' />
         ),
@@ -57,7 +57,7 @@ export function SourcesPage() {
             )}
             fallback='—'
             as='span'
-            className='text-xs'
+            className='text-foreground/85 text-sm'
           />
         ),
       },
@@ -66,7 +66,7 @@ export function SourcesPage() {
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
         cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-xs'>
+          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
             {row.original.version}
           </Badge>
         ),
@@ -82,7 +82,7 @@ export function SourcesPage() {
             text={formatDateCell(row.original.modifiedAt)}
             fallback='—'
             as='span'
-            className='text-muted-foreground text-xs tabular-nums'
+            className='text-muted-foreground text-[0.8125rem] tabular-nums'
           />
         ),
       },

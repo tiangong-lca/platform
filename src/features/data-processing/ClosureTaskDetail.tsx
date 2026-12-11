@@ -255,7 +255,7 @@ export function ClosureArtifactList({
               <span className='text-muted-foreground'>{metaParts.join(' · ')}</span>
             )}
             {artifact?.checksumSha256 && (
-              <code className='text-muted-foreground font-mono text-[11px] break-all'>
+              <code className='text-muted-foreground font-mono text-xs break-all'>
                 {artifact.checksumSha256}
               </code>
             )}

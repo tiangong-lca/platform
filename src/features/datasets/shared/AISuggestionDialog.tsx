@@ -263,7 +263,10 @@ export function AISuggestionDialog({
                       >
                         <div className='flex items-center justify-between gap-2'>
                           <div className='flex min-w-0 items-center gap-2'>
-                            <Badge variant='outline' className='font-mono text-[10px] uppercase'>
+                            <Badge
+                              variant='outline'
+                              className='font-mono text-[0.6875rem] uppercase'
+                            >
                               {entry.kind}
                             </Badge>
                             <span className='truncate font-mono text-xs font-medium'>

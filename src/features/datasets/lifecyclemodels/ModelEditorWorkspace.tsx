@@ -935,7 +935,7 @@ export function ModelEditorWorkspace({
         <Info className='size-3.5' />
         <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
         {errorTabs.length > 0 && (
-          <Badge variant='destructive' className='ml-1 px-1 py-0 text-[10px]'>
+          <Badge variant='destructive' className='ml-1 px-1 py-0 text-[0.6875rem]'>
             {errorTabs.length}
           </Badge>
         )}

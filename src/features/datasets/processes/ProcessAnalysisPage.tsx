@@ -788,15 +788,15 @@ export function ProcessAnalysisPage() {
             </p>
           ) : (
             <div className='max-h-60 overflow-auto rounded-md border'>
-              <Table className='min-w-[928px] table-fixed'>
+              <Table className='min-w-[60rem] table-fixed'>
                 <colgroup>
-                  <col style={{ width: '40px' }} />
-                  <col style={{ width: '72px' }} />
+                  <col style={{ width: '2.5rem' }} />
+                  <col style={{ width: '4.5rem' }} />
                   <col />
-                  <col style={{ width: '128px' }} />
-                  <col style={{ width: '100px' }} />
-                  <col style={{ width: '160px' }} />
-                  <col style={{ width: '128px' }} />
+                  <col style={{ width: '8.5rem' }} />
+                  <col style={{ width: '7rem' }} />
+                  <col style={{ width: '11.5rem' }} />
+                  <col style={{ width: '8.25rem' }} />
                 </colgroup>
                 <TableHeader>
                   <TableRow>
@@ -866,24 +866,24 @@ export function ProcessAnalysisPage() {
                           }
                         />
                       </TableCell>
-                      <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                      <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
                         {(page - 1) * PAGE_SIZE + idx + 1}
                       </TableCell>
                       <TableCell className='max-w-0'>
-                        <TruncatedCell text={opt.name} className='text-xs font-medium' />
+                        <TruncatedCell text={opt.name} className='text-sm font-medium' />
                       </TableCell>
                       <TableCell className='max-w-0'>
                         <TruncatedCell
                           text={formatMetadataValue(opt.location)}
                           fallback='—'
-                          className='text-muted-foreground text-xs'
+                          className='text-foreground/85 text-sm'
                         />
                       </TableCell>
                       <TableCell className='max-w-0'>
                         <TruncatedCell
                           text={formatMetadataValue(opt.referenceYear)}
                           fallback='—'
-                          className='text-muted-foreground text-xs tabular-nums'
+                          className='text-foreground/85 text-sm tabular-nums'
                         />
                       </TableCell>
                       <TableCell className='max-w-0'>
@@ -896,10 +896,10 @@ export function ProcessAnalysisPage() {
                             ),
                           )}
                           fallback='—'
-                          className='text-muted-foreground text-xs'
+                          className='text-foreground/85 text-sm'
                         />
                       </TableCell>
-                      <TableCell className='font-mono text-xs whitespace-nowrap'>
+                      <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
                         {opt.version}
                       </TableCell>
                     </TableRow>
@@ -1698,7 +1698,7 @@ export function ProcessAnalysisPage() {
                               <AlignedNumber value={branch.pathScore} />
                             </TableCell>
                             <TableCell>
-                              <Badge variant='outline' className='text-[10px]'>
+                              <Badge variant='outline' className='text-[0.6875rem]'>
                                 {branch.terminalReason}
                               </Badge>
                             </TableCell>

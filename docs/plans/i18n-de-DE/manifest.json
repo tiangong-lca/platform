@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "d7764b98a02285cd6689b1af6c3a46e1bc161a1e9f24d081c78db0e1e984d75f",
+    "auditedInputDigest": "6a396b5fb2ebc222b5c14dee92e02e90ba7120dde4864268c26cd3a3f6a83b4a",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -5509,7 +5509,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/AISuggestionDialog.tsx",
-          "line": 280,
+          "line": 283,
           "column": 31,
           "symbol": "AISuggestionDialog",
           "defaultMessage": "Accept",
@@ -5524,7 +5524,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/AISuggestionDialog.tsx",
-              "line": 280,
+              "line": 283,
               "column": 31,
               "kind": "FormattedMessage"
             }
@@ -5592,7 +5592,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/AISuggestionDialog.tsx",
-          "line": 291,
+          "line": 294,
           "column": 31,
           "symbol": "AISuggestionDialog",
           "defaultMessage": "Reject",
@@ -5607,7 +5607,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/AISuggestionDialog.tsx",
-              "line": 291,
+              "line": 294,
               "column": 31,
               "kind": "FormattedMessage"
             }
@@ -33368,7 +33368,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 302,
+          "line": 309,
           "column": 22,
           "symbol": "ProcessesPage",
           "defaultMessage": "Processes",
@@ -33398,7 +33398,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 302,
+              "line": 309,
               "column": 22,
               "kind": "FormattedMessage"
             },
@@ -47955,7 +47955,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/AISuggestionDialog.tsx",
-          "line": 321,
+          "line": 324,
           "column": 15,
           "symbol": "AISuggestionDialog",
           "defaultMessage": "Cancel",
@@ -48105,7 +48105,7 @@
             },
             {
               "path": "src/features/datasets/shared/AISuggestionDialog.tsx",
-              "line": 321,
+              "line": 324,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -48989,7 +48989,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/AISuggestionDialog.tsx",
-          "line": 324,
+          "line": 327,
           "column": 15,
           "symbol": "AISuggestionDialog",
           "defaultMessage": "Confirm",
@@ -49076,7 +49076,7 @@
             },
             {
               "path": "src/features/datasets/shared/AISuggestionDialog.tsx",
-              "line": 324,
+              "line": 327,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -53851,7 +53851,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/components/shared/ReferencePickerField.tsx",
-          "line": 187,
+          "line": 190,
           "column": 13,
           "symbol": "ReferencePickerField",
           "defaultMessage": "Select",
@@ -53950,7 +53950,7 @@
             },
             {
               "path": "src/components/shared/ReferencePickerField.tsx",
-              "line": 187,
+              "line": 190,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -85075,7 +85075,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 310,
+          "line": 312,
           "column": 19,
           "symbol": "DatasetDisplaySettingsPage",
           "defaultMessage": "All",
@@ -85090,7 +85090,7 @@
           "locations": [
             {
               "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-              "line": 310,
+              "line": 312,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -85158,7 +85158,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 200,
+          "line": 202,
           "column": 13,
           "symbol": "columns",
           "defaultMessage": null,
@@ -85167,7 +85167,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 316,
+          "line": 318,
           "column": 19,
           "symbol": "DatasetDisplaySettingsPage",
           "defaultMessage": "Not displayed",
@@ -85182,7 +85182,7 @@
           "locations": [
             {
               "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-              "line": 316,
+              "line": 318,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -85250,7 +85250,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 344,
+          "line": 346,
           "column": 15,
           "symbol": "DatasetDisplaySettingsPage",
           "defaultMessage": "Hide selected ({count})",
@@ -85265,7 +85265,7 @@
           "locations": [
             {
               "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-              "line": 344,
+              "line": 346,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -85333,7 +85333,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 226,
+          "line": 228,
           "column": 13,
           "symbol": "DatasetDisplaySettingsPage",
           "defaultMessage": "Failed to load datasets. Please refresh.",
@@ -85342,7 +85342,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DisplayedDatasetsPage.tsx",
-          "line": 200,
+          "line": 202,
           "column": 13,
           "symbol": "DisplayedDatasetsPage",
           "defaultMessage": "Failed to load datasets. Please refresh.",
@@ -85357,13 +85357,13 @@
           "locations": [
             {
               "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-              "line": 226,
+              "line": 228,
               "column": 13,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/features/display/DisplayedDatasetsPage.tsx",
-              "line": 200,
+              "line": 202,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -85431,7 +85431,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 249,
+          "line": 251,
           "column": 28,
           "symbol": "DatasetDisplaySettingsPage",
           "defaultMessage": "Search by name or UUID",
@@ -85440,7 +85440,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/display/DisplayedDatasetsPage.tsx",
-          "line": 217,
+          "line": 219,
           "column": 28,
           "symbol": "DisplayedDatasetsPage",
           "defaultMessage": "Search by name or UUID",
@@ -85455,13 +85455,13 @@
           "locations": [
             {
               "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-              "line": 249,
+              "line": 251,
               "column": 28,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/display/DisplayedDatasetsPage.tsx",
-              "line": 217,
+              "line": 219,
               "column": 28,
               "kind": "formatMessage"
             }
@@ -85529,7 +85529,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 219,
+          "line": 221,
           "column": 11,
           "symbol": "DatasetDisplaySettingsPage",
           "defaultMessage": "Display settings",
@@ -85544,7 +85544,7 @@
           "locations": [
             {
               "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-              "line": 219,
+              "line": 221,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -85612,7 +85612,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 332,
+          "line": 334,
           "column": 15,
           "symbol": "DatasetDisplaySettingsPage",
           "defaultMessage": "Show selected ({count})",
@@ -85627,7 +85627,7 @@
           "locations": [
             {
               "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-              "line": 332,
+              "line": 334,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -85793,7 +85793,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DisplayedDatasetsPage.tsx",
-          "line": 193,
+          "line": 195,
           "column": 11,
           "symbol": "DisplayedDatasetsPage",
           "defaultMessage": "Displayed datasets",
@@ -85808,7 +85808,7 @@
           "locations": [
             {
               "path": "src/features/display/DisplayedDatasetsPage.tsx",
-              "line": 193,
+              "line": 195,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -85959,7 +85959,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 196,
+          "line": 198,
           "column": 11,
           "symbol": "columns",
           "defaultMessage": "Visibility",
@@ -85968,7 +85968,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 301,
+          "line": 303,
           "column": 29,
           "symbol": "DatasetDisplaySettingsPage",
           "defaultMessage": "Visibility",
@@ -85983,13 +85983,13 @@
           "locations": [
             {
               "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-              "line": 196,
+              "line": 198,
               "column": 11,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-              "line": 301,
+              "line": 303,
               "column": 29,
               "kind": "formatMessage"
             }
@@ -86057,7 +86057,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 200,
+          "line": 202,
           "column": 13,
           "symbol": "columns",
           "defaultMessage": null,
@@ -86066,7 +86066,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-          "line": 313,
+          "line": 315,
           "column": 19,
           "symbol": "DatasetDisplaySettingsPage",
           "defaultMessage": "Displayed",
@@ -86081,7 +86081,7 @@
           "locations": [
             {
               "path": "src/features/display/DatasetDisplaySettingsPage.tsx",
-              "line": 313,
+              "line": 315,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -156775,7 +156775,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 237,
+          "line": 244,
           "column": 9,
           "symbol": "handleSubmitAllUnitSolve",
           "defaultMessage": "Failed to submit the calculation request: {message}",
@@ -156790,7 +156790,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 237,
+              "line": 244,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -156858,7 +156858,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 224,
+          "line": 231,
           "column": 9,
           "symbol": "handleSubmitAllUnitSolve",
           "defaultMessage": "Task submitted ({taskId}). Track progress in the task center at the top right.",
@@ -156873,7 +156873,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 224,
+              "line": 231,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -156941,7 +156941,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 392,
+          "line": 399,
           "column": 15,
           "symbol": "ProcessesPage",
           "defaultMessage": "Close",
@@ -156956,7 +156956,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 392,
+              "line": 399,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -157024,7 +157024,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 395,
+          "line": 402,
           "column": 15,
           "symbol": "ProcessesPage",
           "defaultMessage": "Run Calculation",
@@ -157048,7 +157048,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 395,
+              "line": 402,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -157181,7 +157181,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 364,
+          "line": 371,
           "column": 15,
           "symbol": "ProcessesPage",
           "defaultMessage": "Run LCA Calculation",
@@ -157196,7 +157196,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 364,
+              "line": 371,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -157264,7 +157264,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 378,
+          "line": 385,
           "column": 15,
           "symbol": "ProcessesPage",
           "defaultMessage": "All Processes (Reference Flow = 1)",
@@ -157288,7 +157288,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 378,
+              "line": 385,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -157504,7 +157504,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 370,
+          "line": 377,
           "column": 15,
           "symbol": "ProcessesPage",
           "defaultMessage": "Calculate all processes in the current snapshot with a fixed demand of 1 reference flow.",
@@ -157519,7 +157519,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 370,
+              "line": 377,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -166213,7 +166213,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 288,
+          "line": 295,
           "column": 11,
           "symbol": "headerActions",
           "defaultMessage": "LCA Analysis",
@@ -166234,7 +166234,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 288,
+              "line": 295,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -168996,7 +168996,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 384,
+          "line": 391,
           "column": 15,
           "symbol": "ProcessesPage",
           "defaultMessage": "Progress is shown in the task center at the top right.",
@@ -169011,7 +169011,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 384,
+              "line": 391,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -171936,7 +171936,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 280,
+          "line": 287,
           "column": 11,
           "symbol": "headerActions",
           "defaultMessage": "Run LCA",
@@ -171951,7 +171951,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 280,
+              "line": 287,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -176397,7 +176397,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DisplayedDatasetsPage.tsx",
-          "line": 161,
+          "line": 163,
           "column": 17,
           "symbol": "columns",
           "defaultMessage": "Failed to load",
@@ -176412,7 +176412,7 @@
           "locations": [
             {
               "path": "src/features/display/DisplayedDatasetsPage.tsx",
-              "line": 161,
+              "line": 163,
               "column": 17,
               "kind": "FormattedMessage"
             }
@@ -176480,7 +176480,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/display/DisplayedDatasetsPage.tsx",
-          "line": 173,
+          "line": 175,
           "column": 24,
           "symbol": "columns",
           "defaultMessage": "No result for this version in the current publication",
@@ -176495,7 +176495,7 @@
           "locations": [
             {
               "path": "src/features/display/DisplayedDatasetsPage.tsx",
-              "line": 173,
+              "line": 175,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -176563,7 +176563,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/display/DisplayedDatasetsPage.tsx",
-          "line": 146,
+          "line": 148,
           "column": 11,
           "symbol": "columns",
           "defaultMessage": "Calculation result ({unit})",
@@ -176578,7 +176578,7 @@
           "locations": [
             {
               "path": "src/features/display/DisplayedDatasetsPage.tsx",
-              "line": 146,
+              "line": 148,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -204474,7 +204474,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 252,
+          "line": 259,
           "column": 21,
           "symbol": "extraFilter",
           "defaultMessage": "Dataset type",
@@ -204507,7 +204507,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 252,
+              "line": 259,
               "column": 21,
               "kind": "formatMessage"
             },
@@ -243017,7 +243017,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 261,
+          "line": 268,
           "column": 11,
           "symbol": "extraFilter",
           "defaultMessage": "All dataset types",
@@ -243041,7 +243041,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 261,
+              "line": 268,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -244777,7 +244777,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 137,
+          "line": 144,
           "column": 11,
           "symbol": "columns",
           "defaultMessage": "Updated at",
@@ -244891,7 +244891,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 137,
+              "line": 144,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -245556,7 +245556,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/processes/ProcessesPage.tsx",
-          "line": 126,
+          "line": 133,
           "column": 23,
           "symbol": "columns",
           "defaultMessage": "Version",
@@ -245706,7 +245706,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessesPage.tsx",
-              "line": 126,
+              "line": 133,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -271237,7 +271237,7 @@
       "count": 1,
       "file": "src/features/datasets/processes/ProcessesPage.tsx",
       "expression": "opt.id",
-      "locations": ["268:13"],
+      "locations": ["275:13"],
       "category": "active-dynamic",
       "family": "datasetOptionCatalogs",
       "reviewStatus": "reviewed"

@@ -509,7 +509,7 @@ export function LcaTaskCenterDrawer() {
           {runningCount > 0 && (
             <span
               data-testid='task-center-running-badge'
-              className='bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold'
+              className='bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.625rem] font-semibold'
             >
               {runningCount}
             </span>

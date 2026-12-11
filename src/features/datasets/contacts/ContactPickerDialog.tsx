@@ -42,14 +42,14 @@ export function ContactPickerDialog({ open, onClose, onSelect }: ContactPickerDi
       },
       {
         accessorKey: 'email',
-        meta: { width: 220 },
+        meta: { widthRem: 14.5 },
         header: () => <FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />,
         cell: ({ row }) => (
           <TruncatedCell
             text={formatMetadataValue(row.original.email)}
             fallback='—'
             as='span'
-            className='text-xs'
+            className='text-foreground/85 text-sm'
           />
         ),
       },
@@ -57,7 +57,7 @@ export function ContactPickerDialog({ open, onClose, onSelect }: ContactPickerDi
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
         cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-xs'>
+          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
             {row.original.version}
           </Badge>
         ),
@@ -72,7 +72,7 @@ export function ContactPickerDialog({ open, onClose, onSelect }: ContactPickerDi
             text={formatDateCell(row.original.modifiedAt)}
             fallback='—'
             as='span'
-            className='text-muted-foreground text-xs tabular-nums'
+            className='text-muted-foreground text-[0.8125rem] tabular-nums'
           />
         ),
       },

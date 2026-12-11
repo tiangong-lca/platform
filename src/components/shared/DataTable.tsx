@@ -41,8 +41,8 @@ export type DataTableSortState = Record<string, SortOrder>;
 export interface DataTableColumnMeta {
   headerClassName?: string;
   cellClassName?: string;
-  width?: number;
-  minWidth?: number;
+  widthRem?: number;
+  minWidthRem?: number;
 }
 
 export interface DataTableProps<TData> {
@@ -186,11 +186,11 @@ export function DataTable<TData>({
   });
 
   const isFixedLayout = tableLayout === 'fixed';
-  const fixedMinWidth = isFixedLayout
-    ? (selectable ? 40 : 0) +
+  const fixedMinWidthRem = isFixedLayout
+    ? (selectable ? 2.5 : 0) +
       table.getVisibleLeafColumns().reduce((sum, column) => {
         const meta = column.columnDef.meta as DataTableColumnMeta | undefined;
-        return sum + (meta?.width ?? meta?.minWidth ?? 320);
+        return sum + (meta?.widthRem ?? meta?.minWidthRem ?? 20);
       }, 0)
     : undefined;
 
@@ -202,7 +202,7 @@ export function DataTable<TData>({
       {(onSearch || toolbarStart || toolbarEnd || onRefresh) && (
         <div data-slot='data-table-toolbar' className='flex w-full flex-wrap items-center gap-2'>
           {onSearch && (
-            <div className='flex min-w-0 max-w-full flex-1 flex-wrap items-center gap-1.5 sm:min-w-[240px] sm:flex-nowrap'>
+            <div className='flex min-w-0 max-w-full flex-1 flex-wrap items-center gap-1.5 sm:min-w-60 sm:flex-nowrap'>
               {searchAddonStart}
               <div className='flex min-w-[min(100%,13rem)] flex-1 items-center'>
                 <div className='relative min-w-0 flex-1'>
@@ -291,17 +291,17 @@ export function DataTable<TData>({
       <div className='border-border bg-card overflow-hidden rounded-lg border'>
         <Table
           className={cn(isFixedLayout && 'table-fixed', tableClassName)}
-          style={fixedMinWidth ? { minWidth: `${fixedMinWidth}px` } : undefined}
+          style={fixedMinWidthRem ? { minWidth: `${fixedMinWidthRem}rem` } : undefined}
         >
           {isFixedLayout && (
             <colgroup>
-              {selectable && <col style={{ width: '40px' }} />}
+              {selectable && <col style={{ width: '2.5rem' }} />}
               {table.getVisibleLeafColumns().map((column) => {
                 const colMeta = column.columnDef.meta as DataTableColumnMeta | undefined;
                 return (
                   <col
                     key={column.id}
-                    style={colMeta?.width ? { width: `${colMeta.width}px` } : undefined}
+                    style={colMeta?.widthRem ? { width: `${colMeta.widthRem}rem` } : undefined}
                   />
                 );
               })}

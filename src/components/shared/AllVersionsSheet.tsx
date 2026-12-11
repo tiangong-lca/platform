@@ -86,16 +86,16 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
         </SheetHeader>
 
         <div className='border-border flex-1 overflow-auto rounded-lg border'>
-          <Table className='min-w-[1020px] table-fixed'>
+          <Table className='min-w-[66rem] table-fixed'>
             <colgroup>
-              <col style={{ width: '72px' }} />
+              <col style={{ width: '4.5rem' }} />
               <col />
-              <col style={{ width: '128px' }} />
-              <col style={{ width: '100px' }} />
-              <col style={{ width: '148px' }} />
-              <col style={{ width: '116px' }} />
-              <col style={{ width: '156px' }} />
-              {renderActions && <col style={{ width: '148px' }} />}
+              <col style={{ width: '8.5rem' }} />
+              <col style={{ width: '7rem' }} />
+              <col style={{ width: '10.5rem' }} />
+              <col style={{ width: '8rem' }} />
+              <col style={{ width: '10rem' }} />
+              {renderActions && <col style={{ width: '9.5rem' }} />}
             </colgroup>
             <TableHeader>
               <TableRow>
@@ -171,24 +171,28 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
               ) : (
                 rows.map((item, idx) => (
                   <TableRow key={`${item.id}-${item.version}`}>
-                    <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                    <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
                       {idx + 1}
                     </TableCell>
                     <TableCell className='max-w-0'>
-                      <TruncatedCell text={item.name} fallback='-' className='font-medium' />
+                      <TruncatedCell
+                        text={item.name}
+                        fallback='-'
+                        className='text-sm font-medium'
+                      />
                     </TableCell>
                     <TableCell className='max-w-0'>
                       <TruncatedCell
                         text={formatMetadataValue(item.location)}
                         fallback='—'
-                        className='text-muted-foreground text-xs'
+                        className='text-foreground/85 text-sm'
                       />
                     </TableCell>
                     <TableCell className='max-w-0'>
                       <TruncatedCell
                         text={formatMetadataValue(item.referenceYear)}
                         fallback='—'
-                        className='text-muted-foreground text-xs tabular-nums'
+                        className='text-foreground/85 text-sm tabular-nums'
                       />
                     </TableCell>
                     <TableCell className='max-w-0'>
@@ -196,16 +200,16 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
                         <TruncatedCell
                           text={item.dataType}
                           fallback='—'
-                          className='text-muted-foreground text-xs'
+                          className='text-foreground/85 text-sm'
                         />
                       ) : (
-                        <TruncatedCell fallback='—' className='text-muted-foreground text-xs'>
+                        <TruncatedCell fallback='—' className='text-foreground/85 text-sm'>
                           {defaultDataType ?? '—'}
                         </TruncatedCell>
                       )}
                     </TableCell>
                     <TableCell className='whitespace-nowrap'>
-                      <Badge variant='outline' className='font-mono text-xs'>
+                      <Badge variant='outline' className='font-mono text-[0.8125rem]'>
                         {item.version}
                       </Badge>
                     </TableCell>
@@ -213,7 +217,7 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
                       <TruncatedCell
                         text={formatMetadataValue(item.modifiedAt)}
                         fallback='—'
-                        className='text-muted-foreground text-xs tabular-nums'
+                        className='text-muted-foreground text-[0.8125rem] tabular-nums'
                       />
                     </TableCell>
                     {renderActions && (

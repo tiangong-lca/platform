@@ -1480,18 +1480,19 @@ async function check4KCellUtilizationAndHoverTooltip(page, baseUrl, brand, local
     metrics: { allCatalogRoutes, schemaViolations },
   });
 
-  // 2. 2K (2560x1440) and 4K 16:9 (3840x2160) fixed-column width & fluid-Name growth audit
+  // 2. 2K (2560x1440) and 4K 16:9 (3840x2160) rem-scaling, fixed-column width & fluid-Name growth audit
   const routes = ['/tgdata/processes', '/tgdata/models', '/tgdata/flows'];
   const voidViolations = [];
   const compactBloatViolations = [];
   const processNameWidths = {};
+  const typographyByViewport = {};
   let totalCheckedCells = 0;
 
   for (const vp of [
-    { width: 2560, height: 1440 },
-    { width: 3840, height: 2160 },
+    { width: 2560, height: 1440, expectedRootPx: 17 },
+    { width: 3840, height: 2160, expectedRootPx: 18 },
   ]) {
-    await page.setViewportSize(vp);
+    await page.setViewportSize({ width: vp.width, height: vp.height });
     for (const route of routes) {
       await gotoHash(page, baseUrl, route);
       await switchLocale(page, probeLocale);
@@ -1504,7 +1505,24 @@ async function check4KCellUtilizationAndHoverTooltip(page, baseUrl, brand, local
 
       const result = await page.evaluate(() => {
         const table = document.querySelector('[data-slot="data-table"] table');
-        if (!table) return { checked: 0, voids: [], bloatedCompact: [], colWidths: [] };
+        if (!table) {
+          return {
+            checked: 0,
+            voids: [],
+            bloatedCompact: [],
+            colWidths: [],
+            rootFontPx: 0,
+            bodyDataFontPx: 0,
+          };
+        }
+
+        const rootFontPx = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const firstDataCell = table.querySelector(
+          'tbody tr td:nth-child(3) [data-slot="truncated-cell"]',
+        );
+        const bodyDataFontPx = firstDataCell
+          ? parseFloat(getComputedStyle(firstDataCell).fontSize)
+          : 0;
 
         const voids = [];
         const cells = [...table.querySelectorAll('tbody td [data-slot="truncated-cell"]')];
@@ -1551,19 +1569,31 @@ async function check4KCellUtilizationAndHoverTooltip(page, baseUrl, brand, local
           width: Math.round(th.getBoundingClientRect().width),
         }));
         const bloatedCompact = [];
-        // Every column except Name (index 1) must stay fixed & compact (<= 240px) even at 4K
+        // Every fixed rem column except Name (index 1) must stay compact (<= 270px even at 4K 112.5% rem)
         colWidths.forEach((col, idx) => {
           if (idx === 1) return;
-          if (col.width > 240) {
+          if (col.width > 270) {
             bloatedCompact.push(col);
           }
         });
 
-        return { checked: cells.length, voids, bloatedCompact, colWidths };
+        return {
+          checked: cells.length,
+          voids,
+          bloatedCompact,
+          colWidths,
+          rootFontPx,
+          bodyDataFontPx,
+        };
       });
 
       if (route === '/tgdata/processes' && result.colWidths[1]) {
         processNameWidths[vp.width] = result.colWidths[1].width;
+        typographyByViewport[vp.width] = {
+          rootFontPx: Number(result.rootFontPx.toFixed(2)),
+          bodyDataFontPx: Number(result.bodyDataFontPx.toFixed(2)),
+          expectedRootPx: vp.expectedRootPx,
+        };
       }
 
       totalCheckedCells += result.checked;
@@ -1580,23 +1610,31 @@ async function check4KCellUtilizationAndHoverTooltip(page, baseUrl, brand, local
     processNameWidths[3840] && processNameWidths[2560]
       ? processNameWidths[3840] - processNameWidths[2560]
       : 0;
-  const nameGrowthOk = Math.abs(nameGrowthDelta - 1280) <= 12;
+  // With stepped rem (17px -> 18px), fixed rem cols & sidebar absorb ~80px while Name absorbs ~1200px
+  const nameGrowthOk = nameGrowthDelta >= 1120 && nameGrowthDelta <= 1292;
+  const remStepOk =
+    Math.abs((typographyByViewport[2560]?.rootFontPx ?? 0) - 17) <= 0.2 &&
+    Math.abs((typographyByViewport[3840]?.rootFontPx ?? 0) - 18) <= 0.2 &&
+    (typographyByViewport[2560]?.bodyDataFontPx ?? 0) >= 14.5 &&
+    (typographyByViewport[3840]?.bodyDataFontPx ?? 0) >= 15.5;
 
   const voidOk =
     totalCheckedCells > 0 &&
     voidViolations.length === 0 &&
     compactBloatViolations.length === 0 &&
-    nameGrowthOk;
+    nameGrowthOk &&
+    remStepOk;
   recorder.record({
     id: 'table-4k-cell-void-zero',
     brand,
     scope: 'Processes+Models+Flows@2560x1440..3840x2160',
     ok: voidOk,
     summary: voidOk
-      ? `${totalCheckedCells} fluid cells fill 100% of slot width (0 voids, 0 bloated fixed cols); Processes Name grew ${processNameWidths[2560]}px->${processNameWidths[3840]}px (+${nameGrowthDelta}px for +1280px viewport)`
-      : `4K void/bloat/growth violations: nameGrowth=${nameGrowthDelta}px (${JSON.stringify(processNameWidths)}), voids=${JSON.stringify(voidViolations.slice(0, 3))}, compactBloat=${JSON.stringify(compactBloatViolations.slice(0, 3))}`,
+      ? `${totalCheckedCells} fluid cells fill 100% of slot width (0 voids, 0 bloated fixed cols); rem stepped 17px->18px (table text ${typographyByViewport[2560]?.bodyDataFontPx}px->${typographyByViewport[3840]?.bodyDataFontPx}px); Processes Name grew ${processNameWidths[2560]}px->${processNameWidths[3840]}px (+${nameGrowthDelta}px)`
+      : `4K void/bloat/rem violations: rem=${JSON.stringify(typographyByViewport)}, nameGrowth=${nameGrowthDelta}px (${JSON.stringify(processNameWidths)}), voids=${JSON.stringify(voidViolations.slice(0, 3))}, compactBloat=${JSON.stringify(compactBloatViolations.slice(0, 3))}`,
     metrics: {
       totalCheckedCells,
+      typographyByViewport,
       processNameWidths,
       nameGrowthDelta,
       voidViolations,

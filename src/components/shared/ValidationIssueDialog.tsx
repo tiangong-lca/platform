@@ -76,7 +76,7 @@ export function ValidationIssueDialogHost() {
                     <Badge variant='outline'>{issue.ref['@type']}</Badge>
                     <span className='font-mono text-xs'>{issue.ref['@refObjectId']}</span>
                     {issue.ref['@version'] && (
-                      <Badge variant='outline' className='font-mono text-[10px]'>
+                      <Badge variant='outline' className='font-mono text-[0.6875rem]'>
                         {issue.ref['@version']}
                       </Badge>
                     )}

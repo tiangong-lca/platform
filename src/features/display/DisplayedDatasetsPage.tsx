@@ -104,7 +104,7 @@ export function DisplayedDatasetsPage() {
             text={formatMetadataValue(row.original.location)}
             fallback='—'
             as='span'
-            className='text-xs'
+            className='text-foreground/85 text-sm'
           />
         ),
       },
@@ -115,7 +115,7 @@ export function DisplayedDatasetsPage() {
             text={formatMetadataValue(row.original.referenceYear)}
             fallback='—'
             as='span'
-            className='text-xs tabular-nums'
+            className='text-foreground/85 text-sm tabular-nums'
           />
         ),
       },
@@ -130,18 +130,20 @@ export function DisplayedDatasetsPage() {
             )}
             fallback='—'
             as='span'
-            className='text-xs'
+            className='text-foreground/85 text-sm'
           />
         ),
       },
       {
         id: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
-        cell: ({ row }) => <span className='font-mono text-xs'>{row.original.version}</span>,
+        cell: ({ row }) => (
+          <span className='font-mono text-[0.8125rem]'>{row.original.version}</span>
+        ),
       },
       {
         id: 'calculationResult',
-        meta: { width: 184 },
+        meta: { widthRem: 12 },
         header: () => (
           <FormattedMessage
             id='pages.process.published.table.calculationResult'

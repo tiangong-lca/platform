@@ -170,7 +170,7 @@ export function MultiLangField({
                     onClick={() => setSelectedLang(code)}
                     aria-pressed={isActive}
                     className={cn(
-                      'inline-flex h-5 items-center gap-1 rounded-sm px-1.5 font-mono text-[11px] uppercase transition-colors',
+                      'inline-flex h-5 items-center gap-1 rounded-sm px-1.5 font-mono text-[0.6875rem] uppercase transition-colors',
                       isActive
                         ? 'bg-background text-foreground font-semibold shadow-2xs'
                         : 'text-muted-foreground hover:text-foreground',
@@ -328,7 +328,10 @@ export function MultiLangDisplay({
           key={`${entry['@xml:lang']}-${idx}`}
           className='flex items-baseline gap-1.5 text-sm leading-snug'
         >
-          <Badge variant='outline' className='shrink-0 px-1 py-0 font-mono text-[10px] uppercase'>
+          <Badge
+            variant='outline'
+            className='shrink-0 px-1 py-0 font-mono text-[0.6875rem] uppercase'
+          >
             {entry['@xml:lang']}
           </Badge>
           <span className={cn(idx > 0 && 'text-muted-foreground')}>{entry['#text']}</span>

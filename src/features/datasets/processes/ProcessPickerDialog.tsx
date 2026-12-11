@@ -61,7 +61,7 @@ export function ProcessPickerDialog({
             text={formatMetadataValue(row.original.location)}
             fallback='—'
             as='span'
-            className='text-xs'
+            className='text-foreground/85 text-sm'
           />
         ),
       },
@@ -72,7 +72,7 @@ export function ProcessPickerDialog({
             text={formatMetadataValue(row.original.referenceYear)}
             fallback='—'
             as='span'
-            className='text-xs tabular-nums'
+            className='text-foreground/85 text-sm tabular-nums'
           />
         ),
       },
@@ -91,7 +91,7 @@ export function ProcessPickerDialog({
             }
             fallback='—'
             as='span'
-            className='text-xs'
+            className='text-foreground/85 text-sm'
           />
         ),
       },
@@ -99,7 +99,7 @@ export function ProcessPickerDialog({
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
         cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-xs'>
+          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
             {row.original.version}
           </Badge>
         ),
@@ -114,7 +114,7 @@ export function ProcessPickerDialog({
             text={formatDateCell(row.original.modifiedAt)}
             fallback='—'
             as='span'
-            className='text-muted-foreground text-xs tabular-nums'
+            className='text-muted-foreground text-[0.8125rem] tabular-nums'
           />
         ),
       },

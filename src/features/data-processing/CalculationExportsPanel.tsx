@@ -263,7 +263,7 @@ export function CalculationExportsPanel({
               </Button>
             </div>
             {evidenceOpen && (
-              <code className='font-mono text-[11px] break-all'>
+              <code className='font-mono text-xs break-all'>
                 {`${projection.errorCode ?? projection.status} (${projection.workerJobId ?? ''}): ${projection.errorMessage ?? ''}`}
               </code>
             )}

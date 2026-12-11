@@ -348,7 +348,7 @@ export function NotificationDrawer() {
           {unreadCounts.total > 0 && (
             <span
               data-testid='notification-unread-badge'
-              className='bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold'
+              className='bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.625rem] font-semibold'
             >
               {unreadCounts.total}
             </span>
@@ -460,11 +460,11 @@ export function NotificationDrawer() {
                   <Skeleton className='h-28 w-full' />
                 ) : (
                   <div className='rounded-lg border'>
-                    <Table className='min-w-[460px] table-fixed'>
+                    <Table className='min-w-[30rem] table-fixed'>
                       <colgroup>
                         <col />
-                        <col style={{ width: '116px' }} />
-                        <col style={{ width: '148px' }} />
+                        <col style={{ width: '7.5rem' }} />
+                        <col style={{ width: '9.5rem' }} />
                       </colgroup>
                       <TableHeader>
                         <TableRow>
@@ -557,13 +557,13 @@ export function NotificationDrawer() {
                   <Skeleton className='h-28 w-full' />
                 ) : (
                   <div className='rounded-lg border'>
-                    <Table className='min-w-[640px] table-fixed'>
+                    <Table className='min-w-[42rem] table-fixed'>
                       <colgroup>
                         <col />
-                        <col style={{ width: '140px' }} />
-                        <col style={{ width: '112px' }} />
-                        <col style={{ width: '144px' }} />
-                        <col style={{ width: '76px' }} />
+                        <col style={{ width: '9rem' }} />
+                        <col style={{ width: '7.5rem' }} />
+                        <col style={{ width: '9.5rem' }} />
+                        <col style={{ width: '5rem' }} />
                       </colgroup>
                       <TableHeader>
                         <TableRow>
@@ -740,13 +740,13 @@ export function NotificationDrawer() {
                   <Skeleton className='h-28 w-full' />
                 ) : (
                   <div className='rounded-lg border'>
-                    <Table className='min-w-[680px] table-fixed'>
+                    <Table className='min-w-[44rem] table-fixed'>
                       <colgroup>
-                        <col style={{ width: '112px' }} />
-                        <col style={{ width: '180px' }} />
-                        <col style={{ width: '116px' }} />
+                        <col style={{ width: '7.5rem' }} />
+                        <col style={{ width: '11.5rem' }} />
+                        <col style={{ width: '7.5rem' }} />
                         <col />
-                        <col style={{ width: '76px' }} />
+                        <col style={{ width: '5rem' }} />
                       </colgroup>
                       <TableHeader>
                         <TableRow>

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -171,5 +171,34 @@ describe('Phase 2 shadcn/Radix UI primitives', () => {
     );
     expect(screen.getByText('Letters')).toBeInTheDocument();
     openSelect.unmount();
+  });
+
+  it('toggles data-scroll-right on horizontal table overflow and scroll', () => {
+    const { container } = render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>Row 1</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const wrapper = container.querySelector('[data-slot="table-container"]') as HTMLDivElement;
+    expect(wrapper.getAttribute('data-scroll-right')).toBeNull();
+
+    Object.defineProperty(wrapper, 'scrollWidth', { configurable: true, value: 1200 });
+    Object.defineProperty(wrapper, 'clientWidth', { configurable: true, value: 900 });
+    Object.defineProperty(wrapper, 'scrollLeft', { configurable: true, writable: true, value: 0 });
+    fireEvent.scroll(wrapper);
+    expect(wrapper.getAttribute('data-scroll-right')).toBe('true');
+
+    wrapper.scrollLeft = 300;
+    fireEvent.scroll(wrapper);
+    expect(wrapper.getAttribute('data-scroll-right')).toBeNull();
   });
 });

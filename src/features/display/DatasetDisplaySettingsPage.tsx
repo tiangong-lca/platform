@@ -154,7 +154,7 @@ export function DatasetDisplaySettingsPage() {
             text={formatMetadataValue(row.original.location)}
             fallback='—'
             as='span'
-            className='text-xs'
+            className='text-foreground/85 text-sm'
           />
         ),
       },
@@ -165,7 +165,7 @@ export function DatasetDisplaySettingsPage() {
             text={formatMetadataValue(row.original.referenceYear)}
             fallback='—'
             as='span'
-            className='text-xs tabular-nums'
+            className='text-foreground/85 text-sm tabular-nums'
           />
         ),
       },
@@ -180,18 +180,20 @@ export function DatasetDisplaySettingsPage() {
             )}
             fallback='—'
             as='span'
-            className='text-xs'
+            className='text-foreground/85 text-sm'
           />
         ),
       },
       {
         id: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
-        cell: ({ row }) => <span className='font-mono text-xs'>{row.original.version}</span>,
+        cell: ({ row }) => (
+          <span className='font-mono text-[0.8125rem]'>{row.original.version}</span>
+        ),
       },
       {
         id: 'isVisible',
-        meta: { width: 144 },
+        meta: { widthRem: 9.5 },
         header: () => (
           <FormattedMessage id='pages.datasetDisplay.visibility' defaultMessage='Visibility' />
         ),

@@ -397,14 +397,14 @@ export function IoPortSelectDialog({
           <Skeleton className='h-32 w-full' />
         ) : (
           <div className='overflow-x-auto rounded-md border'>
-            <Table className='min-w-[680px] table-fixed'>
+            <Table className='min-w-[44rem] table-fixed'>
               <colgroup>
-                {!readOnly && <col style={{ width: '40px' }} />}
-                <col style={{ width: '72px' }} />
+                {!readOnly && <col style={{ width: '2.5rem' }} />}
+                <col style={{ width: '4.5rem' }} />
                 <col />
-                <col style={{ width: '116px' }} />
-                <col style={{ width: '132px' }} />
-                <col style={{ width: '144px' }} />
+                <col style={{ width: '7.5rem' }} />
+                <col style={{ width: '8.5rem' }} />
+                <col style={{ width: '9.5rem' }} />
               </colgroup>
               <TableHeader>
                 <TableRow>
@@ -477,19 +477,19 @@ export function IoPortSelectDialog({
                             />
                           </TableCell>
                         )}
-                        <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                        <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
                           {idx + 1}
                         </TableCell>
                         <TableCell className='max-w-0'>
                           <TruncatedCell
                             text={getLangText(refFlow?.['common:shortDescription'], lang)}
-                            className='text-xs'
+                            className='text-sm'
                           />
                         </TableCell>
-                        <TableCell className='font-mono text-xs whitespace-nowrap'>
+                        <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
                           {refFlow?.['@version'] ?? '-'}
                         </TableCell>
-                        <TableCell className='font-mono text-xs whitespace-nowrap'>
+                        <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
                           {ex.meanAmount !== undefined ? (
                             <AlignedNumber value={ex.meanAmount} />
                           ) : (
@@ -844,16 +844,16 @@ export function ConnectableProcessesDialog({
           <Skeleton className='h-32 w-full' />
         ) : (
           <div className='overflow-x-auto rounded-md border'>
-            <Table className='min-w-[1060px] table-fixed'>
+            <Table className='min-w-[68rem] table-fixed'>
               <colgroup>
-                <col style={{ width: '40px' }} />
-                <col style={{ width: '72px' }} />
+                <col style={{ width: '2.5rem' }} />
+                <col style={{ width: '4.5rem' }} />
                 <col />
-                <col style={{ width: '128px' }} />
-                <col style={{ width: '100px' }} />
-                <col style={{ width: '160px' }} />
-                <col style={{ width: '128px' }} />
-                <col style={{ width: '156px' }} />
+                <col style={{ width: '8.5rem' }} />
+                <col style={{ width: '7rem' }} />
+                <col style={{ width: '11.5rem' }} />
+                <col style={{ width: '8.25rem' }} />
+                <col style={{ width: '10rem' }} />
               </colgroup>
               <TableHeader>
                 <TableRow>
@@ -932,28 +932,28 @@ export function ConnectableProcessesDialog({
                             onCheckedChange={(v) => toggleKey(key, v === true)}
                           />
                         </TableCell>
-                        <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                        <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
                           {idx + 1}
                         </TableCell>
                         <TableCell className='max-w-0'>
                           <TruncatedCell
                             text={row.name}
                             description={row.generalComment}
-                            className='text-xs font-medium'
+                            className='text-sm font-medium'
                           />
                         </TableCell>
                         <TableCell className='max-w-0'>
                           <TruncatedCell
                             text={formatMetadataValue(row.location)}
                             fallback='—'
-                            className='text-xs'
+                            className='text-foreground/85 text-sm'
                           />
                         </TableCell>
                         <TableCell className='max-w-0'>
                           <TruncatedCell
                             text={formatMetadataValue(row.referenceYear)}
                             fallback='—'
-                            className='text-xs tabular-nums'
+                            className='text-foreground/85 text-sm tabular-nums'
                           />
                         </TableCell>
                         <TableCell className='max-w-0'>
@@ -966,17 +966,17 @@ export function ConnectableProcessesDialog({
                               ),
                             )}
                             fallback='—'
-                            className='text-xs'
+                            className='text-foreground/85 text-sm'
                           />
                         </TableCell>
-                        <TableCell className='font-mono text-xs whitespace-nowrap'>
+                        <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
                           {row.version}
                         </TableCell>
                         <TableCell className='max-w-0'>
                           <TruncatedCell
                             text={formatDateCell(row.modifiedAt)}
                             fallback='—'
-                            className='text-muted-foreground text-xs tabular-nums'
+                            className='text-muted-foreground text-[0.8125rem] tabular-nums'
                           />
                         </TableCell>
                       </TableRow>
@@ -1102,16 +1102,16 @@ export function ModelResultsSheet({
   const renderTable = (title: React.ReactNode, rows: ProcessTable[]) => (
     <FormSectionCard title={title}>
       <div className='overflow-x-auto rounded-md border'>
-        <Table className='min-w-[1060px] table-fixed'>
+        <Table className='min-w-[68rem] table-fixed'>
           <colgroup>
-            <col style={{ width: '72px' }} />
+            <col style={{ width: '4.5rem' }} />
             <col />
-            <col style={{ width: '128px' }} />
-            <col style={{ width: '100px' }} />
-            <col style={{ width: '160px' }} />
-            <col style={{ width: '128px' }} />
-            <col style={{ width: '156px' }} />
-            <col style={{ width: '104px' }} />
+            <col style={{ width: '8.5rem' }} />
+            <col style={{ width: '7rem' }} />
+            <col style={{ width: '11.5rem' }} />
+            <col style={{ width: '8.25rem' }} />
+            <col style={{ width: '10rem' }} />
+            <col style={{ width: '6.75rem' }} />
           </colgroup>
           <TableHeader>
             <TableRow>
@@ -1171,28 +1171,28 @@ export function ModelResultsSheet({
             ) : (
               rows.map((row, idx) => (
                 <TableRow key={`${row.id}:${row.version}`}>
-                  <TableCell className='text-muted-foreground text-center text-xs tabular-nums'>
+                  <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
                     {idx + 1}
                   </TableCell>
                   <TableCell className='max-w-0'>
                     <TruncatedCell
                       text={row.name}
                       description={row.generalComment}
-                      className='text-xs font-medium'
+                      className='text-sm font-medium'
                     />
                   </TableCell>
                   <TableCell className='max-w-0'>
                     <TruncatedCell
                       text={formatMetadataValue(row.location)}
                       fallback='—'
-                      className='text-xs'
+                      className='text-foreground/85 text-sm'
                     />
                   </TableCell>
                   <TableCell className='max-w-0'>
                     <TruncatedCell
                       text={formatMetadataValue(row.referenceYear)}
                       fallback='—'
-                      className='text-xs tabular-nums'
+                      className='text-foreground/85 text-sm tabular-nums'
                     />
                   </TableCell>
                   <TableCell className='max-w-0'>
@@ -1205,17 +1205,17 @@ export function ModelResultsSheet({
                         ),
                       )}
                       fallback='—'
-                      className='text-xs'
+                      className='text-foreground/85 text-sm'
                     />
                   </TableCell>
-                  <TableCell className='font-mono text-xs whitespace-nowrap'>
+                  <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
                     {row.version}
                   </TableCell>
                   <TableCell className='max-w-0'>
                     <TruncatedCell
                       text={formatDateCell(row.modifiedAt)}
                       fallback='—'
-                      className='text-muted-foreground text-xs tabular-nums'
+                      className='text-muted-foreground text-[0.8125rem] tabular-nums'
                     />
                   </TableCell>
                   <TableCell className='text-right whitespace-nowrap'>
@@ -1392,12 +1392,12 @@ export function ModelInspectorPanel({
               </div>
               <div className='text-muted-foreground flex flex-wrap items-center gap-1.5 font-mono text-xs'>
                 {selectedNode.data.modelData.version && (
-                  <Badge variant='outline' className='font-mono text-[10px]'>
+                  <Badge variant='outline' className='font-mono text-[0.6875rem]'>
                     v{selectedNode.data.modelData.version}
                   </Badge>
                 )}
                 {selectedNode.data.modelData.targetAmount !== undefined && (
-                  <Badge variant='secondary' className='font-mono text-[10px]'>
+                  <Badge variant='secondary' className='font-mono text-[0.6875rem]'>
                     {String(selectedNode.data.modelData.targetAmount)}
                   </Badge>
                 )}

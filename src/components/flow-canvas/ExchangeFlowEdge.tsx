@@ -109,7 +109,7 @@ export function ExchangeFlowEdge({
               pointerEvents: 'all',
             }}
             className={cn(
-              'bg-background border-border rounded-md border px-1.5 py-0.5 font-mono text-[10px] shadow-xs',
+              'bg-background border-border rounded-md border px-1.5 py-0.5 font-mono text-[0.6875rem] shadow-xs',
               isUnbalanced && 'border-warning text-warning',
               selected && 'border-primary text-primary',
             )}

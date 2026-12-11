@@ -1484,7 +1484,7 @@ export function ReviewQualityDiagnosticDialog({
                                     </div>
                                     <p>{finding.message}</p>
                                     {finding.details !== undefined && finding.details !== null && (
-                                      <pre className='bg-muted overflow-x-auto rounded p-2 font-mono text-[11px]'>
+                                      <pre className='bg-muted overflow-x-auto rounded p-2 font-mono text-xs'>
                                         {typeof finding.details === 'string'
                                           ? finding.details
                                           : JSON.stringify(finding.details, null, 2)}
