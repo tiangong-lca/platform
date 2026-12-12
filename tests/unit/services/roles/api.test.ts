@@ -10,6 +10,7 @@ import {
   getReviewUserRoleApi,
   getRoleByUserId,
   getRoleByuserId,
+  getSessionSystemRoles,
   getSystemMembersApi,
   getSystemUserRoleApi,
   getTeamInvitationCountApi,
@@ -706,6 +707,22 @@ describe('roles api task-4 boundaries', () => {
     });
     await expect(getSystemUserRoleApi()).resolves.toBeNull();
     await expect(getSystemUserRoleApi()).resolves.toBeNull();
+  });
+
+  it('exposes only roles from the system team for the session menu', async () => {
+    supabase.rpc
+      .mockResolvedValueOnce({
+        data: [
+          { team_id: 'other', role: 'admin' },
+          { team_id: SYSTEM_TEAM_ID, role: 'review-admin' },
+          { team_id: SYSTEM_TEAM_ID, role: 'member' },
+        ],
+      })
+      .mockResolvedValueOnce({ data: null })
+      .mockResolvedValueOnce({ error: new Error('read failed') });
+    await expect(getSessionSystemRoles()).resolves.toEqual(['review-admin', 'member']);
+    await expect(getSessionSystemRoles()).resolves.toEqual([]);
+    await expect(getSessionSystemRoles()).rejects.toThrow('read failed');
   });
 
   it('loads system members via qry_system_get_member_list and falls back on rpc errors', async () => {

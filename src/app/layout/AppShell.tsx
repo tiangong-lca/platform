@@ -532,10 +532,12 @@ export function AppShell() {
                   <Users className='size-4' />
                   <FormattedMessage id='menu.account.team' defaultMessage='My Team' />
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => navigate('/review')}>
-                  <ClipboardCheck className='size-4' />
-                  <FormattedMessage id='menu.review' defaultMessage='Review Management' />
-                </DropdownMenuItem>
+                {currentUser.canReview && (
+                  <DropdownMenuItem onSelect={() => navigate('/review')}>
+                    <ClipboardCheck className='size-4' />
+                    <FormattedMessage id='menu.account.review' defaultMessage='Review Management' />
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onSelect={() => navigate('/data-transfer')}>
                   <ArrowLeftRight className='size-4' />
                   <FormattedMessage id='menu.dataTransfer' defaultMessage='Import and export' />
@@ -547,10 +549,12 @@ export function AppShell() {
                     defaultMessage='Displayed datasets'
                   />
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => navigate('/manageSystem')}>
-                  <Settings className='size-4' />
-                  <FormattedMessage id='menu.manageSystem' defaultMessage='System Management' />
-                </DropdownMenuItem>
+                {currentUser.canManageSystem && (
+                  <DropdownMenuItem onSelect={() => navigate('/manageSystem')}>
+                    <Settings className='size-4' />
+                    <FormattedMessage id='menu.manageSystem' defaultMessage='System Management' />
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void handleLogout()}>
                   <LogOut className='size-4' />

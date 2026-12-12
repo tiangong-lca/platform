@@ -156,6 +156,8 @@ describe('AppShell, Router, and System pages', () => {
       email: 'mgr@example.com',
       name: 'Manager',
       access: 'data_product_manager',
+      canReview: true,
+      canManageSystem: true,
     };
     shellMocks.authState.access = { canAdmin: false, canDataProductManager: true };
 
@@ -237,6 +239,16 @@ describe('AppShell, Router, and System pages', () => {
     await user.click(screen.getByTestId('docs-capture-authenticated'));
     await user.click(screen.getByText('Logout'));
     expect(shellMocks.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps management destinations out of a normal account menu', async () => {
+    shellMocks.authState.currentUser = { userid: 'member', email: 'ordinary@example.invalid' };
+    const user = userEvent.setup();
+    renderAt('/tgdata/processes');
+    await user.click(screen.getByTestId('docs-capture-authenticated'));
+    expect(screen.getByText('My Team')).toBeVisible();
+    expect(screen.queryByText('System Management')).not.toBeInTheDocument();
+    expect(screen.queryByText('Review Management')).not.toBeInTheDocument();
   });
 
   it('enforces auth redirect, role denial, maintenance gate, loading gate, and 404', () => {

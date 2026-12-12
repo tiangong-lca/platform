@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   logout: vi.fn(),
-  getSystemUserRoleApi: vi.fn(),
+  getSessionSystemRoles: vi.fn(),
   getSystemStatus: vi.fn(),
   bindTaskCenterOwner: vi.fn(),
   getTaskCenterIdentityGeneration: vi.fn(),
@@ -20,7 +20,7 @@ vi.mock('@/services/auth', () => ({
 }));
 
 vi.mock('@/services/roles/api', () => ({
-  getSystemUserRoleApi: (...args: unknown[]) => mocks.getSystemUserRoleApi(...args),
+  getSessionSystemRoles: (...args: unknown[]) => mocks.getSessionSystemRoles(...args),
 }));
 
 vi.mock('@/services/general/systemStatus', async () => {
@@ -178,7 +178,7 @@ describe('App Providers', () => {
     mocks.bindTaskCenterOwner.mockReturnValue(true);
     mocks.getSystemStatus.mockResolvedValue(NORMAL_SYSTEM_STATUS);
     mocks.getCurrentUser.mockResolvedValue({ userid: 'u1', email: 'a@b.com', name: 'Alice' });
-    mocks.getSystemUserRoleApi.mockResolvedValue({ role: 'admin' });
+    mocks.getSessionSystemRoles.mockResolvedValue(['admin', 'review-member']);
     mocks.logout.mockResolvedValue(null);
 
     const onRecovery = vi.fn();
@@ -194,12 +194,23 @@ describe('App Providers', () => {
       expect(screen.getByTestId('auth-state')).toHaveTextContent('true:false:a@b.com:admin'),
     );
 
+    expect(await resolveAuthenticatedUser()).toMatchObject({
+      access: 'admin',
+      canManageSystem: true,
+      canReview: true,
+    });
+    mocks.getSessionSystemRoles.mockResolvedValueOnce(['member']);
+    expect(await resolveAuthenticatedUser()).toMatchObject({
+      access: undefined,
+      canManageSystem: true,
+      canReview: false,
+    });
     authCb?.();
     expect(mocks.reloadBrowserPage).toHaveBeenCalledTimes(1);
     recoveryCb?.();
     expect(onRecovery).toHaveBeenCalledTimes(1);
 
-    mocks.getSystemUserRoleApi.mockRejectedValueOnce(new Error('role err'));
+    mocks.getSessionSystemRoles.mockRejectedValueOnce(new Error('role err'));
     await user.click(screen.getByRole('button', { name: 'refresh' }));
     await waitFor(() =>
       expect(screen.getByTestId('auth-state')).toHaveTextContent('true:false:a@b.com:none'),
@@ -257,7 +268,7 @@ describe('App Providers', () => {
 
     // Bind returns false and null role record falls back cleanly
     mocks.getCurrentUser.mockResolvedValueOnce({ userid: 'u2', email: 'b@b.com' });
-    mocks.getSystemUserRoleApi.mockResolvedValueOnce(null);
+    mocks.getSessionSystemRoles.mockResolvedValueOnce([]);
     mocks.bindTaskCenterOwner.mockReturnValueOnce(false);
     expect(await resolveAuthenticatedUser()).toBeNull();
 
@@ -305,9 +316,9 @@ describe('App Providers', () => {
 
     gen = 1;
     mocks.getCurrentUser.mockResolvedValue({ userid: 'u3', email: 'c@b.com' });
-    mocks.getSystemUserRoleApi.mockImplementation(async () => {
+    mocks.getSessionSystemRoles.mockImplementation(async () => {
       gen += 1;
-      return { role: 'owner' };
+      return ['owner'];
     });
     expect(await resolveAuthenticatedUser()).toBeNull();
 

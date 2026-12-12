@@ -22,7 +22,7 @@ import {
   type SystemStatus,
 } from '@/services/general/systemStatus';
 import { isAnonymousAllowedPath } from '@/services/general/publicRoutePolicy';
-import { getSystemUserRoleApi } from '@/services/roles/api';
+import { getSessionSystemRoles } from '@/services/roles/api';
 import { reloadBrowserPage } from '@/utils/browserNavigation';
 
 const SYSTEM_ACCESS_BY_ROLE = new Map<string, Auth.CurrentUser['access']>([
@@ -43,15 +43,6 @@ export interface AuthSessionContextValue {
 
 const AuthSessionContext = createContext<AuthSessionContextValue | null>(null);
 
-async function fetchSystemAccess(): Promise<Auth.CurrentUser['access'] | undefined> {
-  try {
-    const roleRecord = await getSystemUserRoleApi();
-    return SYSTEM_ACCESS_BY_ROLE.get(roleRecord?.role ?? '');
-  } catch {
-    return undefined;
-  }
-}
-
 export async function resolveAuthenticatedUser(): Promise<Auth.CurrentUser | null> {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const identityGeneration = getTaskCenterIdentityGeneration();
@@ -62,10 +53,15 @@ export async function resolveAuthenticatedUser(): Promise<Auth.CurrentUser | nul
         bindTaskCenterOwner(null, identityGeneration);
         return null;
       }
-      const access = await fetchSystemAccess();
+      const roles = await getSessionSystemRoles().catch(() => [] as string[]);
+      const access = SYSTEM_ACCESS_BY_ROLE.get(
+        roles.find((role) => SYSTEM_ACCESS_BY_ROLE.has(role)) ?? '',
+      );
+      const canManageSystem = roles.some((role) => ['owner', 'admin', 'member'].includes(role));
+      const canReview = roles.some((role) => ['review-admin', 'review-member'].includes(role));
       if (identityGeneration !== getTaskCenterIdentityGeneration()) continue;
       if (!bindTaskCenterOwner(user.userid, identityGeneration)) return null;
-      return { ...user, access };
+      return { ...user, access, canManageSystem, canReview };
     } catch {
       if (identityGeneration !== getTaskCenterIdentityGeneration()) continue;
       bindTaskCenterOwner(null, identityGeneration);
