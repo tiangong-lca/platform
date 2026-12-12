@@ -10,7 +10,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocation } from 'react-router';
 import { toast } from 'sonner';
@@ -58,15 +58,11 @@ import {
   type TidasPackageRootTable,
 } from '@/services/general/api';
 import { contributeDatasetWithRefs } from '@/services/general/contribute';
-import {
-  guardLocaleMaterializedTableRequest,
-  syncLocaleMaterializedTableRequestEpochs,
-  type DataTabKey,
-} from '@/services/general/data';
+import type { DataTabKey } from '@/services/general/data';
+import { useDatasetPage } from '@/components/shared/useDatasetPage';
 import type { DatasetClassificationFilterValue } from '@/services/general/datasetClassification';
 import { resolveRouteViewState } from '@/services/general/routeViewState';
 import { getDataSource, getLang, getLangText, isDataUnderReview } from '@/services/general/util';
-import { getNextDataSetVersionFromRows } from '@/services/general/version';
 import { getTeamById } from '@/services/teams/api';
 import type { TeamTable } from '@/services/teams/data';
 import { submitTidasPackageExportTask } from '@/services/tidasPackage/taskCenter';
@@ -183,14 +179,10 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     resolveRouteViewState('dataset-required', searchParams.get('required')) === 'required';
   const deepLinkMode = resolveRouteViewState('dataset-drawer-mode', searchParams.get('mode'));
 
-  const currentLangRef = useRef(lang);
-  const requestEpochRef = useRef(0);
-  syncLocaleMaterializedTableRequestEpochs(currentLangRef, lang, [requestEpochRef]);
-
   const { draftMode, setDraftMode, submitted, submitSearch } = useSubmittedDatasetSearch();
   const [team, setTeam] = useState<TeamTable | null>(null);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(50);
   const [sort, setSort] = useState<DataTableSortState>({});
   const [workflowStatus, setWorkflowStatus] = useState<string>('all');
   const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
@@ -199,16 +191,11 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     values: [],
     labels: [],
   });
-  const [rows, setRows] = useState<TRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
-
   const [formState, setFormState] = useState<DatasetFormOpenState | null>(null);
   const [viewTarget, setViewTarget] = useState<{ id: string; version: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TRow | null>(null);
   const [contributeTarget, setContributeTarget] = useState<TRow | null>(null);
   const [versionsTarget, setVersionsTarget] = useState<{ id: string; title: string } | null>(null);
-  const [nextVersionHint, setNextVersionHint] = useState<string>('01.01.000');
 
   const triggerView = useCallback(
     (target: { id: string; version: string }) => {
@@ -279,41 +266,24 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
 
   const parsedStateCode = workflowStatus === 'all' ? undefined : Number(workflowStatus);
 
-  const loadRows = useCallback(async () => {
-    setLoading(true);
-    try {
-      const guarded = await guardLocaleMaterializedTableRequest(
-        lang,
-        () => currentLangRef.current,
-        requestEpochRef,
-        async () => {
-          const res = await fetchRows({
-            page,
-            pageSize,
-            sort,
-            lang,
-            dataSource,
-            tid,
-            stateCode: parsedStateCode,
-            classification: classificationFilters,
-            keyword: submitted.keyword,
-            searchMode: submitted.mode,
-          });
-          if (dataSource === 'my' && Array.isArray(res?.data) && res.data.length > 0) {
-            const withState = await attachStateCodesToRows(tableName, res.data);
-            return { ...res, data: withState };
-          }
-          return res;
-        },
-      );
-      if (guarded.success !== false) {
-        const nextRows = guarded.data ?? [];
-        setRows(nextRows);
-        setTotal(guarded.total ?? nextRows.length);
-      }
-    } finally {
-      setLoading(false);
+  const fetchPage = useCallback(async () => {
+    const res = await fetchRows({
+      page,
+      pageSize,
+      sort,
+      lang,
+      dataSource,
+      tid,
+      stateCode: parsedStateCode,
+      classification: classificationFilters,
+      keyword: submitted.keyword,
+      searchMode: submitted.mode,
+    });
+    if (dataSource === 'my' && Array.isArray(res?.data) && res.data.length > 0) {
+      const withState = await attachStateCodesToRows(tableName, res.data);
+      return { ...res, data: withState };
     }
+    return res;
   }, [
     classificationFilters,
     dataSource,
@@ -331,9 +301,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     tid,
   ]);
 
-  useEffect(() => {
-    void loadRows();
-  }, [loadRows]);
+  const { rows, total, loading, failed, reload: loadRows } = useDatasetPage(fetchPage);
 
   const handleSearch = (keyword: string) => {
     if (draftMode === 'reference' && keyword && !getReferenceLookupUuid(keyword)) {
@@ -398,23 +366,19 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   };
 
   const loadVersions = useCallback(
-    async (datasetId: string): Promise<VersionListItem[]> => {
+    async (datasetId: string, current: number, pageSize: number) => {
       const res = await getAllVersions(
         allVersionsColumnsSql,
         tableName,
         datasetId,
-        { current: 1, pageSize: 100 },
+        { current, pageSize },
         { version: 'descend' },
         lang,
         dataSource,
         parsedStateCode,
       );
       const list = (res?.data ?? []) as Array<Record<string, unknown>>;
-      const computedNext = getNextDataSetVersionFromRows(
-        list.map((item) => ({ version: String(item.version) })),
-      );
-      setNextVersionHint(computedNext);
-      return list.map((item) => {
+      const data: VersionListItem[] = list.map((item) => {
         const locationValue = item.location ?? item.locationOfSupply;
         const dataTypeValue = item.typeOfDataSet ?? item.flowType;
         return {
@@ -428,6 +392,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
           stateCode: typeof item.stateCode === 'number' ? item.stateCode : undefined,
         };
       });
+      return { data, success: res.success, total: res.total };
     },
     [allVersionsColumnsSql, dataSource, lang, parsedStateCode, tableName],
   );
@@ -610,6 +575,8 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
           page={page}
           pageSize={pageSize}
           loading={loading}
+          failed={failed}
+          pageSizeOptions={[20, 50, 100]}
           sort={sort}
           sortableColumns={sortableColumns}
           onSortChange={(nextSort) => {
@@ -720,6 +687,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
       })}
 
       <AllVersionsSheet
+        key={versionsTarget?.id}
         open={Boolean(versionsTarget)}
         onOpenChange={(open) => {
           if (!open) setVersionsTarget(null);
@@ -728,7 +696,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         title={versionsTarget?.title}
         defaultDataType={domainTitle}
         loadVersions={loadVersions}
-        renderActions={(item) => (
+        renderActions={(item, nextVersionHint) => (
           <div className='flex items-center justify-end gap-1'>
             <Button
               variant='ghost'

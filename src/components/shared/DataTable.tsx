@@ -52,6 +52,7 @@ export interface DataTableProps<TData> {
   page: number;
   pageSize: number;
   loading?: boolean;
+  failed?: boolean;
   sort?: DataTableSortState;
   sortableColumns?: readonly string[];
   onSortChange?: (nextSort: DataTableSortState) => void;
@@ -83,6 +84,110 @@ export function nextSortOrder(current: SortOrder | undefined): SortOrder {
   return 'ascend';
 }
 
+export function TablePagination({
+  total,
+  page,
+  pageSize,
+  pageSizeOptions = DEFAULT_PAGE_SIZES,
+  onPageChange,
+}: Pick<
+  DataTableProps<unknown>,
+  'total' | 'page' | 'pageSize' | 'pageSizeOptions' | 'onPageChange'
+>) {
+  const intl = useIntl();
+  const totalPages = Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
+  return (
+    <div className='flex shrink-0 flex-wrap items-center justify-between gap-2 text-sm'>
+      <span className='text-muted-foreground tabular-nums'>
+        {`${total} · ${page} / ${totalPages}`}
+      </span>
+      <div className='flex items-center gap-2'>
+        <Select value={String(pageSize)} onValueChange={(next) => onPageChange(1, Number(next))}>
+          <SelectTrigger
+            className='h-8 w-auto min-w-[6.75rem]'
+            aria-label={intl.formatMessage({
+              id: 'pages.table.pagination.pageSize',
+              defaultMessage: 'Results per page',
+            })}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {pageSizeOptions.map((size) => (
+              <SelectItem key={size} value={String(size)}>
+                {intl.formatMessage(
+                  {
+                    id: 'pages.table.pagination.perPage',
+                    defaultMessage: '{size} / page',
+                  },
+                  { size },
+                )}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <ActionTooltip
+          label={intl.formatMessage({
+            id: 'pages.table.pagination.previous',
+            defaultMessage: 'Previous page',
+          })}
+        >
+          <Button
+            variant='outline'
+            size='icon-sm'
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1, pageSize)}
+            aria-label={intl.formatMessage({
+              id: 'pages.table.pagination.previous',
+              defaultMessage: 'Previous page',
+            })}
+          >
+            <ChevronLeft className='size-4' />
+          </Button>
+        </ActionTooltip>
+        <ActionTooltip
+          label={intl.formatMessage({
+            id: 'pages.table.pagination.next',
+            defaultMessage: 'Next page',
+          })}
+        >
+          <Button
+            variant='outline'
+            size='icon-sm'
+            disabled={page >= totalPages}
+            onClick={() => onPageChange(page + 1, pageSize)}
+            aria-label={intl.formatMessage({
+              id: 'pages.table.pagination.next',
+              defaultMessage: 'Next page',
+            })}
+          >
+            <ChevronRight className='size-4' />
+          </Button>
+        </ActionTooltip>
+      </div>
+    </div>
+  );
+}
+
+export function TableLoadFailure({ retry }: { retry: () => void }) {
+  return (
+    <div
+      role='alert'
+      className='flex flex-wrap justify-center items-center gap-3 py-8 text-sm text-destructive'
+    >
+      <FormattedMessage
+        id='pages.table.loadFailed'
+        defaultMessage='Could not load results. Try again.'
+      />
+      <Button type='button' variant='outline' size='sm' onClick={retry}>
+        <RefreshCw className='size-4' />
+        <FormattedMessage id='pages.datasetDetail.retry' defaultMessage='Retry' />
+      </Button>
+    </div>
+  );
+}
+
 export function DataTable<TData>({
   columns,
   data,
@@ -90,6 +195,7 @@ export function DataTable<TData>({
   page,
   pageSize,
   loading = false,
+  failed = false,
   sort = {},
   sortableColumns = [],
   onSortChange,
@@ -200,7 +306,10 @@ export function DataTable<TData>({
       className={cn('responsive-data-list-table flex flex-col gap-3', className)}
     >
       {(onSearch || toolbarStart || toolbarEnd || onRefresh) && (
-        <div data-slot='data-table-toolbar' className='flex w-full flex-wrap items-center gap-2'>
+        <div
+          data-slot='data-table-toolbar'
+          className='flex w-full shrink-0 flex-wrap items-center gap-2'
+        >
           {onSearch && (
             <div className='flex min-w-0 max-w-full flex-1 flex-wrap items-center gap-1.5 sm:min-w-60 sm:flex-nowrap'>
               {searchAddonStart}
@@ -288,240 +397,182 @@ export function DataTable<TData>({
         </div>
       )}
 
-      <div className='border-border bg-card overflow-hidden rounded-lg border'>
-        <Table
-          className={cn(isFixedLayout && 'table-fixed', tableClassName)}
-          style={fixedMinWidthRem ? { minWidth: `${fixedMinWidthRem}rem` } : undefined}
-        >
-          {isFixedLayout && (
-            <colgroup>
-              {selectable && <col style={{ width: '2.5rem' }} />}
-              {table.getVisibleLeafColumns().map((column) => {
-                const colMeta = column.columnDef.meta as DataTableColumnMeta | undefined;
-                return (
-                  <col
-                    key={column.id}
-                    style={colMeta?.widthRem ? { width: `${colMeta.widthRem}rem` } : undefined}
-                  />
-                );
-              })}
-            </colgroup>
-          )}
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {selectable && (
-                  <TableHead className='w-10'>
-                    {selectable === 'multiple' && (
-                      <Checkbox
-                        checked={allVisibleSelected}
-                        onCheckedChange={toggleAllVisible}
-                        aria-label={intl.formatMessage({
-                          id: 'pages.button.select',
-                          defaultMessage: 'Select',
-                        })}
-                      />
-                    )}
-                  </TableHead>
-                )}
-                {headerGroup.headers.map((header) => {
-                  const colId = header.column.id;
-                  const colMeta = header.column.columnDef.meta as DataTableColumnMeta | undefined;
-                  const canSort = Boolean(onSortChange) && sortableSet.has(colId);
-                  const currentOrder = sort[colId];
-                  const headerNode = flexRender(
-                    header.column.columnDef.header,
-                    header.getContext(),
-                  );
+      <div className='border-border bg-card flex min-h-0 flex-col overflow-hidden rounded-lg border'>
+        {failed && onRefresh ? (
+          <TableLoadFailure retry={onRefresh} />
+        ) : (
+          <Table
+            className={cn(isFixedLayout && 'table-fixed', tableClassName)}
+            style={fixedMinWidthRem ? { minWidth: `${fixedMinWidthRem}rem` } : undefined}
+          >
+            {isFixedLayout && (
+              <colgroup>
+                {selectable && <col style={{ width: '2.5rem' }} />}
+                {table.getVisibleLeafColumns().map((column) => {
+                  const colMeta = column.columnDef.meta as DataTableColumnMeta | undefined;
                   return (
-                    <TableHead key={header.id} className={colMeta?.headerClassName}>
-                      {canSort && onSortChange ? (
-                        <button
-                          type='button'
-                          onClick={() => handleSortClick(colId, onSortChange)}
-                          className='hover:text-foreground inline-flex max-w-full min-w-0 items-center gap-1 font-medium'
-                        >
-                          {isFixedLayout ? (
-                            <TruncatedCell as='span' className='min-w-0 flex-1'>
-                              {headerNode}
-                            </TruncatedCell>
-                          ) : (
-                            headerNode
-                          )}
-                          {currentOrder === 'ascend' ? (
-                            <ArrowUp className='text-primary size-3.5 shrink-0' />
-                          ) : currentOrder === 'descend' ? (
-                            <ArrowDown className='text-primary size-3.5 shrink-0' />
-                          ) : (
-                            <ArrowUpDown className='text-muted-foreground/70 size-3.5 shrink-0' />
-                          )}
-                        </button>
-                      ) : isFixedLayout ? (
-                        <TruncatedCell as='span' className='block'>
-                          {headerNode}
-                        </TruncatedCell>
-                      ) : (
-                        headerNode
-                      )}
-                    </TableHead>
+                    <col
+                      key={column.id}
+                      style={colMeta?.widthRem ? { width: `${colMeta.widthRem}rem` } : undefined}
+                    />
                   );
                 })}
-              </TableRow>
-            ))}
-          </TableHeader>
-
-          <TableBody>
-            {loading ? (
-              Array.from({ length: Math.min(pageSize, 5) }).map((_, rowIdx) => (
-                <TableRow key={`skeleton-${rowIdx}`}>
+              </colgroup>
+            )}
+            <TableHeader className='sticky top-0 z-20 bg-[color-mix(in_oklab,var(--card)_50%,var(--muted))]'>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
                   {selectable && (
-                    <TableCell>
-                      <Skeleton className='size-4' />
-                    </TableCell>
+                    <TableHead className='w-10'>
+                      {selectable === 'multiple' && (
+                        <Checkbox
+                          checked={allVisibleSelected}
+                          onCheckedChange={toggleAllVisible}
+                          aria-label={intl.formatMessage({
+                            id: 'pages.button.select',
+                            defaultMessage: 'Select',
+                          })}
+                        />
+                      )}
+                    </TableHead>
                   )}
-                  {columns.map((_col, colIdx) => (
-                    <TableCell key={`skeleton-${rowIdx}-${colIdx}`}>
-                      <Skeleton className='h-4 w-full max-w-[14rem]' />
-                    </TableCell>
-                  ))}
+                  {headerGroup.headers.map((header) => {
+                    const colId = header.column.id;
+                    const colMeta = header.column.columnDef.meta as DataTableColumnMeta | undefined;
+                    const canSort = Boolean(onSortChange) && sortableSet.has(colId);
+                    const currentOrder = sort[colId];
+                    const headerNode = flexRender(
+                      header.column.columnDef.header,
+                      header.getContext(),
+                    );
+                    return (
+                      <TableHead key={header.id} className={colMeta?.headerClassName}>
+                        {canSort && onSortChange ? (
+                          <button
+                            type='button'
+                            onClick={() => handleSortClick(colId, onSortChange)}
+                            className='hover:text-foreground inline-flex max-w-full min-w-0 items-center gap-1 font-medium'
+                          >
+                            {isFixedLayout ? (
+                              <TruncatedCell as='span' className='min-w-0 flex-1'>
+                                {headerNode}
+                              </TruncatedCell>
+                            ) : (
+                              headerNode
+                            )}
+                            {currentOrder === 'ascend' ? (
+                              <ArrowUp className='text-primary size-3.5 shrink-0' />
+                            ) : currentOrder === 'descend' ? (
+                              <ArrowDown className='text-primary size-3.5 shrink-0' />
+                            ) : (
+                              <ArrowUpDown className='text-muted-foreground/70 size-3.5 shrink-0' />
+                            )}
+                          </button>
+                        ) : isFixedLayout ? (
+                          <TruncatedCell as='span' className='block'>
+                            {headerNode}
+                          </TruncatedCell>
+                        ) : (
+                          headerNode
+                        )}
+                      </TableHead>
+                    );
+                  })}
                 </TableRow>
-              ))
-            ) : table.getRowModel().rows.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length + (selectable ? 1 : 0)}
-                  className='text-muted-foreground h-28 text-center text-sm'
-                >
-                  {emptyText ?? (
-                    <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
-                  )}
-                </TableCell>
-              </TableRow>
-            ) : (
-              table.getRowModel().rows.map((row) => {
-                const isSelected = selectedSet.has(row.id);
-                return (
-                  <TableRow
-                    key={row.id}
-                    data-state={isSelected ? 'selected' : undefined}
-                    className={cn('group', onRowClick && 'cursor-pointer')}
-                    onClick={
-                      onRowClick
-                        ? (event) => {
-                            const target = event.target as HTMLElement;
-                            if (
-                              target.closest(
-                                'button,a,input,select,textarea,[role="menuitem"],[role="checkbox"]',
-                              )
-                            ) {
-                              return;
-                            }
-                            onRowClick(row.original);
-                          }
-                        : undefined
-                    }
-                  >
+              ))}
+            </TableHeader>
+
+            <TableBody>
+              {loading ? (
+                Array.from({ length: Math.min(pageSize, 5) }).map((_, rowIdx) => (
+                  <TableRow key={`skeleton-${rowIdx}`}>
                     {selectable && (
                       <TableCell>
-                        <Checkbox
-                          checked={isSelected}
-                          onCheckedChange={() => toggleRow(row.id)}
-                          aria-label={intl.formatMessage(
-                            {
-                              id: 'pages.table.selectRow',
-                              defaultMessage: 'Select row {rowId}',
-                            },
-                            { rowId: row.id },
-                          )}
-                        />
+                        <Skeleton className='size-4' />
                       </TableCell>
                     )}
-                    {row.getVisibleCells().map((cell) => {
-                      const colMeta = cell.column.columnDef.meta as DataTableColumnMeta | undefined;
-                      return (
-                        <TableCell key={cell.id} className={colMeta?.cellClassName}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      );
-                    })}
+                    {columns.map((_col, colIdx) => (
+                      <TableCell key={`skeleton-${rowIdx}-${colIdx}`}>
+                        <Skeleton className='h-4 w-full max-w-[14rem]' />
+                      </TableCell>
+                    ))}
                   </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
+                ))
+              ) : table.getRowModel().rows.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length + (selectable ? 1 : 0)}
+                    className='text-muted-foreground h-28 text-center text-sm'
+                  >
+                    {emptyText ?? (
+                      <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
+                    )}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                table.getRowModel().rows.map((row) => {
+                  const isSelected = selectedSet.has(row.id);
+                  return (
+                    <TableRow
+                      key={row.id}
+                      data-state={isSelected ? 'selected' : undefined}
+                      className={cn('group', onRowClick && 'cursor-pointer')}
+                      onClick={
+                        onRowClick
+                          ? (event) => {
+                              const target = event.target as HTMLElement;
+                              if (
+                                target.closest(
+                                  'button,a,input,select,textarea,[role="menuitem"],[role="checkbox"]',
+                                )
+                              ) {
+                                return;
+                              }
+                              onRowClick(row.original);
+                            }
+                          : undefined
+                      }
+                    >
+                      {selectable && (
+                        <TableCell>
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={() => toggleRow(row.id)}
+                            aria-label={intl.formatMessage(
+                              {
+                                id: 'pages.table.selectRow',
+                                defaultMessage: 'Select row {rowId}',
+                              },
+                              { rowId: row.id },
+                            )}
+                          />
+                        </TableCell>
+                      )}
+                      {row.getVisibleCells().map((cell) => {
+                        const colMeta = cell.column.columnDef.meta as
+                          DataTableColumnMeta | undefined;
+                        return (
+                          <TableCell key={cell.id} className={colMeta?.cellClassName}>
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </TableCell>
+                        );
+                      })}
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        )}
       </div>
 
-      <div className='flex flex-wrap items-center justify-between gap-2 text-sm'>
-        <span className='text-muted-foreground tabular-nums'>
-          {`${total} · ${page} / ${totalPages}`}
-        </span>
-        <div className='flex items-center gap-2'>
-          <Select value={String(pageSize)} onValueChange={(next) => onPageChange(1, Number(next))}>
-            <SelectTrigger
-              className='h-8 w-auto min-w-[6.75rem]'
-              aria-label={intl.formatMessage({
-                id: 'pages.table.pagination.pageSize',
-                defaultMessage: 'Results per page',
-              })}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {pageSizeOptions.map((size) => (
-                <SelectItem key={size} value={String(size)}>
-                  {intl.formatMessage(
-                    {
-                      id: 'pages.table.pagination.perPage',
-                      defaultMessage: '{size} / page',
-                    },
-                    { size },
-                  )}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <ActionTooltip
-            label={intl.formatMessage({
-              id: 'pages.table.pagination.previous',
-              defaultMessage: 'Previous page',
-            })}
-          >
-            <Button
-              variant='outline'
-              size='icon-sm'
-              disabled={page <= 1}
-              onClick={() => onPageChange(page - 1, pageSize)}
-              aria-label={intl.formatMessage({
-                id: 'pages.table.pagination.previous',
-                defaultMessage: 'Previous page',
-              })}
-            >
-              <ChevronLeft className='size-4' />
-            </Button>
-          </ActionTooltip>
-          <ActionTooltip
-            label={intl.formatMessage({
-              id: 'pages.table.pagination.next',
-              defaultMessage: 'Next page',
-            })}
-          >
-            <Button
-              variant='outline'
-              size='icon-sm'
-              disabled={page >= totalPages}
-              onClick={() => onPageChange(page + 1, pageSize)}
-              aria-label={intl.formatMessage({
-                id: 'pages.table.pagination.next',
-                defaultMessage: 'Next page',
-              })}
-            >
-              <ChevronRight className='size-4' />
-            </Button>
-          </ActionTooltip>
-        </div>
-      </div>
+      <TablePagination
+        total={total}
+        page={page}
+        pageSize={pageSize}
+        pageSizeOptions={pageSizeOptions}
+        onPageChange={onPageChange}
+      />
     </div>
   );
 }

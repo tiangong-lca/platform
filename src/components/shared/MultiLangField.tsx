@@ -1,5 +1,5 @@
 import { Languages, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
@@ -9,7 +9,6 @@ import {
 } from '@/components/LangTextItem/defaults';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -65,7 +64,7 @@ export function MultiLangField({
   required = false,
   disabled = false,
   error,
-  idPrefix = 'lang-field',
+  idPrefix,
   className,
 }: MultiLangFieldProps) {
   const intl = useIntl();
@@ -89,7 +88,9 @@ export function MultiLangField({
   );
   const activeEntry = entries[activeIndex];
   const activeLang = activeEntry['@xml:lang'];
-  const activeInputId = `${idPrefix}-${activeIndex}`;
+  const uniqueId = useId();
+  const fieldId = idPrefix ?? `lang-field-${uniqueId}`;
+  const activeInputId = `${fieldId}-${activeIndex}`;
 
   const updateEntry = (index: number, patch: Partial<MultiLangEntry>) => {
     const next = entries.map((entry, idx) => (idx === index ? { ...entry, ...patch } : entry));
@@ -117,33 +118,22 @@ export function MultiLangField({
     ? intl.formatMessage({ id: 'pages.lang.singleMode', defaultMessage: 'Compact view' })
     : intl.formatMessage({ id: 'pages.lang.showAll', defaultMessage: 'All languages' });
 
-  const renderControl = (entry: MultiLangEntry, index: number) => {
-    const inputId = `${idPrefix}-${index}`;
-    const useTextarea = multiline || entry['#text'].length > 80;
-    if (useTextarea) {
-      return (
-        <Textarea
-          id={inputId}
-          rows={multiline ? 3 : 2}
-          disabled={disabled}
-          value={entry['#text']}
-          onChange={(event) => updateEntry(index, { '#text': event.target.value })}
-          aria-invalid={Boolean(error)}
-          className='min-h-[60px] flex-1'
-        />
-      );
-    }
-    return (
-      <Input
-        id={inputId}
-        disabled={disabled}
-        value={entry['#text']}
-        onChange={(event) => updateEntry(index, { '#text': event.target.value })}
-        aria-invalid={Boolean(error)}
-        className='flex-1'
-      />
-    );
-  };
+  // Keep the same DOM node as text grows, including during IME composition.
+  const renderControl = (entry: MultiLangEntry, index: number) => (
+    <Textarea
+      id={`${fieldId}-${index}`}
+      rows={multiline ? 3 : 1}
+      disabled={disabled}
+      value={entry['#text']}
+      onChange={(event) => updateEntry(index, { '#text': event.target.value })}
+      aria-label={showAll ? `${label} (${entry['@xml:lang']})` : undefined}
+      aria-invalid={Boolean(error)}
+      className={cn(
+        'min-w-0 max-h-56 flex-1 [field-sizing:content]',
+        multiline ? 'min-h-20' : 'min-h-9 resize-none py-1.5 shadow-xs',
+      )}
+    />
+  );
 
   const canRemoveActive =
     !disabled && entries.length > 1 && activeLang !== CANONICAL_CONTENT_LANGUAGE;

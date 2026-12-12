@@ -930,7 +930,7 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     // DatasetPickerDialog full interactions (search, invalid reference UUID, sort, page, refresh, close)
     const fetchPicker = vi.fn().mockResolvedValue({
       data: [{ id: VALID_UUID, version: '01.00.000', name: 'Row 1' }],
-      total: 25,
+      total: 125,
       success: true,
     });
     const onConfirm = vi.fn();
@@ -1004,7 +1004,7 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
           teamId: '',
         },
       ],
-      total: 40,
+      total: 140,
       success: true,
     });
     const deleteDataset = vi.fn().mockResolvedValue({ error: null });

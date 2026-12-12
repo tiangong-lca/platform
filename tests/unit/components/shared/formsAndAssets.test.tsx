@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -40,6 +41,28 @@ function wrap(ui: React.ReactElement) {
 }
 
 describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDialog, and FileAssetUploader', () => {
+  it('keeps the same authoring control, focus and label association across long text', async () => {
+    function Fields() {
+      const [value, setValue] = useState([{ '@xml:lang': 'en', '#text': 'a'.repeat(80) }]);
+      return (
+        <>
+          <MultiLangField label='Primary' value={value} onChange={setValue} />
+          <MultiLangField label='Translation' onChange={vi.fn()} />
+        </>
+      );
+    }
+    const user = userEvent.setup();
+    wrap(<Fields />);
+    const primary = screen.getByLabelText('Primary');
+    await user.click(screen.getByText('Primary'));
+    await user.keyboard('{End}bcde');
+    expect(primary).toHaveValue('a'.repeat(80) + 'bcde');
+    expect(primary).toHaveFocus();
+    await user.click(screen.getByText('Translation'));
+    expect(screen.getByLabelText('Translation')).toHaveFocus();
+    expect(screen.getByLabelText('Translation').id).not.toBe(primary.id);
+  });
+
   it('manages multi-language authoring entries and read-only display', async () => {
     const user = userEvent.setup();
     expect(normalizeMultiLangEntries(undefined, 'en-US')).toEqual([

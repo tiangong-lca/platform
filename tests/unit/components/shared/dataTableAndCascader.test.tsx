@@ -35,6 +35,27 @@ function wrap(ui: React.ReactElement) {
 }
 
 describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
+  it('distinguishes errored loads from an empty catalog and offers retry', async () => {
+    const user = userEvent.setup();
+    const onRefresh = vi.fn();
+    wrap(
+      <DataTable
+        columns={columns}
+        data={[{ id: '1', name: 'obsolete' }]}
+        total={0}
+        page={1}
+        pageSize={50}
+        failed
+        onRefresh={onRefresh}
+        onPageChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load results');
+    expect(screen.queryByText('obsolete')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
   it('cycles sort orders and supports DataTable search, sorting, pagination, selection, loading, and empty states', async () => {
     const user = userEvent.setup();
     expect(nextSortOrder(undefined)).toBe('ascend');
@@ -275,18 +296,20 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
   });
 
   it('loads and renders versions in AllVersionsSheet including empty and unmount states', async () => {
-    const loadVersions = vi.fn().mockResolvedValueOnce([
-      {
-        id: 'd1',
-        version: '01.00.000',
-        name: 'Steel',
-        location: 'CN',
-        referenceYear: '2025',
-        dataType: 'Unit process',
-        modifiedAt: '2026-01-01',
-      },
-      { id: 'd1', version: '01.00.001' },
-    ]);
+    const loadVersions = vi.fn().mockResolvedValueOnce({
+      data: [
+        {
+          id: 'd1',
+          version: '01.00.000',
+          name: 'Steel',
+          location: 'CN',
+          referenceYear: '2025',
+          dataType: 'Unit process',
+          modifiedAt: '2026-01-01',
+        },
+        { id: 'd1', version: '01.00.001' },
+      ],
+    });
 
     const view = wrap(
       <AllVersionsSheet
@@ -308,7 +331,7 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     // Without defaultDataType fallback
     const loadNoDefault = vi
       .fn()
-      .mockResolvedValueOnce([{ id: 'd3', version: '02.00.000', name: 'Iron' }]);
+      .mockResolvedValueOnce({ data: [{ id: 'd3', version: '02.00.000', name: 'Iron' }] });
     view.rerender(
       <AppIntlProvider initialLocale='en-US'>
         <AllVersionsSheet open onOpenChange={vi.fn()} datasetId='d3' loadVersions={loadNoDefault} />
@@ -317,13 +340,13 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     expect(await screen.findByText('02.00.000')).toBeInTheDocument();
 
     // Empty versions without title or renderActions
-    const loadEmpty = vi.fn().mockResolvedValueOnce([]);
+    const loadEmpty = vi.fn().mockResolvedValueOnce({ data: [] });
     view.rerender(
       <AppIntlProvider initialLocale='en-US'>
         <AllVersionsSheet open onOpenChange={vi.fn()} datasetId='d2' loadVersions={loadEmpty} />
       </AppIntlProvider>,
     );
-    await waitFor(() => expect(loadEmpty).toHaveBeenCalledWith('d2'));
+    await waitFor(() => expect(loadEmpty).toHaveBeenCalledWith('d2', 1, 50));
     expect(await screen.findByText('No records found')).toBeInTheDocument();
 
     // Closed sheet does not load, and unmounting during pending request is safe
@@ -350,6 +373,39 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     closed.unmount();
     resolvePending([{ id: 'd3', version: '01.00.000' }]);
     await Promise.resolve();
+  });
+
+  it('pages through 137 versions, retries a failure, and keeps the newest version hint', async () => {
+    const user = userEvent.setup();
+    const load = vi
+      .fn()
+      .mockResolvedValueOnce({ data: [{ id: 'd', version: '01.00.136' }], total: 137 })
+      .mockResolvedValueOnce({ data: [{ id: 'd', version: '01.00.086' }], total: 137 })
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce({ data: [{ id: 'd', version: '01.00.000' }], total: 137 });
+    wrap(
+      <AllVersionsSheet
+        open
+        onOpenChange={vi.fn()}
+        datasetId='d'
+        loadVersions={load}
+        renderActions={(item, hint) => (
+          <span>
+            {item.id} to {hint}
+          </span>
+        )}
+      />,
+    );
+    expect(await screen.findByText('01.00.136')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(await screen.findByText('01.00.086')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('01.00.000')).toBeInTheDocument();
+    expect(screen.getByText('d to 01.00.137')).toBeInTheDocument();
+    expect(load).toHaveBeenLastCalledWith('d', 3, 50);
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
   });
 
   it('supports TaxonomyCascader multi-level drill-down, search, pending apply, clear, and tooltip', async () => {

@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
@@ -26,6 +26,8 @@ import {
   showInvalidReferenceLookupUuidMessage,
   type DatasetSearchMode,
 } from '@/pages/Utils/referenceLookup';
+import { useDatasetPage } from '@/components/shared/useDatasetPage';
+import { useSubmittedDatasetSearch } from '@/pages/Utils/useSubmittedDatasetSearch';
 import type { DataTabKey } from '@/services/general/data';
 import { getLang } from '@/services/general/util';
 
@@ -75,39 +77,31 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
 
   const [scope, setScope] = useState<DataTabKey>(defaultScope);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(50);
   const [sort, setSort] = useState<DataTableSortState>({});
-  const [searchMode, setSearchMode] = useState<DatasetSearchMode>('normal');
-  const [keyword, setKeyword] = useState('');
-  const [rows, setRows] = useState<TRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const {
+    draftMode: searchMode,
+    setDraftMode: setSearchMode,
+    submitted,
+    submitSearch,
+  } = useSubmittedDatasetSearch();
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [selectedRows, setSelectedRows] = useState<TRow[]>([]);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetchRows({
+  const fetchPage = useCallback(
+    () =>
+      fetchRows({
         page,
         pageSize,
         sort,
         dataSource: scope,
         lang,
-        keyword,
-        searchMode,
-      });
-      setRows(res?.data ?? []);
-      setTotal(res?.total ?? res?.data?.length ?? 0);
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchRows, keyword, lang, page, pageSize, scope, searchMode, sort]);
-
-  useEffect(() => {
-    if (!open) return;
-    void loadData();
-  }, [loadData, open]);
+        keyword: submitted.keyword,
+        searchMode: submitted.mode,
+      }),
+    [fetchRows, submitted, lang, page, pageSize, scope, sort],
+  );
+  const { rows, total, loading, failed, reload } = useDatasetPage(fetchPage, open);
 
   const handleSearch = (nextKeyword: string) => {
     if (searchMode === 'reference' && nextKeyword && !getReferenceLookupUuid(nextKeyword)) {
@@ -115,7 +109,9 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
       return;
     }
     setPage(1);
-    setKeyword(nextKeyword);
+    submitSearch(nextKeyword);
+    setSelectedKeys([]);
+    setSelectedRows([]);
   };
 
   const handleScopeChange = (nextScope: string) => {
@@ -180,7 +176,7 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
               setPage(nextPage);
               setPageSize(nextSize);
             }}
-            searchValue={keyword}
+            searchValue={submitted.keyword}
             searchAddonStart={
               <Select
                 value={searchMode}
@@ -215,7 +211,9 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
               </Select>
             }
             onSearch={handleSearch}
-            onRefresh={() => void loadData()}
+            onRefresh={reload}
+            failed={failed}
+            pageSizeOptions={[20, 50, 100]}
             selectable='single'
             selectedRowKeys={selectedKeys}
             onSelectionChange={(keys, picked) => {
@@ -230,7 +228,7 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
           <Button variant='outline' onClick={onClose}>
             <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
           </Button>
-          <Button disabled={selectedRows.length === 0} onClick={handleConfirm}>
+          <Button disabled={loading || failed || selectedRows.length === 0} onClick={handleConfirm}>
             <FormattedMessage id='pages.button.confirm' defaultMessage='Confirm' />
           </Button>
         </DialogFooter>
