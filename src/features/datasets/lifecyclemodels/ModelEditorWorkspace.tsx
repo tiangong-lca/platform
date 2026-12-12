@@ -186,7 +186,8 @@ export function ModelEditorWorkspace({
   const [discardOpen, setDiscardOpen] = useState(false);
   const [modelId, setModelId] = useState('');
   const [modelVersion, setModelVersion] = useState(initVersion);
-  const [loading, setLoading] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [failedState, setFailedState] = useState<DatasetFormOpenState | null>(null);
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
@@ -228,6 +229,8 @@ export function ModelEditorWorkspace({
   const editorSignature = JSON.stringify([infoData, buildModelGraphSignature(nodes, edges)]);
   const editorSignatureRef = useRef(editorSignature);
   editorSignatureRef.current = editorSignature;
+  const ready = baselineSignature !== null;
+  const loadFailed = state !== null && failedState === state;
   const dirty = baselineSignature !== null && baselineSignature !== editorSignature;
   const navigationGuard = useUnsavedChangesGuard(Boolean(state) && dirty);
   const savingRef = useRef(false);
@@ -250,6 +253,10 @@ export function ModelEditorWorkspace({
     pendingOpRef.current = null;
     pendingDraftSignatureRef.current = null;
     setBaselineSignature(null);
+    setFailedState(null);
+    setInfoOpen(false);
+    setInspectProcess(null);
+    setAddProcessOpen(false);
     setErrorTabs([]);
     setProblemInstanceIds([]);
     setCalcFailure(null);
@@ -291,76 +298,75 @@ export function ModelEditorWorkspace({
 
       const sourceId = state.id ?? '';
       const sourceVersion = state.version ?? initVersion;
-      setLoading(true);
-      try {
-        const res = await getLifeCycleModelDetail(sourceId, sourceVersion);
-        if (active && res.success) {
-          const dataSet = res.data.json?.lifeCycleModelDataSet;
-          const isEdit = state.action === 'edit';
-          const nextId = state.action === 'copy' ? uuidv4() : res.data.id;
-          const nextVersion =
-            state.action === 'createVersion'
-              ? (state.newVersion ?? res.data.version)
-              : state.action === 'copy'
-                ? initVersion
-                : res.data.version;
-          const baseInfo = dataSet
-            ? ({
-                ...genLifeCycleModelInfoFromData(dataSet),
-                id: nextId,
-                version: nextVersion,
-              } as LifeCycleModelEditorFormState)
-            : buildEmptyModelInfoData(nextId, nextVersion, defaultUri);
-          const nextInfo: LifeCycleModelEditorFormState = {
-            ...baseInfo,
-            administrativeInformation: {
-              ...baseInfo.administrativeInformation,
-              publicationAndOwnership: {
-                ...baseInfo.administrativeInformation?.publicationAndOwnership,
-                'common:dataSetVersion': nextVersion,
-              },
-            },
-          };
+      const res = await getLifeCycleModelDetail(sourceId, sourceVersion);
+      if (!active) return;
+      if (
+        !res.success ||
+        res.data.id !== sourceId ||
+        res.data.version !== sourceVersion ||
+        !res.data.json?.lifeCycleModelDataSet
+      ) {
+        setFailedState(state);
+        return;
+      }
+      const dataSet = res.data.json.lifeCycleModelDataSet;
+      const isEdit = state.action === 'edit';
+      const nextId = state.action === 'copy' ? uuidv4() : res.data.id;
+      const nextVersion =
+        state.action === 'createVersion'
+          ? (state.newVersion ?? res.data.version)
+          : state.action === 'copy'
+            ? initVersion
+            : res.data.version;
+      const baseInfo = {
+        ...genLifeCycleModelInfoFromData(dataSet),
+        id: nextId,
+        version: nextVersion,
+      } as LifeCycleModelEditorFormState;
+      const nextInfo: LifeCycleModelEditorFormState = {
+        ...baseInfo,
+        administrativeInformation: {
+          ...baseInfo.administrativeInformation,
+          publicationAndOwnership: {
+            ...baseInfo.administrativeInformation?.publicationAndOwnership,
+            'common:dataSetVersion': nextVersion,
+          },
+        },
+      };
 
-          const refs = getLifeCycleModelGraphProcessReferences(res.data.json_tg);
-          const procRes =
-            refs.length > 0 ? await getProcessDetailByIdAndVersion(refs) : { data: [] };
-          if (active) {
-            const normalizedTg = normalizeLifeCycleModelGraphForDisplay({
-              jsonTg: res.data.json_tg,
-              lifeCycleModelDataSet: dataSet,
-              processDetails: procRes.data ?? [],
-            });
-            const converted = xflowToReactFlow(normalizedTg.xflow, lang);
+      const refs = getLifeCycleModelGraphProcessReferences(res.data.json_tg);
+      const procRes = refs.length > 0 ? await getProcessDetailByIdAndVersion(refs) : { data: [] };
+      if (active) {
+        const normalizedTg = normalizeLifeCycleModelGraphForDisplay({
+          jsonTg: res.data.json_tg,
+          lifeCycleModelDataSet: dataSet,
+          processDetails: procRes.data ?? [],
+        });
+        const converted = xflowToReactFlow(normalizedTg.xflow, lang);
 
-            bundleRevisionRef.current = isEdit ? (res.data.bundleRevision ?? null) : null;
-            setMode(isEdit ? 'edit' : 'create');
-            setModelId(nextId);
-            setModelVersion(nextVersion);
-            setInfoData(nextInfo);
-            setJsonTg(isEdit ? normalizedTg : { xflow: normalizedTg.xflow });
-            setNodes(converted.nodes);
-            setEdges(converted.edges);
-            setBaselineSignature(
-              JSON.stringify([
-                nextInfo,
-                buildModelGraphSignature(converted.nodes, converted.edges),
-              ]),
-            );
-          }
-        }
-      } finally {
-        if (active) setLoading(false);
+        bundleRevisionRef.current = isEdit ? (res.data.bundleRevision ?? null) : null;
+        setMode(isEdit ? 'edit' : 'create');
+        setModelId(nextId);
+        setModelVersion(nextVersion);
+        setInfoData(nextInfo);
+        setJsonTg(isEdit ? normalizedTg : { xflow: normalizedTg.xflow });
+        setNodes(converted.nodes);
+        setEdges(converted.edges);
+        setBaselineSignature(
+          JSON.stringify([nextInfo, buildModelGraphSignature(converted.nodes, converted.edges)]),
+        );
       }
     };
 
-    void loadFromSource();
+    void loadFromSource().catch(() => {
+      if (active) setFailedState(state);
+    });
     return () => {
       active = false;
       editorSessionRef.current += 1;
       calcOpRef.current?.cancel();
     };
-  }, [history.clear, state]);
+  }, [history.clear, state, attempt]);
 
   // Highlight nodes with multi-provider conflicts or SDK process-instance issues
   const conflictNodeIds = useMemo(() => {
@@ -1263,7 +1269,24 @@ export function ModelEditorWorkspace({
   const editorCanvasBody = (
     <div className='flex min-h-0 flex-1'>
       <div className='relative min-w-0 flex-1 p-3'>
-        {loading ? (
+        {loadFailed ? (
+          <Alert variant='destructive'>
+            <AlertDescription>
+              <FormattedMessage
+                id='pages.form.loadFailed'
+                defaultMessage='Unable to load this dataset. Retry before editing or saving.'
+              />
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                onClick={() => setAttempt((previous) => previous + 1)}
+              >
+                <FormattedMessage id='pages.form.retryLoad' defaultMessage='Retry' />
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : !ready ? (
           <Skeleton className='h-full min-h-[320px] w-full' />
         ) : (
           <FlowCanvas
@@ -1389,7 +1412,7 @@ export function ModelEditorWorkspace({
           />
         )}
       </div>
-      {inspectorOpen && (
+      {ready && inspectorOpen && (
         <ModelInspectorPanel
           lang={lang}
           readOnly={saving || submittingReview}
@@ -1504,7 +1527,7 @@ export function ModelEditorWorkspace({
                   <span className='max-w-full shrink-0 truncate'>
                     {titleByAction[state.action]}
                   </span>
-                  {titleName !== '-' && (
+                  {ready && titleName !== '-' && (
                     <span
                       className='text-muted-foreground min-w-0 truncate text-sm font-normal'
                       title={titleName}
@@ -1513,10 +1536,10 @@ export function ModelEditorWorkspace({
                     </span>
                   )}
                 </h1>
-                {metaDescription}
+                {ready && metaDescription}
               </div>
             </div>
-            {editorActions}
+            {ready && editorActions}
           </div>
           {editorCanvasBody}
         </div>
@@ -1541,7 +1564,7 @@ export function ModelEditorWorkspace({
                 <span className='max-w-full shrink-0 truncate'>
                   {state ? titleByAction[state.action] : ''}
                 </span>
-                {titleName !== '-' && (
+                {ready && titleName !== '-' && (
                   <span
                     className='text-muted-foreground min-w-0 truncate text-sm font-normal'
                     title={titleName}
@@ -1550,9 +1573,9 @@ export function ModelEditorWorkspace({
                   </span>
                 )}
               </SheetTitle>
-              <SheetDescription asChild>{metaDescription}</SheetDescription>
+              {ready && <SheetDescription asChild>{metaDescription}</SheetDescription>}
             </div>
-            {editorActions}
+            {ready && editorActions}
           </SheetHeader>
           {editorCanvasBody}
         </SheetContent>

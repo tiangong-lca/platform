@@ -578,6 +578,70 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     expect(mocks.getLifeCycleModelDetail).toHaveBeenCalledTimes(1);
   });
 
+  it('requires a readable exact model and retries without exposing a blank editable graph', async () => {
+    const user = userEvent.setup();
+    mocks.getLifeCycleModelDetail
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ success: false });
+    for (const patch of [{ id: 'different' }, { version: '02.00.000' }, { json: {} }]) {
+      mocks.getLifeCycleModelDetail.mockResolvedValueOnce({
+        success: true,
+        data: { ...twoNodeDetailResponse.data, ...patch },
+      });
+    }
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    for (let i = 0; i < 5; i++) {
+      const retry = await screen.findByRole('button', { name: 'Retry' });
+      expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+      expect(screen.queryByTestId('node-count')).not.toBeInTheDocument();
+      await user.click(retry);
+    }
+    expect(await screen.findByRole('button', { name: 'Save' })).toBeEnabled();
+    expect(screen.getByTestId('node-count')).toHaveTextContent('2');
+    expect(mocks.updateLifeCycleModel).not.toHaveBeenCalled();
+  });
+
+  it('rejects a read after closing and initializes a new version from an empty graph', async () => {
+    let finish!: (value: unknown) => void;
+    mocks.getLifeCycleModelDetail.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { unmount } = wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    unmount();
+    await act(async () => finish(twoNodeDetailResponse));
+    expect(mocks.getProcessDetailByIdAndVersion).not.toHaveBeenCalled();
+    mocks.getLifeCycleModelDetail.mockResolvedValueOnce({
+      ...twoNodeDetailResponse,
+      data: { ...twoNodeDetailResponse.data, json_tg: { xflow: { nodes: [], edges: [] } } },
+    });
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'createVersion', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    expect(await screen.findByTestId('node-count')).toHaveTextContent('0');
+    expect(screen.getByText('v01.00.000')).toBeVisible();
+  });
+
   it('keeps selection and measurements clean and supports one-step drag undo/redo and native deletion', async () => {
     wrap(
       <ModelEditorWorkspace
