@@ -1,4 +1,10 @@
 export default {
+  'pages.form.loadFailed': '数据集加载失败。请重试，加载成功后方可编辑或保存。',
+  'pages.form.retryLoad': '重试',
+  'pages.form.saveBeforeReview': '请先保存修改，再提交审核。',
+  'pages.form.actionFailed': '操作失败，已保留本次修改。',
+  'pages.table.loadFailed': '结果加载失败，请重试。',
+  'pages.table.compact': '紧凑行高',
   'pages.form.validationFailedWithSections': '请先完善 {sections} 中的必填项或修正校验错误后再继续。',
   'pages.form.validationFailed': '请检查表单中标红的校验错误后再继续。',
 

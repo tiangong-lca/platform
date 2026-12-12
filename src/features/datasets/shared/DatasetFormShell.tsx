@@ -14,6 +14,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
+import { useUnsavedChangesGuard } from '@/app/useUnsavedChangesGuard';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -65,6 +66,8 @@ export interface DatasetFormShellProps {
   onTabChange: (tabId: string) => void;
   tabs: DatasetTabSpec[];
   loading?: boolean;
+  loadError?: boolean;
+  onRetryLoad?: () => void;
   saving?: boolean;
   checking?: boolean;
   submittingReview?: boolean;
@@ -86,6 +89,8 @@ export function DatasetFormShell({
   onTabChange,
   tabs,
   loading = false,
+  loadError = false,
+  onRetryLoad,
   saving = false,
   checking = false,
   submittingReview = false,
@@ -97,6 +102,8 @@ export function DatasetFormShell({
 }: DatasetFormShellProps) {
   const intl = useIntl();
   const [discardOpen, setDiscardOpen] = useState(false);
+  const navigationGuard = useUnsavedChangesGuard(open && dirty);
+  const actionDisabled = loading || loadError || saving || checking || submittingReview;
 
   useEffect(() => {
     if (!open || !dirty) return;
@@ -128,7 +135,7 @@ export function DatasetFormShell({
           <Button
             variant='outline'
             size='sm'
-            disabled={loading || checking || saving}
+            disabled={actionDisabled}
             onClick={() => void onCheckData()}
           >
             <CheckCircle2 className='size-4' />
@@ -139,7 +146,7 @@ export function DatasetFormShell({
           <Button
             variant='outline'
             size='sm'
-            disabled={loading || submittingReview || saving}
+            disabled={actionDisabled}
             onClick={() => void onSubmitReview()}
           >
             <Send className='size-4' />
@@ -152,7 +159,7 @@ export function DatasetFormShell({
         <Button variant='outline' size='sm' onClick={requestClose}>
           <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
         </Button>
-        <Button size='sm' disabled={loading || saving} onClick={() => void onSave()}>
+        <Button size='sm' disabled={actionDisabled} onClick={() => void onSave()}>
           <FormattedMessage id='pages.button.save' defaultMessage='Save' />
         </Button>
       </div>
@@ -161,8 +168,11 @@ export function DatasetFormShell({
 
   const discardDialog = (
     <ConfirmDialog
-      open={discardOpen}
-      onOpenChange={setDiscardOpen}
+      open={discardOpen || navigationGuard.blocked}
+      onOpenChange={(next) => {
+        setDiscardOpen(next);
+        if (!next) navigationGuard.stay();
+      }}
       destructive
       title={intl.formatMessage({
         id: 'pages.form.discardTitle',
@@ -178,9 +188,33 @@ export function DatasetFormShell({
       })}
       onConfirm={() => {
         setDiscardOpen(false);
-        onOpenChange(false);
+        if (navigationGuard.blocked) {
+          navigationGuard.leave();
+        } else {
+          navigationGuard.release();
+          onOpenChange(false);
+        }
       }}
     />
+  );
+
+  const loadFailure = (
+    <div
+      role='alert'
+      className='border-destructive/30 bg-destructive/5 flex flex-col items-start gap-3 rounded-md border p-4'
+    >
+      <p className='text-sm'>
+        <FormattedMessage
+          id='pages.form.loadFailed'
+          defaultMessage='Unable to load this dataset. Retry before editing or saving.'
+        />
+      </p>
+      {onRetryLoad && (
+        <Button variant='outline' size='sm' onClick={onRetryLoad}>
+          <FormattedMessage id='pages.form.retryLoad' defaultMessage='Retry' />
+        </Button>
+      )}
+    </div>
   );
 
   const bodySkeleton = (
@@ -261,6 +295,8 @@ export function DatasetFormShell({
               <div className='mx-auto max-w-5xl'>
                 {loading ? (
                   bodySkeleton
+                ) : loadError ? (
+                  loadFailure
                 ) : (
                   <div className='flex flex-col gap-4'>{activeSpec?.content}</div>
                 )}
@@ -305,6 +341,8 @@ export function DatasetFormShell({
           <div className='flex-1 overflow-y-auto px-6 py-4'>
             {loading ? (
               bodySkeleton
+            ) : loadError ? (
+              loadFailure
             ) : (
               <Tabs value={activeTab} onValueChange={onTabChange} className='flex flex-col gap-4'>
                 <TabsList className='border-border flex h-auto w-full flex-wrap justify-start gap-x-1 gap-y-0.5 rounded-none border-b bg-transparent p-0'>

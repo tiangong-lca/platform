@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type SetStateAction } from 'react';
+import { flushSync } from 'react-dom';
 import { useIntl } from 'react-intl';
 import { v4 } from 'uuid';
+import { toast } from 'sonner';
 
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import type { refDataType, ValidationIssueSdkDetail } from '@/pages/Utils/review';
@@ -34,7 +36,13 @@ export interface UseDatasetFormControllerOptions {
   loadDetail: (
     id: string,
     version: string,
-  ) => Promise<{ data?: { json?: Record<string, unknown> } | null } | undefined>;
+  ) => Promise<
+    | {
+        success?: boolean;
+        data?: { id?: string; version?: string; json?: Record<string, unknown> } | null;
+      }
+    | undefined
+  >;
   createRecord: (id: string, data: Record<string, any>) => Promise<unknown>;
   updateRecord: (id: string, version: string, data: Record<string, any>) => Promise<unknown>;
   createVersionRecord: (
@@ -79,7 +87,11 @@ export function useDatasetFormController({
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [formData, setFormData] = useState<Record<string, any>>(() => createEmpty());
   const [datasetId, setDatasetId] = useState(() => v4());
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(state));
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [loadedState, setLoadedState] = useState<DatasetFormOpenState | null>(null);
+  const busyRef = useRef(false);
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
@@ -89,76 +101,103 @@ export function useDatasetFormController({
   useEffect(() => {
     if (!state) return;
     let active = true;
+    setLoading(true);
+    setLoadError(false);
+    setLoadedState(null);
     setActiveTab(defaultTab);
     setErrorTabs([]);
     setDirty(false);
 
     const hydrate = async () => {
-      if (state.action === 'create') {
-        const imported = (state.importData?.[0] as Record<string, unknown> | undefined)?.[
-          importKey
-        ];
-        let base = imported ? parseFromRaw(imported)! : createEmpty();
-        const seededRefs = await Promise.all(
-          defaultRefSeeds.map(async (seed) => ({
-            path: seed.path,
-            ref: await resolveDefaultSourceReference(seed.sourceKey),
-          })),
-        );
-        if (active) {
+      try {
+        let nextId: string;
+        let nextForm: Record<string, any>;
+        if (state.action === 'create') {
+          const imported = (state.importData?.[0] as Record<string, unknown> | undefined)?.[
+            importKey
+          ];
+          nextForm = imported ? parseFromRaw(imported)! : createEmpty();
+          if (!nextForm) throw new Error('Invalid imported dataset');
+          const seededRefs = await Promise.all(
+            defaultRefSeeds.map(async (seed) => ({
+              path: seed.path,
+              ref: await resolveDefaultSourceReference(seed.sourceKey),
+            })),
+          );
           for (const { path, ref } of seededRefs) {
-            if (ref && !getNestedRefId(base, path)) {
-              base = setIn(base, path, ref);
-            }
+            if (ref && !getNestedRefId(nextForm, path)) nextForm = setIn(nextForm, path, ref);
           }
-          setDatasetId(v4());
-          setFormData(base);
-        }
-        return;
-      }
-
-      if (state.id && state.version) {
-        setLoading(true);
-        try {
+          nextId = v4();
+        } else {
+          if (!state.id || !state.version) throw new Error('Missing dataset identity');
           const detail = await loadDetail(state.id, state.version);
-          if (active) {
-            const rawDetail = detail?.data?.json?.[importKey];
-            const parsed = rawDetail ? parseFromRaw(rawDetail)! : createEmpty();
-            const nextId = state.action === 'copy' ? v4() : state.id;
-            let nextForm = parsed;
-            if (state.action === 'createVersion' && state.newVersion) {
-              nextForm = setIn(
-                parsed,
-                ['administrativeInformation', 'publicationAndOwnership', 'common:dataSetVersion'],
-                state.newVersion,
-              );
-            } else if (state.action === 'copy') {
-              nextForm = setIn(
-                parsed,
-                ['administrativeInformation', 'publicationAndOwnership', 'common:dataSetVersion'],
-                initVersion,
-              );
-            }
-            setDatasetId(nextId);
-            setFormData(nextForm);
+          if (!active) return;
+          if (
+            (detail?.data?.id && detail.data.id !== state.id) ||
+            (detail?.data?.version && detail.data.version !== state.version)
+          ) {
+            throw new Error('Dataset identity mismatch');
           }
-        } finally {
-          if (active) setLoading(false);
+          const rawDetail = detail?.data?.json?.[importKey];
+          if (detail?.success === false || !rawDetail) throw new Error('Dataset read failed');
+          const parsed = parseFromRaw(rawDetail);
+          if (!parsed) throw new Error('Invalid dataset');
+          nextId = state.action === 'copy' ? v4() : state.id;
+          nextForm = parsed;
+          if (state.action === 'createVersion' && state.newVersion) {
+            nextForm = setIn(
+              parsed,
+              ['administrativeInformation', 'publicationAndOwnership', 'common:dataSetVersion'],
+              state.newVersion,
+            );
+          } else if (state.action === 'copy') {
+            nextForm = setIn(
+              parsed,
+              ['administrativeInformation', 'publicationAndOwnership', 'common:dataSetVersion'],
+              initVersion,
+            );
+          }
         }
+        if (active) {
+          setDatasetId(nextId);
+          setFormData(nextForm);
+          setLoadedState(state);
+          setDirty(
+            Boolean(state.importData) ||
+              state.action === 'copy' ||
+              state.action === 'createVersion',
+          );
+        }
+      } catch {
+        if (active) setLoadError(true);
+      } finally {
+        if (active) setLoading(false);
       }
     };
-
     void hydrate();
     return () => {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
+  }, [state, loadAttempt]);
 
-  const updateField = (path: readonly string[], value: unknown) => {
-    setFormData((prev) => setIn(prev, path, value));
+  const ready = Boolean(state && loadedState === state && !loading && !loadError);
+  const changeFormData = (next: SetStateAction<Record<string, any>>) => {
+    if (!ready || busyRef.current) return;
+    setFormData(next);
     setDirty(true);
   };
+  const updateField = (path: readonly string[], value: unknown) => {
+    changeFormData((prev) => setIn(prev, path, value));
+  };
+  const retryLoad = () => setLoadAttempt((attempt) => attempt + 1);
+  const reportActionError = () =>
+    toast.error(
+      intl.formatMessage({
+        id: 'pages.form.actionFailed',
+        defaultMessage: 'The action failed. Your changes have been retained.',
+      }),
+    );
 
   const updateReferenceToLatest = async (
     refTable: ReferenceDatasetKind,
@@ -177,6 +216,8 @@ export function useDatasetFormController({
     initVersion;
 
   const handleSave = async () => {
+    if (!ready || busyRef.current) return;
+    busyRef.current = true;
     setSaving(true);
     try {
       const action = state!.action;
@@ -189,21 +230,27 @@ export function useDatasetFormController({
         result = await createRecord(datasetId, formData);
       }
 
+      if (!result || typeof result !== 'object') throw new Error('Missing save acknowledgement');
       const ok = handleDatasetSaveFeedback(
         result as { error?: { message?: string; code?: string } | null },
         intl,
         action === 'edit' ? 'edit' : 'create',
       );
       if (ok) {
-        setDirty(false);
+        flushSync(() => setDirty(false));
         onSaved();
       }
+    } catch {
+      reportActionError();
     } finally {
+      busyRef.current = false;
       setSaving(false);
     }
   };
 
   const handleCheckData = async () => {
+    if (!ready || busyRef.current) return;
+    busyRef.current = true;
     setChecking(true);
     try {
       const orderedJson = buildOrderedJson(datasetId, formData);
@@ -219,12 +266,26 @@ export function useDatasetFormController({
         onNavigateTab: setActiveTab,
       });
       setErrorTabs(res.errorTabs);
+    } catch {
+      reportActionError();
     } finally {
+      busyRef.current = false;
       setChecking(false);
     }
   };
 
   const handleSubmitReview = async () => {
+    if (!ready || busyRef.current || state?.action !== 'edit') return;
+    if (dirty) {
+      toast.warning(
+        intl.formatMessage({
+          id: 'pages.form.saveBeforeReview',
+          defaultMessage: 'Save your changes before submitting for review.',
+        }),
+      );
+      return;
+    }
+    busyRef.current = true;
     setSubmittingReview(true);
     try {
       const targetId = state!.id!;
@@ -246,7 +307,10 @@ export function useDatasetFormController({
         setDirty(false);
         onSaved();
       }
+    } catch {
+      reportActionError();
     } finally {
+      busyRef.current = false;
       setSubmittingReview(false);
     }
   };
@@ -255,10 +319,12 @@ export function useDatasetFormController({
     activeTab,
     setActiveTab,
     formData,
-    setFormData,
+    setFormData: changeFormData,
     datasetId,
     currentVersion,
     loading,
+    loadError,
+    retryLoad,
     saving,
     checking,
     submittingReview,

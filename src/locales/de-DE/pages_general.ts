@@ -1,4 +1,10 @@
 export default {
+  'pages.form.loadFailed': 'Der Datensatz konnte nicht geladen werden. Versuchen Sie es erneut, bevor Sie ihn bearbeiten oder speichern.',
+  'pages.form.retryLoad': 'Erneut versuchen',
+  'pages.form.saveBeforeReview': 'Speichern Sie Ihre Änderungen vor der Einreichung zur Prüfung.',
+  'pages.form.actionFailed': 'Die Aktion ist fehlgeschlagen. Ihre Änderungen bleiben erhalten.',
+  'pages.table.loadFailed': 'Ergebnisse konnten nicht geladen werden. Bitte erneut versuchen.',
+  'pages.table.compact': 'Kompakte Zeilen',
   'pages.form.validationFailedWithSections': 'Bitte vervollständigen Sie die Pflichtfelder oder beheben Sie Validierungsfehler in {sections}, bevor Sie fortfahren.',
   'pages.form.validationFailed': 'Bitte prüfen Sie die markierten Formularfelder, bevor Sie fortfahren.',
 

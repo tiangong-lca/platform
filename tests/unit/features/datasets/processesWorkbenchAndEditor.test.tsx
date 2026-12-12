@@ -740,13 +740,17 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await user.click(screen.getByRole('button', { name: /Data Check/i }));
     await waitFor(() => expect(mocks.runDatasetCheck).toHaveBeenCalled());
     await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
+    expect(mocks.runDatasetSubmitForReview).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await waitFor(() => expect(mocks.updateProcess).toHaveBeenCalledTimes(2));
+    await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
     await waitFor(() => expect(mocks.runDatasetSubmitForReview).toHaveBeenCalled());
 
     // Re-save cleanly after Apply AI (both empty and valid payload -> allocationDraft=false branch)
     await user.click(screen.getByRole('button', { name: 'Apply Empty AI' }));
     await user.click(screen.getByRole('button', { name: 'Apply Mock AI' }));
     await user.click(screen.getByRole('button', { name: /^Save$/i }));
-    await waitFor(() => expect(mocks.updateProcess).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(mocks.updateProcess).toHaveBeenCalledTimes(3));
 
     // Trigger sheet Escape close
     await user.keyboard('{Escape}');

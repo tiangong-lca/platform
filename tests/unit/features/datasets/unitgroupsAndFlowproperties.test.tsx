@@ -304,6 +304,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
         />,
       ),
     );
+    await waitFor(() => expect(document.getElementById('unitgroup-name-0')).not.toBeNull());
     fireEvent.change(document.getElementById('unitgroup-name-0')!, { target: { value: 'MassUG' } });
     fireEvent.change(document.getElementById('unitgroup-comment-0')!, { target: { value: 'Com' } });
     await user.click(screen.getAllByRole('button', { name: 'Select' })[0]);
@@ -477,6 +478,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
         />,
       ),
     );
+    await waitFor(() => expect(document.getElementById('fp-name-0')).not.toBeNull());
     fireEvent.change(document.getElementById('fp-name-0')!, { target: { value: 'MassFP' } });
     fireEvent.change(document.getElementById('fp-synonyms-0')!, { target: { value: 'Weight' } });
     fireEvent.change(document.getElementById('fp-comment-0')!, { target: { value: 'Note' } });

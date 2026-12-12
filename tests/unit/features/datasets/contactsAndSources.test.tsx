@@ -272,6 +272,7 @@ describe('Contacts and Sources Domains', () => {
         />,
       ),
     );
+    await waitFor(() => expect(document.getElementById('contact-short-name-0')).not.toBeNull());
     fireEvent.change(document.getElementById('contact-short-name-0')!, { target: { value: 'S1' } });
     fireEvent.change(document.getElementById('contact-name-0')!, { target: { value: 'Name 1' } });
     fireEvent.change(document.getElementById('contact-address-0')!, { target: { value: 'Addr' } });
@@ -374,7 +375,8 @@ describe('Contacts and Sources Domains', () => {
         />,
       ),
     );
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+    await screen.findByText('Unable to load this dataset. Retry before editing or saving.');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     unmountContactForm();
 
     // View (populated + empty + close)
@@ -460,6 +462,7 @@ describe('Contacts and Sources Domains', () => {
         />,
       ),
     );
+    await waitFor(() => expect(document.getElementById('source-short-name-0')).not.toBeNull());
     fireEvent.change(document.getElementById('source-short-name-0')!, { target: { value: 'SRC' } });
     fireEvent.change(document.getElementById('source-comment-0')!, { target: { value: 'Desc' } });
     fireEvent.change(screen.getByLabelText('Source citation'), { target: { value: 'ISO 14044' } });

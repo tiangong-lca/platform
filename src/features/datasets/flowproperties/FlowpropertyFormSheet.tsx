@@ -157,6 +157,8 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
       activeTab={ctrl.activeTab}
       onTabChange={ctrl.setActiveTab}
       loading={ctrl.loading}
+      loadError={ctrl.loadError}
+      onRetryLoad={ctrl.retryLoad}
       saving={ctrl.saving}
       checking={ctrl.checking}
       submittingReview={ctrl.submittingReview}

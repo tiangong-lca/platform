@@ -1,4 +1,10 @@
 export default {
+  'pages.form.loadFailed': 'Impossible de charger ce jeu de données. Réessayez avant de le modifier ou de l’enregistrer.',
+  'pages.form.retryLoad': 'Réessayer',
+  'pages.form.saveBeforeReview': 'Enregistrez vos modifications avant de soumettre le jeu de données pour examen.',
+  'pages.form.actionFailed': 'L’opération a échoué. Vos modifications sont conservées.',
+  'pages.table.loadFailed': 'Impossible de charger les résultats. Réessayez.',
+  'pages.table.compact': 'Lignes compactes',
   'pages.form.validationFailedWithSections': 'Veuillez compléter les champs obligatoires ou corriger les erreurs de validation dans {sections} avant de continuer.',
   'pages.form.validationFailed': 'Veuillez vérifier les champs mis en évidence dans le formulaire avant de continuer.',
 

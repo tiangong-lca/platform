@@ -303,6 +303,7 @@ describe('Flows Domain', () => {
     );
 
     // Fill all MultiLang fields, classification (both product & elementary), scalar inputs, tech spec picker
+    await waitFor(() => expect(document.getElementById('flow-base-name-0')).not.toBeNull());
     fireEvent.change(document.getElementById('flow-base-name-0')!, { target: { value: 'Water' } });
     fireEvent.change(document.getElementById('flow-treatment-0')!, { target: { value: 'Pure' } });
     fireEvent.change(document.getElementById('flow-mix-0')!, { target: { value: 'Mix' } });

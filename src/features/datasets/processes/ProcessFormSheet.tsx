@@ -1383,7 +1383,9 @@ export function ProcessFormSheet({
       onCheckData={state?.action === 'edit' ? () => void ctrl.handleCheckData() : undefined}
       onSubmitReview={state?.action === 'edit' ? () => void ctrl.handleSubmitReview() : undefined}
       loading={ctrl.loading}
-      saving={ctrl.saving}
+      loadError={ctrl.loadError}
+      onRetryLoad={ctrl.retryLoad}
+      saving={ctrl.saving || recalculating}
       checking={ctrl.checking}
       submittingReview={ctrl.submittingReview}
       dirty={ctrl.dirty}

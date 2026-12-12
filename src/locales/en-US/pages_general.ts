@@ -1,4 +1,10 @@
 export default {
+  'pages.form.loadFailed': 'Unable to load this dataset. Retry before editing or saving.',
+  'pages.form.retryLoad': 'Retry',
+  'pages.form.saveBeforeReview': 'Save your changes before submitting for review.',
+  'pages.form.actionFailed': 'The action failed. Your changes have been retained.',
+  'pages.table.loadFailed': 'Could not load results. Try again.',
+  'pages.table.compact': 'Compact rows',
   'pages.form.validationFailedWithSections': 'Please complete required fields or fix validation errors in {sections} before continuing.',
   'pages.form.validationFailed': 'Please check the highlighted form fields before continuing.',
 
