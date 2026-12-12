@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import * as exactQueries from '@/features/datasets/processes/queryExactImpactValues';
 import { ProcessAnalysisPage } from '@/features/datasets/processes/ProcessAnalysisPage';
 import { LcaFunctionInvokeError } from '@/services/lca';
 
@@ -213,6 +214,37 @@ const sampleContributionPayload = {
   ],
 };
 
+function exactImpactResponse(
+  processId: string,
+  value = 12,
+  impactId = 'imp-1',
+  snapshotId = 'snapshot',
+  resultId = 'result',
+) {
+  return {
+    mode: 'process_all_impacts',
+    source: 'all_unit',
+    snapshot_id: snapshotId,
+    result_id: resultId,
+    data: {
+      process_id: processId,
+      values: [{ impact_id: impactId, impact_version: '01.00.000', unit: 'kg CO2 eq', value }],
+    },
+    meta: { computed_at: '2026-12-12' },
+  };
+}
+function mockExactQueries(impactId = 'imp-1', snapshotId = 'snapshot', resultId = 'result') {
+  mocks.queryLcaResults.mockImplementation(async (request: any) =>
+    exactImpactResponse(
+      request.process_id,
+      request.process_id === 'p1' ? 12 : 3,
+      impactId,
+      snapshotId,
+      resultId,
+    ),
+  );
+}
+
 describe('ProcessAnalysisPage (pure React Recharts)', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -281,23 +313,22 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
     await user.click(screen.getByRole('combobox', { name: 'Impact category' }));
     await user.click(await screen.findByRole('option', { name: /No Unit Impact/i }));
-    mocks.queryLcaResults.mockResolvedValueOnce({ data: {}, meta: {} }).mockResolvedValueOnce({
-      data: { values: { p1: 30, p2: -10 } },
-      meta: {},
-    });
+    mocks.queryLcaResults.mockResolvedValueOnce({ data: {}, meta: {} });
+    mockExactQueries('imp-no-unit');
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
-    await waitFor(() => expect(screen.getByTestId('mock-bar-chart')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(/Failed to run impact analysis/)).toBeInTheDocument(),
+    );
+    expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
-    await waitFor(() => expect(mocks.queryLcaResults).toHaveBeenCalledTimes(4));
+    await waitFor(() => expect(mocks.queryLcaResults).toHaveBeenCalledTimes(5));
+    expect(await screen.findByTestId('mock-bar-chart')).toBeInTheDocument();
 
-    // 3. Grouped tab (switch groupBy -> team & run)
+    // 3. Grouped tab binds the same exact result across every selected process.
     await user.click(screen.getByRole('tab', { name: /Grouped results/i }));
     await user.click(screen.getByRole('combobox', { name: 'Group by' }));
     await user.click(await screen.findByRole('option', { name: /Team/i }));
-    mocks.queryLcaResults.mockResolvedValueOnce({
-      data: { values: { p1: 30, p2: -10 } },
-      meta: {},
-    });
+    mockExactQueries('imp-no-unit');
     await user.click(screen.getByRole('button', { name: /Run grouped analysis/i }));
     await waitFor(() => expect(screen.getByText('Grid Team')).toBeInTheDocument());
 
@@ -358,7 +389,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     // Published compare success & error
     await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
     mocks.queryPublishedLciaResults
-      .mockResolvedValueOnce({ data: { values: { p1: 5 } }, error: null })
+      .mockResolvedValueOnce({ data: { values: { p1: 5, p2: 0 } }, error: null })
       .mockResolvedValueOnce({ data: null, error: { message: 'pub compare err' } });
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
     await waitFor(() => expect(screen.getByTestId('mock-bar-chart')).toBeInTheDocument());
@@ -525,7 +556,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
         data: [sampleProcesses[current === 1 ? 0 : 1]],
       }),
     );
-    mocks.queryLcaResults.mockResolvedValue({ data: { values: { p1: 12, p2: 3 } }, meta: {} });
+    mockExactQueries();
     wrap();
     await screen.findByRole('checkbox', { name: /Select Electricity/ });
     await user.click(screen.getByRole('button', { name: /Next page/i }));
@@ -535,10 +566,21 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await waitFor(() =>
       expect(mocks.queryLcaResults).toHaveBeenCalledWith(
         expect.objectContaining({
-          process_ids: ['p1', 'p2'],
+          mode: 'process_all_impacts',
+          process_id: 'p1',
+          process_version: '01.00.000',
           allow_fallback: false,
         }),
       ),
+    );
+    expect(mocks.queryLcaResults).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: 'process_all_impacts',
+        process_id: 'p2',
+        process_version: '01.00.000',
+        snapshot_id: 'snapshot',
+        allow_fallback: false,
+      }),
     );
     expect(await screen.findByText('15')).toBeInTheDocument();
   });
@@ -565,7 +607,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
       expect(screen.getByRole('button', { name: /Run analysis/i })).toBeEnabled(),
     );
     expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
-    mocks.queryLcaResults.mockResolvedValue({ data: { values: { p1: 12, p2: 3 } }, meta: {} });
+    mockExactQueries('imp-no-unit');
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
     await screen.findByTestId('mock-bar-chart');
     await user.click(screen.getByRole('combobox', { name: 'Impact category' }));
@@ -808,6 +850,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
       let resolveOld!: (value: unknown) => void;
       let rejectOld!: (reason: unknown) => void;
       let resolveNew!: (value: unknown) => void;
+      mockExactQueries('imp-no-unit', 'new-snapshot', 'new-result');
       mocks.queryLcaResults
         .mockImplementationOnce(
           () =>
@@ -836,18 +879,70 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
       expect(screen.getByRole('button', { name: /^Run analysis$/ })).toBeDisabled();
       expect(screen.queryByText('obsolete failure')).not.toBeInTheDocument();
       await act(async () => {
-        resolveNew({
-          data: { values: { p1: 12, p2: 3 } },
-          snapshot_id: 'new-snapshot',
-          result_id: 'new-result',
-          source: 'all_unit',
-          meta: { computed_at: '2026-12-12' },
-        });
+        resolveNew(exactImpactResponse('p1', 12, 'imp-no-unit', 'new-snapshot', 'new-result'));
       });
       expect(screen.getByRole('button', { name: /^Run analysis$/ })).toBeEnabled();
       expect(screen.getByTestId('analysis-query-evidence')).toHaveTextContent('new-snapshot');
       expect(screen.getByTestId('analysis-query-evidence')).toHaveTextContent('new-result');
       expect(screen.getByTestId('analysis-query-evidence')).toHaveTextContent('No Unit Impact');
+    },
+  );
+  it('clears a completed comparison before rerunning and never retains it after a rejected source', async () => {
+    const user = userEvent.setup();
+    mockExactQueries();
+    wrap();
+    await screen.findByRole('checkbox', { name: /Select Electricity/ });
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/ }));
+    await user.click(screen.getByRole('button', { name: /^Run analysis$/ }));
+    await screen.findByTestId('mock-bar-chart');
+    mocks.queryLcaResults.mockResolvedValueOnce({
+      ...exactImpactResponse('p1'),
+      source: 'fallback_solve_one',
+    });
+    await user.click(screen.getByRole('button', { name: /^Run analysis$/ }));
+    await screen.findByText(/Failed to run impact analysis/);
+    expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('analysis-query-evidence')).not.toBeInTheDocument();
+  });
+  it.each(['compare', 'grouped'] as const)(
+    'rejects a completed helper response if the %s UI changed before delivery',
+    async (kind) => {
+      const user = userEvent.setup();
+      let finish!: (value: any) => void;
+      const spy = vi.spyOn(exactQueries, 'queryExactImpactValues').mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      );
+      try {
+        wrap();
+        await screen.findByRole('checkbox', { name: /Select Electricity/ });
+        await user.click(
+          screen.getByRole('tab', {
+            name: kind === 'compare' ? /Impact comparison/ : /Grouped results/,
+          }),
+        );
+        await user.click(
+          screen.getByRole('button', {
+            name: kind === 'compare' ? /^Run analysis$/ : /Run grouped analysis/,
+          }),
+        );
+        fireEvent.change(screen.getByPlaceholderText(/Search processes/), {
+          target: { value: 'new inputs' },
+        });
+        await act(async () =>
+          finish({
+            values: { p1: 999, p2: 999 },
+            unit: 'kg',
+            meta: { snapshotId: 'old', resultId: 'old', source: 'all_unit', computedAt: 'old' },
+          }),
+        );
+        expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('analysis-query-evidence')).not.toBeInTheDocument();
+      } finally {
+        spy.mockRestore();
+      }
     },
   );
 });

@@ -79,7 +79,6 @@ import {
   type LcaGroupedResultModel,
 } from '@/pages/Processes/Components/lcaGroupedResults';
 import {
-  publishedValuesByProcessId,
   publishedLciaQueryMeta,
   shouldUsePublishedLciaResults,
 } from '@/pages/Processes/Components/publishedLciaResults';
@@ -103,6 +102,8 @@ import {
   toRechartsSankeyData,
   type LcaImpactCompareModel,
 } from './processOptions';
+
+import { queryExactImpactValues } from './queryExactImpactValues';
 
 const POSITIVE_BAR_COLOR = 'var(--primary)';
 const NEGATIVE_BAR_COLOR = 'var(--destructive)';
@@ -143,7 +144,7 @@ function HorizontalImpactBarChart({
           <XAxis type='number' tick={{ fontSize: 11 }} />
           <YAxis type='category' dataKey='shortName' width={160} tick={{ fontSize: 11 }} />
           <Tooltip
-            formatter={(val: unknown) => [`${String(val ?? 0)}${unit ? ` ${unit}` : ''}`, '']}
+            formatter={(val: unknown) => [[String(val ?? 0), unit].filter(Boolean).join(' '), '']}
           />
           <Bar dataKey='value' fill={POSITIVE_BAR_COLOR} radius={[2, 2, 2, 2]} />
         </BarChart>
@@ -393,41 +394,6 @@ export function ProcessAnalysisPage() {
     );
   };
 
-  const queryOneImpactValues = async (processes: LcaProcessOption[]) => {
-    const requestImpactId = toLcaRequestImpactId(impactId, dataScope);
-    if (shouldUsePublishedLciaResults(dataScope)) {
-      const res = await queryPublishedLciaResults({
-        mode: 'processes_one_impact',
-        impactCategoryId: requestImpactId,
-        processes: processes.map((p) => ({ id: p.processId, version: p.version })),
-      });
-      if (res.error) throw new Error(res.error.message);
-      return {
-        values: publishedValuesByProcessId(res.data),
-        meta: publishedLciaQueryMeta(res.data),
-      };
-    }
-    const res = await queryLcaResults({
-      scope: LCA_SCOPE,
-      data_scope: dataScope,
-      mode: 'processes_one_impact',
-      process_ids: processes.map((p) => p.processId),
-      impact_id: requestImpactId,
-      allow_fallback: false,
-    });
-    const payload = res.data as { values?: Record<string, unknown> } | undefined;
-    return {
-      values: payload?.values ?? {},
-      meta: {
-        snapshotId: res.snapshot_id,
-        resultId: res.result_id,
-        source: res.source,
-        computedAt: res.meta?.computed_at,
-        calculationEvidence: res.meta?.calculation_evidence,
-      },
-    };
-  };
-
   const runProfile = async () => {
     const selected = processOptionMap.get(singleProcessId);
     if (!selected) {
@@ -499,6 +465,8 @@ export function ProcessAnalysisPage() {
   };
 
   const runCompare = async () => {
+    setCompareModel(null);
+    setQueryMeta(null);
     if (!impactId) {
       setRunError(
         intl.formatMessage({
@@ -534,11 +502,17 @@ export function ProcessAnalysisPage() {
     setRunning(true);
     setRunError(null);
     try {
-      const { values, meta } = await queryOneImpactValues(chosen);
+      const { values, meta, unit } = await queryExactImpactValues({
+        processes: chosen,
+        impactId: toLcaRequestImpactId(impactId, dataScope),
+        expectedUnit: selectedImpact?.unit,
+        dataScope,
+        isCurrent,
+      });
       if (!isCurrent()) return;
       setQueryMeta({
         ...meta,
-        impactUnit: selectedImpact?.unit,
+        impactUnit: unit,
         impactLabel: selectedImpact?.label,
       });
       setCompareModel(buildLcaImpactCompareModel(chosen, values));
@@ -559,6 +533,8 @@ export function ProcessAnalysisPage() {
   };
 
   const runGrouped = async () => {
+    setGroupedModel(null);
+    setQueryMeta(null);
     if (!impactId) {
       setRunError(
         intl.formatMessage({
@@ -597,11 +573,17 @@ export function ProcessAnalysisPage() {
     setRunning(true);
     setRunError(null);
     try {
-      const { values, meta } = await queryOneImpactValues(chosenOptions);
+      const { values, meta, unit } = await queryExactImpactValues({
+        processes: chosenOptions,
+        impactId: toLcaRequestImpactId(impactId, dataScope),
+        expectedUnit: selectedImpact?.unit,
+        dataScope,
+        isCurrent,
+      });
       if (!isCurrent()) return;
       setQueryMeta({
         ...meta,
-        impactUnit: selectedImpact?.unit,
+        impactUnit: unit,
         impactLabel: selectedImpact?.label,
       });
       setGroupedModel(
@@ -901,7 +883,7 @@ export function ProcessAnalysisPage() {
               {
                 id: 'pages.process.lca.page.compare.selectionHint',
                 defaultMessage:
-                  '{selectedCount} processes selected from {totalCount} available options.',
+                  '{selectedCount, plural, one {# process selected from {totalCount, plural, one {# available option} other {# available options}}.} other {# processes selected from {totalCount, plural, one {# available option} other {# available options}}.}}',
               },
               { selectedCount: selectedProcessIds.length, totalCount: knownOptions.length },
             )}
