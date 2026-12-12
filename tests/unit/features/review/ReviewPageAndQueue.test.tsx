@@ -412,6 +412,8 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     await user.click(screen.getByLabelText('Search'));
     await user.click(screen.getByLabelText('Next page'));
     await user.click(screen.getByLabelText('Previous page'));
+    await user.click(screen.getByRole('button', { name: /^Clear$/ }));
+    expect(screen.getByLabelText(/Full-text search/i)).toHaveValue('');
 
     // Expand references + toggle selection on/off + view ref data + collapse + re-expand (cache hit) + expand error & empty
     await user.click(screen.getByLabelText('Relation paths Process Review 1'));

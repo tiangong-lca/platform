@@ -325,6 +325,12 @@ export function ReviewQueuePanel({
   ]);
 
   useEffect(() => {
+    setExpandedRowIds([]);
+    setSubRows({});
+    setSelectedIds([]);
+  }, [actionFrom, displayMode, keyword, tableType, targetTable, userData.user_id]);
+
+  useEffect(() => {
     void loadData();
   }, [loadData, reloadTick]);
 
@@ -556,7 +562,7 @@ export function ReviewQueuePanel({
   );
 
   return (
-    <div className='flex flex-col gap-4'>
+    <div data-slot='review-queue' aria-busy={loading} className='flex flex-col gap-4'>
       {queryFailed && (
         <Alert variant='destructive'>
           <AlertTitle>
@@ -568,7 +574,7 @@ export function ReviewQueuePanel({
         </Alert>
       )}
 
-      <div className='flex w-full flex-wrap items-center gap-2'>
+      <div data-slot='list-toolbar' className='flex w-full flex-wrap items-center gap-2'>
         {!actionFrom && (
           <form
             className='flex min-w-[240px] flex-1 items-center'
@@ -591,6 +597,24 @@ export function ReviewQueuePanel({
                 defaultMessage: 'Full-text search: Enter one or more keywords.',
               })}
             />
+            {searchInput && (
+              <Button
+                type='button'
+                variant='outline'
+                size='icon'
+                aria-label={intl.formatMessage({
+                  id: 'pages.button.clear',
+                  defaultMessage: 'Clear',
+                })}
+                onClick={() => {
+                  setSearchInput('');
+                  setKeyword('');
+                  setPage(1);
+                }}
+              >
+                <XCircle className='size-4' />
+              </Button>
+            )}
             <Button
               type='submit'
               size='icon'
@@ -856,7 +880,7 @@ export function ReviewQueuePanel({
                   );
                   return (
                     <Fragment key={record.id}>
-                      <TableRow>
+                      <TableRow data-review-id={record.id}>
                         {supportsBatchSelection && (
                           <TableCell>
                             <Checkbox
@@ -879,6 +903,7 @@ export function ReviewQueuePanel({
                                 id: 'pages.review.reference.paths',
                                 defaultMessage: 'Relation paths',
                               })} ${record.name}`}
+                              aria-expanded={expanded}
                               onClick={() => void toggleExpand(record)}
                             >
                               <ChevronDown
@@ -1213,7 +1238,7 @@ export function ReviewQueuePanel({
                       </TableRow>
 
                       {expanded && (
-                        <TableRow>
+                        <TableRow data-review-expansion={record.id}>
                           <TableCell
                             colSpan={
                               (supportsBatchSelection ? 1 : 0) +

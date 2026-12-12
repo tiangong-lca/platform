@@ -442,7 +442,9 @@ export function WelcomePage() {
             )}
           </p>
           {teamsLoading ? (
-            <Skeleton className='h-36 w-full' />
+            <div aria-live='polite' aria-busy='true'>
+              <Skeleton className='h-36 w-full' />
+            </div>
           ) : teamsError ? (
             <div role='alert' className='flex flex-col items-center gap-3 py-6 text-sm'>
               <span className='text-destructive'>
@@ -479,7 +481,7 @@ export function WelcomePage() {
                       setDataModalOpen(false);
                       navigate(`/tgdata/models?tid=${team.id}`);
                     }}
-                    className='bg-card hover:border-primary flex flex-col gap-2 rounded-lg border p-4 text-left transition-colors'
+                    className='bg-card hover:border-primary flex min-w-0 flex-col gap-2 rounded-lg border p-4 text-left wrap-anywhere transition-colors'
                   >
                     {logoUrl && (
                       <img src={logoUrl} alt={title} className='h-12 w-full object-contain' />

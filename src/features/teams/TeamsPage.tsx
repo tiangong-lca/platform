@@ -72,8 +72,10 @@ export function TeamsPage() {
 
   const [loadingInfo, setLoadingInfo] = useState(false);
   const [savingInfo, setSavingInfo] = useState(false);
-  const [title, setTitle] = useState<MultiLangEntry[]>(emptyRequiredTeamText);
-  const [description, setDescription] = useState<MultiLangEntry[]>(emptyRequiredTeamText);
+  const [title, setTitle] = useState<MultiLangEntry[]>(() => emptyRequiredTeamText(intl.locale));
+  const [description, setDescription] = useState<MultiLangEntry[]>(() =>
+    emptyRequiredTeamText(intl.locale),
+  );
   const [isPublic, setIsPublic] = useState(false);
   const [rank, setRank] = useState(-1);
   const [lightLogo, setLightLogo] = useState<TeamLogoSlotValue>(EMPTY_LOGO_SLOT);
@@ -482,6 +484,14 @@ export function TeamsPage() {
   if (effectiveMode === 'noTeam') {
     return (
       <div className='mx-auto flex max-w-2xl flex-col gap-6 py-8'>
+        <header className='space-y-4'>
+          <h1 className='font-heading text-2xl font-semibold tracking-tight'>
+            <FormattedMessage id='menu.account.team' defaultMessage='My Team' />
+          </h1>
+          <h2 className='text-base font-semibold'>
+            <FormattedMessage id='pages.team.tabs.info' defaultMessage='Team Information' />
+          </h2>
+        </header>
         <Card>
           <CardHeader className='items-center text-center'>
             <div className='bg-primary/10 text-primary mb-2 flex size-12 items-center justify-center rounded-full'>

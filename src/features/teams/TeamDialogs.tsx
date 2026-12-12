@@ -5,6 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
 import { DataTable } from '@/components/shared/DataTable';
+import { getDefaultLanguagesForLocale } from '@/components/LangTextItem/defaults';
 import { MultiLangField, type MultiLangEntry } from '@/components/shared/MultiLangField';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -72,8 +73,8 @@ const TEAM_INVITE_ERROR_MESSAGES: Record<string, { id: string; defaultMessage: s
   },
 };
 
-export function emptyRequiredTeamText(): MultiLangEntry[] {
-  return REQUIRED_CONTENT_LANGUAGES.map((lang) => ({
+export function emptyRequiredTeamText(locale?: string): MultiLangEntry[] {
+  return getDefaultLanguagesForLocale(locale).map((lang) => ({
     '@xml:lang': lang,
     '#text': '',
   }));

@@ -662,6 +662,8 @@ describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => 
       </AppIntlProvider>,
     );
     expect(await screen.findByText('You are not in any team')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'My Team', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Team Information', level: 2 })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Join Team/i }));
     expect(await screen.findByText('All Teams')).toBeInTheDocument();
     await user.keyboard('{Escape}');

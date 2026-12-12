@@ -139,7 +139,9 @@ test('Every registry locale keeps the team layout operable across responsive the
           await expect(themeToggle).toBeVisible();
           await expect(themeToggle).toBeEnabled();
 
-          const form = page.locator('form.team-info-form');
+          const form = page
+            .locator('form')
+            .filter({ has: page.locator('[id^="team-info-title-"]') });
           await expect(form).toBeVisible();
           const longSectionTitle = page.getByText(
             getLocaleMessage(locale, 'pages.team.info.section.visibility'),
@@ -160,12 +162,18 @@ test('Every registry locale keeps the team layout operable across responsive the
 
           switch (scenario.status) {
             case 'native': {
-              const title = form.locator('.team-lang-field').filter({
+              const title = form.locator('[data-slot="multi-lang-field"]').filter({
                 hasText: getLocaleMessage(locale, 'pages.team.info.title'),
               });
-              const rows = title.locator('.lang-text-item-row');
+              await title
+                .getByRole('button', {
+                  name: getLocaleMessage(locale, 'pages.lang.showAll'),
+                  exact: true,
+                })
+                .click();
+              const rows = title.locator('[data-content-language]');
               const languageRow = (language: string) =>
-                title.locator(`.lang-text-item-row[data-content-language="${language}"]`);
+                title.locator(`[data-content-language="${language}"]`);
               const defaults = new Set([scenario.contentLanguage, CANONICAL_CONTENT_LANGUAGE]);
               await expect(rows).toHaveCount(defaults.size);
               for (const language of defaults) {
@@ -173,7 +181,7 @@ test('Every registry locale keeps the team layout operable across responsive the
               }
 
               let editedLanguage = scenario.contentLanguage;
-              const editedSelector = () => languageRow(editedLanguage).getByRole('combobox');
+              const editedSelector = () => languageRow(editedLanguage).locator('[role="combobox"]');
               await expectElementInsideViewport(editedSelector(), viewport.width, viewport.height);
               const options = getAuthoringLanguageOptions();
               for (const { value, label } of [
@@ -216,7 +224,7 @@ test('Every registry locale keeps the team layout operable across responsive the
             case 'declared-fallback': {
               // A future UI locale may read a declared fallback, but this test
               // must not exercise that locale as native content authoring.
-              const firstLanguageSelector = form.getByRole('combobox').first();
+              const firstLanguageSelector = form.locator('[role="combobox"]').first();
               await expectElementInsideViewport(
                 firstLanguageSelector,
                 viewport.width,
@@ -244,7 +252,7 @@ test('Every registry locale keeps the team layout operable across responsive the
           }
 
           const renderedSurfaceColor = await form
-            .locator('.team-info-card')
+            .locator('[data-slot="card"]')
             .first()
             .evaluate((element) => getComputedStyle(element).backgroundColor);
           return renderedSurfaceColor;
@@ -285,7 +293,7 @@ test('Every registry locale keeps the team layout operable across responsive the
       .toBeGreaterThan(0);
   });
 
-  await test.step('mobile ProLayout actions stay aligned and keyboard-operable', async () => {
+  await test.step('mobile navigation actions stay aligned and work with pointer and keyboard', async () => {
     await withMobileNavigationDiagnostics(page, async () => {
       const header = page.getByTestId('pro-layout-global-header');
       const menuButton = header.locator('.tg-pro-layout-mobile-menu-action');
@@ -320,11 +328,11 @@ test('Every registry locale keeps the team layout operable across responsive the
       await page.keyboard.press('Escape');
       await expect(navigationDialog).toBeHidden();
 
-      await avatarButton.hover();
+      await avatarButton.click();
       const avatarMenu = page.getByRole('menu').filter({ visible: true });
       await expect(avatarMenu).toHaveCount(1);
       await expect.poll(() => avatarMenu.getByRole('menuitem').count()).toBeGreaterThan(0);
-      await page.mouse.move(0, 0);
+      await page.keyboard.press('Escape');
       await expect(avatarMenu).toBeHidden();
 
       await avatarButton.press('Enter');

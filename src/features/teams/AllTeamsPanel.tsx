@@ -91,6 +91,7 @@ function SortableTeamRow({
   return (
     <TableRow
       ref={setNodeRef}
+      data-team-id={team.id}
       style={{
         transform: CSS.Transform.toString(transform),
         transition,
@@ -102,6 +103,7 @@ function SortableTeamRow({
           {manageMode && (
             <button
               type='button'
+              data-slot='team-rank-handle'
               className='text-muted-foreground hover:text-foreground cursor-grab'
               aria-label={`${intl.formatMessage({
                 id: 'component.allTeams.table.rank',
@@ -306,7 +308,14 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
   const columnCount = manageMode ? 5 : 4;
 
   return (
-    <div className='flex flex-col gap-3'>
+    <div
+      data-slot='all-teams'
+      aria-busy={loading}
+      className={cn(
+        'flex min-h-0 min-w-0 flex-col gap-3',
+        !manageMode && 'max-h-[calc(85dvh-5rem)] gap-2',
+      )}
+    >
       {!manageMode && (
         <p className='text-muted-foreground text-xs'>
           <FormattedMessage
@@ -316,7 +325,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
         </p>
       )}
 
-      <div className='flex flex-wrap items-center justify-between gap-2'>
+      <div data-slot='list-toolbar' className='flex flex-wrap items-center justify-between gap-2'>
         <div className='relative flex w-full max-w-md items-center gap-1.5'>
           <div className='relative flex-1'>
             <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
@@ -388,7 +397,12 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
         </div>
       </div>
 
-      <div className='border-border bg-card overflow-hidden rounded-lg border'>
+      <div
+        className={cn(
+          'border-border bg-card min-w-0 overflow-hidden rounded-lg border',
+          !manageMode && 'min-h-[4.5rem] flex-1 [&>[data-slot=table-container]]:h-full',
+        )}
+      >
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={rows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
             <Table className='min-w-[52rem] table-fixed'>
@@ -486,7 +500,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
         </DndContext>
       </div>
 
-      <div className='flex items-center justify-between text-sm'>
+      <div data-slot='list-pagination' className='flex items-center justify-between text-sm'>
         <span className='text-muted-foreground tabular-nums'>{`${total} · ${page} / ${totalPages}`}</span>
         <div className='flex items-center gap-2'>
           <Button
