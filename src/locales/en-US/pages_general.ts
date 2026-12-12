@@ -1,4 +1,6 @@
 export default {
+  'pages.table.fullscreen': 'Fullscreen',
+  'pages.table.fullscreenFailed': 'Fullscreen is unavailable in this browser.',
   'pages.table.displayOptions': 'Table settings',
   'pages.table.widthHint': 'Choose columns and adjust their width. The name fills the remaining space.',
   'pages.table.columnWidth': 'Column width',

@@ -161,7 +161,7 @@ export function ProcessAnalysisPage() {
   const [activeTab, setActiveTab] = useState<'profile' | 'compare' | 'grouped' | 'path'>('profile');
   const [searchKeyword, setSearchKeyword] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(50);
   const [classification, setClassification] = useState<TaxonomySelection>({
     ids: [],
     values: [],
@@ -325,6 +325,7 @@ export function ProcessAnalysisPage() {
                 classification: [
                   {
                     scope: 'classification' as const,
+                    path: classification.ids,
                     code: classification.ids[classification.ids.length - 1],
                   },
                 ],
@@ -905,9 +906,12 @@ export function ProcessAnalysisPage() {
               { selectedCount: selectedProcessIds.length, totalCount: knownOptions.length },
             )}
           </p>
-          <div className='flex flex-wrap items-center justify-between gap-2'>
+          <div
+            data-slot='analysis-toolbar'
+            className='flex flex-wrap items-center justify-between gap-2'
+          >
             <Input
-              className='max-w-sm'
+              className='min-w-[min(100%,12rem)] flex-1'
               aria-label={intl.formatMessage({
                 id: 'pages.process.lca.page.processes.searchLabel',
                 defaultMessage: 'Process search',
@@ -924,6 +928,7 @@ export function ProcessAnalysisPage() {
             />
             <div className='flex flex-wrap items-center gap-2'>
               <TaxonomyCascader
+                clearRequiresConfirmation
                 options={taxonomyOptions}
                 value={classification}
                 onChange={(next) => {

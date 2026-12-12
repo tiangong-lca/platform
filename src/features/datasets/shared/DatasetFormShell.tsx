@@ -9,11 +9,13 @@ import {
   Maximize2,
   Pencil,
   Send,
+  X,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
+import { CatalogPreviewContext } from './CatalogPreview';
 import { useUnsavedChangesGuard } from '@/app/useUnsavedChangesGuard';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
@@ -419,6 +421,7 @@ export function DatasetViewShell({
   onOpenFullPage,
 }: DatasetViewShellProps) {
   const intl = useIntl();
+  const docked = useContext(CatalogPreviewContext);
   const [copied, setCopied] = useState(false);
 
   const handleExport = () => {
@@ -543,6 +546,35 @@ export function DatasetViewShell({
         </div>
         <div className='max-w-5xl'>{tabsBody}</div>
       </div>
+    );
+  }
+
+  if (open && docked) {
+    return (
+      <section
+        data-slot='dataset-preview'
+        className='border-border bg-card flex w-[min(38%,56rem)] min-w-0 flex-col rounded-xl border shadow-xs'
+      >
+        <div className='border-border flex flex-wrap items-start justify-between gap-2 border-b p-4'>
+          <div className='min-w-0'>
+            <h2 className='text-lg font-semibold'>{title}</h2>
+            {metaStrip}
+          </div>
+          <div className='flex items-center gap-2'>
+            {actionControls}
+            <Button
+              type='button'
+              size='icon-sm'
+              variant='ghost'
+              aria-label={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+              onClick={() => onOpenChange(false)}
+            >
+              <X />
+            </Button>
+          </div>
+        </div>
+        <div className='min-h-0 flex-1 overflow-auto p-4'>{tabsBody}</div>
+      </section>
     );
   }
 

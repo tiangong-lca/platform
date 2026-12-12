@@ -1,4 +1,6 @@
 export default {
+  'pages.table.fullscreen': 'Plein écran',
+  'pages.table.fullscreenFailed': 'Le mode plein écran n’est pas disponible dans ce navigateur.',
   'pages.table.displayOptions': 'Paramètres du tableau',
   'pages.table.widthHint': 'Choisissez les colonnes et réglez leur largeur. Le nom occupe l’espace restant.',
   'pages.table.columnWidth': 'Largeur de colonne',

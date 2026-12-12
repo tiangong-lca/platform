@@ -221,7 +221,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     ]);
     mocks.listProcessesForLcaAnalysis.mockResolvedValue({
       data: sampleProcesses,
-      total: 40,
+      total: 140,
       success: true,
     });
     mocks.loadImpactOptions.mockResolvedValue([
@@ -519,7 +519,11 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
   it('keeps exact selected processes across pages and sends strict solver requests', async () => {
     const user = userEvent.setup();
     mocks.listProcessesForLcaAnalysis.mockImplementation(({ current }: { current: number }) =>
-      Promise.resolve({ success: true, total: 40, data: [sampleProcesses[current === 1 ? 0 : 1]] }),
+      Promise.resolve({
+        success: true,
+        total: 140,
+        data: [sampleProcesses[current === 1 ? 0 : 1]],
+      }),
     );
     mocks.queryLcaResults.mockResolvedValue({ data: { values: { p1: 12, p2: 3 } }, meta: {} });
     wrap();
@@ -624,7 +628,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
       expect(mocks.listProcessesForLcaAnalysis).toHaveBeenLastCalledWith(
         expect.objectContaining({
           current: 1,
-          classification: [{ scope: 'classification', code: 'A' }],
+          classification: [{ scope: 'classification', code: 'A', path: ['A'] }],
         }),
         'en',
         'public_plus_owner_draft',
@@ -632,9 +636,9 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
       ),
     );
     await user.click(screen.getByRole('combobox', { name: 'Results per page' }));
-    await user.click(await screen.findByRole('option', { name: /^50$/ }));
+    await user.click(await screen.findByRole('option', { name: /^20$/ }));
     expect(mocks.listProcessesForLcaAnalysis).toHaveBeenLastCalledWith(
-      expect.objectContaining({ current: 1, pageSize: 50 }),
+      expect.objectContaining({ current: 1, pageSize: 20 }),
       'en',
       'public_plus_owner_draft',
       '',

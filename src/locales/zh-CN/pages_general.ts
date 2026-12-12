@@ -1,4 +1,6 @@
 export default {
+  'pages.table.fullscreen': '全屏',
+  'pages.table.fullscreenFailed': '当前浏览器无法使用全屏模式。',
   'pages.table.displayOptions': '表格设置',
   'pages.table.widthHint': '选择要显示的列并调整宽度。名称列自动填满剩余空间。',
   'pages.table.columnWidth': '列宽',

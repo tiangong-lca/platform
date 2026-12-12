@@ -6,6 +6,8 @@ import {
   Eye,
   History,
   MoreHorizontal,
+  Maximize2,
+  Minimize2,
   Pencil,
   Plus,
   Trash2,
@@ -72,6 +74,7 @@ import { getTeamById } from '@/services/teams/api';
 import type { TeamTable } from '@/services/teams/data';
 import { submitTidasPackageExportTask } from '@/services/tidasPackage/taskCenter';
 
+import { CatalogPreview } from './CatalogPreview';
 import { DatasetImportDialog } from './DatasetImportDialog';
 import { formatDateCell } from './datasetFormUtils';
 import { loadClassificationTaxonomy, WORKFLOW_STATUS_OPTIONS } from './datasetOptions';
@@ -252,6 +255,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   useEffect(() => {
     if (deepLinkId && deepLinkVersion) {
       if (dataSource === 'my' && deepLinkMode === 'edit') {
+        setViewTarget(null);
         setFormState({
           action: 'edit',
           id: deepLinkId,
@@ -259,6 +263,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
           required: deepLinkRequired,
         });
       } else {
+        setFormState(null);
         setViewTarget({ id: deepLinkId, version: deepLinkVersion });
       }
     }
@@ -267,7 +272,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   const classificationFilters: DatasetClassificationFilterValue[] = useMemo(() => {
     const code = classificationSel.ids[classificationSel.ids.length - 1];
     if (!code) return [];
-    return [{ scope: 'classification', code }];
+    return [{ scope: 'classification', code, path: classificationSel.ids }];
   }, [classificationSel.ids]);
 
   const parsedStateCode = workflowStatus === 'all' ? undefined : Number(workflowStatus);
@@ -310,7 +315,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   const { rows, total, loading, failed, reload: loadRows } = useDatasetPage(fetchPage);
 
   const handleSearch = (keyword: string) => {
-    if (draftMode === 'reference' && keyword && !getReferenceLookupUuid(keyword)) {
+    if (draftMode === 'reference' && !getReferenceLookupUuid(keyword)) {
       showInvalidReferenceLookupUuidMessage(intl);
       return;
     }
@@ -520,6 +525,25 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     });
   }, [columns, dataSource, domainTitle, intl, page, pageSize, triggerForm, triggerView]);
 
+  const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
+  useEffect(() => {
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      toast.error(
+        intl.formatMessage({
+          id: 'pages.table.fullscreenFailed',
+          defaultMessage: 'Fullscreen is unavailable in this browser.',
+        }),
+      );
+    }
+  };
   const preferences = useCatalogPreferences(tableName);
   const visibleColumns = useMemo(
     () => adjustCatalogColumns(tableColumns, preferences.prefs),
@@ -561,133 +585,164 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
           {domainSubtitle && <p className='text-muted-foreground text-xs'>{domainSubtitle}</p>}
         </div>
 
-        {(headerActions || dataSource === 'my') && (
-          <div className='flex flex-wrap items-center gap-2'>
-            {headerActions}
-            {dataSource === 'my' && (
-              <>
-                <DatasetImportDialog
-                  onImport={(items) => triggerForm({ action: 'create', importData: items })}
-                />
-                <Button onClick={() => triggerForm({ action: 'create' })}>
-                  <Plus className='size-4' />
-                  <FormattedMessage id='pages.button.create' defaultMessage='Create' />
-                </Button>
-              </>
-            )}
-          </div>
-        )}
+        <div className='flex flex-wrap items-center gap-2'>
+          {document.fullscreenEnabled && (
+            <Button
+              type='button'
+              className='hidden sm:inline-flex'
+              variant='outline'
+              size='icon'
+              aria-pressed={fullscreen}
+              aria-label={intl.formatMessage({
+                id: 'pages.table.fullscreen',
+                defaultMessage: 'Fullscreen',
+              })}
+              onClick={toggleFullscreen}
+            >
+              {fullscreen ? <Minimize2 /> : <Maximize2 />}
+            </Button>
+          )}
+          {headerActions}
+          {dataSource === 'my' && (
+            <>
+              <DatasetImportDialog
+                onImport={(items) => triggerForm({ action: 'create', importData: items })}
+              />
+              <Button onClick={() => triggerForm({ action: 'create' })}>
+                <Plus className='size-4' />
+                <FormattedMessage id='pages.button.create' defaultMessage='Create' />
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
-      <div className='bg-card border-border flex min-h-0 flex-1 flex-col rounded-xl border p-3 shadow-xs sm:p-4'>
-        <DataTable
-          columns={visibleColumns}
-          className='min-h-0 flex-1 [&>[data-slot=table-frame]]:flex-1'
-          toolbarEnd={<CatalogDisplayOptions {...preferences} />}
-          tableLayout='fixed'
-          tableClassName={
-            preferences.prefs.compact ? `${tableClassName ?? ''} [&_tbody_td]:py-1` : tableClassName
-          }
-          data={rows}
-          total={total}
-          page={page}
-          pageSize={pageSize}
-          loading={loading}
-          failed={failed}
-          pageSizeOptions={[20, 50, 100]}
-          sort={sort}
-          sortableColumns={sortableColumns}
-          onSortChange={(nextSort) => {
-            setSort(nextSort);
-            setPage(1);
-          }}
-          onPageChange={(nextPage, nextSize) => {
-            setPage(nextPage);
-            setPageSize(nextSize);
-          }}
-          searchPlaceholder={searchPlaceholder}
-          searchValue={submitted.keyword}
-          searchAddonStart={
-            <Select
-              value={draftMode}
-              onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}
-            >
-              <SelectTrigger
-                className='h-9 w-auto min-w-[7rem] max-w-[10rem] shrink-0 2xl:max-w-[14rem]'
-                aria-label={intl.formatMessage({
-                  id: 'pages.search.mode',
-                  defaultMessage: 'Search mode',
-                })}
+      <div className='flex min-h-0 flex-1 gap-4'>
+        <div className='bg-card border-border flex min-w-0 min-h-0 flex-1 flex-col rounded-xl border p-3 shadow-xs sm:p-4'>
+          <DataTable
+            columns={visibleColumns}
+            className='min-h-0 flex-1 [&>[data-slot=table-frame]]:flex-1'
+            toolbarEnd={<CatalogDisplayOptions {...preferences} />}
+            tableLayout='fixed'
+            tableClassName={
+              preferences.prefs.compact
+                ? `${tableClassName ?? ''} [&_tbody_td]:py-1`
+                : tableClassName
+            }
+            data={rows}
+            selectedRowKeys={viewTarget ? [`${viewTarget.id}:${viewTarget.version}`] : []}
+            total={total}
+            page={page}
+            pageSize={pageSize}
+            loading={loading}
+            failed={failed}
+            pageSizeOptions={[20, 50, 100]}
+            sort={sort}
+            sortableColumns={sortableColumns}
+            onSortChange={(nextSort) => {
+              setSort(nextSort);
+              setPage(1);
+            }}
+            onPageChange={(nextPage, nextSize) => {
+              setPage(nextPage);
+              setPageSize(nextSize);
+            }}
+            searchPlaceholder={searchPlaceholder}
+            searchValue={submitted.keyword}
+            searchAddonStart={
+              <Select
+                value={draftMode}
+                onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='normal'>
-                  <FormattedMessage id='pages.search.fullText' defaultMessage='Full-text search' />
-                </SelectItem>
-                <SelectItem value='smart'>
-                  <FormattedMessage id='pages.search.openAI' defaultMessage='AI Recommendation' />
-                </SelectItem>
-                <SelectItem value='reference'>
-                  <FormattedMessage
-                    id='pages.search.referenceLookup'
-                    defaultMessage='Reference Lookup'
-                  />
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          }
-          onSearch={handleSearch}
-          onRefresh={() => void loadRows()}
-          onRowClick={(row) => triggerView({ id: row.id, version: row.version })}
-          getRowId={(row) => `${row.id}:${row.version}`}
-          toolbarStart={
-            <div className='flex min-w-0 max-w-full flex-wrap items-center gap-2'>
-              <TaxonomyCascader
-                options={taxonomyOptions}
-                value={classificationSel}
-                onChange={(next) => {
-                  setClassificationSel(next);
-                  setPage(1);
-                }}
-                placeholder={intl.formatMessage({
-                  id: 'pages.table.title.classification',
-                  defaultMessage: 'Classification',
-                })}
-                className='w-32 2xl:w-44'
-              />
-
-              {extraFilter}
-
-              {dataSource === 'my' && (
-                <Select
-                  value={workflowStatus}
-                  onValueChange={(val) => {
-                    setWorkflowStatus(val);
+                <SelectTrigger
+                  className='h-9 w-auto min-w-[7rem] max-w-[10rem] shrink-0 2xl:max-w-[14rem]'
+                  aria-label={intl.formatMessage({
+                    id: 'pages.search.mode',
+                    defaultMessage: 'Search mode',
+                  })}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='normal'>
+                    <FormattedMessage
+                      id='pages.search.fullText'
+                      defaultMessage='Full-text search'
+                    />
+                  </SelectItem>
+                  <SelectItem value='smart'>
+                    <FormattedMessage id='pages.search.openAI' defaultMessage='AI Recommendation' />
+                  </SelectItem>
+                  <SelectItem value='reference'>
+                    <FormattedMessage
+                      id='pages.search.referenceLookup'
+                      defaultMessage='Reference Lookup'
+                    />
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            }
+            onSearch={handleSearch}
+            onRefresh={() => void loadRows()}
+            onRowClick={(row) => triggerView({ id: row.id, version: row.version })}
+            getRowId={(row) => `${row.id}:${row.version}`}
+            toolbarStart={
+              <div className='flex min-w-0 max-w-full flex-wrap items-center gap-2'>
+                <TaxonomyCascader
+                  clearRequiresConfirmation
+                  options={taxonomyOptions}
+                  value={classificationSel}
+                  onChange={(next) => {
+                    setClassificationSel(next);
                     setPage(1);
                   }}
-                >
-                  <SelectTrigger
-                    className='h-9 w-auto min-w-[8.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[16rem]'
-                    aria-label={intl.formatMessage({
-                      id: 'pages.table.filter.all.workflowStatus',
-                      defaultMessage: 'All workflow statuses',
-                    })}
+                  placeholder={intl.formatMessage({
+                    id: 'pages.table.title.classification',
+                    defaultMessage: 'Classification',
+                  })}
+                  className='w-32 2xl:w-44'
+                />
+
+                {extraFilter}
+
+                {dataSource === 'my' && (
+                  <Select
+                    value={workflowStatus}
+                    onValueChange={(val) => {
+                      setWorkflowStatus(val);
+                      setPage(1);
+                    }}
                   >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {WORKFLOW_STATUS_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-          }
-        />
+                    <SelectTrigger
+                      className='h-9 w-auto min-w-[8.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[16rem]'
+                      aria-label={intl.formatMessage({
+                        id: 'pages.table.filter.all.workflowStatus',
+                        defaultMessage: 'All workflow statuses',
+                      })}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {WORKFLOW_STATUS_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+            }
+          />
+        </div>
+
+        <CatalogPreview key={viewTarget && `${viewTarget.id}:${viewTarget.version}`}>
+          {' '}
+          {renderViewSheet({
+            target: viewTarget,
+            onClose: () => setViewTarget(null),
+          })}
+        </CatalogPreview>
       </div>
 
       {renderFormSheet({
@@ -697,11 +752,6 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
           setFormState(null);
           void loadRows();
         },
-      })}
-
-      {renderViewSheet({
-        target: viewTarget,
-        onClose: () => setViewTarget(null),
       })}
 
       <AllVersionsSheet

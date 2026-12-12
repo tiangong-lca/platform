@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -978,6 +978,103 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     expect(onClosePicker).toHaveBeenCalled();
   });
 
+  it('keeps a wide catalog interactive and offers full screen and compact rows', async () => {
+    const user = userEvent.setup();
+    const original = window.matchMedia;
+    let resize!: () => void;
+    let matches = true;
+    vi.stubGlobal('matchMedia', (query: string) =>
+      query === '(min-width: 120rem)'
+        ? ({
+            ...original(query),
+            get matches() {
+              return matches;
+            },
+            addEventListener: (_event: string, cb: () => void) => {
+              resize = cb;
+            },
+            removeEventListener: vi.fn(),
+          } as unknown as MediaQueryList)
+        : original(query),
+    );
+    const doc = document as unknown as Record<string, unknown>;
+    const root = document.documentElement as unknown as Record<string, unknown>;
+    const notify = () => document.dispatchEvent(new Event('fullscreenchange'));
+    const enter = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('not available'))
+      .mockImplementation(() => {
+        doc.fullscreenElement = document.documentElement;
+        notify();
+      });
+    const exit = vi.fn().mockImplementation(() => {
+      doc.fullscreenElement = null;
+      notify();
+    });
+    Object.assign(doc, { fullscreenEnabled: true, exitFullscreen: exit });
+    root.requestFullscreen = enter;
+    try {
+      const rows = vi
+        .fn()
+        .mockResolvedValue({ data: [{ id: VALID_UUID, version: '01.00.000', name: 'Example' }] });
+      render(
+        wrap(
+          <DatasetListWorkbench
+            tableName='contacts'
+            rootRefType='contact data set'
+            classificationCategory='Contact'
+            allVersionsColumnsSql='id'
+            domainTitle='Contacts'
+            columns={[{ accessorKey: 'name' }]}
+            fetchRows={rows}
+            loadDetailForContribute={vi.fn()}
+            deleteDataset={vi.fn()}
+            renderFormSheet={() => null}
+            renderViewSheet={({ target, onClose }) => (
+              <DatasetViewShell
+                open={Boolean(target)}
+                title='Preview'
+                tabs={[]}
+                id={target?.id}
+                activeTab='base'
+                onTabChange={vi.fn()}
+                onOpenChange={onClose}
+              />
+            )}
+          />,
+          '/exampledata/contacts',
+        ),
+      );
+      expect(await screen.findByText('Example Data')).toBeVisible();
+      await user.click(await screen.findByText('Example'));
+      expect(document.querySelector('[data-slot="dataset-preview"]')).toHaveTextContent(VALID_UUID);
+      await user.click(screen.getByRole('button', { name: 'Close' }));
+      expect(document.querySelector('[data-slot="dataset-preview"]')).toBeNull();
+      await user.click(screen.getByText('Example'));
+      matches = false;
+      act(() => resize());
+      expect(await screen.findByRole('dialog')).toHaveTextContent(VALID_UUID);
+      await user.keyboard('{Escape}');
+      const fullscreen = screen.getByRole('button', { name: 'Fullscreen' });
+      await user.click(fullscreen);
+      expect(mocks.toastError).toHaveBeenCalledWith('Fullscreen is unavailable in this browser.');
+      await user.click(fullscreen);
+      expect(fullscreen).toHaveAttribute('aria-pressed', 'true');
+      await user.click(fullscreen);
+      expect(exit).toHaveBeenCalledOnce();
+      await user.click(screen.getByRole('button', { name: 'Table settings' }));
+      await user.click(screen.getByRole('checkbox', { name: 'Compact rows' }));
+      expect(document.querySelector('table')?.className).toContain('py-1');
+      await user.click(screen.getByRole('button', { name: 'Reset' }));
+    } finally {
+      vi.unstubAllGlobals();
+      localStorage.removeItem('catalog.layout.contacts');
+      delete doc.fullscreenElement;
+      delete doc.fullscreenEnabled;
+      delete doc.exitFullscreen;
+      delete root.requestFullscreen;
+    }
+  });
   it('exercises DatasetListWorkbench across list, filters, actions, deep links, versions, contribute, and delete', async () => {
     const user = userEvent.setup();
     const fetchRows = vi.fn().mockResolvedValue({

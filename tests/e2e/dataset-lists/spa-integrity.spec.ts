@@ -35,14 +35,14 @@ test('comparison uses both pages and never relabels a previous result', async ({
   await page.getByRole('button', { name: '清空选择' }).click();
   await table.getByRole('checkbox').nth(1).click();
   await page.getByRole('button', { name: '下一页' }).click();
-  await expect(table.locator('tbody tr').first()).toContainText('021');
+  await expect(table.locator('tbody tr').first()).toContainText('051');
   await table.getByRole('checkbox').first().click();
   const panel = page.getByRole('tabpanel');
   const indicator = panel.getByRole('combobox').first();
   await expect(indicator).toContainText('CTUh');
   await panel.getByRole('button', { name: '开始分析' }).click();
   await expect(panel.getByText('绝对值总量')).toBeVisible();
-  expect(queries).toEqual([[datasetRow('process', 1).id, datasetRow('process', 20).id]]);
+  expect(queries).toEqual([[datasetRow('process', 1).id, datasetRow('process', 50).id]]);
   await expect(panel).toContainText(/12\s*CTUh/);
   await indicator.click();
   await page
@@ -170,4 +170,33 @@ test('a failed catalog query cannot leave unrelated results visible', async ({ p
   await page.getByRole('button', { name: '重试' }).click();
   await expect(page.locator('tbody tr')).toHaveCount(50);
   await expect(search).toHaveValue('风力发电');
+});
+
+test('4K preview keeps the catalog usable and follows the selected version', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 3840, height: 2160 });
+  await page.goto('/#/tgdata/processes');
+  const rows = page.locator('[data-slot=data-table]').first().locator('tbody tr[data-row-key]');
+  await expect(rows).toHaveCount(50);
+  const pager = page.locator('[data-slot=table-pagination]').first();
+  await expect(pager).toBeInViewport({ ratio: 1 });
+  const first = datasetRow('process', 0);
+  const second = datasetRow('process', 1);
+  await rows.first().getByRole('button', { name: '查看', exact: true }).click();
+  const preview = page.locator('[data-slot=dataset-preview]');
+  await expect(preview).toContainText(first.id);
+  await rows.nth(1).getByRole('button', { name: '查看', exact: true }).click();
+  await expect(preview).toContainText(second.id);
+  await expect(preview).toContainText(second.version);
+  await expect(preview).not.toContainText(first.id);
+  await expect(pager).toBeInViewport({ ratio: 1 });
+  await expect(rows.nth(1)).toHaveAttribute('data-state', 'selected');
+  await expect(page.locator('main')).not.toContainText('Loading...');
+  await page.screenshot({ path: testInfo.outputPath('wide-process-preview.png') });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(page.getByRole('dialog')).toContainText(second.id);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(pager).toBeInViewport({ ratio: 1 });
 });

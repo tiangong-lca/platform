@@ -97,7 +97,10 @@ export function TablePagination({
   const intl = useIntl();
   const totalPages = Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
   return (
-    <div className='flex shrink-0 flex-wrap items-center justify-between gap-2 text-sm'>
+    <div
+      data-slot='table-pagination'
+      className='flex shrink-0 flex-wrap items-center justify-between gap-2 text-sm'
+    >
       <span className='text-muted-foreground tabular-nums'>
         {`${total} · ${page} / ${totalPages}`}
       </span>
@@ -274,7 +277,6 @@ export function DataTable<TData>({
 
   const handleSearchClear = () => {
     setDraftSearch('');
-    onSearch?.('');
   };
 
   const handleSortClick = (columnId: string, onSort: (nextSort: DataTableSortState) => void) => {
@@ -311,7 +313,7 @@ export function DataTable<TData>({
           className='flex w-full shrink-0 flex-wrap items-center gap-2'
         >
           {onSearch && (
-            <div className='flex w-full min-w-0 max-w-full flex-wrap items-center gap-1.5 sm:w-auto sm:min-w-[24rem] sm:flex-1 sm:flex-nowrap'>
+            <div className='flex w-full min-w-0 max-w-full flex-wrap items-center gap-1.5 sm:w-auto sm:min-w-[21rem] sm:flex-1 sm:flex-nowrap'>
               {searchAddonStart}
               <div className='flex min-w-[min(100%,13rem)] flex-1 items-center'>
                 <div className='relative min-w-0 flex-1'>
@@ -518,6 +520,7 @@ export function DataTable<TData>({
                   return (
                     <TableRow
                       key={row.id}
+                      data-row-key={row.id}
                       data-state={isSelected ? 'selected' : undefined}
                       className={cn('group', onRowClick && 'cursor-pointer')}
                       onClick={

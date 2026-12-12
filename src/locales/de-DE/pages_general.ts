@@ -1,4 +1,6 @@
 export default {
+  'pages.table.fullscreen': 'Vollbild',
+  'pages.table.fullscreenFailed': 'Der Vollbildmodus ist in diesem Browser nicht verfügbar.',
   'pages.table.displayOptions': 'Tabelleneinstellungen',
   'pages.table.widthHint': 'Spalten auswählen und Breite anpassen. Der Name füllt den übrigen Platz aus.',
   'pages.table.columnWidth': 'Spaltenbreite',
