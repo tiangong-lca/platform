@@ -31,7 +31,11 @@ function classify(event, files) {
   if ((event.pull_request.body || '').includes('tiangong-next-release-automation:v2')) {
     return { mode: 'release', count: files.length };
   }
-  if (files.some(isDependencyPath)) return { mode: 'dependency', count: files.length };
+  // The independent workflow has an event-level path filter. GitHub may
+  // truncate its path list, so do not delegate an oversized change set.
+  if (files.length <= 3000 && files.some(isDependencyPath)) {
+    return { mode: 'dependency', count: files.length };
+  }
   return {
     mode: files.every(isDocumentationPath) ? 'docs' : 'code',
     count: files.length,

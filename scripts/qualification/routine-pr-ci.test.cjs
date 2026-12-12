@@ -57,6 +57,11 @@ test('dependency and workflow paths keep their existing owner, including mixed c
   }
 });
 
+test('a dependency path outside the trigger diff limit cannot suppress routine validation', () => {
+  const paths = Array.from({ length: 3000 }, (_, i) => `src/pages/${i}.tsx`);
+  assert.equal(classify(event(), [...paths, 'pnpm-lock.yaml']).mode, 'code');
+});
+
 test('release marker delegates to its exact independent owner without authorizing release', () => {
   const release = event('<!-- tiangong-next-release-automation:v2 -->');
   assert.equal(classify(release, ['package.json', 'src/app.tsx']).mode, 'release');
