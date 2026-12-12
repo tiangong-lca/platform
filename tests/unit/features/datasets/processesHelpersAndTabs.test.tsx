@@ -194,8 +194,8 @@ describe('processOptions pure models', () => {
     const model = buildLcaProfileModel(rows, 'en', 2);
     expect(model.totalCount).toBe(4);
     expect(model.nonZeroCount).toBe(2);
-    expect(model.topPositiveItem?.key).toBe('m1');
-    expect(model.topNegativeItem?.key).toBe('m2');
+    expect(model.topPositiveItem?.key).toBe('m1@01.00.000');
+    expect(model.topNegativeItem?.key).toBe('m2@01.00.000');
     expect(model.items[0].title).toBe('Alpha Impact');
     expect(model.items[1].title).toBe('Beta Impact');
     expect(model.items[0].normalizedValue).toBe(1);
@@ -204,6 +204,13 @@ describe('processOptions pure models', () => {
     expect(model.items[2].direction).toBe('neutral');
 
     // All-zero rows + missing referenceToLCIAMethodDataSet / key
+    const prior = sampleLciaRow('m1', 'Historical', 2);
+    prior.referenceToLCIAMethodDataSet['@version'] = '00.00.001';
+    expect(buildLcaProfileModel([rows[0], prior], 'en').items.map((item) => item.key)).toEqual([
+      'm1@01.00.000',
+      'm1@00.00.001',
+    ]);
+
     const zeroOnly = buildLcaProfileModel(
       [{ key: undefined as any, referenceToLCIAMethodDataSet: undefined as any, meanAmount: 0 }],
       'en',
@@ -1012,5 +1019,76 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
 
     await user.click(reloadBtn);
     await waitFor(() => expect(screen.getByText(/raw string err/i)).toBeInTheDocument());
+  });
+  it('keeps every published method revision and its frozen metadata independent of the live catalog', async () => {
+    mocks.getLcaMethodMetaMap.mockResolvedValue(
+      new Map([
+        [
+          'method',
+          {
+            version: '01.00.000',
+            description: [{ '@xml:lang': 'en', '#text': 'Live catalog name' }],
+            referenceQuantityDesc: 'live unit',
+          },
+        ],
+      ]),
+    );
+    mocks.queryPublishedLciaResults.mockResolvedValue({
+      error: null,
+      data: {
+        values: [
+          {
+            impact_id: 'method',
+            impact_version: '00.00.001',
+            impact_name: 'Frozen older revision',
+            unit: 'frozen kg',
+            value: 17.5,
+          },
+          {
+            impact_id: 'method',
+            impact_name: 'Historical category without revision',
+            unit: 'legacy kg',
+            value: -2,
+          },
+          {
+            impact_id: 'method',
+            impact_version: '01.00.000',
+            impact_name: 'Frozen current revision category',
+            unit: 'frozen current kg',
+            value: 0,
+          },
+          { impact_id: 'unlabelled-method', impact_name: '', unit: '', value: 0 },
+        ],
+      },
+    });
+    wrap(
+      <ProcessLciaResultsTab
+        lciaResults={[]}
+        lang='en'
+        processId='process'
+        processVersion='01.00.000'
+        dataScope='open_data'
+      />,
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Refresh latest calculated results' }),
+    );
+    await screen.findByText('Frozen current revision category');
+    expect(screen.getByRole('row', { name: /Frozen older revision/ })).toHaveAttribute(
+      'data-row-key',
+      'method@00.00.001',
+    );
+    expect(
+      screen.getByRole('row', { name: /Historical category without revision/ }),
+    ).toHaveAttribute('data-row-key', 'method@');
+    expect(screen.getByRole('row', { name: /Frozen current revision category/ })).toHaveAttribute(
+      'data-row-key',
+      'method@01.00.000',
+    );
+    expect(screen.getByRole('row', { name: /Frozen current revision category/ })).toHaveTextContent(
+      'frozen current kg',
+    );
+    expect(screen.queryByText('Live catalog name')).not.toBeInTheDocument();
+    expect(mocks.getLcaMethodMetaMap).not.toHaveBeenCalled();
   });
 });

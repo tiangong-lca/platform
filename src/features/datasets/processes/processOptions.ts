@@ -753,7 +753,9 @@ export function buildLcaProfileModel(
       const absoluteValue = Math.abs(value);
 
       return {
-        key: key || title,
+        key: row.referenceToLCIAMethodDataSet?.['@version']
+          ? `${key}@${row.referenceToLCIAMethodDataSet['@version']}`
+          : key || title,
         title,
         unit,
         value,

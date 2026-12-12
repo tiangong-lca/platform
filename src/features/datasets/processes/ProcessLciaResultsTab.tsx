@@ -25,6 +25,7 @@ import {
   type LcaAnalysisDataScope,
   type SolverLcaImpactValueRow,
 } from '@/pages/Processes/Components/lcaAnalysisShared';
+import { CANONICAL_CONTENT_LANGUAGE } from '@/services/general/contentLanguageRegistry';
 import { shouldUsePublishedLciaResults } from '@/pages/Processes/Components/publishedLciaResults';
 import { queryPublishedLciaResults } from '@/services/dataProducts';
 import { isLcaFunctionInvokeError, queryLcaResults } from '@/services/lca';
@@ -418,8 +419,25 @@ export function ProcessLciaResultsTab({
           setQueryError(res.error.message);
           return;
         }
-        const metaMap = await getLcaMethodMetaMap(values.map((v) => v.impact_id));
-        setRows(buildMergedLcaRows(lciaResults, values, metaMap));
+        setRows(
+          values.map((value): LCIAResultTable => ({
+            key: `${value.impact_id}@${value.impact_version ?? ''}`,
+            referenceToLCIAMethodDataSet: {
+              '@refObjectId': value.impact_id,
+              '@type': 'lCIA method data set',
+              '@uri': '',
+              '@version': value.impact_version ?? '',
+              'common:shortDescription': [
+                {
+                  '@xml:lang': CANONICAL_CONTENT_LANGUAGE,
+                  '#text': value.impact_name || value.impact_id,
+                },
+              ],
+            },
+            meanAmount: value.value,
+            referenceQuantityDesc: value.unit,
+          })),
+        );
       } else {
         const res = await queryLcaResults({
           scope: LCA_SCOPE,
@@ -547,6 +565,7 @@ export function ProcessLciaResultsTab({
               rows.map((row, idx) => (
                 <TableRow
                   key={`${row.referenceToLCIAMethodDataSet?.['@refObjectId'] ?? row.key}-${idx}`}
+                  data-row-key={`${row.referenceToLCIAMethodDataSet?.['@refObjectId'] || row.key}@${row.referenceToLCIAMethodDataSet?.['@version'] || ''}`}
                 >
                   <TableCell className='text-xs font-medium'>
                     {resolveLangText(
