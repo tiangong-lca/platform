@@ -119,7 +119,7 @@ describe('pnpm package-manager contract', () => {
       'react-dom': '19.3.1',
     });
     expect(packageJson.devDependencies).toMatchObject({
-      '@types/react': '19.3.1',
+      '@types/react': '19.3.3',
       '@types/react-dom': '19.3.0',
       '@umijs/max': '4.7.33',
       '@umijs/max-plugin-openapi': '2.0.3',

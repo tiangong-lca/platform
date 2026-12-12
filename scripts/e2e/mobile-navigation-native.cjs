@@ -658,7 +658,7 @@ async function execute(options, binding) {
     );
     const origin = `http://127.0.0.1:${server.address().port}`;
     const playwright = req('@playwright/test');
-    check(req('@playwright/test/package.json').version === '1.65.0', 'playwright_version_mismatch');
+    check(req('@playwright/test/package.json').version === '1.65.2', 'playwright_version_mismatch');
     const expect = playwright.expect.configure({ timeout: 45000 });
     for (const name of ['chromium']) {
       const runBrowser = async () => {

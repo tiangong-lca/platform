@@ -44,9 +44,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-11
-lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
-lastReviewedNote: 'Platform #1645: Reviewed added validation regressions; checked-in reference baseline and current queue remain unchanged, with per-PR final gate evidence recorded in the PR.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
+lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
 ---
 
 # Testing Execution State
