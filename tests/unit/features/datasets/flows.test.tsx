@@ -247,7 +247,7 @@ describe('Flows Domain', () => {
     mocks.deleteFlows.mockResolvedValue({ error: null });
   });
 
-  it('exercises FlowsPage filters/search, FlowFormSheet (type switch, AI check, properties CRUD), FlowViewSheet, and FlowPickerDialog', async () => {
+  it('filters, searches, and contributes from the Flows catalog', async () => {
     const user = userEvent.setup();
     render(wrap(<FlowsPage />, '/mydata/flows'));
     await waitFor(() => expect(screen.getByText('Carbon dioxide')).toBeInTheDocument());
@@ -286,10 +286,13 @@ describe('Flows Domain', () => {
     await user.click(screen.getByRole('button', { name: 'More actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
+  });
 
+  it('creates a Flow with type changes, an AI check, and property edits', async () => {
+    const user = userEvent.setup();
     const onSaved = vi.fn();
     const onCloseForm = vi.fn();
-    const { rerender, unmount: unmountFlowForm } = render(
+    render(
       wrap(
         <FlowFormSheet
           state={{
@@ -413,8 +416,13 @@ describe('Flows Domain', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocks.createFlows).toHaveBeenCalled());
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  });
 
-    rerender(
+  it('edits, submits for review and creates a new Flow version', async () => {
+    const user = userEvent.setup();
+    const onSaved = vi.fn();
+    const onCloseForm = vi.fn();
+    const { rerender } = render(
       wrap(
         <FlowFormSheet
           state={{ action: 'edit', id: UUID_1, version: '01.01.000' }}
@@ -464,10 +472,13 @@ describe('Flows Domain', () => {
       ),
     );
     await waitFor(() => expect(screen.getByText('Copy Flow')).toBeInTheDocument());
-    unmountFlowForm();
+  });
+
+  it('renders Flow property details across versions and sparse data', async () => {
+    const user = userEvent.setup();
 
     const onCloseView = vi.fn();
-    const { rerender: rerenderFView, unmount: unmountFView } = render(
+    const { rerender: rerenderFView } = render(
       wrap(<FlowViewSheet target={{ id: UUID_1, version: '01.01.000' }} onClose={onCloseView} />),
     );
     await waitFor(() => expect(screen.getByText('View Flow')).toBeInTheDocument());
@@ -498,7 +509,10 @@ describe('Flows Domain', () => {
     );
     await waitFor(() => expect(screen.getByText('View Flow')).toBeInTheDocument());
     await user.click(screen.getByRole('tab', { name: 'Flow property' }));
-    unmountFView();
+  });
+
+  it('selects an exact Flow through each picker search mode', async () => {
+    const user = userEvent.setup();
 
     const onSelect = vi.fn();
     render(wrap(<FlowPickerDialog open onClose={vi.fn()} onSelect={onSelect} />));

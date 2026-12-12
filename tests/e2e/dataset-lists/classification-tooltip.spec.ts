@@ -66,7 +66,7 @@ for (const locale of APP_LOCALES) {
     const queries = await installDatasetListFixture(page);
     await page.setViewportSize({ width: 1366, height: 900 });
     await signInViaUi(page);
-    await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
     await selectAppLocaleThroughUi(page, locale);
     await page.goto('/#/tgdata/processes');
     const root = page.locator('[data-slot="data-table"]').first();

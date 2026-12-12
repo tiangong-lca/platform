@@ -385,7 +385,7 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     v2.unmount();
   });
 
-  it('covers ReviewPage admin workflow (Unassigned, In Progress, Completed, Members, batch, expand, diagnostic)', async () => {
+  it('filters unassigned reviews and manages references, assignment, rejection and diagnostics', async () => {
     const user = userEvent.setup();
     render(
       <AppIntlProvider>
@@ -466,7 +466,16 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     await user.click(screen.getAllByLabelText('Reject')[0]);
     await user.click(screen.getByText('ConfirmMockReject'));
     await waitFor(() => expect(mocks.rejectReviewApi).toHaveBeenCalledTimes(2));
+  });
 
+  it('manages active and completed reviews and reviewer membership', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppIntlProvider>
+        <ReviewPage />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('Process Review 1')).toBeInTheDocument();
     // Switch to In Progress tab -> diagnostic, assign, reject, expand (with eligibility), progress sheet, approve (err + ok), detail view
     await user.click(screen.getByRole('tab', { name: /Review Tasks in Progress/i }));
     expect(await screen.findByText('Process Review 1')).toBeInTheDocument();
