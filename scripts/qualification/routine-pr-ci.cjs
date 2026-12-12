@@ -24,7 +24,16 @@ const isDocumentationPath = (file) =>
 
 function classify(event, files) {
   assert.equal(event.pull_request?.base?.ref, 'dev', 'Only Dev pull requests are eligible');
-  assert.ok(Array.isArray(files) && files.length > 0, 'A nonempty complete diff is required');
+  assert.ok(Array.isArray(files), 'A complete diff is required');
+  if (files.length === 0) {
+    const { head, base } = event.pull_request;
+    assert.ok(
+      head?.ref === 'main' && base.repo?.id && head.repo?.id === base.repo.id,
+      'Only a verified same-repository main backmerge may have an empty diff',
+    );
+    // Keep the entire code gate for a history-only backmerge.
+    return { mode: 'code', count: 0 };
+  }
   assert.ok(files.every((file) => typeof file === 'string' && file.length > 0));
   // This is routing only. Release Readiness independently verifies the marker's
   // exact candidate/lineage; a claimed marker never becomes release proof here.
@@ -54,7 +63,12 @@ function changedFiles(event, cwd = process.cwd()) {
   // Disable rename folding so BOTH the deleted source and added destination
   // participate. NUL separation preserves spaces/newlines without shell parsing.
   const output = git(['diff', '--name-only', '-z', '--no-renames', mergeBase, head, '--']);
-  assert.ok(output.endsWith('\0'), 'Empty or incomplete change list');
+  if (output === '') {
+    const tree = (sha) => git(['rev-parse', sha + '^{tree}']).trim();
+    assert.equal(tree(head), tree(base), 'History-only backmerge must preserve the dev tree');
+    return [];
+  }
+  assert.ok(output.endsWith('\0'), 'Incomplete change list');
   return output.slice(0, -1).split('\0');
 }
 

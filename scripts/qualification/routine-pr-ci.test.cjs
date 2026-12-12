@@ -41,6 +41,17 @@ test('only the explicit prose allowlist takes the cheap documentation route', ()
   assert.throws(() => classify({ pull_request: { base: { ref: 'main' } } }, ['README.md']));
 });
 
+test('only same-repository main history may select the full gate with no changed files', () => {
+  const pr = event();
+  pr.pull_request.base.repo = { id: 101 };
+  pr.pull_request.head = { ref: 'main', repo: { id: 101 } };
+  assert.deepEqual(classify(pr, []), { mode: 'code', count: 0 });
+  pr.pull_request.head.repo.id = 102;
+  assert.throws(() => classify(pr, []), /same-repository/u);
+  pr.pull_request.head = { ref: 'other', repo: { id: 101 } };
+  assert.throws(() => classify(pr, []), /same-repository/u);
+});
+
 test('dependency and workflow paths keep their existing owner, including mixed code PRs', () => {
   const workflow = fs.readFileSync(
     path.join(__dirname, '../../.github/workflows/dependency-pr.yml'),
@@ -130,6 +141,11 @@ test('real complete Git diff handles more than 3000 files, deletion, rename and 
     git('add', '.');
     git('commit', '--quiet', '-m', 'base');
     const common = git('rev-parse', 'HEAD');
+    const history = event();
+    history.pull_request.base.sha = common;
+    git('commit', '--quiet', '--allow-empty', '-m', 'history only');
+    history.pull_request.head = { sha: git('rev-parse', 'HEAD') };
+    assert.deepEqual(changedFiles(history, root), []);
     git('checkout', '--quiet', '-b', 'candidate');
     fs.mkdirSync(path.join(root, 'docs'));
     fs.renameSync(path.join(root, 'src/renamed.ts'), path.join(root, 'docs/renamed.md'));
@@ -144,6 +160,9 @@ test('real complete Git diff handles more than 3000 files, deletion, rename and 
     git('add', '.');
     git('commit', '--quiet', '-m', 'base advances independently');
     const base = git('rev-parse', 'HEAD');
+    git('checkout', '--quiet', history.pull_request.head.sha);
+    history.pull_request.base.sha = base;
+    assert.throws(() => changedFiles(history, root), /preserve the dev tree/u);
     git('checkout', '--quiet', 'candidate');
     const pr = event();
     Object.assign(pr.pull_request.base, { sha: base });
