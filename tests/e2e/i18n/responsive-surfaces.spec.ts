@@ -945,6 +945,41 @@ test('life-cycle model drawer exposes accessible long graph labels and operable 
               page.locator('.tg-fullscreen-spin[aria-busy="true"]').filter({ visible: true }),
             ).toHaveCount(0, { timeout: 15_000 });
             await expect(graph.locator('.react-flow__pane')).toBeVisible();
+            // Exercise independent gestures. Starting a drag during the wheel
+            // gesture can leave its viewport update attributed to the zoom.
+            const camera = () =>
+              graphTransformViewport.evaluate((element) => {
+                const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
+                return { x: matrix.e, y: matrix.f, zoom: matrix.a };
+              });
+            const pagePositionBeforeGesture = await page.evaluate(() => ({
+              x: scrollX,
+              y: scrollY,
+            }));
+            const blankPoint = await findBlankGraphPoint(graph);
+            await page.mouse.move(blankPoint.x, blankPoint.y);
+            await page.mouse.click(blankPoint.x, blankPoint.y, { button: 'left' });
+            const beforePan = await camera();
+            const pane = graph.locator('.react-flow__pane');
+            await page.mouse.down({ button: 'left' });
+            try {
+              await page.mouse.move(blankPoint.x - 36, blankPoint.y - 28, { steps: 4 });
+              await expect(pane).toHaveClass(/dragging/);
+            } finally {
+              await page.mouse.up({ button: 'left' });
+            }
+            await expect(pane).not.toHaveClass(/dragging/);
+            await expect
+              .poll(async () => {
+                const afterPan = await camera();
+                return (
+                  afterPan.x < beforePan.x &&
+                  afterPan.y < beforePan.y &&
+                  afterPan.zoom === beforePan.zoom
+                );
+              })
+              .toBe(true);
+
             const zoomPoint = await findBlankGraphPoint(graph);
             expect(zoomPoint.x).toBeGreaterThan(zoomPoint.visibleGraphRect.left);
             expect(zoomPoint.x).toBeLessThan(zoomPoint.visibleGraphRect.right);
@@ -952,34 +987,14 @@ test('life-cycle model drawer exposes accessible long graph labels and operable 
             expect(zoomPoint.y).toBeLessThan(zoomPoint.visibleGraphRect.bottom);
             expect(['graph-root', 'graph-pane']).toContain(zoomPoint.targetKind);
             await page.mouse.move(zoomPoint.x, zoomPoint.y);
-            await page.mouse.click(zoomPoint.x, zoomPoint.y, { button: 'left' });
-            await expect(graph.locator('.react-flow__pane')).toBeVisible();
-            const pagePositionBeforeGesture = await page.evaluate(() => ({
-              x: scrollX,
-              y: scrollY,
-            }));
-            const beforeZoom = await graphTransformViewport.getAttribute('style');
+            const beforeZoom = await camera();
             await armGraphWheelConsumptionProbe(graph);
             await page.mouse.wheel(0, -240);
             await expect(graph).toHaveAttribute('data-responsive-wheel-consumption', 'consumed');
-            await expect
-              .poll(() => graphTransformViewport.getAttribute('style'))
-              .not.toBe(beforeZoom);
+            await expect.poll(async () => (await camera()).zoom).toBeGreaterThan(beforeZoom.zoom);
             await graph.evaluate((element) => {
               delete (element as HTMLElement).dataset.responsiveWheelConsumption;
             });
-
-            const beforePan = await graphTransformViewport.getAttribute('style');
-            const blankPoint = await findBlankGraphPoint(graph);
-            await page.mouse.move(blankPoint.x, blankPoint.y);
-            await page.mouse.down({ button: 'left' });
-            await page.mouse.move(blankPoint.x - 36, blankPoint.y - 28, { steps: 4 });
-            await expect(graph.locator('.react-flow__pane')).toHaveClass(/dragging/);
-            await page.mouse.up({ button: 'left' });
-            await expect(graph.locator('.react-flow__pane')).not.toHaveClass(/dragging/);
-            await expect
-              .poll(() => graphTransformViewport.getAttribute('style'))
-              .not.toBe(beforePan);
             const graphViewport = await graph.evaluate((element) => ({
               clientHeight: element.clientHeight,
               clientWidth: element.clientWidth,
