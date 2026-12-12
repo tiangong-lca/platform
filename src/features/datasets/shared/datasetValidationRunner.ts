@@ -30,6 +30,7 @@ export interface RunDatasetCheckParams {
   normalizeSdkDetails: (issues: unknown[], orderedJson: unknown) => ValidationIssueSdkDetail[];
   extraSdkDetails?: ValidationIssueSdkDetail[];
   onNavigateTab?: (tabName: string) => void;
+  isCurrent?: () => boolean;
 }
 
 export interface RunDatasetCheckResult {
@@ -49,7 +50,10 @@ export async function runDatasetCheck({
   normalizeSdkDetails,
   extraSdkDetails = [],
   onNavigateTab,
+  isCurrent = () => true,
 }: RunDatasetCheckParams): Promise<RunDatasetCheckResult> {
+  const aborted = { valid: false, errorTabs: [], issues: [] };
+  if (!isCurrent()) return aborted;
   const rootRef: refDataType = {
     '@type': datasetType,
     '@refObjectId': id,
@@ -73,6 +77,7 @@ export async function runDatasetCheck({
       ),
     );
     const userTeamId = (await getTeamIdByUserId()) ?? '';
+    if (!isCurrent()) return aborted;
     const unRuleVerification: refDataType[] = [];
     const nonExistentRef: refDataType[] = [];
     const pathRef = new ReffPath(rootRef, datasetSdkValid, false);
@@ -81,6 +86,7 @@ export async function runDatasetCheck({
       orderedJson,
       userTeamId,
     });
+    if (!isCurrent()) return aborted;
     const problemNodes = pathRef.findProblemNodes(actionFrom);
     const { getRefTabNames } = collectValidationIssueRefTabNames({
       refs: getAllRefObj(orderedJson),
@@ -107,6 +113,7 @@ export async function runDatasetCheck({
     rawIssues = [incompleteIssue];
   }
 
+  if (!isCurrent()) return aborted;
   if (rawIssues.length === 0) {
     toast.success(
       intl.formatMessage({
@@ -123,6 +130,7 @@ export async function runDatasetCheck({
   } catch {
     // Owner metadata is optional. Keep the validation findings available for repair.
   }
+  if (!isCurrent()) return aborted;
   const errorTabs = Array.from(
     new Set(
       enrichedIssues.flatMap((issue) => [
@@ -148,7 +156,7 @@ export async function runDatasetCheck({
           },
     onNavigate: onNavigateTab
       ? (target) => {
-          if (!target.tabName) return;
+          if (!isCurrent() || !target.tabName) return;
           onNavigateTab(target.tabName);
           if (target.fieldPath)
             toast.info(
@@ -168,10 +176,11 @@ export async function runDatasetSubmitForReview(
   params: RunDatasetCheckParams & { table: ReviewSubmitDatasetTable },
 ): Promise<boolean> {
   const checkResult = await runDatasetCheck({ ...params, actionFrom: 'review' });
-  if (!checkResult.valid) return false;
+  if (!checkResult.valid || params.isCurrent?.() === false) return false;
 
   try {
     const res = await submitDatasetReview(params.table, params.id, params.version);
+    if (params.isCurrent?.() === false) return false;
     if (!res || res.error) {
       toast.error(
         res?.error?.message ||
@@ -183,6 +192,7 @@ export async function runDatasetSubmitForReview(
       return false;
     }
   } catch {
+    if (params.isCurrent?.() === false) return false;
     toast.error(
       params.intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
     );

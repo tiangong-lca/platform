@@ -17,7 +17,6 @@ import { toast } from 'sonner';
 
 import { CatalogPreviewContext } from './CatalogPreview';
 import { useUnsavedChangesGuard } from '@/app/useUnsavedChangesGuard';
-import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -29,6 +28,14 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/cn';
 import type { TidasPackageRootTable } from '@/services/general/api';
@@ -74,6 +81,14 @@ export interface DatasetFormShellProps {
   checking?: boolean;
   submittingReview?: boolean;
   dirty?: boolean;
+  draftRecovery?: {
+    pending: boolean;
+    restoring: boolean;
+    onRestore: () => Promise<void>;
+    onDiscard: () => void;
+  };
+  onRetainDraft?: () => boolean;
+  onDiscardDraft?: () => void;
   headerActions?: ReactNode;
   onCheckData?: () => Promise<void> | void;
   onSubmitReview?: () => Promise<void> | void;
@@ -97,6 +112,9 @@ export function DatasetFormShell({
   checking = false,
   submittingReview = false,
   dirty = false,
+  draftRecovery,
+  onRetainDraft,
+  onDiscardDraft,
   headerActions,
   onCheckData,
   onSubmitReview,
@@ -104,8 +122,15 @@ export function DatasetFormShell({
 }: DatasetFormShellProps) {
   const intl = useIntl();
   const [discardOpen, setDiscardOpen] = useState(false);
+  const [recoveryVisible, setRecoveryVisible] = useState(false);
+  useEffect(() => {
+    setRecoveryVisible(open && Boolean(draftRecovery?.pending));
+  }, [open, draftRecovery?.pending]);
   const navigationGuard = useUnsavedChangesGuard(open && dirty);
-  const actionDisabled = loading || loadError || saving || checking || submittingReview;
+  const transactionPending =
+    saving || checking || submittingReview || Boolean(draftRecovery?.restoring);
+  const actionDisabled =
+    loading || loadError || transactionPending || Boolean(draftRecovery?.pending);
 
   useEffect(() => {
     if (!open || !dirty) return;
@@ -117,6 +142,7 @@ export function DatasetFormShell({
   }, [dirty, open]);
 
   const requestClose = () => {
+    if (transactionPending) return;
     if (dirty) {
       setDiscardOpen(true);
       return;
@@ -158,7 +184,7 @@ export function DatasetFormShell({
       </div>
 
       <div className='flex items-center gap-2'>
-        <Button variant='outline' size='sm' onClick={requestClose}>
+        <Button variant='outline' size='sm' disabled={transactionPending} onClick={requestClose}>
           <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
         </Button>
         <Button size='sm' disabled={actionDisabled} onClick={() => void onSave()}>
@@ -168,36 +194,125 @@ export function DatasetFormShell({
     </div>
   );
 
+  const completeClose = () => {
+    setDiscardOpen(false);
+    if (navigationGuard.blocked) navigationGuard.leave();
+    else {
+      navigationGuard.release();
+      onOpenChange(false);
+    }
+  };
   const discardDialog = (
-    <ConfirmDialog
+    <Dialog
       open={discardOpen || navigationGuard.blocked}
       onOpenChange={(next) => {
         setDiscardOpen(next);
         if (!next) navigationGuard.stay();
       }}
-      destructive
-      title={intl.formatMessage({
-        id: 'pages.form.discardTitle',
-        defaultMessage: 'Discard unsaved changes?',
-      })}
-      description={intl.formatMessage({
-        id: 'pages.form.discardDescription',
-        defaultMessage: 'You have unsaved changes. Leaving now will discard them.',
-      })}
-      confirmLabel={intl.formatMessage({
-        id: 'pages.form.discardConfirm',
-        defaultMessage: 'Discard',
-      })}
-      onConfirm={() => {
-        setDiscardOpen(false);
-        if (navigationGuard.blocked) {
-          navigationGuard.leave();
-        } else {
-          navigationGuard.release();
-          onOpenChange(false);
-        }
-      }}
-    />
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {onRetainDraft ? (
+              <FormattedMessage
+                id='pages.form.draftLeaveTitle'
+                defaultMessage='Leave with unsaved changes?'
+              />
+            ) : (
+              <FormattedMessage
+                id='pages.form.discardTitle'
+                defaultMessage='Discard unsaved changes?'
+              />
+            )}
+          </DialogTitle>
+          <DialogDescription>
+            {onRetainDraft ? (
+              <FormattedMessage
+                id='pages.form.draftScope'
+                defaultMessage='The draft is kept in this tab for up to 30 minutes. Reloading, closing the tab, or signing out removes it.'
+              />
+            ) : (
+              <FormattedMessage
+                id='pages.form.discardDescription'
+                defaultMessage='You have unsaved changes. Leaving now will discard them.'
+              />
+            )}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            variant='outline'
+            onClick={() => {
+              setDiscardOpen(false);
+              navigationGuard.stay();
+            }}
+          >
+            <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
+          </Button>
+          {onRetainDraft && (
+            <Button
+              variant='outline'
+              onClick={() => {
+                if (onRetainDraft()) completeClose();
+              }}
+            >
+              <FormattedMessage
+                id='pages.form.draftRetainLeave'
+                defaultMessage='Keep draft and leave'
+              />
+            </Button>
+          )}
+          <Button
+            variant='destructive'
+            onClick={() => {
+              onDiscardDraft?.();
+              completeClose();
+            }}
+          >
+            <FormattedMessage id='pages.form.discardConfirm' defaultMessage='Discard' />
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+  const recoveryDialog = (
+    <Dialog open={open && recoveryVisible && Boolean(draftRecovery?.pending)}>
+      <DialogContent
+        showCloseButton={false}
+        onEscapeKeyDown={(event) => event.preventDefault()}
+        onPointerDownOutside={(event) => event.preventDefault()}
+      >
+        <DialogHeader>
+          <DialogTitle>
+            <FormattedMessage
+              id='pages.form.draftRestoreTitle'
+              defaultMessage='Restore unsaved changes?'
+            />
+          </DialogTitle>
+          <DialogDescription>
+            <FormattedMessage
+              id='pages.form.draftScope'
+              defaultMessage='The draft is kept in this tab for up to 30 minutes. Reloading, closing the tab, or signing out removes it.'
+            />
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            variant='outline'
+            disabled={draftRecovery?.restoring}
+            onClick={() => draftRecovery?.onDiscard()}
+          >
+            <FormattedMessage id='pages.form.draftDiscard' defaultMessage='Discard local draft' />
+          </Button>
+          <Button
+            disabled={draftRecovery?.restoring}
+            onClick={() => void draftRecovery?.onRestore()}
+          >
+            <FormattedMessage id='pages.form.draftRestore' defaultMessage='Restore changes' />
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 
   const loadFailure = (
@@ -238,7 +353,12 @@ export function DatasetFormShell({
         >
           <div className='border-border bg-background/95 sticky top-14 z-30 flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3 backdrop-blur-xs'>
             <div className='flex min-w-0 items-center gap-3'>
-              <Button variant='ghost' size='sm' onClick={requestClose}>
+              <Button
+                variant='ghost'
+                size='sm'
+                disabled={transactionPending}
+                onClick={requestClose}
+              >
                 <ArrowLeft className='size-4' />
                 <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
               </Button>
@@ -309,6 +429,7 @@ export function DatasetFormShell({
           <div className='sticky bottom-0 z-20'>{footerBar}</div>
         </div>
         {discardDialog}
+        {recoveryDialog}
       </>
     );
   }
@@ -381,6 +502,7 @@ export function DatasetFormShell({
         </SheetContent>
       </Sheet>
       {discardDialog}
+      {recoveryDialog}
     </>
   );
 }

@@ -1413,6 +1413,9 @@ export function ProcessFormSheet({
       checking={ctrl.checking}
       submittingReview={ctrl.submittingReview}
       dirty={ctrl.dirty}
+      draftRecovery={ctrl.recovery}
+      onRetainDraft={ctrl.retainDraft}
+      onDiscardDraft={ctrl.discardDraft}
       headerActions={
         <>
           {state && (

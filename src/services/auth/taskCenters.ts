@@ -24,6 +24,14 @@ function notify(): void {
   listeners.forEach((listener) => listener());
 }
 
+/** Verified app admission only. Raw SDK sessions cannot authorize editor recovery. */
+export function getAdmittedSessionIdentity(): { ownerId: string | null; generation: number } {
+  return {
+    ownerId: admitted && !requiresFreshAdmission ? ownerId : null,
+    generation: identityGeneration,
+  };
+}
+
 export function getTaskCenterIdentityGeneration(): number {
   return identityGeneration;
 }

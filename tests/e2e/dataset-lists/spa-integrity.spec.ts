@@ -16,15 +16,29 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('comparison uses both pages and never relabels a previous result', async ({ page }) => {
-  const queries: string[][] = [];
+  const queries: string[] = [];
+  const impactId = '2299222a-bbd8-474f-9d4f-4dd1f18aea7c';
   await page.route(
     'https://semantic-harness.invalid/functions/v1/lca_query_results*',
     async (route) => {
       const b = route.request().postDataJSON();
       expect(b.allow_fallback).toBe(false);
-      queries.push(b.process_ids);
+      expect(b.mode).toBe('process_all_impacts');
+      expect(b.process_version).toBe('01.00.000');
+      expect(b.snapshot_id).toBe(queries.length ? 'fixed-snapshot' : undefined);
+      queries.push(b.process_id);
       await route.fulfill({
-        json: { data: { values: Object.fromEntries(b.process_ids.map((id: string) => [id, 6])) } },
+        json: {
+          mode: b.mode,
+          source: 'all_unit',
+          snapshot_id: 'fixed-snapshot',
+          result_id: 'fixed-result',
+          data: {
+            process_id: b.process_id,
+            values: [{ impact_id: impactId, impact_version: '01.01.000', unit: 'CTUh', value: 6 }],
+          },
+          meta: { computed_at: '2026-12-12T00:00:00Z', cache_hit: false },
+        },
       });
     },
   );
@@ -42,7 +56,7 @@ test('comparison uses both pages and never relabels a previous result', async ({
   await expect(indicator).toContainText('CTUh');
   await panel.getByRole('button', { name: '开始分析' }).click();
   await expect(panel.getByText('绝对值总量')).toBeVisible();
-  expect(queries).toEqual([[datasetRow('process', 1).id, datasetRow('process', 50).id]]);
+  expect(queries).toEqual([datasetRow('process', 1).id, datasetRow('process', 50).id]);
   await expect(panel).toContainText(/12\s*CTUh/);
   await indicator.click();
   await page
@@ -52,7 +66,7 @@ test('comparison uses both pages and never relabels a previous result', async ({
     .click();
   await expect(indicator).toContainText('CO2');
   await expect(panel.getByText('绝对值总量')).toHaveCount(0);
-  expect(queries).toHaveLength(1);
+  expect(queries).toHaveLength(2);
 });
 
 test('model draft survives locale changes and Save stays reachable on narrow screens', async ({
@@ -122,6 +136,7 @@ test('a long Process name and its dirty marker survive cancelled navigation', as
     .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.form.discardConfirm') })
     .click();
   await expect(page).toHaveURL(/#\/mydata\/flows$/);
+  await expect(page.getByTestId('dataset-page-flows')).toBeVisible();
 });
 
 test('detail errors prohibit updates until the exact record is successfully retried', async ({
@@ -199,4 +214,61 @@ test('4K preview keeps the catalog usable and follows the selected version', asy
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(pager).toBeInViewport({ ratio: 1 });
+});
+
+test('edit recovery is optional, revision-bound and confined to this signed-in document', async ({
+  page,
+}) => {
+  const row = datasetRow('process', 0);
+  const url = '/#/mydata/processes/' + row.id + '/' + row.version + '/edit';
+  const writes: string[] = [];
+  await page.route('https://semantic-harness.invalid/functions/v1/app_dataset*', async (route) => {
+    writes.push(new URL(route.request().url()).pathname);
+    await route.abort();
+  });
+  await page.goto(url);
+  const field = page.locator('main [data-slot=multi-lang-field] textarea').first();
+  const marker = 'draft-guard-5179';
+  await field.fill(marker);
+  const review = page.getByRole('button', {
+    name: getLocaleMessage('zh-CN', 'pages.button.review'),
+    exact: true,
+  });
+  await review.click();
+  await expect(
+    page.getByText(getLocaleMessage('zh-CN', 'pages.form.saveBeforeReview'), { exact: true }),
+  ).toBeVisible();
+  await expect(field).toHaveValue(marker);
+  await page.getByRole('link', { name: '流', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog
+    .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.form.draftRetainLeave') })
+    .click();
+  await expect(page).toHaveURL(/#\/mydata\/flows$/);
+  await expect(page.getByTestId('dataset-page-flows')).toBeVisible();
+  expect(
+    await page.evaluate(
+      (m) =>
+        [localStorage, sessionStorage].some((store) =>
+          Object.values(store).some((value) => String(value).includes(m)),
+        ),
+      marker,
+    ),
+  ).toBe(false);
+  await page.goBack();
+  await dialog
+    .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.form.draftRestore') })
+    .click();
+  await expect(field).toHaveValue(marker);
+  await page.getByRole('link', { name: '流', exact: true }).click();
+  await dialog
+    .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.form.discardConfirm') })
+    .click();
+  await expect(page).toHaveURL(/#\/mydata\/flows$/);
+  await expect(page.getByTestId('dataset-page-flows')).toBeVisible();
+  await page.goBack();
+  await expect(field).toBeVisible();
+  await expect(field).not.toHaveValue(marker);
+  await expect(dialog).toHaveCount(0);
+  expect(writes).toEqual([]);
 });

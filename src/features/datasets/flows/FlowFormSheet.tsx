@@ -273,6 +273,9 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
         checking={ctrl.checking}
         submittingReview={ctrl.submittingReview}
         dirty={ctrl.dirty}
+        draftRecovery={ctrl.recovery}
+        onRetainDraft={ctrl.retainDraft}
+        onDiscardDraft={ctrl.discardDraft}
         sheetWidthClass='sm:max-w-4xl'
         headerActions={
           <AISuggestionDialog

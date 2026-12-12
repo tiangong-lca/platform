@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import type { refDataType, ValidationIssueSdkDetail } from '@/pages/Utils/review';
+import { getAdmittedSessionIdentity } from '@/services/auth/taskCenters';
 import { initVersion } from '@/services/general/data';
 import type { ReviewSubmitDatasetTable } from '@/services/reviews/api';
 
@@ -18,6 +19,12 @@ import {
   type ReferenceDatasetKind,
 } from './datasetOptions';
 import { runDatasetCheck, runDatasetSubmitForReview } from './datasetValidationRunner';
+import {
+  discardDatasetDraft,
+  readDatasetDraft,
+  writeDatasetDraft,
+  type DatasetDraftIdentity,
+} from './datasetDraftStore';
 
 export interface DefaultRefSeed {
   sourceKey: DefaultSourceKey;
@@ -39,7 +46,13 @@ export interface UseDatasetFormControllerOptions {
   ) => Promise<
     | {
         success?: boolean;
-        data?: { id?: string; version?: string; json?: Record<string, unknown> } | null;
+        data?: {
+          id?: string;
+          version?: string;
+          json?: Record<string, unknown>;
+          modifiedAt?: string | Date | null;
+          stateCode?: number;
+        } | null;
       }
     | undefined
   >;
@@ -54,6 +67,15 @@ export interface UseDatasetFormControllerOptions {
   getExtraSdkDetails?: (formData: Record<string, any>) => ValidationIssueSdkDetail[];
   defaultRefSeeds?: readonly DefaultRefSeed[];
   onSaved: () => void;
+}
+
+type DetailResult = NonNullable<Awaited<ReturnType<UseDatasetFormControllerOptions['loadDetail']>>>;
+function getSourceRevision(detail: DetailResult): string {
+  return JSON.stringify({
+    json: detail.data?.json,
+    modifiedAt: detail.data?.modifiedAt,
+    stateCode: detail.data?.stateCode,
+  });
 }
 
 function getNestedRefId(obj: Record<string, any>, path: readonly string[]): string | undefined {
@@ -92,14 +114,45 @@ export function useDatasetFormController({
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [loadedState, setLoadedState] = useState<DatasetFormOpenState | null>(null);
   const busyRef = useRef(false);
+  const editorEpoch = useRef(0);
+  const editorSession = useRef(getAdmittedSessionIdentity());
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [errorTabs, setErrorTabs] = useState<string[]>([]);
+  const [recoveryPending, setRecoveryPending] = useState(false);
+  const [restoringDraft, setRestoringDraft] = useState(false);
+  const draftBinding = useRef<{ identity: DatasetDraftIdentity; sourceRevision: string } | null>(
+    null,
+  );
+
+  const isEditorCurrent = () => {
+    const current = getAdmittedSessionIdentity();
+    return (
+      current.ownerId === editorSession.current.ownerId &&
+      current.generation === editorSession.current.generation
+    );
+  };
+  const captureOperation = () => {
+    const epoch = editorEpoch.current;
+    return () => epoch === editorEpoch.current && isEditorCurrent();
+  };
 
   useEffect(() => {
-    if (!state) return;
+    editorEpoch.current += 1;
+    editorSession.current = getAdmittedSessionIdentity();
+    busyRef.current = false;
+    setSaving(false);
+    setChecking(false);
+    setSubmittingReview(false);
+    setRestoringDraft(false);
+    draftBinding.current = null;
+    setRecoveryPending(false);
+    if (!state)
+      return () => {
+        editorEpoch.current += 1;
+      };
     let active = true;
     setLoading(true);
     setLoadError(false);
@@ -112,6 +165,7 @@ export function useDatasetFormController({
       try {
         let nextId: string;
         let nextForm: Record<string, any>;
+        let sourceRevision: string | undefined;
         if (state.action === 'create') {
           const imported = (state.importData?.[0] as Record<string, unknown> | undefined)?.[
             importKey
@@ -131,7 +185,7 @@ export function useDatasetFormController({
         } else {
           if (!state.id || !state.version) throw new Error('Missing dataset identity');
           const detail = await loadDetail(state.id, state.version);
-          if (!active) return;
+          if (!active || !isEditorCurrent()) return;
           if (
             (detail?.data?.id && detail.data.id !== state.id) ||
             (detail?.data?.version && detail.data.version !== state.version)
@@ -140,6 +194,7 @@ export function useDatasetFormController({
           }
           const rawDetail = detail?.data?.json?.[importKey];
           if (detail?.success === false || !rawDetail) throw new Error('Dataset read failed');
+          if (state.action === 'edit') sourceRevision = getSourceRevision(detail!);
           const parsed = parseFromRaw(rawDetail);
           if (!parsed) throw new Error('Invalid dataset');
           nextId = state.action === 'copy' ? v4() : state.id;
@@ -158,10 +213,38 @@ export function useDatasetFormController({
             );
           }
         }
-        if (active) {
+        if (active && isEditorCurrent()) {
           setDatasetId(nextId);
           setFormData(nextForm);
           setLoadedState(state);
+          const admitted = getAdmittedSessionIdentity();
+          if (
+            state.action === 'edit' &&
+            state.id &&
+            state.version &&
+            sourceRevision &&
+            admitted.ownerId
+          ) {
+            const identity = {
+              ownerId: admitted.ownerId,
+              generation: admitted.generation,
+              table,
+              id: state.id,
+              version: state.version,
+            };
+            draftBinding.current = { identity, sourceRevision };
+            const previous = readDatasetDraft(identity);
+            if (previous && previous.sourceRevision !== sourceRevision) {
+              discardDatasetDraft(identity);
+              toast.warning(
+                intl.formatMessage({
+                  id: 'pages.form.draftChanged',
+                  defaultMessage:
+                    'The source version changed. The previous local draft cannot be restored.',
+                }),
+              );
+            } else setRecoveryPending(Boolean(previous));
+          }
           setDirty(
             Boolean(state.importData) ||
               state.action === 'copy' ||
@@ -177,13 +260,118 @@ export function useDatasetFormController({
     void hydrate();
     return () => {
       active = false;
+      editorEpoch.current += 1;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, loadAttempt]);
 
-  const ready = Boolean(state && loadedState === state && !loading && !loadError);
+  const ready = Boolean(
+    state && loadedState === state && !loading && !loadError && !recoveryPending && !restoringDraft,
+  );
+
+  const renderEpoch = editorEpoch.current;
+
+  useEffect(() => {
+    const binding = draftBinding.current;
+    if (!dirty || !ready || !binding) return;
+    const timer = setTimeout(() => {
+      writeDatasetDraft(binding.identity, binding.sourceRevision, formData);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [dirty, formData, ready]);
+
+  const discardDraft = () => {
+    if (renderEpoch !== editorEpoch.current || !isEditorCurrent()) return;
+    if (draftBinding.current) discardDatasetDraft(draftBinding.current.identity);
+    flushSync(() => {
+      setRecoveryPending(false);
+      setDirty(false);
+    });
+  };
+  const retainDraft = () => {
+    if (renderEpoch !== editorEpoch.current || !isEditorCurrent()) return false;
+    const binding = draftBinding.current;
+    const retained = Boolean(
+      binding && writeDatasetDraft(binding.identity, binding.sourceRevision, formData),
+    );
+    if (!retained)
+      toast.error(
+        intl.formatMessage({
+          id: 'pages.form.draftUnavailable',
+          defaultMessage:
+            'The draft could not be retained in memory. Keep editing or save before leaving.',
+        }),
+      );
+    return retained;
+  };
+  const restoreDraft = async () => {
+    const binding = draftBinding.current;
+    if (
+      !binding ||
+      renderEpoch !== editorEpoch.current ||
+      !recoveryPending ||
+      busyRef.current ||
+      !isEditorCurrent()
+    )
+      return;
+    const isCurrent = captureOperation();
+    busyRef.current = true;
+    setRestoringDraft(true);
+    try {
+      const detail = await loadDetail(binding.identity.id, binding.identity.version);
+      if (!isCurrent() || draftBinding.current !== binding) return;
+      if (!detail?.data?.json || detail.success === false) throw new Error('Source unavailable');
+      const snapshot = readDatasetDraft(binding.identity);
+      if (!snapshot) {
+        setRecoveryPending(false);
+        toast.warning(
+          intl.formatMessage({
+            id: 'pages.form.draftExpired',
+            defaultMessage:
+              'The local draft expired or the session changed. The latest saved data is shown.',
+          }),
+        );
+        return;
+      }
+      if (
+        getSourceRevision(detail) !== binding.sourceRevision ||
+        (detail.data.id && detail.data.id !== binding.identity.id) ||
+        (detail.data.version && detail.data.version !== binding.identity.version)
+      ) {
+        discardDatasetDraft(binding.identity);
+        setRecoveryPending(false);
+        setLoadAttempt((attempt) => attempt + 1);
+        toast.warning(
+          intl.formatMessage({
+            id: 'pages.form.draftChanged',
+            defaultMessage:
+              'The source version changed. The previous local draft cannot be restored.',
+          }),
+        );
+        return;
+      }
+      setFormData(snapshot.formData);
+      setDirty(true);
+      setRecoveryPending(false);
+    } catch {
+      if (isCurrent() && draftBinding.current === binding)
+        toast.error(
+          intl.formatMessage({
+            id: 'pages.form.draftRestoreError',
+            defaultMessage:
+              'Could not verify this version. Your local draft is retained. Retry before restoring.',
+          }),
+        );
+    } finally {
+      if (isCurrent()) {
+        busyRef.current = false;
+        setRestoringDraft(false);
+      }
+    }
+  };
   const changeFormData = (next: SetStateAction<Record<string, any>>) => {
-    if (!ready || busyRef.current) return;
+    if (!ready || renderEpoch !== editorEpoch.current || busyRef.current || !isEditorCurrent())
+      return;
     setFormData(next);
     setDirty(true);
   };
@@ -204,8 +392,9 @@ export function useDatasetFormController({
     path: readonly string[],
     current: TidasReferenceValue | null | undefined,
   ) => {
+    const isCurrent = captureOperation();
     const updated = await refreshReferenceToLatest(refTable, current);
-    if (updated) {
+    if (isCurrent() && updated) {
       updateField(path, updated);
     }
   };
@@ -216,7 +405,9 @@ export function useDatasetFormController({
     initVersion;
 
   const handleSave = async () => {
-    if (!ready || busyRef.current) return;
+    if (!ready || renderEpoch !== editorEpoch.current || busyRef.current || !isEditorCurrent())
+      return;
+    const isCurrent = captureOperation();
     busyRef.current = true;
     setSaving(true);
     try {
@@ -230,6 +421,7 @@ export function useDatasetFormController({
         result = await createRecord(datasetId, formData);
       }
 
+      if (!isCurrent()) return;
       if (!result || typeof result !== 'object') throw new Error('Missing save acknowledgement');
       const ok = handleDatasetSaveFeedback(
         result as { error?: { message?: string; code?: string } | null },
@@ -237,19 +429,24 @@ export function useDatasetFormController({
         action === 'edit' ? 'edit' : 'create',
       );
       if (ok) {
+        if (draftBinding.current) discardDatasetDraft(draftBinding.current.identity);
         flushSync(() => setDirty(false));
         onSaved();
       }
     } catch {
-      reportActionError();
+      if (isCurrent()) reportActionError();
     } finally {
-      busyRef.current = false;
-      setSaving(false);
+      if (isCurrent()) {
+        busyRef.current = false;
+        setSaving(false);
+      }
     }
   };
 
   const handleCheckData = async () => {
-    if (!ready || busyRef.current) return;
+    if (!ready || renderEpoch !== editorEpoch.current || busyRef.current || !isEditorCurrent())
+      return;
+    const isCurrent = captureOperation();
     busyRef.current = true;
     setChecking(true);
     try {
@@ -263,19 +460,31 @@ export function useDatasetFormController({
         intl,
         normalizeSdkDetails,
         extraSdkDetails: getExtraSdkDetails?.(formData) ?? [],
-        onNavigateTab: setActiveTab,
+        isCurrent,
+        onNavigateTab: (tab) => {
+          if (isCurrent()) setActiveTab(tab);
+        },
       });
-      setErrorTabs(res.errorTabs);
+      if (isCurrent()) setErrorTabs(res.errorTabs);
     } catch {
-      reportActionError();
+      if (isCurrent()) reportActionError();
     } finally {
-      busyRef.current = false;
-      setChecking(false);
+      if (isCurrent()) {
+        busyRef.current = false;
+        setChecking(false);
+      }
     }
   };
 
   const handleSubmitReview = async () => {
-    if (!ready || busyRef.current || state?.action !== 'edit') return;
+    if (
+      !ready ||
+      renderEpoch !== editorEpoch.current ||
+      busyRef.current ||
+      !isEditorCurrent() ||
+      state?.action !== 'edit'
+    )
+      return;
     if (dirty) {
       toast.warning(
         intl.formatMessage({
@@ -285,6 +494,7 @@ export function useDatasetFormController({
       );
       return;
     }
+    const isCurrent = captureOperation();
     busyRef.current = true;
     setSubmittingReview(true);
     try {
@@ -301,17 +511,22 @@ export function useDatasetFormController({
         intl,
         normalizeSdkDetails,
         extraSdkDetails: getExtraSdkDetails?.(formData) ?? [],
-        onNavigateTab: setActiveTab,
+        isCurrent,
+        onNavigateTab: (tab) => {
+          if (isCurrent()) setActiveTab(tab);
+        },
       });
-      if (ok) {
+      if (ok && isCurrent()) {
         setDirty(false);
         onSaved();
       }
     } catch {
-      reportActionError();
+      if (isCurrent()) reportActionError();
     } finally {
-      busyRef.current = false;
-      setSubmittingReview(false);
+      if (isCurrent()) {
+        busyRef.current = false;
+        setSubmittingReview(false);
+      }
     }
   };
 
@@ -330,6 +545,14 @@ export function useDatasetFormController({
     checking,
     submittingReview,
     dirty,
+    recovery: {
+      pending: recoveryPending,
+      restoring: restoringDraft,
+      onRestore: restoreDraft,
+      onDiscard: discardDraft,
+    },
+    retainDraft: draftBinding.current ? retainDraft : undefined,
+    discardDraft,
     errorTabs,
     updateField,
     updateReferenceToLatest,

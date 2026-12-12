@@ -47,6 +47,26 @@ describe('verified task-center auth ownership', () => {
     vi.doUnmock('@/services/tidasPackage/taskCenter');
     vi.doUnmock('@/services/dataProducts/taskCenter');
   });
+  it('exposes only verified admitted ownership for document-local editor recovery', async () => {
+    const { module, event, subscription } = await setup();
+    expect(module.getAdmittedSessionIdentity()).toEqual({ ownerId: null, generation: 0 });
+    module.bindTaskCenterOwner(' owner-a ');
+    const admitted = module.getAdmittedSessionIdentity();
+    expect(admitted).toEqual({ ownerId: 'owner-a', generation: 1 });
+    event('TOKEN_REFRESHED', 'owner-a');
+    expect(module.getAdmittedSessionIdentity()).toEqual(admitted);
+    event('SIGNED_IN', 'owner-b');
+    expect(module.getAdmittedSessionIdentity().ownerId).toBeNull();
+    expect(module.getAdmittedSessionIdentity().generation).toBeGreaterThan(admitted.generation);
+    expect(module.bindTaskCenterOwner('owner-b')).toBe(false);
+    expect(module.getAdmittedSessionIdentity().ownerId).toBeNull();
+    subscription.unsubscribe();
+    const fresh = await setup();
+    fresh.module.bindTaskCenterOwner('owner-a');
+    fresh.module.bindTaskCenterOwner(null);
+    expect(fresh.module.getAdmittedSessionIdentity().ownerId).toBeNull();
+    fresh.subscription.unsubscribe();
+  });
   it('invalidates cross-tab identity immediately and requests full app admission outside the SDK callback', async () => {
     const { module, auth, bind, event, subscription, onIdentityChange } = await setup();
     module.bindTaskCenterOwner('owner-a');

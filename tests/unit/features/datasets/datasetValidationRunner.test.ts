@@ -196,3 +196,83 @@ describe('review submission validation boundary', () => {
     expect(mocks.success).toHaveBeenLastCalledWith('Saved successfully!');
   });
 });
+
+describe('validation ownership across editor replacement', () => {
+  it('does no work for an already obsolete editor', async () => {
+    expect((await runDatasetCheck({ ...params, isCurrent: () => false })).valid).toBe(false);
+    expect(mocks.sdk).not.toHaveBeenCalled();
+    expect(mocks.show).not.toHaveBeenCalled();
+  });
+  it.each(['team', 'check', 'owner'] as const)(
+    'rejects a late %s response before presenting an old result',
+    async (stage) => {
+      let current = true;
+      let resolve!: (value: unknown) => void;
+      mocks[stage].mockReturnValueOnce(
+        new Promise((done) => {
+          resolve = done;
+        }),
+      );
+      if (stage === 'owner') mocks.build.mockReturnValueOnce([issue]);
+      const pending = runDatasetCheck({ ...params, isCurrent: () => current });
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+      current = false;
+      resolve(stage === 'team' ? 'team' : stage === 'check' ? { success: true } : [issue]);
+      expect((await pending).valid).toBe(false);
+      expect(mocks.show).not.toHaveBeenCalled();
+      expect(mocks.success).not.toHaveBeenCalled();
+    },
+  );
+  it('does not show incomplete-check diagnostics or allow old modal navigation after ownership changes', async () => {
+    let current = true;
+    mocks.sdk.mockImplementationOnce(() => {
+      current = false;
+      throw new Error('obsolete');
+    });
+    expect((await runDatasetCheck({ ...params, isCurrent: () => current })).valid).toBe(false);
+    expect(mocks.show).not.toHaveBeenCalled();
+    current = true;
+    mocks.sdk.mockReturnValue({ success: true, issues: [] });
+    mocks.build.mockReturnValueOnce([issue]);
+    const navigate = vi.fn();
+    await runDatasetCheck({ ...params, onNavigateTab: navigate, isCurrent: () => current });
+    current = false;
+    mocks.show.mock.calls[0][0].onNavigate({ tabName: 'old-section', fieldPath: 'old-field' });
+    expect(navigate).not.toHaveBeenCalled();
+  });
+  it('does not dispatch a review if ownership changes at the validation completion boundary', async () => {
+    let current = true;
+    mocks.success.mockImplementationOnce(() => {
+      current = false;
+    });
+    expect(
+      await runDatasetSubmitForReview({ ...params, table: 'contacts', isCurrent: () => current }),
+    ).toBe(false);
+    expect(mocks.submit).not.toHaveBeenCalled();
+  });
+  it.each([false, true])(
+    'does not announce a late review outcome after its editor closes (failure=%s)',
+    async (failure) => {
+      let current = true;
+      let settle!: (value: any) => void;
+      mocks.submit.mockReturnValueOnce(
+        new Promise((resolve, reject) => {
+          settle = failure ? reject : resolve;
+        }),
+      );
+      const pending = runDatasetSubmitForReview({
+        ...params,
+        table: 'contacts',
+        isCurrent: () => current,
+      });
+      for (let index = 0; index < 8; index += 1) await Promise.resolve();
+      current = false;
+      settle(failure ? new Error('old failure') : { error: null });
+      expect(await pending).toBe(false);
+      expect(mocks.error).not.toHaveBeenCalled();
+      expect(mocks.success).toHaveBeenCalledTimes(1);
+    },
+  );
+});

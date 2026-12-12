@@ -127,6 +127,9 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
       checking={ctrl.checking}
       submittingReview={ctrl.submittingReview}
       dirty={ctrl.dirty}
+      draftRecovery={ctrl.recovery}
+      onRetainDraft={ctrl.retainDraft}
+      onDiscardDraft={ctrl.discardDraft}
       onCheckData={ctrl.handleCheckData}
       onSubmitReview={state?.action === 'edit' ? ctrl.handleSubmitReview : undefined}
       onSave={ctrl.handleSave}
