@@ -46,9 +46,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-11
-lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
-lastReviewedNote: 'Platform #1645: Reviewed the frozen pinned-toolchain worktree workflow, focused validation and checked push; bootstrap and environment commands remain applicable.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
+lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
 ---
 
 # Development Bootstrap
@@ -124,7 +124,7 @@ pnpm install --frozen-lockfile
 
 `pnpm install --frozen-lockfile` installs the exact dependency graph from the committed `pnpm-lock.yaml`. The project keeps pnpm's isolated linker and exposes only the narrow `@babel/*` and `umi` compatibility patterns recorded in `pnpm-workspace.yaml`; do not broaden them or enable `shamefully-hoist`. Narrow overrides collapse Umi's published React 18 / antd 4 / ProComponents 2 fallback metadata to the repository's one reviewed React 19 / antd 6 / ProComponents 3 generation. Run a non-frozen `pnpm install` only when intentionally changing dependencies, and commit the resulting lockfile update.
 
-The direct development browser harness uses `@playwright/test` `1.65.0`. Install its browser engines only when using `pnpm e2e:dev` or `pnpm test:e2e:i18n` directly on the host:
+The direct development browser harness uses `@playwright/test` `1.65.2`. Install its browser engines only when using `pnpm e2e:dev` or `pnpm test:e2e:i18n` directly on the host:
 
 ```bash
 pnpm exec playwright install chromium firefox webkit

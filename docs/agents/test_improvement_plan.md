@@ -46,9 +46,9 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-11
-lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
-lastReviewedNote: 'Platform #1645: Reviewed focused real-SDK validation regressions; maintenance strategy and production/browser proof boundaries remain unchanged.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
+lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
 ---
 
 # Testing Strategy

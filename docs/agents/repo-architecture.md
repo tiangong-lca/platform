@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-11
-lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
-lastReviewedNote: 'Platform #1645: Added the Model bundle-validation service and guarded refresh ownership pointer; existing service access boundaries remain applicable.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
+lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
