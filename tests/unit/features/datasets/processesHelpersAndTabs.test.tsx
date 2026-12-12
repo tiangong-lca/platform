@@ -219,7 +219,7 @@ describe('processOptions pure models', () => {
     const procs = [
       {
         selectionKey: 'p1:1',
-        value: 'p1',
+        value: 'p1:1',
         processId: 'p1',
         name: 'Zulu',
         version: '1',

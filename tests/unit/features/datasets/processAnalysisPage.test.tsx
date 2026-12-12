@@ -536,6 +536,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
         }),
       ),
     );
+    expect(await screen.findByText('15')).toBeInTheDocument();
   });
 
   it('invalidates completed and pending comparison values when the impact changes', async () => {

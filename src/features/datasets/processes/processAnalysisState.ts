@@ -15,10 +15,7 @@ export function mergeAnalysisProcessRows(
 }
 
 export function exactAnalysisProcessOptions(rows: ProcessTable[]): LcaProcessOption[] {
-  return buildLcaProcessOptions(rows, { dedupeByProcessId: false }).map((option) => ({
-    ...option,
-    value: option.selectionKey,
-  }));
+  return buildLcaProcessOptions(rows, { dedupeByProcessId: false });
 }
 
 export function hasAmbiguousAnalysisProcesses(options: LcaProcessOption[]): boolean {

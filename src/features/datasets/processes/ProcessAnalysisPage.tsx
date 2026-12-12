@@ -268,7 +268,7 @@ export function ProcessAnalysisPage() {
     };
   }, [lang]);
   const processOptionMap = useMemo(
-    () => new Map(knownOptions.map((opt) => [opt.value, opt])),
+    () => new Map(knownOptions.map((opt) => [opt.selectionKey, opt])),
     [knownOptions],
   );
   const processRowMap = useMemo(
@@ -353,8 +353,8 @@ export function ProcessAnalysisPage() {
       if (!initializedQueryRef.current && res.data.length > 0) {
         initializedQueryRef.current = true;
         const initial = exactAnalysisProcessOptions(res.data);
-        setSingleProcessId(initial[0].value);
-        setSelectedProcessIds(initial.slice(0, 5).map((option) => option.value));
+        setSingleProcessId(initial[0].selectionKey);
+        setSelectedProcessIds(initial.slice(0, 5).map((option) => option.selectionKey));
       }
     } catch {
       if (!isCurrent()) return;
@@ -966,7 +966,7 @@ export function ProcessAnalysisPage() {
                 size='sm'
                 onClick={() =>
                   setSelectedProcessIds((known) => [
-                    ...new Set([...known, ...processOptions.map((o) => o.value)]),
+                    ...new Set([...known, ...processOptions.map((o) => o.selectionKey)]),
                   ])
                 }
               >
@@ -1103,9 +1103,9 @@ export function ProcessAnalysisPage() {
                             id: 'pages.button.select',
                             defaultMessage: 'Select',
                           })} ${opt.name} (${opt.version})`}
-                          checked={selectedProcessIds.includes(opt.value)}
+                          checked={selectedProcessIds.includes(opt.selectionKey)}
                           onCheckedChange={(checked) =>
-                            toggleProcessSelection(opt.value, Boolean(checked))
+                            toggleProcessSelection(opt.selectionKey, Boolean(checked))
                           }
                         />
                       </TableCell>
@@ -1258,7 +1258,7 @@ export function ProcessAnalysisPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {knownOptions.map((opt) => (
-                      <SelectItem key={opt.selectionKey} value={opt.value}>
+                      <SelectItem key={opt.selectionKey} value={opt.selectionKey}>
                         {opt.label}
                       </SelectItem>
                     ))}
@@ -1683,7 +1683,7 @@ export function ProcessAnalysisPage() {
                     </SelectTrigger>
                     <SelectContent>
                       {knownOptions.map((opt) => (
-                        <SelectItem key={opt.selectionKey} value={opt.value}>
+                        <SelectItem key={opt.selectionKey} value={opt.selectionKey}>
                           {opt.label}
                         </SelectItem>
                       ))}

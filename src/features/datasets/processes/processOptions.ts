@@ -794,10 +794,10 @@ export function buildLcaImpactCompareModel(
 ): LcaImpactCompareModel {
   const baseItems = processes
     .map((process) => {
-      const value = normalizeNumber(valuesByProcessId[process.value]);
+      const value = normalizeNumber(valuesByProcessId[process.processId]);
       const absoluteValue = Math.abs(value);
       return {
-        processId: process.value,
+        processId: process.processId,
         processName: process.name,
         version: process.version,
         value,
