@@ -43,9 +43,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-11
-lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
-lastReviewedNote: 'Platform #1645: Reviewed focused test and pinned-toolchain recovery; ordinary full-gate and runtime workaround guidance remains applicable.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 180b102d9a79cee5ecba6ef8703dfbe9b5ea9330
+lastReviewedNote: 'Platform #1659 reviewed the eligible Playwright and user-event versions, React type declarations and native archive, browser and container identities. Existing gate and deployment boundaries remain in force.'
 ---
 
 # Testing Troubleshooting

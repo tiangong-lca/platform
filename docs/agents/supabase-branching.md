@@ -24,9 +24,9 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-10
-lastReviewedCommit: 0216db1a839d7425887b7dd47865473cae68a99f
-lastReviewedNote: 'Platform #1645: Reviewed exact-version service reads and existing guarded bundle-save use; no schema, Edge, environment or review-command contract changes.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 180b102d9a79cee5ecba6ef8703dfbe9b5ea9330
+lastReviewedNote: 'Platform #1659 reviewed the eligible Playwright and user-event versions, React type declarations and native archive, browser and container identities. Existing gate and deployment boundaries remain in force.'
 ---
 
 # Supabase Environment And Database Workflow
