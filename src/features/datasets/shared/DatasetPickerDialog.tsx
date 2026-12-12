@@ -157,8 +157,9 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
           </TabsList>
         </Tabs>
 
-        <div className='min-h-0 flex-1 overflow-y-auto'>
+        <div className='flex min-h-0 flex-1 flex-col'>
           <DataTable
+            className='min-h-0'
             columns={normalizedColumns}
             tableLayout='fixed'
             data={rows}

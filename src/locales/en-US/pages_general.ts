@@ -1,4 +1,8 @@
 export default {
+  'pages.table.displayOptions': 'Table settings',
+  'pages.table.widthHint': 'Choose columns and adjust their width. The name fills the remaining space.',
+  'pages.table.columnWidth': 'Column width',
+  'pages.validationIssues.navigation.sectionOnly': 'The section is open. Locate the field using the path shown in the validation report.',
   'pages.form.loadFailed': 'Unable to load this dataset. Retry before editing or saving.',
   'pages.form.retryLoad': 'Retry',
   'pages.form.saveBeforeReview': 'Save your changes before submitting for review.',

@@ -21,6 +21,11 @@ import {
   getContributeDataErrorMessage,
 } from '@/components/ContributeData/utils';
 import { AllVersionsSheet, type VersionListItem } from '@/components/shared/AllVersionsSheet';
+import {
+  CatalogDisplayOptions,
+  adjustCatalogColumns,
+  useCatalogPreferences,
+} from '@/components/shared/CatalogPreferences';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { DataTable, type DataTableSortState } from '@/components/shared/DataTable';
 import { normalizeDataListColumns } from '@/components/shared/dataListColumns';
@@ -514,6 +519,11 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     });
   }, [columns, dataSource, domainTitle, intl, page, pageSize, triggerForm, triggerView]);
 
+  const preferences = useCatalogPreferences(tableName);
+  const visibleColumns = useMemo(
+    () => adjustCatalogColumns(tableColumns, preferences.prefs),
+    [tableColumns, preferences.prefs],
+  );
   const scopeMeta = SCOPE_TITLE_META[dataSource];
   const teamDisplayName = team ? getLangText(team.json?.title, lang) : '';
 
@@ -535,7 +545,10 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
           });
 
   return (
-    <div className='flex flex-col gap-3' data-testid={`dataset-page-${tableName}`}>
+    <div
+      className='flex h-[calc(100dvh-5.5rem)] min-h-[30rem] flex-col gap-3'
+      data-testid={`dataset-page-${tableName}`}
+    >
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <div className='flex flex-wrap items-center gap-2'>
           <h1 className='font-heading text-xl font-semibold tracking-tight'>{domainTitle}</h1>
@@ -565,11 +578,15 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         )}
       </div>
 
-      <div className='bg-card border-border rounded-xl border p-4 shadow-xs'>
+      <div className='bg-card border-border flex min-h-0 flex-1 flex-col rounded-xl border p-3 shadow-xs sm:p-4'>
         <DataTable
-          columns={tableColumns}
+          columns={visibleColumns}
+          className='min-h-0 flex-1 [&>[data-slot=table-frame]]:flex-1'
+          toolbarEnd={<CatalogDisplayOptions {...preferences} />}
           tableLayout='fixed'
-          tableClassName={tableClassName}
+          tableClassName={
+            preferences.prefs.compact ? `${tableClassName ?? ''} [&_tbody_td]:py-1` : tableClassName
+          }
           data={rows}
           total={total}
           page={page}

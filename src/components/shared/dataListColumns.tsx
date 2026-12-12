@@ -22,7 +22,7 @@ export const DATA_LIST_COLUMN_WIDTHS = {
 
 type DataListBaseField = 'index' | 'name' | 'location' | 'referenceYear' | 'dataType' | 'version';
 
-const BASE_COLUMN_SPECS: readonly {
+export const BASE_COLUMN_SPECS: readonly {
   field: DataListBaseField;
   aliases: readonly string[];
   widthRem?: number;

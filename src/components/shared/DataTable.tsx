@@ -311,7 +311,7 @@ export function DataTable<TData>({
           className='flex w-full shrink-0 flex-wrap items-center gap-2'
         >
           {onSearch && (
-            <div className='flex min-w-0 max-w-full flex-1 flex-wrap items-center gap-1.5 sm:min-w-60 sm:flex-nowrap'>
+            <div className='flex w-full min-w-0 max-w-full flex-wrap items-center gap-1.5 sm:w-auto sm:min-w-[24rem] sm:flex-1 sm:flex-nowrap'>
               {searchAddonStart}
               <div className='flex min-w-[min(100%,13rem)] flex-1 items-center'>
                 <div className='relative min-w-0 flex-1'>
@@ -397,7 +397,10 @@ export function DataTable<TData>({
         </div>
       )}
 
-      <div className='border-border bg-card flex min-h-0 flex-col overflow-hidden rounded-lg border'>
+      <div
+        data-slot='table-frame'
+        className='border-border bg-card flex min-h-0 flex-col overflow-hidden rounded-lg border'
+      >
         {failed && onRefresh ? (
           <TableLoadFailure retry={onRefresh} />
         ) : (

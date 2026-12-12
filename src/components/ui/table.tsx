@@ -29,7 +29,7 @@ export function Table({ className, ...props }: ComponentProps<'table'>) {
       ref={containerRef}
       data-slot='table-container'
       data-scroll-right={canScrollRight ? 'true' : undefined}
-      className='group/table-scroll relative w-full overflow-x-auto'
+      className='group/table-scroll relative min-h-0 w-full overflow-auto'
     >
       <table
         ref={tableRef}

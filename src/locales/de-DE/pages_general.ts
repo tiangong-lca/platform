@@ -1,4 +1,8 @@
 export default {
+  'pages.table.displayOptions': 'Tabelleneinstellungen',
+  'pages.table.widthHint': 'Spalten auswählen und Breite anpassen. Der Name füllt den übrigen Platz aus.',
+  'pages.table.columnWidth': 'Spaltenbreite',
+  'pages.validationIssues.navigation.sectionOnly': 'Der Abschnitt ist geöffnet. Folgen Sie dem Pfad im Prüfbericht zum betreffenden Feld.',
   'pages.form.loadFailed': 'Der Datensatz konnte nicht geladen werden. Versuchen Sie es erneut, bevor Sie ihn bearbeiten oder speichern.',
   'pages.form.retryLoad': 'Erneut versuchen',
   'pages.form.saveBeforeReview': 'Speichern Sie Ihre Änderungen vor der Einreichung zur Prüfung.',

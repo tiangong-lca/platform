@@ -1,4 +1,8 @@
 export default {
+  'pages.table.displayOptions': '表格设置',
+  'pages.table.widthHint': '选择要显示的列并调整宽度。名称列自动填满剩余空间。',
+  'pages.table.columnWidth': '列宽',
+  'pages.validationIssues.navigation.sectionOnly': '已打开对应分区，请根据校验报告中的路径找到该字段。',
   'pages.form.loadFailed': '数据集加载失败。请重试，加载成功后方可编辑或保存。',
   'pages.form.retryLoad': '重试',
   'pages.form.saveBeforeReview': '请先保存修改，再提交审核。',
