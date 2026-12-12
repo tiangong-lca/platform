@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
-lastReviewedNote: 'Platform #1637: reviewed complete SPA unit, component, service, data-workflow, script/config/i18n contract, and Chromium Playwright verification under Vitest 4 with 100% source coverage.'
+lastReviewedCommit: ce13a1478518f33e298a9085652461350139e8d1
+lastReviewedNote: 'Platform #1637: reviewed complete SPA unit, component, service, data-workflow, script/config/i18n contract, and Chromium Playwright verification under Vitest 4 with 100% source coverage. Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637.'
 ---
 
 # Testing Execution State
@@ -67,7 +67,7 @@ This is a checked-in reference, not a per-PR execution ledger. A delivery's post
 
 ## Current State
 
-Platform #1637 adds synthetic SPA browser coverage for version-qualified analysis, result identity, draft recovery, catalog error states, model editing and both brand layouts. Use the current Vitest and Playwright commands in the validation guide. Earlier entries describe the historical runners and their release evidence.
+Platform #1637 adds synthetic SPA browser coverage for version-qualified analysis, result identity, draft recovery, catalog error states, model editing and both brand layouts. The separate `playwright.result-preview.config.ts` suite checks the exact published Process entry, frozen metadata, refusal of legacy fallback, complete pinned JSON export, permissions for library downloads on Data Transfer, and narrow-screen bundle previews. Run it on each supported brand with synthetic data. These checks supplement the 99-case language qualification. Use the current Vitest and Playwright commands in the validation guide. Earlier entries describe the historical runners and their release evidence.
 
 - Issue #1413 also owns the observed hosted cleanup failure: original exact-source canonical success remains historical evidence; bounded operation telemetry and explicit smoke identity/cleanup require fresh hosted resource closure. No source coverage queue or production authority is opened.
 
