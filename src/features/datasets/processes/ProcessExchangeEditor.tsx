@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
 import AlignedNumber from '@/components/AlignedNumber';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { MultiLangField } from '@/components/shared/MultiLangField';
 import {
   ReferencePickerField,
@@ -142,6 +143,7 @@ export function ProcessExchangeEditor({
 }: ProcessExchangeEditorProps) {
   const intl = useIntl();
   const [directionTab, setDirectionTab] = useState<'Input' | 'Output'>('Input');
+  const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [draft, setDraft] = useState<ProcessExchangeData | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -267,7 +269,9 @@ export function ProcessExchangeEditor({
     const targetId = String(target['@dataSetInternalID'] ?? '');
     const dependents = allocationDependents(exchanges, targetId);
     if (dependents.length > 0) {
-      const names = dependents.map((d) => `#${d['@dataSetInternalID']}`).join(', ');
+      const names = dependents
+        .map((d) => `${getFlowLabel(d, lang)} (#${d['@dataSetInternalID']})`)
+        .join(', ');
       toast.error(
         `${intl.formatMessage({
           id: 'pages.process.allocation.deleteReferenced',
@@ -338,7 +342,18 @@ export function ProcessExchangeEditor({
   );
 
   return (
-    <div className='space-y-3'>
+    <div data-slot='process-exchange-editor' className='space-y-3'>
+      <ConfirmDialog
+        open={deleteIndex !== null}
+        onOpenChange={() => setDeleteIndex(null)}
+        destructive
+        title={intl.formatMessage({ id: 'pages.button.delete', defaultMessage: 'Delete' })}
+        description={intl.formatMessage({
+          id: 'pages.button.delete.confirm',
+          defaultMessage: 'Are you sure you want to delete this data?',
+        })}
+        onConfirm={() => removeExchange(deleteIndex!)}
+      />
       {problems.length > 0 && (
         <Alert variant='destructive'>
           <AlertTriangle className='h-4 w-4' />
@@ -518,7 +533,7 @@ export function ProcessExchangeEditor({
                               defaultMessage: 'Delete',
                             })} ${rowId}`}
                             className='text-destructive hover:text-destructive'
-                            onClick={() => removeExchange(index)}
+                            onClick={() => setDeleteIndex(index)}
                           >
                             <Trash2 className='h-3.5 w-3.5' />
                           </Button>
@@ -1021,7 +1036,7 @@ export function ProcessExchangeViewTable({
   );
 
   return (
-    <div className='space-y-3'>
+    <div data-slot='process-exchange-view' className='space-y-3'>
       <Tabs
         value={directionTab}
         onValueChange={(next) => setDirectionTab(next as 'Input' | 'Output')}

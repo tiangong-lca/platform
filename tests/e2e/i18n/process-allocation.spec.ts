@@ -187,26 +187,23 @@ test('Process allocation survives deletion, batch editing and save/reopen', asyn
   });
   const disposable = drawer.getByRole('row').filter({ hasText: 'Disposable input' });
   await expect(disposable).toHaveCount(1);
-  await disposable
-    .getByRole('button')
-    .filter({ has: page.locator('[aria-label="delete"]') })
-    .click();
+  await disposable.getByRole('button', { name: 'Delete 0' }).click();
   await waitForDialogReady(deleteDialog);
-  await deleteDialog.getByRole('button', { name: 'OK', exact: true }).click();
+  await deleteDialog.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(disposable).toHaveCount(0);
-  // The first confirmation must finish closing before the next one can own the OK action.
   await expect(deleteDialog).toBeHidden();
+  await drawer.getByRole('tab', { name: 'Output', exact: true }).click();
   const product = drawer.getByRole('row').filter({ hasText: 'Product A' });
-  await product
-    .getByRole('button')
-    .filter({ has: page.locator('[aria-label="delete"]') })
-    .click();
+  await product.getByRole('button', { name: 'Delete 1' }).click();
   await waitForDialogReady(deleteDialog);
-  await deleteDialog.getByRole('button', { name: 'OK', exact: true }).click();
+  await deleteDialog.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByText(/This product is used by allocations/)).toContainText('Electricity');
   await expect(product).toHaveCount(1);
-  await deleteDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(deleteDialog).toBeHidden();
+  await drawer.getByRole('tab', { name: 'Input', exact: true }).click();
+  const raw = drawer.getByRole('row').filter({ hasText: 'Raw material' }).getByRole('checkbox');
+  await raw.click();
+  await expect(raw).toBeChecked();
   await drawer.getByRole('button', { name: 'Batch allocation', exact: true }).click();
   const batch = page.getByRole('dialog', {
     name: 'Batch allocation',
@@ -215,12 +212,10 @@ test('Process allocation survives deletion, batch editing and save/reopen', asyn
   });
   await waitForDialogReady(batch);
   await withBatchAllocationDiagnostics(page, batch, testInfo, browserName, async () => {
-    await batch.getByRole('row').filter({ hasText: 'Raw material' }).getByRole('checkbox').check();
-    await batch.getByRole('button', { name: 'Add product allocation', exact: true }).click();
     await batch.getByRole('combobox', { name: 'Target product' }).click();
-    await page.getByText('Product B (#2)', { exact: true }).last().click();
-    await batch.getByRole('spinbutton').fill('100');
-    await batch.getByRole('button', { name: 'OK', exact: true }).click();
+    await page.getByRole('option', { name: 'Product B (#2)', exact: true }).click();
+    await batch.getByLabel('Allocated fraction', { exact: true }).fill('100');
+    await batch.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(batch).toBeHidden();
   });
   await drawer.getByRole('button', { name: 'Save', exact: true }).click();
@@ -235,10 +230,10 @@ test('Process allocation survives deletion, batch editing and save/reopen', asyn
   ).toEqual([{ '@internalReferenceToCoProduct': '2', '@allocatedFraction': '100' }]);
   drawer = await open();
   const electricity = drawer.getByRole('row').filter({ hasText: 'Electricity' });
-  await electricity
-    .getByRole('button')
-    .filter({ has: page.locator('[aria-label="profile"]') })
-    .click();
-  await expect(page.getByText('Product A (#1)', { exact: true })).toBeVisible();
-  await expect(page.getByText('Product B (#2)', { exact: true })).toBeVisible();
+  await electricity.getByRole('button', { name: 'Edit 3' }).click();
+  const editor = page.getByRole('dialog').last();
+  await expect(editor.getByText('Product A (#1)', { exact: true })).toBeVisible();
+  await expect(editor.getByText('Product B (#2)', { exact: true })).toBeVisible();
+  await expect(editor.getByLabel('Allocated fraction 1')).toHaveValue('70');
+  await expect(editor.getByLabel('Allocated fraction 2')).toHaveValue('30');
 });

@@ -428,6 +428,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     fireEvent.change(screen.getByLabelText('Allocated fraction 1'), { target: { value: '100' } });
     await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await user.click(screen.getByRole('button', { name: 'Delete 0' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(mocks.toastError).toHaveBeenCalledTimes(2);
 
     // Create new exchange in Output tab -> close via Escape -> reopen & save with empty flow
@@ -477,6 +478,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     // Select exchange #1 before deleting it so selectedIds filter callback runs too
     await user.click(screen.getByRole('checkbox', { name: 'Select 1' }));
     await user.click(screen.getByRole('button', { name: 'Delete 1' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(exchanges.some((e) => e['@dataSetInternalID'] === '1')).toBe(false);
 
     rerender(
@@ -516,6 +518,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     await user.click(screen.getByRole('button', { name: 'Edit 1' }));
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: 'Delete 0' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
 
     // View table (empty + populated + undefined direction + inspect dialog + close via Escape)
     unmount();
@@ -788,6 +791,70 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await waitFor(() => expect(mocks.createProcessVersion).toHaveBeenCalled());
   });
 
+  it('runs required deep-link validation once without saving and exposes its settled state', async () => {
+    const view = wrap(
+      <ProcessFormSheet
+        state={{
+          action: 'edit',
+          id: '11111111-1111-4111-8111-111111111111',
+          version: '01.00.000',
+          required: true,
+        }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('process-deep-link-state')).toHaveAttribute(
+        'data-auto-check-state',
+        'settled',
+      ),
+    );
+    expect(mocks.runDatasetCheck).toHaveBeenCalledTimes(1);
+    expect(mocks.updateProcess).not.toHaveBeenCalled();
+    view.unmount();
+  });
+
+  it.each([
+    { success: false, data: null },
+    { success: true, data: { id: 'different', json: sampleRawProcess } },
+    { success: true, data: { version: '09.00.000', json: sampleRawProcess } },
+  ])(
+    'retains unreadable exact Process identity and supports a safe retry (%j)',
+    async (response) => {
+      const user = userEvent.setup();
+      mocks.getProcessDetail.mockResolvedValueOnce(response);
+      wrap(
+        <ProcessViewSheet
+          id='11111111-1111-4111-8111-111111111111'
+          version='01.00.000'
+          onClose={vi.fn()}
+        />,
+      );
+      expect(await screen.findByRole('alert')).toHaveTextContent('This version is unavailable.');
+      expect(screen.getByRole('alert')).toHaveTextContent('11111111-1111-4111-8111-111111111111');
+      expect(mocks.getProcessDetail).toHaveBeenCalledWith(
+        '11111111-1111-4111-8111-111111111111',
+        '01.00.000',
+        { fallbackToLatest: false },
+      );
+      await user.click(screen.getByRole('button', { name: 'Retry' }));
+      await screen.findByText('Cement Clinker');
+    },
+  );
+
+  it('shows an unavailable exact version when the detail transport rejects', async () => {
+    mocks.getProcessDetail.mockRejectedValueOnce(new Error('offline'));
+    wrap(
+      <ProcessViewSheet
+        id='11111111-1111-4111-8111-111111111111'
+        version='01.00.000'
+        onClose={vi.fn()}
+      />,
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('This version is unavailable.');
+  });
+
   it('renders ProcessViewSheet across all 7 tabs with review logs and fallback', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
@@ -846,7 +913,10 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
         },
       ],
     });
-    mocks.getProcessDetail.mockResolvedValueOnce({ data: null, success: true });
+    mocks.getProcessDetail.mockResolvedValueOnce({
+      data: { json: { processDataSet: {} } },
+      success: true,
+    });
     rerender(
       <MemoryRouter>
         <AppIntlProvider>
