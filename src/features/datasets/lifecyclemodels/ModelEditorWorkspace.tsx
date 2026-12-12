@@ -82,14 +82,13 @@ import {
 } from '@/pages/LifeCycleModels/sdkValidation';
 import {
   buildValidationIssues,
-  checkData,
   collectValidationIssueRefTabNames,
   enrichValidationIssuesWithOwner,
   getAllRefObj,
   getErrRefTab,
-  ReffPath,
   submitDatasetReview,
   validateDatasetWithSdk,
+  validationReferenceKey,
   type refDataType,
 } from '@/pages/Utils/review';
 import { getTeamIdByUserId } from '@/services/general/api';
@@ -145,6 +144,11 @@ import {
   setReferenceProcessNode,
   updateNodeTargetAmount,
 } from './lifecycleModelGraphUtils';
+import {
+  prepareModelReview,
+  resolveModelReviewRefreshMessageId,
+  validateModelReferences,
+} from './validateModelReferences';
 import { ModelMetadataEditSheet } from './ModelMetadataSheet';
 import {
   ConnectableProcessesDialog,
@@ -214,6 +218,7 @@ export function ModelEditorWorkspace({
 
   const bundleRevisionRef = useRef<string | null>(null);
   const pendingOpRef = useRef<ModelBundleOperation | null>(null);
+  const pendingDraftSignatureRef = useRef<string | null>(null);
   const calcOpRef = useRef<CalculationOperation | null>(null);
   const nodesRef = useRef(nodes);
   const edgesRef = useRef(edges);
@@ -243,6 +248,7 @@ export function ModelEditorWorkspace({
     dragInProgressRef.current = false;
     bundleRevisionRef.current = null;
     pendingOpRef.current = null;
+    pendingDraftSignatureRef.current = null;
     setBaselineSignature(null);
     setErrorTabs([]);
     setProblemInstanceIds([]);
@@ -581,7 +587,11 @@ export function ModelEditorWorkspace({
         if (sessionAtStart !== editorSessionRef.current)
           return { ok: false, savedId: modelId, savedVersion: modelVersion };
         if (recovered.ok) {
+          const recoveredDraftChanged =
+            pendingDraftSignatureRef.current !== editorSignatureRef.current;
+          const originalDraftSignature = pendingDraftSignatureRef.current;
           pendingOpRef.current = null;
+          pendingDraftSignatureRef.current = null;
           bundleRevisionRef.current = recovered.bundleRevision ?? null;
           setMode('edit');
           setModelId(recovered.modelId);
@@ -591,6 +601,16 @@ export function ModelEditorWorkspace({
             recovered.lifecycleModel,
           );
           setInfoData(recoveredInfo);
+          if (recoveredDraftChanged) {
+            setBaselineSignature(originalDraftSignature);
+            toast.warning(
+              intl.formatMessage({
+                id: 'pages.form.unsavedChanges',
+                defaultMessage: 'Unsaved changes',
+              }),
+            );
+            return { ok: true, savedId: recovered.modelId, savedVersion: recovered.version };
+          }
           setBaselineSignature(
             JSON.stringify([
               recoveredInfo,
@@ -609,6 +629,7 @@ export function ModelEditorWorkspace({
         }
         if (recovered.code === 'MODEL_BUNDLE_READBACK_CHANGED') {
           pendingOpRef.current = null;
+          pendingDraftSignatureRef.current = null;
           bundleRevisionRef.current = null;
         }
         toast.warning(recovered.message);
@@ -702,6 +723,7 @@ export function ModelEditorWorkspace({
 
       if (result.code === 'SAVE_STATUS_UNKNOWN') {
         pendingOpRef.current = result.pendingBundleOperation ?? null;
+        pendingDraftSignatureRef.current = signatureAtStart;
       }
       if (isCalculationErrorCode(result.code)) {
         const xflowNodes = reactFlowToXflow(nodesRef.current, edgesRef.current).nodes;
@@ -807,12 +829,18 @@ export function ModelEditorWorkspace({
           '@version': modelVersion,
         };
         const userTeamId = (await getTeamIdByUserId()) ?? '';
-        const unRuleVerification: refDataType[] = [];
-        const nonExistentRef: refDataType[] = [];
-        const pathRef = new ReffPath(rootRef, datasetSdkValid, false);
-        await checkData(rootRef, unRuleVerification, nonExistentRef, pathRef, {
-          actionFrom,
+        const {
+          unRuleVerification,
+          nonExistentRef,
+          pathRef,
+          resultSdkDetails,
+          versionCheckPassed,
+        } = await validateModelReferences({
+          rootRef,
           orderedJson,
+          datasetSdkValid,
+          persisted: mode === 'edit',
+          actionFrom,
           userTeamId,
         });
 
@@ -832,6 +860,18 @@ export function ModelEditorWorkspace({
           actionFrom,
           getRefTabNames,
         });
+
+        if (!versionCheckPassed)
+          rawIssues.push({ code: 'checkIncomplete', ref: rootRef, link: '' });
+        for (const issue of rawIssues) {
+          if (issue.code === 'nonExistentRef') issue.code = 'referenceUnavailable';
+          const key = validationReferenceKey(issue.ref);
+          if (issue.code === 'ruleVerificationFailed' && !resultSdkDetails.has(key)) {
+            issue.code = 'storedRuleVerificationFailed';
+          }
+          const details = resultSdkDetails.get(key);
+          if (details?.length) issue.sdkDetails = details;
+        }
 
         if (rawIssues.length === 0) {
           setErrorTabs([]);
@@ -874,11 +914,46 @@ export function ModelEditorWorkspace({
           },
         });
         return false;
+      } catch (error) {
+        if (error instanceof Error && error.message === 'MODEL_UNDER_REVIEW') {
+          toast.error(
+            intl.formatMessage({
+              id: 'pages.lifecyclemodel.checkData.inReview',
+              defaultMessage: 'This data set is under review and cannot be validated',
+            }),
+          );
+        } else {
+          showValidationIssueModal({
+            intl,
+            issues: [
+              {
+                code: 'checkIncomplete',
+                ref: {
+                  '@type': 'lifeCycleModel data set',
+                  '@refObjectId': modelId,
+                  '@version': modelVersion,
+                },
+                link: '',
+              },
+            ],
+            title:
+              actionFrom === 'review'
+                ? {
+                    id: 'pages.validationIssues.modal.reviewTitle',
+                    defaultMessage: 'Review submission blocked',
+                  }
+                : {
+                    id: 'pages.validationIssues.modal.checkDataTitle',
+                    defaultMessage: 'Data validation issues',
+                  },
+          });
+        }
+        return false;
       } finally {
         setChecking(false);
       }
     },
-    [focusNodeById, infoData, intl, modelId, modelVersion],
+    [focusNodeById, infoData, intl, mode, modelId, modelVersion],
   );
 
   const handleSubmitReview = useCallback(async () => {
@@ -891,10 +966,33 @@ export function ModelEditorWorkspace({
       );
       return;
     }
+    const session = editorSessionRef.current;
+    const revision = bundleRevisionRef.current;
+    const signature = editorSignatureRef.current;
+    const hasModelChanged = () =>
+      editorSessionRef.current !== session ||
+      bundleRevisionRef.current !== revision ||
+      editorSignatureRef.current !== signature;
+    savingRef.current = true;
     setSubmittingReview(true);
     try {
-      const ok = await runModelCheck('review');
-      if (!ok) return;
+      const refreshed = await prepareModelReview({
+        modelId,
+        version: modelVersion,
+        revision,
+        check: () => runModelCheck('review'),
+        hasModelChanged,
+      });
+      if (editorSessionRef.current !== session) return;
+      if (!refreshed.ok) {
+        if (refreshed.code !== 'CHECK_FAILED') {
+          toast.error(
+            intl.formatMessage({ id: resolveModelReviewRefreshMessageId(refreshed.code) }),
+          );
+        }
+        return;
+      }
+      bundleRevisionRef.current = refreshed.bundleRevision ?? null;
       const res = await submitDatasetReview('lifecyclemodels', modelId, modelVersion);
       if (res?.error) {
         toast.error(
@@ -912,9 +1010,20 @@ export function ModelEditorWorkspace({
           defaultMessage: 'Review submitted successfully',
         }),
       );
-      onSaved();
+      if (editorSessionRef.current === session) onSaved();
+    } catch {
+      toast.error(
+        intl.formatMessage({
+          id: 'pages.lifecyclemodel.review.refreshFailed',
+          defaultMessage:
+            'Validation could not be refreshed. Reload the model, validate it and submit again.',
+        }),
+      );
     } finally {
-      setSubmittingReview(false);
+      if (editorSessionRef.current === session) {
+        savingRef.current = false;
+        setSubmittingReview(false);
+      }
     }
   }, [dirty, intl, mode, modelId, modelVersion, onSaved, runModelCheck]);
 
@@ -992,7 +1101,7 @@ export function ModelEditorWorkspace({
         variant='secondary'
         size='sm'
         className='shrink-0 whitespace-nowrap'
-        disabled={saving}
+        disabled={saving || submittingReview}
         onClick={() => setAddProcessOpen(true)}
       >
         <Plus className='size-3.5' />
@@ -1005,7 +1114,7 @@ export function ModelEditorWorkspace({
         variant='outline'
         size='sm'
         className='shrink-0 whitespace-nowrap'
-        disabled={saving}
+        disabled={saving || submittingReview}
         onClick={() => setInfoOpen(true)}
       >
         <Info className='size-3.5' />
@@ -1023,7 +1132,7 @@ export function ModelEditorWorkspace({
         variant='outline'
         size='sm'
         className='shrink-0 whitespace-nowrap'
-        disabled={checking || saving}
+        disabled={checking || saving || submittingReview}
         onClick={() => void runModelCheck('checkData')}
       >
         <CheckCircle2 className='size-3.5' />
@@ -1047,7 +1156,10 @@ export function ModelEditorWorkspace({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='w-56'>
-          <DropdownMenuItem disabled={saving || !refNode} onSelect={() => setTargetOpen(true)}>
+          <DropdownMenuItem
+            disabled={saving || submittingReview || !refNode}
+            onSelect={() => setTargetOpen(true)}
+          >
             <Star className='size-3.5' />
             <FormattedMessage
               id='pages.lifeCycleModel.targetAmount'
@@ -1061,7 +1173,7 @@ export function ModelEditorWorkspace({
             </DropdownMenuItem>
           )}
           <DropdownMenuItem
-            disabled={saving || nodes.length === 0}
+            disabled={saving || submittingReview || nodes.length === 0}
             onSelect={() => void handleRefreshProcessRefs()}
           >
             <RefreshCw className='size-3.5' />
@@ -1101,7 +1213,7 @@ export function ModelEditorWorkspace({
         type='button'
         size='sm'
         className='shrink-0 whitespace-nowrap'
-        disabled={saving}
+        disabled={saving || submittingReview}
         onClick={() => void handleSave()}
       >
         <Save className='size-3.5' />
@@ -1155,7 +1267,7 @@ export function ModelEditorWorkspace({
           <Skeleton className='h-full min-h-[320px] w-full' />
         ) : (
           <FlowCanvas
-            readOnly={saving}
+            readOnly={saving || submittingReview}
             nodes={displayNodes}
             edges={edges}
             onNodesChange={handleNodesChange}
@@ -1173,7 +1285,7 @@ export function ModelEditorWorkspace({
                     type='button'
                     variant='ghost'
                     size='icon-sm'
-                    disabled={saving || selectedNodes.length === 0}
+                    disabled={saving || submittingReview || selectedNodes.length === 0}
                     onClick={handleDuplicate}
                     aria-label={duplicateLabel}
                   >
@@ -1280,7 +1392,7 @@ export function ModelEditorWorkspace({
       {inspectorOpen && (
         <ModelInspectorPanel
           lang={lang}
-          readOnly={saving}
+          readOnly={saving || submittingReview}
           nodesCount={nodes.length}
           edgesCount={edges.length}
           refNode={refNode}

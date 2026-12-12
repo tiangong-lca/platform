@@ -26,6 +26,8 @@ const mocks = vi.hoisted(() => ({
   getAllVersions: vi.fn(),
   validateDatasetWithSdk: vi.fn(),
   checkData: vi.fn(),
+  checkVersions: vi.fn(),
+  refreshLifeCycleModelRuleVerification: vi.fn(),
   submitDatasetReview: vi.fn(),
   enrichValidationIssuesWithOwner: vi.fn(),
   showValidationIssueModal: vi.fn(),
@@ -49,6 +51,8 @@ vi.mock('@/services/lifeCycleModels/api', () => ({
   createLifeCycleModel: (...a: unknown[]) => mocks.createLifeCycleModel(...a),
   updateLifeCycleModel: (...a: unknown[]) => mocks.updateLifeCycleModel(...a),
   recoverLifecycleModelSave: (...a: unknown[]) => mocks.recoverLifecycleModelSave(...a),
+  refreshLifeCycleModelRuleVerification: (...a: unknown[]) =>
+    mocks.refreshLifeCycleModelRuleVerification(...a),
   deleteLifeCycleModel: (...a: unknown[]) => mocks.deleteLifeCycleModel(...a),
   getLifeCycleModelTableAll: (...a: unknown[]) => mocks.getLifeCycleModelTableAll(...a),
   getLifeCycleModelTablePgroongaSearch: (...a: unknown[]) =>
@@ -92,6 +96,20 @@ vi.mock('@/pages/Utils/review', async (orig) => {
     ...actual,
     validateDatasetWithSdk: (...a: unknown[]) => mocks.validateDatasetWithSdk(...a),
     checkData: (...a: unknown[]) => mocks.checkData(...a),
+    checkVersions: (...a: unknown[]) => mocks.checkVersions(...a),
+    checkReferences: async (
+      _refs: any,
+      _cache: any,
+      _team: any,
+      _ur: any,
+      _under: any,
+      unRule: any,
+      missing: any,
+      path: any,
+    ) => {
+      await mocks.checkData(null, unRule, missing, path);
+      return path;
+    },
     submitDatasetReview: (...a: unknown[]) => mocks.submitDatasetReview(...a),
     enrichValidationIssuesWithOwner: (...a: unknown[]) =>
       mocks.enrichValidationIssuesWithOwner(...a),
@@ -511,6 +529,15 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     mocks.getTeamIdByUserId.mockResolvedValue('team-1');
     mocks.validateDatasetWithSdk.mockReturnValue({ success: true, issues: [] });
     mocks.checkData.mockResolvedValue(undefined);
+    mocks.checkVersions.mockResolvedValue({ success: true });
+    mocks.refreshLifeCycleModelRuleVerification.mockResolvedValue({
+      ok: true,
+      bundleRevision: 'rev-refreshed',
+    });
+    mocks.getProcessDetail.mockResolvedValue({
+      success: true,
+      data: { id: 'model-1', version: '01.00.000', json: {}, stateCode: 0 },
+    });
     mocks.submitDatasetReview.mockResolvedValue({ error: null });
     mocks.enrichValidationIssuesWithOwner.mockImplementation(async (issues: unknown[]) => issues);
     mocks.attachStateCodesToRows.mockImplementation(async (_t: string, rows: unknown[]) => rows);
@@ -758,6 +785,244 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     unmount();
     await act(async () => resolveRecovery({ ok: true, modelId: 'model-1', version: '01.00.000' }));
     expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('keeps newer drafts dirty when an unknown save is recovered and uses the recovered revision on the next save', async () => {
+    const onSaved = vi.fn();
+    mocks.updateLifeCycleModel
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'SAVE_STATUS_UNKNOWN',
+        message: 'pending',
+        pendingBundleOperation: { operationId: 'original' },
+      })
+      .mockResolvedValueOnce({ ok: false, code: 'CALCULATION_CANCELLED', message: '' });
+    mocks.recoverLifecycleModelSave.mockResolvedValueOnce({
+      ok: true,
+      modelId: 'model-1',
+      version: '01.00.000',
+      bundleRevision: 'recovered-revision',
+    });
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={onSaved}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+    await userEvent.click(screen.getByRole('button', { name: 'Basic information' }));
+    await userEvent.click(screen.getByText('Mutate Metadata'));
+    await userEvent.click(screen.getByText('Close Metadata'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(screen.getByText(/Edited Title/)).toBeInTheDocument();
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(mocks.updateLifeCycleModel.mock.calls.at(-1)![1].guardedSave.revision).toBe(
+      'recovered-revision',
+    );
+  });
+
+  it('presents lookup, under-review and version failures as incomplete checks without reporting success', async () => {
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    mocks.getLifeCycleModelDetail.mockRejectedValueOnce(new Error('network'));
+    await userEvent.click(screen.getByRole('button', { name: 'Data Check' }));
+    expect(mocks.showValidationIssueModal.mock.calls.at(-1)![0].issues[0].code).toBe(
+      'checkIncomplete',
+    );
+    mocks.getLifeCycleModelDetail.mockResolvedValueOnce({
+      ...twoNodeDetailResponse,
+      data: { ...twoNodeDetailResponse.data, stateCode: 20 },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Data Check' }));
+    expect(mocks.toastError).toHaveBeenCalledWith(
+      'This data set is under review and cannot be validated',
+    );
+    mocks.checkVersions.mockResolvedValueOnce({ success: false });
+    await userEvent.click(screen.getByRole('button', { name: 'Data Check' }));
+    expect(mocks.showValidationIssueModal.mock.calls.at(-1)![0].issues).toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: 'checkIncomplete' })]),
+    );
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('distinguishes unavailable references, stored flags and current result SDK details', async () => {
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    mocks.checkData.mockImplementationOnce((_root: any, unRule: any, missing: any) => {
+      unRule.push({
+        '@type': 'flow data set',
+        '@refObjectId': 'external',
+        '@version': '01.00.000',
+      });
+      missing.push({ '@type': 'flow data set', '@refObjectId': 'absent', '@version': '01.00.000' });
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Data Check' }));
+    expect(mocks.showValidationIssueModal.mock.calls.at(-1)![0].issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'storedRuleVerificationFailed' }),
+        expect.objectContaining({ code: 'referenceUnavailable' }),
+      ]),
+    );
+    mocks.validateDatasetWithSdk
+      .mockReturnValueOnce({ success: true, issues: [] })
+      .mockReturnValueOnce({
+        success: false,
+        issues: [
+          {
+            path: [
+              'processDataSet',
+              'processInformation',
+              'dataSetInformation',
+              'name',
+              'baseName',
+            ],
+            code: 'invalid_type',
+            message: 'required',
+          },
+        ],
+      });
+    await userEvent.click(screen.getByRole('button', { name: 'Data Check' }));
+    expect(mocks.showValidationIssueModal.mock.calls.at(-1)![0].issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: 'ruleVerificationFailed',
+          sdkDetails: expect.arrayContaining([expect.any(Object)]),
+        }),
+      ]),
+    );
+  });
+
+  it.each([
+    'MODEL_BUNDLE_CONFLICT',
+    'MODEL_MEMBERSHIP_INVALID',
+    'MODEL_VALIDATION_FAILED',
+    'UNKNOWN',
+  ])('requires guarded refresh before review and blocks %s', async (code) => {
+    const onSaved = vi.fn();
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={onSaved}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    mocks.refreshLifeCycleModelRuleVerification.mockResolvedValueOnce({ ok: false, code });
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Submit for Review' }));
+    expect(mocks.refreshLifeCycleModelRuleVerification).toHaveBeenCalledWith(
+      'model-1',
+      '01.00.000',
+      'rev-1',
+      expect.any(Function),
+    );
+    expect(mocks.refreshLifeCycleModelRuleVerification.mock.calls.at(-1)![3]()).toBe(false);
+    expect(mocks.submitDatasetReview).not.toHaveBeenCalled();
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(mocks.toastError).toHaveBeenCalled();
+  });
+
+  it('contains refresh exceptions and validation lookup exceptions during review', async () => {
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    mocks.refreshLifeCycleModelRuleVerification.mockRejectedValueOnce(new Error('network'));
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Submit for Review' }));
+    expect(mocks.toastError).toHaveBeenCalled();
+    mocks.getLifeCycleModelDetail.mockRejectedValueOnce(new Error('network'));
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Submit for Review' }));
+    expect(mocks.showValidationIssueModal.mock.calls.at(-1)![0].title.id).toBe(
+      'pages.validationIssues.modal.reviewTitle',
+    );
+    expect(mocks.submitDatasetReview).not.toHaveBeenCalled();
+  });
+
+  it('does not submit or refresh a validation from a departed editor session', async () => {
+    let finishCheck!: () => void;
+    mocks.checkData.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishCheck = resolve;
+        }),
+    );
+    const onSaved = vi.fn();
+    const { rerender } = wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={onSaved}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Submit for Review' }));
+    await waitFor(() => expect(mocks.checkData).toHaveBeenCalled());
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelEditorWorkspace
+            presentation='page'
+            state={null}
+            onClose={vi.fn()}
+            onSaved={onSaved}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await act(async () => finishCheck());
+    expect(mocks.refreshLifeCycleModelRuleVerification).not.toHaveBeenCalled();
+    expect(mocks.submitDatasetReview).not.toHaveBeenCalled();
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('can submit a successfully refreshed model without an optional returned bundle revision', async () => {
+    mocks.refreshLifeCycleModelRuleVerification.mockResolvedValueOnce({ ok: true });
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Submit for Review' }));
+    expect(mocks.submitDatasetReview).toHaveBeenCalledWith(
+      'lifecyclemodels',
+      'model-1',
+      '01.00.000',
+    );
   });
 
   it('supports interactive graph editing, port pruning, layout, undo/redo, duplicate, delete, and metadata editing', async () => {
