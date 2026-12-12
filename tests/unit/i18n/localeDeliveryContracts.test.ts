@@ -15,6 +15,11 @@ import {
 const REPOSITORY_ROOT = path.resolve(__dirname, '../../..');
 const DELIVERY_SCRIPT = path.join(REPOSITORY_ROOT, 'scripts/i18n/locale-delivery.mjs');
 
+// Each activation launches a separate compiler and scans the complete locale
+// inventory. Bound the child first, leaving time for diagnostic assertions.
+const ACTIVATION_PROCESS_TIMEOUT = 60_000;
+const ACTIVATION_TEST_TIMEOUT = ACTIVATION_PROCESS_TIMEOUT + 10_000;
+
 const readJson = (relativePath: string) =>
   JSON.parse(fs.readFileSync(path.join(REPOSITORY_ROOT, relativePath), 'utf8'));
 
@@ -808,10 +813,12 @@ describe('shared locale delivery contracts', () => {
           cwd: REPOSITORY_ROOT,
           encoding: 'utf8',
           env: { ...process.env, NODE_NO_WARNINGS: '1' },
+          timeout: ACTIVATION_PROCESS_TIMEOUT,
           maxBuffer: 20 * 1024 * 1024,
         },
       );
 
+      expect(result.error).toBeUndefined();
       expect(result.status).toBe(0);
       expect(JSON.parse(result.stdout)).toEqual(
         expect.objectContaining({
@@ -822,36 +829,43 @@ describe('shared locale delivery contracts', () => {
       );
       expect(`${result.stdout}\n${result.stderr}`).not.toContain('.local/');
     },
+    ACTIVATION_TEST_TIMEOUT,
   );
 
-  it('keeps production readiness strict when external semantic proof is absent', () => {
-    const result = spawnSync(
-      process.execPath,
-      [
-        '--import',
-        'tsx',
-        DELIVERY_SCRIPT,
-        'activation',
-        '--locale',
-        'en-US',
-        '--check',
-        '--require-production-ready',
-      ],
-      {
-        cwd: REPOSITORY_ROOT,
-        encoding: 'utf8',
-        env: { ...process.env, NODE_NO_WARNINGS: '1' },
-        maxBuffer: 20 * 1024 * 1024,
-      },
-    );
+  it(
+    'keeps production readiness strict when external semantic proof is absent',
+    () => {
+      const result = spawnSync(
+        process.execPath,
+        [
+          '--import',
+          'tsx',
+          DELIVERY_SCRIPT,
+          'activation',
+          '--locale',
+          'en-US',
+          '--check',
+          '--require-production-ready',
+        ],
+        {
+          cwd: REPOSITORY_ROOT,
+          encoding: 'utf8',
+          env: { ...process.env, NODE_NO_WARNINGS: '1' },
+          timeout: ACTIVATION_PROCESS_TIMEOUT,
+          maxBuffer: 20 * 1024 * 1024,
+        },
+      );
 
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain('is not production-ready');
-    expect(result.stderr).toContain('#867');
-    expect(result.stderr).toContain('.local/e2e-release/semantic-e2e-evidence.json');
-    expect(result.stderr).not.toContain('rights-clearance-required');
-    expect(result.stderr).not.toContain('file-specific-owner-confirmation-required');
-  });
+      expect(result.error).toBeUndefined();
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('is not production-ready');
+      expect(result.stderr).toContain('#867');
+      expect(result.stderr).toContain('.local/e2e-release/semantic-e2e-evidence.json');
+      expect(result.stderr).not.toContain('rights-clearance-required');
+      expect(result.stderr).not.toContain('file-specific-owner-confirmation-required');
+    },
+    ACTIVATION_TEST_TIMEOUT,
+  );
 
   it('keeps semantic proof outside tracked source and ignores its canonical local path', () => {
     const coverage = readJson('docs/plans/i18n/route-view-coverage.json');
