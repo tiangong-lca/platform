@@ -63,6 +63,9 @@ import {
 
 type ResultKind = 'lci' | 'lcia';
 
+const LCI_ROW_CLASSES =
+  'max-[600px]:grid max-[600px]:grid-cols-[minmax(0,1fr)_3.75rem_7.625rem_2.75rem] max-[600px]:items-baseline';
+
 function downloadText(filename: string, text: string, mediaType: string): void {
   saveBlobDownload(filename, new Blob([text], { type: mediaType }));
 }
@@ -640,11 +643,18 @@ export function CalculationBundlePanel({
             </div>
 
             <div className='rounded-lg border'>
-              <Table>
-                <TableHeader>
-                  <TableRow>
+              <Table className='table-fixed max-[600px]:block'>
+                <colgroup className='max-[600px]:hidden'>
+                  <col />
+                  <col style={{ width: '41%' }} />
+                  <col style={{ width: '4.75rem' }} />
+                  <col style={{ width: '8rem' }} />
+                  <col style={{ width: '3.375rem' }} />
+                </colgroup>
+                <TableHeader className='max-[600px]:block'>
+                  <TableRow className={LCI_ROW_CLASSES}>
                     <TableHead>{t('pages.dataProcessing.resultView.flow', 'Flow')}</TableHead>
-                    <TableHead>UUID</TableHead>
+                    <TableHead className='max-[600px]:hidden'>UUID</TableHead>
                     <TableHead>{t('pages.dataProcessing.bundle.direction', 'Direction')}</TableHead>
                     <TableHead className='text-right'>
                       {t('pages.dataProcessing.bundle.amount', 'Amount')}
@@ -652,12 +662,12 @@ export function CalculationBundlePanel({
                     <TableHead>{t('pages.dataProcessing.bundle.unit', 'Unit')}</TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody className='max-[600px]:block'>
                   {pagedLciRows.length === 0 ? (
-                    <TableRow>
+                    <TableRow className={LCI_ROW_CLASSES}>
                       <TableCell
                         colSpan={5}
-                        className='text-muted-foreground h-20 text-center text-sm'
+                        className='text-muted-foreground h-20 text-center text-sm max-[600px]:col-span-full'
                       >
                         {intl.formatMessage({
                           id: 'pages.table.empty',
@@ -668,9 +678,11 @@ export function CalculationBundlePanel({
                   ) : (
                     pagedLciRows.map((row) => (
                       <TableRow
+                        className={LCI_ROW_CLASSES}
                         key={`${row.processIndex}:${row.flow.id}:${row.flow.version}:${row.direction}:${row.location ?? ''}`}
                       >
                         <TableCell
+                          className='min-w-0'
                           title={[
                             `${t('pages.dataProcessing.bundle.version', 'Version')} · ${row.flow.version}`,
                             row.location &&
@@ -679,20 +691,24 @@ export function CalculationBundlePanel({
                             .filter(Boolean)
                             .join(' · ')}
                         >
-                          {flowLabel(row.flow, '—')}
+                          <span className='block wrap-anywhere whitespace-normal'>
+                            {flowLabel(row.flow, '—')}
+                          </span>
                         </TableCell>
-                        <TableCell className='font-mono text-xs'>{row.flow.id}</TableCell>
-                        <TableCell>
+                        <TableCell className='font-mono text-xs wrap-anywhere max-[600px]:col-span-full max-[600px]:row-start-2 max-[600px]:pt-0'>
+                          <code>{row.flow.id}</code>
+                        </TableCell>
+                        <TableCell className='max-[600px]:px-1'>
                           {row.direction === 'Input'
                             ? t('pages.dataProcessing.resultView.input', 'Input')
                             : row.direction === 'Output'
                               ? t('pages.dataProcessing.resultView.output', 'Output')
                               : row.direction}
                         </TableCell>
-                        <TableCell className='text-right font-mono text-xs tabular-nums'>
+                        <TableCell className='text-right font-mono text-xs whitespace-nowrap tabular-nums'>
                           {formatBundleNumber(row.meanAmount)}
                         </TableCell>
-                        <TableCell>{row.unit}</TableCell>
+                        <TableCell className='max-[600px]:px-1'>{row.unit}</TableCell>
                       </TableRow>
                     ))
                   )}

@@ -4,8 +4,6 @@ import {
   Ban,
   CheckCircle2,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Download,
   Eye,
@@ -25,6 +23,7 @@ import {
 import { useIntl } from 'react-intl';
 import { useLocation, useNavigate } from 'react-router';
 
+import { TablePagination } from '@/components/shared/DataTable';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -139,7 +138,7 @@ type CommandStatus = {
   message: ReactNode;
 };
 
-const PREVIEW_PAGE_SIZE = 20;
+const PREVIEW_PAGE_SIZE = 50;
 
 function renderStatusBadgeIcon(value: unknown, tooltipTitle?: string): ReactNode {
   const label = firstString(value) ?? '-';
@@ -1294,7 +1293,6 @@ export function DataProcessingPage() {
   const previewDetailLimit = numberField(previewDetailPage.limit) || previewPageSizeRef.current;
   const previewDetailOffset = numberField(previewDetailPage.offset);
   const previewCurrentPage = Math.floor(previewDetailOffset / previewDetailLimit) + 1;
-  const previewTotalPages = Math.max(1, Math.ceil(previewDetailTotal / previewDetailLimit));
   const selectedPreviewPackageId = firstString(previewSummary.packageId, selectedPackageId);
   const selectedPreviewImpactCategoryId = firstString(
     previewDetailPage.impactCategoryId,
@@ -2237,40 +2235,20 @@ export function DataProcessingPage() {
                           </Table>
                         </div>
 
-                        {previewTotalPages > 1 && (
-                          <div className='flex items-center justify-end gap-2 text-xs'>
-                            <span className='text-muted-foreground tabular-nums'>{`${previewDetailTotal} · ${previewCurrentPage} / ${previewTotalPages}`}</span>
-                            <Button
-                              variant='outline'
-                              size='icon-sm'
-                              disabled={
-                                previewCurrentPage <= 1 || submittingAction === 'previewPackage'
-                              }
-                              aria-label={t('pages.table.pagination.previous', 'Previous page')}
-                              onClick={() =>
-                                reloadPreviewDetailPage(
-                                  (previewCurrentPage - 2) * previewDetailLimit,
-                                )
-                              }
-                            >
-                              <ChevronLeft className='size-4' />
-                            </Button>
-                            <Button
-                              variant='outline'
-                              size='icon-sm'
-                              disabled={
-                                previewCurrentPage >= previewTotalPages ||
-                                submittingAction === 'previewPackage'
-                              }
-                              aria-label={t('pages.table.pagination.next', 'Next page')}
-                              onClick={() =>
-                                reloadPreviewDetailPage(previewCurrentPage * previewDetailLimit)
-                              }
-                            >
-                              <ChevronRight className='size-4' />
-                            </Button>
-                          </div>
-                        )}
+                        <fieldset
+                          className='min-w-0 border-0 p-0'
+                          disabled={submittingAction === 'previewPackage'}
+                        >
+                          <TablePagination
+                            total={previewDetailTotal}
+                            page={previewCurrentPage}
+                            pageSize={previewDetailLimit}
+                            pageSizeOptions={[20, 50, 100]}
+                            onPageChange={(nextPage, nextSize) =>
+                              reloadPreviewDetailPage((nextPage - 1) * nextSize, nextSize)
+                            }
+                          />
+                        </fieldset>
                       </CardContent>
                     </Card>
 

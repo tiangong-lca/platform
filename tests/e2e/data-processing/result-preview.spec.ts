@@ -279,7 +279,7 @@ test('opens exact process results with readable names, units and a usable narrow
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(previewRequests[previewRequests.length - 1]?.rowLimit).toBe(50);
   previewUnavailable = true;
-  await page.getByRole('button', { name: 'right', exact: true }).click();
+  await page.getByRole('button', { name: 'Next page', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveCount(1);
   await expect(page.getByRole('alert')).toContainText('Calculation results are not available');
   await expect(page.getByRole('alert')).not.toContainText(
@@ -299,8 +299,8 @@ test('opens exact process results with readable names, units and a usable narrow
       .filter({ has: page.getByRole('link', { name, exact: true }) })
       .getByRole('cell', { name: '0', exact: true }),
   ).toBeVisible();
-  await page.locator('.result-preview-pagination').getByRole('combobox').click();
-  await page.getByTitle('20 / page', { exact: true }).click();
+  await page.getByRole('combobox', { name: 'Results per page', exact: true }).click();
+  await page.getByRole('option', { name: '20 / page', exact: true }).click();
   await expect.poll(() => previewRequests[previewRequests.length - 1]?.rowLimit).toBe(20);
   expect(previewRequests[previewRequests.length - 1]?.rowOffset).toBe(0);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -371,6 +371,7 @@ test('opens exact process results with readable names, units and a usable narrow
       }),
     ).toBe(true);
   };
+  let currentLciPage = 1;
   for (const [number, cached] of [
     [2, false],
     [3, false],
@@ -378,7 +379,13 @@ test('opens exact process results with readable names, units and a usable narrow
   ] as const) {
     if (!cached) holdNames();
     // Keyboard activation keeps the pointer stationary throughout the page change.
-    await dialog.getByRole('button', { name: String(number), exact: true }).press('Enter');
+    await dialog
+      .getByRole('button', {
+        name: number > currentLciPage ? 'Next page' : 'Previous page',
+        exact: true,
+      })
+      .press('Enter');
+    currentLciPage = number;
     const first = dialog.locator('tbody tr td:first-child span').first();
     await expect(dialog.locator('tbody tr code').first()).toHaveText(
       inventory[(number - 1) * 25].flow.id,

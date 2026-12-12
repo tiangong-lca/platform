@@ -1080,4 +1080,46 @@ describe('Phase 6C DataProcessingPage', () => {
     expect(await screen.findByText('Result set published')).toBeInTheDocument();
     pubEdgeView.unmount();
   });
+  it('uses the canonical preview page capacity and resets the offset when capacity changes', async () => {
+    const user = userEvent.setup();
+    mocks.previewLciaResultPackage.mockImplementation(
+      ({ rowOffset = 0, rowLimit = 50 }: { rowOffset?: number; rowLimit?: number }) =>
+        Promise.resolve({
+          data: {
+            ...samplePreview,
+            detailPage: {
+              ...samplePreview.detailPage,
+              totalCount: 120,
+              limit: rowLimit,
+              offset: rowOffset,
+            },
+          },
+          error: null,
+        }),
+    );
+    renderPage('/data-processing?resultSetId=rs-1&tab=preview&packageId=pkg-1');
+    await screen.findByText('Solar Power');
+    expect(mocks.previewLciaResultPackage).toHaveBeenCalledWith(
+      expect.objectContaining({ rowOffset: 0, rowLimit: 50 }),
+    );
+    await user.click(screen.getByRole('button', { name: /^Next page$/ }));
+    await waitFor(() =>
+      expect(mocks.previewLciaResultPackage).toHaveBeenLastCalledWith(
+        expect.objectContaining({ rowOffset: 50, rowLimit: 50 }),
+      ),
+    );
+    await user.click(screen.getByRole('combobox', { name: 'Results per page' }));
+    await user.click(await screen.findByRole('option', { name: '20 / page' }));
+    await waitFor(() =>
+      expect(mocks.previewLciaResultPackage).toHaveBeenLastCalledWith(
+        expect.objectContaining({ rowOffset: 0, rowLimit: 20 }),
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: /^Next page$/ }));
+    await waitFor(() =>
+      expect(mocks.previewLciaResultPackage).toHaveBeenLastCalledWith(
+        expect.objectContaining({ rowOffset: 20, rowLimit: 20 }),
+      ),
+    );
+  });
 });
