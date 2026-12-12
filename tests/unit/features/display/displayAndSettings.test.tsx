@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -97,7 +97,7 @@ vi.mock('sonner', () => ({
   },
 }));
 
-import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import { AppIntlProvider, useAppLocale } from '@/app/providers/AppIntlProvider';
 import {
   DatasetClassificationPicker,
   formatDatasetKindLabel,
@@ -149,7 +149,7 @@ describe('Phase 6B DatasetDisplayControls, DatasetDisplaySettingsPage & Displaye
     mocks.listDatasetDisplay.mockResolvedValue({
       data: sampleRows,
       success: true,
-      total: 25,
+      total: 125,
     });
     mocks.setDatasetDisplay.mockResolvedValue({
       inputCount: 1,
@@ -380,5 +380,125 @@ describe('Phase 6B DatasetDisplayControls, DatasetDisplaySettingsPage & Displaye
     await user.click(screen.getByLabelText(/Refresh/i));
     resolveSlow({ data: [], success: false, total: 0 });
     expect(await screen.findByText('Electricity mix')).toBeInTheDocument();
+  });
+  it.each([DatasetDisplaySettingsPage, DisplayedDatasetsPage])(
+    'uses 50-row defaults, supports 20/100-row pages and resets page on search',
+    async (Page) => {
+      const user = userEvent.setup();
+      render(
+        <AppIntlProvider initialLocale='en-US'>
+          <Page />
+        </AppIntlProvider>,
+      );
+      await screen.findByText('Electricity mix');
+      expect(mocks.listDatasetDisplay).toHaveBeenCalledWith(
+        expect.objectContaining({ current: 1, pageSize: 50 }),
+        'en',
+        Page === DatasetDisplaySettingsPage,
+      );
+      await user.click(screen.getByLabelText('Next page'));
+      await waitFor(() =>
+        expect(mocks.listDatasetDisplay).toHaveBeenLastCalledWith(
+          expect.objectContaining({ current: 2, pageSize: 50 }),
+          'en',
+          Page === DatasetDisplaySettingsPage,
+        ),
+      );
+      for (const pageSize of [20, 100]) {
+        await user.click(screen.getByRole('combobox', { name: 'Results per page' }));
+        await user.click(screen.getByRole('option', { name: `${pageSize} / page` }));
+        await waitFor(() =>
+          expect(mocks.listDatasetDisplay).toHaveBeenLastCalledWith(
+            expect.objectContaining({ current: 1, pageSize }),
+            'en',
+            Page === DatasetDisplaySettingsPage,
+          ),
+        );
+      }
+      await user.type(screen.getByRole('textbox', { name: 'Search' }), 'current');
+      await user.click(screen.getByRole('button', { name: 'Search' }));
+      await waitFor(() =>
+        expect(mocks.listDatasetDisplay).toHaveBeenLastCalledWith(
+          expect.objectContaining({ current: 1, query: 'current', pageSize: 100 }),
+          'en',
+          Page === DatasetDisplaySettingsPage,
+        ),
+      );
+    },
+  );
+
+  it.each([DatasetDisplaySettingsPage, DisplayedDatasetsPage])(
+    'discards stale successful and rejected list requests when filters change',
+    async (Page) => {
+      const user = userEvent.setup();
+      let resolveOld!: (value: unknown) => void;
+      mocks.listDatasetDisplay.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveOld = resolve;
+        }),
+      );
+      const view = render(
+        <AppIntlProvider initialLocale='en-US'>
+          <Page />
+        </AppIntlProvider>,
+      );
+      await waitFor(() => expect(mocks.listDatasetDisplay).toHaveBeenCalledTimes(1));
+      await user.type(screen.getByRole('textbox', { name: 'Search' }), 'current');
+      await user.click(screen.getByRole('button', { name: 'Search' }));
+      await screen.findByText('Electricity mix');
+      await act(async () => resolveOld({ data: [], total: 0, success: false }));
+      expect(screen.getByText('Electricity mix')).toBeInTheDocument();
+      let rejectOld!: (reason: Error) => void;
+      mocks.listDatasetDisplay.mockReturnValueOnce(
+        new Promise((_resolve, reject) => {
+          rejectOld = reject;
+        }),
+      );
+      await user.click(screen.getByLabelText('Refresh'));
+      await user.click(screen.getByLabelText('Refresh'));
+      await screen.findByText('Electricity mix');
+      await act(async () => rejectOld(new Error('old failure')));
+      expect(screen.getByText('Electricity mix')).toBeInTheDocument();
+      expect(
+        screen.queryByText('Failed to load datasets. Please refresh.'),
+      ).not.toBeInTheDocument();
+      view.unmount();
+    },
+  );
+
+  it('shows a recoverable Displayed Datasets list error for transport failures', async () => {
+    const user = userEvent.setup();
+    mocks.listDatasetDisplay.mockRejectedValueOnce(new Error('offline'));
+    render(
+      <AppIntlProvider initialLocale='en-US'>
+        <DisplayedDatasetsPage />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Failed to load datasets. Please refresh.');
+    await user.click(screen.getByLabelText('Refresh'));
+    await screen.findByText('Electricity mix');
+  });
+  it('clears selected exact versions when the language changes', async () => {
+    const user = userEvent.setup();
+    let changeLocale!: ReturnType<typeof useAppLocale>['setLocale'];
+    function LocaleAccess() {
+      changeLocale = useAppLocale().setLocale;
+      return null;
+    }
+    render(
+      <AppIntlProvider initialLocale='en-US'>
+        <LocaleAccess />
+        <DatasetDisplaySettingsPage />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Electricity mix');
+    await user.click(screen.getByRole('checkbox', { name: /process:p-1:01.00.000/ }));
+    expect(screen.getByRole('checkbox', { name: /process:p-1:01.00.000/ })).toBeChecked();
+    await act(async () => changeLocale('zh-CN'));
+    await waitFor(() =>
+      expect(mocks.listDatasetDisplay).toHaveBeenLastCalledWith(expect.anything(), 'zh', true),
+    );
+    await screen.findByText('Electricity mix');
+    expect(screen.getByRole('checkbox', { name: /process:p-1:01.00.000/ })).not.toBeChecked();
   });
 });

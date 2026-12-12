@@ -34,7 +34,7 @@ export function DisplayedDatasetsPage() {
   const [classification, setClassification] = useState<DatasetClassificationFilterValue[]>([]);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(50);
 
   const [rows, setRows] = useState<DatasetDisplayRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -50,16 +50,28 @@ export function DisplayedDatasetsPage() {
     setLoading(true);
     setListFailed(false);
     setClimateState({ status: 'loading', values: new Map() });
-    const result = await listDatasetDisplay(
-      { current: page, pageSize, datasetKind, query, classification },
-      lang,
-      false,
-    );
+    let result;
+    try {
+      result = await listDatasetDisplay(
+        { current: page, pageSize, datasetKind, query, classification },
+        lang,
+        false,
+      );
+    } catch {
+      if (requestEpoch.current === token) {
+        setLoading(false);
+        setListFailed(true);
+        setRows([]);
+        setTotal(0);
+        setClimateState({ status: 'idle', values: new Map() });
+      }
+      return;
+    }
     if (requestEpoch.current !== token) return;
     setLoading(false);
     setListFailed(!result.success);
-    setRows(result.data);
-    setTotal(result.total);
+    setRows(result.success ? result.data : []);
+    setTotal(result.success ? result.total : 0);
 
     const processes = result.success
       ? result.data
@@ -189,7 +201,7 @@ export function DisplayedDatasetsPage() {
   );
 
   return (
-    <div className='flex flex-col gap-4'>
+    <div className='flex h-[calc(100dvh-5.5rem)] min-h-[30rem] flex-col gap-3'>
       <div>
         <h1 className='font-heading text-2xl font-semibold tracking-tight'>
           <FormattedMessage id='pages.datasetDisplay.title' defaultMessage='Displayed datasets' />
@@ -208,6 +220,7 @@ export function DisplayedDatasetsPage() {
       )}
 
       <DataTable
+        className='min-h-0 flex-1 [&>[data-slot=table-frame]]:flex-1'
         columns={columns}
         tableLayout='fixed'
         data={rows}
@@ -215,6 +228,8 @@ export function DisplayedDatasetsPage() {
         page={page}
         pageSize={pageSize}
         loading={loading}
+        failed={listFailed}
+        pageSizeOptions={[20, 50, 100]}
         getRowId={(row) => datasetDisplayKey(row)}
         searchPlaceholder={intl.formatMessage({
           id: 'pages.datasetDisplay.search',

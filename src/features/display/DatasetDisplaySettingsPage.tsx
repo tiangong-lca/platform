@@ -1,5 +1,5 @@
 import { Eye, EyeOff } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
@@ -39,13 +39,14 @@ export function DatasetDisplaySettingsPage() {
   const lang = getLang(intl.locale);
   const { access } = useAuthSession();
   const canConfigure = access.canDataProductManager;
+  const requestEpoch = useRef(0);
 
   const [datasetKind, setDatasetKind] = useState<Kind>('all');
   const [classification, setClassification] = useState<DatasetClassificationFilterValue[]>([]);
   const [visibility, setVisibility] = useState<VisibilityFilter>('all');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(50);
 
   const [rows, setRows] = useState<DatasetDisplayRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -61,6 +62,7 @@ export function DatasetDisplaySettingsPage() {
   }, []);
 
   const loadRows = useCallback(async () => {
+    const token = ++requestEpoch.current;
     setLoading(true);
     setLoadFailed(false);
     try {
@@ -76,6 +78,7 @@ export function DatasetDisplaySettingsPage() {
         lang,
         true,
       );
+      if (token !== requestEpoch.current) return;
       if (result.success) {
         setRows(result.data);
         setTotal(result.total);
@@ -86,20 +89,26 @@ export function DatasetDisplaySettingsPage() {
         setLoadFailed(true);
       }
     } catch {
+      if (token !== requestEpoch.current) return;
       setRows([]);
       setTotal(0);
       clearSelection();
       setLoadFailed(true);
     } finally {
-      setLoading(false);
+      if (token === requestEpoch.current) setLoading(false);
     }
   }, [classification, clearSelection, datasetKind, lang, page, pageSize, query, visibility]);
 
   useEffect(() => {
-    if (canConfigure) {
-      void loadRows();
-    }
+    if (canConfigure) void loadRows();
+    return () => {
+      requestEpoch.current += 1;
+    };
   }, [canConfigure, loadRows]);
+
+  useEffect(() => {
+    clearSelection();
+  }, [canConfigure, clearSelection, lang]);
 
   if (!canConfigure) {
     return <AccessDeniedPage />;
@@ -215,7 +224,7 @@ export function DatasetDisplaySettingsPage() {
   );
 
   return (
-    <div className='flex flex-col gap-4'>
+    <div className='flex h-[calc(100dvh-5.5rem)] min-h-[30rem] flex-col gap-3'>
       <div>
         <h1 className='font-heading text-2xl font-semibold tracking-tight'>
           <FormattedMessage id='pages.datasetDisplay.settings' defaultMessage='Display settings' />
@@ -234,6 +243,7 @@ export function DatasetDisplaySettingsPage() {
       )}
 
       <DataTable
+        className='min-h-0 flex-1 [&>[data-slot=table-frame]]:flex-1'
         columns={columns}
         tableLayout='fixed'
         data={rows}
@@ -241,6 +251,8 @@ export function DatasetDisplaySettingsPage() {
         page={page}
         pageSize={pageSize}
         loading={loading}
+        failed={loadFailed}
+        pageSizeOptions={[20, 50, 100]}
         selectable='multiple'
         selectedRowKeys={selectedKeys}
         onSelectionChange={(keys, nextRows) => {
