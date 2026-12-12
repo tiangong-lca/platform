@@ -1,4 +1,5 @@
 export default {
+  'pages.process.lca.analysis.validation.ambiguousVersions': 'Select only one version of each process for this analysis.',
   'pages.process.exchange.amountConflict': 'These amounts differ without a variable. Check the source and enter the verified amount in either field to update both.',
   'pages.process.allocation.reason.target': 'The target is missing or is not a verified product output.',
   'pages.process.allocation.reason.duplicate': 'A target is repeated.',

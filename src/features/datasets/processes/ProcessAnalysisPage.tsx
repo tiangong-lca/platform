@@ -1,5 +1,5 @@
 import { ArrowLeft, Play, RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router';
 import {
@@ -38,10 +38,23 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { formatLocalizedOption } from '@/features/datasets/shared/datasetOptions';
+import {
+  TaxonomyCascader,
+  type TaxonomyNode,
+  type TaxonomySelection,
+} from '@/components/shared/TaxonomyCascader';
+import {
+  exactAnalysisProcessOptions,
+  mergeAnalysisProcessRows,
+  hasAmbiguousAnalysisProcesses,
+} from './processAnalysisState';
+import {
+  formatLocalizedOption,
+  loadClassificationTaxonomy,
+} from '@/features/datasets/shared/datasetOptions';
 import { PROCESS_TYPE_OF_DATASET_OPTIONS } from './processOptions';
 import {
-  buildLcaProcessOptions,
+  buildLcaProcessSelectionKey,
   buildMergedLcaRows,
   formatPercent,
   getLcaMethodMetaMap,
@@ -67,6 +80,7 @@ import {
 } from '@/pages/Processes/Components/lcaGroupedResults';
 import {
   publishedValuesByProcessId,
+  publishedLciaQueryMeta,
   shouldUsePublishedLciaResults,
 } from '@/pages/Processes/Components/publishedLciaResults';
 import { queryPublishedLciaResults } from '@/services/dataProducts';
@@ -90,7 +104,6 @@ import {
   type LcaImpactCompareModel,
 } from './processOptions';
 
-const PAGE_SIZE = 20;
 const POSITIVE_BAR_COLOR = 'var(--primary)';
 const NEGATIVE_BAR_COLOR = 'var(--destructive)';
 
@@ -148,6 +161,16 @@ export function ProcessAnalysisPage() {
   const [activeTab, setActiveTab] = useState<'profile' | 'compare' | 'grouped' | 'path'>('profile');
   const [searchKeyword, setSearchKeyword] = useState('');
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [classification, setClassification] = useState<TaxonomySelection>({
+    ids: [],
+    values: [],
+    labels: [],
+  });
+  const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
+  const [knownProcessRows, setKnownProcessRows] = useState<ProcessTable[]>([]);
+  const processRequestRef = useRef(0);
+  const initializedQueryRef = useRef(false);
   const [processRows, setProcessRows] = useState<ProcessTable[]>([]);
   const [processTotal, setProcessTotal] = useState(0);
   const [loadingProcesses, setLoadingProcesses] = useState(false);
@@ -178,52 +201,141 @@ export function ProcessAnalysisPage() {
   const [groupedModel, setGroupedModel] = useState<LcaGroupedResultModel | null>(null);
   const [pathModel, setPathModel] = useState<LcaContributionPathModel | null>(null);
 
-  const processOptions = useMemo(() => buildLcaProcessOptions(processRows), [processRows]);
+  const processOptions = useMemo(() => exactAnalysisProcessOptions(processRows), [processRows]);
+  const knownOptions = useMemo(
+    () => exactAnalysisProcessOptions(knownProcessRows),
+    [knownProcessRows],
+  );
+  const candidateKey = JSON.stringify([lang, dataScope, searchKeyword, classification.ids]);
+  const candidateKeyRef = useRef(candidateKey);
+  candidateKeyRef.current = candidateKey;
+  const analysisKey = JSON.stringify([
+    candidateKey,
+    activeTab,
+    singleProcessId,
+    selectedProcessIds,
+    impactId,
+    groupBy,
+    pathAmount,
+    maxDepth,
+    topKChildren,
+    cutoffShare,
+    maxNodes,
+  ]);
+  const analysisKeyRef = useRef(analysisKey);
+  analysisKeyRef.current = analysisKey;
+  const analysisRequestRef = useRef(0);
+  const [queryMeta, setQueryMeta] = useState<{
+    snapshotId?: string;
+    resultId?: string;
+    source?: string;
+    computedAt?: string;
+    impactUnit?: string;
+    impactLabel?: string;
+    calculationEvidence?: unknown;
+  } | null>(null);
+  const beginRun = () => {
+    const request = ++analysisRequestRef.current;
+    return () => analysisKeyRef.current === analysisKey && request === analysisRequestRef.current;
+  };
+  useEffect(() => {
+    setKnownProcessRows([]);
+    setProcessRows([]);
+    setSingleProcessId('');
+    setSelectedProcessIds([]);
+    initializedQueryRef.current = false;
+  }, [candidateKey]);
+  useEffect(() => {
+    setProfileRows(null);
+    setProfileEvidence(undefined);
+    setCompareModel(null);
+    setGroupedModel(null);
+    setPathModel(null);
+    setQueryMeta(null);
+    setRunError(null);
+    setRunning(false);
+    return () => {
+      analysisRequestRef.current += 1;
+    };
+  }, [analysisKey]);
+  useEffect(() => {
+    let active = true;
+    void loadClassificationTaxonomy('Process', lang).then((nodes) => {
+      if (active) setTaxonomyOptions(nodes);
+    });
+    return () => {
+      active = false;
+    };
+  }, [lang]);
   const processOptionMap = useMemo(
-    () => new Map(processOptions.map((opt) => [opt.value, opt])),
-    [processOptions],
+    () => new Map(knownOptions.map((opt) => [opt.value, opt])),
+    [knownOptions],
   );
   const processRowMap = useMemo(
-    () => new Map(processRows.map((row) => [row.id, row])),
-    [processRows],
+    () =>
+      new Map(
+        knownProcessRows.map((row) => [buildLcaProcessSelectionKey(row.id, row.version), row]),
+      ),
+    [knownProcessRows],
   );
   const selectedImpact = useMemo(
     () => impactOptions.find((opt) => opt.value === impactId),
     [impactId, impactOptions],
   );
 
-  const loadImpactsAndTeams = useCallback(async () => {
-    const [impacts, teamsRes] = await Promise.all([
-      loadImpactOptions(lang).catch(() => [] as ImpactOption[]),
-      getTeams().catch(() => ({ data: [] })),
-    ]);
-    setImpactOptions(impacts);
-    if (impacts.length > 0) {
-      setImpactId((current) => current || impacts[0].value);
-    }
-    const nextTeams = new Map<string, string>();
-    for (const team of (teamsRes.data ?? []) as Array<{
-      id?: string;
-      json?: { title?: unknown };
-    }>) {
-      if (team.id) {
-        const label = getLangText(team.json?.title, lang);
-        nextTeams.set(team.id, label && label !== '-' ? label : team.id);
+  const loadImpactsAndTeams = useCallback(
+    async (isCurrent: () => boolean) => {
+      const [impacts, teamsRes] = await Promise.all([
+        loadImpactOptions(lang).catch(() => [] as ImpactOption[]),
+        getTeams().catch(() => ({ data: [] })),
+      ]);
+      if (!isCurrent()) return;
+      setImpactOptions(impacts);
+      if (impacts.length > 0) {
+        setImpactId((current) => current || impacts[0].value);
       }
-    }
-    setTeamNameMap(nextTeams);
-  }, [lang]);
+      const nextTeams = new Map<string, string>();
+      for (const team of (teamsRes.data ?? []) as Array<{
+        id?: string;
+        json?: { title?: unknown };
+      }>) {
+        if (team.id) {
+          const label = getLangText(team.json?.title, lang);
+          nextTeams.set(team.id, label && label !== '-' ? label : team.id);
+        }
+      }
+      setTeamNameMap(nextTeams);
+    },
+    [lang],
+  );
 
   const loadProcesses = useCallback(async () => {
+    const request = ++processRequestRef.current;
+    const isCurrent = () =>
+      request === processRequestRef.current && candidateKeyRef.current === candidateKey;
     setLoadingProcesses(true);
     setProcessLoadError(null);
     try {
       const res = await listProcessesForLcaAnalysis(
-        { current: page, pageSize: PAGE_SIZE },
+        {
+          current: page,
+          pageSize,
+          ...(classification.ids.length
+            ? {
+                classification: [
+                  {
+                    scope: 'classification' as const,
+                    code: classification.ids[classification.ids.length - 1],
+                  },
+                ],
+              }
+            : {}),
+        },
         lang,
         dataScope,
         searchKeyword,
       );
+      if (!isCurrent()) return;
       if (!res.success) {
         setProcessRows([]);
         setProcessTotal(0);
@@ -237,18 +349,17 @@ export function ProcessAnalysisPage() {
       }
       setProcessRows(res.data);
       setProcessTotal(res.total ?? res.data.length);
-      if (res.data.length > 0) {
-        setSingleProcessId((prev) =>
-          prev && res.data.some((row) => row.id === prev) ? prev : res.data[0].id,
-        );
-        setSelectedProcessIds((prev) =>
-          prev.length > 0 ? prev : res.data.slice(0, 5).map((row) => row.id),
-        );
-      } else {
-        setSingleProcessId('');
-        setSelectedProcessIds([]);
+      setKnownProcessRows((known) => mergeAnalysisProcessRows(known, res.data));
+      if (!initializedQueryRef.current && res.data.length > 0) {
+        initializedQueryRef.current = true;
+        const initial = exactAnalysisProcessOptions(res.data);
+        setSingleProcessId(initial[0].value);
+        setSelectedProcessIds(initial.slice(0, 5).map((option) => option.value));
       }
     } catch {
+      if (!isCurrent()) return;
+      setProcessRows([]);
+      setProcessTotal(0);
       setProcessLoadError(
         intl.formatMessage({
           id: 'pages.process.lca.page.processes.loadFailed',
@@ -256,25 +367,32 @@ export function ProcessAnalysisPage() {
         }),
       );
     } finally {
-      setLoadingProcesses(false);
+      if (isCurrent()) setLoadingProcesses(false);
     }
-  }, [dataScope, intl, lang, page, searchKeyword]);
+  }, [candidateKey, classification.ids, dataScope, intl, lang, page, pageSize, searchKeyword]);
 
   useEffect(() => {
-    void loadImpactsAndTeams();
+    let active = true;
+    void loadImpactsAndTeams(() => active);
+    return () => {
+      active = false;
+    };
   }, [loadImpactsAndTeams]);
 
   useEffect(() => {
     void loadProcesses();
+    return () => {
+      processRequestRef.current += 1;
+    };
   }, [loadProcesses]);
 
   const toggleProcessSelection = (id: string, checked: boolean) => {
-    setSelectedProcessIds((prev) => (checked ? [...prev, id] : prev.filter((item) => item !== id)));
+    setSelectedProcessIds((prev) =>
+      checked ? [...new Set([...prev, id])] : prev.filter((item) => item !== id),
+    );
   };
 
-  const queryOneImpactValues = async (
-    processes: LcaProcessOption[],
-  ): Promise<Record<string, unknown>> => {
+  const queryOneImpactValues = async (processes: LcaProcessOption[]) => {
     const requestImpactId = toLcaRequestImpactId(impactId, dataScope);
     if (shouldUsePublishedLciaResults(dataScope)) {
       const res = await queryPublishedLciaResults({
@@ -283,7 +401,10 @@ export function ProcessAnalysisPage() {
         processes: processes.map((p) => ({ id: p.processId, version: p.version })),
       });
       if (res.error) throw new Error(res.error.message);
-      return publishedValuesByProcessId(res.data);
+      return {
+        values: publishedValuesByProcessId(res.data),
+        meta: publishedLciaQueryMeta(res.data),
+      };
     }
     const res = await queryLcaResults({
       scope: LCA_SCOPE,
@@ -291,10 +412,19 @@ export function ProcessAnalysisPage() {
       mode: 'processes_one_impact',
       process_ids: processes.map((p) => p.processId),
       impact_id: requestImpactId,
-      allow_fallback: true,
+      allow_fallback: false,
     });
     const payload = res.data as { values?: Record<string, unknown> } | undefined;
-    return payload?.values ?? {};
+    return {
+      values: payload?.values ?? {},
+      meta: {
+        snapshotId: res.snapshot_id,
+        resultId: res.result_id,
+        source: res.source,
+        computedAt: res.meta?.computed_at,
+        calculationEvidence: res.meta?.calculation_evidence,
+      },
+    };
   };
 
   const runProfile = async () => {
@@ -308,6 +438,8 @@ export function ProcessAnalysisPage() {
       );
       return;
     }
+    const isCurrent = beginRun();
+    setQueryMeta(null);
     setRunning(true);
     setRunError(null);
     try {
@@ -317,13 +449,16 @@ export function ProcessAnalysisPage() {
           processId: selected.processId,
           processVersion: selected.version,
         });
+        if (!isCurrent()) return;
         if (res.error) throw new Error(res.error.message);
         const values = Array.isArray(res.data?.values)
           ? (res.data.values as SolverLcaImpactValueRow[])
           : [];
         const metaMap = await getLcaMethodMetaMap(values.map((v) => v.impact_id));
+        if (!isCurrent()) return;
         setProfileRows(buildMergedLcaRows([], values, metaMap));
         setProfileEvidence(undefined);
+        setQueryMeta(publishedLciaQueryMeta(res.data));
       } else {
         const res = await queryLcaResults({
           scope: LCA_SCOPE,
@@ -331,15 +466,23 @@ export function ProcessAnalysisPage() {
           mode: 'process_all_impacts',
           process_id: selected.processId,
           process_version: selected.version,
-          allow_fallback: true,
+          allow_fallback: false,
         });
         const payload = res.data as { values?: SolverLcaImpactValueRow[] } | undefined;
         const values = Array.isArray(payload?.values) ? payload.values : [];
         const metaMap = await getLcaMethodMetaMap(values.map((v) => v.impact_id));
+        if (!isCurrent()) return;
         setProfileRows(buildMergedLcaRows([], values, metaMap));
         setProfileEvidence(res.meta?.calculation_evidence);
+        setQueryMeta({
+          snapshotId: res.snapshot_id,
+          resultId: res.result_id,
+          source: res.source,
+          computedAt: res.meta?.computed_at,
+        });
       }
     } catch (error) {
+      if (!isCurrent()) return;
       setRunError(
         formatError(
           error,
@@ -350,7 +493,7 @@ export function ProcessAnalysisPage() {
         ),
       );
     } finally {
-      setRunning(false);
+      if (isCurrent()) setRunning(false);
     }
   };
 
@@ -376,12 +519,30 @@ export function ProcessAnalysisPage() {
       );
       return;
     }
+    if (hasAmbiguousAnalysisProcesses(chosen)) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.analysis.validation.ambiguousVersions',
+          defaultMessage: 'Select only one version of each process for this analysis.',
+        }),
+      );
+      return;
+    }
+    const isCurrent = beginRun();
+    setQueryMeta(null);
     setRunning(true);
     setRunError(null);
     try {
-      const values = await queryOneImpactValues(chosen);
+      const { values, meta } = await queryOneImpactValues(chosen);
+      if (!isCurrent()) return;
+      setQueryMeta({
+        ...meta,
+        impactUnit: selectedImpact?.unit,
+        impactLabel: selectedImpact?.label,
+      });
       setCompareModel(buildLcaImpactCompareModel(chosen, values));
     } catch (error) {
+      if (!isCurrent()) return;
       setRunError(
         formatError(
           error,
@@ -392,7 +553,7 @@ export function ProcessAnalysisPage() {
         ),
       );
     } finally {
-      setRunning(false);
+      if (isCurrent()) setRunning(false);
     }
   };
 
@@ -421,10 +582,27 @@ export function ProcessAnalysisPage() {
       );
       return;
     }
+    if (hasAmbiguousAnalysisProcesses(chosenOptions)) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.analysis.validation.ambiguousVersions',
+          defaultMessage: 'Select only one version of each process for this analysis.',
+        }),
+      );
+      return;
+    }
+    const isCurrent = beginRun();
+    setQueryMeta(null);
     setRunning(true);
     setRunError(null);
     try {
-      const values = await queryOneImpactValues(chosenOptions);
+      const { values, meta } = await queryOneImpactValues(chosenOptions);
+      if (!isCurrent()) return;
+      setQueryMeta({
+        ...meta,
+        impactUnit: selectedImpact?.unit,
+        impactLabel: selectedImpact?.label,
+      });
       setGroupedModel(
         buildGroupedResultModel(chosenRows, values, {
           groupBy,
@@ -440,6 +618,7 @@ export function ProcessAnalysisPage() {
         }),
       );
     } catch (error) {
+      if (!isCurrent()) return;
       setRunError(
         formatError(
           error,
@@ -450,7 +629,7 @@ export function ProcessAnalysisPage() {
         ),
       );
     } finally {
-      setRunning(false);
+      if (isCurrent()) setRunning(false);
     }
   };
 
@@ -485,6 +664,8 @@ export function ProcessAnalysisPage() {
       return;
     }
 
+    const isCurrent = beginRun();
+    setQueryMeta(null);
     setRunning(true);
     setRunError(null);
     try {
@@ -503,6 +684,7 @@ export function ProcessAnalysisPage() {
         },
       });
 
+      if (!isCurrent()) return;
       if (submitted.mode === 'snapshot_building') {
         setRunError(
           intl.formatMessage(
@@ -520,6 +702,7 @@ export function ProcessAnalysisPage() {
       let resultId = submitted.mode === 'cache_hit' ? submitted.result_id : '';
       if (submitted.mode !== 'cache_hit') {
         const terminal = await pollLcaJobUntilTerminal(submitted.job_id);
+        if (!isCurrent()) return;
         if (terminal.status === 'failed' || terminal.status === 'stale') {
           setRunError(
             intl.formatMessage({
@@ -543,6 +726,7 @@ export function ProcessAnalysisPage() {
       }
 
       const resultRes = await getLcaContributionPathResult(resultId);
+      if (!isCurrent()) return;
       const rawModel = buildLcaContributionPathModel(resultRes.data);
       if (!rawModel) {
         setRunError(
@@ -555,11 +739,19 @@ export function ProcessAnalysisPage() {
       }
 
       const metaMap = new Map<string, LcaContributionPathProcessMeta>();
-      for (const opt of processOptions) {
+      for (const opt of knownOptions) {
         metaMap.set(opt.processId, { label: opt.name, version: opt.version });
       }
+      metaMap.set(selected.processId, { label: selected.name, version: selected.version });
+      setQueryMeta({
+        snapshotId: resultRes.snapshot_id,
+        resultId,
+        source: rawModel.source,
+        computedAt: rawModel.summary.computedAt,
+      });
       setPathModel(applyLcaContributionPathProcessMeta(rawModel, metaMap));
     } catch (error) {
+      if (!isCurrent()) return;
       setRunError(
         formatError(
           error,
@@ -570,7 +762,7 @@ export function ProcessAnalysisPage() {
         ),
       );
     } finally {
-      setRunning(false);
+      if (isCurrent()) setRunning(false);
     }
   };
 
@@ -587,7 +779,7 @@ export function ProcessAnalysisPage() {
     [pathSankeyRaw],
   );
 
-  const totalPages = Math.max(1, Math.ceil(processTotal / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(processTotal / pageSize));
 
   return (
     <div className='space-y-4'>
@@ -703,6 +895,16 @@ export function ProcessAnalysisPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className='space-y-3'>
+          <p className='text-muted-foreground text-xs' aria-live='polite'>
+            {intl.formatMessage(
+              {
+                id: 'pages.process.lca.page.compare.selectionHint',
+                defaultMessage:
+                  '{selectedCount} processes selected from {totalCount} available options.',
+              },
+              { selectedCount: selectedProcessIds.length, totalCount: knownOptions.length },
+            )}
+          </p>
           <div className='flex flex-wrap items-center justify-between gap-2'>
             <Input
               className='max-w-sm'
@@ -721,11 +923,52 @@ export function ProcessAnalysisPage() {
               }}
             />
             <div className='flex flex-wrap items-center gap-2'>
+              <TaxonomyCascader
+                options={taxonomyOptions}
+                value={classification}
+                onChange={(next) => {
+                  setClassification(next);
+                  setPage(1);
+                }}
+                placeholder={intl.formatMessage({
+                  id: 'pages.table.title.classification',
+                  defaultMessage: 'Classification',
+                })}
+                className='w-40'
+              />
+              <Select
+                value={String(pageSize)}
+                onValueChange={(value) => {
+                  setPageSize(Number(value));
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger
+                  aria-label={intl.formatMessage({
+                    id: 'pages.table.pagination.pageSize',
+                    defaultMessage: 'Results per page',
+                  })}
+                  className='w-24'
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[20, 50, 100].map((size) => (
+                    <SelectItem key={size} value={String(size)}>
+                      {size}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <Button
                 type='button'
                 variant='outline'
                 size='sm'
-                onClick={() => setSelectedProcessIds(processOptions.map((o) => o.value))}
+                onClick={() =>
+                  setSelectedProcessIds((known) => [
+                    ...new Set([...known, ...processOptions.map((o) => o.value)]),
+                  ])
+                }
               >
                 {intl.formatMessage({
                   id: 'pages.process.lca.analysis.action.selectAllVisible',
@@ -859,7 +1102,7 @@ export function ProcessAnalysisPage() {
                           aria-label={`${intl.formatMessage({
                             id: 'pages.button.select',
                             defaultMessage: 'Select',
-                          })} ${opt.name}`}
+                          })} ${opt.name} (${opt.version})`}
                           checked={selectedProcessIds.includes(opt.value)}
                           onCheckedChange={(checked) =>
                             toggleProcessSelection(opt.value, Boolean(checked))
@@ -867,7 +1110,7 @@ export function ProcessAnalysisPage() {
                         />
                       </TableCell>
                       <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
-                        {(page - 1) * PAGE_SIZE + idx + 1}
+                        {(page - 1) * pageSize + idx + 1}
                       </TableCell>
                       <TableCell className='max-w-0'>
                         <TruncatedCell text={opt.name} className='text-sm font-medium' />
@@ -915,6 +1158,47 @@ export function ProcessAnalysisPage() {
         <Alert variant='destructive'>
           <AlertDescription className='text-xs'>{runError}</AlertDescription>
         </Alert>
+      )}
+
+      {queryMeta && (
+        <Card data-testid='analysis-query-evidence'>
+          <CardContent className='grid gap-2 text-xs sm:grid-cols-2'>
+            {queryMeta.impactLabel && (
+              <div>
+                {queryMeta.impactLabel} ({queryMeta.impactUnit})
+              </div>
+            )}
+            <div>
+              {intl.formatMessage({
+                id: 'pages.process.lca.taskCenter.detail.snapshotId',
+                defaultMessage: 'Snapshot ID',
+              })}{' '}
+              {queryMeta.snapshotId}
+            </div>
+            <div>
+              {intl.formatMessage({
+                id: 'pages.process.lca.taskCenter.detail.resultId',
+                defaultMessage: 'Result ID',
+              })}{' '}
+              {queryMeta.resultId}
+            </div>
+            <div>
+              {intl.formatMessage({
+                id: 'pages.process.lca.analysis.meta.source',
+                defaultMessage: 'Result source',
+              })}{' '}
+              {queryMeta.source}
+            </div>
+            <div>
+              {intl.formatMessage({
+                id: 'pages.process.lca.analysis.meta.computedAt',
+                defaultMessage: 'Computed at',
+              })}{' '}
+              {queryMeta.computedAt}
+            </div>
+            <LcaCalculationEvidenceBanner calculationEvidence={queryMeta.calculationEvidence} />
+          </CardContent>
+        </Card>
       )}
 
       {/* Analysis Tabs */}
@@ -973,7 +1257,7 @@ export function ProcessAnalysisPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {processOptions.map((opt) => (
+                    {knownOptions.map((opt) => (
                       <SelectItem key={opt.selectionKey} value={opt.value}>
                         {opt.label}
                       </SelectItem>
@@ -1112,7 +1396,7 @@ export function ProcessAnalysisPage() {
                     </div>
                     <div className='mt-1 font-mono text-sm font-semibold'>
                       <AlignedNumber value={compareModel.totalAbsoluteValue} />{' '}
-                      <span className='text-muted-foreground text-xs'>{selectedImpact?.unit}</span>
+                      <span className='text-muted-foreground text-xs'>{queryMeta?.impactUnit}</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -1134,7 +1418,7 @@ export function ProcessAnalysisPage() {
                       value: item.value,
                       direction: item.direction,
                     }))}
-                    unit={selectedImpact?.unit}
+                    unit={queryMeta?.impactUnit}
                   />
                 </CardContent>
               </Card>
@@ -1312,7 +1596,7 @@ export function ProcessAnalysisPage() {
                       value: item.value,
                       direction: item.direction,
                     }))}
-                    unit={selectedImpact?.unit}
+                    unit={queryMeta?.impactUnit}
                   />
                 </CardContent>
               </Card>
@@ -1398,7 +1682,7 @@ export function ProcessAnalysisPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {processOptions.map((opt) => (
+                      {knownOptions.map((opt) => (
                         <SelectItem key={opt.selectionKey} value={opt.value}>
                           {opt.label}
                         </SelectItem>

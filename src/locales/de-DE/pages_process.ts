@@ -1,4 +1,5 @@
 export default {
+  'pages.process.lca.analysis.validation.ambiguousVersions': 'Wählen Sie für diese Analyse nur eine Version jedes Prozesses aus.',
   'pages.process.exchange.amountConflict': 'Die Mengen weichen ohne Variablenreferenz voneinander ab. Prüfen Sie die Quelle und geben Sie die bestätigte Menge in eines der Felder ein, um beide zu aktualisieren.',
   'pages.process.allocation.reason.target': 'Das Ziel fehlt oder ist kein verifizierter Produktausgang.',
   'pages.process.allocation.reason.duplicate': 'Ein Ziel ist mehrfach angegeben.',
