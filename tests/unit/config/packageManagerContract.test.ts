@@ -109,7 +109,7 @@ describe('pnpm package-manager contract', () => {
     });
     expect(packageJson.devDependencies).toMatchObject({
       '@tailwindcss/vite': '4.3.5',
-      '@types/react': '19.3.1',
+      '@types/react': '19.3.3',
       '@types/react-dom': '19.3.0',
       '@vitejs/plugin-react': '6.1.0',
       tailwindcss: '4.3.5',

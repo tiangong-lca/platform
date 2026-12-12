@@ -409,7 +409,7 @@ async function execute(options, binding) {
     );
     const origin = `http://127.0.0.1:${server.address().port}`;
     const playwright = req('@playwright/test');
-    check(req('@playwright/test/package.json').version === '1.65.0', 'playwright_version_mismatch');
+    check(req('@playwright/test/package.json').version === '1.65.2', 'playwright_version_mismatch');
     for (const name of ['chromium', 'firefox', 'webkit']) {
       const runBrowser = async () => {
         check(performance.now() < workDeadlineMono && !stopping, 'no_time_for_browser');

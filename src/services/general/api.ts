@@ -69,6 +69,7 @@ type ResolvedFunctionInvokeError = {
 
 type GetRefDataOptions = {
   fallbackToLatest?: boolean;
+  throwOnError?: boolean;
 };
 
 export type NormalizeLangPayloadForSaveOptions = {
@@ -1156,8 +1157,9 @@ export async function getRefData(
 
   let result: any = {};
 
-  if (version && version.length === 9) {
+  if ((version && version.length === 9) || options.fallbackToLatest === false) {
     result = await createQuery().eq('version', version);
+    if (result.error && options.throwOnError) throw result.error;
     if ((!result?.data || result.data.length === 0) && options.fallbackToLatest !== false) {
       result = await createQuery().order('version', { ascending: false }).range(0, 0);
     }
@@ -1165,6 +1167,7 @@ export async function getRefData(
     result = await createQuery().order('version', { ascending: false }).range(0, 0);
   }
 
+  if (result.error && options.throwOnError) throw result.error;
   if (result?.data && result.data.length > 0) {
     let data = result.data[0];
     const teamData = result.data.filter((item: any) => item.team_id === teamId);

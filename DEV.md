@@ -125,7 +125,7 @@ pnpm install --frozen-lockfile
 
 `pnpm install --frozen-lockfile` installs the exact dependency graph from the committed `pnpm-lock.yaml`. The project keeps pnpm's isolated linker (`pnpm-workspace.yaml`); do not enable `shamefully-hoist`. Run a non-frozen `pnpm install` only when intentionally changing dependencies, and commit the resulting lockfile update.
 
-The direct development browser harness uses `@playwright/test` `1.65.0`. Install its browser engines only when using `pnpm e2e:dev` or `pnpm test:e2e:i18n` directly on the host:
+The direct development browser harness uses `@playwright/test` `1.65.2`. Install its browser engines only when using `pnpm e2e:dev` or `pnpm test:e2e:i18n` directly on the host:
 
 ```bash
 pnpm exec playwright install chromium firefox webkit

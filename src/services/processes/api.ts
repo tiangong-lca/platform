@@ -1348,10 +1348,14 @@ export async function getProcessDetailByIdAndVersion(
   });
 }
 
-export async function getProcessDetail(id: string, version: string) {
+export async function getProcessDetail(
+  id: string,
+  version: string,
+  options: { fallbackToLatest?: boolean } = {},
+) {
   let result: any = {};
   if (id && id.length === 36) {
-    if (version && version.length === 9) {
+    if ((version && version.length === 9) || options.fallbackToLatest === false) {
       result = await publicEntity('processes')
         .select('json,version, modified_at,state_code,rule_verification,team_id,reviews')
         .eq('id', id)

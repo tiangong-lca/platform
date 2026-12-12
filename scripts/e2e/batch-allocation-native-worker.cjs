@@ -275,8 +275,7 @@ async function work() {
     browser = await browserTypes[name].connect(browserServer.wsEndpoint(), {
       timeout: Math.min(30000, runInput.workDeadline - now()),
     });
-    if (name === 'chromium')
-      check(browser.version() === '158.0.8127.18', 'runtime_browser_version');
+    if (name === 'chromium') check(browser.version() === '159.0.8154.6', 'runtime_browser_version');
     for (const control of CONTROLS) {
       observerOwner = undefined;
       await checkpoint('begin', { browser: name, control });

@@ -152,6 +152,24 @@ describe('review helper coverage', () => {
     expect(getDatasetDetailAbsoluteUrl(unknownRef)).toBe('');
   });
 
+  it.each(['storedRuleVerificationFailed', 'referenceUnavailable'] as const)(
+    'keeps graph failure flags for %s',
+    (code) => {
+      const rows = mapValidationIssuesToRefCheckData([
+        {
+          code,
+          link: '',
+          ref: { '@type': 'process data set', '@refObjectId': 'result', '@version': '01.01.000' },
+        },
+      ]);
+      expect(rows[0]).toMatchObject(
+        code === 'storedRuleVerificationFailed'
+          ? { ruleVerification: false }
+          : { nonExistent: true },
+      );
+    },
+  );
+
   it('maps combined validation issues into ref-check data flags', () => {
     const mapped = mapValidationIssuesToRefCheckData([
       {

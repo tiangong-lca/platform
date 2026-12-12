@@ -130,7 +130,7 @@ Do not start from additional governed source docs, proposal docs, or README-leve
 ## Operational Pointers
 
 - local bootstrap and canonical day-to-day commands live in `DEV.md`
-- minimum proof and protected-branch gate expectations live in `docs/agents/repo-validation.md`
+- minimum proof, automatic routine Dev PR validation, and protected-branch gate expectations live in `docs/agents/repo-validation.md`
 - path-level ownership, routing intents, governed-doc inventory, and lint rules live in `.docpact/config.yaml`
 - app-shell support, branding/package surfaces, and local-stack path mapping live in `docs/agents/repo-architecture.md`
 - the compiler/tooling track is TypeScript `7.0.2` only: `pnpm tsc` checks the web project; there is no TypeScript 6 compatibility alias or `tsc6` command

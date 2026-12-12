@@ -5,6 +5,9 @@ export default {
   'pages.form.actionFailed': 'The action failed. Your changes have been retained.',
   'pages.table.loadFailed': 'Could not load results. Try again.',
   'pages.table.compact': 'Compact rows',
+  'pages.validationIssues.issue.storedRuleVerificationFailed': 'The referenced dataset has a saved failed-validation status. Validate and save that dataset again.',
+  'pages.validationIssues.issue.referenceUnavailable': 'The referenced version does not exist or is not readable by the current user.',
+  'pages.validationIssues.issue.checkIncomplete': 'Validation could not finish because data could not be loaded. Retry the check.',
   'pages.form.validationFailedWithSections': 'Please complete required fields or fix validation errors in {sections} before continuing.',
   'pages.form.validationFailed': 'Please check the highlighted form fields before continuing.',
 
