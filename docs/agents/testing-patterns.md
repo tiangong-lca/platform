@@ -47,8 +47,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 180b102d9a79cee5ecba6ef8703dfbe9b5ea9330
-lastReviewedNote: 'Platform #1657: Reviewed automatic routine Dev quality/build routing, cheap prose-only changes, exact-head summary failures, and existing dependency/release ownership; local proof, full coverage and protected production-write boundaries remain applicable.'
+lastReviewedCommit: 72a0a7bb2d6d94c226e0d1d57190f48d2ae444b2
+lastReviewedNote: 'Platform #1659 reviewed the Playwright, user-event and React type changes against #1657 routine validation. The four browser identities, dependency routing and release boundaries stay independently checked.'
 ---
 
 # Testing Patterns Reference
@@ -175,7 +175,7 @@ Special cases:
 
 Browser semantic E2E pattern:
 
-- use `@playwright/test` `1.65.0` through `playwright.config.ts` and keep specs/helpers under `tests/e2e/i18n/**`
+- use `@playwright/test` `1.65.2` through `playwright.config.ts` and keep specs/helpers under `tests/e2e/i18n/**`
 - use `pnpm e2e:dev` for a dirty/focused worktree loop; it serves the candidate with `pnpm start:main` and must still reject a non-loopback Playwright base URL
 - a dirty credential-free qualification diagnostic must compile `REACT_APP_ENV=qualification`, serve that candidate on loopback, and run Playwright with `E2E_EXTERNAL_SERVER=true`; do not combine qualification simulator flags with the `start:main` bundle because its real backend target must be rejected by readiness
 - use `pnpm e2e:release` for exact committed browser qualification: require a clean commit, export only the Next candidate, build/serve the production bundle inside the digest-pinned image, and never mount the parent workspace, Git metadata, host dependencies, or browser profiles

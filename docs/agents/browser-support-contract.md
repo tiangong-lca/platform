@@ -22,9 +22,9 @@ checkPaths:
   - pnpm-workspace.yaml
   - tests/unit/config/protocolBabel.test.ts
   - docs/agents/browser-support-contract.md
-lastReviewedAt: 2026-12-11
-lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
-lastReviewedNote: 'Platform #1576 reviewed exchange editing, effective LCIA amounts, coverage evidence and the installed SDK contract.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 72a0a7bb2d6d94c226e0d1d57190f48d2ae444b2
+lastReviewedNote: 'Platform #1659 reviewed the Playwright, user-event and React type changes against #1657 routine validation. The four browser identities, dependency routing and release boundaries stay independently checked.'
 related:
   - ../../AGENTS.md
   - repo-architecture.md

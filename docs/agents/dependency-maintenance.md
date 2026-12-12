@@ -19,9 +19,9 @@ checkPaths:
   - scripts/e2e/resource-command.cjs
   - scripts/e2e/release-e2e.cjs
   - scripts/qualification/supabase-browser-resources.cjs
-lastReviewedAt: 2026-12-06
-lastReviewedCommit: 27d06a457d54eb903c8f1ff385965773743bd779
-lastReviewedNote: 'Platform #1543 reviewed the Playwright and Jest source identities, pinned Node and Corepack image assembly, and browser gates on the Dev compiler toolchain delivered in #1542.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 72a0a7bb2d6d94c226e0d1d57190f48d2ae444b2
+lastReviewedNote: 'Platform #1659 reviewed the Playwright, user-event and React type changes against #1657 routine validation. The four browser identities, dependency routing and release boundaries stay independently checked.'
 related:
   - ../../AGENTS.md
   - repo-validation.md
@@ -160,7 +160,7 @@ Declared installed-source paths use literal directory-entry spelling relative to
 
 The supervisor bounds preparation, helpers, build, all controls, publication and cleanup together to 900 seconds, with 120 seconds reserved for cleanup, 4 GiB owned-process RSS and 12 GiB admitted source/cache/output disk. Controls retain their 120/20/45/45-second test/action/navigation/expect ceilings and run serially. Fresh process identity, capacity and disk samples govern admission; unknown/stale evidence, cancellation or limits stop further starts and project remaining controls as incomplete/not-run. Cleanup attempts remain independent, signal only freshly verified owned identities and remove only the nonce/inode-bound disposable runtime after actual process/port closure. Borrowed source/browser caches and evidence remain retained. Sampled peaks do not prove the absence of between-sample transients; no native pass is valid without both behavior and resource closure.
 
-Native resource receipt schema 4 binds policy `playwright-1.65.0-default-headless`, the exact resolver/package/browser manifest and expected versus actual executable/cache/process identities for every browser. A worker-only adapter uses the pinned package-exported registry to pre-admit Chromium headless shell; public launches keep `headless: true` without channel, executable or argument overrides. Official npm archive/SRI verification binds the three adapter inputs. Source, descriptor, cache, actual spawn or ownership drift fails before controls. Both `PWDEBUG` aliases, direct `PWDEBUG`, `SELENIUM_REMOTE_URL` and `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE` are rejected before import; values are not retained or silently cleared.
+Native resource receipt schema 4 binds policy `playwright-1.65.2-default-headless`, the exact resolver/package/browser manifest and expected versus actual executable/cache/process identities for every browser. A worker-only adapter uses the pinned package-exported registry to pre-admit Chromium headless shell; public launches keep `headless: true` without channel, executable or argument overrides. Official npm archive/SRI verification binds the three adapter inputs. Source, descriptor, cache, actual spawn or ownership drift fails before controls. Both `PWDEBUG` aliases, direct `PWDEBUG`, `SELENIUM_REMOTE_URL` and `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE` are rejected before import; values are not retained or silently cleared.
 
 The nonce/device/inode-bound disposable runtime admits regular files and directories only. Observed symlinks, sockets, unknown types, owner/ancestor replacement and cap failures stop accounting before referent traversal. Path depth remains 64; whole-tree identity tracking stays within the existing 500,000-entry bound plus root ancestors. All bytes remain charged under the same three roots and limits. The child-only `MAC_CHROMIUM_TMPDIR` and TMP/XDG bindings keep temporary work inside the private runtime without changing the host environment. POSIX target models are independent of the test host; this does not add Windows native-runner support.
 
@@ -205,3 +205,7 @@ The fixture's own control capture retains only fixed enums, booleans and bounded
 Rejecting a path before the additional decode must retain the routed-path/context `onNotFound` call and continuation. Literal percent names remain an explicit low-level opt-in only with access control over the complete static route; fixed `options.path` retains upstream behavior. Utoo's hardcoded static call does not expose that option. The [explicit user decision for #1385](https://github.com/tiangong-lca/platform/issues/1385#issuecomment-6542920653) accepts the official default restriction: percent-bearing generated filenames are unavailable through Utoo's dynamic static-serving path. Keep the actual `100%.js` baseline 200/candidate 404 differential as proof of this intentional restriction, without claiming equivalent behavior. Do not relax the default guard or enable the opt-in in Utoo.
 
 The maintained package remains version `1.19.17`; raw version-based GHSA-rmxm-3fg6-px4f/audit 1243661/native alert 146 may remain. Keep those scanner records separate from source/behavior evidence and production exposure. Retirement requires a supported parent/peer route and the real CJS/ESM static, native Utoo/Umi, HTTP(S), proxy/lazy/HMR and cleanup proof in the validation guide. No default Webpack result alone qualifies this optional bundler.
+
+## Reviewed browser and type update
+
+The 2026-12-12 compatibility review selects Playwright 1.65.2, user-event 14.6.14 and React types 19.3.3. Playwright 1.66.0 and user-event 14.6.15 were published on December 10 and remained inside the seven-day cooldown. The native runtime pins the verified npm archive, resolver, manifest and Chromium headless shell 1255. Both container inputs use the same official multi-architecture index digest for v1.65.2-noble. Compare these pins with the actual installed package on every update. A version string alone does not qualify the browser tree or authorize a live data operation.

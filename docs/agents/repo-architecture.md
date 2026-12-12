@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-11
-lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
-lastReviewedNote: 'Platform #1645: Added the Model bundle-validation service and guarded refresh ownership pointer; existing service access boundaries remain applicable.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 72a0a7bb2d6d94c226e0d1d57190f48d2ae444b2
+lastReviewedNote: 'Platform #1659 reviewed the Playwright, user-event and React type changes against #1657 routine validation. The four browser identities, dependency routing and release boundaries stay independently checked.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
