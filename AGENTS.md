@@ -50,8 +50,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 72a0a7bb2d6d94c226e0d1d57190f48d2ae444b2
-lastReviewedNote: 'Platform #1659 reviewed the Playwright, user-event and React type changes against #1657 routine validation. The four browser identities, dependency routing and release boundaries stay independently checked.'
+lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
+lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
