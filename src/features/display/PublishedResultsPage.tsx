@@ -328,7 +328,7 @@ export function FinalResultDetails({
                   <Info className='size-4' />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align='end' className='w-96 text-xs'>
+              <PopoverContent align='end' className='w-96 max-w-[calc(100vw-2rem)] text-xs'>
                 <div className='mb-2 font-semibold'>{infoLabel}</div>
                 <dl className='flex flex-col gap-1.5'>
                   <div>
@@ -401,7 +401,7 @@ export function FinalResultDetails({
 
       {kind === 'lci' && (
         <div className='flex flex-wrap items-center gap-2'>
-          <div className='relative flex w-full max-w-md items-center gap-1.5'>
+          <div className='relative flex min-w-0 max-w-md flex-1 items-center gap-1.5'>
             <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
             <Input
               maxLength={64}
@@ -430,13 +430,27 @@ export function FinalResultDetails({
               {t({ id: 'pages.publishedResults.search', defaultMessage: 'Search inventory' })}
             </Button>
           </div>
-          <span className='text-muted-foreground text-xs'>
-            {t({
-              id: 'pages.publishedResults.nonzero',
-              defaultMessage:
-                'Zero-valued inventory entries are omitted; search and pagination select from nonzero entries.',
-            })}
-          </span>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant='ghost'
+                size='icon-sm'
+                aria-label={t({
+                  id: 'pages.publishedResults.inventoryHelp',
+                  defaultMessage: 'Inventory display information',
+                })}
+              >
+                <Info className='size-4' />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className='max-w-[calc(100vw-2rem)] text-xs'>
+              {t({
+                id: 'pages.publishedResults.nonzero',
+                defaultMessage:
+                  'Zero-valued inventory entries are omitted; search and pagination select from nonzero entries.',
+              })}
+            </PopoverContent>
+          </Popover>
         </div>
       )}
 
@@ -451,7 +465,7 @@ export function FinalResultDetails({
 
       {ready && 'impacts' in ready && (
         <div className='rounded-lg border'>
-          <Table>
+          <Table className='min-w-[22rem]'>
             <TableHeader>
               <TableRow>
                 <TableHead>
@@ -487,7 +501,7 @@ export function FinalResultDetails({
       {ready && 'items' in ready && (
         <>
           <div className='rounded-lg border'>
-            <Table>
+            <Table className='min-w-[37rem]'>
               <TableHeader>
                 <TableRow>
                   <TableHead>
@@ -674,7 +688,7 @@ export function FinalSourceResults({
         <div className='flex flex-wrap items-center gap-2'>
           <Select value={selected} onValueChange={setSelected}>
             <SelectTrigger
-              className='w-80'
+              className='h-auto min-h-9 w-full max-w-[26rem] text-left font-mono text-xs [&>span]:whitespace-normal [&>span]:wrap-anywhere'
               aria-label={t({
                 id: 'pages.publishedResults.selectResult',
                 defaultMessage: 'Select a published result',
@@ -682,9 +696,13 @@ export function FinalSourceResults({
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className='max-w-[calc(100vw-2rem)] font-mono'>
               {page.results.map((r) => (
-                <SelectItem key={`${r.uuid}@${r.version}`} value={`${r.uuid}@${r.version}`}>
+                <SelectItem
+                  className='text-xs wrap-anywhere'
+                  key={`${r.uuid}@${r.version}`}
+                  value={`${r.uuid}@${r.version}`}
+                >
                   {`${r.uuid} · ${r.version}`}
                 </SelectItem>
               ))}

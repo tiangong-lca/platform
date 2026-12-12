@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { FinalSourceResults } from '@/features/display/PublishedResultsPage';
 import type { LcaAnalysisDataScope } from '@/pages/Processes/Components/lcaAnalysisShared';
 import { getLang, getLangText, jsonToList } from '@/services/general/util';
 import type { LCIAResultTable } from '@/services/lciaMethods/data';
@@ -70,11 +71,13 @@ export function ProcessViewSheet({
   const [activeTab, setActiveTab] = useState('processInformation');
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<Record<string, any> | null>(null);
+  const [published, setPublished] = useState<{ id: string; version: string }>();
   const [readError, setReadError] = useState(false);
   const [readAttempt, setReadAttempt] = useState(0);
   const [reviewLogs, setReviewLogs] = useState<ProcessReviewLog[]>([]);
 
   useEffect(() => {
+    setPublished(undefined);
     if (!id || !version) {
       setData(null);
       setReviewLogs([]);
@@ -91,15 +94,27 @@ export function ProcessViewSheet({
     ])
       .then(([detailRes, reviewsRes]) => {
         if (active) {
-          const raw = detailRes?.data?.json?.processDataSet;
+          const record = detailRes?.data;
+          const raw = record?.json?.processDataSet;
           if (
             detailRes?.success === false ||
+            !record ||
             !raw ||
-            (detailRes?.data?.id && detailRes.data.id !== id) ||
-            (detailRes?.data?.version && detailRes.data.version !== version)
+            (record.id && record.id !== id) ||
+            (record.version && record.version !== version)
           ) {
             setReadError(true);
-          } else setData(genProcessFromData(raw));
+          } else {
+            setData(genProcessFromData(raw));
+            if (
+              record.id === id &&
+              record.version === version &&
+              typeof record.stateCode === 'number' &&
+              record.stateCode >= 100
+            ) {
+              setPublished({ id, version });
+            }
+          }
           const logs = (reviewsRes?.data ?? []).flatMap(
             (r: { json?: { logs?: ProcessReviewLog[] } }) =>
               Array.isArray(r?.json?.logs) ? r.json.logs : [],
@@ -479,6 +494,41 @@ export function ProcessViewSheet({
       }),
       content: <ProcessExchangeViewTable exchanges={exchanges} lang={lang} />,
     },
+    // Published records must use the Release reader exclusively. Never
+    // substitute a legacy package or start a calculation for that selection.
+    published && published.id === id && published.version === version
+      ? {
+          id: 'calculationResults',
+          label: intl.formatMessage({
+            id: 'pages.process.view.calculationResults',
+            defaultMessage: 'Calculation results',
+          }),
+          content: (
+            <FinalSourceResults
+              key={`${id}@${version}`}
+              id={id}
+              version={version}
+              name={dataInfo.name?.baseName}
+            />
+          ),
+        }
+      : {
+          id: 'lciaResults',
+          label: intl.formatMessage({
+            id: 'pages.process.view.lciaresults',
+            defaultMessage: 'LCIA Results',
+          }),
+          content: (
+            <ProcessLciaResultsTab
+              lciaResults={lciaResults}
+              lciaOther={data?.LCIAResults?.['common:other']}
+              lang={lang}
+              processId={id ?? undefined}
+              processVersion={version ?? undefined}
+              dataScope={dataScope}
+            />
+          ),
+        },
     {
       id: 'validation',
       label: intl.formatMessage({
@@ -553,23 +603,6 @@ export function ProcessViewSheet({
           compliances={
             mod.complianceDeclarations?.compliance as ProcessComplianceItem[] | undefined
           }
-        />
-      ),
-    },
-    {
-      id: 'lciaResults',
-      label: intl.formatMessage({
-        id: 'pages.process.view.lciaresults',
-        defaultMessage: 'LCIA Results',
-      }),
-      content: (
-        <ProcessLciaResultsTab
-          lciaResults={lciaResults}
-          lciaOther={data?.LCIAResults?.['common:other']}
-          lang={lang}
-          processId={id ?? undefined}
-          processVersion={version ?? undefined}
-          dataScope={dataScope}
         />
       ),
     },

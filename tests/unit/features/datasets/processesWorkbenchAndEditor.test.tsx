@@ -73,6 +73,14 @@ vi.mock('@/services/processes/api', () => ({
   deleteProcess: (...a: unknown[]) => mocks.deleteProcess(...a),
 }));
 
+vi.mock('@/features/display/PublishedResultsPage', () => ({
+  FinalSourceResults: ({ id, version }: { id: string; version: string }) => (
+    <div>
+      {id}@{version}
+    </div>
+  ),
+}));
+
 vi.mock('@/services/reviews/api', () => ({
   getReviewsByProcess: (...a: unknown[]) => mocks.getReviewsByProcess(...a),
 }));
@@ -877,6 +885,42 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     );
     expect(await screen.findByRole('alert')).toHaveTextContent('This version is unavailable.');
   });
+
+  it.each([100, 120])(
+    'opens only the exact Release reader for state %i and clears it on version change',
+    async (stateCode) => {
+      const user = userEvent.setup();
+      const id = '11111111-1111-4111-8111-111111111111';
+      const version = '01.00.000';
+      mocks.getProcessDetail.mockResolvedValueOnce({
+        data: { id, version, stateCode, json: sampleRawProcess },
+        success: true,
+      });
+      const { rerender } = wrap(<ProcessViewSheet id={id} version={version} onClose={vi.fn()} />);
+      await user.click(await screen.findByRole('tab', { name: 'Calculation results' }));
+      expect(screen.getByText(`${id}@${version}`)).toBeInTheDocument();
+      expect(screen.queryByRole('tab', { name: 'LCIA Results' })).toBeNull();
+      mocks.getProcessDetail.mockResolvedValueOnce({
+        data: {
+          id,
+          version: '02.00.000',
+          stateCode: stateCode === 100 ? 99 : '120',
+          json: sampleRawProcess,
+        },
+        success: true,
+      });
+      rerender(
+        <MemoryRouter>
+          <AppIntlProvider>
+            <ProcessViewSheet id={id} version='02.00.000' onClose={vi.fn()} />
+          </AppIntlProvider>
+        </MemoryRouter>,
+      );
+      expect(screen.queryByText(`${id}@${version}`)).toBeNull();
+      await screen.findByText('Cement Clinker');
+      expect(screen.queryByRole('tab', { name: 'Calculation results' })).toBeNull();
+    },
+  );
 
   it('renders ProcessViewSheet across all 7 tabs with review logs and fallback', async () => {
     const user = userEvent.setup();
