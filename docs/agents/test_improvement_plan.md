@@ -46,9 +46,9 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-11
-lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
-lastReviewedNote: 'Platform #1645: Reviewed focused real-SDK validation regressions; maintenance strategy and production/browser proof boundaries remain unchanged.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 180b102d9a79cee5ecba6ef8703dfbe9b5ea9330
+lastReviewedNote: 'Platform #1657: Reviewed automatic routine Dev quality/build routing, cheap prose-only changes, exact-head summary failures, and existing dependency/release ownership; local proof, full coverage and protected production-write boundaries remain applicable.'
 ---
 
 # Testing Strategy

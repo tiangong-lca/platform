@@ -46,9 +46,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-11
-lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
-lastReviewedNote: 'Platform #1645: Reviewed focused regression proof and ordinary checked-push delivery; full coverage and exact committed checkpoint requirements remain unchanged.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 180b102d9a79cee5ecba6ef8703dfbe9b5ea9330
+lastReviewedNote: 'Platform #1657: Reviewed automatic routine Dev quality/build routing, cheap prose-only changes, exact-head summary failures, and existing dependency/release ownership; local proof, full coverage and protected production-write boundaries remain applicable.'
 ---
 
 # Pre-Push Gate Policy
@@ -114,7 +114,7 @@ It does not own:
 | non-mutating or deletion-only push | skip the checkpoint and both gates because no candidate content is being delivered; a checked push remains branch-update-only and rejects deletion before any gate |
 | same-push transport retry | permit the repo-owned retry helper only when a managed original push failed after its hook completed and the ignored bounded receipt proves the exact clean HEAD, branch, ref update, remote, toolchain, dependency tree, gate inputs, and Docpact base are unchanged |
 | ordinary GitHub branch pushes | do not run broad duplicate remote test jobs; the path-selected ordinary dependency PR workflow separately runs canonical synthetic browser qualification |
-| PRs into `dev` | ordinary PRs rely on local full test-gate evidence and focused proof, while the lightweight `ai-doc-lint` PR job supplies executed, exact-head Docpact CI for workspace merge verification; do not duplicate the full suite remotely. A marker-bound deterministic Release PR also runs the reusable non-browser Release Gate and emits a 30-day proof bound to the main baseline, dev base/head/tree, version, PR, workflow run, attempt, and artifact |
+| PRs into `dev` | ordinary code PRs automatically run the non-release aggregate plus web build on the exact head; Markdown-only PRs remain cheap, and dependency/workflow paths retain their existing gate owner without a duplicate aggregate. The stable routine summary fails on missing or failed selected code evidence; the validation guide owns route details. Local Docpact and full gate proof remain required. A marker-bound deterministic Release PR also runs the reusable non-browser Release Gate and emits a 30-day proof bound to the main baseline, dev base/head/tree, version, PR, workflow run, attempt, and artifact |
 | PRs into `main` | keep the required compatibility check name `Main Candidate / Release Gate`, but verify only that the head is the exact tree-identical merge of the proved dev candidate, the main baseline has not drifted, and the bound dev release proof remains valid; do not rerun candidate tests or browsers |
 | `dev -> main` promotion candidate | use `release:to-dev` so the version PR preflights the complete current-`main` to candidate path set and owns the non-browser release gate; after it merges, the immutable promotion rechecks identity and reuses that proof |
 | semantic E2E `workflow_dispatch` | remains an optional credential-free/read-only hermetic qualification for an operator-selected open business PR or exact SHA; it never receives production credentials, authorizes production writes, or becomes a release prerequisite |
