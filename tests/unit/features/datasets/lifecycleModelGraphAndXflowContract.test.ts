@@ -568,6 +568,32 @@ describe('lifecycleModelGraphUtils and json_tg.xflow compatibility contract', ()
 
     // Signature helper
     expect(buildModelGraphSignature([n1], [e1])).toContain('n1');
+    const signature = buildModelGraphSignature([n1], [e1]);
+    expect(
+      buildModelGraphSignature(
+        [
+          {
+            ...n1,
+            selected: !n1.selected,
+            measured: { width: 999, height: 999 },
+            data: { ...n1.data, lang: 'fr' },
+          },
+        ],
+        [{ ...e1, selected: !e1.selected }],
+      ),
+    ).toBe(signature);
+    expect(
+      buildModelGraphSignature(
+        [{ ...n1, position: { x: n1.position.x + 1, y: n1.position.y } }],
+        [e1],
+      ),
+    ).not.toBe(signature);
+    expect(buildModelGraphSignature([{ ...n1, data: { ...n1.data, ports: [] } }], [e1])).not.toBe(
+      signature,
+    );
+    expect(buildModelGraphSignature([n1], [{ ...e1, targetHandle: 'INPUT:changed' }])).not.toBe(
+      signature,
+    );
 
     // Save failure notices across all codes
     const codes = [

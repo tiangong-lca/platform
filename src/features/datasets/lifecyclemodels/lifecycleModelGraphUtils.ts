@@ -726,13 +726,14 @@ export function buildModelGraphSignature(
   return JSON.stringify({
     nodes: nodes.map((n) => [
       n.id,
-      n.data.modelData.index,
-      n.data.modelData.id,
-      n.data.modelData.version,
-      n.data.modelData.quantitativeReference,
-      n.data.modelData.targetAmount,
+      n.position,
+      n.width,
+      n.height,
+      n.data.modelData,
+      n.data.ports,
+      n.data.rawMeta,
     ]),
-    edges: edges.map((e) => [e.id, e.source, e.target, e.data?.modelData?.connection]),
+    edges: edges.map((e) => [e.id, e.source, e.target, e.sourceHandle, e.targetHandle, e.data]),
   });
 }
 

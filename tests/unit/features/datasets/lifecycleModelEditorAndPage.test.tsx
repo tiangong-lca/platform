@@ -1,10 +1,11 @@
 import { EdgeChangeset, NodeChangeset } from '@xyflow/react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  guard: { blocked: false, stay: vi.fn(), leave: vi.fn(), release: vi.fn() },
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   toastWarning: vi.fn(),
@@ -31,6 +32,8 @@ const mocks = vi.hoisted(() => ({
   loadClassificationTaxonomy: vi.fn(),
   getTeamById: vi.fn(),
 }));
+
+vi.mock('@/app/useUnsavedChangesGuard', () => ({ useUnsavedChangesGuard: () => mocks.guard }));
 
 vi.mock('sonner', () => ({
   toast: {
@@ -134,7 +137,7 @@ vi.mock('@/features/datasets/processes/ProcessViewSheet', () => ({
 vi.mock('@/features/datasets/lifecyclemodels/ModelMetadataSheet', () => ({
   ModelMetadataEditSheet: ({ open, onClose, value, onChange, activeTab }: any) =>
     open ? (
-      <div data-testid='mock-metadata-sheet' data-tab={activeTab}>
+      <div data-testid='mock-metadata-sheet' data-tab={activeTab} data-model-id={value.id}>
         <button
           type='button'
           onClick={() =>
@@ -248,12 +251,56 @@ vi.mock('@/components/flow-canvas/FlowCanvas', () => ({
         </button>
         {toolbarExtra}
       </div>
+      <button
+        type='button'
+        onClick={() =>
+          onNodesChange?.(
+            new NodeChangeset([
+              { id: nodes[0].id, type: 'dimensions', dimensions: { width: 300, height: 140 } },
+            ]),
+          )
+        }
+      >
+        Measure node
+      </button>
+      <button
+        type='button'
+        onClick={() =>
+          onNodesChange?.(
+            new NodeChangeset([
+              { id: nodes[0].id, type: 'position', position: { x: 25, y: 30 }, dragging: true },
+            ]),
+          )
+        }
+      >
+        Start drag
+      </button>
+      <button
+        type='button'
+        onClick={() =>
+          onNodesChange?.(
+            new NodeChangeset([
+              { id: nodes[0].id, type: 'position', position: { x: 50, y: 60 }, dragging: false },
+            ]),
+          )
+        }
+      >
+        Finish drag
+      </button>
+      <button
+        type='button'
+        onClick={() => onNodesChange?.(new NodeChangeset([{ id: nodes[0].id, type: 'remove' }]))}
+      >
+        Native delete
+      </button>
       <div data-testid='node-count'>{nodes.length}</div>
       <div data-testid='edge-count'>{edges.length}</div>
       {nodes.map((n: any) => (
         <div
           key={n.id}
           data-node-id={n.id}
+          data-lang={n.data.lang}
+          data-position={n.position.x}
           data-selected={String(Boolean(n.selected))}
           data-problem={String(Boolean(n.data.hasProblem))}
         >
@@ -275,6 +322,16 @@ vi.mock('@/components/flow-canvas/FlowCanvas', () => ({
           </button>
         </div>
       ))}
+      <button
+        type='button'
+        onClick={() =>
+          onEdgesChange?.(
+            new EdgeChangeset(edges.map((edge: any) => ({ type: 'remove', id: edge.id }))),
+          )
+        }
+      >
+        Native edge delete
+      </button>
       {edges.map((e: any) => (
         <button
           key={e.id}
@@ -337,7 +394,8 @@ vi.mock('@/components/flow-canvas/FlowCanvas', () => ({
   ),
 }));
 
-import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import { rememberManualRuntimeLocale } from '@/services/general/runtimeLocale';
+import { AppIntlProvider, useAppLocale } from '@/app/providers/AppIntlProvider';
 import {
   LifeCycleModelsPage,
   ModelEditorRoutePage,
@@ -446,6 +504,8 @@ const addedProcessDetail = {
 describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    rememberManualRuntimeLocale('en-US');
+    mocks.guard.blocked = false;
     mocks.getLifeCycleModelDetail.mockResolvedValue(twoNodeDetailResponse);
     mocks.getProcessDetailByIdAndVersion.mockResolvedValue({ data: [addedProcessDetail] });
     mocks.getTeamIdByUserId.mockResolvedValue('team-1');
@@ -457,6 +517,247 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     mocks.getAllVersions.mockResolvedValue({ data: [], total: 0, success: true });
     mocks.loadClassificationTaxonomy.mockResolvedValue([]);
     mocks.getTeamById.mockResolvedValue({ data: [] });
+  });
+
+  it('preserves new and existing drafts, identity and graph edits when the locale changes', async () => {
+    function LocaleControl() {
+      const { setLocale } = useAppLocale();
+      return (
+        <button type='button' onClick={() => setLocale('de-DE')}>
+          Switch locale
+        </button>
+      );
+    }
+    const state = { action: 'edit' as const, id: 'model-1', version: '01.00.000' };
+    wrap(
+      <>
+        <LocaleControl />
+        <ModelEditorWorkspace
+          presentation='page'
+          state={state}
+          onClose={vi.fn()}
+          onSaved={vi.fn()}
+        />
+      </>,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Native delete' }));
+    expect(screen.getByTestId('node-count')).toHaveTextContent('1');
+    await userEvent.click(screen.getByText('Switch locale'));
+    await waitFor(() =>
+      expect(document.querySelector('[data-node-id="n2"]')).toHaveAttribute('data-lang', 'de'),
+    );
+    expect(screen.getByTestId('node-count')).toHaveTextContent('1');
+    expect(mocks.getLifeCycleModelDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps selection and measurements clean and supports one-step drag undo/redo and native deletion', async () => {
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Measure node' }));
+    await userEvent.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
+    expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Start drag' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Finish drag' }));
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(document.querySelector('[data-node-id="n1"]')).toHaveAttribute('data-position', '0');
+    expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Redo' }));
+    expect(document.querySelector('[data-node-id="n1"]')).toHaveAttribute('data-position', '50');
+    await userEvent.click(screen.getByRole('button', { name: 'Native delete' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByTestId('node-count')).toHaveTextContent('2');
+  });
+
+  it('freezes editable controls while saving and detects metadata edits in the complete save guard', async () => {
+    let resolveSave!: (value: any) => void;
+    mocks.updateLifeCycleModel.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveSave = resolve;
+        }),
+    );
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Basic information' }));
+    await userEvent.click(screen.getByRole('button', { name: 'ConnectValid' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.click(screen.getByRole('button', { name: /^SelectEdge:/ }));
+    expect(screen.getByRole('button', { name: 'Basic information' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add node' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Start drag' }));
+    await userEvent.click(screen.getByRole('button', { name: 'ConnectValid' }));
+    await userEvent.click(screen.getByText('Mutate Metadata'));
+    expect(mocks.updateLifeCycleModel.mock.calls.at(-1)![1].hasModelChanged()).toBe(false);
+    resolveSave({ ok: false, code: 'CALCULATION_CANCELLED', message: '' });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+  });
+
+  it('restores native edge deletions and applies the shared route leave confirmation', async () => {
+    const onClose = vi.fn();
+    const { rerender } = wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={onClose}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'ConnectValid' }));
+    await userEvent.click(screen.getByRole('button', { name: /^SelectEdge:/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Native edge delete' }));
+    expect(screen.getByTestId('edge-count')).toHaveTextContent('0');
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByTestId('edge-count')).toHaveTextContent('1');
+    mocks.guard.blocked = true;
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelEditorWorkspace
+            presentation='page'
+            state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+            onClose={onClose}
+            onSaved={vi.fn()}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(mocks.guard.stay).toHaveBeenCalled();
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelEditorWorkspace
+            presentation='page'
+            state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+            onClose={onClose}
+            onSaved={vi.fn()}
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    expect(mocks.guard.leave).toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('cancels a departing editor calculation and ignores its late save response', async () => {
+    let resolveSave!: (value: any) => void;
+    const onSaved = vi.fn();
+    mocks.updateLifeCycleModel.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveSave = resolve;
+        }),
+    );
+    const { unmount } = wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={onSaved}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const operation = mocks.updateLifeCycleModel.mock.calls.at(-1)![1].operation;
+    unmount();
+    expect(operation.isCancelled()).toBe(true);
+    await act(async () => resolveSave({ ok: true, modelId: 'model-1', version: '01.00.000' }));
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('keeps a new model UUID, metadata and nodes through every product language', async () => {
+    function Locales() {
+      const { setLocale } = useAppLocale();
+      return (
+        <>
+          {['en-US', 'zh-CN', 'de-DE', 'fr-FR'].map((locale) => (
+            <button type='button' key={locale} onClick={() => setLocale(locale)}>
+              {locale}
+            </button>
+          ))}
+        </>
+      );
+    }
+    const state = { action: 'create' as const };
+    wrap(
+      <>
+        <Locales />
+        <ModelEditorWorkspace
+          presentation='page'
+          state={state}
+          onClose={vi.fn()}
+          onSaved={vi.fn()}
+        />
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Basic information' }));
+    const id = screen.getByTestId('mock-metadata-sheet').getAttribute('data-model-id');
+    await userEvent.click(screen.getByText('Mutate Metadata'));
+    await userEvent.click(screen.getByText('Close Metadata'));
+    await userEvent.click(screen.getByRole('button', { name: 'Add node' }));
+    await userEvent.click(screen.getByText('Pick Mock Process'));
+    for (const locale of ['zh-CN', 'de-DE', 'fr-FR', 'en-US']) {
+      await userEvent.click(screen.getByText(locale));
+      expect(screen.getByTestId('node-count')).toHaveTextContent('1');
+      expect(screen.getByText(/Edited Title/)).toBeInTheDocument();
+      expect(document.querySelector('[data-node-id]')).toHaveAttribute(
+        'data-lang',
+        locale.slice(0, 2),
+      );
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Basic information' }));
+    expect(screen.getByTestId('mock-metadata-sheet')).toHaveAttribute('data-model-id', id);
+    expect(mocks.getLifeCycleModelDetail).not.toHaveBeenCalled();
+  });
+
+  it('ignores a late recovery response after leaving the editor', async () => {
+    let resolveRecovery!: (value: any) => void;
+    const onSaved = vi.fn();
+    mocks.updateLifeCycleModel.mockResolvedValueOnce({
+      ok: false,
+      code: 'SAVE_STATUS_UNKNOWN',
+      message: 'pending',
+      pendingBundleOperation: { id: 'pending-op' },
+    });
+    mocks.recoverLifecycleModelSave.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveRecovery = resolve;
+        }),
+    );
+    const { unmount } = wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={onSaved}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    unmount();
+    await act(async () => resolveRecovery({ ok: true, modelId: 'model-1', version: '01.00.000' }));
+    expect(onSaved).not.toHaveBeenCalled();
   });
 
   it('supports interactive graph editing, port pruning, layout, undo/redo, duplicate, delete, and metadata editing', async () => {

@@ -32,6 +32,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
 
+import { useUnsavedChangesGuard } from '@/app/useUnsavedChangesGuard';
 import { FlowCanvas } from '@/components/flow-canvas/FlowCanvas';
 import { applyDagreLayout } from '@/components/flow-canvas/applyDagreLayout';
 import { useFlowHistory } from '@/components/flow-canvas/useFlowHistory';
@@ -185,12 +186,12 @@ export function ModelEditorWorkspace({
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
-  const [dirty, setDirty] = useState(false);
+  const [baselineSignature, setBaselineSignature] = useState<string | null>(null);
 
   const [infoData, setInfoData] = useState<LifeCycleModelEditorFormState>({});
   const [jsonTg, setJsonTg] = useState<LifeCycleModelJsonTg>({});
-  const [nodes, setNodes, onNodesChangeBase] = useNodesState<FlowProcessNode>([]);
-  const [edges, setEdges, onEdgesChangeBase] = useEdgesState<FlowExchangeEdge>([]);
+  const [nodes, setNodes] = useNodesState<FlowProcessNode>([]);
+  const [edges, setEdges] = useEdgesState<FlowExchangeEdge>([]);
   const [errorTabs, setErrorTabs] = useState<string[]>([]);
   const [problemInstanceIds, setProblemInstanceIds] = useState<string[]>([]);
 
@@ -219,14 +220,30 @@ export function ModelEditorWorkspace({
   nodesRef.current = nodes;
   edgesRef.current = edges;
 
+  const editorSignature = JSON.stringify([infoData, buildModelGraphSignature(nodes, edges)]);
+  const editorSignatureRef = useRef(editorSignature);
+  editorSignatureRef.current = editorSignature;
+  const dirty = baselineSignature !== null && baselineSignature !== editorSignature;
+  const navigationGuard = useUnsavedChangesGuard(Boolean(state) && dirty);
+  const savingRef = useRef(false);
+  const editorSessionRef = useRef(0);
+  const dragInProgressRef = useRef(false);
+  const localeRef = useRef({ intl, lang });
+  localeRef.current = { intl, lang };
+
   // Load initial state on open
   useEffect(() => {
     if (!state) return;
     let active = true;
+    editorSessionRef.current += 1;
+    savingRef.current = false;
+    setSaving(false);
+    const { intl, lang } = localeRef.current;
     history.clear();
+    dragInProgressRef.current = false;
     bundleRevisionRef.current = null;
     pendingOpRef.current = null;
-    setDirty(false);
+    setBaselineSignature(null);
     setErrorTabs([]);
     setProblemInstanceIds([]);
     setCalcFailure(null);
@@ -260,6 +277,9 @@ export function ModelEditorWorkspace({
         setJsonTg(imported?.json_tg ?? {});
         setNodes(converted.nodes);
         setEdges(converted.edges);
+        setBaselineSignature(
+          JSON.stringify([nextInfo, buildModelGraphSignature(converted.nodes, converted.edges)]),
+        );
         return;
       }
 
@@ -315,6 +335,12 @@ export function ModelEditorWorkspace({
             setJsonTg(isEdit ? normalizedTg : { xflow: normalizedTg.xflow });
             setNodes(converted.nodes);
             setEdges(converted.edges);
+            setBaselineSignature(
+              JSON.stringify([
+                nextInfo,
+                buildModelGraphSignature(converted.nodes, converted.edges),
+              ]),
+            );
           }
         }
       } finally {
@@ -325,8 +351,10 @@ export function ModelEditorWorkspace({
     void loadFromSource();
     return () => {
       active = false;
+      editorSessionRef.current += 1;
+      calcOpRef.current?.cancel();
     };
-  }, [history.clear, intl, lang, state]);
+  }, [history.clear, state]);
 
   // Highlight nodes with multi-provider conflicts or SDK process-instance issues
   const conflictNodeIds = useMemo(() => {
@@ -343,9 +371,9 @@ export function ModelEditorWorkspace({
           conflictNodeIds.has(node.id) ||
           (node.data.modelData.index !== undefined &&
             problemInstanceIdSet.has(String(node.data.modelData.index)));
-        return { ...node, data: { ...node.data, hasProblem } };
+        return { ...node, data: { ...node.data, lang, hasProblem } };
       }),
-    [conflictNodeIds, nodes, problemInstanceIdSet],
+    [conflictNodeIds, lang, nodes, problemInstanceIdSet],
   );
 
   const selectedNodes = useMemo(() => nodes.filter((n) => n.selected), [nodes]);
@@ -363,28 +391,58 @@ export function ModelEditorWorkspace({
 
   const commitGraphChange = useCallback(
     (nextNodes: FlowProcessNode[], nextEdges: FlowExchangeEdge[]) => {
+      if (savingRef.current) return;
       history.push({ nodes: nodesRef.current, edges: edgesRef.current });
+      nodesRef.current = nextNodes;
+      edgesRef.current = nextEdges;
       setNodes(nextNodes);
       setEdges(nextEdges);
-      setDirty(true);
     },
     [history],
   );
 
   const handleNodesChange: OnNodesChange<FlowProcessNode> = useCallback(
     (changes) => {
-      onNodesChangeBase(changes);
-      setDirty(true);
+      if (savingRef.current) return;
+      const currentNodes = nodesRef.current;
+      const nextNodes = changes.applyTo(currentNodes);
+      const removed = new Set(
+        [...changes].filter((change) => change.type === 'remove').map((change) => change.id),
+      );
+      const nextEdges = edgesRef.current.filter(
+        (edge) => !removed.has(edge.source) && !removed.has(edge.target),
+      );
+      const changed =
+        buildModelGraphSignature(currentNodes, edgesRef.current) !==
+        buildModelGraphSignature(nextNodes, nextEdges);
+      if (changed && !dragInProgressRef.current) {
+        history.push({ nodes: currentNodes, edges: edgesRef.current });
+      }
+      const positions = [...changes].filter((change) => change.type === 'position');
+      if (positions.length > 0)
+        dragInProgressRef.current = positions.some((change) => change.dragging);
+      nodesRef.current = nextNodes;
+      edgesRef.current = nextEdges;
+      setNodes(nextNodes);
+      setEdges(nextEdges);
     },
-    [onNodesChangeBase],
+    [history, setNodes, setEdges],
   );
 
   const handleEdgesChange: OnEdgesChange<FlowExchangeEdge> = useCallback(
     (changes) => {
-      onEdgesChangeBase(changes);
-      setDirty(true);
+      if (savingRef.current) return;
+      const nextEdges = changes.applyTo(edgesRef.current);
+      if (
+        buildModelGraphSignature(nodesRef.current, edgesRef.current) !==
+        buildModelGraphSignature(nodesRef.current, nextEdges)
+      ) {
+        history.push({ nodes: nodesRef.current, edges: edgesRef.current });
+      }
+      edgesRef.current = nextEdges;
+      setEdges(nextEdges);
     },
-    [onEdgesChangeBase],
+    [history, setEdges],
   );
 
   const handleConnect = useCallback(
@@ -425,7 +483,6 @@ export function ModelEditorWorkspace({
     if (restored) {
       setNodes(restored.nodes);
       setEdges(restored.edges);
-      setDirty(true);
     }
   }, [history]);
 
@@ -434,7 +491,6 @@ export function ModelEditorWorkspace({
     if (restored) {
       setNodes(restored.nodes);
       setEdges(restored.edges);
-      setDirty(true);
     }
   }, [history]);
 
@@ -495,7 +551,7 @@ export function ModelEditorWorkspace({
         map.set(`${item.id}@${item.version}`, item);
       }
       const refreshed = refreshNodesFromProcessDetails(nodesRef.current, map, lang);
-      setNodes(refreshed);
+      commitGraphChange(refreshed, edgesRef.current);
       toast.success(
         intl.formatMessage({
           id: 'pages.button.save.success',
@@ -503,7 +559,7 @@ export function ModelEditorWorkspace({
         }),
       );
     }
-  }, [intl, lang]);
+  }, [commitGraphChange, intl, lang]);
 
   const focusNodeById = useCallback((nodeId: string) => {
     setNodes((prev) => prev.map((n) => ({ ...n, selected: n.id === nodeId })));
@@ -515,29 +571,39 @@ export function ModelEditorWorkspace({
     savedId: string;
     savedVersion: string;
   }> => {
+    savingRef.current = true;
     setSaving(true);
+    const signatureAtStart = editorSignatureRef.current;
+    const sessionAtStart = editorSessionRef.current;
     try {
       if (pendingOpRef.current) {
         const recovered = await recoverLifecycleModelSave(pendingOpRef.current);
+        if (sessionAtStart !== editorSessionRef.current)
+          return { ok: false, savedId: modelId, savedVersion: modelVersion };
         if (recovered.ok) {
           pendingOpRef.current = null;
           bundleRevisionRef.current = recovered.bundleRevision ?? null;
           setMode('edit');
           setModelId(recovered.modelId);
           setModelVersion(recovered.version);
-          setInfoData((prev) =>
-            mergeSavedProcessInstances(
-              { ...prev, id: recovered.modelId, version: recovered.version },
-              recovered.lifecycleModel,
-            ),
+          const recoveredInfo = mergeSavedProcessInstances(
+            { ...infoData, id: recovered.modelId, version: recovered.version },
+            recovered.lifecycleModel,
           );
-          setDirty(false);
+          setInfoData(recoveredInfo);
+          setBaselineSignature(
+            JSON.stringify([
+              recoveredInfo,
+              buildModelGraphSignature(nodesRef.current, edgesRef.current),
+            ]),
+          );
           toast.success(
             intl.formatMessage({
               id: 'pages.lifecyclemodel.calculation.status.saveSucceeded',
               defaultMessage: 'The model and calculation results have been saved.',
             }),
           );
+          navigationGuard.release();
           onSaved();
           return { ok: true, savedId: recovered.modelId, savedVersion: recovered.version };
         }
@@ -554,15 +620,13 @@ export function ModelEditorWorkspace({
         nodes: nodesRef.current,
         edges: edgesRef.current,
       });
-      const sigAtStart = buildModelGraphSignature(nodesRef.current, edgesRef.current);
       const operation = new CalculationOperation();
       calcOpRef.current = operation;
 
       const mutationOptions = {
         guardedSave: { revision: bundleRevisionRef.current },
         operation,
-        hasModelChanged: () =>
-          buildModelGraphSignature(nodesRef.current, edgesRef.current) !== sigAtStart,
+        hasModelChanged: () => editorSignatureRef.current !== signatureAtStart,
       };
 
       let result: LifeCycleModelMutationResult;
@@ -585,6 +649,8 @@ export function ModelEditorWorkspace({
           : await createLifeCycleModel({ ...payload, id: modelId }, mutationOptions);
       }
 
+      if (sessionAtStart !== editorSessionRef.current)
+        return { ok: false, savedId: modelId, savedVersion: modelVersion };
       if (result.ok) {
         bundleRevisionRef.current = result.bundleRevision ?? null;
         const savedId = result.lifecycleModel?.id ?? result.modelId;
@@ -594,24 +660,26 @@ export function ModelEditorWorkspace({
         setModelId(savedId);
         setModelVersion(savedVer);
         setJsonTg(savedTg);
-        setInfoData((prev) =>
-          mergeSavedProcessInstances(
-            { ...prev, id: savedId, version: savedVer },
-            result.lifecycleModel,
-          ),
+        const savedInfo = mergeSavedProcessInstances(
+          { ...infoData, id: savedId, version: savedVer },
+          result.lifecycleModel,
         );
+        setInfoData(savedInfo);
+        let savedEdges = edgesRef.current;
         if (savedTg.xflow?.edges) {
           const savedEdgeById = new Map(savedTg.xflow.edges.map((e) => [e.id, e]));
-          setEdges((prev) =>
-            prev.map((edge) => {
-              const updated = savedEdgeById.get(edge.id);
-              return updated?.data
-                ? { ...edge, data: { ...edge.data, modelData: { ...updated.data } } }
-                : edge;
-            }),
-          );
+          savedEdges = savedEdges.map((edge) => {
+            const updated = savedEdgeById.get(edge.id);
+            return updated?.data
+              ? { ...edge, data: { ...edge.data, modelData: { ...updated.data } } }
+              : edge;
+          });
+          edgesRef.current = savedEdges;
+          setEdges(savedEdges);
         }
-        setDirty(false);
+        setBaselineSignature(
+          JSON.stringify([savedInfo, buildModelGraphSignature(nodesRef.current, savedEdges)]),
+        );
         toast.success(
           intl.formatMessage({
             id: 'pages.lifecyclemodel.calculation.status.saveSucceeded',
@@ -627,6 +695,7 @@ export function ModelEditorWorkspace({
             }),
           );
         }
+        navigationGuard.release();
         onSaved();
         return { ok: true, savedId, savedVersion: savedVer };
       }
@@ -662,10 +731,13 @@ export function ModelEditorWorkspace({
       }
       return { ok: false, savedId: modelId, savedVersion: modelVersion };
     } finally {
-      calcOpRef.current = null;
-      setSaving(false);
+      if (sessionAtStart === editorSessionRef.current) {
+        calcOpRef.current = null;
+        savingRef.current = false;
+        setSaving(false);
+      }
     }
-  }, [infoData, intl, jsonTg, lang, mode, modelId, modelVersion, onSaved, state]);
+  }, [infoData, intl, jsonTg, lang, mode, modelId, modelVersion, navigationGuard, onSaved, state]);
 
   const runModelCheck = useCallback(
     async (actionFrom: 'checkData' | 'review'): Promise<boolean> => {
@@ -913,27 +985,33 @@ export function ModelEditorWorkspace({
   const editorActions = (
     <div
       data-slot='model-editor-actions'
-      className='flex shrink-0 flex-wrap items-center gap-1.5 xl:flex-nowrap'
+      className='flex w-full min-w-0 flex-wrap items-center gap-1.5 xl:w-auto xl:flex-nowrap'
     >
       <Button
         type='button'
         variant='secondary'
         size='sm'
         className='shrink-0 whitespace-nowrap'
+        disabled={saving}
         onClick={() => setAddProcessOpen(true)}
       >
         <Plus className='size-3.5' />
-        <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
+        <span className='sr-only sm:not-sr-only'>
+          <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
+        </span>
       </Button>
       <Button
         type='button'
         variant='outline'
         size='sm'
         className='shrink-0 whitespace-nowrap'
+        disabled={saving}
         onClick={() => setInfoOpen(true)}
       >
         <Info className='size-3.5' />
-        <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
+        <span className='sr-only sm:not-sr-only'>
+          <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
+        </span>
         {errorTabs.length > 0 && (
           <Badge variant='destructive' className='ml-1 px-1 py-0 text-[0.6875rem]'>
             {errorTabs.length}
@@ -949,7 +1027,9 @@ export function ModelEditorWorkspace({
         onClick={() => void runModelCheck('checkData')}
       >
         <CheckCircle2 className='size-3.5' />
-        <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+        <span className='sr-only sm:not-sr-only'>
+          <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
+        </span>
       </Button>
 
       <DropdownMenu>
@@ -967,7 +1047,7 @@ export function ModelEditorWorkspace({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='w-56'>
-          <DropdownMenuItem disabled={!refNode} onSelect={() => setTargetOpen(true)}>
+          <DropdownMenuItem disabled={saving || !refNode} onSelect={() => setTargetOpen(true)}>
             <Star className='size-3.5' />
             <FormattedMessage
               id='pages.lifeCycleModel.targetAmount'
@@ -981,7 +1061,7 @@ export function ModelEditorWorkspace({
             </DropdownMenuItem>
           )}
           <DropdownMenuItem
-            disabled={nodes.length === 0}
+            disabled={saving || nodes.length === 0}
             onSelect={() => void handleRefreshProcessRefs()}
           >
             <RefreshCw className='size-3.5' />
@@ -1009,10 +1089,12 @@ export function ModelEditorWorkspace({
           onClick={() => calcOpRef.current?.cancel()}
         >
           <X className='size-3.5' />
-          <FormattedMessage
-            id='pages.lifecyclemodel.calculation.action.cancel'
-            defaultMessage='Cancel'
-          />
+          <span className='sr-only sm:not-sr-only'>
+            <FormattedMessage
+              id='pages.lifecyclemodel.calculation.action.cancel'
+              defaultMessage='Cancel'
+            />
+          </span>
         </Button>
       )}
       <Button
@@ -1073,6 +1155,7 @@ export function ModelEditorWorkspace({
           <Skeleton className='h-full min-h-[320px] w-full' />
         ) : (
           <FlowCanvas
+            readOnly={saving}
             nodes={displayNodes}
             edges={edges}
             onNodesChange={handleNodesChange}
@@ -1090,7 +1173,7 @@ export function ModelEditorWorkspace({
                     type='button'
                     variant='ghost'
                     size='icon-sm'
-                    disabled={selectedNodes.length === 0}
+                    disabled={saving || selectedNodes.length === 0}
                     onClick={handleDuplicate}
                     aria-label={duplicateLabel}
                   >
@@ -1197,6 +1280,7 @@ export function ModelEditorWorkspace({
       {inspectorOpen && (
         <ModelInspectorPanel
           lang={lang}
+          readOnly={saving}
           nodesCount={nodes.length}
           edgesCount={edges.length}
           refNode={refNode}
@@ -1247,8 +1331,11 @@ export function ModelEditorWorkspace({
 
   const discardDialog = (
     <ConfirmDialog
-      open={discardOpen}
-      onOpenChange={setDiscardOpen}
+      open={discardOpen || navigationGuard.blocked}
+      onOpenChange={(open) => {
+        setDiscardOpen(open);
+        if (!open) navigationGuard.stay();
+      }}
       destructive
       title={intl.formatMessage({
         id: 'pages.form.discardTitle',
@@ -1264,7 +1351,13 @@ export function ModelEditorWorkspace({
       })}
       onConfirm={() => {
         setDiscardOpen(false);
-        onClose();
+        calcOpRef.current?.cancel();
+        if (navigationGuard.blocked) {
+          navigationGuard.leave();
+        } else {
+          navigationGuard.release();
+          onClose();
+        }
       }}
     />
   );
@@ -1364,8 +1457,8 @@ export function ModelEditorWorkspace({
         onClose={() => setInfoOpen(false)}
         value={infoData}
         onChange={(next) => {
+          if (savingRef.current) return;
           setInfoData(next);
-          setDirty(true);
         }}
         activeTab={infoTab}
         onTabChange={setInfoTab}
