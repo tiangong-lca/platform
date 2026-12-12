@@ -7,7 +7,7 @@ import {
   ReferencePickerField,
   type TidasReferenceValue,
 } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader, type TaxonomyNode } from '@/components/shared/TaxonomyCascader';
+import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -62,14 +62,13 @@ import {
 import type { DatasetFormOpenState } from '../shared/DatasetListWorkbench';
 import {
   formClassToTaxonomySelection,
-  loadClassificationTaxonomy,
-  loadLocationOptions,
   refreshReferenceToLatest,
   taxonomySelectionToFormClass,
   type LocalizedOption,
 } from '../shared/datasetOptions';
 import { useDatasetFormController, type DefaultRefSeed } from '../shared/useDatasetFormController';
 import { SourcePickerDialog } from '../sources/SourcePickerDialog';
+import { ProcessReferenceValue, useProcessReferences } from './processPresentation';
 import { ProcessExchangeEditor } from './ProcessExchangeEditor';
 import { ProcessLciaResultsTab } from './ProcessLciaResultsTab';
 import {
@@ -217,25 +216,9 @@ export function ProcessFormSheet({
   const intl = useIntl();
   const lang = getLang(intl.locale);
   const [recalculating, setRecalculating] = useState(false);
-  const [locations, setLocations] = useState<Array<{ value: string; label: string }>>([]);
-  const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
+  const { locations, taxonomyOptions, classificationPending, locationPending } =
+    useProcessReferences(lang);
   const originalExchangesRef = useRef<ProcessExchangeData[] | undefined>(undefined);
-
-  useEffect(() => {
-    let active = true;
-    void Promise.all([loadLocationOptions(lang), loadClassificationTaxonomy('Process', lang)]).then(
-      ([locs, nodes]) => {
-        if (active) {
-          setLocations(locs);
-          setTaxonomyOptions(nodes);
-        }
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [lang]);
-
   const ctrl = useDatasetFormController({
     state,
     defaultTab: 'processInformation',
@@ -251,7 +234,7 @@ export function ProcessFormSheet({
       return parsed;
     },
     buildOrderedJson: genProcessJsonOrdered,
-    loadDetail: getProcessDetail,
+    loadDetail: (id, version) => getProcessDetail(id, version, { fallbackToLatest: false }),
     createRecord: (id, data) => createProcess(id, data),
     updateRecord: async (id, version, data) => {
       const currentExchanges = jsonToList(data.exchanges?.exchange) as ProcessExchangeData[];
@@ -287,6 +270,28 @@ export function ProcessFormSheet({
     defaultRefSeeds: PROCESS_DEFAULT_REFS,
     onSaved,
   });
+
+  const autoCheckKey =
+    state?.required && state.action === 'edit' ? `${state.id}:${state.version}` : '';
+  const autoChecked = useRef('');
+  const [autoCheckState, setAutoCheckState] = useState('pending');
+  useEffect(() => {
+    if (!autoCheckKey) {
+      autoChecked.current = '';
+      return;
+    }
+    if (!ctrl.ready || autoChecked.current === autoCheckKey) return;
+    autoChecked.current = autoCheckKey;
+    let active = true;
+    setAutoCheckState('pending');
+    void ctrl.handleCheckData().finally(() => {
+      if (active) setAutoCheckState('settled');
+    });
+    return () => {
+      active = false;
+    };
+    // The exact record and readiness own automatic checks, independent of locale changes.
+  }, [autoCheckKey, ctrl.ready]);
 
   const info = ctrl.formData.processInformation;
   const dataInfo = info.dataSetInformation;
@@ -497,25 +502,41 @@ export function ProcessFormSheet({
                     defaultMessage: 'Classification',
                   })}
                 </Label>
-                <TaxonomyCascader
-                  options={taxonomyOptions}
-                  value={formClassToTaxonomySelection(
-                    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
-                    taxonomyOptions,
-                  )}
-                  onChange={(sel) =>
-                    ctrl.updateField(
-                      [
-                        'processInformation',
-                        'dataSetInformation',
-                        'classificationInformation',
-                        'common:classification',
-                        'common:class',
-                      ],
-                      taxonomySelectionToFormClass(sel),
-                    )
-                  }
-                />
+                <div
+                  role='group'
+                  aria-label={intl.formatMessage({
+                    id: 'pages.contact.classification',
+                    defaultMessage: 'Classification',
+                  })}
+                >
+                  <ProcessReferenceValue
+                    kind='classification'
+                    lang={lang}
+                    pending={classificationPending}
+                  >
+                    <TaxonomyCascader
+                      options={taxonomyOptions}
+                      value={formClassToTaxonomySelection(
+                        dataInfo.classificationInformation?.['common:classification']?.[
+                          'common:class'
+                        ],
+                        taxonomyOptions,
+                      )}
+                      onChange={(sel) =>
+                        ctrl.updateField(
+                          [
+                            'processInformation',
+                            'dataSetInformation',
+                            'classificationInformation',
+                            'common:classification',
+                            'common:class',
+                          ],
+                          taxonomySelectionToFormClass(sel),
+                        )
+                      }
+                    />
+                  </ProcessReferenceValue>
+                </div>
               </div>
               <div className={FIELD_SPAN.md}>
                 {renderSourceRef(
@@ -527,7 +548,7 @@ export function ProcessFormSheet({
                   dataInfo.referenceToExternalDocumentation,
                 )}
               </div>
-              <div className={FIELD_SPAN.full}>
+              <div data-testid='process-synonyms-card' className={FIELD_SPAN.full}>
                 {renderMultiLang(
                   intl.formatMessage({
                     id: 'pages.process.view.processInformation.synonyms',
@@ -603,44 +624,47 @@ export function ProcessFormSheet({
                     defaultMessage: 'Location',
                   })}
                 </Label>
-                <Select
-                  value={
-                    typeof info.geography?.locationOfOperationSupplyOrProduction?.['@location'] ===
-                    'string'
-                      ? info.geography.locationOfOperationSupplyOrProduction['@location'] ||
-                        '__empty__'
-                      : '__empty__'
-                  }
-                  onValueChange={(next) =>
-                    ctrl.updateField(
-                      [
-                        'processInformation',
-                        'geography',
-                        'locationOfOperationSupplyOrProduction',
-                        '@location',
-                      ],
-                      next === '__empty__' ? '' : next,
-                    )
-                  }
-                >
-                  <SelectTrigger
-                    id='process-location-select'
-                    aria-label={intl.formatMessage({
-                      id: 'pages.process.view.processInformation.location',
-                      defaultMessage: 'Location',
-                    })}
+                <ProcessReferenceValue kind='location' lang={lang} pending={locationPending}>
+                  <Select
+                    value={
+                      typeof info.geography?.locationOfOperationSupplyOrProduction?.[
+                        '@location'
+                      ] === 'string'
+                        ? info.geography.locationOfOperationSupplyOrProduction['@location'] ||
+                          '__empty__'
+                        : '__empty__'
+                    }
+                    onValueChange={(next) =>
+                      ctrl.updateField(
+                        [
+                          'processInformation',
+                          'geography',
+                          'locationOfOperationSupplyOrProduction',
+                          '@location',
+                        ],
+                        next === '__empty__' ? '' : next,
+                      )
+                    }
                   >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value='__empty__'>-</SelectItem>
-                    {locations.map((loc) => (
-                      <SelectItem key={loc.value} value={loc.value}>
-                        {loc.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                    <SelectTrigger
+                      id='process-location-select'
+                      aria-label={intl.formatMessage({
+                        id: 'pages.process.view.processInformation.location',
+                        defaultMessage: 'Location',
+                      })}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value='__empty__'>-</SelectItem>
+                      {locations.map((loc) => (
+                        <SelectItem key={loc.value} value={loc.value}>
+                          {loc.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </ProcessReferenceValue>
               </div>
               <div className={FIELD_SPAN.full}>
                 {renderMultiLang(
@@ -1390,16 +1414,28 @@ export function ProcessFormSheet({
       submittingReview={ctrl.submittingReview}
       dirty={ctrl.dirty}
       headerActions={
-        <AISuggestionDialog
-          type='process'
-          originJson={genProcessJsonOrdered(ctrl.datasetId, ctrl.formData)}
-          onApply={(mergedJson) => {
-            const raw = (mergedJson as Record<string, unknown>).processDataSet;
-            if (raw) {
-              ctrl.setFormData(genProcessFromData(raw));
-            }
-          }}
-        />
+        <>
+          {state && (
+            <span
+              hidden
+              data-testid='process-deep-link-state'
+              data-route-mode='edit'
+              data-detail-ready={String(!ctrl.loading && !ctrl.loadError)}
+              data-auto-check-required={state?.required ? 'required' : 'optional'}
+              data-auto-check-state={state?.required ? autoCheckState : 'not-required'}
+            />
+          )}
+          <AISuggestionDialog
+            type='process'
+            originJson={genProcessJsonOrdered(ctrl.datasetId, ctrl.formData)}
+            onApply={(mergedJson) => {
+              const raw = (mergedJson as Record<string, unknown>).processDataSet;
+              if (raw) {
+                ctrl.setFormData(genProcessFromData(raw));
+              }
+            }}
+          />
+        </>
       }
     />
   );

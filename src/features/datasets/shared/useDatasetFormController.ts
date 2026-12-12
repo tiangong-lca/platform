@@ -323,6 +323,7 @@ export function useDatasetFormController({
     datasetId,
     currentVersion,
     loading,
+    ready,
     loadError,
     retryLoad,
     saving,

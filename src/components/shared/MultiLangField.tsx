@@ -230,7 +230,11 @@ export function MultiLangField({
             const canRemove =
               !disabled && entries.length > 1 && langCode !== CANONICAL_CONTENT_LANGUAGE;
             return (
-              <div key={`${langCode}-${index}`} className='flex items-start gap-2'>
+              <div
+                key={`${langCode}-${index}`}
+                data-content-language={langCode}
+                className='flex items-start gap-2'
+              >
                 <Select
                   disabled={disabled}
                   value={langCode}

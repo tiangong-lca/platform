@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useIntl } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
+import { Button } from '@/components/ui/button';
 
 import {
   Table,
@@ -30,6 +31,12 @@ import {
   type DatasetTabSpec,
 } from '../shared/DatasetFormShell';
 import { formatDateCell } from '../shared/datasetFormUtils';
+import {
+  ProcessMultilingualValue,
+  ProcessReferenceValue,
+  useProcessReferences,
+} from './processPresentation';
+import { formClassToTaxonomySelection } from '../shared/datasetOptions';
 import { ProcessExchangeViewTable } from './ProcessExchangeEditor';
 import { ProcessLciaResultsTab } from './ProcessLciaResultsTab';
 import {
@@ -58,9 +65,13 @@ export function ProcessViewSheet({
 }: ProcessViewSheetProps) {
   const intl = useIntl();
   const lang = getLang(intl.locale);
+  const { locations, taxonomyOptions, locationPending, classificationPending } =
+    useProcessReferences(lang);
   const [activeTab, setActiveTab] = useState('processInformation');
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<Record<string, any> | null>(null);
+  const [readError, setReadError] = useState(false);
+  const [readAttempt, setReadAttempt] = useState(0);
   const [reviewLogs, setReviewLogs] = useState<ProcessReviewLog[]>([]);
 
   useEffect(() => {
@@ -72,14 +83,23 @@ export function ProcessViewSheet({
     let active = true;
     setActiveTab('processInformation');
     setLoading(true);
+    setData(null);
+    setReadError(false);
     void Promise.all([
-      getProcessDetail(id, version),
+      getProcessDetail(id, version, { fallbackToLatest: false }),
       getReviewsByProcess(id, version).catch(() => ({ data: [] })),
     ])
       .then(([detailRes, reviewsRes]) => {
         if (active) {
           const raw = detailRes?.data?.json?.processDataSet;
-          setData(raw ? genProcessFromData(raw) : null);
+          if (
+            detailRes?.success === false ||
+            !raw ||
+            (detailRes?.data?.id && detailRes.data.id !== id) ||
+            (detailRes?.data?.version && detailRes.data.version !== version)
+          ) {
+            setReadError(true);
+          } else setData(genProcessFromData(raw));
           const logs = (reviewsRes?.data ?? []).flatMap(
             (r: { json?: { logs?: ProcessReviewLog[] } }) =>
               Array.isArray(r?.json?.logs) ? r.json.logs : [],
@@ -87,13 +107,16 @@ export function ProcessViewSheet({
           setReviewLogs(logs);
         }
       })
+      .catch(() => {
+        if (active) setReadError(true);
+      })
       .finally(() => {
         if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [id, version]);
+  }, [id, version, readAttempt]);
 
   const info = data?.processInformation ?? {};
   const dataInfo = info.dataSetInformation ?? {};
@@ -129,8 +152,66 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.baseName',
                   defaultMessage: 'Base name',
                 }),
-                value: getLangText(dataInfo.name?.baseName, lang),
+                value: (
+                  <ProcessMultilingualValue
+                    value={dataInfo.name?.baseName}
+                    field='baseName'
+                    lang={lang}
+                  />
+                ),
                 alwaysShow: true,
+                span: 'full',
+              },
+              {
+                key: 'functionalUnitFlowProperties',
+                label: intl.formatMessage({
+                  id: 'pages.process.view.processInformation.functionalUnitFlowProperties',
+                  defaultMessage: 'Quantitative product or process properties',
+                }),
+                value: (
+                  <ProcessMultilingualValue
+                    value={dataInfo.name?.functionalUnitFlowProperties}
+                    field='functionalUnitFlowProperties'
+                    lang={lang}
+                  />
+                ),
+                span: 'full',
+              },
+              {
+                key: 'synonyms',
+                label: intl.formatMessage({
+                  id: 'pages.process.view.processInformation.synonyms',
+                  defaultMessage: 'Synonyms',
+                }),
+                value: (
+                  <ProcessMultilingualValue
+                    value={dataInfo['common:synonyms']}
+                    field='synonyms'
+                    lang={lang}
+                  />
+                ),
+                span: 'full',
+              },
+              {
+                key: 'classification',
+                label: intl.formatMessage({
+                  id: 'pages.contact.classification',
+                  defaultMessage: 'Classification',
+                }),
+                value: (
+                  <ProcessReferenceValue
+                    kind='classification'
+                    lang={lang}
+                    pending={classificationPending}
+                  >
+                    {formClassToTaxonomySelection(
+                      dataInfo.classificationInformation?.['common:classification']?.[
+                        'common:class'
+                      ],
+                      taxonomyOptions,
+                    ).labels.join(' > ') || '—'}
+                  </ProcessReferenceValue>
+                ),
                 span: 'full',
               },
               {
@@ -148,11 +229,17 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.location',
                   defaultMessage: 'Location',
                 }),
-                value:
-                  typeof info.geography?.locationOfOperationSupplyOrProduction?.['@location'] ===
-                    'string' && info.geography.locationOfOperationSupplyOrProduction['@location']
-                    ? info.geography.locationOfOperationSupplyOrProduction['@location']
-                    : '-',
+                value: (
+                  <ProcessReferenceValue kind='location' lang={lang} pending={locationPending}>
+                    {locations.find(
+                      (option) =>
+                        option.value ===
+                        info.geography?.locationOfOperationSupplyOrProduction?.['@location'],
+                    )?.label ??
+                      info.geography?.locationOfOperationSupplyOrProduction?.['@location'] ??
+                      '—'}
+                  </ProcessReferenceValue>
+                ),
                 alwaysShow: true,
               },
               {
@@ -170,7 +257,13 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.treatmentStandardsRoutes',
                   defaultMessage: 'Treatment, standards, routes',
                 }),
-                value: getLangText(dataInfo.name?.treatmentStandardsRoutes, lang),
+                value: (
+                  <ProcessMultilingualValue
+                    value={dataInfo.name?.treatmentStandardsRoutes}
+                    field='treatmentStandardsRoutes'
+                    lang={lang}
+                  />
+                ),
                 span: 'md',
               },
               {
@@ -179,7 +272,13 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.mixAndLocationTypes',
                   defaultMessage: 'Mix and location types',
                 }),
-                value: getLangText(dataInfo.name?.mixAndLocationTypes, lang),
+                value: (
+                  <ProcessMultilingualValue
+                    value={dataInfo.name?.mixAndLocationTypes}
+                    field='mixAndLocationTypes'
+                    lang={lang}
+                  />
+                ),
               },
               {
                 key: 'comment',
@@ -187,7 +286,13 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.generalComment',
                   defaultMessage: 'General comment on data set',
                 }),
-                value: getLangText(dataInfo['common:generalComment'], lang),
+                value: (
+                  <ProcessMultilingualValue
+                    value={dataInfo['common:generalComment']}
+                    field='generalComment'
+                    lang={lang}
+                  />
+                ),
                 span: 'full',
               },
               {
@@ -484,7 +589,47 @@ export function ProcessViewSheet({
       tableName='processes'
       id={id ?? ''}
       version={version ?? ''}
-      tabs={tabs}
+      tabs={
+        readError
+          ? [
+              {
+                id: 'processInformation',
+                label: intl.formatMessage({
+                  id: 'pages.process.view.processInformation',
+                  defaultMessage: 'Process information',
+                }),
+                content: (
+                  <div role='alert' className='flex flex-col items-start gap-3 p-4'>
+                    <FormattedMessage
+                      id='pages.datasetDetail.unavailable'
+                      defaultMessage='This version is unavailable.'
+                    />
+                    <code>
+                      {id} · {version}
+                    </code>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      onClick={() => setReadAttempt((attempt) => attempt + 1)}
+                    >
+                      <FormattedMessage id='pages.form.retryLoad' defaultMessage='Retry' />
+                    </Button>
+                  </div>
+                ),
+              },
+            ]
+          : tabs
+      }
+      metaBadges={
+        id && version ? (
+          <span
+            hidden
+            data-testid='process-deep-link-state'
+            data-route-mode='view'
+            data-detail-ready={String(!loading && Boolean(data))}
+          />
+        ) : null
+      }
       activeTab={activeTab}
       onTabChange={setActiveTab}
       loading={loading}

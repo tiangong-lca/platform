@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -667,7 +667,9 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await user.click(await screen.findByRole('option', { name: '-' }));
 
     // Classification cascader
-    await user.click(screen.getAllByRole('button', { name: /^Select$/i })[0]);
+    await user.click(
+      screen.getByRole('group', { name: 'Classification' }).querySelector('button')!,
+    );
     const energyOpt = screen.queryByRole('button', { name: 'Energy' });
     if (energyOpt) {
       await user.click(energyOpt);
@@ -675,7 +677,10 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     }
 
     // Pick a source ref via renderSourceRef + updateLatest + clear
-    await user.click(screen.getAllByRole('button', { name: /^Select$/i })[0]);
+    const sourceField = screen
+      .getByText('Data set LCA report, background info', { exact: true })
+      .closest('[data-slot="reference-picker-field"]')!;
+    await user.click(within(sourceField as HTMLElement).getByRole('button', { name: 'Select' }));
     await user.click(screen.getByRole('button', { name: 'Pick Mock Source' }));
     mocks.refreshReferenceToLatest.mockResolvedValue({
       '@refObjectId': 'source-1',
@@ -791,18 +796,26 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await waitFor(() => expect(mocks.createProcessVersion).toHaveBeenCalled());
   });
 
-  it('runs required deep-link validation once without saving and exposes its settled state', async () => {
-    const view = wrap(
-      <ProcessFormSheet
-        state={{
-          action: 'edit',
-          id: '11111111-1111-4111-8111-111111111111',
-          version: '01.00.000',
-          required: true,
-        }}
-        onClose={vi.fn()}
-        onSaved={vi.fn()}
-      />,
+  it('runs required deep-link validation after a closed editor hydrates and when that record is reopened', async () => {
+    const onClose = vi.fn();
+    const onSaved = vi.fn();
+    const view = wrap(<ProcessFormSheet state={null} onClose={onClose} onSaved={onSaved} />);
+    const renderState = (
+      state: import('@/features/datasets/shared/DatasetListWorkbench').DatasetFormOpenState | null,
+    ) => (
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ProcessFormSheet state={state} onClose={onClose} onSaved={onSaved} />
+        </AppIntlProvider>
+      </MemoryRouter>
+    );
+    view.rerender(
+      renderState({
+        action: 'edit',
+        id: '11111111-1111-4111-8111-111111111111',
+        version: '01.00.000',
+        required: true,
+      }),
     );
     await waitFor(() =>
       expect(screen.getByTestId('process-deep-link-state')).toHaveAttribute(
@@ -811,6 +824,16 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
       ),
     );
     expect(mocks.runDatasetCheck).toHaveBeenCalledTimes(1);
+    view.rerender(renderState(null));
+    view.rerender(
+      renderState({
+        action: 'edit',
+        id: '11111111-1111-4111-8111-111111111111',
+        version: '01.00.000',
+        required: true,
+      }),
+    );
+    await waitFor(() => expect(mocks.runDatasetCheck).toHaveBeenCalledTimes(2));
     expect(mocks.updateProcess).not.toHaveBeenCalled();
     view.unmount();
   });
