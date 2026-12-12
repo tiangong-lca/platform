@@ -585,10 +585,13 @@ function parseUsersJsonEnv(env: NodeJS.ProcessEnv): UsersFile {
   return normalizeUsersShape(parsedUsers, TEST_USERS_JSON_ENV);
 }
 
-async function buildEffectiveUsersEnv(
+export async function buildEffectiveUsersEnv(
   env: NodeJS.ProcessEnv,
   options: LoadUsersConfigOptions,
 ): Promise<NodeJS.ProcessEnv> {
+  // Fixture tests must never discover local operator accounts. A test can
+  // still explicitly pass a synthetic environment or a temporary users file.
+  if (env === process.env && (env.VITEST || env.JEST_WORKER_ID)) env = {};
   const usersEnvFilePath = resolveUsersEnvFilePathOption(env, options);
 
   if (!usersEnvFilePath) {
@@ -611,7 +614,7 @@ function resolveUsersEnvFilePathOption(env: NodeJS.ProcessEnv, options: LoadUser
     return path.resolve(options.cwd ?? process.cwd(), options.usersEnvFilePath);
   }
 
-  if (env === process.env && shouldAutoLoadUsersEnvFile(env)) {
+  if (env === process.env) {
     return resolveDefaultUsersEnvFilePath(options.cwd);
   }
 
@@ -628,10 +631,6 @@ async function loadOptionalUsersEnvFile(filePath: string): Promise<NodeJS.Proces
 
     throw error;
   }
-}
-
-function shouldAutoLoadUsersEnvFile(env: NodeJS.ProcessEnv) {
-  return normalizeOptionalString(env.JEST_WORKER_ID) === undefined;
 }
 
 function parseUsersDirectEnv(env: NodeJS.ProcessEnv): UsersFile {

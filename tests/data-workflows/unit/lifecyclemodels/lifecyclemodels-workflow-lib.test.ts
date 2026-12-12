@@ -101,20 +101,18 @@ const createSupabaseMock = (records: any[]) => {
 };
 
 describe('lifecyclemodels-workflow-lib', () => {
-  const originalEnv = process.env;
-
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env = {
-      ...originalEnv,
-      TEST_USER_EMAIL: 'user@example.com',
-      TEST_USER_PASSWORD: 'secret',
-    };
   });
 
-  afterEach(() => {
-    process.env = originalEnv;
-  });
+  async function fixtureUsers(root: string) {
+    const file = path.join(root, 'users.json');
+    await writeFile(
+      file,
+      JSON.stringify({ user: { email: 'user@example.com', password: 'test-only' } }),
+    );
+    return file;
+  }
 
   it('parses CLI defaults and lifecycle-specific flags', () => {
     const options = parseLifeCycleModelCliArgs(
@@ -248,7 +246,7 @@ describe('lifecyclemodels-workflow-lib', () => {
           ),
           supabasePublishableKey: 'sb_publishable_test_key',
           supabaseUrl: 'https://submidrhbtknjxfympna.supabase.co',
-          usersFile: path.join(tempRoot, 'missing-users.json'),
+          usersFile: await fixtureUsers(tempRoot),
           verifyFrontend: false,
           writeRuntime: true,
         },
@@ -385,7 +383,7 @@ describe('lifecyclemodels-workflow-lib', () => {
           ),
           supabasePublishableKey: 'sb_publishable_test_key',
           supabaseUrl: 'https://submidrhbtknjxfympna.supabase.co',
-          usersFile: path.join(tempRoot, 'missing-users.json'),
+          usersFile: await fixtureUsers(tempRoot),
           verifyFrontend: false,
           writeRuntime: true,
         },
@@ -479,7 +477,7 @@ describe('lifecyclemodels-workflow-lib', () => {
           ),
           supabasePublishableKey: 'sb_publishable_test_key',
           supabaseUrl: 'https://submidrhbtknjxfympna.supabase.co',
-          usersFile: path.join(tempRoot, 'missing-users.json'),
+          usersFile: await fixtureUsers(tempRoot),
           verifyFrontend: false,
           writeRuntime: true,
         },

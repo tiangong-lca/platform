@@ -139,6 +139,26 @@ describe('contacts-create-workflow-lib', () => {
     });
   });
 
+  it('does not discover local accounts while running fixture tests', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'isolated-workflow-'));
+    try {
+      await writeFile(path.join(root, '.env.users.local'), 'not valid user data');
+      await writeFile(
+        path.join(root, 'users.json'),
+        JSON.stringify({ fixture: { email: 'fixture@example.invalid', password: 'test-only' } }),
+      );
+      vi.stubEnv('TEST_USERS_JSON', 'not valid user data');
+      const config = await loadUsersConfig(path.join(root, 'users.json'), process.env, {
+        cwd: root,
+      });
+      expect(config.sourceLabel).toBe('users file');
+      expect(Object.keys(config.users)).toEqual(['fixture']);
+    } finally {
+      vi.unstubAllEnvs();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('loads users from .env.users.local before falling back to a users file', async () => {
     const tempRoot = await mkdtemp(path.join(os.tmpdir(), 'contacts-create-env-file-'));
     const envFile = path.join(tempRoot, '.env.users.local');
