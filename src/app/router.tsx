@@ -1,43 +1,86 @@
+import { lazy, Suspense, type ComponentType } from 'react';
 import { Navigate, Outlet, createHashRouter, useLocation, type RouteObject } from 'react-router';
 
 import { UnsavedChangesProvider } from '@/app/useUnsavedChangesGuard';
-import { AppShell } from '@/app/layout/AppShell';
 import { ALL_DATA_SCOPE_KEYS } from '@/app/navigation';
 import { useAuthSession } from '@/app/providers/AuthSessionProvider';
-import { AccountPage } from '@/features/account/AccountPage';
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
-import { DataProcessingPage } from '@/features/data-processing/DataProcessingPage';
-import { ContactsPage } from '@/features/datasets/contacts/ContactsPage';
-import { FlowpropertiesPage } from '@/features/datasets/flowproperties/FlowpropertiesPage';
-import { FlowsPage } from '@/features/datasets/flows/FlowsPage';
-import {
-  LifeCycleModelsPage,
-  ModelEditorRoutePage,
-  ModelViewRoutePage,
-} from '@/features/datasets/lifecyclemodels/LifeCycleModelsPage';
-import { ProcessAnalysisPage } from '@/features/datasets/processes/ProcessAnalysisPage';
-import {
-  ProcessEditorRoutePage,
-  ProcessesPage,
-  ProcessViewRoutePage,
-} from '@/features/datasets/processes/ProcessesPage';
-import { SourcesPage } from '@/features/datasets/sources/SourcesPage';
-import { UnitgroupsPage } from '@/features/datasets/unitgroups/UnitgroupsPage';
-import { DatasetDisplaySettingsPage } from '@/features/display/DatasetDisplaySettingsPage';
-import { DataTransferPage } from '@/features/display/DataTransferPage';
-import { DisplayedDatasetsPage } from '@/features/display/DisplayedDatasetsPage';
-import { PublishedResultsPage } from '@/features/display/PublishedResultsPage';
-import { ManageSystemPage } from '@/features/manage-system/ManageSystemPage';
 import { OAuthConsentPage } from '@/features/oauth/OAuthConsentPage';
-import { ReviewPage } from '@/features/review/ReviewPage';
 import { AccessDeniedPage } from '@/features/system/AccessDeniedPage';
 import { NotFoundPage } from '@/features/system/NotFoundPage';
 import { SystemMaintenancePage } from '@/features/system/SystemMaintenancePage';
 import { WelcomePage } from '@/features/system/WelcomePage';
-import { TeamsPage } from '@/features/teams/TeamsPage';
 import { LOGIN_PATH } from '@/services/general/publicRoutePolicy';
+
+// The public sign-in document must not fetch the canvas, solver UI,
+// analysis charts or the authenticated workspace just to display a form.
+export const routeModules = {
+  AppShell: () => import('@/app/layout/AppShell'),
+  AccountPage: () => import('@/features/account/AccountPage'),
+  DataProcessingPage: () => import('@/features/data-processing/DataProcessingPage'),
+  ContactsPage: () => import('@/features/datasets/contacts/ContactsPage'),
+  FlowpropertiesPage: () => import('@/features/datasets/flowproperties/FlowpropertiesPage'),
+  FlowsPage: () => import('@/features/datasets/flows/FlowsPage'),
+  LifeCycleModelsPage: () => import('@/features/datasets/lifecyclemodels/LifeCycleModelsPage'),
+  ProcessAnalysisPage: () => import('@/features/datasets/processes/ProcessAnalysisPage'),
+  ProcessEditorRoutePage: () => import('@/features/datasets/processes/ProcessesPage'),
+  SourcesPage: () => import('@/features/datasets/sources/SourcesPage'),
+  UnitgroupsPage: () => import('@/features/datasets/unitgroups/UnitgroupsPage'),
+  DatasetDisplaySettingsPage: () => import('@/features/display/DatasetDisplaySettingsPage'),
+  DataTransferPage: () => import('@/features/display/DataTransferPage'),
+  DisplayedDatasetsPage: () => import('@/features/display/DisplayedDatasetsPage'),
+  PublishedResultsPage: () => import('@/features/display/PublishedResultsPage'),
+  ManageSystemPage: () => import('@/features/manage-system/ManageSystemPage'),
+  ReviewPage: () => import('@/features/review/ReviewPage'),
+  TeamsPage: () => import('@/features/teams/TeamsPage'),
+};
+
+function deferredPage<Key extends string>(
+  load: () => Promise<Record<Key, ComponentType>>,
+  name: Key,
+) {
+  return lazy(async () => ({ default: (await load())[name] }));
+}
+
+const AppShell = deferredPage(routeModules.AppShell, 'AppShell');
+const AccountPage = deferredPage(routeModules.AccountPage, 'AccountPage');
+const DataProcessingPage = deferredPage(routeModules.DataProcessingPage, 'DataProcessingPage');
+const ContactsPage = deferredPage(routeModules.ContactsPage, 'ContactsPage');
+const FlowpropertiesPage = deferredPage(routeModules.FlowpropertiesPage, 'FlowpropertiesPage');
+const FlowsPage = deferredPage(routeModules.FlowsPage, 'FlowsPage');
+const LifeCycleModelsPage = deferredPage(routeModules.LifeCycleModelsPage, 'LifeCycleModelsPage');
+const ModelEditorRoutePage = deferredPage(routeModules.LifeCycleModelsPage, 'ModelEditorRoutePage');
+const ModelViewRoutePage = deferredPage(routeModules.LifeCycleModelsPage, 'ModelViewRoutePage');
+const ProcessAnalysisPage = deferredPage(routeModules.ProcessAnalysisPage, 'ProcessAnalysisPage');
+const ProcessEditorRoutePage = deferredPage(
+  routeModules.ProcessEditorRoutePage,
+  'ProcessEditorRoutePage',
+);
+const ProcessesPage = deferredPage(routeModules.ProcessEditorRoutePage, 'ProcessesPage');
+const ProcessViewRoutePage = deferredPage(
+  routeModules.ProcessEditorRoutePage,
+  'ProcessViewRoutePage',
+);
+const SourcesPage = deferredPage(routeModules.SourcesPage, 'SourcesPage');
+const UnitgroupsPage = deferredPage(routeModules.UnitgroupsPage, 'UnitgroupsPage');
+const DatasetDisplaySettingsPage = deferredPage(
+  routeModules.DatasetDisplaySettingsPage,
+  'DatasetDisplaySettingsPage',
+);
+const DataTransferPage = deferredPage(routeModules.DataTransferPage, 'DataTransferPage');
+const DisplayedDatasetsPage = deferredPage(
+  routeModules.DisplayedDatasetsPage,
+  'DisplayedDatasetsPage',
+);
+const PublishedResultsPage = deferredPage(
+  routeModules.PublishedResultsPage,
+  'PublishedResultsPage',
+);
+const ManageSystemPage = deferredPage(routeModules.ManageSystemPage, 'ManageSystemPage');
+const ReviewPage = deferredPage(routeModules.ReviewPage, 'ReviewPage');
+const TeamsPage = deferredPage(routeModules.TeamsPage, 'TeamsPage');
 
 export function MaintenanceGate() {
   const { initialized, maintenanceActive, systemStatus } = useAuthSession();
@@ -120,7 +163,11 @@ export const appRoutes: RouteObject[] = [
           {
             element: (
               <UnsavedChangesProvider>
-                <AppShell />
+                <Suspense
+                  fallback={<div role='progressbar' className='bg-primary h-1 animate-pulse' />}
+                >
+                  <AppShell />
+                </Suspense>
               </UnsavedChangesProvider>
             ),
             children: [

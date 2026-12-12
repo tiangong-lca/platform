@@ -19,7 +19,6 @@ import {
 import { normalizeTidasPackageExportErrorMessage } from '@/services/tidasPackage/exportErrors';
 import { FunctionRegion } from '@supabase/supabase-js';
 import { getILCDClassification, getILCDFlowCategorizationAll } from '../classifications/api';
-import { genFlowName } from '../flows/util';
 import {
   classificationToString,
   genLocalizedClassification,
@@ -31,7 +30,6 @@ import {
 } from '../general/util';
 import { getILCDLocationByValues } from '../locations/api';
 import { toProcessModelVersionField } from '../processes/data';
-import { genProcessName } from '../processes/util';
 import {
   CANONICAL_CONTENT_LANGUAGE,
   TRANSLATION_SOURCE_CONTENT_LANGUAGE,
@@ -1569,6 +1567,7 @@ export async function getAllVersions(
         break;
 
       case 'flows': {
+        const { genFlowName } = await import('../flows/util');
         const locations: string[] = Array.from(
           new Set(result.data.map((i: any) => i['locationOfSupply'])),
         );
@@ -1632,6 +1631,7 @@ export async function getAllVersions(
       }
 
       case 'processes': {
+        const { genProcessName } = await import('../processes/util');
         const locations: string[] = Array.from(
           new Set(result?.data.map((i: any) => i['@location'])),
         );
@@ -1681,6 +1681,7 @@ export async function getAllVersions(
       }
 
       case 'lifecyclemodels': {
+        const { genProcessName } = await import('../processes/util');
         await getILCDClassification('LifeCycleModel', lang, ['all']).then((res) => {
           data = result.data.map((i: any) => {
             try {

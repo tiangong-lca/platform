@@ -1,7 +1,4 @@
 import { getValidatorMessage } from '@/locales/runtimeCatalogRegistry';
-import { getReferenceUnitGroups } from '@/services/flowproperties/api';
-import { getFlowProperties } from '@/services/flows/api';
-import { getReferenceUnits } from '@/services/unitgroups/api';
 import {
   CANONICAL_CONTENT_LANGUAGE,
   normalizeSupportedContentLanguage,
@@ -207,6 +204,14 @@ export function removeEmptyObjects(obj: any): any {
 // }
 
 export async function getUnitData(idType: string, data: any) {
+  // Language and formatting utilities are used during anonymous bootstrap.
+  // Only the unit resolver needs the dataset APIs and their validation schemas.
+  const [{ getFlowProperties }, { getReferenceUnitGroups }, { getReferenceUnits }] =
+    await Promise.all([
+      import('@/services/flows/api'),
+      import('@/services/flowproperties/api'),
+      import('@/services/unitgroups/api'),
+    ]);
   return new Promise((resolve) => {
     if (idType === 'flow') {
       const flowPropertiesParams = data?.map((item: any) => {

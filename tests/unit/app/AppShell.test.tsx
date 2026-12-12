@@ -127,7 +127,7 @@ vi.mock('@/services/supabase/storage', () => ({
 import { App } from '@/App';
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
-import { appRoutes } from '@/app/router';
+import { appRoutes, routeModules } from '@/app/router';
 import { AccessDeniedPage } from '@/features/system/AccessDeniedPage';
 import { NotFoundPage } from '@/features/system/NotFoundPage';
 import { SystemMaintenancePage } from '@/features/system/SystemMaintenancePage';
@@ -145,6 +145,14 @@ function renderAt(path: string) {
 }
 
 describe('AppShell, Router, and System pages', () => {
+  it.each(Object.entries(routeModules))(
+    'loads authenticated page %s by its exported name',
+    async (name, load) => {
+      const page = await load();
+      expect(page).toHaveProperty(name, expect.any(Function));
+    },
+  );
+
   it('renders AppShell with dataset sidebar, collapsible supporting group, header menus, and sign out', async () => {
     const user = userEvent.setup();
     shellMocks.brandProfile.id = 'tiangong';
@@ -163,7 +171,7 @@ describe('AppShell, Router, and System pages', () => {
 
     renderAt('/tgdata/processes');
 
-    expect(screen.getByRole('heading', { name: 'Processes' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Processes' })).toBeInTheDocument();
     // Collapse supporting data group and sidebar
     const supportingToggle = screen.getByRole('button', { name: /Supporting Data/i });
     await user.click(supportingToggle);
@@ -212,31 +220,31 @@ describe('AppShell, Router, and System pages', () => {
     expect(screen.getByText('GitHub')).toBeInTheDocument();
     await user.keyboard('{Escape}');
 
-    await user.click(screen.getByTestId('docs-capture-authenticated'));
+    await user.click(await screen.findByTestId('docs-capture-authenticated'));
     await user.click(screen.getByText('Account Center'));
-    expect(screen.getByRole('heading', { name: 'Account' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Account' })).toBeInTheDocument();
 
-    await user.click(screen.getByTestId('docs-capture-authenticated'));
+    await user.click(await screen.findByTestId('docs-capture-authenticated'));
     await user.click(screen.getByText('My Team'));
-    expect(screen.getByRole('heading', { name: 'Teams' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Teams' })).toBeInTheDocument();
 
-    await user.click(screen.getByTestId('docs-capture-authenticated'));
+    await user.click(await screen.findByTestId('docs-capture-authenticated'));
     await user.click(screen.getByText('Review Management'));
-    expect(screen.getByRole('heading', { name: 'Review' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Review' })).toBeInTheDocument();
 
-    await user.click(screen.getByTestId('docs-capture-authenticated'));
+    await user.click(await screen.findByTestId('docs-capture-authenticated'));
     await user.click(screen.getByText('Import and export'));
-    expect(screen.getByRole('heading', { name: 'Data Transfer' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Data Transfer' })).toBeInTheDocument();
 
-    await user.click(screen.getByTestId('docs-capture-authenticated'));
+    await user.click(await screen.findByTestId('docs-capture-authenticated'));
     await user.click(screen.getByText('Displayed datasets'));
-    expect(screen.getByRole('heading', { name: 'Displayed Datasets' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Displayed Datasets' })).toBeInTheDocument();
 
-    await user.click(screen.getByTestId('docs-capture-authenticated'));
+    await user.click(await screen.findByTestId('docs-capture-authenticated'));
     await user.click(screen.getByText('System Management'));
-    expect(screen.getByRole('heading', { name: 'Manage System' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Manage System' })).toBeInTheDocument();
 
-    await user.click(screen.getByTestId('docs-capture-authenticated'));
+    await user.click(await screen.findByTestId('docs-capture-authenticated'));
     await user.click(screen.getByText('Logout'));
     expect(shellMocks.signOut).toHaveBeenCalledTimes(1);
   });
@@ -245,13 +253,13 @@ describe('AppShell, Router, and System pages', () => {
     shellMocks.authState.currentUser = { userid: 'member', email: 'ordinary@example.invalid' };
     const user = userEvent.setup();
     renderAt('/tgdata/processes');
-    await user.click(screen.getByTestId('docs-capture-authenticated'));
+    await user.click(await screen.findByTestId('docs-capture-authenticated'));
     expect(screen.getByText('My Team')).toBeVisible();
     expect(screen.queryByText('System Management')).not.toBeInTheDocument();
     expect(screen.queryByText('Review Management')).not.toBeInTheDocument();
   });
 
-  it('enforces auth redirect, role denial, maintenance gate, loading gate, and 404', () => {
+  it('enforces auth redirect, role denial, maintenance gate, loading gate, and 404', async () => {
     // Loading state
     shellMocks.authState.initialized = false;
     const loadingView = renderAt('/welcome');
@@ -290,21 +298,21 @@ describe('AppShell, Router, and System pages', () => {
     };
     shellMocks.authState.access = { canAdmin: false, canDataProductManager: true };
     const allowedView = renderAt('/data-processing');
-    expect(screen.getByRole('heading', { name: 'Data Processing' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Data Processing' })).toBeInTheDocument();
     allowedView.unmount();
 
     // Role denied on /data-processing
     shellMocks.authState.currentUser = { userid: 'u2', email: 'u@example.com' };
     shellMocks.authState.access = { canAdmin: false, canDataProductManager: false };
     const deniedView = renderAt('/data-processing');
-    expect(screen.getByTestId('access-denied')).toBeInTheDocument();
+    expect(await screen.findByTestId('access-denied')).toBeInTheDocument();
     deniedView.unmount();
 
     // Authenticated root preserves query parameters onto /welcome
     shellMocks.getTeams.mockResolvedValue({ success: true, data: [] });
     shellMocks.getSignedStorageFileUrl.mockResolvedValue('https://cdn.example/guide.mp4');
     const rootRedirectView = renderAt('/?view=carbon-footprint');
-    expect(screen.getByTestId('welcome-guide-workflow-grid')).toBeInTheDocument();
+    expect(await screen.findByTestId('welcome-guide-workflow-grid')).toBeInTheDocument();
     rootRedirectView.unmount();
 
     // Authenticated unknown route -> 404
@@ -472,7 +480,7 @@ describe('AppShell, Router, and System pages', () => {
       },
     };
     const atlas = renderAt('/tgdata/models');
-    expect(screen.getByText('ATLAS')).toBeInTheDocument();
+    expect(await screen.findByText('ATLAS')).toBeInTheDocument();
     atlas.unmount();
 
     const atlasWelcome = renderAt('/welcome');

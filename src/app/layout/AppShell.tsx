@@ -24,7 +24,7 @@ import {
   User,
   Users,
 } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 
@@ -106,6 +106,7 @@ function SidebarLinks({
           <Link
             key={item.key}
             to={buildObjectNavigationPath(scope, item.key, search)}
+            aria-label={label}
             onClick={onSelect}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
@@ -168,6 +169,7 @@ function SidebarLinks({
                 <Link
                   key={item.key}
                   to={buildObjectNavigationPath(scope, item.key, search)}
+                  aria-label={label}
                   onClick={onSelect}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
@@ -342,6 +344,7 @@ export function AppShell() {
                 </div>
                 {activeScope && (
                   <SidebarLinks
+                    key={activeScope}
                     scope={activeScope}
                     activeObject={activeObject}
                     search={location.search}
@@ -576,6 +579,7 @@ export function AppShell() {
           >
             <div className='min-h-0 flex-1 overflow-y-auto'>
               <SidebarLinks
+                key={activeScope}
                 scope={activeScope}
                 activeObject={activeObject}
                 search={location.search}
@@ -635,7 +639,11 @@ export function AppShell() {
         )}
 
         <main id='main-content' className='min-w-0 flex-1 px-4 py-4 sm:px-5 lg:px-6'>
-          <Outlet />
+          <Suspense
+            fallback={<div role='progressbar' className='bg-muted h-16 animate-pulse rounded-lg' />}
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
