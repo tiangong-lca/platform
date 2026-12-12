@@ -45,8 +45,8 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
 lastReviewedNote: 'Platform #1637: reviewed migration from Jest 30 to Vitest 4 + @vitest/coverage-v8 maintaining strict 100% statements/branches/functions/lines across all tracked src/ files with zero UI exclusions.'
 ---
 
@@ -72,8 +72,8 @@ lastReviewedNote: 'Platform #1637: reviewed migration from Jest 30 to Vitest 4 +
 - semantic-harness qualification is content-addressed credential-free proof run manually on the open business PR before `release:to-dev` when risk warrants it; it builds against a fixed `.invalid` backend profile and intercepts every backend request, so deployment-target `.env` is not part of the semantic identity. Canonical discovery recursively includes nested `tests/e2e/i18n/**` specs and pins the complete executed/designed-skip closure, while the key also covers shared helpers plus Git mode/type. `release:to-dev --apply` and every later release stage run no browser and write no browser proof
 - browser/UI race repair remains a focused loop (`e2e:dev` with one project/spec/grep plus explicit readiness states); only after focused repeat stability should an operator spend the complete release matrix, and no blanket retry or fixed sleep may substitute for first-attempt release proof
 - Jest/jsdom dependency upgrades keep browser globals platform-owned: navigation mutations cross one explicit `Location` boundary, SSR/storage/event-target branches accept explicit inputs, and tests never delete or redefine `window`/`location`
-- Jest 30 coverage keeps the established 100% product contract by separating source-mapped executable branches from Babel/Istanbul's new source-less synthetic `if` alternates. The normalizer is fail-closed for every other unmapped shape and has direct positive, missed-branch, and malformed-map contracts
-- same-document locale behavior is a first-class browser risk: Header Umi `SelectLang` stays `reload={false}`, and proof covers retained document identity plus stale-reference-response race rejection
+- Vitest V8 and the repository report enforce the full mapped-branch contract. Preserve critical journey tests for exact identity, stale responses, draft retention and aggregate results even when the coverage gate is green.
+- prove locale changes in the same document with retained queries, active draft identities, graph history and rejection of previous-language responses
 - clean-runner localization tests should prove that active locale and full-gate commands pass with private confirmation files absent; generated private fixtures remain limited to historical German compatibility-checker tests
 - proof should be risk-proportional and scoped-first: micro-edits use focused checks, coherent batches use subsystem audits, and the repository full gate runs once for the final committed controlled checkpoint
 - documentation screenshot capture is a separate, on-demand product-evidence workflow: Next supplies only the source-bound product profile and stable locators, while workspace owns profile compilation, plan/security/access, run-scoped base-origin logic, and the synthetic Chromium canary outside the semantic localization proof and release matrix
@@ -84,7 +84,7 @@ lastReviewedNote: 'Platform #1637: reviewed migration from Jest 30 to Vitest 4 +
 - deterministic release orchestration should fail before transport on version scope, cumulative Docpact review, and composed-candidate static preflight; it must not generate browser proof. Release-line proof accepts direct ancestry or only a tree-identical two-parent promotion whose second parent remains in `dev`, while promotion retains the exact merged `dev` SHA and the original main baseline
 - each production release candidate should have one non-browser proof owner: the exact dev Release PR runs `prepush:gate` once. Browser qualification remains a separate business-PR signal and is never consumed by release proof. Normal promotion PR/push paths fail closed on absent or mismatched release proof rather than creating a late fallback; an explicitly marked, unchanged-version main hotfix is a separate exact-head candidate and owns one clean-runner full gate; explicit recovery events may also run a fresh non-browser gate
 - generated localization evidence should be canonical and idempotent at its source: the reporter resolves repository formatting independently of its ignored/external destination, one dependency-ordered invocation produces every tracked locale summary, and a double-generation check proves the second run leaves the exact Git diff unchanged
-- agent and CI consoles should remain bounded to stages, failures, and final summaries while complete Jest stdout/stderr and structured results remain available under `.local/test-logs/**` and as short-lived Release Gate artifacts
+- keep console diagnostics bounded and retain the structured Vitest JSON report for CI inspection
 - semantic proof reuse should follow computed behavior boundaries rather than mutable source records: an external proof may be reused only after its content key and closure validate against the current candidate; there is no tracked receipt, compatibility map, or waiver state
 
 ## Operating Principles

@@ -1,7 +1,7 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-08"
-lastReviewedCommit: "0c942719cf4057f37d047010f1c14eef7b3b98e9"
+lastReviewedAt: "2026-12-12"
+lastReviewedCommit: "05f8ce7032e30d3b7fe1de09b437d62be87f5a36"
 lastReviewedNote: 'Platform #1637: updated ownership, coverage, routing intents, and rule triggers for the Vite 8 + React 19 + Tailwind v4 + shadcn/ui + @xyflow/react + Recharts + Vitest 4 SPA rewrite while retaining retired Umi/AntD/X6/Jest paths to govern their removal.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.

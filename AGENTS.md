@@ -53,8 +53,8 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
 lastReviewedNote: 'Platform #1637: updated repo contract for the pure SPA rewrite to Vite 8 + React 19 + Tailwind CSS v4 + shadcn/ui (Radix UI) + @xyflow/react + Recharts + Vitest 4, retiring Umi/AntD/X6/Jest while deferring NationalCarbonDashboard and Electron desktop packaging.'
 related:
   - .docpact/config.yaml

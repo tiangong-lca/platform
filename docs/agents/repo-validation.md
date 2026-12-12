@@ -51,8 +51,8 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
 lastReviewedNote: 'Platform #1637: updated validation guide for the Vite 8 + React 19 + Tailwind v4 + shadcn/ui + @xyflow/react + Recharts + Vitest 4 SPA rewrite, strict 100% V8 coverage enforcement, Vite entry provenance in build.yml, and Playwright semantic E2E verification.'
 related:
   - ../AGENTS.md
@@ -90,6 +90,13 @@ pnpm docpact:gate
 ```bash
 pnpm prepush:gate
 ```
+
+## SPA regression checks
+
+- Run `pnpm ui:audit --synthetic` for isolated, credential-free UI checks. Both brands run the same checks, including the four-locale dirty-model and mobile action matrix. The simulator verifies that no production requests were sent.
+- Run the dataset list suite below for exact query, selection, version history, error recovery, draft recovery, focus, pagination, zoom and wide preview behavior. The paired analysis case checks both request identity and displayed totals. Preserve numerical checks for zero, missing and stale values.
+- Run the semantic suite with the repository qualification controller for the committed candidate. Local development results on a loopback build are diagnostic evidence only. Browser-specific skips must match the maintained inventory.
+- When `TIANGONG_TEST_LOG_DIR` is set, Vitest writes `vitest.json` there in addition to the console report. The pre-push gate uses the mapped branch report and requires every tracked metric at 100%.
 
 ## Routine Dev PR validation
 
@@ -268,7 +275,7 @@ All new package import helpers must enqueue `root_closure_v2` and reject unavail
 
 ### Process allocation qualification
 
-For Platform #1136, prove multi-target object/array round trips and zero shares in the Process utility suite, exact Flow-revision product checks in `allocationTargets.test.ts`, and real Ant Design Form/Select/Table interactions in `Exchange/allocation.test.tsx`. Matrix fixtures must verify independent electricity/raw/emission splits, preservation of an unconnected reference product's burden, equivalent-scale reuse, and existing cycles/treatment/legacy behavior. Process create/edit tests must reject new or changed invalid vectors without injecting untargeted default shares into generated results, preserve unchanged inherited problems only as unverified repair drafts, and block validation/review fallback. Protect stable exchange IDs, referenced-product deletion, located diagnostics and strict Model source validation. The hermetic `process-allocation.spec.ts` exercises the actual Process drawer against in-memory reserved-origin records; it is frontend workflow evidence, not deployed Worker import/export or production persistence evidence. Existing full gate and browser-proof boundaries are unchanged.
+For Platform #1136, prove multi-target object/array round trips and zero shares in the Process utility suite, exact Flow-revision product checks in `allocationTargets.test.ts`, and real SPA exchange editing and save/reopen behavior in `tests/e2e/i18n/process-allocation.spec.ts`. Matrix fixtures must verify independent electricity/raw/emission splits, preservation of an unconnected reference product's burden, equivalent-scale reuse, and existing cycles/treatment/legacy behavior. Process create/edit tests must reject new or changed invalid vectors without injecting untargeted default shares into generated results, preserve unchanged inherited problems only as unverified repair drafts, and block validation/review fallback. Protect stable exchange IDs, referenced-product deletion, located diagnostics and strict Model source validation. The hermetic `process-allocation.spec.ts` exercises the actual Process drawer against in-memory reserved-origin records; it is frontend workflow evidence, not deployed Worker import/export or production persistence evidence. Existing full gate and browser-proof boundaries are unchanged.
 
 Dataset-display configuration changes require focused service, manager-page, displayed-page, route, Process/catalog and type-filter tests, locale audits, type/lint checks and a production build before the final checked push. Cover manager-only menu and direct-route denial, exact multi-type identities, filters/page selection reset, successful/failed set and cancel, no legacy route/writer, missing versus zero, non-Process values, stale Process-result responses, candidate-load failure after populated results (error dialog, empty rows/total/selection), retry recovery and ignored stale/unmounted list completions. Backend read/write contract proof belongs to the paired Database and Edge tasks. Browser qualification uses loopback/synthetic interception only. Compare Display Settings and the Process catalog in the same built frontend for native toolbar search/filter containment, six-column order, 50-row paging and table-body scrolling at desktop and narrow widths; retain search/error/retry behavior without optional recommendation/reference controls. No production display configuration is changed by validation.
 

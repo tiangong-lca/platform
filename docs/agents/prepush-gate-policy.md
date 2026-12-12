@@ -45,8 +45,8 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
 lastReviewedNote: 'Platform #1637: reviewed prepush:gate and checked-push receipt inputs updated for Vite 8 and Vitest 4 (vite.config.mts, vitest.config.mts, vitest.data-workflows.config.mts) with 100% V8 coverage enforcement and Atlas Vite entry provenance in build.yml.'
 ---
 
@@ -76,7 +76,7 @@ The full gate runs LCIA verification, `pnpm reference-data:check`, lint/type che
 
 The narrowly selected `study-report.yml` PR job adds standalone renderer/package/Chromium evidence for relevant Dev/Main inputs. It retains read-only permissions and the existing frozen runtime, verifies exact-source artifact bindings, and does not run another aggregate gate or change release/publication authority. [The renderer contract](study-report-renderer-contract.md) owns its input and evidence boundary.
 
-`pnpm prepush:gate:agent` enables the same gate with compact agent output. Jest writes its complete stdout/stderr and structured result JSON under `.local/test-logs/**`; the console contains only stage starts, failed suites/assertions, and final summaries. The reusable Release Gate enables this mode and uploads those files as a seven-day CI artifact even on failure, so compact output does not discard diagnostic evidence.
+`pnpm prepush:gate:agent` runs the same checks with the agent-mode environment. Hosted workflows set `TIANGONG_TEST_LOG_DIR` to retain a JSON report alongside the console output.
 
 Production-effective workflows separately run `pnpm reference-data:production:check`. This read-only gate includes reproducibility verification and then rejects any required resource without an `official`/`project-reviewed` native asset for every registry language or without explicit production clearance. It is not part of the normal pre-push gate because tracked rights blockers may remain while reviewed work is integrated on `dev`.
 
@@ -165,15 +165,15 @@ The dispatch default `publication_scope=full` preserves full release recovery. E
 - before a `dev -> main` promotion, require the dev Release PR non-browser proof; the main-target PR and post-merge workflow accept it only for structurally matching unchanged-tree merges and fail closed instead of rerunning the complete gate. Treat an explicitly marked, unchanged-version main hotfix as a separate exact-head full-gate path, never as a promotion-proof fallback
 - protect the actual local and release gates
 - keep one logical full-suite qualification for each canonical release candidate: the exact dev Release PR runs it and emits the proof; normal promotion/main paths never fall back to another aggregate run when proof identity cannot be established. The aggregate command runs the receipt suite once in an isolated no-coverage Jest process and every remaining suite once through a coverage-enabled coordinator with the qualified coverage-worker profile from [repo validation](repo-validation.md) and a `512MB` per-worker idle-memory recycle boundary, so do not precede it with a second standalone `test:ci` or coverage run
-- under Jest 30, the native threshold continues to enforce 100% statements, functions, and lines. `test:coverage:assert-full` excludes only Babel/Istanbul `if` alternate slots that have no source coordinates, fails closed for every other malformed map, and independently requires 100% of every source-mapped branch; raw synthetic-slot percentages are not a replacement baseline
-- keep agent/CI console output bounded to stage, failure item, and final summary lines while preserving full Jest logs and structured results under `.local/test-logs/**` for artifact upload
+- keep the Vitest statement, function and line thresholds at 100%. Run the repository branch assertion after V8 coverage. Only synthetic alternates without a source span may be removed.
+- preserve the Vitest test report under the job-specific log directory for artifact upload
 - avoid spending GitHub Actions minutes on ordinary push-triggered test jobs
 - keep semantic E2E independent from `prepush:gate` and release proof: the bounded ordinary dependency PR job runs canonical synthetic qualification, while other routine dev/release events do not trigger browser work, an operator may run one hermetic credential-free qualification while the business PR remains open, and only an explicitly authorized local operator run may close the authenticated 50-ID digest-bound proof
 - keep routine locale/pre-push validation structural and deterministic; revalidate current semantic evidence file hashes only in the explicit production-readiness gate
 - keep publication automation in the same `main` push workflow, but create the tag only after exact dev-candidate proof verification; reserve a fresh aggregate run for explicit tag or `workflow_dispatch` recovery, not a normal main-push fallback
 - use `workflow_dispatch` with an existing `v*` tag when a release needs to be recovered with newer workflow code
 - make draft creation single-writer before parallel Electron publication, fail closed when more than one release uses the tag, and verify the exact cross-platform asset set after every matrix run
-- reproduce Umi-generating focused tests, coverage commands, and `pnpm prepush:gate` serially on one workstation when they are needed; the full gate already contains the complete test inventory and unchanged 100% `src/**` coverage
+- keep focused coverage runs separate from the pre-push output directory. Let the ordinary push hook own the full inventory.
 - keep `100%` coverage on every tracked file, and treat any direct-collection exclusions as a reviewed exception rather than a default pattern
 
 Hosted resource-controller changes keep canonical browser qualification and independently verified resource closure as separate conditions. Local lifecycle/timeout controls and the ordinary checked-push gate do not waive a failed hosted cleanup receipt. The resource and budget contract lives in [dependency maintenance](dependency-maintenance.md).
