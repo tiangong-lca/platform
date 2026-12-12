@@ -1,5 +1,6 @@
 import { Navigate, Outlet, createHashRouter, useLocation, type RouteObject } from 'react-router';
 
+import { UnsavedChangesProvider } from '@/app/useUnsavedChangesGuard';
 import { AppShell } from '@/app/layout/AppShell';
 import { ALL_DATA_SCOPE_KEYS } from '@/app/navigation';
 import { useAuthSession } from '@/app/providers/AuthSessionProvider';
@@ -117,7 +118,11 @@ export const appRoutes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           {
-            element: <AppShell />,
+            element: (
+              <UnsavedChangesProvider>
+                <AppShell />
+              </UnsavedChangesProvider>
+            ),
             children: [
               { path: '/', element: <RootRedirect /> },
               { path: '/welcome', element: <WelcomePage /> },
