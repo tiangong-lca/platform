@@ -656,9 +656,13 @@
       "proof": "ValidationIssueDialog renders either its default title or a caller-provided static title descriptor.",
       "unknownHandling": {
         "kind": "closedWorld",
-        "proof": "Only validateCommentApproval supplies a custom title descriptor (pages.validationIssues.modal.reviewTitle); all other callers omit title and use pages.validationIssues.modal.title."
+        "proof": "The shared dataset validation runner and review callers supply only static check or review title descriptors. Other callers use the default validation dialog title."
       },
-      "keys": ["pages.validationIssues.modal.reviewTitle", "pages.validationIssues.modal.title"]
+      "keys": [
+        "pages.validationIssues.modal.checkDataTitle",
+        "pages.validationIssues.modal.reviewTitle",
+        "pages.validationIssues.modal.title"
+      ]
     },
     "datasetOptionCatalogs": {
       "proof": "Flow, source, compliance, process, and lifecycle-model Select/view option lists are bounded static LocalizedOption arrays.",
@@ -909,6 +913,41 @@
         "menu.mydata.sources",
         "menu.mydata.unitgroups",
         "menu.processes"
+      ]
+    },
+    "datasetValidationCodes": {
+      "proof": "ValidationIssueDialog maps the typed ValidationIssue code to an exhaustive record of descriptors.",
+      "unknownHandling": {
+        "kind": "closedWorld",
+        "proof": "The local check and review builders emit ValidationIssue codes. The descriptor record is checked against that union at compilation."
+      },
+      "keys": [
+        "pages.validationIssues.issue.checkIncomplete",
+        "pages.validationIssues.issue.nonExistentRef",
+        "pages.validationIssues.issue.referenceUnavailable",
+        "pages.validationIssues.issue.ruleVerificationFailed",
+        "pages.validationIssues.issue.sdkInvalid",
+        "pages.validationIssues.issue.storedRuleVerificationFailed",
+        "pages.validationIssues.issue.underReview",
+        "pages.validationIssues.issue.versionIsInTg",
+        "pages.validationIssues.issue.versionUnderReview"
+      ]
+    },
+    "modelReviewRefresh": {
+      "proof": "The guarded refresh maps changed, conflict, validation and membership outcomes to fixed review messages.",
+      "unknownHandling": {
+        "kind": "localizedRuntimeFallback",
+        "status": "implemented",
+        "strategy": "localized-review-refresh-failure",
+        "keys": ["pages.lifecyclemodel.review.refreshFailed"],
+        "proof": "resolveModelReviewRefreshMessageId accepts only mapped local codes and falls back to pages.lifecyclemodel.review.refreshFailed for every unrecognized or missing value."
+      },
+      "keys": [
+        "pages.lifecyclemodel.review.bundleConflict",
+        "pages.lifecyclemodel.review.changedDuringCheck",
+        "pages.lifecyclemodel.review.membershipInvalid",
+        "pages.lifecyclemodel.review.refreshFailed",
+        "pages.lifecyclemodel.review.validationFailed"
       ]
     }
   },
@@ -1255,6 +1294,27 @@
       "file": "src/features/data-processing/DataProcessingPage.tsx",
       "expression": "id",
       "family": "dataProcessing"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/components/shared/ValidationIssueDialog.tsx",
+      "expression": "datasetType",
+      "family": "datasetEntityKinds"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/components/shared/ValidationIssueDialog.tsx",
+      "expression": "ISSUE_DESCRIPTIONS[issue.code]",
+      "family": "datasetValidationCodes"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
+      "expression": "resolveModelReviewRefreshMessageId(refreshed.code)",
+      "family": "modelReviewRefresh"
     }
   ]
 }

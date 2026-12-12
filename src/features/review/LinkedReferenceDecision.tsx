@@ -314,18 +314,21 @@ export function LinkedReferenceSelectionSection({
             onSelectionChange(checked ? items.map((item) => item.reviewId) : [])
           }
         />
-        {intl.formatMessage(
-          decision === 'approve'
-            ? {
+        {decision === 'approve'
+          ? intl.formatMessage(
+              {
                 id: 'pages.review.linkedReferences.selectAllApprove',
                 defaultMessage: 'Also approve linked pending datasets ({selected}/{total})',
-              }
-            : {
+              },
+              { selected: selectedIds.length, total: items.length },
+            )
+          : intl.formatMessage(
+              {
                 id: 'pages.review.linkedReferences.selectAllReject',
                 defaultMessage: 'Also reject linked pending datasets ({selected}/{total})',
               },
-          { selected: selectedIds.length, total: items.length },
-        )}
+              { selected: selectedIds.length, total: items.length },
+            )}
       </label>
       <p className='text-muted-foreground text-xs'>
         {intl.formatMessage({

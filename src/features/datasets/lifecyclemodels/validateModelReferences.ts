@@ -130,7 +130,9 @@ export function resolveModelReviewRefreshMessageId(code?: string) {
     MODEL_MEMBERSHIP_INVALID: 'pages.lifecyclemodel.review.membershipInvalid',
     MODEL_VALIDATION_FAILED: 'pages.lifecyclemodel.review.validationFailed',
   };
-  return messages[code ?? ''] ?? 'pages.lifecyclemodel.review.refreshFailed';
+  return (
+    new Map(Object.entries(messages)).get(code ?? '') ?? 'pages.lifecyclemodel.review.refreshFailed'
+  );
 }
 
 /** Revalidate the submitted snapshot before refreshing its stored validation flags. */
