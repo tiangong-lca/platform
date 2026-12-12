@@ -49,9 +49,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-11
-lastReviewedCommit: 0019d2a66286251cc994836058ac57bc7f946979
-lastReviewedNote: 'Platform #1645: Reviewed frontend-owned Model validation repair and dev delivery; existing ownership, branch, dependency and proof boundaries remain applicable.'
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 180b102d9a79cee5ecba6ef8703dfbe9b5ea9330
+lastReviewedNote: 'Platform #1657: Reviewed automatic routine Dev quality/build routing, cheap prose-only changes, exact-head summary failures, and existing dependency/release ownership; local proof, full coverage and protected production-write boundaries remain applicable.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
@@ -126,7 +126,7 @@ Do not start from additional governed source docs, proposal docs, or README-leve
 ## Operational Pointers
 
 - local bootstrap and canonical day-to-day commands live in `DEV.md`
-- minimum proof and protected-branch gate expectations live in `docs/agents/repo-validation.md`
+- minimum proof, automatic routine Dev PR validation, and protected-branch gate expectations live in `docs/agents/repo-validation.md`
 - path-level ownership, routing intents, governed-doc inventory, and lint rules live in `.docpact/config.yaml`
 - app-shell support, branding/package surfaces, and local-stack path mapping live in `docs/agents/repo-architecture.md`
 - the compiler/tooling track is TypeScript `7.0.2` only: `pnpm tsc` checks the web project and `pnpm tsc:electron` checks the Electron project; there is no TypeScript 6 compatibility alias or `tsc6` command
