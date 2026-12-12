@@ -12,8 +12,7 @@ import {
   patchJsonOrderedWithActiveReferenceSeeds,
 } from '../reference-seeds';
 import {
-  loadUsersEnvFile,
-  resolveDefaultUsersEnvFilePath,
+  buildEffectiveUsersEnv,
   DEFAULT_USERS_ENV_FILE as SHARED_DEFAULT_USERS_ENV_FILE,
   DEFAULT_USERS_PATH as SHARED_DEFAULT_USERS_PATH,
   TEST_USERS_JSON_ENV as SHARED_TEST_USERS_JSON_ENV,
@@ -1105,55 +1104,6 @@ function parseUsersJsonEnv(env: NodeJS.ProcessEnv): UsersFile {
   }
 
   return normalizeUsersShape(parsedUsers, TEST_USERS_JSON_ENV);
-}
-
-async function buildEffectiveUsersEnv(
-  env: NodeJS.ProcessEnv,
-  options: LoadUsersConfigOptions,
-): Promise<NodeJS.ProcessEnv> {
-  const usersEnvFilePath = resolveUsersEnvFilePathOption(env, options);
-
-  if (!usersEnvFilePath) {
-    return env;
-  }
-
-  const envFromFile = await loadOptionalUsersEnvFile(usersEnvFilePath);
-  return {
-    ...envFromFile,
-    ...env,
-  };
-}
-
-function resolveUsersEnvFilePathOption(env: NodeJS.ProcessEnv, options: LoadUsersConfigOptions) {
-  if (options.usersEnvFilePath === null) {
-    return null;
-  }
-
-  if (typeof options.usersEnvFilePath === 'string') {
-    return path.resolve(options.cwd ?? process.cwd(), options.usersEnvFilePath);
-  }
-
-  if (env === process.env && shouldAutoLoadUsersEnvFile(env)) {
-    return resolveDefaultUsersEnvFilePath(options.cwd);
-  }
-
-  return null;
-}
-
-async function loadOptionalUsersEnvFile(filePath: string): Promise<NodeJS.ProcessEnv> {
-  try {
-    return await loadUsersEnvFile(filePath);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return {};
-    }
-
-    throw error;
-  }
-}
-
-function shouldAutoLoadUsersEnvFile(env: NodeJS.ProcessEnv) {
-  return normalizeOptionalString(env.JEST_WORKER_ID) === undefined;
 }
 
 function parseUsersDirectEnv(env: NodeJS.ProcessEnv): UsersFile {

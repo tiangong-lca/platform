@@ -1,3 +1,4 @@
+import { getProcessWorkspace } from './process-workspace';
 import { expect, test, type Locator, type Page, type Route } from './fixtures';
 
 import { signInViaUi } from './auth';
@@ -411,7 +412,7 @@ async function expectProcessDrawerMounted(
   } else {
     await expect(state).not.toHaveAttribute('data-auto-check-required');
   }
-  const drawer = page.locator('.tg-process-drawer:visible').filter({ has: state });
+  const drawer = getProcessWorkspace(page).filter({ has: state });
   await expect(drawer).toHaveCount(1);
   await expect(drawer).toBeVisible();
   await expect(state).toHaveAttribute('data-detail-ready', 'true');
@@ -432,105 +433,72 @@ async function expectProcessDrawer(
   ).toBeVisible();
 }
 
-async function expectNativeOptionsRemainHorizontal(page: Page, tableRoot: Locator): Promise<void> {
-  await expect(tableRoot).toHaveCount(1);
-  const table = tableRoot.locator('table').filter({ visible: true }).first();
-  await expect(table).toBeVisible();
-
-  // Native ProTable options are currently non-focusable spans in the upstream beta. Scope the
-  // visual check through the project-owned table root and the native setting-item wrappers,
-  // then select visible SVG controls positioned above the table. Read every rectangle in one browser evaluation so a Drawer
-  // transition cannot compare controls sampled from different animation frames. Visual order,
-  // rather than upstream DOM order, owns the horizontal non-overlap contract.
-  const readGeometry = () =>
-    tableRoot.evaluate((element) => {
-      const round = (value: number) => Math.round(value * 1_000) / 1_000;
-      const isVisible = (candidate: Element) => {
-        const bounds = candidate.getBoundingClientRect();
-        const style = getComputedStyle(candidate);
-        return (
-          bounds.width > 0 &&
-          bounds.height > 0 &&
-          style.display !== 'none' &&
-          style.visibility !== 'hidden'
-        );
-      };
-      const tableElement = Array.from(element.querySelectorAll('table')).find(isVisible);
-      if (!tableElement) {
-        return {
-          aligned: false,
-          contained: false,
-          leftmostSvgIndex: -1,
-          nonOverlapping: false,
-          optionBoxes: [],
-          optionCount: 0,
-        };
-      }
-
-      const rootBounds = element.getBoundingClientRect();
-      const tableBounds = tableElement.getBoundingClientRect();
-      const optionBoxes = Array.from(element.querySelectorAll('svg'))
-        .map((icon, svgIndex) => ({ bounds: icon.getBoundingClientRect(), icon, svgIndex }))
-        .filter(
-          ({ bounds, icon }) =>
-            isVisible(icon) &&
-            Boolean(icon.closest('.ant-pro-table-list-toolbar-setting-item')) &&
-            bounds.y + bounds.height / 2 < tableBounds.y,
-        )
-        .map(({ bounds, svgIndex }) => ({
-          bottom: bounds.bottom,
-          height: bounds.height,
-          left: bounds.left,
-          right: bounds.right,
-          svgIndex,
-          top: bounds.top,
-          width: bounds.width,
-        }))
-        .sort((left, right) => left.left - right.left);
-      const centers = optionBoxes.map(({ height, top }) => top + height / 2);
-
-      return {
-        aligned: centers.length > 0 && Math.max(...centers) - Math.min(...centers) <= 1,
-        contained: optionBoxes.every(
-          ({ left, right }) => left >= rootBounds.left - 1 && right <= rootBounds.right + 1,
-        ),
-        leftmostSvgIndex: optionBoxes[0]?.svgIndex ?? -1,
-        nonOverlapping: optionBoxes.every(
-          ({ left }, index) => index === 0 || left >= optionBoxes[index - 1]!.right - 1,
-        ),
-        optionBoxes: optionBoxes.map(({ bottom, left, right, top }) => ({
-          bottom: round(bottom),
-          left: round(left),
-          right: round(right),
-          top: round(top),
-        })),
-        optionCount: optionBoxes.length,
-      };
+async function expectControlGeometry(
+  root: Locator,
+  selector: string,
+  expectedCount: number,
+  horizontal: boolean,
+): Promise<void> {
+  await expect
+    .poll(() =>
+      root.evaluate(
+        (element, { selector }) => {
+          const bounds = element.getBoundingClientRect();
+          const controls = Array.from(element.querySelectorAll(selector))
+            .map((control) => control.getBoundingClientRect())
+            .filter((box) => box.width > 0 && box.height > 0);
+          const centers = controls.map((box) => box.y + box.height / 2);
+          return {
+            count: controls.length,
+            contained: controls.every(
+              (box) => box.left >= bounds.left - 1 && box.right <= bounds.right + 1,
+            ),
+            aligned: centers.length > 0 && Math.max(...centers) - Math.min(...centers) <= 1,
+            nonOverlapping: controls.every((box, index) =>
+              controls
+                .slice(0, index)
+                .every(
+                  (prior) =>
+                    box.right <= prior.left + 1 ||
+                    box.left >= prior.right - 1 ||
+                    box.bottom <= prior.top + 1 ||
+                    box.top >= prior.bottom - 1,
+                ),
+            ),
+          };
+        },
+        { selector },
+      ),
+    )
+    .toMatchObject({
+      count: expectedCount,
+      contained: true,
+      nonOverlapping: true,
+      ...(horizontal ? { aligned: true } : {}),
     });
-
-  await expect.poll(readGeometry).toMatchObject({
-    aligned: true,
-    contained: true,
-    nonOverlapping: true,
-    optionCount: 3,
-  });
-  const { leftmostSvgIndex } = await readGeometry();
-  expect(leftmostSvgIndex).toBeGreaterThanOrEqual(0);
-
-  await tableRoot.locator('svg').nth(leftmostSvgIndex).hover();
-  await expect(page.getByRole('tooltip').filter({ visible: true })).toContainText(/\S/u);
-  await page.mouse.move(0, 0);
 }
 
 async function expectProcessViewNativeOptionsRemainHorizontal(
   page: Page,
   drawer: Locator,
+  locale: (typeof APP_LOCALES)[number],
 ): Promise<void> {
-  for (const tableClassName of ['.tg-process-view-input-table', '.tg-process-view-output-table']) {
-    await expectNativeOptionsRemainHorizontal(
-      page,
-      drawer.locator(tableClassName).filter({ visible: true }),
-    );
+  const table = drawer.locator('[data-slot="process-exchange-view"]');
+  await expect(table).toBeVisible();
+  await expectControlGeometry(table, '[role="tab"]', 2, true);
+  const tabs = table.getByRole('tab');
+  for (let index = 0; index < 2; index += 1) {
+    await tabs.nth(index).click();
+    await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true');
+    const viewActions = table.getByRole('button', { name: /\S/u });
+    if (await viewActions.count()) {
+      await viewActions.first().click();
+      const detail = page.getByRole('dialog').last();
+      await expect(detail).toBeVisible();
+      await detail
+        .getByRole('button', { name: getLocaleMessage(locale, 'pages.button.close'), exact: true })
+        .click();
+    }
   }
 }
 
@@ -550,7 +518,7 @@ async function expectNarrowFlowSelectorRemainsContained(
       })
       .click();
     const inputExchangeTable = processDrawer
-      .locator('.process-exchange-table')
+      .locator('[data-slot="process-exchange-editor"]')
       .filter({ visible: true })
       .first();
     await inputExchangeTable
@@ -565,26 +533,28 @@ async function expectNarrowFlowSelectorRemainsContained(
       exact: true,
     });
     await expect(exchangeDrawer).toBeVisible();
-    const flowInput = exchangeDrawer.getByRole('textbox', {
-      name: getLocaleMessage(locale, 'pages.process.view.exchange.refObjectId'),
-      exact: true,
+    const flowField = exchangeDrawer.locator('[data-slot="reference-picker-field"]').filter({
+      has: page.getByText(
+        getLocaleMessage(locale, 'pages.process.view.exchange.referenceToFlowDataSet'),
+        { exact: true },
+      ),
     });
-    await expect(flowInput).toBeVisible();
-    await expect(flowInput).toBeDisabled();
+    await expect(flowField).toBeVisible();
+    await expect(flowField.getByRole('textbox')).toHaveCount(0);
     await expect
       .poll(async () => {
-        const [drawerBox, inputBox] = await Promise.all([
+        const [drawerBox, fieldBox] = await Promise.all([
           exchangeDrawer.boundingBox(),
-          flowInput.boundingBox(),
+          flowField.boundingBox(),
         ]);
         return Boolean(
           drawerBox &&
-          inputBox &&
+          fieldBox &&
           drawerBox.x >= -1 &&
           drawerBox.x + drawerBox.width <= 391 &&
-          inputBox.x >= drawerBox.x - 1 &&
-          inputBox.x + inputBox.width <= drawerBox.x + drawerBox.width + 1 &&
-          inputBox.x + inputBox.width <= 391,
+          fieldBox.x >= drawerBox.x - 1 &&
+          fieldBox.x + fieldBox.width <= drawerBox.x + drawerBox.width + 1 &&
+          fieldBox.x + fieldBox.width <= 391,
         );
       })
       .toBe(true);
@@ -601,10 +571,22 @@ async function expectNarrowFlowSelectorRemainsContained(
       exact: true,
     });
     await expect(flowDrawer).toBeVisible();
-    const selectorTable = flowDrawer
-      .locator('.tg-dataset-selector-table')
-      .filter({ visible: true });
-    await expectNativeOptionsRemainHorizontal(page, selectorTable);
+    const selectorTable = flowDrawer.locator('[data-slot="data-table"]').filter({ visible: true });
+    const toolbar = selectorTable.locator('[data-slot="data-table-toolbar"]');
+    await expectControlGeometry(toolbar, 'button', 3, false);
+    const search = toolbar.getByRole('button', {
+      name: getLocaleMessage(locale, 'pages.button.search'),
+      exact: true,
+    });
+    await page.mouse.move(0, 0);
+    await search.hover();
+    const tooltip = page.locator('[data-slot="tooltip-content"]').filter({ visible: true });
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toContainText(/\S/u);
+    const descriptionId = await search.getAttribute('aria-describedby');
+    expect(descriptionId).toBeTruthy();
+    await expect(page.locator(`[id="${descriptionId}"][role="tooltip"]`)).toHaveCount(1);
+    await page.mouse.move(0, 0);
 
     const containment = await selectorTable.evaluate((element) => {
       const rootBounds = element.getBoundingClientRect();
@@ -639,12 +621,10 @@ async function expectNarrowFlowSelectorRemainsContained(
     expect(containment.scrollerLeft).toBeGreaterThan(0);
 
     await flowDrawer
-      .getByRole('button', {
-        name: getLocaleMessage(locale, 'pages.button.cancel'),
-        exact: true,
-      })
+      .getByRole('button', { name: getLocaleMessage(locale, 'pages.button.cancel'), exact: true })
       .click();
     await expect(flowDrawer).toBeHidden();
+    await expect(flowField.getByRole('textbox')).toHaveCount(0);
     await exchangeDrawer
       .getByRole('button', {
         name: getLocaleMessage(locale, 'pages.button.cancel'),
@@ -679,7 +659,7 @@ async function expectProcessDeepLinkMountSettled(input: {
   await expect(state).toBeAttached();
   await expect(state).toHaveAttribute('data-route-mode', 'edit');
   await expect(state).toHaveAttribute('data-auto-check-required', required);
-  const drawer = page.locator('.tg-process-drawer:visible').filter({ has: state });
+  const drawer = getProcessWorkspace(page).filter({ has: state });
   await expect(drawer).toHaveCount(1);
   await expect(drawer).toBeVisible();
 
@@ -741,7 +721,7 @@ test('Process edit and view deep links survive locale switches and reloads', asy
                 exact: true,
               })
               .click();
-            await expectProcessViewNativeOptionsRemainHorizontal(page, drawer);
+            await expectProcessViewNativeOptionsRemainHorizontal(page, drawer, locale);
           });
         }
 

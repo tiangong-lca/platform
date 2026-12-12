@@ -19,43 +19,43 @@ import {
   validateDatasetWithSdk,
 } from '@/pages/Utils/review';
 
-const mockCreateContact = jest.fn(() => ({
+const mockCreateContact = vi.fn(() => ({
   validateEnhanced: () => ({
     success: true,
   }),
 }));
-const mockCreateFlow = jest.fn(() => ({
+const mockCreateFlow = vi.fn(() => ({
   validateEnhanced: () => ({
     success: true,
   }),
 }));
-const mockCreateFlowProperty = jest.fn(() => ({
+const mockCreateFlowProperty = vi.fn(() => ({
   validateEnhanced: () => ({
     success: true,
   }),
 }));
-const mockCreateLifeCycleModel = jest.fn(() => ({
+const mockCreateLifeCycleModel = vi.fn(() => ({
   validateEnhanced: () => ({
     success: true,
   }),
 }));
-const mockCreateProcess = jest.fn(() => ({
+const mockCreateProcess = vi.fn(() => ({
   validateEnhanced: () => ({
     success: true,
   }),
 }));
-const mockCreateSource = jest.fn(() => ({
+const mockCreateSource = vi.fn(() => ({
   validateEnhanced: () => ({
     success: true,
   }),
 }));
-const mockCreateUnitGroup = jest.fn(() => ({
+const mockCreateUnitGroup = vi.fn(() => ({
   validateEnhanced: () => ({
     success: true,
   }),
 }));
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
   createContact: (...args: any[]) => mockCreateContact(...args),
   createFlow: (...args: any[]) => mockCreateFlow(...args),
@@ -66,50 +66,50 @@ jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
   createUnitGroup: (...args: any[]) => mockCreateUnitGroup(...args),
 }));
 
-const mockGetRefData = jest.fn();
-const mockGetRefDataByIds = jest.fn();
-const mockUpdateStateCodeApi = jest.fn();
+const mockGetRefData = vi.fn();
+const mockGetRefDataByIds = vi.fn();
+const mockUpdateStateCodeApi = vi.fn();
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   __esModule: true,
   getRefData: (...args: any[]) => mockGetRefData(...args),
   getRefDataByIds: (...args: any[]) => mockGetRefDataByIds(...args),
   updateStateCodeApi: (...args: any[]) => mockUpdateStateCodeApi(...args),
 }));
 
-const mockGetLifeCycleModelDetail = jest.fn();
+const mockGetLifeCycleModelDetail = vi.fn();
 
-jest.mock('@/services/lifeCycleModels/api', () => ({
+vi.mock('@/services/lifeCycleModels/api', () => ({
   __esModule: true,
   getLifeCycleModelDetail: (...args: any[]) => mockGetLifeCycleModelDetail(...args),
 }));
 
-const mockGetRejectReviewsByProcess = jest.fn();
-const mockSubmitDatasetReviewApi = jest.fn();
+const mockGetRejectReviewsByProcess = vi.fn();
+const mockSubmitDatasetReviewApi = vi.fn();
 
-jest.mock('@/services/reviews/api', () => ({
+vi.mock('@/services/reviews/api', () => ({
   __esModule: true,
   getRejectReviewsByProcess: (...args: any[]) => mockGetRejectReviewsByProcess(...args),
   submitDatasetReviewApi: (...args: any[]) => mockSubmitDatasetReviewApi(...args),
 }));
 
-const mockGetRejectedCommentsByReviewIds = jest.fn();
+const mockGetRejectedCommentsByReviewIds = vi.fn();
 
-jest.mock('@/services/comments/api', () => ({
+vi.mock('@/services/comments/api', () => ({
   __esModule: true,
   getRejectedCommentsByReviewIds: (...args: any[]) => mockGetRejectedCommentsByReviewIds(...args),
 }));
 
-const mockGetSourcesByIdsAndVersions = jest.fn();
+const mockGetSourcesByIdsAndVersions = vi.fn();
 
-jest.mock('@/services/sources/api', () => ({
+vi.mock('@/services/sources/api', () => ({
   __esModule: true,
   getSourcesByIdsAndVersions: (...args: any[]) => mockGetSourcesByIdsAndVersions(...args),
 }));
 
 describe('review utilities', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockGetRefData.mockReset();
     mockGetRefDataByIds.mockReset();
     mockGetRefDataByIds.mockResolvedValue({ data: [], success: true });
@@ -161,11 +161,11 @@ describe('review utilities', () => {
         success: true,
       }),
     }));
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('allows an omitted Process report while retaining SDK rejection of a supplied malformed report', () => {

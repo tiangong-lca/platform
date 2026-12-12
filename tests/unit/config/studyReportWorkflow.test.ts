@@ -45,7 +45,7 @@ describe('standalone report PR qualification', () => {
     const commands = [
       'run: pnpm install --frozen-lockfile',
       'run: pnpm study-report:build --release',
-      'run: pnpm test:ci --runInBand --runTestsByPath',
+      'run: pnpm test:ci --maxWorkers=1',
       'run: pnpm study-report:test:package',
       'run: pnpm exec playwright install --with-deps chromium',
       'run: pnpm study-report:test:browser',

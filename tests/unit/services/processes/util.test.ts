@@ -12,21 +12,21 @@ import {
 } from '@/services/processes/util';
 
 // Mock dependencies
-jest.mock('@/services/general/util', () => ({
-  capitalize: jest.fn((str: string) => {
+vi.mock('@/services/general/util', () => ({
+  capitalize: vi.fn((str: string) => {
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1);
   }),
-  classificationToJsonList: jest.fn((data) => data),
-  classificationToStringList: jest.fn((data) => data),
-  convertCopyrightToBoolean: jest.fn((value: 'Yes' | 'No') => {
+  classificationToJsonList: vi.fn((data) => data),
+  classificationToStringList: vi.fn((data) => data),
+  convertCopyrightToBoolean: vi.fn((value: 'Yes' | 'No') => {
     if (value === 'Yes') return 'true';
     if (value === 'No') return 'false';
     return value;
   }),
-  convertToUTCISOString: jest.fn((dateStr) => dateStr || ''),
-  formatDateTime: jest.fn((date) => date.toISOString()),
-  getExactLangText: jest.fn((data, lang) => {
+  convertToUTCISOString: vi.fn((dateStr) => dateStr || ''),
+  formatDateTime: vi.fn((date) => date.toISOString()),
+  getExactLangText: vi.fn((data, lang) => {
     if (!data) return '-';
     if (Array.isArray(data)) {
       const item = data.find(
@@ -41,9 +41,9 @@ jest.mock('@/services/general/util', () => ({
     if (data?.['@xml:lang'] && data['@xml:lang'] !== lang) return '-';
     return data?.['#text'] || data || '-';
   }),
-  getLangJson: jest.fn((data) => data),
-  getLangList: jest.fn((data) => (Array.isArray(data) ? data : data ? [data] : [])),
-  getLangText: jest.fn((data, lang) => {
+  getLangJson: vi.fn((data) => data),
+  getLangList: vi.fn((data) => (Array.isArray(data) ? data : data ? [data] : [])),
+  getLangText: vi.fn((data, lang) => {
     if (!data) return '-';
     if (Array.isArray(data)) {
       const item = data.find((d) => d?.['@xml:lang'] === lang);
@@ -51,22 +51,22 @@ jest.mock('@/services/general/util', () => ({
     }
     return data?.['#text'] || data || '-';
   }),
-  jsonToList: jest.fn((data) => (Array.isArray(data) ? data : data ? [data] : [])),
-  listToJson: jest.fn((data) => {
+  jsonToList: vi.fn((data) => (Array.isArray(data) ? data : data ? [data] : [])),
+  listToJson: vi.fn((data) => {
     if (!data || data.length === 0) return {};
     if (data.length === 1) return data[0];
     return data;
   }),
-  removeEmptyObjects: jest.fn((obj) => obj),
-  toAmountNumber: jest.fn((val) => {
+  removeEmptyObjects: vi.fn((obj) => obj),
+  toAmountNumber: vi.fn((val) => {
     const num = parseFloat(val);
     return isNaN(num) ? 0 : num;
   }),
 }));
 
 // Mock tidas-sdk module
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
-  createProcess: jest.fn((data) => data),
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
+  createProcess: vi.fn((data) => data),
 }));
 
 describe('Process Utility Functions', () => {

@@ -421,6 +421,36 @@ describe('Flows sdkValidation', () => {
     ]);
   });
 
+  it('normalizes singleton non-array flowProperty SDK issues without a numeric index', () => {
+    const details = normalizeFlowSdkValidationDetails(
+      [
+        {
+          code: 'invalid_type',
+          message: 'Required meanValue',
+          path: ['flowDataSet', 'flowProperties', 'flowProperty', 'meanValue'],
+          severity: 'error',
+        },
+      ],
+      {
+        flowDataSet: {
+          flowProperties: {
+            flowProperty: {
+              '@dataSetInternalID': 'prop-singleton',
+            },
+          },
+        },
+      },
+    );
+
+    expect(details).toEqual([
+      expect.objectContaining({
+        fieldPath: 'flowProperty[#prop-singleton].meanValue',
+        formName: ['meanValue'],
+        tabName: 'flowProperties',
+      }),
+    ]);
+  });
+
   it('returns only the section-level prompt when multiple flow properties are present but none is quantitative', () => {
     expect(
       buildFlowPropertiesValidationDetails({

@@ -93,7 +93,10 @@ export async function observeReadableTooltip(tooltip: Locator, text: string) {
 }
 
 export async function assertReadableTooltip(page: Page, text: string) {
-  const tooltip = page.getByRole('tooltip').filter({ hasText: text });
+  const tooltip = page
+    .locator('[data-slot="tooltip-content"]')
+    .filter({ hasText: text })
+    .filter({ visible: true });
   let observation: Awaited<ReturnType<typeof observeReadableTooltip>> = null;
   await expect
     .poll(

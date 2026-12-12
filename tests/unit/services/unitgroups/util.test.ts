@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /**
  * Tests for unit group utility functions
  * Path: src/services/unitgroups/util.ts
@@ -9,12 +10,15 @@ import {
   genUnitTableData,
 } from '@/services/unitgroups/util';
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
-  createUnitGroup: jest.fn((data) => data),
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
+  createUnitGroup: vi.fn((data) => data),
 }));
 
-const mockCreateUnitGroup = jest.requireMock('@tiangong-lca/tidas-sdk/core')
-  .createUnitGroup as jest.Mock;
+const { createUnitGroup: mockCreateUnitGroup } = (await vi.importMock<any>(
+  '@tiangong-lca/tidas-sdk/core',
+)) as {
+  createUnitGroup: Mock;
+};
 
 const baseUnitGroupData = {
   '@xmlns': 'http://lca.jrc.it/ILCD/UnitGroup',

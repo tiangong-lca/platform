@@ -91,11 +91,11 @@ async function expectLocalizedLoginContent(
   localeDefinition: LocaleRegistryEntry,
 ): Promise<void> {
   await expect(
-    page.getByRole('tab', {
+    page.getByRole('button', {
       name: getLocaleMessage(localeDefinition.canonicalLocale, LOGIN_MESSAGE_ID),
       exact: true,
     }),
-  ).toHaveAttribute('aria-selected', 'true');
+  ).toBeVisible();
 }
 
 async function expectLocalizedLogin(
@@ -115,7 +115,8 @@ async function selectLoginLocale(
   await languageControl.click();
   const menu = page.getByRole('menu');
   await expect(menu).toBeVisible();
-  await menu.getByRole('menuitem').filter({ hasText: localeDefinition.nativeLabel }).click();
+  await menu.getByRole('menuitem').filter({ hasText: localeDefinition.nativeLabel }).press('Enter');
+  await expect(page.getByRole('menu')).toHaveCount(0);
   await expectLocalizedLogin(page, localeDefinition);
   if (persist) {
     await expect.poll(() => readStoredAppLocale(page)).toBe(localeDefinition.canonicalLocale);
@@ -174,11 +175,16 @@ test('anonymous protected routes fail closed to the canonical localized login', 
           await expect(page.locator('.tg-global-header-avatar-trigger')).toHaveCount(0);
           await expect(page.getByTestId('access-denied')).toHaveCount(0);
 
+          // Login now labels its form fields. For example the contact
+          // catalog's Email heading may also occur as the login email label.
+          await expect(page.locator('#main-content, [data-slot="data-table"]')).toHaveCount(0);
           for (const messageId of assertionMessageIds(assertion)) {
             await expect(
-              page.getByText(getLocaleMessage(localeDefinition.canonicalLocale, messageId), {
-                exact: true,
-              }),
+              page.locator('body :not(form, form *)').and(
+                page.getByText(getLocaleMessage(localeDefinition.canonicalLocale, messageId), {
+                  exact: true,
+                }),
+              ),
             ).toHaveCount(0);
           }
         });

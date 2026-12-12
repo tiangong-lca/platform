@@ -16,7 +16,6 @@ import {
 import { publicEntity } from '@/services/supabase/public';
 import { isRuleVerificationPassed } from '@/utils/ruleVerification';
 import { FunctionRegion } from '@supabase/supabase-js';
-import type { SortOrder } from 'antd/es/table/interface';
 import { v4 as uuidv4 } from 'uuid';
 import { getCachedClassificationData } from '../classifications/cache';
 import {
@@ -25,7 +24,7 @@ import {
   searchDatasetJsonUuidMentionPage,
 } from '../datasetUuidMentionSearch/api';
 import { getTeamIdByUserId } from '../general/api';
-import { resolveTableSort } from '../general/tableSort';
+import { resolveTableSort, type SortOrder } from '../general/tableSort';
 import {
   classificationToString,
   genLocalizedClassification,

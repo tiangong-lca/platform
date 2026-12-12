@@ -24,9 +24,9 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
-lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed config/supabaseEnv.ts integration with vite.config.mts (including E2E_QUALIFICATION=true qualification env selection) and decoupled src/services/** Supabase/OAuth boundaries; database schema ownership remains unchanged.'
 ---
 
 # Supabase Environment And Database Workflow

@@ -16,7 +16,9 @@ test('exchange editor synchronizes static amounts and preserves variable amounts
   await selectAppLocaleThroughUi(page, locale);
   await page.setViewportSize({ width: 1440, height: 900 });
   const processRow = datasetRow('process', 0);
-  await page.goto(`/#/mydata/processes?id=${processRow.id}&version=${processRow.version}`);
+  await page.goto(
+    `/#/mydata/processes?id=${processRow.id}&version=${processRow.version}&mode=edit`,
+  );
   const processDrawer = page.getByRole('dialog', {
     name: message('pages.process.drawer.title.edit'),
     exact: true,
@@ -25,7 +27,7 @@ test('exchange editor synchronizes static amounts and preserves variable amounts
     .getByRole('tab', { name: message('pages.process.view.exchanges'), exact: true })
     .click();
   await processDrawer
-    .locator('.process-exchange-table')
+    .locator('[data-slot="process-exchange-editor"]')
     .first()
     .getByRole('button', { name: message('pages.button.create'), exact: true })
     .click();

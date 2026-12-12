@@ -1,6 +1,7 @@
-jest.mock('@/services/dataProducts/api', () => ({
+import type { Mock } from 'vitest';
+vi.mock('@/services/dataProducts/api', () => ({
   __esModule: true,
-  invokeDataProductCommand: jest.fn(),
+  invokeDataProductCommand: vi.fn(),
 }));
 
 import { invokeDataProductCommand } from '@/services/dataProducts/api';
@@ -36,29 +37,29 @@ import {
   upsertTaskSummaries,
 } from '@/services/taskCenter/workerJobStore';
 
+import databaseArtifactContract from '../../../fixtures/contracts/20260729_scope_closure_public_artifact_contract.json';
+
 const upsertDataProductTasks = (rows: unknown[]) =>
   upsertOwnedDataProductTasks(rows, getDataProductTaskGeneration());
 
-const databaseArtifactContract = require('../../../fixtures/contracts/20260729_scope_closure_public_artifact_contract.json');
-
 describe('Data Product TaskSummaryV2 safe projection', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     clearTaskSummaries();
     bindDataProductTaskCenterOwner('owner-a');
   });
 
   it('shares pending feed reads and discards a feed from the previous owner', async () => {
-    const taskCenter = require('@/services/dataProducts/taskCenter');
+    const taskCenter = await import('@/services/dataProducts/taskCenter');
     taskCenter.bindDataProductTaskCenterOwner?.('owner-a');
     let resolve: (value: unknown) => void = () => undefined;
     const pending = new Promise((done) => {
       resolve = done;
     });
-    (invokeDataProductCommand as jest.Mock).mockReturnValue(pending);
+    (invokeDataProductCommand as Mock).mockReturnValue(pending);
     const first = refreshDataProductTasks();
     const second = refreshDataProductTasks();
-    const readCount = (invokeDataProductCommand as jest.Mock).mock.calls.length;
+    const readCount = (invokeDataProductCommand as Mock).mock.calls.length;
     taskCenter.bindDataProductTaskCenterOwner?.('owner-b');
     resolve({
       data: {
@@ -85,7 +86,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
     const pending = new Promise((resolve) => {
       finish = resolve;
     });
-    (invokeDataProductCommand as jest.Mock).mockReturnValueOnce(pending);
+    (invokeDataProductCommand as Mock).mockReturnValueOnce(pending);
     const first = refreshDataProductTasks();
     bindDataProductTaskCenterOwner('owner-b');
     finish({
@@ -106,7 +107,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
     await first;
     expect(listDataProductTasks()).toEqual([]);
     bindDataProductTaskCenterOwner(null);
-    (invokeDataProductCommand as jest.Mock).mockClear();
+    (invokeDataProductCommand as Mock).mockClear();
     await refreshDataProductTasks();
     expect(invokeDataProductCommand).not.toHaveBeenCalled();
   });
@@ -120,7 +121,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
     const newPending = new Promise((resolve) => {
       resolveNew = resolve;
     });
-    (invokeDataProductCommand as jest.Mock)
+    (invokeDataProductCommand as Mock)
       .mockReturnValueOnce(oldPending)
       .mockReturnValueOnce(newPending);
     const oldRead = refreshDataProductTasks();
@@ -212,7 +213,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
   });
 
   it('keeps create receipts separate from full reads and whitelists the worker-job projection', async () => {
-    (invokeDataProductCommand as jest.Mock)
+    (invokeDataProductCommand as Mock)
       .mockResolvedValueOnce({
         data: {
           closureCheckId: 'closure-1',
@@ -337,7 +338,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
   });
 
   it('uses the final list_task_feed contract with category, job kinds, and cursor-ready controls', async () => {
-    (invokeDataProductCommand as jest.Mock).mockResolvedValue({ data: { items: [] }, error: null });
+    (invokeDataProductCommand as Mock).mockResolvedValue({ data: { items: [] }, error: null });
 
     await listDataProductTaskFeed({
       cursor: { updatedAt: '2026-07-22T00:00:00Z', jobId: 'job-1' },
@@ -403,7 +404,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
   });
 
   it('keeps closure issue pagination actor-scoped and out of the task feed', async () => {
-    (invokeDataProductCommand as jest.Mock).mockResolvedValue({
+    (invokeDataProductCommand as Mock).mockResolvedValue({
       data: {
         schemaVersion: 'lcia.scope-closure-issues-page.v1',
         closureCheckId: 'closure-1',
@@ -451,7 +452,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
   });
 
   it('whitelists only the safe short-lived report descriptor fields', async () => {
-    (invokeDataProductCommand as jest.Mock).mockResolvedValue({
+    (invokeDataProductCommand as Mock).mockResolvedValue({
       data: {
         signedDownloadUrl: 'https://storage.example.test/reports/closure-1?token=short-lived',
         artifactId: '11111111-1111-4111-8111-111111111111',
@@ -514,7 +515,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
       signedUrlExpiresAt: '2026-07-29T00:05:00Z',
       expiresInSeconds: 300,
     };
-    (invokeDataProductCommand as jest.Mock)
+    (invokeDataProductCommand as Mock)
       .mockResolvedValueOnce({ data: manifestDescriptor, error: null })
       .mockResolvedValueOnce({ data: manifestDescriptor, error: null });
 
@@ -643,7 +644,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
     ]);
     expect(listDataProductTasks()).toBe(listDataProductTasks());
 
-    (invokeDataProductCommand as jest.Mock).mockResolvedValue({ data: { items: [] }, error: null });
+    (invokeDataProductCommand as Mock).mockResolvedValue({ data: { items: [] }, error: null });
     await listDataProductTaskFeed({
       category: 'data_product',
       jobKinds: ['custom'],
@@ -663,7 +664,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
   });
 
   it('refreshes and subscribes to the shared safe task store while surfacing feed errors', async () => {
-    const listener = jest.fn();
+    const listener = vi.fn();
     const unsubscribe = subscribeDataProductTasks(listener);
     const item = {
       schemaVersion: 'task-summary.v2',
@@ -675,7 +676,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
       projectionUpdatedAt: '2026-07-22T00:03:00Z',
       capabilities: {},
     };
-    (invokeDataProductCommand as jest.Mock).mockResolvedValueOnce({
+    (invokeDataProductCommand as Mock).mockResolvedValueOnce({
       data: { items: [item] },
       error: null,
     });
@@ -687,13 +688,13 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
 
     clearTaskSummaries();
     bindDataProductTaskCenterOwner('owner-a');
-    (invokeDataProductCommand as jest.Mock).mockResolvedValueOnce({
+    (invokeDataProductCommand as Mock).mockResolvedValueOnce({
       data: { items: 'invalid' },
       error: null,
     });
     await expect(refreshDataProductTasks()).resolves.toEqual([]);
 
-    (invokeDataProductCommand as jest.Mock).mockResolvedValueOnce({
+    (invokeDataProductCommand as Mock).mockResolvedValueOnce({
       data: null,
       error: { message: 'feed failed' },
     });
@@ -701,7 +702,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
   });
 
   it('orders, presents, replaces, notifies, and unsubscribes shared task summaries', () => {
-    const listener = jest.fn();
+    const listener = vi.fn();
     const unsubscribe = subscribeTaskSummaries(listener);
     const unregister = registerTaskSummaryPresenter({
       key: 'test.custom.presenter',
@@ -1212,7 +1213,7 @@ describe('Data Product TaskSummaryV2 safe projection', () => {
   });
 
   it('normalizes closure command transport errors, empty data, and invalid payloads', async () => {
-    (invokeDataProductCommand as jest.Mock)
+    (invokeDataProductCommand as Mock)
       .mockResolvedValueOnce({ data: null, error: { message: 'transport failed' } })
       .mockResolvedValueOnce({ data: null, error: null })
       .mockResolvedValueOnce({ data: { invalid: true }, error: null })

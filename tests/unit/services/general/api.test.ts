@@ -3,22 +3,22 @@
  * Path: src/services/general/api.ts
  */
 
-const mockFrom = jest.fn();
-const mockRpc = jest.fn();
-const mockAuthGetSession = jest.fn();
-const mockFunctionsInvoke = jest.fn();
-const mockGetLocale = jest.fn(() => 'en-US');
-const mockGetILCDClassification = jest.fn();
-const mockGetILCDFlowCategorizationAll = jest.fn();
-const mockGetILCDLocationByValues = jest.fn();
+const mockFrom = vi.fn();
+const mockRpc = vi.fn();
+const mockAuthGetSession = vi.fn();
+const mockFunctionsInvoke = vi.fn();
+const mockGetLocale = vi.fn<(...args: any[]) => string>(() => 'en-US');
+const mockGetILCDClassification = vi.fn();
+const mockGetILCDFlowCategorizationAll = vi.fn();
+const mockGetILCDLocationByValues = vi.fn();
 const mockAntdMessage = {
-  error: jest.fn(),
-  success: jest.fn(),
+  error: vi.fn(),
+  success: vi.fn(),
 };
-const mockGenClassificationZH = jest.fn(() => ['classification-zh']);
-const mockClassificationToString = jest.fn(() => 'classification-string');
-const mockJsonToList = jest.fn<string[], any[]>(() => []);
-const mockGetLangText = jest.fn((value: any, lang: string) => {
+const mockGenClassificationZH = vi.fn<(...args: any[]) => string[]>(() => ['classification-zh']);
+const mockClassificationToString = vi.fn<(...args: any[]) => string>(() => 'classification-string');
+const mockJsonToList = vi.fn<(...args: any[]) => any[]>(() => []);
+const mockGetLangText = vi.fn((value: any, lang?: string) => {
   if (!value) return '-';
   if (typeof value === 'string') return value;
   if (Array.isArray(value)) {
@@ -26,12 +26,12 @@ const mockGetLangText = jest.fn((value: any, lang: string) => {
     return item?.['#text'] ?? '-';
   }
   if (typeof value === 'object') {
-    return value?.[lang] ?? value?.['#text'] ?? '-';
+    return (lang ? value?.[lang] : undefined) ?? value?.['#text'] ?? '-';
   }
   return String(value);
 });
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     from: (...args: any[]) => mockFrom.apply(null, args),
@@ -45,58 +45,58 @@ jest.mock('@/services/supabase', () => ({
   },
 }));
 
-jest.mock('@/contexts/AntdAppContext', () => ({
+vi.mock('@/services/general/feedbackBus', () => ({
   __esModule: true,
-  dispatchAntdAppAction: (action: any) => action({ message: mockAntdMessage }),
+  notifyAppFeedback: (level: 'error' | 'success', content: string) =>
+    mockAntdMessage[level]?.(content),
 }));
 
-jest.mock('umi', () => ({
-  __esModule: true,
-  getLocale: (...args: any[]) => mockGetLocale.apply(null, args),
-}));
-
-jest.mock('@/services/classifications/api', () => ({
+vi.mock('@/services/classifications/api', () => ({
   __esModule: true,
   getILCDClassification: (...args: any[]) => mockGetILCDClassification.apply(null, args),
   getILCDFlowCategorizationAll: (...args: any[]) =>
     mockGetILCDFlowCategorizationAll.apply(null, args),
 }));
 
-jest.mock('@/services/locations/api', () => ({
+vi.mock('@/services/locations/api', () => ({
   __esModule: true,
   getILCDLocationByValues: (...args: any[]) => mockGetILCDLocationByValues.apply(null, args),
 }));
 
-jest.mock('@/services/general/util', () => {
-  const actual: any = jest.requireActual('@/services/general/util');
+vi.mock('@/services/general/util', async () => {
+  const actual: any = await vi.importActual('@/services/general/util');
   return {
     __esModule: true,
     ...actual,
-    genLocalizedClassification: (...args: any[]) => mockGenClassificationZH.apply(null, args),
-    genClassificationZH: (...args: any[]) => mockGenClassificationZH.apply(null, args),
-    classificationToString: (...args: any[]) => mockClassificationToString.apply(null, args),
-    getLangText: (...args: any[]) => mockGetLangText.apply(null, args),
-    jsonToList: (...args: any[]) => mockJsonToList.apply(null, args),
+    genLocalizedClassification: (...args: any[]) => mockGenClassificationZH(...args),
+    genClassificationZH: (...args: any[]) => mockGenClassificationZH(...args),
+    classificationToString: (...args: any[]) => mockClassificationToString(...args),
+    getLangText: (...args: any[]) => mockGetLangText(args[0], args[1]),
+    jsonToList: (...args: any[]) => mockJsonToList(...args),
   };
 });
 
+import deTeamMessages from '@/locales/de-DE/pages_teams';
+import frTeamMessages from '@/locales/fr-FR/pages_teams';
 import * as generalApi from '@/services/general/api';
+import { registerRuntimeLocaleProvider } from '@/services/general/runtimeLocale';
 import { FunctionRegion } from '@supabase/supabase-js';
 
-const deTeamMessages = require('@/locales/de-DE/pages_teams').default as Record<string, string>;
-const frTeamMessages = require('@/locales/fr-FR/pages_teams').default as Record<string, string>;
+registerRuntimeLocaleProvider({
+  getLocale: (...args: any[]) => mockGetLocale(...args),
+});
 
 const messageMock = mockAntdMessage;
 
 const createQueryBuilder = <T>(resolvedValue: T) => {
   const builder: any = {
-    select: jest.fn().mockReturnThis(),
-    eq: jest.fn().mockReturnThis(),
-    in: jest.fn().mockReturnThis(),
-    order: jest.fn().mockReturnThis(),
-    range: jest.fn().mockReturnThis(),
-    neq: jest.fn().mockReturnThis(),
-    single: jest.fn().mockResolvedValue(resolvedValue),
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    range: vi.fn().mockReturnThis(),
+    neq: vi.fn().mockReturnThis(),
+    single: vi.fn().mockResolvedValue(resolvedValue),
     then: (resolve: any, reject?: any) => Promise.resolve(resolvedValue).then(resolve, reject),
   };
   return builder;
@@ -109,13 +109,13 @@ const createPagedQueryBuilder = (
   let from = 0;
   let to = 0;
   const builder: any = {
-    select: jest.fn().mockReturnThis(),
-    in: jest.fn((_column: string, nextIds: string[]) => {
+    select: vi.fn().mockReturnThis(),
+    in: vi.fn((_column: string, nextIds: string[]) => {
       ids = nextIds;
       return builder;
     }),
-    order: jest.fn().mockReturnThis(),
-    range: jest.fn((nextFrom: number, nextTo: number) => {
+    order: vi.fn().mockReturnThis(),
+    range: vi.fn((nextFrom: number, nextTo: number) => {
       from = nextFrom;
       to = nextTo;
       return builder;
@@ -147,7 +147,7 @@ beforeEach(() => {
   mockClassificationToString.mockReset();
   mockClassificationToString.mockReturnValue('classification-string');
   mockGetLangText.mockReset();
-  mockGetLangText.mockImplementation((value: any, lang: string) => {
+  mockGetLangText.mockImplementation((value: any, lang?: string) => {
     if (!value) return '-';
     if (typeof value === 'string') return value;
     if (Array.isArray(value)) {
@@ -155,7 +155,7 @@ beforeEach(() => {
       return item?.['#text'] ?? '-';
     }
     if (typeof value === 'object') {
-      return value?.[lang] ?? value?.['#text'] ?? '-';
+      return (lang ? value?.[lang] : undefined) ?? value?.['#text'] ?? '-';
     }
     return String(value);
   });
@@ -257,7 +257,7 @@ describe('lang normalization metadata helpers', () => {
 });
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 const sampleId = '12345678-1234-1234-1234-123456789012';
@@ -265,7 +265,7 @@ const sampleVersion = '01.00.000';
 
 const createErrorContext = (body: Record<string, unknown>, status: number) => ({
   status,
-  text: jest.fn().mockResolvedValue(JSON.stringify(body)),
+  text: vi.fn().mockResolvedValue(JSON.stringify(body)),
 });
 
 describe('exportDataApi', () => {
@@ -1017,7 +1017,7 @@ describe('invokeDatasetCommand', () => {
   });
 
   it('flattens command error details back into the legacy error shape', async () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     mockAuthGetSession.mockResolvedValue({ data: { session: { access_token: 'token-cmd' } } });
     mockFunctionsInvoke.mockResolvedValue({
       data: null,
@@ -1060,7 +1060,7 @@ describe('invokeDatasetCommand', () => {
   });
 
   it('uses review_state_code from object details when state_code is absent', async () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     mockAuthGetSession.mockResolvedValue({ data: { session: { access_token: 'token-cmd' } } });
     mockFunctionsInvoke.mockResolvedValue({
       data: null,
@@ -1103,7 +1103,7 @@ describe('invokeDatasetCommand', () => {
   });
 
   it('ignores non-object error details when normalizing function invoke errors', async () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     mockAuthGetSession.mockResolvedValue({ data: { session: { access_token: 'token-cmd' } } });
     mockFunctionsInvoke.mockResolvedValue({
       data: null,
@@ -1145,7 +1145,7 @@ describe('invokeDatasetCommand', () => {
   });
 
   it('drops invalid state-code details that are not numeric', async () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     mockAuthGetSession.mockResolvedValue({ data: { session: { access_token: 'token-cmd' } } });
     mockFunctionsInvoke.mockResolvedValue({
       data: null,
@@ -1189,7 +1189,7 @@ describe('invokeDatasetCommand', () => {
   });
 
   it('prefers top-level state codes from the parsed edge-function error body', async () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     mockAuthGetSession.mockResolvedValue({ data: { session: { access_token: 'token-cmd' } } });
     mockFunctionsInvoke.mockResolvedValue({
       data: null,
@@ -1235,7 +1235,7 @@ describe('invokeDatasetCommand', () => {
   });
 
   it('falls back to a generic function error when invoke errors have no context', async () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     mockAuthGetSession.mockResolvedValue({ data: { session: { access_token: 'token-cmd' } } });
     mockFunctionsInvoke.mockResolvedValue({
       data: null,
@@ -1485,7 +1485,7 @@ describe('contributeSource', () => {
   it('should recover the German no-team error from the reviewed native snapshot', async () => {
     const messageId = 'teams.modal.noTeam.title';
     const reviewedGermanMessage = deTeamMessages[messageId];
-    delete deTeamMessages[messageId];
+    delete (deTeamMessages as Record<string, string | undefined>)[messageId];
     mockGetLocale.mockReturnValue('de-DE');
     mockAuthGetSession.mockResolvedValue({
       data: {
@@ -2224,7 +2224,7 @@ describe('translateZhTextToEnglish', () => {
       data: null,
       error: { message: 'translate failed' },
     });
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     const result = await generalApi.translateZhTextToEnglish('失败场景');
 
@@ -2421,13 +2421,13 @@ describe('Edge Cases and Error Handling', () => {
       const createStatefulBuilder = () => {
         const filters: Array<[string, any]> = [];
         const builder: any = {
-          select: jest.fn().mockReturnThis(),
-          eq: jest.fn((column: string, value: any) => {
+          select: vi.fn().mockReturnThis(),
+          eq: vi.fn((column: string, value: any) => {
             filters.push([column, value]);
             return builder;
           }),
-          order: jest.fn().mockReturnThis(),
-          range: jest.fn().mockReturnThis(),
+          order: vi.fn().mockReturnThis(),
+          range: vi.fn().mockReturnThis(),
           then: (resolve: any, reject?: any) => {
             const matched = rows.filter((row: Record<string, any>) =>
               filters.every(([column, value]) => row[column] === value),
@@ -2657,7 +2657,7 @@ describe('Edge Cases and Error Handling', () => {
           ),
         },
       });
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
       const result = await generalApi.contributeSource('flows', sampleId, sampleVersion);
 
@@ -3999,7 +3999,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('json parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'name',
@@ -4136,7 +4136,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('contact parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'common:shortName',
@@ -4173,7 +4173,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('source parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'common:shortName',
@@ -4209,7 +4209,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('source en parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'common:shortName',
@@ -4245,7 +4245,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('unitgroup parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'common:name',
@@ -4282,7 +4282,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('unitgroup zh parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'common:name',
@@ -4319,7 +4319,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('flowproperty parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'common:name',
@@ -4355,7 +4355,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('flowproperty en parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'common:name',
@@ -4393,7 +4393,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('flow parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'name',
@@ -4430,7 +4430,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('flow en parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'name',
@@ -4467,7 +4467,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('process parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'name',
@@ -4503,7 +4503,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('process en parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'name',
@@ -4539,7 +4539,7 @@ describe('Edge Cases and Error Handling', () => {
       mockJsonToList.mockImplementationOnce(() => {
         throw new Error('lcm zh parse failed');
       });
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await generalApi.getAllVersions(
         'name',

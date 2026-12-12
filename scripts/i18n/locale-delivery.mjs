@@ -82,16 +82,15 @@ const SEMANTIC_E2E_RUNTIME_ASSET_MANIFESTS = Object.freeze([
   'src/services/referenceResources/reference-resource-manifest.json',
 ]);
 const SEMANTIC_E2E_CRITICAL_SOURCE_PATHS = Object.freeze([
-  'src/components/LocationTextItem/description.tsx',
-  'src/components/RightContent/index.tsx',
+  'src/app/layout/AppShell.tsx',
+  'src/app/router.tsx',
 ]);
 const SEMANTIC_E2E_CRITICAL_TEST_PATHS = Object.freeze([
   'docs/plans/i18n/semantic-e2e-evidence.schema.json',
   'scripts/i18n/locale-delivery.mjs',
   'tests/data-workflows/data-workflow-paths.ts',
   'tests/data-workflows/workflows/workflow-shared.ts',
-  'tests/unit/components/LocationTextItemDescription.test.tsx',
-  'tests/unit/components/RightContent.test.tsx',
+  'tests/unit/app/AppShell.test.tsx',
   'tests/unit/e2e/evidenceReporter.test.ts',
   'tests/unit/e2e/productionDataLedger.test.ts',
   'tests/unit/e2e/productionRequestGuard.test.ts',
@@ -478,9 +477,118 @@ function expressionString(expression, constants, sourceFile) {
 }
 
 function collectRouteConfigEvidence(root, relativeFile) {
-  const { sourceFile } = parseTypeScriptSource(root, relativeFile);
+  const { source, sourceFile } = parseTypeScriptSource(root, relativeFile);
   const constants = collectStringConstants(sourceFile);
   const definitions = [];
+
+  if (relativeFile === 'src/app/router.tsx') {
+    const scopes = ['tgdata', 'codata', 'mydata', 'tedata', 'exampledata'];
+    const joinRoutePath = (prefix, segment) => {
+      if (!segment) return prefix || '/';
+      if (segment === '*' || segment.startsWith('/')) return segment;
+      if (!prefix || prefix === '/') return `/${segment}`;
+      return `${prefix.replace(/\/+$/u, '')}/${segment}`;
+    };
+
+    const extractElementInfo = (elementNode) => {
+      const text = elementNode ? elementNode.getText(sourceFile).trim() : '';
+      if (text.includes('RootRedirect')) {
+        const preservesSearch =
+          /function RootRedirect[\s\S]*useLocation\(\)[\s\S]*\/welcome\$\{search\}/u.test(source);
+        return {
+          redirect: preservesSearch ? '/welcome' : null,
+          keepQuery: preservesSearch,
+          component: 'RootRedirect',
+        };
+      }
+      const navMatch = /<Navigate\s+to=['"]([^'"]+)['"]/u.exec(text);
+      if (navMatch) {
+        return { redirect: navMatch[1], keepQuery: false, component: null };
+      }
+      return { redirect: null, keepQuery: false, component: text || null };
+    };
+
+    const visitRouteArray = (arrayNode, prefix) => {
+      for (const elem of arrayNode.elements) {
+        if (ts.isSpreadElement(elem)) {
+          if (elem.expression.getText(sourceFile).includes('buildDatasetScopeRoutes')) {
+            const datasetSubRoutes = [
+              'models',
+              'processes',
+              'flows',
+              'flowproperties',
+              'unitgroups',
+              'sources',
+              'contacts',
+            ];
+            for (const scope of scopes) {
+              definitions.push({
+                path: `/${scope}`,
+                redirect: `/${scope}/models`,
+                component: null,
+                keepQuery: false,
+              });
+              for (const sub of datasetSubRoutes) {
+                definitions.push({
+                  path: `/${scope}/${sub}`,
+                  redirect: null,
+                  component: `${scope}/${sub}`,
+                  keepQuery: false,
+                });
+              }
+              if (scope === 'mydata') {
+                definitions.push({
+                  path: '/mydata/processes/analysis',
+                  redirect: null,
+                  component: 'ProcessAnalysisPage',
+                  keepQuery: false,
+                });
+              }
+            }
+          }
+          continue;
+        }
+        if (!ts.isObjectLiteralExpression(elem)) continue;
+        const pathProp = objectProperty(elem, 'path');
+        const rawPath = expressionString(pathProp?.initializer, constants, sourceFile);
+        const elementProp = objectProperty(elem, 'element');
+        const childrenProp = objectProperty(elem, 'children');
+        const nextPrefix = rawPath ? joinRoutePath(prefix, rawPath) : prefix;
+        if (rawPath) {
+          const info = extractElementInfo(elementProp?.initializer);
+          definitions.push({
+            path: nextPrefix,
+            redirect: info.redirect,
+            component: info.component,
+            keepQuery: info.keepQuery,
+          });
+        }
+        if (childrenProp?.initializer && ts.isArrayLiteralExpression(childrenProp.initializer)) {
+          visitRouteArray(childrenProp.initializer, nextPrefix);
+        }
+      }
+    };
+
+    const findAppRoutes = (node) => {
+      if (
+        ts.isVariableDeclaration(node) &&
+        ts.isIdentifier(node.name) &&
+        node.name.text === 'appRoutes' &&
+        node.initializer &&
+        ts.isArrayLiteralExpression(node.initializer)
+      ) {
+        visitRouteArray(node.initializer, '');
+      }
+      ts.forEachChild(node, findAppRoutes);
+    };
+    findAppRoutes(sourceFile);
+    return {
+      definitions,
+      configuredPaths: [...new Set(definitions.map(({ path: routePath }) => routePath))].sort(),
+      digest: digestJson(definitions),
+    };
+  }
+
   function visit(node) {
     if (ts.isObjectLiteralExpression(node)) {
       const pathProperty = objectProperty(node, 'path');
@@ -1725,8 +1833,8 @@ function validateViewStateRegistry(root, coverage, routeRows, manifest) {
 
 function validateRouteCoverage(root, manifest, { requireCurrentSemanticEvidence = false } = {}) {
   const coverage = readJson(root, ROUTE_VIEW_COVERAGE);
-  if (coverage.sourceRouteConfig !== 'config/routes.ts') {
-    throw new Error('Route-view coverage must identify config/routes.ts as its route source.');
+  if (coverage.sourceRouteConfig !== 'src/app/router.tsx') {
+    throw new Error('Route-view coverage must identify src/app/router.tsx as its route source.');
   }
   const requiredPaths = new Set(['/', '/welcome', '/welcome?view=carbon-footprint']);
   if (!Array.isArray(coverage.routeFamilies)) {
@@ -1882,7 +1990,7 @@ function validateRouteCoverage(root, manifest, { requireCurrentSemanticEvidence 
     .filter((routePath) => !configuredPaths.has(routePath));
   if (missingConfiguredPaths.length > 0 || unknownFamilyPaths.length > 0) {
     throw new Error(
-      `Route-view coverage differs from config/routes.ts (missing: ${missingConfiguredPaths.join(', ') || 'none'}; unknown family routes: ${unknownFamilyPaths.join(', ') || 'none'}).`,
+      `Route-view coverage differs from ${coverage.sourceRouteConfig} (missing: ${missingConfiguredPaths.join(', ') || 'none'}; unknown family routes: ${unknownFamilyPaths.join(', ') || 'none'}).`,
     );
   }
   const messageIds = new Set(manifest.messages.map(({ id }) => id));
@@ -2555,7 +2663,7 @@ function isTechnicalOrProperName(value) {
   ) {
     return true;
   }
-  return /^(?:TianGong|TIDAS|eILCD|ILCD|LCA|LCIA|GHG|JSON|CSV|UUID|API|AI|Supabase|Ant Design|EcoSpold|ORCID|CAS|DOI)(?:\s|$)/u.test(
+  return /^(?:TianGong|TIDAS|eILCD|ILCD|LCA|LCIA|GHG|JSON|CSV|UUID|API|AI|Supabase|Ant Design|EcoSpold|ORCID|CAS|DOI|GitHub|OAuth)(?:\s|$)/u.test(
     normalized,
   );
 }

@@ -20,7 +20,7 @@ it.each([
   ['unavailable', 'Status unavailable'],
   ['unknown', 'Status unavailable'],
 ])('presents %s without exposing an untranslated status token', (value, label) => {
-  const translate = jest.fn((_id, fallback) => fallback);
+  const translate = vi.fn((_id, fallback) => fallback);
   expect(closureDisplayStatus(value, translate)).toBe(label);
   expect(translate).toHaveBeenCalledTimes(1);
 });

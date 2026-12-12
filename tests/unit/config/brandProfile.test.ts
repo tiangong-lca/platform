@@ -20,52 +20,39 @@ describe('brand profiles', () => {
       expect(atlas.presentation?.copy[canonicalLocale].headline).toBeTruthy();
       expect(atlas.localizedName[canonicalLocale]).toBe('ATLAS');
     }
-    expect(atlas.theme.light.colorPrimary).toBe('#2F6B9A');
+    expect(atlas.theme.light.colorPrimary).toBe('#765A12');
+    expect(atlas.theme.dark.colorPrimary).toBe('#E8BC47');
     expect(atlas.theme.dark.colorPrimary).not.toBe(atlas.theme.light.colorPrimary);
     expect(atlas.desktop.appId).not.toBe(original.desktop.appId);
     expect(atlas.links.terms).toBe(original.links.terms);
     expect(atlas.links.source).toBe(original.links.source);
   });
 
-  it.each(['light', 'dark'] as const)(
-    'uses native dark Atlas navigation independently of the global %s theme',
-    (mode) => {
-      const atlas = resolveBrandProfile('atlas');
-      const profile = atlas.theme[mode];
-      const sider = profile.layoutTokens!.sider!;
-      expect(atlas.layout?.menuProps).toEqual({ theme: 'dark' });
-      expect(sider).toMatchObject({
-        colorMenuBackground: '#001529',
-        colorBgMenuItemCollapsedElevated: '#001529',
-        colorTextMenuTitle: '#FFFFFF',
-        colorTextMenu: 'rgba(255, 255, 255, 0.65)',
-        colorTextMenuSecondary: 'rgba(255, 255, 255, 0.65)',
-        colorTextMenuSelected: '#FFFFFF',
-        colorTextMenuItemHover: '#FFFFFF',
-        colorTextMenuActive: '#FFFFFF',
-        colorBgCollapsedButton: '#002140',
-        colorTextCollapsedButton: '#FFFFFF',
-        colorTextCollapsedButtonHover: '#FFFFFF',
-      });
-      for (const field of [
-        'colorBgMenuItemSelected',
-        'colorBgMenuItemHover',
-        'colorBgMenuItemActive',
-      ]) {
-        expect(sider).not.toHaveProperty(field);
-      }
-      expect(profile.components?.Menu).toEqual({
-        darkPopupBg: '#001529',
-        darkSubMenuItemBg: '#000c17',
-      });
-      expect(profile.tokens!.colorBgContainer).toBe(mode === 'light' ? '#FFFFFF' : '#102337');
-      expect(profile.tokens!.colorBgElevated).toBe(mode === 'light' ? '#FFFFFF' : '#102B43');
-    },
-  );
+  it('configures ATLAS warm-gold palette, deep-navy manifest surfaces, and split/workspace presentation', () => {
+    const atlas = resolveBrandProfile('atlas');
+    expect(atlas.layout).toMatchObject({
+      layout: 'mix',
+      fixedHeader: true,
+      fixSiderbar: true,
+      splitMenus: true,
+    });
+    expect(atlas.presentation?.login).toBe('split');
+    expect(atlas.presentation?.welcome).toBe('workspace');
+    expect(atlas.assets.manifestThemeColor).toBe('#061629');
+    expect(atlas.assets.manifestBackgroundColor).toBe('#061629');
+    expect(atlas.theme.light).toEqual({
+      colorPrimary: '#765A12',
+      logo: '/brands/atlas/icon.svg',
+    });
+    expect(atlas.theme.dark).toEqual({
+      colorPrimary: '#E8BC47',
+      logo: '/brands/atlas/icon.svg',
+    });
+  });
 
   it('preserves TianGong theme and menu defaults', () => {
     const tiangong = resolveBrandProfile('tiangong');
-    expect(tiangong.layout?.menuProps).toBeUndefined();
+    expect(tiangong.presentation).toBeUndefined();
     expect(tiangong.theme.light).toEqual({ colorPrimary: '#5C246A', logo: '/logo.svg' });
     expect(tiangong.theme.dark).toEqual({ colorPrimary: '#9e3ffd', logo: '/logo_dark.svg' });
   });

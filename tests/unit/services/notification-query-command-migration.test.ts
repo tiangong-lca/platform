@@ -1,9 +1,9 @@
-const mockAuthGetSession = jest.fn();
-const mockFunctionsInvoke = jest.fn();
-const mockRpc = jest.fn();
-const mockResolveFunctionInvokeError = jest.fn();
+const mockAuthGetSession = vi.fn();
+const mockFunctionsInvoke = vi.fn();
+const mockRpc = vi.fn();
+const mockResolveFunctionInvokeError = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     auth: {
@@ -13,27 +13,27 @@ jest.mock('@/services/supabase', () => ({
       invoke: (...args: any[]) => mockFunctionsInvoke.apply(null, args),
     },
     rpc: (...args: any[]) => mockRpc.apply(null, args),
-    from: jest.fn(),
+    from: vi.fn(),
   },
 }));
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   __esModule: true,
   resolveFunctionInvokeError: (...args: any[]) => mockResolveFunctionInvokeError.apply(null, args),
-  invokeDatasetCommand: jest.fn(),
+  invokeDatasetCommand: vi.fn(),
 }));
 
-jest.mock('@/services/lifeCycleModels/api', () => ({
+vi.mock('@/services/lifeCycleModels/api', () => ({
   __esModule: true,
-  getLifeCyclesByIdAndVersion: jest.fn().mockResolvedValue({ data: [] }),
+  getLifeCyclesByIdAndVersion: vi.fn().mockResolvedValue({ data: [] }),
 }));
 
-jest.mock('@/services/processes/util', () => ({
+vi.mock('@/services/processes/util', () => ({
   __esModule: true,
   genProcessName: (value: any) => value?.baseName?.en ?? '-',
 }));
 
-jest.mock('@/services/general/util', () => ({
+vi.mock('@/services/general/util', () => ({
   __esModule: true,
   getLangText: (value: any, lang: string) => value?.[lang] ?? '-',
 }));
@@ -48,7 +48,7 @@ import { getTeamInvitationCountApi, getTeamInvitationStatusApi } from '@/service
 
 describe('notification query and command migration boundaries', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockAuthGetSession.mockResolvedValue({
       data: {
         session: {

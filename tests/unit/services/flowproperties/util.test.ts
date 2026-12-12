@@ -11,18 +11,18 @@ import {
   genFlowpropertyJsonOrdered,
 } from '@/services/flowproperties/util';
 
-jest.mock('@/services/general/util', () => ({
-  classificationToStringList: jest.fn(),
-  convertToUTCISOString: jest.fn(),
-  formatDateTime: jest.fn((date) => date.toISOString()),
-  getLangJson: jest.fn(),
-  getLangList: jest.fn(),
-  classificationToJsonList: jest.fn(),
-  removeEmptyObjects: jest.fn(),
+vi.mock('@/services/general/util', () => ({
+  classificationToStringList: vi.fn(),
+  convertToUTCISOString: vi.fn(),
+  formatDateTime: vi.fn((date) => date.toISOString()),
+  getLangJson: vi.fn(),
+  getLangList: vi.fn(),
+  classificationToJsonList: vi.fn(),
+  removeEmptyObjects: vi.fn(),
 }));
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
-  createFlowProperty: jest.fn((data) => data),
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
+  createFlowProperty: vi.fn((data) => data),
 }));
 
 const {
@@ -33,13 +33,14 @@ const {
   getLangJson,
   getLangList,
   removeEmptyObjects,
-} = jest.requireMock('@/services/general/util');
-const mockCreateFlowProperty = jest.requireMock('@tiangong-lca/tidas-sdk/core')
-  .createFlowProperty as jest.Mock;
+} = await vi.importMock<any>('@/services/general/util');
+const { createFlowProperty: mockCreateFlowProperty } = await vi.importMock<any>(
+  '@tiangong-lca/tidas-sdk/core',
+);
 
 describe('FlowProperties Utility Functions (src/services/flowproperties/util.ts)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     classificationToStringList.mockImplementation((value: any) => value || {});
     convertToUTCISOString.mockImplementation((value: any) => value || '');
     formatDateTime.mockImplementation((date: any) => date.toISOString());

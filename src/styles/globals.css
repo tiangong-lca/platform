@@ -1,0 +1,295 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './brand.generated.css';
+@import './atlas.css';
+
+@import '@fontsource-variable/source-sans-3';
+@import '@fontsource-variable/noto-sans-sc';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --primary: var(--brand-light-primary);
+  --primary-hover: var(--brand-light-primary-hover);
+  --primary-active: var(--brand-light-primary-active);
+  --primary-subtle: var(--brand-light-primary-subtle);
+  --primary-foreground: var(--brand-light-primary-foreground);
+  --link: var(--brand-light-link);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.53 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.505 0.213 27.518);
+  --destructive-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.47 0.11 65);
+  --warning-subtle: oklch(0.97 0.025 80);
+  --success: oklch(0.52 0.15 152);
+  --success-subtle: oklch(0.96 0.03 152);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: var(--brand-light-ring);
+  --chart-1: var(--brand-light-primary);
+  --chart-2: oklch(0.556 0.12 220);
+  --chart-3: oklch(0.52 0.14 152);
+  --chart-4: oklch(0.62 0.14 75);
+  --chart-5: oklch(0.52 0.17 25);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: var(--brand-light-primary);
+  --sidebar-primary-foreground: var(--brand-light-primary-foreground);
+  --sidebar-accent: oklch(0.96 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: var(--brand-light-ring);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --primary: var(--brand-dark-primary);
+  --primary-hover: var(--brand-dark-primary-hover);
+  --primary-active: var(--brand-dark-primary-active);
+  --primary-subtle: var(--brand-dark-primary-subtle);
+  --primary-foreground: var(--brand-dark-primary-foreground);
+  --link: var(--brand-dark-link);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.145 0 0);
+  --warning: oklch(0.82 0.12 80);
+  --warning-subtle: oklch(0.26 0.035 65);
+  --success: oklch(0.72 0.14 152);
+  --success-subtle: oklch(0.24 0.04 152);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--brand-dark-ring);
+  --chart-1: var(--brand-dark-primary);
+  --chart-2: oklch(0.72 0.12 220);
+  --chart-3: oklch(0.72 0.14 152);
+  --chart-4: oklch(0.8 0.14 75);
+  --chart-5: oklch(0.72 0.17 25);
+  --sidebar: oklch(0.185 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: var(--brand-dark-primary);
+  --sidebar-primary-foreground: var(--brand-dark-primary-foreground);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: var(--brand-dark-ring);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-link: var(--link);
+  --font-heading:
+    'Source Sans 3 Variable', 'Noto Sans SC Variable', 'Source Sans 3', 'Noto Sans SC',
+    'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-sans:
+    'Source Sans 3 Variable', 'Noto Sans SC Variable', 'Source Sans 3', 'Noto Sans SC',
+    'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+html {
+  color-scheme: light;
+}
+
+/* Gentle percentage-based root rem stepping on native 2K/4K ultra-wide desktops.
+   Preserves 100% browser font-size accessibility (WCAG 1.4.4) and leaves laptops,
+   FHD (1920px), and macOS Retina 2x 4K (1920 CSS px) untouched at 100%. */
+@media (min-width: 2560px) {
+  html {
+    font-size: 106.25%;
+  }
+}
+
+@media (min-width: 3440px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+::selection {
+  background: color-mix(in oklch, var(--primary) 22%, transparent);
+}
+
+/* React Flow theme integration (TianGong + ATLAS, Light + Dark) */
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+:root .react-flow {
+  color-scheme: light;
+  --xy-background-color: var(--background);
+  background-color: var(--background);
+}
+
+:root.dark .react-flow {
+  color-scheme: dark;
+}
+
+:root .react-flow__node-processNode {
+  height: auto !important;
+}
+
+:root .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+}
+
+:root .react-flow__controls-button {
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  fill: currentColor;
+}
+
+:root .react-flow__controls-button:hover {
+  background: var(--muted);
+}
+
+:root .react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+:root .react-flow__minimap {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+}
+
+:root .react-flow__minimap-mask {
+  fill: color-mix(in oklch, var(--muted) 70%, transparent);
+}
+
+:root .react-flow__minimap-node {
+  fill: var(--border);
+  stroke: none;
+}
+
+:root .react-flow__background-pattern {
+  fill: color-mix(in oklch, var(--muted-foreground) 32%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}

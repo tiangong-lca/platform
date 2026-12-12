@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /**
  * Tests for source utility functions
  * Path: src/services/sources/util.ts
@@ -5,16 +6,16 @@
 
 import { genSourceFromData, genSourceJsonOrdered } from '@/services/sources/util';
 
-jest.mock('@/services/general/util', () => ({
-  classificationToJsonList: jest.fn(),
-  classificationToStringList: jest.fn(),
-  convertToUTCISOString: jest.fn(),
-  formatDateTime: jest.fn(),
-  getLangJson: jest.fn(),
-  getLangList: jest.fn(),
-  jsonToList: jest.fn(),
-  listToJson: jest.fn(),
-  removeEmptyObjects: jest.fn(),
+vi.mock('@/services/general/util', () => ({
+  classificationToJsonList: vi.fn(),
+  classificationToStringList: vi.fn(),
+  convertToUTCISOString: vi.fn(),
+  formatDateTime: vi.fn(),
+  getLangJson: vi.fn(),
+  getLangList: vi.fn(),
+  jsonToList: vi.fn(),
+  listToJson: vi.fn(),
+  removeEmptyObjects: vi.fn(),
 }));
 
 const {
@@ -27,27 +28,31 @@ const {
   jsonToList: mockJsonToList,
   listToJson: mockListToJson,
   removeEmptyObjects: mockRemoveEmptyObjects,
-} = jest.requireMock('@/services/general/util') as {
-  classificationToJsonList: jest.Mock;
-  classificationToStringList: jest.Mock;
-  convertToUTCISOString: jest.Mock;
-  formatDateTime: jest.Mock;
-  getLangJson: jest.Mock;
-  getLangList: jest.Mock;
-  jsonToList: jest.Mock;
-  listToJson: jest.Mock;
-  removeEmptyObjects: jest.Mock;
+} = (await vi.importMock<any>('@/services/general/util')) as {
+  classificationToJsonList: Mock;
+  classificationToStringList: Mock;
+  convertToUTCISOString: Mock;
+  formatDateTime: Mock;
+  getLangJson: Mock;
+  getLangList: Mock;
+  jsonToList: Mock;
+  listToJson: Mock;
+  removeEmptyObjects: Mock;
 };
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
-  createSource: jest.fn(),
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
+  createSource: vi.fn(),
 }));
 
-const mockCreateSource = jest.requireMock('@tiangong-lca/tidas-sdk/core').createSource as jest.Mock;
+const { createSource: mockCreateSource } = (await vi.importMock<any>(
+  '@tiangong-lca/tidas-sdk/core',
+)) as {
+  createSource: Mock;
+};
 
 describe('Source Utility Functions', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockClassificationToJsonList.mockImplementation(() => ({}));
     mockClassificationToStringList.mockImplementation(() => ({ id: [], value: [] }));
     mockConvertToUTCISOString.mockImplementation((dateStr) => dateStr || '');

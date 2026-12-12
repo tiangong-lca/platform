@@ -19,9 +19,9 @@ checkPaths:
   - src/pages/Teams/**
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
-lastReviewedNote: 'Platform #1645: Reviewed validation refresh before existing dataset review submission; team roles, membership and owner notification contracts remain unchanged.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed Teams, ManageSystem, and member/role workflows rewritten in src/features/{teams,manage-system}/**; role permissions and Supabase service contracts remain unchanged.'
 ---
 
 # Team Management Reference

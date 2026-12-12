@@ -1,14 +1,14 @@
 {
   "schemaVersion": "tiangong.i18n-route-view-coverage.v4",
   "supportedLocales": ["zh-CN", "en-US", "de-DE", "fr-FR"],
-  "sourceRouteConfig": "config/routes.ts",
+  "sourceRouteConfig": "src/app/router.tsx",
   "viewStateRegistry": {
     "sourcePath": "src/services/general/routeViewStateRegistry.json",
     "schemaVersion": "tiangong.route-view-state-registry.v1",
     "usages": [
       {
         "registryId": "welcome-view",
-        "sourcePaths": ["src/pages/Welcome.tsx"],
+        "sourcePaths": ["src/features/system/WelcomePage.tsx"],
         "variantIds": ["overview", "carbon-footprint-guide"],
         "proof": {
           "kind": "browser",
@@ -17,42 +17,36 @@
       },
       {
         "registryId": "dataset-drawer-mode",
-        "sourcePaths": ["src/pages/LifeCycleModels/index.tsx", "src/pages/Processes/index.tsx"],
+        "sourcePaths": ["src/features/datasets/shared/DatasetListWorkbench.tsx"],
         "variantIds": ["edit", "view"],
         "proof": {
           "kind": "browser",
           "variantAssertionIds": ["vv.process.drawer-edit", "vv.process.drawer-view"],
           "supplementalFocusedTestPaths": [
-            "tests/unit/pages/LifeCycleModels/index.test.tsx",
-            "tests/unit/pages/Processes/index.test.tsx"
+            "tests/unit/features/datasets/lifecycleModelEditorAndPage.test.tsx",
+            "tests/unit/features/datasets/processesWorkbenchAndEditor.test.tsx"
           ]
         }
       },
       {
         "registryId": "dataset-required",
-        "sourcePaths": [
-          "src/pages/LifeCycleModels/index.tsx",
-          "src/pages/Processes/index.tsx",
-          "src/pages/Flows/index.tsx",
-          "src/pages/Sources/index.tsx",
-          "src/pages/Contacts/index.tsx"
-        ],
+        "sourcePaths": ["src/features/datasets/shared/DatasetListWorkbench.tsx"],
         "variantIds": ["optional", "required"],
         "proof": {
           "kind": "browser",
           "variantAssertionIds": ["vv.process.required-optional", "vv.process.required-enabled"],
           "supplementalFocusedTestPaths": [
-            "tests/unit/pages/LifeCycleModels/index.test.tsx",
-            "tests/unit/pages/Processes/index.test.tsx",
-            "tests/unit/pages/Flows/index.test.tsx",
-            "tests/unit/pages/Sources/index.test.tsx",
-            "tests/unit/pages/Contacts/index.test.tsx"
+            "tests/unit/features/datasets/lifecycleModelEditorAndPage.test.tsx",
+            "tests/unit/features/datasets/processesWorkbenchAndEditor.test.tsx",
+            "tests/unit/features/datasets/flows.test.tsx",
+            "tests/unit/features/datasets/contactsAndSources.test.tsx",
+            "tests/unit/features/datasets/contactsAndSources.test.tsx"
           ]
         }
       },
       {
         "registryId": "team-action",
-        "sourcePaths": ["src/pages/Teams/index.tsx"],
+        "sourcePaths": ["src/features/teams/TeamsPage.tsx"],
         "variantIds": ["base", "create", "edit"],
         "proof": {
           "kind": "browser",
@@ -61,7 +55,7 @@
       },
       {
         "registryId": "data-processing-tab",
-        "sourcePaths": ["src/pages/DataProcessing/index.tsx"],
+        "sourcePaths": ["src/features/data-processing/DataProcessingPage.tsx"],
         "variantIds": ["builds", "preview", "exports", "publication"],
         "proof": {
           "kind": "browser",
@@ -71,32 +65,9 @@
             "vv.data-processing.exports",
             "vv.data-processing.publication"
           ],
-          "supplementalFocusedTestPaths": ["tests/unit/pages/DataProcessing/index.test.tsx"]
-        }
-      },
-      {
-        "registryId": "national-carbon-screen",
-        "sourcePaths": ["src/pages/NationalCarbonDashboard/index.tsx"],
-        "variantIds": [
-          "overview",
-          "map_status",
-          "outcome_metrics",
-          "connectivity",
-          "organization_contribution",
-          "flow_topology"
-        ],
-        "proof": {
-          "kind": "focused-tests",
-          "testPaths": ["tests/unit/pages/NationalCarbonDashboard/index.test.tsx"]
-        }
-      },
-      {
-        "registryId": "national-carbon-autoplay",
-        "sourcePaths": ["src/pages/NationalCarbonDashboard/index.tsx"],
-        "variantIds": ["enabled", "disabled"],
-        "proof": {
-          "kind": "focused-tests",
-          "testPaths": ["tests/unit/pages/NationalCarbonDashboard/index.test.tsx"]
+          "supplementalFocusedTestPaths": [
+            "tests/unit/features/data-processing/DataProcessingPage.test.tsx"
+          ]
         }
       }
     ]
@@ -452,7 +423,7 @@
       "schemaVersion": "tiangong.i18n-semantic-e2e-evidence.v2",
       "schemaPath": "docs/plans/i18n/semantic-e2e-evidence.schema.json",
       "evidencePath": ".local/e2e-release/semantic-e2e-evidence.json",
-      "requiredAssertionCount": 62,
+      "requiredAssertionCount": 61,
       "requiredLocales": ["zh-CN", "en-US", "de-DE", "fr-FR"],
       "requiredBrowsers": ["chromium", "firefox", "webkit"],
       "browserCoverage": {
@@ -508,13 +479,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.models",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -532,13 +500,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.models",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -556,13 +521,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.models",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -580,13 +542,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.models",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -653,13 +612,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.models",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -677,13 +633,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.models",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -702,13 +655,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.models",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -726,13 +676,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.models",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -766,13 +713,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.processes",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -790,13 +734,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.processes",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -822,13 +763,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.processes",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -846,13 +784,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.processes",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -870,12 +805,9 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.flows",
+          "pages.flow.flowType",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
           "pages.table.title.classification"
         ]
       }
@@ -894,12 +826,9 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.flows",
+          "pages.flow.flowType",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
           "pages.table.title.classification"
         ]
       }
@@ -918,12 +847,9 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.flows",
+          "pages.flow.flowType",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
           "pages.table.title.classification"
         ]
       }
@@ -942,12 +868,9 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.flows",
+          "pages.flow.flowType",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
           "pages.table.title.classification"
         ]
       }
@@ -966,13 +889,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.flowproperties",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -990,13 +910,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.flowproperties",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1014,13 +931,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.flowproperties",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1038,13 +952,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.flowproperties",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1062,13 +973,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.unitgroups",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1086,13 +994,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.unitgroups",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1110,13 +1015,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.unitgroups",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1134,13 +1036,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.unitgroups",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1158,13 +1057,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.sources",
+          "pages.source.publicationType",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.version"
         ]
       }
     },
@@ -1182,13 +1078,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.sources",
+          "pages.source.publicationType",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.version"
         ]
       }
     },
@@ -1206,13 +1099,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.sources",
+          "pages.source.publicationType",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.version"
         ]
       }
     },
@@ -1230,13 +1120,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.sources",
+          "pages.source.publicationType",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.version"
         ]
       }
     },
@@ -1254,13 +1141,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.contacts",
+          "pages.contact.email",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.version"
         ]
       }
     },
@@ -1278,13 +1162,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.contacts",
+          "pages.contact.email",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.version"
         ]
       }
     },
@@ -1302,13 +1183,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.contacts",
+          "pages.contact.email",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.version"
         ]
       }
     },
@@ -1326,13 +1204,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.contacts",
+          "pages.contact.email",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.version"
         ]
       }
     },
@@ -1365,7 +1240,7 @@
       },
       "visible": {
         "kind": "locale-messages",
-        "messageIds": ["menu.account.profile", "pages.account.profile.email"]
+        "messageIds": ["menu.account.profile", "pages.account.profile.nickName"]
       }
     },
     "rv.team.team-membership": {
@@ -1511,7 +1386,7 @@
       },
       "visible": {
         "kind": "locale-messages",
-        "messageIds": ["pages.login.passwordForgot.tab"]
+        "messageIds": ["pages.login.forgotPassword", "pages.login.password.forgot.submit"]
       }
     },
     "rv.login.password-reset": {
@@ -1527,24 +1402,7 @@
       },
       "visible": {
         "kind": "locale-messages",
-        "messageIds": ["pages.login.passwordReset.requestNewLink"]
-      }
-    },
-    "rv.dashboard.national-carbon": {
-      "kind": "role-boundary",
-      "localeTransition": "storage-reload",
-      "session": "authenticated",
-      "navigate": {
-        "hashPath": "/dashboard/national-carbon",
-        "hashQuery": {}
-      },
-      "expected": {
-        "hashPath": "/dashboard/national-carbon",
-        "hashQuery": {}
-      },
-      "boundary": {
-        "selector": "[data-testid='access-denied']",
-        "messageIds": ["pages.accessDenied.message"]
+        "messageIds": ["pages.login.passwordReset.title", "pages.login.passwordReset.submit"]
       }
     },
     "rv.legal.terms-of-use-fallback": {
@@ -1589,13 +1447,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.models",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1613,13 +1468,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.models",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1637,13 +1489,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.processes",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1661,12 +1510,9 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.flows",
+          "pages.flow.flowType",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
           "pages.table.title.classification"
         ]
       }
@@ -1685,13 +1531,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.flowproperties",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1709,13 +1552,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.unitgroups",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.classification",
+          "pages.table.title.version"
         ]
       }
     },
@@ -1733,13 +1573,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.sources",
+          "pages.source.publicationType",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.version"
         ]
       }
     },
@@ -1757,13 +1594,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "menu.tgdata.contacts",
+          "pages.contact.email",
           "pages.table.title.name",
-          "pages.process.location",
-          "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
-          "pages.table.title.version",
-          "pages.table.title.classification"
+          "pages.table.title.version"
         ]
       }
     },
@@ -1781,11 +1615,10 @@
       "visible": {
         "kind": "locale-messages",
         "messageIds": [
-          "pages.table.title.index",
+          "pages.datasetDisplay.title",
           "pages.table.title.name",
           "pages.process.location",
           "pages.process.referenceYear",
-          "pages.table.filter.all.datasetType",
           "pages.table.title.version"
         ]
       }
@@ -1858,23 +1691,21 @@
       },
       "viewState": "configured-redirect",
       "pageOwnedMessageIds": [
-        "pages.table.title.index",
+        "menu.tgdata.models",
         "pages.table.title.name",
-        "pages.process.location",
-        "pages.process.referenceYear",
-        "pages.table.filter.all.datasetType",
-        "pages.table.title.version",
-        "pages.table.title.classification"
+        "pages.table.title.classification",
+        "pages.table.title.version"
       ],
       "trigger": "Open an authenticated data-section root and resolve its exact configured model-list child.",
       "component": "config/routes.ts redirect",
       "accessContext": "authenticated-session-required",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/LifeCycleModels/index.tsx",
-          "src/components/ResponsiveDataList/index.tsx",
-          "src/components/DatasetClassificationFilter/index.tsx"
+          "src/app/router.tsx",
+          "src/features/datasets/lifecyclemodels/LifeCycleModelsPage.tsx",
+          "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
+          "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -1889,7 +1720,7 @@
       },
       "proof": {
         "requiredEvidenceScope": "internal-localization",
-        "focusedTests": ["tests/unit/i18n/localeDeliveryContracts.test.ts"],
+        "focusedTests": ["tests/unit/locales.test.ts"],
         "plannedBrowserAssertions": [
           "each authenticated data-section root resolves to its exact model-list child with localized six-column headers and classification toolbar control; the anonymous /user redirect retains its Login marker"
         ]
@@ -1908,7 +1739,7 @@
       "component": "config/routes.ts redirect",
       "accessContext": "anonymous login-flow boundary",
       "copySources": {
-        "sourcePaths": ["config/routes.ts", "src/pages/User/Login/index.tsx"],
+        "sourcePaths": ["src/app/router.tsx", "src/features/auth/LoginPage.tsx"],
         "localeMessageIds": ["pages.login.login.tab"],
         "localeMessageIdPrefixes": [],
         "declaredFallbacks": []
@@ -1922,7 +1753,7 @@
       },
       "proof": {
         "requiredEvidenceScope": "access-boundary-observed",
-        "focusedTests": ["tests/unit/i18n/localeDeliveryContracts.test.ts"],
+        "focusedTests": ["tests/unit/locales.test.ts"],
         "plannedBrowserAssertions": [
           "the anonymous /user root resolves only to the localized /user/login boundary"
         ]
@@ -1942,9 +1773,9 @@
       "accessContext": "authenticated standard-user role boundary; admin-role-required for the internal page",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/ManageSystem/index.tsx",
-          "src/components/AccessDenied/index.tsx"
+          "src/app/router.tsx",
+          "src/features/manage-system/ManageSystemPage.tsx",
+          "src/features/system/AccessDeniedPage.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -1969,10 +1800,8 @@
       "proof": {
         "requiredEvidenceScope": "access-boundary-observed",
         "focusedTests": [
-          "tests/unit/components/AccessDenied.test.tsx",
-          "tests/unit/pages/ManageSystem/index.test.tsx",
-          "tests/unit/components/AllTeamsEdit.test.tsx",
-          "tests/unit/components/AllTeamsView.test.tsx"
+          "tests/unit/app/AppShell.test.tsx",
+          "tests/unit/features/teams/teamsAndManageSystem.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "the supplied standard user reaches the localized access-denied boundary without claiming admin-page localization"
@@ -1993,9 +1822,9 @@
       "accessContext": "authenticated standard-user role boundary; review-role-required for the internal workbench",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/Review/index.tsx",
-          "src/components/AccessDenied/index.tsx"
+          "src/app/router.tsx",
+          "src/features/review/ReviewPage.tsx",
+          "src/features/system/AccessDeniedPage.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -2021,9 +1850,9 @@
       "proof": {
         "requiredEvidenceScope": "access-boundary-observed",
         "focusedTests": [
-          "tests/unit/components/AccessDenied.test.tsx",
-          "tests/unit/pages/Review/index.test.tsx",
-          "tests/unit/pages/Review/Components/AssignmentReview.test.tsx"
+          "tests/unit/app/AppShell.test.tsx",
+          "tests/unit/features/review/ReviewPageAndQueue.test.tsx",
+          "tests/unit/features/review/ReviewDialogsAndDetail.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "the supplied standard user reaches the localized access-denied boundary without claiming workbench localization"
@@ -2050,23 +1879,21 @@
       },
       "viewState": "dataset-list-and-drawers",
       "pageOwnedMessageIds": [
-        "pages.table.title.index",
+        "menu.tgdata.models",
         "pages.table.title.name",
-        "pages.process.location",
-        "pages.process.referenceYear",
-        "pages.table.filter.all.datasetType",
-        "pages.table.title.version",
-        "pages.table.title.classification"
+        "pages.table.title.classification",
+        "pages.table.title.version"
       ],
       "trigger": "Open the model list directly or with tid/id/version/required/mode URL state and traverse list, empty, loading, view, edit, and validation drawers.",
       "component": "src/pages/LifeCycleModels/index.tsx",
       "accessContext": "authenticated-session-required with existing dataset-scope permissions",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/LifeCycleModels/index.tsx",
-          "src/components/ResponsiveDataList/index.tsx",
-          "src/components/DatasetClassificationFilter/index.tsx"
+          "src/app/router.tsx",
+          "src/features/datasets/lifecyclemodels/LifeCycleModelsPage.tsx",
+          "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
+          "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -2096,7 +1923,7 @@
       },
       "proof": {
         "requiredEvidenceScope": "internal-localization",
-        "focusedTests": ["tests/unit/pages/LifeCycleModels/index.test.tsx"],
+        "focusedTests": ["tests/unit/features/datasets/lifecycleModelEditorAndPage.test.tsx"],
         "plannedBrowserAssertions": [
           "every configured model scope preserves URL state while locale copy changes"
         ]
@@ -2116,7 +1943,10 @@
       "component": "src/pages/Processes/Analysis/index.tsx",
       "accessContext": "authenticated-session-required with existing process permissions",
       "copySources": {
-        "sourcePaths": ["config/routes.ts", "src/pages/Processes/Analysis/index.tsx"],
+        "sourcePaths": [
+          "src/app/router.tsx",
+          "src/features/datasets/processes/ProcessAnalysisPage.tsx"
+        ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
         "declaredFallbacks": []
@@ -2143,7 +1973,7 @@
       },
       "proof": {
         "requiredEvidenceScope": "internal-localization",
-        "focusedTests": ["tests/unit/pages/Processes/Analysis/index.test.tsx"],
+        "focusedTests": ["tests/unit/features/datasets/processAnalysisPage.test.tsx"],
         "plannedBrowserAssertions": [
           "analysis controls, progress, failures, and results render in every registry locale"
         ]
@@ -2159,11 +1989,10 @@
       },
       "viewState": "displayed-dataset-list",
       "pageOwnedMessageIds": [
-        "pages.table.title.index",
+        "pages.datasetDisplay.title",
         "pages.table.title.name",
         "pages.process.location",
         "pages.process.referenceYear",
-        "pages.table.filter.all.datasetType",
         "pages.table.title.version"
       ],
       "trigger": "Open displayed datasets and filter the seven types; review exact-version Process results, missing/zero, failure, refresh and pagination.",
@@ -2171,17 +2000,27 @@
       "accessContext": "authenticated-session-required with dedicated displayed-dataset metadata reads; independent of Open Data routes",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/DisplayedDatasets/index.tsx",
-          "src/components/DatasetKindFilter/index.tsx",
-          "src/components/ResponsiveDataList/index.tsx",
-          "src/components/DatasetClassificationFilter/index.tsx"
+          "src/app/router.tsx",
+          "src/features/display/DisplayedDatasetsPage.tsx",
+          "src/features/display/DatasetDisplayControls.tsx",
+          "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
+          "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
         "declaredFallbacks": []
       },
-      "visibleStates": ["default", "loading", "ready", "empty", "error", "pagination"],
+      "visibleStates": [
+        "default",
+        "loading",
+        "ready",
+        "empty",
+        "error",
+        "pagination",
+        "unavailable",
+        "retry"
+      ],
       "targetCoverage": {
         "localeScope": "all-registry-locales",
         "ownership": "shared locale catalog",
@@ -2191,8 +2030,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/DisplayedDatasets/index.test.tsx",
-          "tests/unit/config/routes.test.ts"
+          "tests/unit/features/display/displayAndSettings.test.tsx",
+          "tests/unit/app/AppShell.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "six localized base headers and the seven-type toolbar selector render in every registry locale; dataset-specific classification filtering retains exact-version Process result behavior"
@@ -2219,23 +2058,21 @@
       },
       "viewState": "dataset-list-and-drawers",
       "pageOwnedMessageIds": [
-        "pages.table.title.index",
+        "menu.tgdata.processes",
         "pages.table.title.name",
-        "pages.process.location",
-        "pages.process.referenceYear",
-        "pages.table.filter.all.datasetType",
-        "pages.table.title.version",
-        "pages.table.title.classification"
+        "pages.table.title.classification",
+        "pages.table.title.version"
       ],
       "trigger": "Open the process list directly or with tid/id/version/required/mode URL state and traverse list, exchange, view, edit, validation, and review states.",
       "component": "src/pages/Processes/index.tsx",
       "accessContext": "authenticated-session-required with existing dataset-scope permissions",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/Processes/index.tsx",
-          "src/components/ResponsiveDataList/index.tsx",
-          "src/components/DatasetClassificationFilter/index.tsx"
+          "src/app/router.tsx",
+          "src/features/datasets/processes/ProcessesPage.tsx",
+          "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
+          "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -2267,10 +2104,9 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/Processes/index.test.tsx",
-          "tests/unit/pages/Processes/Components/Exchange/create.test.tsx",
-          "tests/unit/pages/Processes/Components/Exchange/edit.test.tsx",
-          "tests/unit/e2e/referenceRefreshContract.test.ts"
+          "tests/unit/features/datasets/processesWorkbenchAndEditor.test.tsx",
+          "tests/unit/features/datasets/processesHelpersAndTabs.test.tsx",
+          "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "every configured process scope localizes exchange and uncertainty labels for every registry locale"
@@ -2297,12 +2133,9 @@
       },
       "viewState": "dataset-list-and-drawers",
       "pageOwnedMessageIds": [
-        "pages.table.title.index",
+        "menu.tgdata.flows",
+        "pages.flow.flowType",
         "pages.table.title.name",
-        "pages.process.location",
-        "pages.process.referenceYear",
-        "pages.table.filter.all.datasetType",
-        "pages.table.title.version",
         "pages.table.title.classification"
       ],
       "trigger": "Open the flow list directly or with tid/id/version/required URL state and traverse list, empty, loading, view, edit, and validation states.",
@@ -2310,10 +2143,11 @@
       "accessContext": "authenticated-session-required with existing dataset-scope permissions",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/Flows/index.tsx",
-          "src/components/ResponsiveDataList/index.tsx",
-          "src/components/DatasetClassificationFilter/index.tsx"
+          "src/app/router.tsx",
+          "src/features/datasets/flows/FlowsPage.tsx",
+          "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
+          "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -2343,9 +2177,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/Flows/index.test.tsx",
-          "tests/unit/components/LevelTextItemForm.test.tsx",
-          "tests/unit/components/LocationTextItemForm.test.tsx"
+          "tests/unit/features/datasets/flows.test.tsx",
+          "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "flow classification and location controls refresh for every registry content language"
@@ -2372,23 +2205,21 @@
       },
       "viewState": "dataset-list-and-drawers",
       "pageOwnedMessageIds": [
-        "pages.table.title.index",
+        "menu.tgdata.flowproperties",
         "pages.table.title.name",
-        "pages.process.location",
-        "pages.process.referenceYear",
-        "pages.table.filter.all.datasetType",
-        "pages.table.title.version",
-        "pages.table.title.classification"
+        "pages.table.title.classification",
+        "pages.table.title.version"
       ],
       "trigger": "Open the flow-property list directly or with tid/id/version URL state and traverse list, empty, loading, view, edit, and validation states.",
       "component": "src/pages/Flowproperties/index.tsx",
       "accessContext": "authenticated-session-required with existing dataset-scope permissions",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/Flowproperties/index.tsx",
-          "src/components/ResponsiveDataList/index.tsx",
-          "src/components/DatasetClassificationFilter/index.tsx"
+          "src/app/router.tsx",
+          "src/features/datasets/flowproperties/FlowpropertiesPage.tsx",
+          "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
+          "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -2417,8 +2248,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/Flowproperties/index.test.tsx",
-          "tests/unit/components/LevelTextItemDescription.test.tsx"
+          "tests/unit/features/datasets/unitgroupsAndFlowproperties.test.tsx",
+          "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "flow-property classification labels refresh for every registry content language"
@@ -2445,23 +2276,21 @@
       },
       "viewState": "dataset-list-and-drawers",
       "pageOwnedMessageIds": [
-        "pages.table.title.index",
+        "menu.tgdata.unitgroups",
         "pages.table.title.name",
-        "pages.process.location",
-        "pages.process.referenceYear",
-        "pages.table.filter.all.datasetType",
-        "pages.table.title.version",
-        "pages.table.title.classification"
+        "pages.table.title.classification",
+        "pages.table.title.version"
       ],
       "trigger": "Open the unit-group list directly or with tid/id/version URL state and traverse list, empty, loading, view, edit, and validation states.",
       "component": "src/pages/Unitgroups/index.tsx",
       "accessContext": "authenticated-session-required with existing dataset-scope permissions",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/Unitgroups/index.tsx",
-          "src/components/ResponsiveDataList/index.tsx",
-          "src/components/DatasetClassificationFilter/index.tsx"
+          "src/app/router.tsx",
+          "src/features/datasets/unitgroups/UnitgroupsPage.tsx",
+          "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
+          "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -2490,8 +2319,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/Unitgroups/index.test.tsx",
-          "tests/unit/components/LevelTextItemForm.test.tsx"
+          "tests/unit/features/datasets/unitgroupsAndFlowproperties.test.tsx",
+          "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "unit-group classification labels refresh for every registry content language"
@@ -2518,23 +2347,21 @@
       },
       "viewState": "dataset-list-and-drawers",
       "pageOwnedMessageIds": [
-        "pages.table.title.index",
+        "menu.tgdata.sources",
+        "pages.source.publicationType",
         "pages.table.title.name",
-        "pages.process.location",
-        "pages.process.referenceYear",
-        "pages.table.filter.all.datasetType",
-        "pages.table.title.version",
-        "pages.table.title.classification"
+        "pages.table.title.version"
       ],
       "trigger": "Open the source list directly or with tid/id/version/required URL state and traverse list, empty, loading, view, edit, and validation states.",
       "component": "src/pages/Sources/index.tsx",
       "accessContext": "authenticated-session-required with existing dataset-scope permissions",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/Sources/index.tsx",
-          "src/components/ResponsiveDataList/index.tsx",
-          "src/components/DatasetClassificationFilter/index.tsx"
+          "src/app/router.tsx",
+          "src/features/datasets/sources/SourcesPage.tsx",
+          "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
+          "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -2564,8 +2391,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/Sources/index.test.tsx",
-          "tests/unit/components/LevelTextItemDescription.test.tsx"
+          "tests/unit/features/datasets/contactsAndSources.test.tsx",
+          "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "source classification labels refresh for every registry content language"
@@ -2592,23 +2419,21 @@
       },
       "viewState": "dataset-list-and-drawers",
       "pageOwnedMessageIds": [
-        "pages.table.title.index",
+        "menu.tgdata.contacts",
+        "pages.contact.email",
         "pages.table.title.name",
-        "pages.process.location",
-        "pages.process.referenceYear",
-        "pages.table.filter.all.datasetType",
-        "pages.table.title.version",
-        "pages.table.title.classification"
+        "pages.table.title.version"
       ],
       "trigger": "Open the contact list directly or with tid/id/version/required URL state and traverse list, empty, loading, view, edit, and validation states.",
       "component": "src/pages/Contacts/index.tsx",
       "accessContext": "authenticated-session-required with existing dataset-scope permissions",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/Contacts/index.tsx",
-          "src/components/ResponsiveDataList/index.tsx",
-          "src/components/DatasetClassificationFilter/index.tsx"
+          "src/app/router.tsx",
+          "src/features/datasets/contacts/ContactsPage.tsx",
+          "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
+          "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -2638,8 +2463,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/Contacts/index.test.tsx",
-          "tests/unit/components/LevelTextItemForm.test.tsx"
+          "tests/unit/features/datasets/contactsAndSources.test.tsx",
+          "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "contact classification labels refresh for every registry content language"
@@ -2660,10 +2485,10 @@
       "accessContext": "authenticated standard-user route-access boundary; data-product-manager-role-required for the internal page",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/app.tsx",
-          "src/pages/DataProcessing/index.tsx",
-          "src/components/AccessDenied/index.tsx"
+          "src/app/router.tsx",
+          "src/app/layout/AppShell.tsx",
+          "src/features/data-processing/DataProcessingPage.tsx",
+          "src/features/system/AccessDeniedPage.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
@@ -2694,9 +2519,8 @@
       "proof": {
         "requiredEvidenceScope": "access-boundary-observed",
         "focusedTests": [
-          "tests/unit/app.test.tsx",
-          "tests/unit/components/AccessDenied.test.tsx",
-          "tests/unit/pages/DataProcessing/index.test.tsx"
+          "tests/unit/app/AppShell.test.tsx",
+          "tests/unit/features/data-processing/DataProcessingPage.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "the supplied standard user reaches the route-access boundary without claiming internal data-processing localization"
@@ -2712,12 +2536,12 @@
         "/account": "rv.account.account-profile"
       },
       "viewState": "account-profile",
-      "pageOwnedMessageIds": ["pages.account.profile.email"],
+      "pageOwnedMessageIds": ["pages.account.profile.nickName"],
       "trigger": "Open the account page and traverse profile, loading, validation, success, and error states.",
       "component": "src/pages/Account/index.tsx",
       "accessContext": "authenticated-session-required",
       "copySources": {
-        "sourcePaths": ["config/routes.ts", "src/pages/Account/index.tsx"],
+        "sourcePaths": ["src/app/router.tsx", "src/features/account/AccountPage.tsx"],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
         "declaredFallbacks": []
@@ -2730,7 +2554,9 @@
         "error",
         "success",
         "modal",
-        "drawer"
+        "drawer",
+        "retry",
+        "unavailable"
       ],
       "targetCoverage": {
         "localeScope": "all-registry-locales",
@@ -2740,7 +2566,7 @@
       },
       "proof": {
         "requiredEvidenceScope": "internal-localization",
-        "focusedTests": ["tests/unit/pages/Account/ProfilePage.test.tsx"],
+        "focusedTests": ["tests/unit/features/account/AccountPage.test.tsx"],
         "plannedBrowserAssertions": [
           "profile labels, validation, and status copy switch for every registry locale"
         ]
@@ -2760,7 +2586,7 @@
       "component": "src/pages/Teams/index.tsx",
       "accessContext": "authenticated-session-required with existing team membership permissions",
       "copySources": {
-        "sourcePaths": ["config/routes.ts", "src/pages/Teams/index.tsx"],
+        "sourcePaths": ["src/app/router.tsx", "src/features/teams/TeamsPage.tsx"],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
         "declaredFallbacks": []
@@ -2786,8 +2612,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/Teams/TeamPage.test.tsx",
-          "tests/unit/components/TeamNotification.test.tsx"
+          "tests/unit/features/teams/teamsAndManageSystem.test.tsx",
+          "tests/unit/features/shell-widgets/shellWidgets.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "team names and actions follow every registry locale and its declared fallback chain"
@@ -2804,32 +2630,38 @@
       },
       "viewState": "display-settings",
       "pageOwnedMessageIds": [
-        "pages.table.title.index",
+        "pages.datasetDisplay.settings",
         "pages.table.title.name",
         "pages.process.location",
         "pages.process.referenceYear",
-        "pages.table.filter.all.datasetType",
-        "pages.table.title.version",
-        "pages.datasetDisplay.visibility",
-        "pages.datasetDisplay.showSelected",
-        "pages.datasetDisplay.hideSelected"
+        "pages.table.title.version"
       ],
       "trigger": "Open the manager-only route as a standard actor and observe the localized denial boundary. Focused manager tests separately verify exact-version set/cancel and filters.",
       "component": "src/pages/DatasetDisplaySettings/index.tsx",
       "accessContext": "data_product_manager workflow; a standard authenticated actor observes the localized access boundary",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/DatasetDisplaySettings/index.tsx",
-          "src/components/DatasetKindFilter/index.tsx",
-          "src/components/ResponsiveDataList/index.tsx",
-          "src/components/DatasetClassificationFilter/index.tsx"
+          "src/app/router.tsx",
+          "src/features/display/DatasetDisplaySettingsPage.tsx",
+          "src/features/display/DatasetDisplayControls.tsx",
+          "src/components/shared/DataTable.tsx",
+          "src/components/shared/dataListColumns.tsx",
+          "src/features/datasets/shared/DatasetListWorkbench.tsx"
         ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": [],
         "declaredFallbacks": []
       },
-      "visibleStates": ["default", "loading", "ready", "empty", "error", "pagination"],
+      "visibleStates": [
+        "default",
+        "loading",
+        "ready",
+        "empty",
+        "error",
+        "pagination",
+        "retry",
+        "success"
+      ],
       "targetCoverage": {
         "localeScope": "all-registry-locales",
         "ownership": "shared locale catalog",
@@ -2839,8 +2671,8 @@
       "proof": {
         "requiredEvidenceScope": "access-boundary-observed",
         "focusedTests": [
-          "tests/unit/pages/DatasetDisplaySettings/index.test.tsx",
-          "tests/unit/config/routes.test.ts"
+          "tests/unit/features/display/displayAndSettings.test.tsx",
+          "tests/unit/app/AppShell.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "standard authenticated actor receives the existing role-denied boundary"
@@ -2861,12 +2693,7 @@
       "component": "src/pages/DataTransfer/index.tsx",
       "accessContext": "authenticated-session-required",
       "copySources": {
-        "sourcePaths": [
-          "config/routes.ts",
-          "src/pages/DataTransfer/index.tsx",
-          "src/pages/DataTransfer/PublicationHistory.tsx",
-          "src/components/ImportTidasPackage/index.tsx"
-        ],
+        "sourcePaths": ["src/app/router.tsx", "src/features/display/DataTransferPage.tsx"],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": ["component.dataTransfer."],
         "declaredFallbacks": []
@@ -2880,7 +2707,8 @@
         "history-expanded",
         "download-pending",
         "import",
-        "export"
+        "export",
+        "unavailable"
       ],
       "targetCoverage": {
         "localeScope": "all-registry-locales",
@@ -2890,7 +2718,7 @@
       },
       "proof": {
         "requiredEvidenceScope": "internal-localization",
-        "focusedTests": ["tests/unit/pages/DataTransfer/DataTransfer.test.tsx"],
+        "focusedTests": ["tests/unit/features/display/publishedAndDataTransfer.test.tsx"],
         "plannedBrowserAssertions": [
           "Localized import/export tabs and history rows; account-menu navigation; hidden public export for ordinary actors."
         ]
@@ -2909,10 +2737,10 @@
       "accessContext": "authenticated-session-required for localized redirect-destination evidence",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/app.tsx",
+          "src/app/router.tsx",
+          "src/app/layout/AppShell.tsx",
           "src/services/general/publicRoutePolicy.ts",
-          "src/pages/Welcome.tsx",
+          "src/features/system/WelcomePage.tsx",
           "src/locales/en-US/pages_home.ts"
         ],
         "localeMessageIds": [],
@@ -2929,7 +2757,7 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/app.test.tsx",
+          "tests/unit/app/AppShell.test.tsx",
           "tests/unit/services/general/publicRoutePolicy.test.ts"
         ],
         "plannedBrowserAssertions": [
@@ -2947,7 +2775,11 @@
       "component": "src/pages/Welcome.tsx",
       "accessContext": "authenticated-session-required; localization proof for protected content runs with a valid session",
       "copySources": {
-        "sourcePaths": ["src/app.tsx", "src/pages/Welcome.tsx", "src/locales/en-US/pages_home.ts"],
+        "sourcePaths": [
+          "src/app/layout/AppShell.tsx",
+          "src/features/system/WelcomePage.tsx",
+          "src/locales/en-US/pages_home.ts"
+        ],
         "localeMessageIds": ["pages.welcome", "pages.dataEcosystem"],
         "localeMessageIdPrefixes": ["pages.welcome.overview."],
         "declaredFallbacks": ["English TIDAS docs and media for non-Chinese locales"]
@@ -2973,7 +2805,7 @@
       },
       "proof": {
         "requiredEvidenceScope": "internal-localization",
-        "focusedTests": ["tests/unit/pages/Welcome.test.tsx", "tests/unit/app.test.tsx"],
+        "focusedTests": ["tests/unit/app/AppShell.test.tsx"],
         "plannedBrowserAssertions": [
           "all registry locales render the live overview destination and preserve the selected locale",
           "all registry locales drive the data-team modal through loading, empty, error, retry, and recovered-empty states"
@@ -2990,7 +2822,11 @@
       "component": "src/pages/Welcome.tsx",
       "accessContext": "authenticated-session-required; anonymous direct access redirects to /user/login while authenticated access preserves the query view",
       "copySources": {
-        "sourcePaths": ["src/app.tsx", "src/pages/Welcome.tsx", "src/locales/en-US/pages_home.ts"],
+        "sourcePaths": [
+          "src/app/layout/AppShell.tsx",
+          "src/features/system/WelcomePage.tsx",
+          "src/locales/en-US/pages_home.ts"
+        ],
         "localeMessageIds": [],
         "localeMessageIdPrefixes": ["pages.welcome.carbonFootprintGuide."],
         "declaredFallbacks": ["Localized media error and retry copy"]
@@ -3016,11 +2852,7 @@
       },
       "proof": {
         "requiredEvidenceScope": "internal-localization",
-        "focusedTests": [
-          "tests/unit/pages/Welcome.test.tsx",
-          "tests/unit/app.test.tsx",
-          "tests/unit/e2e/carbonFootprintGuideContract.test.ts"
-        ],
+        "focusedTests": ["tests/unit/app/AppShell.test.tsx"],
         "plannedBrowserAssertions": [
           "all registry locales render the guide title, body, preparation, workflow, schema, and enabled navigation actions",
           "all registry locales drive exact signed-URL loading, media rendering, media failure, and retry states without a production write",
@@ -3039,10 +2871,10 @@
       "accessContext": "anonymous entry with page-owned getClaims verification before authorization details or decisions",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
+          "src/app/router.tsx",
           "src/services/general/publicRoutePolicy.ts",
           "src/services/auth/oauth.ts",
-          "src/pages/OAuth/Consent/index.tsx",
+          "src/features/oauth/OAuthConsentPage.tsx",
           "src/locales/en-US/pages.ts"
         ],
         "localeMessageIds": [
@@ -3062,7 +2894,8 @@
         "approve-loading",
         "deny-loading",
         "service-error",
-        "unsafe-callback"
+        "unsafe-callback",
+        "unavailable"
       ],
       "targetCoverage": {
         "localeScope": "all-registry-locales",
@@ -3073,9 +2906,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/OAuth/Consent.test.tsx",
-          "tests/unit/services/auth/oauth.test.ts",
-          "tests/unit/config/oauthConsentBridge.test.ts"
+          "tests/unit/features/oauth/OAuthConsentPage.test.tsx",
+          "tests/unit/services/auth/oauth.test.ts"
         ],
         "plannedBrowserAssertions": [
           "all registry locales render the malformed-request state without contacting an OAuth backend"
@@ -3093,12 +2925,10 @@
       "accessContext": "anonymous-login-flow",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/app.tsx",
+          "src/app/router.tsx",
+          "src/app/layout/AppShell.tsx",
           "src/services/general/publicRoutePolicy.ts",
-          "src/wrappers/LoginFlowGuard.tsx",
-          "src/pages/User/Login/index.tsx",
-          "src/pages/User/Login/Components/LoginTopActions.tsx",
+          "src/features/auth/LoginPage.tsx",
           "src/locales/en-US/pages.ts",
           "src/locales/en-US/pages_general.ts",
           "src/locales/en-US/globalHeader.ts"
@@ -3134,10 +2964,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/User/Login/index.test.tsx",
-          "tests/unit/pages/User/Login/Components/LoginTopActions.test.tsx",
-          "tests/unit/components/RightContent.test.tsx",
-          "tests/unit/wrappers/LoginFlowGuard.test.tsx"
+          "tests/unit/features/auth/authPages.test.tsx",
+          "tests/unit/app/AppShell.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "anonymous French selector, legal/docs disclosure, and dark-mode action"
@@ -3155,11 +2983,10 @@
       "accessContext": "anonymous-login-flow",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/app.tsx",
+          "src/app/router.tsx",
+          "src/app/layout/AppShell.tsx",
           "src/services/general/publicRoutePolicy.ts",
-          "src/wrappers/LoginFlowGuard.tsx",
-          "src/pages/User/Login/password_forgot.tsx",
+          "src/features/auth/ForgotPasswordPage.tsx",
           "src/locales/en-US/pages.ts"
         ],
         "localeMessageIds": [],
@@ -3186,8 +3013,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/User/Login/password_forgot.test.tsx",
-          "tests/unit/wrappers/LoginFlowGuard.test.tsx"
+          "tests/unit/features/auth/authPages.test.tsx",
+          "tests/unit/app/AppShell.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "anonymous French form and validation state",
@@ -3195,7 +3022,8 @@
         ]
       },
       "unownedStaticContent": 0,
-      "blockedContext": 0
+      "blockedContext": 0,
+      "pageOwnedMessageIds": ["pages.login.forgotPassword", "pages.login.password.forgot.submit"]
     },
     {
       "route": "/user/login/password_reset",
@@ -3206,11 +3034,10 @@
       "accessContext": "anonymous-login-flow",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/app.tsx",
+          "src/app/router.tsx",
+          "src/app/layout/AppShell.tsx",
           "src/services/general/publicRoutePolicy.ts",
-          "src/wrappers/LoginFlowGuard.tsx",
-          "src/pages/User/Login/password_reset.tsx",
+          "src/features/auth/ResetPasswordPage.tsx",
           "src/locales/en-US/pages.ts"
         ],
         "localeMessageIds": [],
@@ -3238,8 +3065,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/pages/User/Login/password_reset.test.tsx",
-          "tests/unit/wrappers/LoginFlowGuard.test.tsx"
+          "tests/unit/features/auth/authPages.test.tsx",
+          "tests/unit/app/AppShell.test.tsx"
         ],
         "plannedBrowserAssertions": [
           "anonymous French form and validation state",
@@ -3247,71 +3074,8 @@
         ]
       },
       "unownedStaticContent": 0,
-      "blockedContext": 0
-    },
-    {
-      "route": "/dashboard/national-carbon",
-      "viewState": "national-carbon-dashboard",
-      "executableAssertionId": "rv.dashboard.national-carbon",
-      "trigger": "Open as an admin and traverse screen, status, map, matrix, and flow-topology controls.",
-      "component": "src/pages/NationalCarbonDashboard/index.tsx + ProcessFlowGraphPanel.tsx",
-      "accessContext": "authenticated standard-user route-access boundary; admin-role-required for the dashboard",
-      "copySources": {
-        "sourcePaths": [
-          "config/routes.ts",
-          "src/app.tsx",
-          "src/components/AccessDenied/index.tsx",
-          "src/wrappers/AuthGuard.tsx",
-          "src/pages/NationalCarbonDashboard/index.tsx",
-          "src/pages/NationalCarbonDashboard/i18n.ts",
-          "src/pages/NationalCarbonDashboard/components/ProcessFlowGraph/ProcessFlowGraphPanel.tsx",
-          "src/locales/en-US/pages_home.ts"
-        ],
-        "localeMessageIds": [],
-        "localeMessageIdPrefixes": ["pages.home.nationalCarbon."],
-        "declaredFallbacks": [
-          "Unknown dataset labels remain source data; stable dashboard tokens are localized"
-        ]
-      },
-      "visibleStates": [
-        "access-denied",
-        "loading",
-        "error",
-        "graph-retry-action",
-        "empty",
-        "overview",
-        "map-status",
-        "outcome-metrics",
-        "quality-completeness-status",
-        "connectivity",
-        "flow-topology",
-        "graph-cache-modal",
-        "autoplay",
-        "South-China-Sea-map-label"
-      ],
-      "targetCoverage": {
-        "localeScope": "all-registry-locales",
-        "ownership": "shared locale catalog plus typed source-data adapters",
-        "structureAudit": "exact topology, key, ICU, token, formatting, map, loading, error, and empty coverage",
-        "missingContent": 0
-      },
-      "proof": {
-        "requiredEvidenceScope": "access-boundary-observed",
-        "focusedTests": [
-          "tests/unit/app.test.tsx",
-          "tests/unit/components/AccessDenied.test.tsx",
-          "tests/unit/config/routes.test.ts",
-          "tests/unit/wrappers/AuthGuard.test.tsx",
-          "tests/unit/pages/NationalCarbonDashboard/index.test.tsx",
-          "tests/unit/pages/NationalCarbonDashboard/i18n.test.ts",
-          "tests/unit/pages/NationalCarbonDashboard/processFlowGraphPanel.test.tsx"
-        ],
-        "plannedBrowserAssertions": [
-          "the supplied standard user reaches the route-access boundary without claiming internal dashboard localization"
-        ]
-      },
-      "unownedStaticContent": 0,
-      "blockedContext": 0
+      "blockedContext": 0,
+      "pageOwnedMessageIds": ["pages.login.passwordReset.title", "pages.login.passwordReset.submit"]
     },
     {
       "route": "/terms_of_use.html",
@@ -3321,7 +3085,7 @@
       "component": "public/terms_of_use.html",
       "accessContext": "anonymous-static-login-flow-dependency; outside the SPA route policy",
       "copySources": {
-        "sourcePaths": ["public/terms_of_use.html", "src/pages/User/Login/index.tsx"],
+        "sourcePaths": ["public/terms_of_use.html", "src/features/auth/LoginPage.tsx"],
         "localeMessageIds": ["pages.login.termsOfUse.englishFallbackLabel"],
         "localeMessageIdPrefixes": [],
         "declaredFallbacks": ["English legal document with hrefLang=en and localized disclosure"]
@@ -3336,7 +3100,7 @@
       "proof": {
         "requiredEvidenceScope": "declared-fallback-observed",
         "focusedTests": [
-          "tests/unit/pages/User/Login/index.test.tsx",
+          "tests/unit/features/auth/authPages.test.tsx",
           "tests/unit/services/general/publicRoutePolicy.test.ts"
         ],
         "plannedBrowserAssertions": ["French disclosure opens the existing English terms URL"]
@@ -3352,7 +3116,7 @@
       "component": "public/privacy_notice.html",
       "accessContext": "anonymous-static-login-flow-dependency; outside the SPA route policy",
       "copySources": {
-        "sourcePaths": ["public/privacy_notice.html", "src/pages/User/Login/index.tsx"],
+        "sourcePaths": ["public/privacy_notice.html", "src/features/auth/LoginPage.tsx"],
         "localeMessageIds": ["pages.login.privacyNotice.englishFallbackLabel"],
         "localeMessageIdPrefixes": [],
         "declaredFallbacks": ["English legal document with hrefLang=en and localized disclosure"]
@@ -3367,7 +3131,7 @@
       "proof": {
         "requiredEvidenceScope": "declared-fallback-observed",
         "focusedTests": [
-          "tests/unit/pages/User/Login/index.test.tsx",
+          "tests/unit/features/auth/authPages.test.tsx",
           "tests/unit/services/general/publicRoutePolicy.test.ts"
         ],
         "plannedBrowserAssertions": ["French disclosure opens the existing English privacy URL"]
@@ -3384,11 +3148,10 @@
       "accessContext": "authenticated-session-required; anonymous unknown paths redirect to /user/login before the localized 404 can render",
       "copySources": {
         "sourcePaths": [
-          "config/routes.ts",
-          "src/app.tsx",
+          "src/app/router.tsx",
+          "src/app/layout/AppShell.tsx",
           "src/services/general/publicRoutePolicy.ts",
-          "src/wrappers/AuthGuard.tsx",
-          "src/pages/404.tsx",
+          "src/features/system/NotFoundPage.tsx",
           "src/locales/en-US/pages.ts"
         ],
         "localeMessageIds": ["pages.404.subTitle", "pages.404.buttonText"],
@@ -3409,11 +3172,8 @@
       "proof": {
         "requiredEvidenceScope": "internal-localization",
         "focusedTests": [
-          "tests/unit/app.test.tsx",
-          "tests/unit/config/routes.test.ts",
-          "tests/unit/services/general/publicRoutePolicy.test.ts",
-          "tests/unit/wrappers/AuthGuard.test.tsx",
-          "tests/unit/pages/404.test.tsx"
+          "tests/unit/app/AppShell.test.tsx",
+          "tests/unit/services/general/publicRoutePolicy.test.ts"
         ],
         "plannedBrowserAssertions": [
           "anonymous unknown pathname reaches /user/login without rendering the 404",
@@ -3431,10 +3191,7 @@
       "component": "src/pages/PublishedResult/index.tsx",
       "accessContext": "authenticated-session-required; exact publication and Result identity, independent of source Process visibility",
       "copySources": {
-        "sourcePaths": [
-          "src/pages/PublishedResult/index.tsx",
-          "src/pages/Processes/Components/finalResultsPanel.tsx"
-        ],
+        "sourcePaths": ["src/features/display/PublishedResultsPage.tsx"],
         "localeMessageIds": ["pages.publishedResults.invalidLink"],
         "localeMessageIdPrefixes": ["pages.publishedResults."],
         "declaredFallbacks": []
@@ -3451,7 +3208,8 @@
         "search",
         "filter",
         "selection",
-        "download"
+        "download",
+        "unavailable"
       ],
       "targetCoverage": {
         "localeScope": "all-registry-locales",
@@ -3461,10 +3219,7 @@
       },
       "proof": {
         "requiredEvidenceScope": "internal-localization",
-        "focusedTests": [
-          "tests/unit/pages/PublishedResult/index.test.tsx",
-          "tests/unit/pages/Processes/Components/finalResultsPanel.test.tsx"
-        ],
+        "focusedTests": ["tests/unit/features/display/publishedAndDataTransfer.test.tsx"],
         "plannedBrowserAssertions": [
           "invalid identity renders the localized error",
           "exact Derived Result reads without source lookup; frozen units and values stay intact"

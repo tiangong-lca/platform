@@ -135,11 +135,11 @@ jobs:
           TIANGONG_TEST_LOG_DIR: .local/test-logs/main-hotfix-${{ github.run_id }}-${{ github.run_attempt }}
         run: pnpm prepush:gate
 
-      - name: Upload full Jest logs
+      - name: Upload full Vitest logs
         if: always() && steps.context.outputs.gate_mode == 'hotfix-full'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: main-hotfix-jest-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          name: main-hotfix-vitest-logs-${{ github.run_id }}-${{ github.run_attempt }}
           path: .local/test-logs/**
           if-no-files-found: ignore
           retention-days: 7

@@ -165,7 +165,12 @@ function hashInstalledDependencies(nodeModulesRoot) {
   const walk = (directory, relativeDirectory = '') => {
     const entries = fs.readdirSync(directory, { withFileTypes: true }).sort(bytewiseNameSort);
     for (const entry of entries) {
-      if (entry.name === '.cache') continue;
+      if (
+        entry.name === '.cache' ||
+        (relativeDirectory === '' &&
+          (entry.name === '.vite' || entry.name === '.vite-temp' || entry.name === '.vitest'))
+      )
+        continue;
       const relativePath = relativeDirectory ? `${relativeDirectory}/${entry.name}` : entry.name;
       const absolutePath = path.join(directory, entry.name);
       const stat = fs.lstatSync(absolutePath);
@@ -465,13 +470,15 @@ function collectCheckpoint(
     '.prettierignore',
     '.prettierrc.js',
     'jsconfig.json',
-    'jest.config.cjs',
     'package.json',
     'pnpm-lock.yaml',
     'pnpm-workspace.yaml',
     'scripts',
     'tsconfig.json',
     'tsconfig.electron.json',
+    'vite.config.mts',
+    'vitest.config.mts',
+    'vitest.data-workflows.config.mts',
   ]).stdout;
 
   return {

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /**
  * Tests for profile-related authentication helpers
  * Path: src/services/auth/profile.ts
@@ -10,12 +11,12 @@
 import { changeEmail, getAccountProfile, setProfile } from '@/services/auth/profile';
 import { supabase } from '@/services/supabase';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     auth: {
-      getUser: jest.fn(),
-      refreshSession: jest.fn(),
-      updateUser: jest.fn(),
+      getUser: vi.fn(),
+      refreshSession: vi.fn(),
+      updateUser: vi.fn(),
     },
   },
 }));
@@ -23,16 +24,16 @@ jest.mock('@/services/supabase', () => ({
 const authMock = (
   supabase as unknown as {
     auth: {
-      getUser: jest.Mock;
-      refreshSession: jest.Mock;
-      updateUser: jest.Mock;
+      getUser: Mock;
+      refreshSession: Mock;
+      updateUser: Mock;
     };
   }
 ).auth;
 
 describe('Auth profile helpers (src/services/auth/profile.ts)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     authMock.refreshSession.mockResolvedValue({ data: {}, error: null });
   });
 

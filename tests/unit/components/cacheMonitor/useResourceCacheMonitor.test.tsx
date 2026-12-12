@@ -1,12 +1,12 @@
 import { useResourceCacheMonitor } from '@/components/CacheMonitor/useResourceCacheMonitor';
 import { act, render } from '@testing-library/react';
 
-const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
 const flushTimers = async (ms: number) => {
   await act(async () => {
-    jest.advanceTimersByTime(ms);
+    vi.advanceTimersByTime(ms);
     await Promise.resolve();
     await Promise.resolve();
     await Promise.resolve();
@@ -15,8 +15,8 @@ const flushTimers = async (ms: number) => {
 
 describe('useResourceCacheMonitor', () => {
   afterEach(() => {
-    jest.useRealTimers();
-    jest.clearAllMocks();
+    vi.useRealTimers();
+    vi.clearAllMocks();
   });
 
   afterAll(() => {
@@ -25,13 +25,13 @@ describe('useResourceCacheMonitor', () => {
   });
 
   it('processes files in multiple batches and waits between batches', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
-    const getManifest = jest.fn(() => null);
-    const setManifest = jest.fn();
-    const getCachedFileList = jest.fn().mockResolvedValue([]);
-    const cacheFile = jest.fn().mockResolvedValue(true);
-    const onCacheUpdated = jest.fn();
+    const getManifest = vi.fn(() => null);
+    const setManifest = vi.fn();
+    const getCachedFileList = vi.fn().mockResolvedValue([]);
+    const cacheFile = vi.fn().mockResolvedValue(true);
+    const onCacheUpdated = vi.fn();
 
     const TestComponent = () => {
       useResourceCacheMonitor({
@@ -79,20 +79,20 @@ describe('useResourceCacheMonitor', () => {
   });
 
   it('logs an in-memory invalidation failure without failing the completed cache update', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
-    const setManifest = jest.fn();
-    const onCacheUpdated = jest.fn().mockRejectedValue(new Error('invalidation failed'));
+    const setManifest = vi.fn();
+    const onCacheUpdated = vi.fn().mockRejectedValue(new Error('invalidation failed'));
 
     const TestComponent = () => {
       useResourceCacheMonitor({
         version: '1.0.0',
         files: ['file-a'],
         batchSize: 1,
-        getManifest: jest.fn(() => null),
+        getManifest: vi.fn(() => null),
         setManifest,
-        getCachedFileList: jest.fn().mockResolvedValue([]),
-        cacheFile: jest.fn().mockResolvedValue(true),
+        getCachedFileList: vi.fn().mockResolvedValue([]),
+        cacheFile: vi.fn().mockResolvedValue(true),
         onCacheUpdated,
         logMessages: {
           upToDate: 'up to date',

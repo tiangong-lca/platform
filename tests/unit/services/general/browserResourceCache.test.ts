@@ -8,12 +8,12 @@ import {
 
 describe('browserResourceCache', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('hashes text and binary payloads and fails closed without Web Crypto', async () => {
     const cryptoDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
-    const digest = jest.fn().mockResolvedValue(new Uint8Array([0, 15, 255]).buffer);
+    const digest = vi.fn().mockResolvedValue(new Uint8Array([0, 15, 255]).buffer);
 
     Object.defineProperty(globalThis, 'crypto', {
       configurable: true,
@@ -62,17 +62,21 @@ describe('browserResourceCache', () => {
   });
 
   it('streams gzip bytes through the browser decompressor', async () => {
-    const enqueue = jest.fn();
-    const close = jest.fn();
-    const pipeThrough = jest.fn(() => 'decompressed-stream');
+    const enqueue = vi.fn();
+    const close = vi.fn();
+    const pipeThrough = vi.fn(() => 'decompressed-stream');
     const stream = { pipeThrough };
-    const readableStream = jest.fn((options: any) => {
+    const readableStream = vi.fn(function (options: any) {
       options.start({ enqueue, close });
       return stream;
     });
-    const decompressionStream = jest.fn(() => 'gzip-transform');
-    const text = jest.fn().mockResolvedValue('{"ok":true}');
-    const response = jest.fn(() => ({ text }));
+    const decompressionStream = vi.fn(function () {
+      return 'gzip-transform';
+    });
+    const text = vi.fn().mockResolvedValue('{"ok":true}');
+    const response = vi.fn(function () {
+      return { text };
+    });
     const originalReadableStream = globalThis.ReadableStream;
     const originalDecompressionStream = globalThis.DecompressionStream;
     const originalResponse = globalThis.Response;
@@ -99,13 +103,13 @@ describe('browserResourceCache', () => {
 
   it('stores entries without optional digest metadata and surfaces IndexedDB write errors', async () => {
     const request: any = {};
-    const put = jest.fn((entry: unknown) => {
+    const put = vi.fn((entry: unknown) => {
       void entry;
       return request;
     });
     const transaction: any = { objectStore: () => ({ put }) };
     const db: any = {
-      transaction: jest.fn(() => transaction),
+      transaction: vi.fn(() => transaction),
     };
 
     const promise = putCachedJsonEntry(db, 'cache-store', 'list.json', { files: [] });
@@ -122,14 +126,14 @@ describe('browserResourceCache', () => {
 
   it('falls back to the transaction error when a request error is absent', async () => {
     const request: any = {};
-    const put = jest.fn(() => request);
+    const put = vi.fn(() => request);
     const transactionError = new Error('transaction failed');
     const transaction: any = {
       error: transactionError,
       objectStore: () => ({ put }),
     };
     const db: any = {
-      transaction: jest.fn(() => transaction),
+      transaction: vi.fn(() => transaction),
     };
 
     const promise = putCachedJsonEntry(db, 'cache-store', 'list.json', { files: [] });
@@ -140,10 +144,10 @@ describe('browserResourceCache', () => {
 
   it('persists optional digest and revision metadata together', async () => {
     const request: any = {};
-    const put = jest.fn(() => request);
+    const put = vi.fn(() => request);
     const transaction: any = { objectStore: () => ({ put }) };
     const db: any = {
-      transaction: jest.fn(() => transaction),
+      transaction: vi.fn(() => transaction),
     };
 
     let settled = false;
@@ -173,12 +177,12 @@ describe('browserResourceCache', () => {
 
   it('uses an explicit precomputed size without re-stringifying large payloads', async () => {
     const request: any = {};
-    const put = jest.fn(() => request);
+    const put = vi.fn(() => request);
     const transaction: any = { objectStore: () => ({ put }) };
     const db: any = {
-      transaction: jest.fn(() => transaction),
+      transaction: vi.fn(() => transaction),
     };
-    const stringifySpy = jest.spyOn(JSON, 'stringify');
+    const stringifySpy = vi.spyOn(JSON, 'stringify');
 
     try {
       const promise = putCachedJsonEntry(
@@ -206,10 +210,10 @@ describe('browserResourceCache', () => {
 
   it('rejects when the IndexedDB write transaction aborts', async () => {
     const request: any = {};
-    const put = jest.fn(() => request);
+    const put = vi.fn(() => request);
     const transaction: any = { objectStore: () => ({ put }) };
     const db: any = {
-      transaction: jest.fn(() => transaction),
+      transaction: vi.fn(() => transaction),
     };
     const error = new Error('transaction aborted');
 
@@ -222,10 +226,10 @@ describe('browserResourceCache', () => {
 
   it('uses the request error when a write transaction fails without its own error', async () => {
     const request: any = { error: new Error('request failed') };
-    const put = jest.fn(() => request);
+    const put = vi.fn(() => request);
     const transaction: any = { objectStore: () => ({ put }) };
     const db: any = {
-      transaction: jest.fn(() => transaction),
+      transaction: vi.fn(() => transaction),
     };
 
     const promise = putCachedJsonEntry(db, 'cache-store', 'list.json', { files: [] });
@@ -236,10 +240,10 @@ describe('browserResourceCache', () => {
 
   it('uses a deterministic fallback when an aborted write exposes no IndexedDB error', async () => {
     const request: any = {};
-    const put = jest.fn(() => request);
+    const put = vi.fn(() => request);
     const transaction: any = { objectStore: () => ({ put }) };
     const db: any = {
-      transaction: jest.fn(() => transaction),
+      transaction: vi.fn(() => transaction),
     };
 
     const promise = putCachedJsonEntry(db, 'cache-store', 'list.json', { files: [] });
@@ -251,7 +255,7 @@ describe('browserResourceCache', () => {
   it('surfaces IndexedDB delete errors', async () => {
     const request: any = {};
     const db: any = {
-      transaction: jest.fn(() => ({ objectStore: () => ({ delete: () => request }) })),
+      transaction: vi.fn(() => ({ objectStore: () => ({ delete: () => request }) })),
     };
 
     const promise = deleteCachedJsonEntry(db, 'cache-store', 'list.json');
@@ -265,9 +269,9 @@ describe('browserResourceCache', () => {
   it('stringifies cache keys returned from IndexedDB', async () => {
     const request: any = {};
     const db: any = {
-      transaction: jest.fn(() => ({
-        objectStore: jest.fn(() => ({
-          getAllKeys: jest.fn(() => request),
+      transaction: vi.fn(() => ({
+        objectStore: vi.fn(() => ({
+          getAllKeys: vi.fn(() => request),
         })),
       })),
     };
@@ -282,9 +286,9 @@ describe('browserResourceCache', () => {
   it('falls back to an empty key list when IndexedDB returns no keys payload', async () => {
     const request: any = {};
     const db: any = {
-      transaction: jest.fn(() => ({
-        objectStore: jest.fn(() => ({
-          getAllKeys: jest.fn(() => request),
+      transaction: vi.fn(() => ({
+        objectStore: vi.fn(() => ({
+          getAllKeys: vi.fn(() => request),
         })),
       })),
     };

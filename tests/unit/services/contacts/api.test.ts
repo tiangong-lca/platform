@@ -1,51 +1,79 @@
+import type { Mock, MockInstance } from 'vitest';
 /**
  * @jest-environment jsdom
  */
 import '@testing-library/jest-dom';
+import * as classificationsCache from '@/services/classifications/cache';
+import * as api from '@/services/contacts/api';
+import {
+  contact_hybrid_search,
+  createContact,
+  createContactVersion,
+  deleteContact,
+  getContactDetail,
+  getContactTableAll,
+  getContactTablePgroongaSearch,
+  getContactTableUuidMentionSearch,
+  updateContact,
+} from '@/services/contacts/api';
+import * as contactsUtil from '@/services/contacts/util';
+import * as generalApi from '@/services/general/api';
+import * as generalUtil from '@/services/general/util';
+import { supabase } from '@/services/supabase';
 
 // Mock TIDAS SDK
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
-  createContact: jest.fn().mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+  createContact: vi.fn().mockReturnValue({
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   }),
 }));
 
 // Mock dependencies
-jest.mock('@/services/supabase');
-jest.mock('@/services/general/api');
-jest.mock('@/services/classifications/cache');
-jest.mock('@/services/general/util');
-jest.mock('@/services/contacts/util');
+vi.mock('@/services/supabase', () => ({
+  __esModule: true,
+  supabase: {
+    from: vi.fn(),
+    auth: { getSession: vi.fn() },
+    functions: { invoke: vi.fn() },
+    rpc: vi.fn(),
+  },
+}));
+vi.mock('@/services/general/api');
+vi.mock('@/services/classifications/cache');
+vi.mock('@/services/general/util');
+vi.mock('@/services/contacts/util');
+
+const attachLangNormalizationMetadata =
+  generalApi.attachLangNormalizationMetadata as unknown as Mock;
+const buildLangNormalizationMetadata = generalApi.buildLangNormalizationMetadata as unknown as Mock;
+const getDataDetail = generalApi.getDataDetail as unknown as Mock;
+const getTeamIdByUserId = generalApi.getTeamIdByUserId as unknown as Mock;
+const invokeDatasetCommand = generalApi.invokeDatasetCommand as unknown as Mock;
+const invokeDatasetCreateVersion = generalApi.invokeDatasetCreateVersion as unknown as Mock;
+const normalizeLangPayloadForSave = generalApi.normalizeLangPayloadForSave as unknown as Mock;
+const getCachedClassificationData =
+  classificationsCache.getCachedClassificationData as unknown as Mock;
+const getLangText = generalUtil.getLangText as unknown as Mock;
+const jsonToList = generalUtil.jsonToList as unknown as Mock;
+const genLocalizedClassification = generalUtil.genLocalizedClassification as unknown as Mock;
+const classificationToString = generalUtil.classificationToString as unknown as Mock;
+const genContactJsonOrdered = contactsUtil.genContactJsonOrdered as unknown as Mock;
 
 describe('Contacts API Service', () => {
-  const { supabase } = jest.requireMock('@/services/supabase');
-  const {
-    attachLangNormalizationMetadata,
-    buildLangNormalizationMetadata,
-    getTeamIdByUserId,
-    invokeDatasetCommand,
-    invokeDatasetCreateVersion,
-    normalizeLangPayloadForSave,
-  } = jest.requireMock('@/services/general/api');
-  const { getCachedClassificationData } = jest.requireMock('@/services/classifications/cache');
-  const { getLangText, jsonToList, genLocalizedClassification, classificationToString } =
-    jest.requireMock('@/services/general/util');
-  const { genContactJsonOrdered } = jest.requireMock('@/services/contacts/util');
-
-  let mockFrom: jest.Mock;
-  let mockAuth: jest.Mock;
-  let mockFunctions: jest.Mock;
-  let mockRpc: jest.Mock;
+  let mockFrom: Mock;
+  let mockAuth: Mock;
+  let mockFunctions: Mock;
+  let mockRpc: Mock;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     // Setup Supabase mock chain
-    mockFrom = jest.fn().mockReturnThis();
-    mockAuth = jest.fn();
-    mockFunctions = jest.fn();
-    mockRpc = jest.fn();
+    mockFrom = vi.fn().mockReturnThis();
+    mockAuth = vi.fn();
+    mockFunctions = vi.fn();
+    mockRpc = vi.fn();
 
     Object.assign(supabase, {
       from: mockFrom,
@@ -91,7 +119,6 @@ describe('Contacts API Service', () => {
 
   describe('createContact', () => {
     it('should create a contact with generated JSON and rule verification', async () => {
-      const { createContact } = require('@/services/contacts/api');
       invokeDatasetCommand.mockResolvedValue({
         data: [{ id: 'contact-123', json_ordered: {} }],
         error: null,
@@ -127,7 +154,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should create a contact when the user has no team id', async () => {
-      const { createContact } = require('@/services/contacts/api');
       getTeamIdByUserId.mockResolvedValue(null);
       invokeDatasetCommand.mockResolvedValue({
         data: [{ id: 'contact-no-team', json_ordered: {} }],
@@ -151,7 +177,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should handle create with invalid data', async () => {
-      const { createContact } = require('@/services/contacts/api');
       invokeDatasetCommand.mockResolvedValue({
         data: [{ id: 'contact-123', rule_verification: false }],
         error: null,
@@ -166,7 +191,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should create a new contact version through the create-version command', async () => {
-      const { createContactVersion } = require('@/services/contacts/api');
       invokeDatasetCreateVersion.mockResolvedValue({
         data: [{ id: 'contact-123', version: '01.00.001', rule_verification: true }],
         error: null,
@@ -193,7 +217,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should create a new contact version when the user has no team id', async () => {
-      const { createContactVersion } = require('@/services/contacts/api');
       getTeamIdByUserId.mockResolvedValue(null);
       invokeDatasetCreateVersion.mockResolvedValue({
         data: [{ id: 'contact-no-team', version: '01.00.001' }],
@@ -217,8 +240,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should return a validation error when language normalization fails during create-version', async () => {
-      const { createContactVersion } = require('@/services/contacts/api');
-
       normalizeLangPayloadForSave.mockResolvedValue({
         payload: undefined,
         validationError: 'invalid_multilang_contact_version',
@@ -239,8 +260,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should return a validation error when language normalization fails during create', async () => {
-      const { createContact } = require('@/services/contacts/api');
-
       normalizeLangPayloadForSave.mockResolvedValue({
         payload: undefined,
         validationError: 'invalid_multilang_contact',
@@ -263,7 +282,6 @@ describe('Contacts API Service', () => {
 
   describe('updateContact', () => {
     it('should update contact via edge function with session', async () => {
-      const { updateContact } = require('@/services/contacts/api');
       invokeDatasetCommand.mockResolvedValue({
         data: [{ id: 'contact-123', rule_verification: true }],
         error: null,
@@ -305,7 +323,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should not update contact when no session', async () => {
-      const { updateContact } = require('@/services/contacts/api');
       invokeDatasetCommand.mockResolvedValue(undefined);
 
       const result = await updateContact('contact-123', 'v1.0', {});
@@ -315,7 +332,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should handle edge function error', async () => {
-      const { updateContact } = require('@/services/contacts/api');
       invokeDatasetCommand.mockResolvedValue({
         data: null,
         error: { message: 'Update failed', code: 'FUNCTION_ERROR', details: '', hint: '' },
@@ -336,8 +352,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should return a validation error when language normalization fails during update', async () => {
-      const { updateContact } = require('@/services/contacts/api');
-
       normalizeLangPayloadForSave.mockResolvedValue({
         payload: undefined,
         validationError: 'invalid_contact_update',
@@ -358,8 +372,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should use an empty bearer token and raw payload fallback when the normalized payload is missing', async () => {
-      const { updateContact } = require('@/services/contacts/api');
-
       normalizeLangPayloadForSave.mockResolvedValue({
         payload: undefined,
         validationError: undefined,
@@ -405,7 +417,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should update a contact when the user has no team id', async () => {
-      const { updateContact } = require('@/services/contacts/api');
       getTeamIdByUserId.mockResolvedValue(null);
       invokeDatasetCommand.mockResolvedValue({
         data: [{ success: true, rule_verification: true }],
@@ -431,7 +442,6 @@ describe('Contacts API Service', () => {
 
   describe('deleteContact', () => {
     it('should delete contact by id and version', async () => {
-      const { deleteContact } = require('@/services/contacts/api');
       invokeDatasetCommand.mockResolvedValue({
         data: null,
         error: null,
@@ -484,7 +494,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should fetch latest contact versions with pagination and sorting', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({ data: [latestContactRow()], error: null });
       getLangText.mockImplementation((value: any) => value?.[0]?.['#text'] ?? '-');
       jsonToList.mockReturnValue([{ '@level': '0', '#text': 'Category' }]);
@@ -520,7 +529,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should map Chinese classification rows', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({ data: [latestContactRow()], error: null });
       getCachedClassificationData.mockResolvedValue([{ '@id': 'cat-1' }]);
       genLocalizedClassification.mockReturnValue(['联系人分类']);
@@ -556,7 +564,6 @@ describe('Contacts API Service', () => {
           { id: 'people', value: 'People', label: localizedClassification, children: [] },
         ];
         const localizedPath = [{ '@level': '0', '#text': localizedClassification }];
-        const { getContactTableAll } = require('@/services/contacts/api');
 
         mockRpc.mockResolvedValue({
           data: [
@@ -603,7 +610,6 @@ describe('Contacts API Service', () => {
     );
 
     it('should map sparse Chinese contact rows with default display fields', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({
         data: [
           latestContactRow({
@@ -640,8 +646,7 @@ describe('Contacts API Service', () => {
     });
 
     it('should normalize createdAt sorting and fall back on Chinese mapping errors', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       mockRpc.mockResolvedValue({ data: [latestContactRow()], error: null });
       jsonToList.mockImplementation(() => {
         throw new Error('Chinese contact transformation error');
@@ -669,7 +674,6 @@ describe('Contacts API Service', () => {
     });
 
     it.each(['co', 'ex'])('preserves optional institution filtering for %s', async (scope) => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({ data: [latestContactRow()], error: null });
 
       await getContactTableAll({}, {}, 'en', scope, 'team-co');
@@ -684,7 +688,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should use an empty user id when the session omits user details', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockAuth.mockResolvedValue({ data: { session: {} } });
       mockRpc.mockResolvedValue({ data: [latestContactRow()], error: null });
 
@@ -699,7 +702,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should include owner and state filters for my data', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({ data: [latestContactRow()], error: null });
 
       await getContactTableAll({ current: 1, pageSize: 10 }, {}, 'en', 'my', [], 100);
@@ -716,7 +718,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should return empty data when my data has no session', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockAuth.mockResolvedValue({ data: { session: null } });
 
       const result = await getContactTableAll({ current: 1, pageSize: 10 }, {}, 'en', 'my', []);
@@ -726,7 +727,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should include team filters for team data and skip when no team exists', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({ data: [latestContactRow()], error: null });
 
       await getContactTableAll({ current: 1, pageSize: 10 }, {}, 'en', 'te', [], 100);
@@ -751,7 +751,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should handle empty and error results', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockRpc.mockResolvedValueOnce({ data: [], error: null });
 
       await expect(
@@ -761,7 +760,7 @@ describe('Contacts API Service', () => {
         success: true,
       });
 
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
       mockRpc.mockResolvedValueOnce({ data: null, error: { message: 'Database error' } });
 
       const result = await getContactTableAll({ current: 1, pageSize: 10 }, {}, 'en', 'tg', []);
@@ -772,13 +771,12 @@ describe('Contacts API Service', () => {
     });
 
     it('should fall back to id-only rows when contact table mapping throws', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({ data: [latestContactRow()], error: null });
       getLangText.mockImplementation(() => {
         throw new Error('Transform failed');
       });
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await getContactTableAll({ current: 1, pageSize: 10 }, {}, 'en', 'tg', []);
 
@@ -788,7 +786,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should use default paging and sparse field fallbacks', async () => {
-      const { getContactTableAll } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({
         data: [
           latestContactRow({
@@ -860,7 +857,6 @@ describe('Contacts API Service', () => {
     });
 
     it('routes Contact Hybrid Search through the Edge Function with visibility context', async () => {
-      const { contact_hybrid_search } = require('@/services/contacts/api');
       mockFunctions.mockResolvedValue({ data: { data: [latestSearchRow()] }, error: null });
       getLangText.mockImplementation((value: any) => value?.[0]?.['#text'] ?? '-');
       jsonToList.mockReturnValue([{ '@level': '0', '#text': 'Category' }]);
@@ -903,7 +899,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should perform latest-version full-text search with pgroonga', async () => {
-      const { getContactTablePgroongaSearch } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({ data: [latestSearchRow()], error: null });
       getLangText.mockImplementation((value: any) => value?.[0]?.['#text'] ?? '-');
       jsonToList.mockReturnValue([{ '@level': '0', '#text': 'Category' }]);
@@ -937,8 +932,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should handle empty search results', async () => {
-      const { getContactTablePgroongaSearch } = require('@/services/contacts/api');
-
       mockRpc.mockResolvedValue({
         data: [],
         error: null,
@@ -957,8 +950,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should search without state_code parameter', async () => {
-      const { getContactTablePgroongaSearch } = require('@/services/contacts/api');
-
       mockRpc.mockResolvedValue({
         data: [],
         error: null,
@@ -979,8 +970,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should return the raw result when there is no session for pgroonga search', async () => {
-      const { getContactTablePgroongaSearch } = require('@/services/contacts/api');
-
       mockAuth.mockResolvedValue({
         data: { session: null },
       });
@@ -998,9 +987,7 @@ describe('Contacts API Service', () => {
     });
 
     it('should log rpc errors and return the raw rpc response', async () => {
-      const { getContactTablePgroongaSearch } = require('@/services/contacts/api');
-
-      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+      const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
       mockRpc.mockResolvedValue({
         data: null,
         error: { message: 'RPC failed' },
@@ -1024,13 +1011,12 @@ describe('Contacts API Service', () => {
     });
 
     it('should fall back to id-only rows when pgroonga mapping throws', async () => {
-      const { getContactTablePgroongaSearch } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({ data: [latestSearchRow()], error: null });
       getLangText.mockImplementation(() => {
         throw new Error('Transform failed');
       });
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await getContactTablePgroongaSearch(
         { current: 1, pageSize: 10 },
@@ -1047,8 +1033,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should use default paging with state_code and fall back empty pgroonga fields', async () => {
-      const { getContactTablePgroongaSearch } = require('@/services/contacts/api');
-
       mockAuth.mockResolvedValue({
         data: {
           session: {
@@ -1114,8 +1098,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should use default paging for pgroonga searches without state_code', async () => {
-      const { getContactTablePgroongaSearch } = require('@/services/contacts/api');
-
       mockAuth.mockResolvedValue({
         data: {
           session: {
@@ -1144,7 +1126,6 @@ describe('Contacts API Service', () => {
     });
 
     it('should map Chinese search rows and skip team data without a team id', async () => {
-      const { getContactTablePgroongaSearch } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({ data: [latestSearchRow({ total_count: 3 })], error: null });
       getCachedClassificationData.mockResolvedValue([{ '@id': 'cat-zh' }]);
       genLocalizedClassification.mockReturnValue(['联系人分类']);
@@ -1202,7 +1183,6 @@ describe('Contacts API Service', () => {
     });
 
     it('maps reference lookup rows into contact table rows', async () => {
-      const { getContactTableUuidMentionSearch } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({
         data: [mentionRow()],
         error: null,
@@ -1250,7 +1230,6 @@ describe('Contacts API Service', () => {
     });
 
     it('returns empty table data when reference lookup fails', async () => {
-      const { getContactTableUuidMentionSearch } = require('@/services/contacts/api');
       mockRpc.mockResolvedValue({
         data: null,
         error: { message: 'lookup failed' },
@@ -1285,8 +1264,6 @@ describe('Contacts API Service', () => {
 
   describe('getContactDetail', () => {
     it('should delegate to getDataDetail with contacts table', async () => {
-      const { getContactDetail } = require('@/services/contacts/api');
-      const { getDataDetail } = jest.requireMock('@/services/general/api');
       const mockDetail = { data: { id: 'contact-detail' }, success: true };
 
       getDataDetail.mockResolvedValue(mockDetail);
@@ -1305,18 +1282,17 @@ describe('Contacts API Service', () => {
       datasetFilters: { datasetId: 'id-filter' },
     };
     const filters = { ...params.datasetFilters, classification: params.classification };
-    let rpc: jest.SpiedFunction<(...args: any[]) => any>;
-    let session: jest.SpiedFunction<(...args: any[]) => any>;
+    let rpc: MockInstance<(...args: any[]) => any>;
+    let session: MockInstance<(...args: any[]) => any>;
     beforeEach(() => {
-      const { supabase } = jest.requireMock('@/services/supabase');
-      rpc = jest.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
-      session = jest
-        .spyOn(supabase.auth, 'getSession')
-        .mockResolvedValue({ data: { session: { user: { id: 'actor' }, access_token: 'token' } } });
+      rpc = vi.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null } as any);
+      session = vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+        data: { session: { user: { id: 'actor' }, access_token: 'token' } },
+      } as any);
     });
     afterEach(() => {
-      rpc.mockRestore();
-      session.mockRestore();
+      rpc?.mockRestore();
+      session?.mockRestore();
     });
 
     it('filters ordinary pages before count through the dataset catalog facade', async () => {
@@ -1332,7 +1308,6 @@ describe('Contacts API Service', () => {
         ],
         error: null,
       });
-      const api = require('@/services/contacts/api');
       const result = await api.getContactTableAll(
         params,
         { modifiedAt: 'ascend' },
@@ -1362,7 +1337,6 @@ describe('Contacts API Service', () => {
     });
 
     it('passes complete filters to lexical search and keeps page inputs', async () => {
-      const api = require('@/services/contacts/api');
       await api.getContactTablePgroongaSearch(
         params,
         'en',
@@ -1383,7 +1357,6 @@ describe('Contacts API Service', () => {
     });
 
     it('passes complete filters to UUID server pagination', async () => {
-      const api = require('@/services/contacts/api');
       await api.getContactTableUuidMentionSearch(
         params,
         'en',
@@ -1404,9 +1377,7 @@ describe('Contacts API Service', () => {
     });
 
     it('passes complete filters to hybrid search without filtering one returned page locally', async () => {
-      const api = require('@/services/contacts/api');
-      const { supabase } = jest.requireMock('@/services/supabase');
-      const invoke = jest
+      const invoke = vi
         .spyOn(supabase.functions, 'invoke')
         .mockResolvedValue({ data: [], error: null });
       await api.contact_hybrid_search(params, 'en', 'my', 'query', { datasetId: 'old' }, 'all', '');
@@ -1424,7 +1395,6 @@ describe('Contacts API Service', () => {
     });
 
     it('preserves open-data publication/source scope together with classification', async () => {
-      const api = require('@/services/contacts/api');
       await api.getContactTableAll(params, {}, 'en', 'tg', '', 'all', true);
       expect(rpc).toHaveBeenCalledWith(
         'search_open_data_catalog',

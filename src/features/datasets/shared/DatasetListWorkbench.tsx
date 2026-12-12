@@ -1,0 +1,831 @@
+import type { ColumnDef } from '@tanstack/react-table';
+import {
+  CloudUpload,
+  Copy,
+  Download,
+  Eye,
+  History,
+  MoreHorizontal,
+  Maximize2,
+  Minimize2,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { FormattedMessage, useIntl } from 'react-intl';
+import { useLocation } from 'react-router';
+import { toast } from 'sonner';
+
+import { useAppLocale } from '@/app/providers/AppIntlProvider';
+import {
+  extractContributeDataError,
+  getContributeDataErrorMessage,
+} from '@/components/ContributeData/utils';
+import { AllVersionsSheet, type VersionListItem } from '@/components/shared/AllVersionsSheet';
+import {
+  CatalogDisplayOptions,
+  adjustCatalogColumns,
+  useCatalogPreferences,
+} from '@/components/shared/CatalogPreferences';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { DataTable, type DataTableSortState } from '@/components/shared/DataTable';
+import { normalizeDataListColumns } from '@/components/shared/dataListColumns';
+import {
+  TaxonomyCascader,
+  type TaxonomyNode,
+  type TaxonomySelection,
+} from '@/components/shared/TaxonomyCascader';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { ActionTooltip } from '@/components/ui/tooltip';
+import {
+  getReferenceLookupUuid,
+  showInvalidReferenceLookupUuidMessage,
+  type DatasetSearchMode,
+} from '@/pages/Utils/referenceLookup';
+import { useSubmittedDatasetSearch } from '@/pages/Utils/useSubmittedDatasetSearch';
+import {
+  attachStateCodesToRows,
+  getAllVersions,
+  type TidasPackageRootTable,
+} from '@/services/general/api';
+import { contributeDatasetWithRefs } from '@/services/general/contribute';
+import type { DataTabKey } from '@/services/general/data';
+import { useDatasetPage } from '@/components/shared/useDatasetPage';
+import type { DatasetClassificationFilterValue } from '@/services/general/datasetClassification';
+import { resolveRouteViewState } from '@/services/general/routeViewState';
+import { getDataSource, getLang, getLangText, isDataUnderReview } from '@/services/general/util';
+import { getTeamById } from '@/services/teams/api';
+import type { TeamTable } from '@/services/teams/data';
+import { submitTidasPackageExportTask } from '@/services/tidasPackage/taskCenter';
+
+import { CatalogPreview } from './CatalogPreview';
+import { DatasetImportDialog } from './DatasetImportDialog';
+import { formatDateCell } from './datasetFormUtils';
+import { loadClassificationTaxonomy, WORKFLOW_STATUS_OPTIONS } from './datasetOptions';
+
+export type DatasetFormAction = 'create' | 'edit' | 'copy' | 'createVersion';
+
+export interface DatasetFormOpenState {
+  action: DatasetFormAction;
+  id?: string;
+  version?: string;
+  newVersion?: string;
+  importData?: unknown[];
+  required?: boolean;
+}
+
+export interface DatasetWorkbenchRow {
+  id: string;
+  version: string;
+  name?: string;
+  shortName?: string;
+  modifiedAt?: Date | string;
+  stateCode?: number;
+  teamId?: string;
+}
+
+export interface DatasetWorkbenchFetchParams {
+  page: number;
+  pageSize: number;
+  sort: DataTableSortState;
+  lang: string;
+  dataSource: DataTabKey;
+  tid: string;
+  stateCode?: number;
+  classification: DatasetClassificationFilterValue[];
+  keyword: string;
+  searchMode: DatasetSearchMode;
+}
+
+export interface DatasetListWorkbenchProps<TRow extends DatasetWorkbenchRow> {
+  tableName: TidasPackageRootTable;
+  rootRefType: string;
+  classificationCategory:
+    'Contact' | 'Source' | 'UnitGroup' | 'FlowProperty' | 'Flow' | 'Process' | 'LifeCycleModel';
+  allVersionsColumnsSql: string;
+  domainTitle: ReactNode;
+  domainSubtitle?: ReactNode;
+  columns: ColumnDef<TRow, unknown>[];
+  tableClassName?: string;
+  sortableColumns?: readonly string[];
+  fetchRows: (
+    params: DatasetWorkbenchFetchParams,
+  ) => Promise<{ data?: TRow[]; total?: number; success?: boolean }>;
+  loadDetailForContribute: (id: string, version: string) => Promise<unknown>;
+  deleteDataset: (id: string, version: string) => Promise<{ error?: { message?: string } | null }>;
+  extraFilter?: ReactNode;
+  extraFilterKey?: string;
+  headerActions?: ReactNode;
+  onOpenView?: (target: { id: string; version: string }) => void;
+  onOpenForm?: (state: DatasetFormOpenState) => void;
+  renderFormSheet: (controls: {
+    state: DatasetFormOpenState | null;
+    onClose: () => void;
+    onSaved: () => void;
+  }) => ReactNode;
+  renderViewSheet: (controls: {
+    target: { id: string; version: string } | null;
+    onClose: () => void;
+  }) => ReactNode;
+}
+
+const SCOPE_TITLE_META: Record<DataTabKey | 'ex', { id: string; defaultMessage: string }> = {
+  ex: { id: 'menu.exampledata', defaultMessage: 'Example Data' },
+  my: { id: 'menu.mydata', defaultMessage: 'My Data' },
+  tg: { id: 'menu.tgdata', defaultMessage: 'Open Data' },
+  co: { id: 'menu.codata', defaultMessage: 'Commercial Data' },
+  te: { id: 'menu.tedata', defaultMessage: 'Team Data' },
+};
+
+export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
+  tableName,
+  rootRefType,
+  classificationCategory,
+  allVersionsColumnsSql,
+  domainTitle,
+  domainSubtitle,
+  columns,
+  tableClassName,
+  sortableColumns = ['modifiedAt', 'version'],
+  fetchRows,
+  loadDetailForContribute,
+  deleteDataset,
+  extraFilter,
+  extraFilterKey = '',
+  headerActions,
+  onOpenView,
+  onOpenForm,
+  renderFormSheet,
+  renderViewSheet,
+}: DatasetListWorkbenchProps<TRow>) {
+  const intl = useIntl();
+  const { locale } = useAppLocale();
+  const lang = getLang(locale);
+  const location = useLocation();
+
+  const dataSource = getDataSource(location.pathname) as DataTabKey;
+  const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const tid = searchParams.get('tid') ?? '';
+  const deepLinkId = searchParams.get('id') ?? '';
+  const deepLinkVersion = searchParams.get('version') ?? '';
+  const deepLinkRequired =
+    resolveRouteViewState('dataset-required', searchParams.get('required')) === 'required';
+  const deepLinkMode = resolveRouteViewState('dataset-drawer-mode', searchParams.get('mode'));
+
+  const { draftMode, setDraftMode, submitted, submitSearch } = useSubmittedDatasetSearch();
+  const [team, setTeam] = useState<TeamTable | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
+  const [sort, setSort] = useState<DataTableSortState>({});
+  const [workflowStatus, setWorkflowStatus] = useState<string>('all');
+  const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
+  const [classificationSel, setClassificationSel] = useState<TaxonomySelection>({
+    ids: [],
+    values: [],
+    labels: [],
+  });
+  const [formState, setFormState] = useState<DatasetFormOpenState | null>(null);
+  const [viewTarget, setViewTarget] = useState<{ id: string; version: string } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<TRow | null>(null);
+  const [contributeTarget, setContributeTarget] = useState<TRow | null>(null);
+  const [versionsTarget, setVersionsTarget] = useState<{ id: string; title: string } | null>(null);
+
+  const triggerView = useCallback(
+    (target: { id: string; version: string }) => {
+      if (onOpenView) {
+        onOpenView(target);
+        return;
+      }
+      setViewTarget(target);
+    },
+    [onOpenView],
+  );
+
+  const triggerForm = useCallback(
+    (next: DatasetFormOpenState) => {
+      if (onOpenForm) {
+        onOpenForm(next);
+        return;
+      }
+      setFormState(next);
+    },
+    [onOpenForm],
+  );
+
+  useEffect(() => {
+    if (!tid) {
+      setTeam(null);
+      return;
+    }
+    let active = true;
+    void getTeamById(tid).then((res) => {
+      if (active && res?.data?.[0]) setTeam(res.data[0] as TeamTable);
+    });
+    return () => {
+      active = false;
+    };
+  }, [tid]);
+
+  useEffect(() => {
+    let active = true;
+    void loadClassificationTaxonomy(classificationCategory, lang).then((nodes) => {
+      if (active) setTaxonomyOptions(nodes);
+    });
+    return () => {
+      active = false;
+    };
+  }, [classificationCategory, lang]);
+
+  useEffect(() => {
+    if (deepLinkId && deepLinkVersion) {
+      if (dataSource === 'my' && deepLinkMode === 'edit') {
+        setViewTarget(null);
+        setFormState({
+          action: 'edit',
+          id: deepLinkId,
+          version: deepLinkVersion,
+          required: deepLinkRequired,
+        });
+      } else {
+        setFormState(null);
+        setViewTarget({ id: deepLinkId, version: deepLinkVersion });
+      }
+    }
+  }, [dataSource, deepLinkId, deepLinkMode, deepLinkRequired, deepLinkVersion]);
+
+  const classificationFilters: DatasetClassificationFilterValue[] = useMemo(() => {
+    const code = classificationSel.ids[classificationSel.ids.length - 1];
+    if (!code) return [];
+    return [{ scope: 'classification', code, path: classificationSel.ids }];
+  }, [classificationSel.ids]);
+
+  const parsedStateCode = workflowStatus === 'all' ? undefined : Number(workflowStatus);
+
+  const fetchPage = useCallback(async () => {
+    const res = await fetchRows({
+      page,
+      pageSize,
+      sort,
+      lang,
+      dataSource,
+      tid,
+      stateCode: parsedStateCode,
+      classification: classificationFilters,
+      keyword: submitted.keyword,
+      searchMode: submitted.mode,
+    });
+    if (dataSource === 'my' && Array.isArray(res?.data) && res.data.length > 0) {
+      const withState = await attachStateCodesToRows(tableName, res.data);
+      return { ...res, data: withState };
+    }
+    return res;
+  }, [
+    classificationFilters,
+    dataSource,
+    extraFilterKey,
+    fetchRows,
+    lang,
+    page,
+    pageSize,
+    parsedStateCode,
+    sort,
+    submitted.keyword,
+    submitted.mode,
+    submitted.revision,
+    tableName,
+    tid,
+  ]);
+
+  const { rows, total, loading, failed, reload: loadRows } = useDatasetPage(fetchPage);
+
+  const handleSearch = (keyword: string) => {
+    if (draftMode === 'reference' && !getReferenceLookupUuid(keyword)) {
+      showInvalidReferenceLookupUuidMessage(intl);
+      return;
+    }
+    setPage(1);
+    submitSearch(keyword);
+  };
+
+  const handleExportRow = (row: TRow) => {
+    submitTidasPackageExportTask({
+      roots: [{ table: tableName, id: row.id, version: row.version }],
+    });
+    toast.success(
+      intl.formatMessage({
+        id: 'component.tidasPackage.export.submitted',
+        defaultMessage: 'Export task submitted. Check the task center for progress and download.',
+      }),
+    );
+  };
+
+  const handleConfirmDelete = async () => {
+    const target = deleteTarget!;
+    const res = await deleteDataset(target.id, target.version);
+    if (res?.error) {
+      toast.error(
+        res.error.message ||
+          intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
+      );
+      return;
+    }
+    toast.success(
+      intl.formatMessage({
+        id: 'pages.button.delete.success',
+        defaultMessage: 'Selected record has been deleted.',
+      }),
+    );
+    void loadRows();
+  };
+
+  const handleConfirmContribute = async () => {
+    const target = contributeTarget!;
+    const res = await contributeDatasetWithRefs({
+      id: target.id,
+      version: target.version,
+      rootType: rootRefType,
+      loadDetail: () => loadDetailForContribute(target.id, target.version),
+    });
+    const error = extractContributeDataError(res);
+    if (error) {
+      toast.error(getContributeDataErrorMessage(intl, error));
+      return;
+    }
+    toast.success(
+      intl.formatMessage({
+        id: 'component.contributeData.success',
+        defaultMessage: 'Data contributed to the team successfully.',
+      }),
+    );
+    void loadRows();
+  };
+
+  const loadVersions = useCallback(
+    async (datasetId: string, current: number, pageSize: number) => {
+      const res = await getAllVersions(
+        allVersionsColumnsSql,
+        tableName,
+        datasetId,
+        { current, pageSize },
+        { version: 'descend' },
+        lang,
+        dataSource,
+        parsedStateCode,
+      );
+      const list = (res?.data ?? []) as Array<Record<string, unknown>>;
+      const data: VersionListItem[] = list.map((item) => {
+        const locationValue = item.location ?? item.locationOfSupply;
+        const dataTypeValue = item.typeOfDataSet ?? item.flowType;
+        return {
+          id: String(item.id),
+          version: String(item.version),
+          name: String(item.name ?? item.shortName ?? '-'),
+          location: locationValue ? String(locationValue) : undefined,
+          referenceYear: item.referenceYear ? String(item.referenceYear) : undefined,
+          dataType: dataTypeValue ? String(dataTypeValue) : undefined,
+          modifiedAt: formatDateCell(item.modifiedAt as Date | string | undefined),
+          stateCode: typeof item.stateCode === 'number' ? item.stateCode : undefined,
+        };
+      });
+      return { data, success: res.success, total: res.total };
+    },
+    [allVersionsColumnsSql, dataSource, lang, parsedStateCode, tableName],
+  );
+
+  const tableColumns = useMemo<ColumnDef<TRow, unknown>[]>(() => {
+    const actionsCol: ColumnDef<TRow, unknown> = {
+      id: 'actions',
+      meta: {
+        widthRem: dataSource === 'my' ? 8 : 6,
+        headerClassName: 'text-right',
+      },
+      header: () => <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />,
+      cell: ({ row }) => {
+        const record = row.original;
+        const underReview = isDataUnderReview(record.stateCode);
+        const canContribute = dataSource === 'my' && !underReview && !record.teamId;
+        const viewLabel = intl.formatMessage({ id: 'pages.button.view', defaultMessage: 'View' });
+        const editLabel = intl.formatMessage({ id: 'pages.button.edit', defaultMessage: 'Edit' });
+        const moreLabel = intl.formatMessage({
+          id: 'pages.table.moreActions',
+          defaultMessage: 'More actions',
+        });
+        return (
+          <div className='flex items-center justify-end gap-0.5 whitespace-nowrap'>
+            <ActionTooltip label={viewLabel}>
+              <Button
+                variant='ghost'
+                size='icon-sm'
+                onClick={() => triggerView({ id: record.id, version: record.version })}
+                aria-label={viewLabel}
+              >
+                <Eye className='size-4' />
+              </Button>
+            </ActionTooltip>
+            {dataSource === 'my' && (
+              <ActionTooltip label={editLabel}>
+                <Button
+                  variant='ghost'
+                  size='icon-sm'
+                  disabled={underReview}
+                  onClick={() =>
+                    triggerForm({ action: 'edit', id: record.id, version: record.version })
+                  }
+                  aria-label={editLabel}
+                >
+                  <Pencil className='size-4' />
+                </Button>
+              </ActionTooltip>
+            )}
+            <DropdownMenu>
+              <ActionTooltip label={moreLabel}>
+                <DropdownMenuTrigger asChild>
+                  <Button variant='ghost' size='icon-sm' aria-label={moreLabel}>
+                    <MoreHorizontal className='size-4' />
+                  </Button>
+                </DropdownMenuTrigger>
+              </ActionTooltip>
+              <DropdownMenuContent align='end' className='w-48'>
+                {dataSource === 'my' && (
+                  <>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        triggerForm({ action: 'copy', id: record.id, version: record.version })
+                      }
+                    >
+                      <Copy className='size-4' />
+                      <FormattedMessage id='pages.button.copy' defaultMessage='Copy' />
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={!canContribute}
+                      onSelect={() => setContributeTarget(record)}
+                    >
+                      <CloudUpload className='size-4' />
+                      <FormattedMessage
+                        id='pages.button.contribute'
+                        defaultMessage='Contribute to team'
+                      />
+                    </DropdownMenuItem>
+                  </>
+                )}
+                <DropdownMenuItem
+                  onSelect={() =>
+                    setVersionsTarget({
+                      id: record.id,
+                      title: record.name || record.shortName || record.id,
+                    })
+                  }
+                >
+                  <History className='size-4' />
+                  <FormattedMessage id='pages.button.allVersion' defaultMessage='All Versions' />
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => handleExportRow(record)}>
+                  <Download className='size-4' />
+                  <FormattedMessage id='pages.button.export' defaultMessage='Export' />
+                </DropdownMenuItem>
+                {dataSource === 'my' && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      disabled={underReview}
+                      className='text-destructive focus:text-destructive'
+                      onSelect={() => setDeleteTarget(record)}
+                    >
+                      <Trash2 className='size-4' />
+                      <FormattedMessage id='pages.button.delete' defaultMessage='Delete' />
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        );
+      },
+    };
+    return normalizeDataListColumns([...columns, actionsCol], {
+      page,
+      pageSize,
+      defaultDataType: domainTitle,
+    });
+  }, [columns, dataSource, domainTitle, intl, page, pageSize, triggerForm, triggerView]);
+
+  const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
+  useEffect(() => {
+    const sync = () => setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      toast.error(
+        intl.formatMessage({
+          id: 'pages.table.fullscreenFailed',
+          defaultMessage: 'Fullscreen is unavailable in this browser.',
+        }),
+      );
+    }
+  };
+  const preferences = useCatalogPreferences(tableName);
+  const visibleColumns = useMemo(
+    () => adjustCatalogColumns(tableColumns, preferences.prefs),
+    [tableColumns, preferences.prefs],
+  );
+  const scopeMeta = SCOPE_TITLE_META[dataSource];
+  const teamDisplayName = team ? getLangText(team.json?.title, lang) : '';
+
+  const searchPlaceholder =
+    draftMode === 'smart'
+      ? intl.formatMessage({
+          id: 'pages.search.placeholder',
+          defaultMessage:
+            'AI Search: Describe the data you need in one sentence or a few keywords.',
+        })
+      : draftMode === 'reference'
+        ? intl.formatMessage({
+            id: 'pages.search.referenceLookup.placeholder',
+            defaultMessage: 'Reference Lookup: Enter a complete dataset UUID.',
+          })
+        : intl.formatMessage({
+            id: 'pages.search.keyWord',
+            defaultMessage: 'Full-text search: Enter one or more keywords.',
+          });
+
+  return (
+    <div
+      className='flex h-[calc(100dvh-5.5rem)] min-h-[30rem] flex-col gap-3'
+      data-testid={`dataset-page-${tableName}`}
+    >
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <div className='flex flex-wrap items-center gap-2'>
+          <h1 className='font-heading text-xl font-semibold tracking-tight'>{domainTitle}</h1>
+          <Badge variant='secondary'>
+            {teamDisplayName || (
+              <FormattedMessage id={scopeMeta.id} defaultMessage={scopeMeta.defaultMessage} />
+            )}
+          </Badge>
+          {domainSubtitle && <p className='text-muted-foreground text-xs'>{domainSubtitle}</p>}
+        </div>
+
+        <div className='flex flex-wrap items-center gap-2'>
+          {document.fullscreenEnabled && (
+            <Button
+              type='button'
+              className='hidden sm:inline-flex'
+              variant='outline'
+              size='icon'
+              aria-pressed={fullscreen}
+              aria-label={intl.formatMessage({
+                id: 'pages.table.fullscreen',
+                defaultMessage: 'Fullscreen',
+              })}
+              onClick={toggleFullscreen}
+            >
+              {fullscreen ? <Minimize2 /> : <Maximize2 />}
+            </Button>
+          )}
+          {headerActions}
+          {dataSource === 'my' && (
+            <>
+              <DatasetImportDialog
+                onImport={(items) => triggerForm({ action: 'create', importData: items })}
+              />
+              <Button onClick={() => triggerForm({ action: 'create' })}>
+                <Plus className='size-4' />
+                <FormattedMessage id='pages.button.create' defaultMessage='Create' />
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className='flex min-h-0 flex-1 gap-4'>
+        <div className='bg-card border-border flex min-w-0 min-h-0 flex-1 flex-col rounded-xl border p-3 shadow-xs sm:p-4'>
+          <DataTable
+            columns={visibleColumns}
+            className='min-h-0 flex-1 [&>[data-slot=table-frame]]:flex-1'
+            toolbarEnd={<CatalogDisplayOptions {...preferences} />}
+            tableLayout='fixed'
+            tableClassName={
+              preferences.prefs.compact
+                ? `${tableClassName ?? ''} [&_tbody_td]:py-1`
+                : tableClassName
+            }
+            data={rows}
+            selectedRowKeys={viewTarget ? [`${viewTarget.id}:${viewTarget.version}`] : []}
+            total={total}
+            page={page}
+            pageSize={pageSize}
+            loading={loading}
+            failed={failed}
+            pageSizeOptions={[20, 50, 100]}
+            sort={sort}
+            sortableColumns={sortableColumns}
+            onSortChange={(nextSort) => {
+              setSort(nextSort);
+              setPage(1);
+            }}
+            onPageChange={(nextPage, nextSize) => {
+              setPage(nextPage);
+              setPageSize(nextSize);
+            }}
+            searchPlaceholder={searchPlaceholder}
+            searchValue={submitted.keyword}
+            searchAddonStart={
+              <Select
+                value={draftMode}
+                onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}
+              >
+                <SelectTrigger
+                  className='h-9 w-auto min-w-[7rem] max-w-[10rem] shrink-0 2xl:max-w-[14rem]'
+                  aria-label={intl.formatMessage({
+                    id: 'pages.search.mode',
+                    defaultMessage: 'Search mode',
+                  })}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='normal'>
+                    <FormattedMessage
+                      id='pages.search.fullText'
+                      defaultMessage='Full-text search'
+                    />
+                  </SelectItem>
+                  <SelectItem value='smart'>
+                    <FormattedMessage id='pages.search.openAI' defaultMessage='AI Recommendation' />
+                  </SelectItem>
+                  <SelectItem value='reference'>
+                    <FormattedMessage
+                      id='pages.search.referenceLookup'
+                      defaultMessage='Reference Lookup'
+                    />
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            }
+            onSearch={handleSearch}
+            onRefresh={() => void loadRows()}
+            onRowClick={(row) => triggerView({ id: row.id, version: row.version })}
+            getRowId={(row) => `${row.id}:${row.version}`}
+            toolbarStart={
+              <div className='flex min-w-0 max-w-full flex-wrap items-center gap-2'>
+                <TaxonomyCascader
+                  clearRequiresConfirmation
+                  options={taxonomyOptions}
+                  value={classificationSel}
+                  onChange={(next) => {
+                    setClassificationSel(next);
+                    setPage(1);
+                  }}
+                  placeholder={intl.formatMessage({
+                    id: 'pages.table.title.classification',
+                    defaultMessage: 'Classification',
+                  })}
+                  className='w-32 2xl:w-44'
+                />
+
+                {extraFilter}
+
+                {dataSource === 'my' && (
+                  <Select
+                    value={workflowStatus}
+                    onValueChange={(val) => {
+                      setWorkflowStatus(val);
+                      setPage(1);
+                    }}
+                  >
+                    <SelectTrigger
+                      className='h-9 w-auto min-w-[8.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[16rem]'
+                      aria-label={intl.formatMessage({
+                        id: 'pages.table.filter.all.workflowStatus',
+                        defaultMessage: 'All workflow statuses',
+                      })}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {WORKFLOW_STATUS_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+            }
+          />
+        </div>
+
+        <CatalogPreview key={viewTarget && `${viewTarget.id}:${viewTarget.version}`}>
+          {' '}
+          {renderViewSheet({
+            target: viewTarget,
+            onClose: () => setViewTarget(null),
+          })}
+        </CatalogPreview>
+      </div>
+
+      {renderFormSheet({
+        state: formState,
+        onClose: () => setFormState(null),
+        onSaved: () => {
+          setFormState(null);
+          void loadRows();
+        },
+      })}
+
+      <AllVersionsSheet
+        key={versionsTarget?.id}
+        open={Boolean(versionsTarget)}
+        onOpenChange={(open) => {
+          if (!open) setVersionsTarget(null);
+        }}
+        datasetId={versionsTarget?.id ?? ''}
+        title={versionsTarget?.title}
+        defaultDataType={domainTitle}
+        loadVersions={loadVersions}
+        renderActions={(item, nextVersionHint) => (
+          <div className='flex items-center justify-end gap-1'>
+            <Button
+              variant='ghost'
+              size='xs'
+              onClick={() => {
+                setVersionsTarget(null);
+                triggerView({ id: item.id, version: item.version });
+              }}
+            >
+              <FormattedMessage id='pages.button.view' defaultMessage='View' />
+            </Button>
+            {dataSource === 'my' && (
+              <Button
+                variant='outline'
+                size='xs'
+                onClick={() => {
+                  setVersionsTarget(null);
+                  triggerForm({
+                    action: 'createVersion',
+                    id: item.id,
+                    version: item.version,
+                    newVersion: nextVersionHint,
+                  });
+                }}
+              >
+                <FormattedMessage id='pages.button.createVersion' defaultMessage='Create Version' />
+              </Button>
+            )}
+          </div>
+        )}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title={intl.formatMessage({ id: 'pages.button.delete', defaultMessage: 'Delete' })}
+        description={intl.formatMessage({
+          id: 'pages.button.delete.confirm',
+          defaultMessage: 'Are you sure you want to delete this data?',
+        })}
+        destructive
+        onConfirm={handleConfirmDelete}
+      />
+
+      <ConfirmDialog
+        open={Boolean(contributeTarget)}
+        onOpenChange={(open) => {
+          if (!open) setContributeTarget(null);
+        }}
+        title={intl.formatMessage({
+          id: 'component.contributeData.confirm',
+          defaultMessage: 'Contribute data',
+        })}
+        description={intl.formatMessage({
+          id: 'component.contributeData.confirmContent',
+          defaultMessage: 'Are you sure you want to contribute this data?',
+        })}
+        onConfirm={handleConfirmContribute}
+      />
+    </div>
+  );
+}

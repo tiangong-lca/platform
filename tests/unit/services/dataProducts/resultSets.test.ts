@@ -1,6 +1,6 @@
-const mockInvokeDataProductCommand = jest.fn();
+const mockInvokeDataProductCommand = vi.fn();
 
-jest.mock('@/services/dataProducts/api', () => ({
+vi.mock('@/services/dataProducts/api', () => ({
   invokeDataProductCommand: (...args: any[]) =>
     Reflect.apply(mockInvokeDataProductCommand, undefined, args),
 }));
@@ -20,7 +20,7 @@ const resultSet = {
 };
 
 describe('dataProducts result sets', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('uses the minimal create/list/get command surface', async () => {
     mockInvokeDataProductCommand

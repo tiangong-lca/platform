@@ -1,3 +1,4 @@
+import { getProcessWorkspace } from './process-workspace';
 import { expect, type Locator, type Page, test } from './fixtures';
 
 import { CONTENT_LANGUAGE_REGISTRY } from '../../../src/services/general/contentLanguageRegistry';
@@ -33,7 +34,7 @@ async function expectDrawerDescriptionValue(drawer: Locator, expectedValue: stri
   await expect(value).toHaveCount(1);
   await expect(value).toBeVisible();
 
-  const row = value.locator('xpath=ancestor::tr[1]');
+  const row = value.locator('xpath=ancestor::dd[1]');
   await expect(row).toHaveCount(1);
   await expect(row.getByText(expectedValue, { exact: true })).toHaveCount(1);
 }
@@ -65,7 +66,7 @@ async function gotoProcessViewReady(
   const state = page.getByTestId('process-deep-link-state');
   await expect(state).toBeAttached({ timeout: 45_000 });
   await expect(state).toHaveAttribute('data-route-mode', 'view', { timeout: 45_000 });
-  const drawer = page.locator('.tg-process-drawer:visible').filter({ has: state });
+  const drawer = getProcessWorkspace(page).filter({ has: state });
   await expect(drawer).toHaveCount(1, { timeout: 45_000 });
   await expect(drawer).toBeVisible({ timeout: 45_000 });
   await expect(state).toHaveAttribute('data-detail-ready', 'true', { timeout: 45_000 });
@@ -96,7 +97,7 @@ test('codex-e2e process renders every registry-backed content language', async (
     const scenario = resolveLocaleContentE2EScenario(getLocaleCapability(locale));
     await selectAppLocaleThroughUi(page, locale, { forceTrigger: true });
     await expect.poll(() => readStoredAppLocale(page)).toBe(locale);
-    const viewDrawer = page.locator('.tg-process-drawer:visible').filter({
+    const viewDrawer = getProcessWorkspace(page).filter({
       has: page.getByText(getLocaleMessage(locale, 'pages.process.drawer.title.view'), {
         exact: true,
       }),
@@ -108,6 +109,14 @@ test('codex-e2e process renders every registry-backed content language', async (
         exact: true,
       }),
     ).toBeVisible();
+    for (const field of MULTILINGUAL_PROCESS_FIELDS) {
+      const fieldValue = viewDrawer.getByTestId(`process-view-field-${field}`);
+      const expand = fieldValue.getByRole('button', {
+        name: getLocaleMessage(locale, 'pages.lang.showAll'),
+        exact: true,
+      });
+      if (await expand.count()) await expand.click();
+    }
     switch (scenario.status) {
       case 'native':
         for (const field of MULTILINGUAL_PROCESS_FIELDS) {
@@ -117,7 +126,7 @@ test('codex-e2e process renders every registry-backed content language', async (
             await expect(markerValue).toHaveCount(1);
             await expect(markerValue).toBeVisible();
 
-            const languageRow = markerValue.locator('xpath=ancestor::tr[1]');
+            const languageRow = markerValue.locator('xpath=ancestor::*[@data-content-language][1]');
             await expect(languageRow).toHaveCount(1);
             await expect(languageRow.getByText(nativeLabel, { exact: true })).toHaveCount(1);
             await expect(languageRow.getByText(marker, { exact: true })).toHaveCount(1);

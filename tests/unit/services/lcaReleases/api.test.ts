@@ -5,10 +5,10 @@ import {
 } from 'node:stream/web';
 import { gzipSync } from 'node:zlib';
 
-const mockAuthGetSession = jest.fn();
-const mockFunctionsInvoke = jest.fn();
+const mockAuthGetSession = vi.fn();
+const mockFunctionsInvoke = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     auth: { getSession: (...args: any[]) => mockAuthGetSession(...args) },
@@ -76,7 +76,7 @@ function setCryptoDigest(fill: number) {
     configurable: true,
     value: {
       subtle: {
-        digest: jest.fn(async () => new Uint8Array(32).fill(fill).buffer),
+        digest: vi.fn(async () => new Uint8Array(32).fill(fill).buffer),
       },
     },
   });
@@ -91,7 +91,7 @@ function restoreGlobal(
 
 describe('lcaReleases api', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockAuthGetSession.mockResolvedValue({
       data: { session: { access_token: 'access-token' } },
     });
@@ -141,7 +141,7 @@ describe('lcaReleases api', () => {
       },
     };
     mockFunctionsInvoke.mockResolvedValue({ data: { ok: true, data: projection }, error: null });
-    global.fetch = jest
+    global.fetch = vi
       .fn()
       .mockResolvedValueOnce({ ok: false, status: 403 })
       .mockResolvedValue({
@@ -186,11 +186,11 @@ describe('lcaReleases api', () => {
     );
     expect(global.fetch).toHaveBeenCalledTimes(2);
     mockFunctionsInvoke.mockResolvedValue({ data: { ok: true, data: projection }, error: null });
-    global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 500 }) as any;
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 }) as any;
     await expect(
       fetchFreshCalculationExportBlob({ ...projection, result: null }, file as any),
     ).rejects.toThrow('(500)');
-    expect(mockFunctionsInvoke.mock.lastCall[1].body.offset).toBe(0);
+    expect(mockFunctionsInvoke.mock.lastCall?.[1].body.offset).toBe(0);
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -340,7 +340,7 @@ describe('lcaReleases api', () => {
   it('downloads, verifies, and parses uncompressed NDJSON artifacts', async () => {
     const bytes = new TextEncoder().encode('{"value":1}\n\n{"value":2}\n');
     setCryptoDigest(0);
-    global.fetch = jest.fn(async () => ({
+    global.fetch = vi.fn(async () => ({
       ok: true,
       status: 200,
       arrayBuffer: async () => bytes.buffer,
@@ -371,7 +371,7 @@ describe('lcaReleases api', () => {
   it('downloads and verifies raw artifacts before exposing a browser Blob', async () => {
     const bytes = new Uint8Array([1, 2, 3, 4]);
     setCryptoDigest(3);
-    global.fetch = jest.fn(async () => ({
+    global.fetch = vi.fn(async () => ({
       ok: true,
       status: 200,
       arrayBuffer: async () => bytes.buffer,
@@ -403,7 +403,7 @@ describe('lcaReleases api', () => {
   it('fails closed before exposing an invalid raw download', async () => {
     const oneByte = new Uint8Array([1]);
     const twoBytes = new Uint8Array([1, 2]);
-    global.fetch = jest
+    global.fetch = vi
       .fn()
       .mockResolvedValueOnce({ ok: false, status: 403 })
       .mockResolvedValueOnce({
@@ -459,7 +459,7 @@ describe('lcaReleases api', () => {
         error: null,
       });
     setCryptoDigest(3);
-    global.fetch = jest
+    global.fetch = vi
       .fn()
       .mockResolvedValueOnce({ ok: false, status: 410 })
       .mockResolvedValueOnce({
@@ -525,7 +525,7 @@ describe('lcaReleases api', () => {
         error: null,
       });
     setCryptoDigest(3);
-    global.fetch = jest.fn().mockResolvedValue({
+    global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
       arrayBuffer: async () => bytes.buffer,
@@ -593,7 +593,7 @@ describe('lcaReleases api', () => {
         },
         error: null,
       });
-    global.fetch = jest.fn() as any;
+    global.fetch = vi.fn() as any;
 
     await expect(
       fetchFreshCalculationBundleDownloadBlob('package', null, expected),
@@ -642,7 +642,7 @@ describe('lcaReleases api', () => {
         error: null,
       });
     setCryptoDigest(9);
-    global.fetch = jest.fn(async () => ({
+    global.fetch = vi.fn(async () => ({
       ok: true,
       status: 200,
       arrayBuffer: async () => bytes.buffer,
@@ -667,7 +667,7 @@ describe('lcaReleases api', () => {
     restoreGlobal('DecompressionStream', NodeDecompressionStream);
     restoreGlobal('Response', StreamResponse);
     setCryptoDigest(1);
-    global.fetch = jest
+    global.fetch = vi
       .fn()
       .mockResolvedValueOnce({
         ok: true,
@@ -699,7 +699,7 @@ describe('lcaReleases api', () => {
   });
 
   it('reports download, size, hash, and browser decompression failures', async () => {
-    global.fetch = jest
+    global.fetch = vi
       .fn()
       .mockResolvedValueOnce({ ok: false, status: 410 })
       .mockResolvedValueOnce({
@@ -728,7 +728,7 @@ describe('lcaReleases api', () => {
 
     const compressed = gzipSync(Buffer.from('gzip'));
     restoreGlobal('crypto', undefined);
-    global.fetch = jest.fn(async () => ({
+    global.fetch = vi.fn(async () => ({
       ok: true,
       status: 200,
       arrayBuffer: async () =>
@@ -756,7 +756,7 @@ describe('lcaReleases api', () => {
     ).rejects.toThrow('not supported by this browser');
 
     const plain = new TextEncoder().encode('already decoded');
-    global.fetch = jest.fn(async () => ({
+    global.fetch = vi.fn(async () => ({
       ok: true,
       status: 200,
       arrayBuffer: async () => plain.buffer,

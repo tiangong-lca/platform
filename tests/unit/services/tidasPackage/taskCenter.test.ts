@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/react';
+const waitFor = vi.waitFor;
 
 const LEGACY_STORAGE_KEY = 'tg_tidas_package_task_center_v1';
 const DEFAULT_OWNER_ID = 'user-a';
@@ -6,13 +6,13 @@ const storageKeyForOwner = (ownerId: string) =>
   `${LEGACY_STORAGE_KEY}:user:${encodeURIComponent(ownerId)}`;
 const STORAGE_KEY = storageKeyForOwner(DEFAULT_OWNER_ID);
 
-const mockQueueExportTidasPackageApi = jest.fn();
-const mockQueueImportTidasPackageApi = jest.fn();
-const mockGetTidasPackageJobApi = jest.fn();
-const mockDownloadReadyTidasPackageExportApi = jest.fn();
-const mockRequestWorkerJobsApi = jest.fn();
+const mockQueueExportTidasPackageApi = vi.fn();
+const mockQueueImportTidasPackageApi = vi.fn();
+const mockGetTidasPackageJobApi = vi.fn();
+const mockDownloadReadyTidasPackageExportApi = vi.fn();
+const mockRequestWorkerJobsApi = vi.fn();
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   queueImportTidasPackageApi: (...args: any[]) => mockQueueImportTidasPackageApi(...args),
   queueExportTidasPackageApi: (...args: any[]) => mockQueueExportTidasPackageApi(...args),
   getTidasPackageJobApi: (...args: any[]) => mockGetTidasPackageJobApi(...args),
@@ -20,21 +20,18 @@ jest.mock('@/services/general/api', () => ({
     mockDownloadReadyTidasPackageExportApi(...args),
 }));
 
-jest.mock('@/services/workerJobs/api', () => ({
+vi.mock('@/services/workerJobs/api', () => ({
   __esModule: true,
   requestWorkerJobsApi: (...args: any[]) => mockRequestWorkerJobsApi(...args),
 }));
 
-function loadUnboundTaskCenterModule() {
-  let loaded: any;
-  jest.isolateModules(() => {
-    loaded = require('@/services/tidasPackage/taskCenter');
-  });
-  return loaded as typeof import('@/services/tidasPackage/taskCenter');
+async function loadUnboundTaskCenterModule() {
+  vi.resetModules();
+  return (await import('@/services/tidasPackage/taskCenter')) as typeof import('@/services/tidasPackage/taskCenter');
 }
 
-function loadTaskCenterModule(ownerId = DEFAULT_OWNER_ID) {
-  const loaded = loadUnboundTaskCenterModule();
+async function loadTaskCenterModule(ownerId = DEFAULT_OWNER_ID) {
+  const loaded = await loadUnboundTaskCenterModule();
   loaded.bindTidasPackageTaskCenterOwner(ownerId);
   return loaded;
 }
@@ -56,19 +53,19 @@ const flushPromises = async () => {
 
 describe('tidasPackage/taskCenter', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockQueueExportTidasPackageApi.mockReset();
     mockQueueImportTidasPackageApi.mockReset();
     mockGetTidasPackageJobApi.mockReset();
     mockDownloadReadyTidasPackageExportApi.mockReset();
     mockRequestWorkerJobsApi.mockReset();
     mockRequestWorkerJobsApi.mockResolvedValue({ data: [], error: null });
-    jest.useRealTimers();
+    vi.useRealTimers();
     localStorage.clear();
   });
 
   it('refreshes terminal imports atomically with stable order and backend execution timestamps', async () => {
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     await center.refreshTidasPackageTasksFromWorkerJobs();
     const createdAt = '2026-09-09T10:31:50.000Z';
     const startedAt = '2026-09-09T10:31:52.000Z';
@@ -100,7 +97,7 @@ describe('tidasPackage/taskCenter', () => {
     expect(changes).toEqual([['a', 'b']]);
 
     const snapshot = center.listTidasPackageTasks();
-    jest.useFakeTimers().setSystemTime(new Date('2026-09-10T01:33:38.000Z'));
+    vi.useFakeTimers().setSystemTime(new Date('2026-09-10T01:33:38.000Z'));
     mockRequestWorkerJobsApi.mockResolvedValue({ data: [...rows].reverse(), error: null });
     await center.refreshTidasPackageTasksFromWorkerJobs();
     expect(center.listTidasPackageTasks()).toEqual(snapshot);
@@ -121,10 +118,10 @@ describe('tidasPackage/taskCenter', () => {
     expect(saved.tasks[0]).toMatchObject({ startedAt, finishedAt });
     center.bindTidasPackageTaskCenterOwner(null);
     mockRequestWorkerJobsApi.mockResolvedValue({ data: [], error: null });
-    const restored = loadTaskCenterModule();
+    const restored = await loadTaskCenterModule();
     expect(restored.listTidasPackageTasks()[0]).toMatchObject({ startedAt, finishedAt });
     restored.bindTidasPackageTaskCenterOwner(null);
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('stays inert until an authenticated owner is bound and discards legacy global storage', async () => {
@@ -147,7 +144,7 @@ describe('tidasPackage/taskCenter', () => {
       }),
     );
 
-    const taskCenter = loadUnboundTaskCenterModule();
+    const taskCenter = await loadUnboundTaskCenterModule();
     expect(taskCenter.listTidasPackageTasks()).toEqual([]);
     expect(mockRequestWorkerJobsApi).not.toHaveBeenCalled();
 
@@ -158,7 +155,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('rejects invalid owner-bound operations and keeps unbound helpers inert', async () => {
-    const taskCenter = loadUnboundTaskCenterModule();
+    const taskCenter = await loadUnboundTaskCenterModule();
 
     expect(() => taskCenter.getTidasPackageTaskStorageKey(undefined as any)).toThrow(
       'authenticated user id',
@@ -184,7 +181,7 @@ describe('tidasPackage/taskCenter', () => {
       error: { message: 'background refresh failed' },
     });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     await flushPromises();
 
     expect(taskCenter.listTidasPackageTasks()).toEqual([]);
@@ -197,7 +194,7 @@ describe('tidasPackage/taskCenter', () => {
       .mockReturnValueOnce(firstQueue.promise)
       .mockResolvedValueOnce({ data: null, error: new Error('user-b fixture') });
 
-    const taskCenter = loadTaskCenterModule('user-a');
+    const taskCenter = await loadTaskCenterModule('user-a');
     const userATask = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     expect(JSON.parse(localStorage.getItem(storageKeyForOwner('user-a')) ?? '{}').tasks).toEqual([
       expect.objectContaining({ id: userATask.id }),
@@ -248,7 +245,7 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const taskCenter = loadTaskCenterModule('user-a');
+    const taskCenter = await loadTaskCenterModule('user-a');
     taskCenter.bindTidasPackageTaskCenterOwner('user-b');
     await waitFor(() => {
       expect(taskCenter.listTidasPackageTasks()).toEqual([
@@ -287,7 +284,7 @@ describe('tidasPackage/taskCenter', () => {
     });
     mockGetTidasPackageJobApi.mockReturnValueOnce(userAPoll.promise);
 
-    const taskCenter = loadTaskCenterModule('user-a');
+    const taskCenter = await loadTaskCenterModule('user-a');
     taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     await waitFor(() => expect(mockGetTidasPackageJobApi).toHaveBeenCalledTimes(1));
 
@@ -309,7 +306,7 @@ describe('tidasPackage/taskCenter', () => {
   it.each([null, 'user-b'])(
     'does not enqueue if a local subscriber invalidates export intent (%s)',
     async (owner) => {
-      const center = loadTaskCenterModule('user-a');
+      const center = await loadTaskCenterModule('user-a');
       const unsubscribe = center.subscribeTidasPackageTasks(() => {
         unsubscribe();
         center.bindTidasPackageTaskCenterOwner(owner);
@@ -325,7 +322,7 @@ describe('tidasPackage/taskCenter', () => {
     const queue = createDeferred<any>();
     mockQueueExportTidasPackageApi.mockReturnValueOnce(queue.promise);
 
-    const taskCenter = loadTaskCenterModule('user-a');
+    const taskCenter = await loadTaskCenterModule('user-a');
     taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     const guard = mockQueueExportTidasPackageApi.mock.calls[0][1].taskSession;
     expect(guard.ownerId).toBe('user-a');
@@ -340,7 +337,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('stops polling after an owner switch or local task removal', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi
       .mockResolvedValueOnce({
         data: {
@@ -373,17 +370,17 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const taskCenter = loadTaskCenterModule('user-a');
+    const taskCenter = await loadTaskCenterModule('user-a');
     taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     await flushPromises();
     taskCenter.bindTidasPackageTaskCenterOwner('user-b');
-    await jest.advanceTimersByTimeAsync(1600);
+    await vi.advanceTimersByTimeAsync(1600);
     expect(taskCenter.listTidasPackageTasks()).toEqual([]);
 
     const removed = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     await flushPromises();
     taskCenter.removeTidasPackageTask(removed.id);
-    await jest.advanceTimersByTimeAsync(1600);
+    await vi.advanceTimersByTimeAsync(1600);
     expect(taskCenter.listTidasPackageTasks()).toEqual([]);
   });
 
@@ -465,7 +462,7 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     await waitFor(() => {
       expect(taskCenter.listTidasPackageTasks().find((item) => item.id === 'same-id')?.state).toBe(
         'completed',
@@ -483,10 +480,10 @@ describe('tidasPackage/taskCenter', () => {
       STORAGE_KEY,
       JSON.stringify({ version: 999, savedAt: new Date().toISOString() }),
     );
-    loadTaskCenterModule();
+    await loadTaskCenterModule();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
 
-    jest.resetModules();
+    vi.resetModules();
     mockGetTidasPackageJobApi.mockReset();
     localStorage.setItem(
       STORAGE_KEY,
@@ -497,23 +494,23 @@ describe('tidasPackage/taskCenter', () => {
       }),
     );
 
-    loadTaskCenterModule();
+    await loadTaskCenterModule();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
-  it('handles malformed storage payloads, parse errors, and non-browser storage guards', () => {
+  it('handles malformed storage payloads, parse errors, and non-browser storage guards', async () => {
     localStorage.setItem(STORAGE_KEY, '{bad-json');
-    const parseErrorModule = loadTaskCenterModule();
+    const parseErrorModule = await loadTaskCenterModule();
     expect(parseErrorModule.listTidasPackageTasks()).toEqual([]);
 
-    jest.resetModules();
+    vi.resetModules();
     const localStorageDescriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
     Object.defineProperty(window, 'localStorage', {
       configurable: true,
       value: undefined,
     });
     try {
-      const noWindowModule = loadTaskCenterModule();
+      const noWindowModule = await loadTaskCenterModule();
       noWindowModule.submitTidasPackageExportTask({ scope: 'current_user' });
       expect(noWindowModule.listTidasPackageTasks()).toHaveLength(1);
     } finally {
@@ -525,7 +522,7 @@ describe('tidasPackage/taskCenter', () => {
     }
   });
 
-  it('normalizes storage fallbacks for non-array tasks, invalid savedAt, missing sequence, and non-string scope', () => {
+  it('normalizes storage fallbacks for non-array tasks, invalid savedAt, missing sequence, and non-string scope', async () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -537,11 +534,11 @@ describe('tidasPackage/taskCenter', () => {
       }),
     );
 
-    const emptyModule = loadTaskCenterModule();
+    const emptyModule = await loadTaskCenterModule();
     expect(emptyModule.listTidasPackageTasks()).toEqual([]);
 
-    jest.resetModules();
-    jest.useFakeTimers().setSystemTime(new Date('2026-03-21T10:00:00.000Z'));
+    vi.resetModules();
+    vi.useFakeTimers().setSystemTime(new Date('2026-03-21T10:00:00.000Z'));
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -573,7 +570,7 @@ describe('tidasPackage/taskCenter', () => {
       }),
     );
 
-    const normalizedModule = loadTaskCenterModule();
+    const normalizedModule = await loadTaskCenterModule();
     expect(normalizedModule.listTidasPackageTasks()).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -595,7 +592,7 @@ describe('tidasPackage/taskCenter', () => {
     );
   });
 
-  it('restores string scopes when savedAt is missing from storage', () => {
+  it('restores string scopes when savedAt is missing from storage', async () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -615,7 +612,7 @@ describe('tidasPackage/taskCenter', () => {
       }),
     );
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     expect(taskCenter.listTidasPackageTasks()).toEqual([
       expect.objectContaining({
         id: 'scoped-task',
@@ -660,7 +657,7 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     await taskCenter.refreshTidasPackageTasksFromWorkerJobs();
 
     expect(mockRequestWorkerJobsApi).toHaveBeenCalledWith({
@@ -718,7 +715,7 @@ describe('tidasPackage/taskCenter', () => {
     });
     mockGetTidasPackageJobApi.mockReturnValue(pendingPoll.promise);
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const first = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     const second = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
 
@@ -774,7 +771,7 @@ describe('tidasPackage/taskCenter', () => {
     });
     mockGetTidasPackageJobApi.mockRejectedValue(new Error('coalesced poll rejected'));
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
 
     await waitFor(() => {
@@ -845,7 +842,7 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     expect(taskCenter.listTidasPackageTasks()).toHaveLength(1);
 
     await waitFor(() => {
@@ -924,7 +921,7 @@ describe('tidasPackage/taskCenter', () => {
       }),
     );
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     expect(taskCenter.listTidasPackageTasks()).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -1077,7 +1074,7 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     await taskCenter.refreshTidasPackageTasksFromWorkerJobs();
     const tasks = taskCenter.listTidasPackageTasks();
 
@@ -1136,7 +1133,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('surfaces worker_jobs refresh API errors with explicit and fallback messages', async () => {
-    const explicitModule = loadTaskCenterModule();
+    const explicitModule = await loadTaskCenterModule();
     await explicitModule.refreshTidasPackageTasksFromWorkerJobs();
     mockRequestWorkerJobsApi.mockResolvedValueOnce({
       data: null,
@@ -1146,7 +1143,7 @@ describe('tidasPackage/taskCenter', () => {
       'package api down',
     );
 
-    const fallbackModule = loadTaskCenterModule();
+    const fallbackModule = await loadTaskCenterModule();
     await fallbackModule.refreshTidasPackageTasksFromWorkerJobs();
     mockRequestWorkerJobsApi.mockResolvedValueOnce({ data: null, error: {} });
     await expect(fallbackModule.refreshTidasPackageTasksFromWorkerJobs()).rejects.toThrow(
@@ -1198,7 +1195,7 @@ describe('tidasPackage/taskCenter', () => {
         error: null,
       });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const refreshed = await taskCenter.refreshTidasPackageTasksFromWorkerJobs();
 
     expect(refreshed).toEqual([
@@ -1213,7 +1210,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('submits queued export tasks and handles collect_refs progress before completion', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi.mockResolvedValue({
       data: {
         ok: true,
@@ -1265,7 +1262,7 @@ describe('tidasPackage/taskCenter', () => {
         error: null,
       });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const task = taskCenter.submitTidasPackageExportTask({
       scope: 'open_data',
       roots: [{ table: 'flows', id: 'flow-1', version: '01.00.000' }],
@@ -1274,7 +1271,7 @@ describe('tidasPackage/taskCenter', () => {
     await flushPromises();
     expect(taskCenter.listTidasPackageTasks()[0].message).toContain('Collecting refs (1/3)');
 
-    await jest.advanceTimersByTimeAsync(3200);
+    await vi.advanceTimersByTimeAsync(3200);
     await waitFor(() => {
       const updated = taskCenter.listTidasPackageTasks().find((item) => item.id === task.id);
       expect(updated?.state).toBe('completed');
@@ -1283,7 +1280,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('handles cache-hit flow, transient poll failures, and eventual completion', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi.mockResolvedValue({
       data: {
         ok: true,
@@ -1311,14 +1308,14 @@ describe('tidasPackage/taskCenter', () => {
         error: null,
       });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const task = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     await flushPromises();
 
     let current = taskCenter.listTidasPackageTasks().find((item) => item.id === task.id)!;
     expect(current.message).toContain('retrying (1/5)');
 
-    await jest.advanceTimersByTimeAsync(1600);
+    await vi.advanceTimersByTimeAsync(1600);
     await waitFor(() => {
       current = taskCenter.listTidasPackageTasks().find((item) => item.id === task.id)!;
       expect(current.state).toBe('completed');
@@ -1328,7 +1325,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('fails the task after repeated poll errors and preserves failed metadata precedence', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi.mockResolvedValue({
       data: {
         ok: true,
@@ -1346,12 +1343,12 @@ describe('tidasPackage/taskCenter', () => {
       });
     }
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const task = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
 
     for (let index = 0; index < 5; index += 1) {
       await flushPromises();
-      await jest.advanceTimersByTimeAsync(1600);
+      await vi.advanceTimersByTimeAsync(1600);
     }
 
     await waitFor(() => {
@@ -1367,7 +1364,7 @@ describe('tidasPackage/taskCenter', () => {
       error: new Error('queue failed'),
     });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const queueFailedTask = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     await waitFor(() => {
       const failed = taskCenter
@@ -1377,8 +1374,8 @@ describe('tidasPackage/taskCenter', () => {
       expect(failed.error).toBe('queue failed');
     });
 
-    jest.resetModules();
-    jest.useFakeTimers();
+    vi.resetModules();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi.mockResolvedValue({
       data: {
         ok: true,
@@ -1400,11 +1397,11 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const nowSpy = jest.spyOn(Date, 'now');
+    const nowSpy = vi.spyOn(Date, 'now');
     const sequence = [100, 100, 100, 8_000_000_000];
     nowSpy.mockImplementation(() => sequence.shift() ?? 8_000_000_000);
 
-    const timeoutModule = loadTaskCenterModule();
+    const timeoutModule = await loadTaskCenterModule();
     const timeoutTask = timeoutModule.submitTidasPackageExportTask({ scope: 'current_user' });
     await flushPromises();
 
@@ -1419,7 +1416,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('uses fallback messages for invalid queue responses and terminal poll failures without error payloads', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi
       .mockResolvedValueOnce({
         data: { ok: false },
@@ -1441,7 +1438,7 @@ describe('tidasPackage/taskCenter', () => {
       });
     }
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const invalidQueueTask = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     const retryFallbackTask = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
 
@@ -1454,7 +1451,7 @@ describe('tidasPackage/taskCenter', () => {
 
     for (let index = 0; index < 5; index += 1) {
       await flushPromises();
-      await jest.advanceTimersByTimeAsync(1600);
+      await vi.advanceTimersByTimeAsync(1600);
     }
 
     await waitFor(() => {
@@ -1467,7 +1464,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('normalizes oversized upload failures reported by the export job', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi.mockResolvedValue({
       data: {
         ok: true,
@@ -1492,7 +1489,7 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const task = taskCenter.submitTidasPackageExportTask({ scope: 'open_data' });
 
     await waitFor(() => {
@@ -1505,7 +1502,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('normalizes oversized upload failures when they are only present in diagnostics.message', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi.mockResolvedValue({
       data: {
         ok: true,
@@ -1530,7 +1527,7 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const task = taskCenter.submitTidasPackageExportTask({ scope: 'open_data' });
 
     await waitFor(() => {
@@ -1543,7 +1540,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('covers additional polling branches for stale/finalize/submitting message paths', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi.mockResolvedValue({
       data: {
         ok: true,
@@ -1586,22 +1583,22 @@ describe('tidasPackage/taskCenter', () => {
         error: null,
       });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const task = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     await flushPromises();
     expect(taskCenter.listTidasPackageTasks()[0].message).toMatch(
       /Materializing ZIP package|Collecting related datasets/,
     );
 
-    await jest.advanceTimersByTimeAsync(1600);
+    await vi.advanceTimersByTimeAsync(1600);
     expect(taskCenter.listTidasPackageTasks()[0].message).toMatch(
       /Collecting related datasets|Export task running/,
     );
 
-    await jest.advanceTimersByTimeAsync(1600);
+    await vi.advanceTimersByTimeAsync(1600);
     expect(taskCenter.listTidasPackageTasks()[0].message).toContain('Export task running');
 
-    await jest.advanceTimersByTimeAsync(1600);
+    await vi.advanceTimersByTimeAsync(1600);
     await waitFor(() => {
       const failed = taskCenter.listTidasPackageTasks().find((item) => item.id === task.id)!;
       expect(failed.state).toBe('failed');
@@ -1610,7 +1607,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('keeps diagnostic messages when finalize_zip includes explicit text', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi.mockResolvedValue({
       data: {
         ok: true,
@@ -1643,14 +1640,14 @@ describe('tidasPackage/taskCenter', () => {
         error: null,
       });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     await flushPromises();
     expect(taskCenter.listTidasPackageTasks()[0].message).toBe('custom status');
   });
 
   it('prefers request-cache errors and generic failed messages when applying failed job results', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockQueueExportTidasPackageApi
       .mockResolvedValueOnce({
         data: {
@@ -1697,7 +1694,7 @@ describe('tidasPackage/taskCenter', () => {
         error: null,
       });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const requestCacheTask = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     const genericFailedTask = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
 
@@ -1730,7 +1727,7 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const task = taskCenter.submitTidasPackageExportTask({ scope: 'current_user' });
     taskCenter.removeTidasPackageTask(task.id);
     resolveQueue({
@@ -1801,8 +1798,8 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const taskCenter = loadTaskCenterModule();
-    const listener = jest.fn();
+    const taskCenter = await loadTaskCenterModule();
+    const listener = vi.fn();
     const unsubscribe = taskCenter.subscribeTidasPackageTasks(listener);
 
     mockDownloadReadyTidasPackageExportApi.mockResolvedValueOnce({
@@ -1870,7 +1867,7 @@ describe('tidasPackage/taskCenter', () => {
     );
     mockDownloadReadyTidasPackageExportApi.mockReturnValueOnce(download.promise);
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     const pending = taskCenter.downloadTidasPackageExportTask('stale-download-task');
     taskCenter.bindTidasPackageTaskCenterOwner('user-b');
     download.resolve({
@@ -1905,7 +1902,7 @@ describe('tidasPackage/taskCenter', () => {
       }),
     );
 
-    const taskCenter = loadTaskCenterModule();
+    const taskCenter = await loadTaskCenterModule();
     mockDownloadReadyTidasPackageExportApi.mockResolvedValueOnce({
       data: { ok: true, filename: 'downloaded.zip', job_id: 'job-download-no-name' },
       error: null,
@@ -1922,7 +1919,7 @@ describe('tidasPackage/taskCenter', () => {
     );
   });
   it('rejects import without an owner and propagates admission failure', async () => {
-    const center = loadUnboundTaskCenterModule();
+    const center = await loadUnboundTaskCenterModule();
     await expect(center.submitTidasPackageImportTask(new File(['zip'], 'a.zip'))).rejects.toThrow(
       'authenticated',
     );
@@ -1941,7 +1938,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('drops an admission response after the user switches accounts', async () => {
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     const pending = createDeferred<any>();
     mockQueueImportTidasPackageApi.mockReturnValueOnce(pending.promise);
     const submit = center.submitTidasPackageImportTask(new File(['zip'], 'a.zip'));
@@ -1954,7 +1951,7 @@ describe('tidasPackage/taskCenter', () => {
   it.each(['error', 'rejection'])(
     'drops an import admission %s after the owner changes',
     async (outcome) => {
-      const center = loadTaskCenterModule('user-a');
+      const center = await loadTaskCenterModule('user-a');
       const pending = createDeferred<any>();
       mockQueueImportTidasPackageApi.mockReturnValueOnce(pending.promise);
       const submit = center.submitTidasPackageImportTask(new File(['zip'], 'a.zip'));
@@ -1971,7 +1968,7 @@ describe('tidasPackage/taskCenter', () => {
   );
 
   it('exposes the admitted owner generation and preserves current-owner import rejection', async () => {
-    const center = loadUnboundTaskCenterModule();
+    const center = await loadUnboundTaskCenterModule();
     expect(center.getTidasPackageTaskGeneration()).toBeNull();
     expect(center.getTidasPackageTaskOwnerId()).toBeNull();
     center.bindTidasPackageTaskCenterOwner('user-a');
@@ -1983,7 +1980,7 @@ describe('tidasPackage/taskCenter', () => {
     );
   });
 
-  it('restores validated partial outcome and rejects invalid persisted counts', () => {
+  it('restores validated partial outcome and rejects invalid persisted counts', async () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -2009,7 +2006,7 @@ describe('tidasPackage/taskCenter', () => {
         ],
       }),
     );
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     expect(center.listTidasPackageTasks()[0].importSummary).toEqual({ imported_count: 2 });
     expect(center.listTidasPackageTasks()[0].importOutcome).toBe('partial');
   });
@@ -2024,7 +2021,7 @@ describe('tidasPackage/taskCenter', () => {
     result: { importResult: result },
   });
   const enqueueImport = async (
-    center: ReturnType<typeof loadTaskCenterModule>,
+    center: Awaited<ReturnType<typeof loadTaskCenterModule>>,
     callback?: () => void,
   ) => {
     mockQueueImportTidasPackageApi.mockResolvedValue({
@@ -2043,7 +2040,7 @@ describe('tidasPackage/taskCenter', () => {
   ])(
     'maps list outcome %s with %s unimported records',
     async (outcome, notImported, state, projected) => {
-      const center = loadTaskCenterModule();
+      const center = await loadTaskCenterModule();
       await center.refreshTidasPackageTasksFromWorkerJobs();
       await enqueueImport(center);
       mockRequestWorkerJobsApi.mockResolvedValue({
@@ -2078,7 +2075,7 @@ describe('tidasPackage/taskCenter', () => {
       expect(mockGetTidasPackageJobApi).not.toHaveBeenCalled();
       center.bindTidasPackageTaskCenterOwner(null);
       mockRequestWorkerJobsApi.mockResolvedValue({ data: [], error: null });
-      const restored = loadTaskCenterModule();
+      const restored = await loadTaskCenterModule();
       expect(restored.listTidasPackageTasks()[0]).toMatchObject({
         importReportAvailable: true,
         importDetailsAvailable: false,
@@ -2089,7 +2086,7 @@ describe('tidasPackage/taskCenter', () => {
   it.each([0, 2])(
     'completes rootless whole-package imports with %s inserted records',
     async (inserted) => {
-      const center = loadTaskCenterModule();
+      const center = await loadTaskCenterModule();
       await center.refreshTidasPackageTasksFromWorkerJobs();
       await enqueueImport(center);
       mockRequestWorkerJobsApi.mockResolvedValue({
@@ -2120,11 +2117,11 @@ describe('tidasPackage/taskCenter', () => {
   );
 
   it('has no import polling or timeout and retains state across list errors and reload', async () => {
-    jest.useFakeTimers();
-    const center = loadTaskCenterModule();
+    vi.useFakeTimers();
+    const center = await loadTaskCenterModule();
     await center.refreshTidasPackageTasksFromWorkerJobs();
     await enqueueImport(center);
-    await jest.advanceTimersByTimeAsync(3 * 60 * 60 * 1000);
+    await vi.advanceTimersByTimeAsync(3 * 60 * 60 * 1000);
     expect(mockGetTidasPackageJobApi).not.toHaveBeenCalled();
     mockRequestWorkerJobsApi.mockResolvedValue({ data: null, error: new Error('offline') });
     await expect(center.refreshTidasPackageTasksFromWorkerJobs()).rejects.toThrow('offline');
@@ -2134,21 +2131,21 @@ describe('tidasPackage/taskCenter', () => {
       data: [importRow({ outcome: 'success', summary: { imported_count: 2 } })],
       error: null,
     });
-    const event = jest.fn();
+    const event = vi.fn();
     window.addEventListener('tidas-package-imported', event);
-    const restored = loadTaskCenterModule();
+    const restored = await loadTaskCenterModule();
     await restored.refreshTidasPackageTasksFromWorkerJobs();
     await restored.refreshTidasPackageTasksFromWorkerJobs();
     expect(event).toHaveBeenCalledTimes(1);
     expect(mockGetTidasPackageJobApi).not.toHaveBeenCalled();
     window.removeEventListener('tidas-package-imported', event);
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it.each([0, 2])('notifies exactly once for newly inserted records (%s)', async (count) => {
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     await center.refreshTidasPackageTasksFromWorkerJobs();
-    const callback = jest.fn();
+    const callback = vi.fn();
     await enqueueImport(center, callback);
     mockRequestWorkerJobsApi.mockResolvedValue({
       data: [importRow({ outcome: 'success', summary: { imported_count: count } })],
@@ -2160,9 +2157,9 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('ignores in-flight results and callbacks after changing owners', async () => {
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     await center.refreshTidasPackageTasksFromWorkerJobs();
-    const callback = jest.fn();
+    const callback = vi.fn();
     await enqueueImport(center, callback);
     const pending = createDeferred<any>();
     mockRequestWorkerJobsApi.mockReturnValueOnce(pending.promise);
@@ -2178,7 +2175,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('contains consumer callback errors and refreshes records retained after interruption', async () => {
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     await center.refreshTidasPackageTasksFromWorkerJobs();
     await enqueueImport(center, () => {
       throw new Error('consumer failed');
@@ -2191,7 +2188,7 @@ describe('tidasPackage/taskCenter', () => {
     expect(center.listTidasPackageTasks()[0].state).toBe('failed');
   });
   it('recovers a terminal v2 import result once from report artifact metadata', async () => {
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     await center.refreshTidasPackageTasksFromWorkerJobs();
     await enqueueImport(center);
     mockGetTidasPackageJobApi.mockResolvedValue({
@@ -2262,7 +2259,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('fails a terminal import whose result remains unavailable without polling it again', async () => {
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     await center.refreshTidasPackageTasksFromWorkerJobs();
     await enqueueImport(center);
     mockGetTidasPackageJobApi.mockResolvedValue({ data: null, error: new Error('unavailable') });
@@ -2278,7 +2275,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('fails a recovered terminal import whose report metadata omits the outcome', async () => {
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     await center.refreshTidasPackageTasksFromWorkerJobs();
     await enqueueImport(center);
     mockGetTidasPackageJobApi.mockResolvedValue({
@@ -2318,7 +2315,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('maps a recovered no-success report to a failed terminal task', async () => {
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     await center.refreshTidasPackageTasksFromWorkerJobs();
     await enqueueImport(center);
     mockGetTidasPackageJobApi.mockResolvedValue({
@@ -2415,7 +2412,7 @@ describe('tidasPackage/taskCenter', () => {
       error: null,
     });
 
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     await waitFor(() =>
       expect(center.listTidasPackageTasks()[0]).toMatchObject({
         state: 'completed',
@@ -2466,7 +2463,7 @@ describe('tidasPackage/taskCenter', () => {
     const detail = createDeferred<any>();
     mockGetTidasPackageJobApi.mockReturnValue(detail.promise);
 
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     const refresh = center.refreshTidasPackageTasksFromWorkerJobs();
     await flushPromises();
     mockRequestWorkerJobsApi.mockResolvedValue({ data: [], error: null });
@@ -2477,7 +2474,7 @@ describe('tidasPackage/taskCenter', () => {
   });
 
   it('handles recovered imports with no domain job id and no inserted count', async () => {
-    const center = loadTaskCenterModule();
+    const center = await loadTaskCenterModule();
     await center.refreshTidasPackageTasksFromWorkerJobs();
     const row = { ...importRow({}, 'running'), subjectId: undefined };
     mockRequestWorkerJobsApi.mockResolvedValue({ data: [row], error: null });
@@ -2495,9 +2492,9 @@ describe('tidasPackage/taskCenter', () => {
   it.each(['subscriber', 'event'])(
     'stops old-owner notifications after %s changes the owner',
     async (mode) => {
-      const center = loadTaskCenterModule();
+      const center = await loadTaskCenterModule();
       await center.refreshTidasPackageTasksFromWorkerJobs();
-      const callback = jest.fn();
+      const callback = vi.fn();
       await enqueueImport(center, callback);
       const switchOwner = () => {
         mockRequestWorkerJobsApi.mockResolvedValue({ data: [], error: null });

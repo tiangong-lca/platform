@@ -87,3 +87,6 @@ docker/.env.deploy.local
 
 # Synthetic dataset-list browser proof and local server receipts
 /.local/dataset-list-unification/
+
+# Generated brand tokens
+src/styles/brand.generated.css

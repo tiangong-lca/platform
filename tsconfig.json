@@ -1,27 +1,48 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
+    "target": "ES2022",
     "module": "esnext",
     "moduleResolution": "bundler",
-    "importHelpers": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "esModuleInterop": true,
     "sourceMap": true,
     "skipLibCheck": true,
-    "experimentalDecorators": true,
     "strict": true,
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
-    "types": ["node", "jest"],
+    "noEmit": true,
+    "types": ["node", "vitest/globals", "vite/client"],
     "paths": {
       "@/*": ["./src/*"],
-      "@@/*": ["./src/.umi/*"],
-      "@@test/*": ["./src/.umi-test/*"],
+      "@/tests/*": ["./tests/*"],
       "@tiangong-lca/tidas-sdk/core": ["./node_modules/@tiangong-lca/tidas-sdk/dist/core"],
       "@tiangong-lca/tidas-sdk/types": ["./node_modules/@tiangong-lca/tidas-sdk/dist/types"]
     },
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["./**/*.d.ts", "./**/*.ts", "./**/*.tsx"],
-  "exclude": ["docker", "supabase/functions"]
+  "include": [
+    "./vite.config.mts",
+    "./vitest.config.mts",
+    "./vitest.data-workflows.config.mts",
+    "./vitest.setup.ts",
+    "./config/**/*.ts",
+    "./src/**/*.d.ts",
+    "./src/**/*.ts",
+    "./src/**/*.tsx",
+    "./tests/**/*.ts",
+    "./tests/**/*.tsx",
+    "./types/**/*.d.ts"
+  ],
+  "exclude": [
+    "docker",
+    "supabase/functions",
+    "electron",
+    "dist",
+    "dist-edgeone",
+    "dist-study-report",
+    "vendor",
+    "tests/e2e",
+    "tests/browser",
+    "tests/qualification"
+  ]
 }

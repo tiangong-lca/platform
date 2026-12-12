@@ -628,7 +628,7 @@ jobs:
           const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'));
           if (process.env.APP_BRAND !== 'atlas' || manifest.name !== 'ATLAS') throw new Error('Built artifact is not Atlas');
           const html = fs.readFileSync('dist/index.html', 'utf8');
-          const entries = [...html.matchAll(/src=["']\/?(umi\.[a-zA-Z0-9]+\.js)["']/g)].map(match => match[1]);
+          const entries = [...html.matchAll(/src=["']\/?(assets\/index-[^"']+\.js)["']/g)].map(match => match[1]);
           if (entries.length !== 1) throw new Error('Expected exactly one built application entry');
           const entry = entries[0];
           const entrySha256 = crypto.createHash('sha256').update(fs.readFileSync(path.join('dist', entry))).digest('hex');

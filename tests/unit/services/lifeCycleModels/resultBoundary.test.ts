@@ -1,7 +1,8 @@
+import type { Mock } from 'vitest';
 import { classifyResultBoundary } from '@/services/lifeCycleModels/resultBoundary';
 import { publicEntity } from '@/services/supabase/public';
 
-jest.mock('@/services/supabase/public', () => ({ publicEntity: jest.fn() }));
+vi.mock('@/services/supabase/public', () => ({ publicEntity: vi.fn() }));
 const exchange = (flowId: string, version: string, quantitativeReference = false) => ({
   flowId,
   quantitativeReference,
@@ -16,9 +17,9 @@ const exchange = (flowId: string, version: string, quantitativeReference = false
   },
 });
 const mockFlowTypes = (data: { id: string; typeOfDataSet: string }[]) => {
-  const lookup = jest.fn().mockResolvedValue({ data, error: null });
-  const eq = jest.fn().mockReturnValue({ in: lookup });
-  (publicEntity as jest.Mock).mockReturnValue({ select: () => ({ eq }) });
+  const lookup = vi.fn().mockResolvedValue({ data, error: null });
+  const eq = vi.fn().mockReturnValue({ in: lookup });
+  (publicEntity as Mock).mockReturnValue({ select: () => ({ eq }) });
   return { eq, lookup };
 };
 it.each(['Product flow', 'Waste flow'])(

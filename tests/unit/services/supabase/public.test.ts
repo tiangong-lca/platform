@@ -1,10 +1,10 @@
 import { PUBLIC_ENTITY_TABLES, publicEntity } from '@/services/supabase/public';
 
-const mockSchema = jest.fn();
-const mockFrom = jest.fn();
-const { supabase: mockSupabase } = jest.requireMock('@/services/supabase');
+const mockSchema = vi.fn();
+const mockFrom = vi.fn();
+const { supabase: mockSupabase } = await vi.importMock<any>('@/services/supabase');
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     schema: (...args: unknown[]) => mockSchema(...args),
   },
@@ -12,7 +12,7 @@ jest.mock('@/services/supabase', () => ({
 
 describe('public entity schema boundary', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockSchema.mockReturnValue({ from: mockFrom });
   });
 

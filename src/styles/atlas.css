@@ -1,0 +1,73 @@
+/* ATLAS brand presentation aligned with web-portal. Scoped strictly to data-site="atlas". */
+:root[data-site='atlas'] {
+  --atlas-navy: #061629;
+  --atlas-gold: #e8bc47;
+  --atlas-paper: #f7f5ef;
+  --atlas-display: Georgia, 'Songti SC', 'Noto Serif SC', 'STSong', 'Source Han Serif SC', serif;
+  --background: #f7f5ef;
+  --foreground: #14283c;
+  --card: #fffefa;
+  --card-foreground: #14283c;
+  --popover: #fffefa;
+  --popover-foreground: #14283c;
+  --muted: #ece9e0;
+  --muted-foreground: #59636b;
+  --secondary: #eae7dd;
+  --secondary-foreground: #14283c;
+  --accent: #eae7dd;
+  --accent-foreground: #14283c;
+  --border: #d3d4ce;
+  --input: #a9afa9;
+  --radius: 0.125rem;
+  --sidebar: #eeede6;
+  --sidebar-foreground: #14283c;
+  --sidebar-accent: #e4e1d6;
+  --sidebar-accent-foreground: #14283c;
+  --sidebar-border: #d3d4ce;
+}
+
+:root[data-site='atlas'].dark {
+  --background: #081a2b;
+  --foreground: #f0eee6;
+  --card: #102337;
+  --card-foreground: #f0eee6;
+  --popover: #102337;
+  --popover-foreground: #f0eee6;
+  --muted: #172b3d;
+  --muted-foreground: #adb9c1;
+  --secondary: #20354a;
+  --secondary-foreground: #f0eee6;
+  --muted: #20354a;
+  --accent: #20354a;
+  --accent-foreground: #f0eee6;
+  --border: #354454;
+  --input: #526477;
+  --sidebar: #102337;
+  --sidebar-foreground: #f0eee6;
+  --sidebar-accent: #1a3047;
+  --sidebar-accent-foreground: #f0eee6;
+  --sidebar-border: #354454;
+}
+
+:root[data-site='atlas'] .app-shell-header {
+  background: var(--atlas-navy);
+  color: #f7f5ef;
+  border-bottom-color: #354454;
+  --foreground: #f7f5ef;
+  --muted-foreground: #bec6cd;
+  --muted: #20354a;
+  --accent: #20354a;
+  --accent-foreground: #ffffff;
+  --border: #354454;
+  --ring: var(--atlas-gold);
+}
+
+:root[data-site='atlas'] .atlas-display-heading {
+  font-family: var(--atlas-display);
+  letter-spacing: -0.025em;
+}
+
+/* The warm-gold focus indicator must remain visible on both paper and navy. */
+:root[data-site='atlas'] :is(button, a, input, textarea, [role='combobox']):focus-visible {
+  --tw-ring-color: var(--ring);
+}

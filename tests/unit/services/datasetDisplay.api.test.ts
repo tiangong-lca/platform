@@ -4,23 +4,24 @@ import {
   setDatasetDisplay,
   DATASET_KINDS,
 } from '@/services/datasetDisplay/api';
-const mockRpc = jest.fn(),
-  mockInvoke = jest.fn(),
-  mockGetSession = jest.fn();
-jest.mock('@/services/supabase', () => ({
+import { getCachedLocationData } from '@/services/locations/cache';
+const mockRpc = vi.fn(),
+  mockInvoke = vi.fn(),
+  mockGetSession = vi.fn();
+vi.mock('@/services/supabase', () => ({
   supabase: {
     rpc: (...a: any[]) => mockRpc(...a),
     auth: { getSession: () => mockGetSession() },
     functions: { invoke: (...a: any[]) => mockInvoke(...a) },
   },
 }));
-jest.mock('@/services/processes/util', () => ({
+vi.mock('@/services/processes/util', () => ({
   genProcessName: (name: any) => name.baseName ?? '-',
 }));
-jest.mock('@/services/flows/util', () => ({
+vi.mock('@/services/flows/util', () => ({
   genFlowName: (name: any) => name.baseName ?? undefined,
 }));
-jest.mock('@/services/general/util', () => ({ getLangText: (name: any) => name?.text ?? '-' }));
+vi.mock('@/services/general/util', () => ({ getLangText: (name: any) => name?.text ?? '-' }));
 const item = {
   datasetKind: 'process' as const,
   id: '11111111-1111-4111-8111-111111111111',
@@ -43,7 +44,7 @@ const result = {
 };
 describe('datasetDisplay transport and exact identities', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockGetSession.mockResolvedValue({ data: { session: { access_token: 'actor' } }, error: null });
   });
   it('localizes returned location metadata and preserves unknown codes and source years', async () => {
@@ -75,9 +76,7 @@ describe('datasetDisplay transport and exact identities', () => {
         typeOfDataSet: 'Product flow',
       }),
     ]);
-    expect(
-      jest.requireMock('@/services/locations/cache').getCachedLocationData,
-    ).toHaveBeenCalledWith('en', ['CN', 'UNKNOWN']);
+    expect(getCachedLocationData).toHaveBeenCalledWith('en', ['CN', 'UNKNOWN']);
   });
   it('keeps kind and version in the key', () => {
     expect(datasetDisplayKey(item)).toBe(`process:${item.id}:01.00.000`);
@@ -219,6 +218,6 @@ describe('datasetDisplay transport and exact identities', () => {
   });
 });
 
-jest.mock('@/services/locations/cache', () => ({
-  getCachedLocationData: jest.fn(async () => [{ '@value': 'CN', '#text': 'China' }]),
+vi.mock('@/services/locations/cache', () => ({
+  getCachedLocationData: vi.fn(async () => [{ '@value': 'CN', '#text': 'China' }]),
 }));

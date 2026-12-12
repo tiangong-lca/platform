@@ -25,8 +25,8 @@ function createChildProcessEmitter() {
 
 describe('flows-all-workflow', () => {
   it('shows suite help and skips workflow execution', async () => {
-    const log = jest.fn();
-    const runWorkflow = jest.fn();
+    const log = vi.fn();
+    const runWorkflow = vi.fn();
 
     const result = await runAllFlowSmokeTests(['--help'], {
       log,
@@ -46,7 +46,7 @@ describe('flows-all-workflow', () => {
 
   it('runs all workflows in order, forwards argv, and keeps going after failures', async () => {
     const logMessages: string[] = [];
-    const runWorkflow = jest.fn(
+    const runWorkflow = vi.fn(
       async (workflow: (typeof FLOW_DATA_WORKFLOWS)[number], forwardedArgv: string[]) => ({
         command: workflow.command,
         durationMs: workflow.command === 'test:flows:edit' ? 1500 : 250,
@@ -96,7 +96,7 @@ describe('flows-all-workflow', () => {
 
   it('converts rejected workflow runs into failure summaries', async () => {
     const logMessages: string[] = [];
-    const runWorkflow = jest.fn(async (workflow: (typeof FLOW_DATA_WORKFLOWS)[number]) => {
+    const runWorkflow = vi.fn(async (workflow: (typeof FLOW_DATA_WORKFLOWS)[number]) => {
       if (workflow.command === 'test:flows:check-data') {
         throw new Error('check-data crashed');
       }
@@ -132,8 +132,8 @@ describe('flows-all-workflow', () => {
 
   it('spawns workflow scripts through node and marks exit code 0 as success', async () => {
     const child = createChildProcessEmitter();
-    const spawnImpl = jest.fn(() => child.process);
-    const now = jest.fn().mockReturnValueOnce(100).mockReturnValueOnce(360);
+    const spawnImpl = vi.fn(() => child.process);
+    const now = vi.fn().mockReturnValueOnce(100).mockReturnValueOnce(360);
 
     const promise = runFlowDataWorkflow(
       FLOW_DATA_WORKFLOWS[0],
@@ -173,11 +173,11 @@ describe('flows-all-workflow', () => {
   it('marks non-zero exits and spawn errors as failures', async () => {
     const exitChild = createChildProcessEmitter();
     const errorChild = createChildProcessEmitter();
-    const spawnImpl = jest
+    const spawnImpl = vi
       .fn()
       .mockImplementationOnce(() => exitChild.process)
       .mockImplementationOnce(() => errorChild.process);
-    const now = jest
+    const now = vi
       .fn()
       .mockReturnValueOnce(0)
       .mockReturnValueOnce(25)

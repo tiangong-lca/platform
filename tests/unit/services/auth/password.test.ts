@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /**
  * Tests for password-related authentication helpers
  * Path: src/services/auth/password.ts
@@ -12,37 +13,37 @@ import { changePassword, forgotPasswordSendEmail, setPassword } from '@/services
 import { completePasswordRecovery, getPasswordRecoveryUser } from '@/services/auth/recovery';
 import { supabase } from '@/services/supabase';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     auth: {
-      signInWithPassword: jest.fn(),
-      updateUser: jest.fn(),
-      resetPasswordForEmail: jest.fn(),
-      signOut: jest.fn(),
+      signInWithPassword: vi.fn(),
+      updateUser: vi.fn(),
+      resetPasswordForEmail: vi.fn(),
+      signOut: vi.fn(),
     },
   },
 }));
 
-jest.mock('@/services/auth/recovery', () => ({
-  completePasswordRecovery: jest.fn(),
-  getPasswordRecoveryUser: jest.fn(),
+vi.mock('@/services/auth/recovery', () => ({
+  completePasswordRecovery: vi.fn(),
+  getPasswordRecoveryUser: vi.fn(),
 }));
 
 const authMock = (
   supabase as unknown as {
     auth: {
-      signInWithPassword: jest.Mock;
-      updateUser: jest.Mock;
-      resetPasswordForEmail: jest.Mock;
-      signOut: jest.Mock;
+      signInWithPassword: Mock;
+      updateUser: Mock;
+      resetPasswordForEmail: Mock;
+      signOut: Mock;
     };
   }
 ).auth;
 
 describe('Auth password helpers (src/services/auth/password.ts)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    (getPasswordRecoveryUser as jest.Mock).mockResolvedValue({
+    vi.clearAllMocks();
+    (getPasswordRecoveryUser as Mock).mockResolvedValue({
       userid: 'recovery-user',
       role: 'member',
     });
@@ -268,7 +269,7 @@ describe('Auth password helpers (src/services/auth/password.ts)', () => {
     });
 
     it('rejects ordinary sessions that were not established by password recovery', async () => {
-      (getPasswordRecoveryUser as jest.Mock).mockResolvedValueOnce(null);
+      (getPasswordRecoveryUser as Mock).mockResolvedValueOnce(null);
 
       const result = await setPassword({ confirmNewPassword: 'ResetPass3#', type: 'reset' });
 

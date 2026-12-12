@@ -64,8 +64,8 @@ describe('dataset version helpers', () => {
   it('computes next dataset version from versioned rows', () => {
     expect(
       getNextDataSetVersionFromRows([
-        { version: '01.00.001' },
         { version: '01.00.010' },
+        { version: '01.00.001' },
         { version: undefined },
       ]),
     ).toBe('01.00.011');

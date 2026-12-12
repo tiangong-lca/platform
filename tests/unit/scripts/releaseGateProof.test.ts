@@ -63,9 +63,11 @@ const proofModule = require('../../../scripts/release/release-gate-proof.cjs') a
 };
 
 type Dependencies = {
-  gitText: jest.Mock<string, [string, string[]]>;
-  apiJson: jest.Mock<Promise<unknown>, [string]>;
-  downloadProofArtifact: jest.Mock<Promise<unknown>, [Record<string, unknown>]>;
+  gitText: ReturnType<typeof vi.fn<(root: string, args: string[]) => string>>;
+  apiJson: ReturnType<typeof vi.fn<(apiPath: string) => Promise<unknown>>>;
+  downloadProofArtifact: ReturnType<
+    typeof vi.fn<(artifact: Record<string, unknown>) => Promise<unknown>>
+  >;
 };
 
 const repository = 'linancn/tiangong-lca-next';
@@ -164,7 +166,7 @@ const createDependencies = ({
   artifacts?: unknown[];
   proof?: unknown;
 } = {}): Dependencies => {
-  const gitText = jest.fn((_root: string, args: string[]) => {
+  const gitText = vi.fn((_root: string, args: string[]) => {
     if (args[0] === 'rev-list' && args[4] === releaseHead) return mainParentLine;
     if (args[0] === 'rev-list' && args[4] === promotionHead) return promotionParentLine;
     if (args[0] === 'rev-parse' && args[1] === `${releaseHead}^{tree}`) return releaseTree;
@@ -174,7 +176,7 @@ const createDependencies = ({
     }
     throw new Error(`Unexpected git arguments: ${args.join(' ')}`);
   });
-  const apiJson = jest.fn(async (apiPath: string) => {
+  const apiJson = vi.fn(async (apiPath: string) => {
     if (apiPath.includes(`/commits/${releaseHead}/pulls`)) return mainPullRequests;
     if (apiPath.includes(`/commits/${promotionHead}/pulls`)) return releasePullRequests;
     if (apiPath.includes('/actions/workflows/release-readiness.yml/runs')) {
@@ -184,7 +186,7 @@ const createDependencies = ({
     if (apiPath.includes(`/actions/runs/${runId}/artifacts`)) return { artifacts };
     throw new Error(`Unexpected API path: ${apiPath}`);
   });
-  const downloadProofArtifact = jest.fn(async (artifact: Record<string, unknown>) => {
+  const downloadProofArtifact = vi.fn(async (artifact: Record<string, unknown>) => {
     void artifact;
     return proof;
   });
@@ -249,7 +251,7 @@ describe('release gate proof', () => {
   });
 
   it('accepts an exact marked hotfix based on current main with an unchanged version', () => {
-    const gitText = jest.fn((_root: string, args: string[]) => {
+    const gitText = vi.fn((_root: string, args: string[]) => {
       if (args.join(' ') === 'rev-parse HEAD') return promotionHead;
       if (args.join(' ') === `merge-base ${releaseBase} ${promotionHead}`) return releaseBase;
       if (args.join(' ') === `show ${releaseBase}:package.json`) {
@@ -313,7 +315,7 @@ describe('release gate proof', () => {
   ])(
     'rejects a marked hotfix with a $name',
     ({ marker, mergeBase, baseVersion, candidateVersion, reason }) => {
-      const gitText = jest.fn((_root: string, args: string[]) => {
+      const gitText = vi.fn((_root: string, args: string[]) => {
         if (args.join(' ') === 'rev-parse HEAD') return promotionHead;
         if (args[0] === 'merge-base') return mergeBase;
         if (args.join(' ') === `show ${releaseBase}:package.json`) {

@@ -1,16 +1,18 @@
-jest.mock('@/services/comments/reviewPayload', () => ({
-  ...jest.requireActual('@/services/comments/reviewPayload'),
+import type { Mock } from 'vitest';
+vi.mock('@/services/comments/reviewPayload', async () => ({
+  ...(await vi.importActual<any>('@/services/comments/reviewPayload')),
 }));
 
 import { validateCommentApproval } from '@/pages/Review/Components/validateComment';
-import { showValidationIssueModal } from '@/components/ValidationIssueModal';
+import * as reviewPayloadService from '@/services/comments/reviewPayload';
+import { showValidationIssueModal } from '@/services/general/validationIssueBus';
 
-jest.mock('@/components/ValidationIssueModal', () => ({ showValidationIssueModal: jest.fn() }));
+vi.mock('@/services/general/validationIssueBus', () => ({ showValidationIssueModal: vi.fn() }));
 const intl = {
   locale: 'en-US',
   formatMessage: ({ defaultMessage, id }: any) => defaultMessage ?? id,
 };
-const showFields = jest.fn();
+const showFields = vi.fn();
 const rootRef = {
   '@type': 'process data set',
   '@refObjectId': '11111111-1111-4111-8111-111111111111',
@@ -88,10 +90,11 @@ it.each(['process', 'lifeCycleModel'] as const)(
 );
 
 it('propagates an unexpected validation failure to the form error handler', () => {
-  const service = require('@/services/comments/reviewPayload');
-  const prepare = jest.spyOn(service, 'prepareReviewCommentApproval').mockImplementationOnce(() => {
-    throw new Error('validation unavailable');
-  });
+  const prepare = vi
+    .spyOn(reviewPayloadService, 'prepareReviewCommentApproval')
+    .mockImplementationOnce(() => {
+      throw new Error('validation unavailable');
+    });
   try {
     expect(() => validateCommentApproval({}, 'process', rootRef, intl, showFields)).toThrow(
       'validation unavailable',
@@ -118,7 +121,7 @@ it('routes compliance errors within the current form instead of linking to a dat
       showFields,
     ),
   ).toEqual({ valid: false });
-  const config = (showValidationIssueModal as jest.Mock).mock.calls[0][0];
+  const config = (showValidationIssueModal as Mock).mock.calls[0][0];
   expect(config.issues[0].link).toBe('');
   config.onNavigate({ tabName: 'complianceDeclarations' });
   expect(showFields).toHaveBeenLastCalledWith(

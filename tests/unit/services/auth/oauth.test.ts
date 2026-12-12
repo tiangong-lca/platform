@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   buildOAuthLoginPath,
   decideOAuthAuthorization,
@@ -11,36 +12,36 @@ import {
 } from '@/services/auth/oauth';
 import { supabase } from '@/services/supabase';
 
-const mockAssignBrowserLocation = jest.fn();
+const mockAssignBrowserLocation = vi.fn();
 
-jest.mock('@/utils/browserNavigation', () => ({
+vi.mock('@/utils/browserNavigation', () => ({
   __esModule: true,
   assignBrowserLocation: (...args: unknown[]) => mockAssignBrowserLocation(...args),
 }));
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     auth: {
-      getClaims: jest.fn(),
+      getClaims: vi.fn(),
       oauth: {
-        getAuthorizationDetails: jest.fn(),
-        approveAuthorization: jest.fn(),
-        denyAuthorization: jest.fn(),
-        listGrants: jest.fn(),
-        revokeGrant: jest.fn(),
+        getAuthorizationDetails: vi.fn(),
+        approveAuthorization: vi.fn(),
+        denyAuthorization: vi.fn(),
+        listGrants: vi.fn(),
+        revokeGrant: vi.fn(),
       },
     },
   },
 }));
 
 const auth = supabase.auth as unknown as {
-  getClaims: jest.Mock;
+  getClaims: Mock;
   oauth: {
-    getAuthorizationDetails: jest.Mock;
-    approveAuthorization: jest.Mock;
-    denyAuthorization: jest.Mock;
-    listGrants: jest.Mock;
-    revokeGrant: jest.Mock;
+    getAuthorizationDetails: Mock;
+    approveAuthorization: Mock;
+    denyAuthorization: Mock;
+    listGrants: Mock;
+    revokeGrant: Mock;
   };
 };
 
@@ -48,7 +49,7 @@ const authorizationId = 'jteae32pgurfg3oqqppq2yravsyh4ezw';
 const uppercaseUuidAuthorizationId = '123E4567-E89B-42D3-A456-426614174000';
 
 describe('OAuth auth service', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('accepts one bounded opaque authorization_id without normalization', () => {
     expect(parseOAuthAuthorizationId(`?authorization_id=${authorizationId}`)).toBe(authorizationId);

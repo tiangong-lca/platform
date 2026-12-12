@@ -41,100 +41,33 @@ test('Process calculation results never falls back to a legacy publication', asy
     const body = route.request().postDataJSON();
     expect(new URL(route.request().url()).origin).toBe('https://semantic-harness.invalid');
     requests.push(body);
-    if (body.mode === 'source_results')
-      return route.fulfill({
-        json: {
-          ok: true,
-          mode: 'source_results',
-          data: {
-            publication: {
-              publicationId,
-              releaseVersion: '2026.11.1',
-              format: 'legacy-four-zip.v1',
-            },
-            results: [],
-            nextResultKey: null,
-          },
-        },
-      });
-    if (body.mode !== 'query') return route.fulfill({ status: 404, json: { ok: false } });
-    const source = { id: body.processId, version: body.processVersion };
-    const process = {
-      ...source,
-      quantitativeReference: {
-        flow: { id, version: '01.00.000' },
-        direction: 'Output',
-        meanAmount: 2,
-        referenceUnit: 'frozen kg',
-      },
-    };
-    const common = {
-      schemaVersion: 'result.query.response.v1',
-      artifactId: id,
-      publicationId,
-      source,
-    };
-    if (requests.filter((r) => r.mode === 'query').length === 1)
-      return route.fulfill({
-        status: 202,
-        json: { ok: true, data: { ...common, status: 'preparing' } },
-      });
-    expect(body.publicationId).toBe(publicationId);
-    const data =
-      body.query.kind === 'overview'
-        ? { process, lciAvailable: true, lciaAvailable: true }
-        : body.query.kind === 'lcia'
-          ? {
-              process,
-              impacts: [
-                {
-                  method: {
-                    id,
-                    version: '00.00.001',
-                    key: 'climate',
-                    name: 'Frozen climate',
-                    unit: 'historical kg',
-                  },
-                  amount: -1e-20,
-                },
-              ],
-            }
-          : {
-              process,
-              items: [
-                {
-                  key: {
-                    flowId: id,
-                    flowVersion: '00.00.001',
-                    direction: 'Output',
-                    unit: 'frozen g',
-                    location: 'GLO',
-                  },
-                  name: body.query.cursor ? 'Second flow' : 'Frozen water',
-                  classification: {},
-                  amount: -3,
-                },
-              ],
-              nextCursor: body.query.cursor ? null : 'bound-cursor',
-              nonzeroCount: 2,
-            };
+    expect(body).toMatchObject({
+      mode: 'source_results',
+      sourceId: '12130000-0000-4000-8000-000000000001',
+      sourceVersion: '01.00.000',
+    });
     return route.fulfill({
       json: {
         ok: true,
+        mode: 'source_results',
         data: {
-          ...common,
-          publication: { releaseRunId: id, releaseVersion: '02.00.000', publishedAt: '2026-10-30' },
-          data,
+          publication: {
+            publicationId,
+            releaseVersion: '2026.11.1',
+            format: 'legacy-four-zip.v1',
+          },
+          results: [],
+          nextResultKey: null,
         },
       },
     });
   });
   await page.goto(`${app}/#/tgdata/processes`);
-  await page.getByRole('button', { name: 'profile', exact: true }).first().click();
+  await page.getByRole('button', { name: 'View', exact: true }).first().click();
   await page.getByRole('tab', { name: 'Calculation results', exact: true }).click();
   await expect(
     page.getByText('No published results are available for this exact version.'),
   ).toBeVisible();
-  expect(requests.some((r) => r.mode === 'query')).toBe(false);
+  expect(requests.map((r) => r.mode)).toEqual(['source_results']);
   await page.screenshot({ path: testInfo.outputPath('legacy-unavailable.png'), fullPage: true });
 });

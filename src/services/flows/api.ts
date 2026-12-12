@@ -17,7 +17,6 @@ import {
 import { normalizeDeleteCommandResult } from '@/services/supabase/data';
 import { publicEntity } from '@/services/supabase/public';
 import { FunctionRegion } from '@supabase/supabase-js';
-import type { SortOrder } from 'antd/es/table/interface';
 import { getCachedFlowCategorizationAll } from '../classifications/cache';
 import {
   mapDatasetUuidMentionRowsToListRows,
@@ -38,7 +37,7 @@ import {
   createTidasScalarValidationError,
   validateFlowTidasScalarStorage,
 } from '../general/tidasScalarStorage';
-import { resolveTableSort } from '../general/tableSort';
+import { resolveTableSort, type SortOrder } from '../general/tableSort';
 import { getILCDLocationByValues } from '../locations/api';
 import { getCachedLocationData } from '../locations/cache';
 import { addOpenDataCatalogScope, queryMappedOpenDataCatalog } from '../openDataCatalog/api';

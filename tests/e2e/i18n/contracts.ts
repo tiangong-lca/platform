@@ -454,22 +454,21 @@ export async function selectAppLocaleThroughUi(
     // These scenarios intentionally keep a modal drawer mounted while proving that locale
     // changes preserve the same document and deep-link state. A forced pointer click still
     // targets the drawer mask by coordinates, so activate the real dropdown trigger directly.
-    await trigger.evaluate((element) => (element as HTMLElement).click());
+    await trigger.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true });
   } else {
     await trigger.click();
   }
-  const targetIcon = page.getByRole('img', {
-    name: localeDefinition.nativeLabel,
-    exact: true,
-  });
-  const activeMenu = page.getByRole('menu').filter({ has: targetIcon }).filter({ visible: true });
+  const activeMenu = page.getByRole('menu').filter({ visible: true });
   await waitForLocatorCount(
     page,
     activeMenu,
     1,
     `Expected one visible locale menu after opening ${localeDefinition.nativeLabel}.`,
   );
-  const target = activeMenu.getByRole('menuitem').filter({ has: targetIcon });
+  const target = activeMenu.getByRole('menuitem', {
+    name: localeDefinition.nativeLabel,
+    exact: true,
+  });
   await waitForLocatorCount(
     page,
     target,
@@ -494,7 +493,7 @@ export async function selectAppLocaleThroughUi(
   // open state atomically so cleanup cannot reopen it or dismiss an unrelated overlay.
   await trigger.evaluate((element) => {
     const localeTrigger = element as HTMLElement;
-    if (localeTrigger.classList.contains('ant-dropdown-open')) localeTrigger.click();
+    if (localeTrigger.getAttribute('aria-expanded') === 'true') localeTrigger.click();
   });
   await waitForLocatorCount(
     page,

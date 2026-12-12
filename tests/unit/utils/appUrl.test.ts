@@ -48,10 +48,10 @@ describe('appUrl helpers', () => {
 
   it('delegates browser navigation through an explicit Location boundary', () => {
     const location = {
-      assign: jest.fn(),
+      assign: vi.fn(),
       protocol: 'file:',
-      reload: jest.fn(),
-      replace: jest.fn(),
+      reload: vi.fn(),
+      replace: vi.fn(),
     };
 
     assignBrowserLocation(location, 'https://example.com/callback');

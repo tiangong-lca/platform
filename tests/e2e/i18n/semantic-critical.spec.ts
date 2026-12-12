@@ -31,7 +31,8 @@ test('login locale selector is registry-complete in every browser', async ({ pag
       ).toBeVisible();
     }
     const target = menu.getByRole('menuitem').filter({ hasText: localeDefinition.nativeLabel });
-    await target.click();
+    await target.press('Enter');
+    await expect(menu).toHaveCount(0);
     await expect.poll(() => readStoredAppLocale(page)).toBe(localeDefinition.canonicalLocale);
     expect(new URL(page.url()).hash).toContain('codex-e2e=locale-selector');
   }

@@ -109,8 +109,8 @@ describe('Atlas publication (executed build.yml scripts)', () => {
     const sdkPackage = path.join(sdk, 'node_modules/@edgeone/makers-sdk');
     mkdirSync(sdkPackage, { recursive: true });
     mkdirSync(proof);
-    mkdirSync(path.join(folder, 'dist'));
-    mkdirSync(path.join(folder, 'dist-edgeone/.edgeone/assets'), { recursive: true });
+    mkdirSync(path.join(folder, 'dist/assets'), { recursive: true });
+    mkdirSync(path.join(folder, 'dist-edgeone/.edgeone/assets/assets'), { recursive: true });
     writeJson(path.join(sdk, 'package.json'), {});
     writeJson(path.join(sdkPackage, 'package.json'), {
       name: '@edgeone/makers-sdk',
@@ -120,8 +120,14 @@ describe('Atlas publication (executed build.yml scripts)', () => {
     writeFileSync(path.join(sdkPackage, 'index.mjs'), SDK_STUB);
     writeJson(path.join(folder, 'sdk-config.json'), {});
     writeJson(path.join(folder, 'dist/manifest.json'), { name: 'ATLAS' });
-    writeFileSync(path.join(folder, 'dist/index.html'), '<script src="/umi.abc123.js"></script>');
-    writeFileSync(path.join(folder, 'dist/umi.abc123.js'), 'window.atlasFixture = true;\n');
+    writeFileSync(
+      path.join(folder, 'dist/index.html'),
+      '<script type="module" crossorigin src="/assets/index-abc123.js"></script>',
+    );
+    writeFileSync(
+      path.join(folder, 'dist/assets/index-abc123.js'),
+      'window.atlasFixture = true;\n',
+    );
     env = {
       PATH: process.env.PATH,
       APP_BRAND: 'atlas',
@@ -143,7 +149,12 @@ describe('Atlas publication (executed build.yml scripts)', () => {
     };
     const build = run('Record Atlas build provenance');
     if (build.status !== 0) throw new Error(`Fixture provenance failed: ${build.stderr}`);
-    for (const file of ['manifest.json', 'index.html', 'umi.abc123.js', 'release-manifest.json'])
+    for (const file of [
+      'manifest.json',
+      'index.html',
+      'assets/index-abc123.js',
+      'release-manifest.json',
+    ])
       copyFileSync(
         path.join(folder, 'dist', file),
         path.join(folder, 'dist-edgeone/.edgeone/assets', file),
@@ -291,9 +302,9 @@ describe('Atlas publication (executed build.yml scripts)', () => {
       brand: 'atlas',
       sourceCommit: SOURCE,
       tag: TAG,
-      entry: 'umi.abc123.js',
+      entry: 'assets/index-abc123.js',
       entrySha256: createHash('sha256')
-        .update(readFileSync(path.join(folder, 'dist/umi.abc123.js')))
+        .update(readFileSync(path.join(folder, 'dist/assets/index-abc123.js')))
         .digest('hex'),
     });
   });

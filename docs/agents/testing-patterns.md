@@ -8,7 +8,7 @@ owner: next
 language: en
 whenToUse:
   - when choosing between unit, component, and integration tests in this repo
-  - when shaping new Jest tests or reusing existing helpers
+  - when shaping new Vitest tests or reusing existing helpers
   - when a testing workflow change may affect reusable patterns
 whenToUpdate:
   - when repo-standard test patterns change
@@ -25,14 +25,13 @@ checkPaths:
   - .ncurc.json
   - jsconfig.json
   - tsconfig*.json
-  - jest.config.cjs
+  - vite.config.mts
+  - vitest*.config.mts
   - tests/helpers/**
   - tests/data-workflows/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
   - scripts/i18n/**
-  - scripts/test-runner.cjs
-  - scripts/jest-sequencer.cjs
   - scripts/oxlint-plugin-tiangong.mjs
   - scripts/prepush-gate-receipt.cjs
   - scripts/typescript-native-parser.*
@@ -47,8 +46,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
-lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
+lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
+lastReviewedNote: 'Platform #1637: reviewed Vitest 4 testing patterns (vi.fn/vi.mock, Testing Library, Radix pointer/ARIA helpers, Playwright semantic locators) replacing legacy Jest and AntD test patterns.'
 ---
 
 # Testing Patterns Reference
@@ -71,8 +70,8 @@ lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance 
 - prefer existing helpers over one-off fixtures
 - do not add snapshots when explicit assertions are clearer
 - component tests that mock Ant Design feedback must expose the v6 `App.useApp()` contract; do not let test setup fall back to static `message`, `Modal`, or `notification` APIs. Shared mocks consume `Descriptions.items` and `Select.options` only, so removed member-style APIs cannot remain hidden in tests
-- use a real antd 6 Form store for representative `Form.List` submission contracts. The shared browser-like `MessageChannel` and `ResizeObserver` test shims must have no persistent native handle, fixed sleep, or production fallback
-- browser assertions for Ant Design surfaces use accessibility roles or project-owned classes passed through public semantic `classNames`; do not assert `.ant-drawer-content`, `.ant-modal-content`, or another private DOM class
+- render the real editor with the shared providers for form submission tests. Exercise failed reads, dirty navigation, stale saves, restore and explicit discard. Verify the exact payload and displayed content after reopening.
+- browser assertions use localized roles and the current public `data-slot` attributes. For Radix tooltips check the visible popup and the linked accessible description. For a lazy route wait for the destination surface as well as the URL before navigating back. Preserve exact request, version, locale, accessibility and readback checks when a component changes.
 - keep `tests/e2e/i18n/pro-components-surface-registry.ts` as the one-to-one inventory for shipped Pro Components JSX instances. Every instance belongs to exactly one family with live evidence paths; generated `.umi*` trees are excluded, and representative toolbar, nested-table, selector, form, layout, and overlay states extend existing Playwright declarations so the qualification case count does not drift
 - make mocks for stateful hooks preserve the identity of returned API objects across parent rerenders; update methods on the stable object instead of returning a fresh placeholder on each render
 - pair shared hook mocks with a direct rerender regression that proves both object identity and the callable API the consumer relies on
@@ -87,20 +86,20 @@ lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance 
 - test branch-sensitive push gates with isolated temporary Git remotes so `dev`, `main`, and main-semantic source branches prove their different command sequences without contacting a real repository
 - give extensionless CommonJS fixture executables an explicit `type: commonjs` package boundary in their owned bin directory, so an ESM temporary ancestor cannot change interpretation. Exercise the actual commands beneath an explicit ESM ancestor and prove both their normal protocols and the missing-boundary failure; preserve default temporary paths, command bodies and production release guards.
 - release-helper fixtures must enforce the actual `gh` contract: list by bare branch, return explicit head owner/repository metadata, create direct repository heads without an organization prefix, and read the exact multiline `--body-file` contents while the owned temporary file exists. Prove `--apply --prepare-only` still prepares and pushes the exact version/promotion candidate, emits its submission proposal, and never invokes PR creation; malformed identity, ambiguous remotes and failed preflight must remain fail-closed.
-- schedule known process-heavy Jest suites first when that lowers cold-run tail latency, but preserve Jest discovery and the complete inventory. Keep Jest's own failure/duration/file-size order within each priority group and lock the selected paths with a sequencer contract test
+- preserve the complete Vitest inventory when adjusting test concurrency. Use isolated temporary directories for Git receipt tests and parallel browser runs.
 - for process-heavy Git/pnpm contract suites, build one immutable seed only when setup dominates runtime, then copy a separate repository and bare remote for every test case and rebind `origin` to that case. Never share mutable refs, receipts, gate logs, or transport state between tests
 - when a receipt test models an already-accepted remote commit, transfer that exact object/ref from inside the isolated bare remote and assert the local tracking baseline stayed unchanged before retry. A successful URL push can update matching tracking refs in Git 2.56, which changes the checkpoint and tests baseline invalidation instead of idempotency. Keep the separate baseline-drift rejection case and production checkpoint guards intact
-- retain parallel unit execution on macOS, but start Jest workers with concurrent recompilation, Maglev and Sparkplug disabled and recycle a unit worker after it crosses `512MB`. Sparkplug disabling is a temporary mitigation for the observed Node24.19 GC path, not a runtime fix; keep actual installed-fork identity/closure proof and the retirement boundary in the owning validation guide and troubleshooting runbook
+- place tests that import native Node build controllers in the Vitest Node environment to avoid cross-realm browser globals.
 - test release-orchestration commands with temporary Git repositories plus fake `gh`/`pnpm`/Docpact executables: assert one JSON stdout document, exact remote/base/head/version identities, independent candidate and cumulative `main`-to-`dev` path evaluation, bounded review-only fixed-point behavior, branch-sensitive checked-push delegation, idempotent PR reuse, and stable fail-closed drift codes without creating real GitHub resources; additionally run a real Docpact canary in an isolated exact-`dev` clone to prove the current governed-document closure and metadata-only mutation boundary
 - keep semantic E2E specs anywhere below `tests/e2e/i18n/**`; qualification discovery must recurse through nested directories, exclude only the dedicated harness-control spec, and fail closed when the discovered, executed, or designed-skip totals drift
-- when testing Umi config-time environment selection, model both the already-populated `process.env` and each selected env file. Prove exact main-file defaults are decontaminated for Dev, distinct and partial explicit overrides retain priority, missing selected values fall back safely, and qualification ignores ambient deployment values
+- when testing Vite environment selection, assert the exact selected input and explicit override precedence. Use the qualification environment for simulated browser checks.
 - when a Table/ProTable dependency upgrade appears to change the first request in one browser, first compare the page unit request and service fallback. If both intentionally use the same default, correct the browser fixture to that one exact RPC body; add `defaultSortOrder` only when the product truly owns a different initial order
 - when a browser assertion compares several rectangles inside an opening Drawer, Modal, or responsive toolbar, read all rectangles in one in-page evaluation and poll the complete invariant. Sort by rendered coordinates when the contract is visual order; sequential locator `boundingBox()` calls can sample different animation frames, and DOM order is not a horizontal-layout contract
 - for tooltip readability, collect visibility, expected text, panel and rendered text rectangles, clipping boundaries and active animations in one browser observation. Require positive geometry and the complete invariant to hold after motion settles; containment inequalities alone also accept zero-size rectangles. Run the same check immediately before and after a viewport screenshot, and exercise browser negative controls for collapsed, hidden, clipped and moving states without fixed sleeps or weakened interaction assertions
 - when a hidden navigation group is rendered as a composed page title, declare the ordered catalog message IDs and separator in the route target and assert the complete exact localized title. Keep exact route/query, access, locale and page-owned message checks; do not replace them with broad substring matching or unhide product menus for a test
 - before acting in a role-selected dialog, wait for its observed opening preparation and finite Web Animations to settle; before a following confirmation, prove the preceding business mutation and dialog closure. Keep clicks actionable and preserve failure/persistence assertions. A click that returned without a DOM click event is not completion proof; forced clicks, fixed sleeps and retries must not conceal that race
-- Jest 30/jsdom 26 owns non-configurable `window` and `location` objects. Pass mock `Location` methods through `src/utils/browserNavigation.ts`, pass nullable event-target/storage/window inputs to pure runtime helpers, and use `history.pushState` for URL state; never delete or redefine the jsdom globals. jest-dom 7 style expectations use computed normalized colors such as `rgb(...)`, not named-color serialization
-- Jest 30's Babel report may add an alternate slot without source coordinates for an `if` that has no `else`. Keep Babel coverage for Umi/esbuild source-map fidelity; let Jest enforce 100% statements/functions/lines, then let `test:coverage:assert-full` exclude only that exact source-less `if` alternate shape and require 100% of every source-mapped branch. Any other missing map, mismatched path count, invalid hit count, or uncovered source-mapped branch fails closed
+- pass mocked location methods through `src/utils/browserNavigation.ts` rather than modifying browser-owned properties.
+- the V8 branch report may include source-less alternate slots. Only the shared coverage report may remove those synthetic slots. Every mapped branch must still execute.
 - continuation receipts for the shared release/qualification controller must bind the generated `-main` or `-qualification` image tag, qualification boolean, offline policy, and external proof path. Argument-free resume reuses those values; it must finalize a resumed qualification into the same proof destination rather than returning a raw release result
 
 ## Reusable Helpers

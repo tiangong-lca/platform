@@ -27,20 +27,24 @@ checkPaths:
   - .ncurc.json
   - jsconfig.json
   - tsconfig*.json
-  - jest.config.cjs
+  - index.html
+  - vite.config.mts
+  - vitest*.config.mts
   - docs/agents/**
   - .github/PULL_REQUEST_TEMPLATE/*.md
   - package.json
   - playwright.config.ts
+  - playwright.branding.config.ts
+  - playwright.closure-download.config.ts
   - playwright.dataset-lists.config.ts
   - playwright.result-preview.config.ts
   - config/docs-capture/**
+  - scripts/branding/**
+  - scripts/edgeone/**
   - scripts/e2e/**
   - scripts/release/**
   - scripts/qualification/**
-  - scripts/jest-sequencer.cjs
   - scripts/oxlint-plugin-tiangong.mjs
-  - scripts/test-runner.cjs
   - scripts/prepush-gate-receipt.cjs
   - scripts/typescript-native-parser.*
   - docker/e2e/**
@@ -50,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
-lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
+lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
+lastReviewedNote: 'Platform #1637: updated repo contract for the pure SPA rewrite to Vite 8 + React 19 + Tailwind CSS v4 + shadcn/ui (Radix UI) + @xyflow/react + Recharts + Vitest 4, retiring Umi/AntD/X6/Jest while deferring NationalCarbonDashboard and Electron desktop packaging.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
@@ -129,29 +133,28 @@ Do not start from additional governed source docs, proposal docs, or README-leve
 - minimum proof, automatic routine Dev PR validation, and protected-branch gate expectations live in `docs/agents/repo-validation.md`
 - path-level ownership, routing intents, governed-doc inventory, and lint rules live in `.docpact/config.yaml`
 - app-shell support, branding/package surfaces, and local-stack path mapping live in `docs/agents/repo-architecture.md`
-- the compiler/tooling track is TypeScript `7.0.2` only: `pnpm tsc` checks the web project and `pnpm tsc:electron` checks the Electron project; there is no TypeScript 6 compatibility alias or `tsc6` command
-- the UI runtime is one exact React `19.3.1`, React DOM `19.3.1`, Ant Design `6.6.6`, icons `6.3.4`, and ProComponents `3.1.14-6` generation. Umi's global ConfigProvider and App own theme plus feedback context for every route; there is no Ant Design 5 patch, split ProComponents package, legacy component-member API, or static feedback fallback. ProComponents v3 remains exact-pinned while upstream publishes it as a prerelease, and the existing `skipLibCheck: true` is the bounded declaration-quality exception rather than an application-typecheck bypass
+- the compiler/tooling track is TypeScript `7.0.2` only: `pnpm tsc` checks the web project; there is no TypeScript 6 compatibility alias or `tsc6` command
+- the UI runtime is one exact React `19.3.1`, React DOM `19.3.1`, Vite `8.3.5`, Tailwind CSS `4.3.5`, Radix UI (`radix-ui` `1.6.7` / shadcn/ui), React Router `8.5.3`, `@xyflow/react` `13.0.3`, and `recharts` `3.11.3` pure SPA stack. Umi, Ant Design, ProComponents, `@antv/x6`, and Jest are retired from runtime and tests; `NationalCarbonDashboard` and Electron desktop packaging are explicitly deferred while `electron/` source remains preserved on disk
 - `scripts/typescript-native-parser.mjs` plus its `scripts/typescript-native-parser.d.mts` declaration are the sole allowed `typescript/unstable/*` import boundary; repository source-analysis consumers import that adapter, and a TypeScript upgrade must preserve its focused AST/traversal/diagnostic contract tests
 - Oxlint owns JavaScript/TypeScript correctness, including unused and deprecated API diagnostics. The repo-local `tiangong/no-invalid-this` Oxlint plugin preserves the one legacy rule that Oxlint does not yet implement natively. Prettier remains the formatter but no longer organizes imports; do not reintroduce ESLint, a standalone deprecated-API scanner, or a Compiler-API formatting plugin
-- Jest `30.5.2` uses the repository slow-first sequencer to start the three known process-heavy contract suites early without changing discovery or the test inventory. The pre-push receipt suite builds one reusable seed but copies an isolated repository and bare remote for every test case
-- on macOS, the shared Jest runner passes `--no-concurrent-recompilation --no-maglev --no-sparkplug` to mitigate the documented Node 24.19/V8 GC crash path; the Sparkplug flag is a temporary workaround, not a repaired runtime. The unit stage retains its 25% worker pool and `512MB` idle-memory recycle boundary; the validation guide and troubleshooting runbook own worker proof and retirement
-- locale identity and runtime adapters live in `src/services/general/localeRegistry.ts`; shared topology, canonical-message ownership, and dynamic-message audit rules live in `docs/plans/i18n-de-DE/manifest.json` plus the owning audit commands documented in `docs/agents/repo-validation.md`
-- the reusable autonomous Goal for adding or backfilling one product language lives in `docs/agents/i18n-language-delivery-goal.md`; it preserves Umi's native flag icons, separates UI/content/reference-resource capabilities, audits every active registry locale, requires official-first classification/location localization, and keeps country/region variants outside the single-language product contract
-- browser support and shared web/Electron compilation follow `docs/agents/browser-support-contract.md`; `config/browserSupport.ts` freezes official version inventories and conservative compiler floors, and `config/plugins/babelTargets.ts` forwards Umi targets into nested Babel without filename exceptions. Actual browser qualification remains separate from configuration and engine emulation.
+- Vitest `4.1.12` with `@vitest/coverage-v8` runs the full unit/component/service/contract test inventory (`pnpm test`, `pnpm test:coverage`, and `pnpm test:coverage:assert-full` enforcing 100% statements/branches/functions/lines across all tracked `src/` files with zero UI exclusions). The pre-push receipt suite builds one reusable seed and copies an isolated repository and bare remote for every test case
+- locale identity and runtime adapters live in `src/services/general/localeRegistry.ts` and `src/app/providers/AppIntlProvider.tsx`; shared topology, canonical-message ownership, and dynamic-message audit rules live in `docs/plans/i18n-de-DE/manifest.json` plus the owning audit commands documented in `docs/agents/repo-validation.md`
+- the reusable autonomous Goal for adding or backfilling one product language lives in `docs/agents/i18n-language-delivery-goal.md`; it separates UI/content/reference-resource capabilities, audits every active registry locale, requires official-first classification/location localization, and keeps country/region variants outside the single-language product contract
+- browser support and compilation follow `docs/agents/browser-support-contract.md`; `config/browserSupport.ts` freezes official version inventories and conservative esbuild targets forwarded into `vite.config.mts` (`build.target`). Actual browser qualification remains separate from configuration and engine emulation.
 - semantic localization E2E uses `playwright.config.ts` and `tests/e2e/i18n/**`; direct focused work uses `pnpm e2e:dev`, while exact committed qualification uses the repository-owned `e2e:env:install` / `e2e:env:doctor` / `e2e:release` controller against an archived clean commit and an isolated production bundle without mounting the parent workspace; the GitHub qualification is credential-free/read-only, hermetic, manually dispatched on a chosen ref or run by the bounded ordinary dependency PR job documented in `docs/agents/dependency-maintenance.md`, and is not part of release proof
 - scope-closure qualification uses the executable adapter at `scripts/qualification/scope-closure-next-qualification.mjs`; it exports the exact clean commit to an isolated worktree, permits loopback targets only, and emits the Worker-owned provider result schema without sensitive browser data
 - documentation screenshots use the source-bound declarative profile at `config/docs-capture/profile.v1.json`; it records only this exact source version's runtime/readiness, login/identity, auth-mutation, denial-probe, and stable-locator facts. The generic executor, credentials, dynamic origin, process lifecycle, and evidence decisions belong to workspace tooling.
-- the shared Header keeps Umi `SelectLang` mounted with `reload={false}` so locale changes refresh the current document in place; browser proof must cover same-document identity plus stale-reference-response race rejection
-- browser language preference and legacy-cache compatibility follow `docs/agents/repo-architecture.md`; the product-owned browser locale bridge is the sole private Umi locale-provider adapter and requires its installed-template compatibility proof on upgrades
+- the shared Header and AuthTopActions switch locales in place via `AppIntlProvider` without reloading the document; browser proof covers same-document identity plus stale-reference-response race rejection
+- browser language preference and legacy-cache compatibility follow `docs/agents/repo-architecture.md` via `src/services/general/runtimeLocale.ts` and `src/services/general/browserStorage.ts`
 - the unified-German historical review record lives in `docs/plans/i18n-de-DE/README.md`; Pilot/catalog/delta confirmations validate only their frozen snapshots, while current `de-DE` copy is governed by the tracked baseline and automated correction overlay in `docs/plans/i18n/corrections.json` plus the shared context/quality/activation gate
 - repo-local documentation maintenance is enforced locally by the pre-push docpact gate; `.github/workflows/ai-doc-lint.yml` is manual-dispatch fallback
-- dataset-validation adapters live in `src/pages/*/sdkValidation.ts`; shared localized validation helpers live in `src/pages/Utils/validation/**`
-- `tests/package-contracts/installedTidasSdk.contract.test.mjs` resolves the real installed `@tiangong-lca/tidas-sdk` `0.9.0` package outside Jest's SDK mapper and protects all seven dataset factories, the normalized `validateEnhanced` error envelope, singleton/ordered Process review acceptance, and required Process general-comment validation
+- dataset-validation adapters and shared localized validation helpers live in `src/features/datasets/shared/**` and `src/services/**`
+- `tests/package-contracts/installedTidasSdk.contract.test.mjs` resolves the real installed `@tiangong-lca/tidas-sdk` `0.9.0` package directly under Node and protects all seven dataset factories, the normalized `validateEnhanced` error envelope, singleton/ordered Process review acceptance, and required Process general-comment validation
 - data workflow result fixture relationships live in `tests/data-workflows/fixtures/result/README.md`; proof selection stays in `docs/agents/repo-validation.md`
-- run Umi-generating focused tests, coverage, and `pnpm prepush:gate` serially; for ordinary delivery, use focused proof during iteration and let the push hook own the one full gate after the final controlled tracked change. Run manual hermetic browser qualification on the open business PR before merge or release-to-dev when the change risk warrants it, so a failure can be fixed on that same PR. Deterministic release/promotion pushes use only their repo-owned restricted profiles because the exact dev Release PR owns the non-browser release gate. The hook skips no-update and raw deletion-only pushes, accepts `HEAD` only as the current exact branch source, and rejects other ineligible checked ref shapes before any expensive gate.
-- maintained dependency patches use the native pnpm exact-version mechanism in `patches/`; dependency maintenance owns their source, retirement and consumer-proof contract
+- run full coverage and `pnpm prepush:gate` serially; for ordinary delivery, use focused proof during iteration and let the push hook own the one full gate after the final controlled tracked change. Run manual hermetic browser qualification on the open business PR before merge or release-to-dev when the change risk warrants it, so a failure can be fixed on that same PR. Deterministic release/promotion pushes use only their repo-owned restricted profiles because the exact dev Release PR owns the non-browser release gate. The hook skips no-update and raw deletion-only pushes, accepts `HEAD` only as the current exact branch source, and rejects other ineligible checked ref shapes before any expensive gate.
+- maintained dependency patches use the native pnpm exact-version mechanism in `patches/` when needed; dependency maintenance owns their source, retirement and consumer-proof contract
 - new dependencies require human approval
-- the application host's crawler and response boundary is `public/robots.txt`, `public/404.html`, `public/edgeone.json`, plus the shell `metas` in `config/config.ts`; the host is noindex by design while crawling stays allowed, and unknown paths must answer 404 rather than the application shell. In the pinned CLI's generated `.edgeone/routes.json`, `scripts/edgeone` adds the exact OAuth consent bridge route before the terminal `public/404.html` response with status 404. Both deploy workflows stage and verify this table before deployment.
+- the application host's crawler and response boundary is `public/robots.txt`, `public/404.html`, `public/edgeone.json`, plus `<meta name="robots" content="noindex" />` in `index.html`; the host is noindex by design while crawling stays allowed, and unknown paths must answer 404 rather than the application shell. In the pinned CLI's generated `.edgeone/routes.json`, `scripts/edgeone` adds the exact OAuth consent bridge route before the terminal `public/404.html` response with status 404. Both deploy workflows stage and verify this table before deployment.
 - production-writing E2E requires a host without `CI` or `GITHUB_ACTIONS`; only after that check may the controller clear image-inherited CI markers for the local container. Authenticated mode plus two write guards remain mandatory: `E2E_ALLOW_PRODUCTION_DATA=true` and `E2E_PRODUCTION_WRITE_CONFIRMATION=I_AUTHORIZE_ONE_CODEX_E2E_PRODUCTION_PROCESS`; verified tracked evidence additionally requires `E2E_WRITE_VERIFIED_EVIDENCE=true`. Before create it writes an intent ledger, and before delete it verifies the production row's UUID, authenticated owner, and all five multilingual fields across every registry authoring language, then proves `created=cleaned` and `leaked=0`
 
 ## Minimal Execution Facts
@@ -160,11 +163,10 @@ Keep these entry-level facts in `AGENTS.md`. Use `DEV.md` and `docs/agents/repo-
 
 - package manager: repository-pinned `pnpm` `11.24.0`; install with `pnpm install --frozen-lockfile`
 - Node baseline: exact `24.19.0` via `.nvmrc`; use `nvm install` and `nvm use`
-- UI baseline: exact React `19.3.1`, antd `6.6.6`, icons `6.3.4`, and ProComponents `3.1.14-6`; `pnpm-workspace.yaml` collapses Umi's published fallback metadata to this one native generation
-- shared dev environment: `pnpm start` (`pnpm start:dev` is equivalent); it selects `.env.development*` over exact Umi-preloaded main-file defaults while retaining distinct explicit per-key build overrides
+- UI baseline: exact React `19.3.1`, Vite `8.3.5`, Tailwind CSS `4.3.5`, `radix-ui` `1.6.7`, `@xyflow/react` `13.0.3`, `recharts` `3.11.3`, and Vitest `4.1.12`
+- shared dev environment: `pnpm start` (`pnpm start:dev` is equivalent); `vite.config.mts` calls `applySupabaseFrontendEnv` to resolve `.env.development*` (or `qualification` when `E2E_QUALIFICATION=true`) while retaining distinct explicit per-key build overrides
 - explicit main-environment run: `pnpm start:main`
 - default lint gate: `pnpm lint` (Oxlint correctness, Prettier formatting, and native TypeScript 7 web typecheck)
-- Electron TypeScript 7 check: `pnpm tsc:electron`
 - deterministic locale audit: `pnpm i18n:audit`
 - language registry/Manifest contract audit: `pnpm i18n:platform:audit`
 - business-language hardcoding audit: `pnpm i18n:hardcoding:audit`
@@ -174,7 +176,7 @@ Keep these entry-level facts in `AGENTS.md`. Use `DEV.md` and `docs/agents/repo-
 - production-readiness gate (expected to fail while owned blockers remain): `pnpm i18n:locale:all:production:check`
 - existing-translation correction proof: `pnpm i18n:corrections:check`
 - local documentation gate before push: `pnpm docpact:gate`, backed by `scripts/docpact` for local CLI discovery
-- default CI-style test entry: `pnpm test`; slow-first scheduling changes start order only and preserves the complete suite inventory
+- default CI-style test entry: `pnpm test` (`vitest run`)
 - direct semantic localization E2E: `pnpm e2e:dev` (`pnpm test:e2e:i18n` remains the CI-compatible alias)
 - exact-candidate local release E2E: `pnpm e2e:env:install`, `pnpm e2e:env:doctor`, then `pnpm e2e:release`
 - exact-candidate scope-closure proof: `pnpm test:qualification:scope-closure:browser --output <result.json> --run-id <uuid>` with the documented non-production confirmation and loopback backend environment
@@ -251,8 +253,7 @@ Use the role table in this file as the update map.
 
 - do not author schema or migration truth here
 - do not add a TypeScript 6 compatibility package or import `typescript/unstable/*` outside `scripts/typescript-native-parser.mjs` and `scripts/typescript-native-parser.d.mts`
-- do not add an Ant Design 5 compatibility patch, an antd 4/5 dependency override, split `@ant-design/pro-*` imports, legacy `Descriptions.Item`/`Select.Option`-style APIs, or context-free static feedback calls
-- do not enable Umi/Mako `forkTSChecker` until that path is proved compatible with the TypeScript 7 package, whose CommonJS root no longer exposes the legacy Compiler API; the qualified production build remains the current Webpack path plus repo-owned `pnpm tsc`
+- do not reintroduce Umi, Ant Design, ProComponents, `@antv/x6`, or Jest into runtime or test dependencies
 - do not hand-edit `docker/volumes/functions/**`; refresh it via `docker/pull-edge-functions.sh --ref <reviewed-40-character-edge-commit>`, keep the generated source-revision receipt, and review the complete delete-aware mirror diff
 - do not create ad-hoc Supabase clients outside `src/services/**`
 - do not pass documentation screenshot credentials on the command line, persist browser profiles/storage state, or treat missing/invalid credentials as verified authorization denial

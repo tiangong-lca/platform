@@ -1,5 +1,7 @@
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
-  ...jest.requireActual(`${process.cwd()}/node_modules/@tiangong-lca/tidas-sdk/dist/core/index.js`),
+vi.mock('@tiangong-lca/tidas-sdk/core', async () => ({
+  ...(await vi.importActual<any>(
+    `${process.cwd()}/node_modules/@tiangong-lca/tidas-sdk/dist/core/index.js`,
+  )),
 }));
 
 import {
@@ -119,11 +121,11 @@ it.each(['process', 'lifeCycleModel'] as const)('blocks invalid %s compliance me
   ).toThrow(ReviewPayloadValidationError);
 });
 
-it('accepts an SDK success envelope without adding defaults to the submitted payload', () => {
-  const sdk = require('@tiangong-lca/tidas-sdk/core');
-  const create = jest.spyOn(sdk, 'createProcess').mockReturnValueOnce({
-    validateEnhanced: () => ({ success: true, validationIssues: [] }),
-  });
+it('accepts an SDK success envelope without adding defaults to the submitted payload', async () => {
+  const sdk = await import('@tiangong-lca/tidas-sdk/core');
+  const create = vi.spyOn(sdk, 'createProcess').mockReturnValueOnce({
+    validateEnhanced: () => ({ success: true, validationIssues: [] }) as any,
+  } as any);
   try {
     expect(prepareReviewCommentApproval(payload(review))).toEqual(payload(review));
   } finally {

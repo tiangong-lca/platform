@@ -411,33 +411,33 @@ describe('contacts-create-view-copy-workflow-lib', () => {
         records: new Map<string, any>(),
       };
 
-      const select = jest.fn().mockImplementation(() => {
+      const select = vi.fn().mockImplementation(() => {
         const filters: Record<string, string> = {};
         const builder = {
-          eq: jest.fn().mockImplementation((key: string, value: string) => {
+          eq: vi.fn().mockImplementation((key: string, value: string) => {
             filters[key] = value;
             return builder;
           }),
-          maybeSingle: jest.fn(async () => ({
+          maybeSingle: vi.fn(async () => ({
             data: state.records.get(`${filters.id}|${filters.version}`) ?? null,
             error: null,
           })),
         };
         return builder;
       });
-      const from = jest.fn().mockReturnValue({
+      const from = vi.fn().mockReturnValue({
         select,
       });
 
-      const signInWithPassword = jest.fn().mockResolvedValue({
+      const signInWithPassword = vi.fn().mockResolvedValue({
         data: {
           session: { access_token: 'access-token' },
           user: { id: 'user-id-1' },
         },
         error: null,
       });
-      const signOut = jest.fn().mockResolvedValue({ error: null });
-      const functionsInvoke = jest.fn(async (functionName: string, request: any) => {
+      const signOut = vi.fn().mockResolvedValue({ error: null });
+      const functionsInvoke = vi.fn(async (functionName: string, request: any) => {
         if (functionName === 'app_dataset_create') {
           const version =
             request.body.jsonOrdered.contactDataSet.administrativeInformation
@@ -469,7 +469,7 @@ describe('contacts-create-view-copy-workflow-lib', () => {
         throw new Error(`Unexpected function invoke: ${functionName}`);
       });
 
-      const getContactDetail = jest.fn(async (id: string, version: string) => {
+      const getContactDetail = vi.fn(async (id: string, version: string) => {
         const record = state.records.get(`${id}|${version}`);
         if (!record) {
           return {
@@ -490,7 +490,7 @@ describe('contacts-create-view-copy-workflow-lib', () => {
         };
       });
 
-      const createContact = jest.fn(async (id: string, formData: any) => {
+      const createContact = vi.fn(async (id: string, formData: any) => {
         const version =
           formData.administrativeInformation?.publicationAndOwnership?.['common:dataSetVersion'] ??
           '01.01.000';
@@ -558,7 +558,7 @@ describe('contacts-create-view-copy-workflow-lib', () => {
                   signInWithPassword,
                   signOut,
                 },
-                schema: jest.fn().mockReturnValue({ from }),
+                schema: vi.fn().mockReturnValue({ from }),
                 from,
                 functions: {
                   invoke: functionsInvoke,

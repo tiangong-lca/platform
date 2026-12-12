@@ -52,6 +52,6 @@ export const browserTargets = {
 
 export const esbuildTargets = [
   ...Object.entries(browserTargets).map(([browser, version]) => `${browser}${version}`),
-  // Keep Umi's existing minifier baseline alongside the browser targets.
-  'es2015',
+  // Keep a modern BigInt-capable baseline alongside the browser targets.
+  'es2020',
 ];

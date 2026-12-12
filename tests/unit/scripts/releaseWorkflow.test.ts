@@ -389,7 +389,7 @@ const installExactPromotionBaseline = (
 };
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 describe('release automation public contracts', () => {
