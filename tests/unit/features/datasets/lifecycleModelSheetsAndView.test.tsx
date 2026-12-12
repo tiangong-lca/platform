@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -103,12 +103,22 @@ vi.mock('@/components/flow-canvas/FlowCanvas', () => ({
     <div data-testid='mock-flow-canvas'>
       <div data-testid='canvas-toolbar'>{toolbarExtra}</div>
       {nodes.map((n: any) => (
-        <button key={n.id} type='button' onClick={() => onNodeClick?.(n)}>
+        <button
+          data-node-lang={n.data.lang}
+          key={n.id}
+          type='button'
+          onClick={() => onNodeClick?.(n)}
+        >
           Node:{n.id}
         </button>
       ))}
       {edges.map((e: any) => (
-        <button key={e.id} type='button' onClick={() => onEdgeClick?.(e)}>
+        <button
+          data-edge-selected={String(e.selected)}
+          key={e.id}
+          type='button'
+          onClick={() => onEdgeClick?.(e)}
+        >
           Edge:{e.id}
         </button>
       ))}
@@ -772,6 +782,185 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
     mr.unmount();
   });
 
+  it('paginates primary and other result products independently, and contains result lookup failures', async () => {
+    const rows = Array.from({ length: 102 }, (_, index) => ({
+      id: 'result-' + index,
+      version: '01.00.000',
+      name: 'Result ' + index,
+    }));
+    mocks.getProcessesByIdAndVersion.mockResolvedValue({ data: rows, success: true });
+    const { rerender, unmount } = wrap(
+      <ModelResultsSheet
+        open
+        modelId='model'
+        modelVersion='01.00.000'
+        submodels={[
+          { id: 'primary', type: 'primary' },
+          { id: 'secondary', type: 'secondary' },
+        ]}
+        onClose={vi.fn()}
+        actionType='view'
+      />,
+    );
+    const main = await waitFor(() => {
+      const el = document.querySelector('[data-result-kind="primary"]');
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+    const other = document.querySelector('[data-result-kind="secondary"]') as HTMLElement;
+    expect(main.querySelectorAll('tbody tr')).toHaveLength(50);
+    await userEvent.click(within(main).getByRole('button', { name: 'Next page' }));
+    expect(main.querySelector('tbody tr')).toHaveAttribute('data-row-key', 'result-50:01.00.000');
+    expect(other.querySelector('tbody tr')).toHaveAttribute('data-row-key', 'result-0:01.00.000');
+    await userEvent.click(within(main).getByRole('button', { name: 'Next page' }));
+    expect(main.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(within(main).getByRole('button', { name: 'Next page' })).toBeDisabled();
+    await userEvent.type(within(main).getByRole('textbox', { name: 'Search' }), 'Result 69');
+    expect(main.querySelectorAll('tbody tr')).toHaveLength(2);
+    await userEvent.click(within(main).getByRole('button', { name: 'Search' }));
+    expect(main.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(main.querySelector('tbody tr')).toHaveAttribute('data-row-key', 'result-69:01.00.000');
+    expect(other.querySelectorAll('tbody tr')).toHaveLength(50);
+    await userEvent.click(within(main).getByRole('button', { name: 'Clear' }));
+    expect(main.querySelectorAll('tbody tr')).toHaveLength(50);
+    expect(main.querySelector('tbody tr')).toHaveAttribute('data-row-key', 'result-0:01.00.000');
+    mocks.getProcessesByIdAndVersion.mockResolvedValueOnce({ success: false, data: [] });
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelResultsSheet
+            open
+            modelId='other'
+            modelVersion='01.00.000'
+            submodels={[{ id: 'primary', type: 'primary' }]}
+            onClose={vi.fn()}
+            actionType='view'
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByRole('alert');
+    expect(screen.getByRole('alert')).toHaveTextContent('This version is unavailable.');
+    unmount();
+  });
+
+  it('discards late model-result loads after switching identity or closing', async () => {
+    let resolve!: (value: any) => void;
+    mocks.getProcessesByIdAndVersion.mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    const { rerender, unmount } = wrap(
+      <ModelResultsSheet
+        open
+        modelId='old'
+        modelVersion='01.00.000'
+        submodels={[{ id: 'primary', type: 'primary' }]}
+        onClose={vi.fn()}
+        actionType='view'
+      />,
+    );
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelResultsSheet
+            open
+            modelId='new'
+            modelVersion='01.00.000'
+            submodels={[]}
+            onClose={vi.fn()}
+            actionType='view'
+          />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByText('No records found');
+    await act(async () =>
+      resolve({
+        data: [{ id: 'old-result', version: '01.00.000', name: 'Old result' }],
+        success: true,
+      }),
+    );
+    expect(screen.queryByText('Old result')).not.toBeInTheDocument();
+    unmount();
+  });
+
+  it('opens linked models at their pinned version and retains normal process inspection for unlinked references', async () => {
+    const detail = {
+      success: true,
+      data: {
+        id: 'parent',
+        version: '01.00.000',
+        json: {},
+        json_tg: {
+          xflow: {
+            nodes: [{ id: 'power', data: { id: 'process', version: '01.00.001' } }],
+            edges: [],
+          },
+        },
+      },
+    };
+    mocks.getLifeCycleModelDetail.mockResolvedValueOnce(detail).mockResolvedValueOnce({
+      success: true,
+      data: {
+        id: 'child',
+        version: '03.00.007',
+        json: {},
+        json_tg: {
+          xflow: {
+            nodes: [{ id: 'linked-result', data: { id: 'child-process', version: '01.00.000' } }],
+            edges: [],
+          },
+        },
+      },
+    });
+    mocks.getProcessesByIdAndVersion
+      .mockResolvedValueOnce({
+        data: [
+          { id: 'process', version: '01.00.001', modelId: 'child', modelVersion: '03.00.007' },
+        ],
+      })
+      .mockResolvedValueOnce({});
+    wrap(
+      <ModelViewWorkspace presentation='page' id='parent' version='01.00.000' onClose={vi.fn()} />,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Node:power' }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'Process information' })[0]);
+    await screen.findByRole('button', { name: 'Node:linked-result' });
+    expect(mocks.getLifeCycleModelDetail).toHaveBeenCalledWith('child', '03.00.007');
+    const childDialog = screen.getByRole('dialog', { name: 'View Model' });
+    await userEvent.click(within(childDialog).getByRole('button', { name: /^Close$/ }));
+    expect(screen.queryByRole('button', { name: 'Node:linked-result' })).not.toBeInTheDocument();
+  });
+
+  it('ignores stale model details and displays load exceptions without leaking the previous canvas', async () => {
+    let resolve!: (value: any) => void;
+    mocks.getLifeCycleModelDetail.mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    const { rerender } = wrap(
+      <ModelViewWorkspace presentation='page' id='old' version='01.00.000' onClose={vi.fn()} />,
+    );
+    mocks.getLifeCycleModelDetail.mockRejectedValueOnce(new Error('lookup failed'));
+    rerender(
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelViewWorkspace presentation='page' id='new' version='01.00.000' onClose={vi.fn()} />
+        </AppIntlProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('new (01.00.000)');
+    await act(async () =>
+      resolve({ success: true, data: { id: 'old', version: '01.00.000', json: {} } }),
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('new (01.00.000)');
+  });
+
   it('loads and inspects models in ModelViewWorkspace', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
@@ -847,6 +1036,10 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
 
     // Click edge -> inspect exchange relation
     await user.click(screen.getByRole('button', { name: 'Edge:e1' }));
+    expect(screen.getByRole('button', { name: 'Edge:e1' })).toHaveAttribute(
+      'data-edge-selected',
+      'true',
+    );
     await user.click(screen.getAllByRole('button', { name: /Exchange relation/i })[0]);
     await user.keyboard('{Escape}');
 

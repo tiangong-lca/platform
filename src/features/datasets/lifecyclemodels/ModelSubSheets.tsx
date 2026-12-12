@@ -1,9 +1,10 @@
-import { Eye, Link2, Pencil, Route, Star } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Eye, Link2, Pencil, Route, Search, Star } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import AlignedNumber from '@/components/AlignedNumber';
 import type { FlowExchangeEdge, FlowProcessNode } from '@/components/flow-canvas/xflowCodec';
+import { TablePagination } from '@/components/shared/DataTable';
 import { MultiLangDisplay, type MultiLangEntry } from '@/components/shared/MultiLangField';
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
@@ -1040,6 +1041,16 @@ export function ModelResultsSheet({
   const intl = useIntl();
   const lang = getLang(intl.locale);
   const [loading, setLoading] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const [search, setSearch] = useState({
+    primary: { draft: '', applied: '' },
+    secondary: { draft: '', applied: '' },
+  });
+  const requestRef = useRef(0);
+  const [pagination, setPagination] = useState({
+    primary: { page: 1, pageSize: 50 },
+    secondary: { page: 1, pageSize: 50 },
+  });
   const [primaryRows, setPrimaryRows] = useState<ProcessTable[]>([]);
   const [secondaryRows, setSecondaryRows] = useState<ProcessTable[]>([]);
   const [viewingProcess, setViewingProcess] = useState<{ id: string; version: string } | null>(
@@ -1077,187 +1088,292 @@ export function ModelResultsSheet({
       .filter((s) => s.type === 'secondary' || (!s.type && s.id !== modelId))
       .map((s) => ({ id: s.id, version: s.version ?? modelVersion }));
 
+    const request = ++requestRef.current;
     setLoading(true);
+    setUnavailable(false);
+    setSearch({ primary: { draft: '', applied: '' }, secondary: { draft: '', applied: '' } });
+    setPagination({ primary: { page: 1, pageSize: 50 }, secondary: { page: 1, pageSize: 50 } });
     try {
       const [mainRes, subRes] = await Promise.all([
         primaryRefs.length > 0
           ? getProcessesByIdAndVersion(primaryRefs, lang)
-          : Promise.resolve({ data: [] }),
+          : Promise.resolve({ data: [], success: true }),
         secondaryRefs.length > 0
           ? getProcessesByIdAndVersion(secondaryRefs, lang)
-          : Promise.resolve({ data: [] }),
+          : Promise.resolve({ data: [], success: true }),
       ]);
+      if (request !== requestRef.current) return;
+      if (mainRes?.success === false || subRes?.success === false)
+        throw new Error('Model results unavailable');
       setPrimaryRows((mainRes?.data ?? []) as ProcessTable[]);
       setSecondaryRows((subRes?.data ?? []) as ProcessTable[]);
+    } catch {
+      if (request === requestRef.current) {
+        setUnavailable(true);
+        setPrimaryRows([]);
+        setSecondaryRows([]);
+      }
     } finally {
-      setLoading(false);
+      if (request === requestRef.current) setLoading(false);
     }
   }, [effectiveSubmodels, lang, modelId, modelVersion]);
 
   useEffect(() => {
     if (!open) return;
     void loadResults();
+    return () => {
+      requestRef.current += 1;
+    };
   }, [loadResults, open]);
 
-  const renderTable = (title: React.ReactNode, rows: ProcessTable[]) => (
-    <FormSectionCard title={title}>
-      <div className='overflow-x-auto rounded-md border'>
-        <Table className='min-w-[68rem] table-fixed'>
-          <colgroup>
-            <col style={{ width: '4.5rem' }} />
-            <col />
-            <col style={{ width: '8.5rem' }} />
-            <col style={{ width: '7rem' }} />
-            <col style={{ width: '11.5rem' }} />
-            <col style={{ width: '8.25rem' }} />
-            <col style={{ width: '10rem' }} />
-            <col style={{ width: '6.75rem' }} />
-          </colgroup>
-          <TableHeader>
-            <TableRow>
-              <TableHead className='text-center'>
-                <TruncatedCell as='span' className='block'>
-                  <FormattedMessage id='pages.table.title.index' defaultMessage='Index' />
-                </TruncatedCell>
-              </TableHead>
-              <TableHead>
-                <TruncatedCell as='span' className='block'>
-                  <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />
-                </TruncatedCell>
-              </TableHead>
-              <TableHead>
-                <TruncatedCell as='span' className='block'>
-                  <FormattedMessage id='pages.process.location' defaultMessage='Location' />
-                </TruncatedCell>
-              </TableHead>
-              <TableHead>
-                <TruncatedCell as='span' className='block'>
-                  <FormattedMessage
-                    id='pages.process.referenceYear'
-                    defaultMessage='Reference year'
-                  />
-                </TruncatedCell>
-              </TableHead>
-              <TableHead>
-                <TruncatedCell as='span' className='block'>
-                  <FormattedMessage
-                    id='pages.table.filter.all.datasetType'
-                    defaultMessage='Type of data set'
-                  />
-                </TruncatedCell>
-              </TableHead>
-              <TableHead>
-                <TruncatedCell as='span' className='block'>
-                  <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />
-                </TruncatedCell>
-              </TableHead>
-              <TableHead>
-                <TruncatedCell as='span' className='block'>
-                  <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
-                </TruncatedCell>
-              </TableHead>
-              <TableHead className='text-right'>
-                <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={8} className='text-muted-foreground py-6 text-center text-sm'>
-                  <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((row, idx) => (
-                <TableRow key={`${row.id}:${row.version}`}>
-                  <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
-                    {idx + 1}
-                  </TableCell>
-                  <TableCell className='max-w-0'>
-                    <TruncatedCell
-                      text={row.name}
-                      description={row.generalComment}
-                      className='text-sm font-medium'
-                    />
-                  </TableCell>
-                  <TableCell className='max-w-0'>
-                    <TruncatedCell
-                      text={formatMetadataValue(row.location)}
-                      fallback='—'
-                      className='text-foreground/85 text-sm'
-                    />
-                  </TableCell>
-                  <TableCell className='max-w-0'>
-                    <TruncatedCell
-                      text={formatMetadataValue(row.referenceYear)}
-                      fallback='—'
-                      className='text-foreground/85 text-sm tabular-nums'
-                    />
-                  </TableCell>
-                  <TableCell className='max-w-0'>
-                    <TruncatedCell
-                      text={formatMetadataValue(
-                        formatLocalizedOption(
-                          PROCESS_TYPE_OF_DATASET_OPTIONS,
-                          row.typeOfDataSet,
-                          intl,
-                        ),
-                      )}
-                      fallback='—'
-                      className='text-foreground/85 text-sm'
-                    />
-                  </TableCell>
-                  <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
-                    {row.version}
-                  </TableCell>
-                  <TableCell className='max-w-0'>
-                    <TruncatedCell
-                      text={formatDateCell(row.modifiedAt)}
-                      fallback='—'
-                      className='text-muted-foreground text-[0.8125rem] tabular-nums'
-                    />
-                  </TableCell>
-                  <TableCell className='text-right whitespace-nowrap'>
-                    <div className='inline-flex items-center gap-1'>
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        size='icon-sm'
-                        aria-label={`${intl.formatMessage({ id: 'pages.button.view', defaultMessage: 'View' })} ${row.id}`}
-                        onClick={() =>
-                          setViewingProcess({ id: row.id, version: row.version || modelVersion })
-                        }
-                      >
-                        <Eye className='size-3.5' />
-                      </Button>
-                      {actionType === 'edit' && (
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          size='icon-sm'
-                          aria-label={`${intl.formatMessage({ id: 'pages.button.edit', defaultMessage: 'Edit' })} ${row.id}`}
-                          onClick={() =>
-                            setEditingProcess({
-                              action: 'edit',
-                              id: row.id,
-                              version: row.version || modelVersion,
-                            })
-                          }
-                        >
-                          <Pencil className='size-3.5' />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
+  const renderTable = (
+    section: 'primary' | 'secondary',
+    title: React.ReactNode,
+    rows: ProcessTable[],
+  ) => {
+    const keyword = search[section].applied.trim().toLowerCase();
+    const filteredRows = rows.filter((row) =>
+      [row.name, row.id, row.version].join(' ').toLowerCase().includes(keyword),
+    );
+    return (
+      <section data-slot='model-result-section' data-result-kind={section}>
+        <FormSectionCard title={title}>
+          <form
+            className='mb-3 flex items-center gap-2'
+            onSubmit={(event) => {
+              event.preventDefault();
+              setSearch((previous) => ({
+                ...previous,
+                [section]: { ...previous[section], applied: previous[section].draft },
+              }));
+              setPagination((previous) => ({
+                ...previous,
+                [section]: { ...previous[section], page: 1 },
+              }));
+            }}
+          >
+            <Input
+              aria-label={intl.formatMessage({
+                id: 'pages.button.search',
+                defaultMessage: 'Search',
+              })}
+              value={search[section].draft}
+              onChange={(event) =>
+                setSearch((previous) => ({
+                  ...previous,
+                  [section]: { ...previous[section], draft: event.target.value },
+                }))
+              }
+            />
+            <Button
+              type='submit'
+              size='icon'
+              variant='outline'
+              aria-label={intl.formatMessage({
+                id: 'pages.button.search',
+                defaultMessage: 'Search',
+              })}
+            >
+              <Search className='size-4' />
+            </Button>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={() => {
+                setSearch((previous) => ({ ...previous, [section]: { draft: '', applied: '' } }));
+                setPagination((previous) => ({
+                  ...previous,
+                  [section]: { ...previous[section], page: 1 },
+                }));
+              }}
+            >
+              <FormattedMessage id='pages.button.clear' defaultMessage='Clear' />
+            </Button>
+          </form>
+          <div className='overflow-x-auto rounded-md border'>
+            <Table className='min-w-[68rem] table-fixed'>
+              <colgroup>
+                <col style={{ width: '4.5rem' }} />
+                <col />
+                <col style={{ width: '8.5rem' }} />
+                <col style={{ width: '7rem' }} />
+                <col style={{ width: '11.5rem' }} />
+                <col style={{ width: '8.25rem' }} />
+                <col style={{ width: '10rem' }} />
+                <col style={{ width: '6.75rem' }} />
+              </colgroup>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className='text-center'>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage id='pages.table.title.index' defaultMessage='Index' />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage id='pages.process.location' defaultMessage='Location' />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='pages.process.referenceYear'
+                        defaultMessage='Reference year'
+                      />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='pages.table.filter.all.datasetType'
+                        defaultMessage='Type of data set'
+                      />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead>
+                    <TruncatedCell as='span' className='block'>
+                      <FormattedMessage
+                        id='pages.table.title.modifiedAt'
+                        defaultMessage='Updated at'
+                      />
+                    </TruncatedCell>
+                  </TableHead>
+                  <TableHead className='text-right'>
+                    <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />
+                  </TableHead>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
-    </FormSectionCard>
-  );
+              </TableHeader>
+              <TableBody>
+                {filteredRows.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={8}
+                      className='text-muted-foreground py-6 text-center text-sm'
+                    >
+                      <FormattedMessage id='pages.table.empty' defaultMessage='No records found' />
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredRows
+                    .slice(
+                      (pagination[section].page - 1) * pagination[section].pageSize,
+                      pagination[section].page * pagination[section].pageSize,
+                    )
+                    .map((row, idx) => (
+                      <TableRow
+                        key={`${row.id}:${row.version}`}
+                        data-row-key={`${row.id}:${row.version}`}
+                      >
+                        <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
+                          {(pagination[section].page - 1) * pagination[section].pageSize + idx + 1}
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={row.name}
+                            description={row.generalComment}
+                            className='text-sm font-medium'
+                          />
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={formatMetadataValue(row.location)}
+                            fallback='—'
+                            className='text-foreground/85 text-sm'
+                          />
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={formatMetadataValue(row.referenceYear)}
+                            fallback='—'
+                            className='text-foreground/85 text-sm tabular-nums'
+                          />
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={formatMetadataValue(
+                              formatLocalizedOption(
+                                PROCESS_TYPE_OF_DATASET_OPTIONS,
+                                row.typeOfDataSet,
+                                intl,
+                              ),
+                            )}
+                            fallback='—'
+                            className='text-foreground/85 text-sm'
+                          />
+                        </TableCell>
+                        <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
+                          {row.version}
+                        </TableCell>
+                        <TableCell className='max-w-0'>
+                          <TruncatedCell
+                            text={formatDateCell(row.modifiedAt)}
+                            fallback='—'
+                            className='text-muted-foreground text-[0.8125rem] tabular-nums'
+                          />
+                        </TableCell>
+                        <TableCell className='text-right whitespace-nowrap'>
+                          <div className='inline-flex items-center gap-1'>
+                            <Button
+                              type='button'
+                              variant='ghost'
+                              size='icon-sm'
+                              aria-label={`${intl.formatMessage({ id: 'pages.button.view', defaultMessage: 'View' })} ${row.id}`}
+                              onClick={() =>
+                                setViewingProcess({
+                                  id: row.id,
+                                  version: row.version || modelVersion,
+                                })
+                              }
+                            >
+                              <Eye className='size-3.5' />
+                            </Button>
+                            {actionType === 'edit' && (
+                              <Button
+                                type='button'
+                                variant='ghost'
+                                size='icon-sm'
+                                aria-label={`${intl.formatMessage({ id: 'pages.button.edit', defaultMessage: 'Edit' })} ${row.id}`}
+                                onClick={() =>
+                                  setEditingProcess({
+                                    action: 'edit',
+                                    id: row.id,
+                                    version: row.version || modelVersion,
+                                  })
+                                }
+                              >
+                                <Pencil className='size-3.5' />
+                              </Button>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </FormSectionCard>
+        <TablePagination
+          total={filteredRows.length}
+          page={pagination[section].page}
+          pageSize={pagination[section].pageSize}
+          onPageChange={(page, pageSize) =>
+            setPagination((prev) => ({ ...prev, [section]: { page, pageSize } }))
+          }
+        />
+      </section>
+    );
+  };
 
   return (
     <>
@@ -1289,11 +1405,22 @@ export function ModelResultsSheet({
               </Alert>
             )}
 
-            {loading ? (
+            {unavailable ? (
+              <Alert variant='destructive'>
+                <AlertDescription>
+                  <FormattedMessage
+                    id='pages.datasetDetail.unavailable'
+                    defaultMessage='This version is unavailable.'
+                  />{' '}
+                  {modelId} ({modelVersion})
+                </AlertDescription>
+              </Alert>
+            ) : loading ? (
               <Skeleton className='h-36 w-full' />
             ) : (
               <>
                 {renderTable(
+                  'primary',
                   <FormattedMessage
                     id='pages.lifeCycleModel.modelResults.mainProduct'
                     defaultMessage='Main Product'
@@ -1302,6 +1429,7 @@ export function ModelResultsSheet({
                 )}
                 {secondaryRows.length > 0 &&
                   renderTable(
+                    'secondary',
                     <FormattedMessage
                       id='pages.lifeCycleModel.modelResults.subProduct'
                       defaultMessage='Other Products'

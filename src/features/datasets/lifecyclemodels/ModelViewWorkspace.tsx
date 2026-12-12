@@ -8,7 +8,7 @@ import {
   Route,
   Star,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { FlowCanvas } from '@/components/flow-canvas/FlowCanvas';
@@ -18,6 +18,7 @@ import {
   type FlowProcessNode,
 } from '@/components/flow-canvas/xflowCodec';
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,7 +41,11 @@ import {
   getLifeCycleModelGraphProcessReferences,
   normalizeLifeCycleModelGraphForDisplay,
 } from '@/services/lifeCycleModels/viewCompatibility';
-import { getProcessDetailByIdAndVersion } from '@/services/processes/api';
+import { resolveProcessModelVersion, type ProcessTable } from '@/services/processes/data';
+import {
+  getProcessesByIdAndVersion,
+  getProcessDetailByIdAndVersion,
+} from '@/services/processes/api';
 import { ProcessViewSheet } from '../processes/ProcessViewSheet';
 import { ModelMetadataViewSheet } from './ModelMetadataSheet';
 import {
@@ -67,6 +72,11 @@ export function ModelViewWorkspace({
   const intl = useIntl();
   const lang = getLang(intl.locale);
   const [loading, setLoading] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const [processInstances, setProcessInstances] = useState<ProcessTable[]>([]);
+  const [inspectModel, setInspectModel] = useState<{ id: string; version: string } | null>(null);
+  const localeRef = useRef(lang);
+  localeRef.current = lang;
   const [infoData, setInfoData] = useState<LifeCycleModelEditorFormState | null>(null);
   const [jsonTg, setJsonTg] = useState<LifeCycleModelJsonTg>({});
   const [nodes, setNodes] = useState<FlowProcessNode[]>([]);
@@ -86,6 +96,8 @@ export function ModelViewWorkspace({
   useEffect(() => {
     if (!id || !version) {
       setInfoData(null);
+      setProcessInstances([]);
+      setUnavailable(false);
       setNodes([]);
       setEdges([]);
       setSelectedNodeId(null);
@@ -94,11 +106,24 @@ export function ModelViewWorkspace({
     }
     let active = true;
     setLoading(true);
+    setUnavailable(false);
+    setInfoData(null);
+    setJsonTg({});
+    setNodes([]);
+    setEdges([]);
+    setProcessInstances([]);
+    setInspectProcess(null);
+    setInspectModel(null);
     setSelectedNodeId(null);
     setSelectedEdgeId(null);
     void getLifeCycleModelDetail(id, version)
       .then(async (res) => {
-        if (active && res.success) {
+        if (!active) return;
+        if (!res.success || res.data.id !== id || res.data.version !== version) {
+          setUnavailable(true);
+          return;
+        }
+        if (active) {
           const dataSet = res.data.json?.lifeCycleModelDataSet;
           const parsedInfo = dataSet
             ? ({
@@ -108,21 +133,30 @@ export function ModelViewWorkspace({
               } as LifeCycleModelEditorFormState)
             : { id: res.data.id, version: res.data.version };
           const refs = getLifeCycleModelGraphProcessReferences(res.data.json_tg);
-          const procRes =
-            refs.length > 0 ? await getProcessDetailByIdAndVersion(refs) : { data: [] };
+          const [procRes, instanceRes] =
+            refs.length > 0
+              ? await Promise.all([
+                  getProcessDetailByIdAndVersion(refs),
+                  getProcessesByIdAndVersion(refs),
+                ])
+              : [{ data: [] }, { data: [] }];
           if (active) {
             const normalizedTg = normalizeLifeCycleModelGraphForDisplay({
               jsonTg: res.data.json_tg,
               lifeCycleModelDataSet: dataSet,
               processDetails: procRes.data ?? [],
             });
-            const converted = xflowToReactFlow(normalizedTg.xflow, lang);
+            const converted = xflowToReactFlow(normalizedTg.xflow, localeRef.current);
             setInfoData(parsedInfo);
             setJsonTg(normalizedTg);
+            setProcessInstances(instanceRes.data ?? []);
             setNodes(converted.nodes);
             setEdges(converted.edges);
           }
         }
+      })
+      .catch(() => {
+        if (active) setUnavailable(true);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -130,7 +164,22 @@ export function ModelViewWorkspace({
     return () => {
       active = false;
     };
-  }, [id, lang, version]);
+  }, [id, version]);
+
+  const displayNodes = useMemo(
+    () =>
+      nodes.map((node) => ({
+        ...node,
+        selected: node.id === selectedNodeId,
+        data: { ...node.data, lang },
+      })),
+    [nodes, lang, selectedNodeId],
+  );
+
+  const displayEdges = useMemo(
+    () => edges.map((edge) => ({ ...edge, selected: edge.id === selectedEdgeId })),
+    [edges, selectedEdgeId],
+  );
 
   const refNode = nodes.find((n) => n.data.modelData.quantitativeReference === '1') ?? null;
   const selectedNode = nodes.find((n) => n.id === selectedNodeId) ?? null;
@@ -208,22 +257,45 @@ export function ModelViewWorkspace({
     </div>
   );
 
+  const inspectProcessReference = (target: { id: string; version: string }) => {
+    const process = processInstances.find(
+      (row) => row.id === target.id && row.version === target.version,
+    );
+    if (process?.modelId) {
+      setInspectModel({ id: process.modelId, version: resolveProcessModelVersion(process) });
+    } else {
+      setInspectProcess(target);
+    }
+  };
+
   const handleInspectSelectedProcess = () => {
     const pid = selectedNode!.data.modelData.id;
     const pver = selectedNode!.data.modelData.version;
-    if (pid && pver) setInspectProcess({ id: pid, version: pver });
+    if (pid && pver) inspectProcessReference({ id: pid, version: pver });
   };
   const handleInspectSelectedEdge = () => setInspectEdgeOpen(true);
 
   const canvasBody = (
     <div className='flex min-h-0 flex-1'>
       <div className='relative min-w-0 flex-1 p-3'>
-        {loading ? (
+        {unavailable ? (
+          <Alert variant='destructive'>
+            <AlertDescription>
+              <FormattedMessage
+                id='pages.datasetDetail.unavailable'
+                defaultMessage='This version is unavailable.'
+              />{' '}
+              <span className='font-mono'>
+                {id} ({version})
+              </span>
+            </AlertDescription>
+          </Alert>
+        ) : loading ? (
           <Skeleton className='h-full min-h-[320px] w-full' />
         ) : (
           <FlowCanvas
-            nodes={nodes}
-            edges={edges}
+            nodes={displayNodes}
+            edges={displayEdges}
             readOnly
             onNodeClick={(node) => {
               setSelectedNodeId(node.id);
@@ -303,7 +375,7 @@ export function ModelViewWorkspace({
           selectedNode={selectedNode}
           selectedEdge={selectedEdge}
           readOnly
-          onInspectProcess={setInspectProcess}
+          onInspectProcess={inspectProcessReference}
           onInspectPorts={setInspectPortDir}
           onInspectEdge={handleInspectSelectedEdge}
         />
@@ -337,6 +409,14 @@ export function ModelViewWorkspace({
         resultingProcesses={resultingProcesses}
         actionType='view'
       />
+
+      {inspectModel && (
+        <ModelViewWorkspace
+          id={inspectModel.id}
+          version={inspectModel.version}
+          onClose={() => setInspectModel(null)}
+        />
+      )}
 
       <ProcessViewSheet
         id={inspectProcess?.id ?? null}

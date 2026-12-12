@@ -50,7 +50,12 @@ export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) 
             {data.hasProblem && (
               <AlertCircle className='text-destructive mt-0.5 size-3.5 shrink-0' />
             )}
-            <span className='line-clamp-2 text-xs leading-snug font-semibold' title={title}>
+            <span
+              data-responsive-label-kind='node-title'
+              aria-label={title}
+              className='line-clamp-2 text-xs leading-snug font-semibold'
+              title={title}
+            >
               {title}
             </span>
           </div>
@@ -85,6 +90,8 @@ export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) 
                     'truncate pl-1',
                     port.data?.quantitativeReference && 'text-primary font-semibold',
                   )}
+                  data-responsive-label-kind='port-label'
+                  aria-label={label}
                   title={label}
                 >
                   {label}
@@ -105,6 +112,8 @@ export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) 
                     'truncate pr-1 text-right',
                     port.data?.quantitativeReference && 'text-primary font-semibold',
                   )}
+                  data-responsive-label-kind='port-label'
+                  aria-label={label}
                   title={label}
                 >
                   {label}
