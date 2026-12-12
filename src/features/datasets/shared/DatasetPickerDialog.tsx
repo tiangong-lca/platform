@@ -84,7 +84,7 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
     setDraftMode: setSearchMode,
     submitted,
     submitSearch,
-  } = useSubmittedDatasetSearch();
+  } = useSubmittedDatasetSearch('normal', scope);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [selectedRows, setSelectedRows] = useState<TRow[]>([]);
 
@@ -104,7 +104,7 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
   const { rows, total, loading, failed, reload } = useDatasetPage(fetchPage, open);
 
   const handleSearch = (nextKeyword: string) => {
-    if (searchMode === 'reference' && nextKeyword && !getReferenceLookupUuid(nextKeyword)) {
+    if (searchMode === 'reference' && !getReferenceLookupUuid(nextKeyword)) {
       showInvalidReferenceLookupUuidMessage(intl);
       return;
     }

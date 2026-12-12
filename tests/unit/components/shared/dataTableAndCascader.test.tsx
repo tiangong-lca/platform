@@ -101,6 +101,9 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     await user.type(searchInput, 'steel{Enter}');
     expect(onSearch).toHaveBeenCalledWith('steel');
     await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(searchInput).toHaveValue('');
+    await user.type(searchInput, '{Enter}');
     expect(onSearch).toHaveBeenCalledWith('');
 
     // Refresh
@@ -483,6 +486,66 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     await user.click(screen.getByRole('button', { name: 'Energy / Solar' }));
     await user.click(screen.getByRole('button', { name: 'Clear' }));
     expect(onChange).toHaveBeenLastCalledWith({ ids: [], values: [], labels: [] });
+  });
+
+  it('supports keyboard staging and accessible full-name tooltips without applying a classification', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    wrap(
+      <TaxonomyCascader
+        options={[
+          {
+            value: 'parent',
+            label: 'Parent category',
+            children: [{ value: 'leaf', label: 'Full category name' }],
+          },
+        ]}
+        onChange={change}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Select' }));
+    const search = screen.getByPlaceholderText('Search');
+    await user.type(search, 'Full category name');
+    await user.keyboard('{ArrowDown}');
+    expect(
+      screen.getByRole('button', { name: 'Parent category / Full category name' }),
+    ).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(change).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(change).toHaveBeenCalledWith({
+      ids: ['parent', 'leaf'],
+      values: ['parent', 'leaf'],
+      labels: ['Parent category', 'Full category name'],
+    });
+    await user.click(screen.getByRole('button', { name: 'Select' }));
+    await user.type(screen.getByPlaceholderText('Search'), 'no-such-result');
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByPlaceholderText('Search')).toHaveFocus();
+    await user.keyboard('x');
+  });
+
+  it('stages list-filter Clear until Confirm and restores the committed path on dismissal', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    wrap(
+      <TaxonomyCascader
+        clearRequiresConfirmation
+        options={[{ value: 'energy', label: 'Energy' }]}
+        value={{ ids: ['energy'], values: ['energy'], labels: ['Energy'] }}
+        onChange={change}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Energy' }));
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(change).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Energy' }));
+    expect(screen.getAllByRole('button', { name: 'Energy' })).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(change).toHaveBeenCalledWith({ ids: [], values: [], labels: [] });
   });
 
   it('covers TruncatedCell overflow-aware tooltip, fallbacks, and DataTable column meta classes', async () => {

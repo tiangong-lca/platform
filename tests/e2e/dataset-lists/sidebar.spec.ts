@@ -32,14 +32,18 @@ for (const locale of APP_LOCALES) {
     await selectAppLocaleThroughUi(page, locale);
     await page.goto('/#/tgdata/processes');
 
-    const tableViewport = page.locator('.responsive-data-list-viewport').first();
-    const tableBody = tableViewport.locator('.ant-table-body');
+    const tableViewport = page.locator('[data-slot="data-table"]').first();
+    const tableBody = tableViewport.locator('[data-slot="table-frame"]');
     const trigger = page.getByRole('button', {
-      name: getLocaleMessage(locale, 'app.setting.navigationmode'),
+      name: new RegExp(
+        getLocaleMessage(locale, 'pages.sidebar.collapse') +
+          '|' +
+          getLocaleMessage(locale, 'pages.sidebar.expand'),
+      ),
       exact: true,
     });
     const sidebar = page.locator('aside').filter({ has: trigger });
-    await expect(tableViewport.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
+    await expect(tableViewport.locator('tbody tr')).toHaveCount(50);
     await expect(trigger).toBeVisible();
     await expect(trigger.locator('svg')).toBeVisible();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
@@ -62,8 +66,13 @@ for (const locale of APP_LOCALES) {
       await trigger.click();
       await expect(trigger).toHaveAttribute('aria-expanded', 'false');
       await expect(trigger.locator('svg')).toBeVisible();
+      await sidebar.evaluate(async (element) => {
+        await Promise.all(
+          element.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+        );
+      });
       const collapsedSidebarWidth = await sidebar.evaluate((element) =>
-        Number.parseFloat((element as HTMLElement).style.width),
+        Number.parseFloat(getComputedStyle(element).width),
       );
       const releasedWidth = expandedSidebar.width - collapsedSidebarWidth;
       expect(collapsedSidebarWidth).toBeGreaterThan(0);
@@ -122,7 +131,12 @@ for (const locale of APP_LOCALES) {
       await expect
         .poll(async () => Math.abs((await bounds(tableViewport)).width - expandedTable.width))
         .toBeLessThanOrEqual(0.1);
-      await expect(tableViewport.locator('.ant-pagination')).toBeVisible();
+      await expect(
+        tableViewport.getByRole('button', {
+          name: getLocaleMessage(locale, 'pages.table.pagination.next'),
+          exact: true,
+        }),
+      ).toBeVisible();
       await assertNoDocumentOverflow(page);
     }
 
