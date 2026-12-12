@@ -5,8 +5,8 @@
     "repository": "tiangong-lca/platform",
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "sourceManifestPath": "docs/plans/i18n-de-DE/manifest.json",
-    "sourceManifestDigest": "9292e6a5ed81f5a8b9976ec2e822d96db53c0060a50ecc2b7e0783a8629fc4aa",
-    "auditedInputDigest": "840e44b8bc77821643b42c5408493c20e507ae37bb7d4e3387d6501ce80e238c"
+    "sourceManifestDigest": "6f17b829bb7a710c426f0a269a0a96440423c70e8ff73aa12b571a875113e9d2",
+    "auditedInputDigest": "5fba3705df1588cb7c3fbc9ac2c9f4ffb6b9ea1fc9fb21d328822e6d99c1462a"
   },
   "inventory": {
     "sourceMessageCount": 3786,
@@ -47,7 +47,7 @@
     "messageCount": 3786,
     "completeCount": 3786,
     "blockedCount": 0,
-    "dossierDigest": "dce38f73658a5c776b6396d0f6044cd0021e9192ea0779fa4817fedf1193bcea",
+    "dossierDigest": "2c1dcb68f484a84dfba913c216d10ff0f9fcc3d96820f7685099c4c24c34c55c",
     "catalogDigest": "83960fac887720f84011f96cd352da1e9b653343347dcd97e3abb83c54c27de0",
     "moduleCount": 32,
     "moduleDigest": "3b4f2df2201d552cc6e09b75bcebf64a30ac3511d401d79c50d4eb6e806195d3",
@@ -55,9 +55,9 @@
       "error-or-validation": 434,
       "explanatory-copy": 132,
       "field-guidance": 69,
-      "label-or-body-copy": 960,
+      "label-or-body-copy": 961,
       "navigation-or-tab": 262,
-      "reserved-catalog-copy": 943,
+      "reserved-catalog-copy": 942,
       "status-or-empty-state": 138,
       "success-notification": 201,
       "title-or-heading": 266,
@@ -67,9 +67,9 @@
       "destructive-or-rejecting-action": 68,
       "failure-or-invalid-input": 434,
       "interactive-ready": 620,
-      "retained-not-currently-reachable": 1201,
+      "retained-not-currently-reachable": 1200,
       "successful-completion": 201,
-      "visible": 1262
+      "visible": 1263
     },
     "riskCounts": { "high": 1795, "low": 1614, "medium": 377 },
     "highRiskMessageCount": 1795,
@@ -94,7 +94,7 @@
   },
   "usageIndex": {
     "source": "docs/plans/i18n-de-DE/manifest.json messages[*].references/moduleOwnership/dynamicFamilies",
-    "literalReferenceCount": 2445,
+    "literalReferenceCount": 2444,
     "dynamicCallsiteCount": 59,
     "glossaryRuleScope": "full target catalog at the automated quality gate",
     "onDemandCommand": "pnpm i18n:context:dossier --locale de-DE --message <MESSAGE_ID>"
@@ -144,7 +144,7 @@
         "focusedVariantCount": 0
       },
       "sourceFileCount": 38,
-      "sourceEvidenceDigest": "ee525aecb4cb9ebf00d0894058af24a02dbbfb8943c4520ae07a36520ef3906e",
+      "sourceEvidenceDigest": "c0deffc8e2c7a6ee3e4cce02df69a683aa552bc09b6b90a3dc2a0af78e8bbf0c",
       "rowEvidence": [
         {
           "executableAssertionId": "rv.root.redirect-to-welcome",
@@ -387,7 +387,7 @@
           "route": "/published-results",
           "viewState": "exact-result-link",
           "requiredEvidenceScope": "internal-localization",
-          "sourceDigest": "074b78c61ec343c66a4644d77827e83c054497b66eee2531e999c8868efc4717",
+          "sourceDigest": "5211a85c758bdd94dd79a6fb05b35a84c2ac33c3a10cd571c123e48354ae1e79",
           "focusedTestDigest": "ac9395a45fa48d4ee720809efb649328d49f9e9d3da7a3aa6f5e69fb80da57ca",
           "plannedBrowserAssertionCount": 2,
           "plannedBrowserAssertionDigest": "5536dd13050a7458a0d86f05d8b81f40a90fee0650a770d9547b37b6210ebfa4",
@@ -537,7 +537,7 @@
           "viewState": "review-workbench",
           "requiredEvidenceScope": "access-boundary-observed",
           "sourceDigest": "ea95faa9faeb2f680b8f5d6c984c9e6dd708be9e1b5c2879992f15b4c0ac4791",
-          "focusedTestDigest": "0d2eaa81e3b2ba2fd0f39b3a88b107f75e0588f7194bf24c415a2a3cc0694742",
+          "focusedTestDigest": "b10dc38cb85c853c5df83b4a30a3980e30181828bcb065076fb1d9da19c1db3c",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "5a8c72f83ffaf3ff28bf1ba10eb392dc9595f22dc25398575a67c71a636d6af4",
           "derivedMessageCount": 11,
@@ -681,7 +681,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "e183c300c2635c76353c7c10ece588af9db9a3a9929a2eba98aef4cdc677aad8",
-          "focusedTestDigest": "45eb30921881f7763db91645f641d2035eb9d74db73315e3788aaf959bb2608d",
+          "focusedTestDigest": "19e46f997c8786f41558bdcf7b7997c131e4083b19518eab86722835f3c1f55e",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "c1a717241a2262686b0800ebe4da4f59e4dd2e5f00f5e7a036a58f36a79d5b53",
           "derivedMessageCount": 62,
@@ -699,7 +699,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "e183c300c2635c76353c7c10ece588af9db9a3a9929a2eba98aef4cdc677aad8",
-          "focusedTestDigest": "45eb30921881f7763db91645f641d2035eb9d74db73315e3788aaf959bb2608d",
+          "focusedTestDigest": "19e46f997c8786f41558bdcf7b7997c131e4083b19518eab86722835f3c1f55e",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "c1a717241a2262686b0800ebe4da4f59e4dd2e5f00f5e7a036a58f36a79d5b53",
           "derivedMessageCount": 62,
@@ -717,7 +717,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "e183c300c2635c76353c7c10ece588af9db9a3a9929a2eba98aef4cdc677aad8",
-          "focusedTestDigest": "45eb30921881f7763db91645f641d2035eb9d74db73315e3788aaf959bb2608d",
+          "focusedTestDigest": "19e46f997c8786f41558bdcf7b7997c131e4083b19518eab86722835f3c1f55e",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "c1a717241a2262686b0800ebe4da4f59e4dd2e5f00f5e7a036a58f36a79d5b53",
           "derivedMessageCount": 62,
@@ -735,7 +735,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "e183c300c2635c76353c7c10ece588af9db9a3a9929a2eba98aef4cdc677aad8",
-          "focusedTestDigest": "45eb30921881f7763db91645f641d2035eb9d74db73315e3788aaf959bb2608d",
+          "focusedTestDigest": "19e46f997c8786f41558bdcf7b7997c131e4083b19518eab86722835f3c1f55e",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "c1a717241a2262686b0800ebe4da4f59e4dd2e5f00f5e7a036a58f36a79d5b53",
           "derivedMessageCount": 62,
@@ -753,7 +753,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "e183c300c2635c76353c7c10ece588af9db9a3a9929a2eba98aef4cdc677aad8",
-          "focusedTestDigest": "45eb30921881f7763db91645f641d2035eb9d74db73315e3788aaf959bb2608d",
+          "focusedTestDigest": "19e46f997c8786f41558bdcf7b7997c131e4083b19518eab86722835f3c1f55e",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "c1a717241a2262686b0800ebe4da4f59e4dd2e5f00f5e7a036a58f36a79d5b53",
           "derivedMessageCount": 62,
@@ -771,7 +771,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "3d38990635ead0e705ddb29306c61ec4714affc78cbba389911c6dd1c46cf819",
-          "focusedTestDigest": "090aa106358f5bff90290c2d977334e6efc999f7992433c43d2221e96625591a",
+          "focusedTestDigest": "04c2d5fcf3395270bb4e5bdfb3d9ff1f611d0bb9e2b009298e68c4be654e83fa",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "a6d90d84d3c52f035aa53a421519d1cf467883402d4e9411b27de2ae66d7d7a8",
           "derivedMessageCount": 52,
@@ -789,7 +789,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "3d38990635ead0e705ddb29306c61ec4714affc78cbba389911c6dd1c46cf819",
-          "focusedTestDigest": "090aa106358f5bff90290c2d977334e6efc999f7992433c43d2221e96625591a",
+          "focusedTestDigest": "04c2d5fcf3395270bb4e5bdfb3d9ff1f611d0bb9e2b009298e68c4be654e83fa",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "a6d90d84d3c52f035aa53a421519d1cf467883402d4e9411b27de2ae66d7d7a8",
           "derivedMessageCount": 52,
@@ -807,7 +807,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "3d38990635ead0e705ddb29306c61ec4714affc78cbba389911c6dd1c46cf819",
-          "focusedTestDigest": "090aa106358f5bff90290c2d977334e6efc999f7992433c43d2221e96625591a",
+          "focusedTestDigest": "04c2d5fcf3395270bb4e5bdfb3d9ff1f611d0bb9e2b009298e68c4be654e83fa",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "a6d90d84d3c52f035aa53a421519d1cf467883402d4e9411b27de2ae66d7d7a8",
           "derivedMessageCount": 52,
@@ -825,7 +825,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "3d38990635ead0e705ddb29306c61ec4714affc78cbba389911c6dd1c46cf819",
-          "focusedTestDigest": "090aa106358f5bff90290c2d977334e6efc999f7992433c43d2221e96625591a",
+          "focusedTestDigest": "04c2d5fcf3395270bb4e5bdfb3d9ff1f611d0bb9e2b009298e68c4be654e83fa",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "a6d90d84d3c52f035aa53a421519d1cf467883402d4e9411b27de2ae66d7d7a8",
           "derivedMessageCount": 52,
@@ -843,7 +843,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "3d38990635ead0e705ddb29306c61ec4714affc78cbba389911c6dd1c46cf819",
-          "focusedTestDigest": "090aa106358f5bff90290c2d977334e6efc999f7992433c43d2221e96625591a",
+          "focusedTestDigest": "04c2d5fcf3395270bb4e5bdfb3d9ff1f611d0bb9e2b009298e68c4be654e83fa",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "a6d90d84d3c52f035aa53a421519d1cf467883402d4e9411b27de2ae66d7d7a8",
           "derivedMessageCount": 52,
@@ -1220,12 +1220,12 @@
           "route": "/data-processing",
           "viewState": "build-preview-publication-tabs",
           "requiredEvidenceScope": "access-boundary-observed",
-          "sourceDigest": "7cafda50acbeb629625661e03f9972fa5fe1116aae2b543346dd012c7f19bf0d",
-          "focusedTestDigest": "ac79bd28a2fb4496fb9d8d5a20b74e22587a24d32d793f7c90d9768bb0fe4569",
+          "sourceDigest": "3508405d35edd01a6681409632b8561b888a97ac3dedcca2d200af0b07ab1120",
+          "focusedTestDigest": "00dee68df5b31ce66d7a2bea0f59090a1d10ae42094665ee14d84cea11252e3b",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "bab91c736a148188c3778bd30db083f6ac1af6408c3505f399dfdebf9d510ccc",
-          "derivedMessageCount": 137,
-          "derivedMessageDigest": "1654d6c239ccae8da6bd661475546dabe57769668ecfc48edaf55da99c81d0eb",
+          "derivedMessageCount": 135,
+          "derivedMessageDigest": "eca9c36e248751791d92977fb32dabe6889543479c1f8bb34cd11d5825baee63",
           "stateSignals": [
             "dark",
             "empty",
@@ -1322,7 +1322,7 @@
           "unownedVisibleLiteralCount": 0
         }
       ],
-      "rowEvidenceDigest": "5d978f6276ffce2853f4626365d65693efaebbfb3782ea2153752765eb81b143",
+      "rowEvidenceDigest": "ccb765eba1757b38333f4b3ea64389dde762527396f6347a0fd97df0ae5f5237",
       "blockedDerivedStateCount": 0,
       "unownedVisibleLiteralCount": 0
     }
@@ -1346,5 +1346,5 @@
     "docs/plans/i18n-de-DE/style-guide.md": "b139bb9cc48a23f9b9f69efc44611daba4684c3495aa5cf4fb0ac57e3ab3994f"
   },
   "blockedContext": [],
-  "contextDigest": "604f528df3e69931ed7bd2917903dd98760ebe30322ff38612338940bc96818e"
+  "contextDigest": "53b71a7fe688359054cb7a28399385cfcdaa4895b234ca3bf57d3ec0ef0a2bd7"
 }

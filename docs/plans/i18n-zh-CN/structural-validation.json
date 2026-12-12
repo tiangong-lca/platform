@@ -3,7 +3,7 @@
   "locale": "zh-CN",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "840e44b8bc77821643b42c5408493c20e507ae37bb7d4e3387d6501ce80e238c",
+    "auditedInputDigest": "5fba3705df1588cb7c3fbc9ac2c9f4ffb6b9ea1fc9fb21d328822e6d99c1462a",
     "validatedMessageCount": 3786,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1795,
     "highRiskMessageDigest": "7239cafbae142e8af3c832eae0eee4298f8b24778bd43a1a6431a6632e173c58",
     "catalogDigest": "57042d767a15bb085e39114bf80eaefc862e4aa6251a3f0fcd0e439bfd2472bf",
-    "dossierDigest": "f4f2ee28bcb1108fa337399f564bcc46c77ed479cd65f4a16cff2acf9060fe39",
+    "dossierDigest": "f5e2dbeaaf417715a84fc2b75b2e17d3bd497eb5a45477fabae067a846317725",
     "typedContentDossierDigest": "cea189a77b03f66042197c8383d684813c09e3a0356684d325e62eaf73af4c99",
-    "routeEvidenceDigest": "5d978f6276ffce2853f4626365d65693efaebbfb3782ea2153752765eb81b143",
+    "routeEvidenceDigest": "ccb765eba1757b38333f4b3ea64389dde762527396f6347a0fd97df0ae5f5237",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "33bb9f41464de57867a144b6abb465cafc2bb6a488503b71ca354cffe043e974",
         "highRiskMessageCount": 1795,
         "highRiskMessageDigest": "7239cafbae142e8af3c832eae0eee4298f8b24778bd43a1a6431a6632e173c58",
-        "dossierDigest": "f4f2ee28bcb1108fa337399f564bcc46c77ed479cd65f4a16cff2acf9060fe39",
+        "dossierDigest": "f5e2dbeaaf417715a84fc2b75b2e17d3bd497eb5a45477fabae067a846317725",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "e3a00d49055d001457d71d319275cb82625a0427fedceb91d4b746ff42598665"
+  "validationDigest": "5c73d479067b0abcbacdc422a70b17bddc2170f6d32b6f61cb36d1117164f486"
 }
