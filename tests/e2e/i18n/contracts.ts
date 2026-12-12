@@ -454,7 +454,7 @@ export async function selectAppLocaleThroughUi(
     // These scenarios intentionally keep a modal drawer mounted while proving that locale
     // changes preserve the same document and deep-link state. A forced pointer click still
     // targets the drawer mask by coordinates, so activate the real dropdown trigger directly.
-    await trigger.evaluate((element) => (element as HTMLElement).click());
+    await trigger.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true });
   } else {
     await trigger.click();
   }

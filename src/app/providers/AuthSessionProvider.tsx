@@ -21,6 +21,7 @@ import {
   isSystemMaintenanceActive,
   type SystemStatus,
 } from '@/services/general/systemStatus';
+import { isAnonymousAllowedPath } from '@/services/general/publicRoutePolicy';
 import { getSystemUserRoleApi } from '@/services/roles/api';
 import { reloadBrowserPage } from '@/utils/browserNavigation';
 
@@ -117,7 +118,10 @@ export function AuthSessionProvider({
       if (!active) return;
       setSystemStatus(status);
 
-      if (isSystemMaintenanceActive(status)) {
+      // Login and recovery must not admit a previously stored user's task
+      // centers. A deliberate sign-in in a second tab may switch identities.
+      const path = window.location.hash.slice(1).split('?')[0];
+      if (isSystemMaintenanceActive(status) || isAnonymousAllowedPath(path)) {
         bindTaskCenterOwner(null);
         setCurrentUser(null);
         setInitialized(true);

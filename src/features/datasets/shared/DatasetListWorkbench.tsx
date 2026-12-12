@@ -142,7 +142,8 @@ export interface DatasetListWorkbenchProps<TRow extends DatasetWorkbenchRow> {
   }) => ReactNode;
 }
 
-const SCOPE_TITLE_META: Record<DataTabKey, { id: string; defaultMessage: string }> = {
+const SCOPE_TITLE_META: Record<DataTabKey | 'ex', { id: string; defaultMessage: string }> = {
+  ex: { id: 'menu.exampledata', defaultMessage: 'Example Data' },
   my: { id: 'menu.mydata', defaultMessage: 'My Data' },
   tg: { id: 'menu.tgdata', defaultMessage: 'Open Data' },
   co: { id: 'menu.codata', defaultMessage: 'Commercial Data' },

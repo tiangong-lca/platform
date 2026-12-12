@@ -211,6 +211,26 @@ describe('App Providers', () => {
     );
   });
 
+  it('keeps a login document anonymous even when a different session is stored', async () => {
+    const previous = window.location.href;
+    window.history.replaceState(null, '', '/#/user/login?redirect=%2Fwelcome');
+    mocks.getSystemStatus.mockResolvedValue(NORMAL_SYSTEM_STATUS);
+    try {
+      render(
+        <AuthSessionProvider>
+          <AuthProbe />
+        </AuthSessionProvider>,
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId('auth-state')).toHaveTextContent('true:false:anon:none'),
+      );
+      expect(mocks.getCurrentUser).not.toHaveBeenCalled();
+      expect(mocks.bindTaskCenterOwner).toHaveBeenCalledWith(null);
+    } finally {
+      window.history.replaceState(null, '', previous);
+    }
+  });
+
   it('handles maintenance boot and resolveAuthenticatedUser edge cases', async () => {
     mocks.subscribeToTaskCenterAuthChanges.mockReturnValue(undefined);
     mocks.subscribeToPasswordRecovery.mockReturnValue(undefined);
