@@ -1,5 +1,5 @@
 import { Eye, Plus, Pencil } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
@@ -36,6 +36,13 @@ import {
 import { ProcessViewSheet } from '@/features/datasets/processes/ProcessViewSheet';
 import { SourceViewSheet } from '@/features/datasets/sources/SourceViewSheet';
 import { UnitgroupViewSheet } from '@/features/datasets/unitgroups/UnitgroupViewSheet';
+import {
+  LinkedReferenceApproveDialog,
+  LinkedReferenceSelectionSection,
+  notifyLinkedReviewDecisionResult,
+  submitLinkedReferenceDecisions,
+  useLinkedReferenceSelection,
+} from './LinkedReferenceDecision';
 import { RejectReasonDialog } from '@/features/review/ReviewDialogs';
 import { validateCommentApproval } from '@/pages/Review/Components/validateComment';
 import {
@@ -180,6 +187,30 @@ export function ReviewDetailSheet({
   const [refIssues, setRefIssues] = useState<Array<{ id: string; version: string }>>([]);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [approveOpen, setApproveOpen] = useState(false);
+  const [pendingApproveJson, setPendingApproveJson] = useState<any>(null);
+  const mutationPendingRef = useRef(false);
+  const targetIdentity = JSON.stringify([
+    target?.reviewId,
+    target?.dataId,
+    target?.version,
+    target?.mode,
+    target?.tabType,
+  ]);
+  const identityRef = useRef(targetIdentity);
+  identityRef.current = targetIdentity;
+  const approveLinked = useLinkedReferenceSelection(target?.reviewId ?? '', lang);
+  const rejectLinked = useLinkedReferenceSelection(target?.reviewId ?? '', lang);
+  useEffect(() => {
+    setApproveOpen(false);
+    setPendingApproveJson(null);
+    setRejectOpen(false);
+  }, [targetIdentity]);
+  useEffect(() => {
+    if (rejectOpen) void rejectLinked.load('reject');
+    else rejectLinked.reset();
+  }, [rejectOpen, rejectLinked.load, rejectLinked.reset]);
+  const isCurrentTarget = () => identityRef.current === targetIdentity;
 
   useEffect(() => {
     if (target) {
@@ -274,11 +305,14 @@ export function ReviewDetailSheet({
   });
 
   const handleTemporarySave = async () => {
+    if (mutationPendingRef.current) return;
+    mutationPendingRef.current = true;
     const current = target!;
     setSubmitting(true);
     try {
       const result = await saveReviewCommentDraftApi(current.reviewId, buildPayload());
       if (result.error) throw result.error;
+      if (!isCurrentTarget()) return;
       toast.success(
         intl.formatMessage({
           id: 'pages.review.temporarySaveSuccess',
@@ -288,15 +322,19 @@ export function ReviewDetailSheet({
       onClose();
       onSaved();
     } catch {
+      if (!isCurrentTarget()) return;
       toast.error(
         intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
       );
     } finally {
+      mutationPendingRef.current = false;
       setSubmitting(false);
     }
   };
 
   const handleReject = async (reason: string): Promise<boolean> => {
+    if (mutationPendingRef.current || rejectLinked.loading) return false;
+    mutationPendingRef.current = true;
     const current = target!;
     setSubmitting(true);
     try {
@@ -306,16 +344,19 @@ export function ReviewDetailSheet({
         -3,
       );
       if (result.error) throw result.error;
-      toast.success(
-        intl.formatMessage({
-          id: 'component.rejectReview.success',
-          defaultMessage: 'Rejected successfully!',
-        }),
+      if (!isCurrentTarget()) return false;
+      const outcome = await submitLinkedReferenceDecisions(
+        rejectLinked.selectedIds,
+        'reject',
+        reason,
       );
+      if (!isCurrentTarget()) return false;
+      notifyLinkedReviewDecisionResult('reject', outcome, intl, toast);
       onClose();
       onSaved();
       return true;
     } catch {
+      if (!isCurrentTarget()) return false;
       toast.error(
         intl.formatMessage({
           id: 'component.rejectReview.error',
@@ -324,11 +365,47 @@ export function ReviewDetailSheet({
       );
       return false;
     } finally {
+      mutationPendingRef.current = false;
+      setSubmitting(false);
+    }
+  };
+
+  const cancelApprove = () => {
+    setApproveOpen(false);
+    setPendingApproveJson(null);
+    approveLinked.reset();
+  };
+  const finalizeApprove = async (json: any, ids: string[]) => {
+    const result = await submitReviewCommentApi(target!.reviewId, json);
+    if (result.error) throw result.error;
+    if (!isCurrentTarget()) return;
+    const outcome = await submitLinkedReferenceDecisions(ids, 'approve');
+    if (!isCurrentTarget()) return;
+    notifyLinkedReviewDecisionResult('approve', outcome, intl, toast);
+    cancelApprove();
+    onClose();
+    onSaved();
+  };
+  const confirmApprove = async () => {
+    if (mutationPendingRef.current || approveLinked.loading || !pendingApproveJson) return;
+    mutationPendingRef.current = true;
+    setSubmitting(true);
+    try {
+      await finalizeApprove(pendingApproveJson, approveLinked.selectedIds);
+    } catch {
+      if (isCurrentTarget())
+        toast.error(
+          intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
+        );
+    } finally {
+      mutationPendingRef.current = false;
       setSubmitting(false);
     }
   };
 
   const handleSubmitReview = async () => {
+    if (mutationPendingRef.current) return;
+    mutationPendingRef.current = true;
     const current = target!;
     setSubmitting(true);
     try {
@@ -351,6 +428,7 @@ export function ReviewDetailSheet({
       const unRuleVerification: refDataType[] = [];
       const nonExistentRef: refDataType[] = [];
       const userTeamId = await getUserTeamId();
+      if (!isCurrentTarget()) return;
       const path = await checkReferences(
         refObjs,
         new Map<string, any>(),
@@ -361,6 +439,7 @@ export function ReviewDetailSheet({
         nonExistentRef,
         new ReffPath({ '@refObjectId': '', '@version': '', '@type': '' }, true, false),
       );
+      if (!isCurrentTarget()) return;
       const problems =
         underReview.length > 0
           ? underReview.map((item) => ({ id: item['@refObjectId'], version: item['@version'] }))
@@ -374,21 +453,21 @@ export function ReviewDetailSheet({
       }
       setRefIssues([]);
 
-      const result = await submitReviewCommentApi(current.reviewId, prepared.json);
-      if (result.error) throw result.error;
-      toast.success(
-        intl.formatMessage({
-          id: 'pages.review.ReviewProcessDetail.edit.success',
-          defaultMessage: 'Review submitted successfully',
-        }),
-      );
-      onClose();
-      onSaved();
+      const linked = await approveLinked.load('approve');
+      if (!isCurrentTarget() || !linked) return;
+      if (!linked.error && linked.items.length === 0) {
+        await finalizeApprove(prepared.json, []);
+      } else {
+        setPendingApproveJson(prepared.json);
+        setApproveOpen(true);
+      }
     } catch {
+      if (!isCurrentTarget()) return;
       toast.error(
         intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
       );
     } finally {
+      mutationPendingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -404,7 +483,7 @@ export function ReviewDetailSheet({
       <Sheet
         open={Boolean(target)}
         onOpenChange={(open) => {
-          if (!open) onClose();
+          if (!open && !mutationPendingRef.current) onClose();
         }}
       >
         <SheetContent
@@ -597,7 +676,28 @@ export function ReviewDetailSheet({
         </SheetContent>
       </Sheet>
 
-      <RejectReasonDialog open={rejectOpen} onOpenChange={setRejectOpen} onConfirm={handleReject} />
+      <RejectReasonDialog
+        open={rejectOpen}
+        onOpenChange={setRejectOpen}
+        onConfirm={handleReject}
+        confirmDisabled={rejectLinked.loading}
+        subtitle={
+          <LinkedReferenceSelectionSection
+            decision='reject'
+            {...rejectLinked}
+            disabled={submitting}
+            onSelectionChange={rejectLinked.select}
+            onRetry={() => void rejectLinked.load('reject')}
+          />
+        }
+      />
+      <LinkedReferenceApproveDialog
+        open={approveOpen}
+        selection={approveLinked}
+        submitting={submitting}
+        onCancel={cancelApprove}
+        onConfirm={() => void confirmApprove()}
+      />
     </>
   );
 }

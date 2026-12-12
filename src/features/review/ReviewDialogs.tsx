@@ -1,5 +1,5 @@
 import { CheckCircle2, ChevronDown, FlaskConical, RefreshCw, Trash2, XCircle } from 'lucide-react';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
@@ -105,6 +105,7 @@ export interface RejectReasonDialogProps {
   confirmLabel?: string;
   placeholder?: string;
   onConfirm: (reason: string) => Promise<boolean | void>;
+  confirmDisabled?: boolean;
 }
 
 export function RejectReasonDialog({
@@ -115,9 +116,11 @@ export function RejectReasonDialog({
   confirmLabel,
   placeholder,
   onConfirm,
+  confirmDisabled = false,
 }: RejectReasonDialogProps) {
   const intl = useIntl();
   const [reason, setReason] = useState('');
+  const pendingRef = useRef(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -129,6 +132,7 @@ export function RejectReasonDialog({
   }, [open]);
 
   const handleSubmit = async () => {
+    if (pendingRef.current || confirmDisabled) return;
     const trimmed = reason.trim();
     if (!trimmed) {
       setError(
@@ -139,6 +143,7 @@ export function RejectReasonDialog({
       );
       return;
     }
+    pendingRef.current = true;
     setError('');
     setSubmitting(true);
     try {
@@ -147,6 +152,7 @@ export function RejectReasonDialog({
         onOpenChange(false);
       }
     } finally {
+      pendingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -209,7 +215,11 @@ export function RejectReasonDialog({
               defaultMessage: 'Cancel',
             })}
           </Button>
-          <Button variant='destructive' disabled={submitting} onClick={() => void handleSubmit()}>
+          <Button
+            variant='destructive'
+            disabled={submitting || confirmDisabled}
+            onClick={() => void handleSubmit()}
+          >
             {confirmLabel ??
               intl.formatMessage({
                 id: 'component.rejectReview.modal.confirm',

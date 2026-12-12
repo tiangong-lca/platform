@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   submitReviewCommentApi: vi.fn(),
   assignReviewersApi: vi.fn(),
   getReviewBatchEligibility: vi.fn(),
+  getRootReviewReferenceProgress: vi.fn(),
   getReviewerIdsApi: vi.fn(),
   getReviewRejectionDetails: vi.fn(),
   getReviewsDetail: vi.fn(),
@@ -29,7 +30,32 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   toastWarning: vi.fn(),
+  capturedApprove: null as (() => void) | null,
+  capturedReject: null as ((reason: string) => Promise<boolean | void>) | null,
 }));
+
+vi.mock('@/features/review/LinkedReferenceDecision', async (original) => {
+  const actual = await original<typeof import('@/features/review/LinkedReferenceDecision')>();
+  return {
+    ...actual,
+    LinkedReferenceApproveDialog: (
+      props: React.ComponentProps<typeof actual.LinkedReferenceApproveDialog>,
+    ) => {
+      mocks.capturedApprove = props.onConfirm;
+      return <actual.LinkedReferenceApproveDialog {...props} />;
+    },
+  };
+});
+vi.mock('@/features/review/ReviewDialogs', async (original) => {
+  const actual = await original<typeof import('@/features/review/ReviewDialogs')>();
+  return {
+    ...actual,
+    RejectReasonDialog: (props: React.ComponentProps<typeof actual.RejectReasonDialog>) => {
+      mocks.capturedReject = props.onConfirm;
+      return <actual.RejectReasonDialog {...props} />;
+    },
+  };
+});
 
 vi.mock('@/services/comments/api', () => ({
   getCommentApi: (...args: unknown[]) => mocks.getCommentApi(...args),
@@ -41,6 +67,8 @@ vi.mock('@/services/comments/api', () => ({
 vi.mock('@/services/reviews/api', () => ({
   assignReviewersApi: (...args: unknown[]) => mocks.assignReviewersApi(...args),
   getReviewBatchEligibility: (...args: unknown[]) => mocks.getReviewBatchEligibility(...args),
+  getRootReviewReferenceProgress: (...args: unknown[]) =>
+    mocks.getRootReviewReferenceProgress(...args),
   getReviewerIdsApi: (...args: unknown[]) => mocks.getReviewerIdsApi(...args),
   getReviewRejectionDetails: (...args: unknown[]) => mocks.getReviewRejectionDetails(...args),
   getReviewsDetail: (...args: unknown[]) => mocks.getReviewsDetail(...args),
@@ -167,6 +195,7 @@ import {
 describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.getRootReviewReferenceProgress.mockResolvedValue({ data: [], error: null });
     mocks.getReviewMembersApi.mockResolvedValue({
       data: [
         { user_id: 'u-1', email: 'rev1@test.com', display_name: 'Rev One', role: 'review-member' },
@@ -1085,5 +1114,391 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
     await user.click(screen.getByRole('button', { name: /Publish and bind/i }));
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
     vProf.unmount();
+  });
+  it('lets a reviewer approve chosen linked pending references after the root task succeeds', async () => {
+    const user = userEvent.setup();
+    mocks.getRootReviewReferenceProgress.mockResolvedValue({
+      data: [
+        {
+          reference_review_id: 'linked-1',
+          state_code: 20,
+          actor_comment_state_code: 0,
+          target_table: 'flows',
+          data_version: '01.00.000',
+          data_name: { baseName: [{ '@xml:lang': 'en', '#text': 'Linked flow' }] },
+        },
+      ],
+      error: null,
+    });
+    mocks.getReviewBatchEligibility.mockResolvedValue({
+      data: [{ review_id: 'linked-1', eligible: true }],
+      error: null,
+    });
+    mocks.submitReviewerBatchDecision.mockResolvedValue({
+      data: [{ summary: { succeeded: 1, failed: 0 } }],
+      error: null,
+    });
+    const onSaved = vi.fn();
+    render(
+      <AppIntlProvider>
+        <ReviewDetailSheet
+          target={{
+            reviewId: 'root-1',
+            dataId: 'p-1',
+            version: '01.00.000',
+            isModel: false,
+            mode: 'edit',
+            tabType: 'review',
+          }}
+          onClose={vi.fn()}
+          onSaved={onSaved}
+        />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Solar Process');
+    await user.click(screen.getByRole('button', { name: /Submit Review/i }));
+    await screen.findByRole('checkbox', { name: 'Linked flow' });
+    expect(mocks.submitReviewCommentApi).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Submit current and 1 linked/i }));
+    await waitFor(() =>
+      expect(mocks.submitReviewerBatchDecision).toHaveBeenCalledWith(
+        ['linked-1'],
+        'approve',
+        undefined,
+      ),
+    );
+    expect(mocks.submitReviewCommentApi.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.submitReviewerBatchDecision.mock.invocationCallOrder[0],
+    );
+    expect(onSaved).toHaveBeenCalledOnce();
+  });
+  it('retries linked reads, rejects only checked references, and reports partial completion without replaying the root', async () => {
+    const user = userEvent.setup();
+    mocks.getRootReviewReferenceProgress
+      .mockResolvedValueOnce({ data: [], error: {} })
+      .mockResolvedValue({
+        data: [
+          {
+            reference_review_id: 'linked-1',
+            state_code: 1,
+            actor_comment_state_code: 0,
+            target_table: 'flows',
+            data_version: '01.00.000',
+            data_name: { baseName: [{ '@xml:lang': 'en', '#text': 'Linked flow' }] },
+          },
+          {
+            reference_review_id: 'linked-2',
+            state_code: 1,
+            actor_comment_state_code: 0,
+            target_table: 'sources',
+            data_version: '01.00.000',
+            data_name: { baseName: [{ '@xml:lang': 'en', '#text': 'Linked source' }] },
+          },
+        ],
+        error: null,
+      });
+    mocks.getReviewBatchEligibility.mockResolvedValue({
+      data: [
+        { review_id: 'linked-1', eligible: true },
+        { review_id: 'linked-2', eligible: true },
+      ],
+      error: null,
+    });
+    mocks.submitReviewerBatchDecision.mockResolvedValue({
+      data: [{ summary: { succeeded: 0, failed: 1 } }],
+      error: null,
+    });
+    const close = vi.fn();
+    const saved = vi.fn();
+    render(
+      <AppIntlProvider>
+        <ReviewDetailSheet
+          target={{
+            reviewId: 'root-1',
+            dataId: 'p-1',
+            version: '01.00.000',
+            isModel: false,
+            mode: 'edit',
+            tabType: 'review',
+          }}
+          onClose={close}
+          onSaved={saved}
+        />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Solar Process');
+    await user.click(screen.getByRole('button', { name: /Reject Review/i }));
+    await user.click(await screen.findByRole('button', { name: 'Retry' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Linked source' }));
+    fireEvent.change(screen.getByLabelText('Reject Reason'), {
+      target: { value: 'Needs evidence' },
+    });
+    await user.click(screen.getByRole('button', { name: /Confirm Reject/ }));
+    await waitFor(() =>
+      expect(mocks.submitReviewerBatchDecision).toHaveBeenCalledWith(
+        ['linked-1'],
+        'reject',
+        'Needs evidence',
+      ),
+    );
+    expect(mocks.submitReviewCommentApi).toHaveBeenCalledOnce();
+    expect(mocks.submitReviewCommentApi).toHaveBeenCalledWith(
+      'root-1',
+      expect.objectContaining({ comment: { message: 'Needs evidence' } }),
+      -3,
+    );
+    expect(mocks.toastWarning).toHaveBeenCalledWith(
+      expect.stringContaining('0 succeeded, 1 failed'),
+    );
+    expect(close).toHaveBeenCalledOnce();
+    expect(saved).toHaveBeenCalledOnce();
+  });
+
+  it('keeps linked approval open after a root failure, supports retry/current-only, and cancels without writing', async () => {
+    const user = userEvent.setup();
+    mocks.getRootReviewReferenceProgress.mockResolvedValue({ data: [], error: {} });
+    render(
+      <AppIntlProvider>
+        <ReviewDetailSheet
+          target={{
+            reviewId: 'root-1',
+            dataId: 'p-1',
+            version: '01.00.000',
+            isModel: true,
+            mode: 'edit',
+            tabType: 'review',
+          }}
+          onClose={vi.fn()}
+          onSaved={vi.fn()}
+        />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Solar Model');
+    await user.click(screen.getByRole('button', { name: /Submit Review/ }));
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+    expect(mocks.submitReviewCommentApi).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Submit Review/ }));
+    await screen.findByRole('button', { name: 'Submit current only' });
+    mocks.submitReviewCommentApi.mockRejectedValueOnce(new Error('offline'));
+    await user.click(screen.getByRole('button', { name: 'Submit current only' }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Submit current only' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Submit current only' }));
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalled());
+    expect(mocks.submitReviewerBatchDecision).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['temporary', 'success'],
+    ['temporary', 'failure'],
+    ['reject-root', 'success'],
+    ['reject-root', 'failure'],
+    ['reject-linked', 'success'],
+    ['approve-user', 'success'],
+    ['approve-references', 'success'],
+    ['approve-load', 'success'],
+    ['approve-root', 'success'],
+    ['approve-root', 'failure'],
+    ['approve-linked', 'success'],
+    ['confirm-root', 'failure'],
+  ])(
+    'abandons obsolete %s %s callbacks after the reviewed task changes',
+    async (stage, outcome) => {
+      const user = userEvent.setup();
+      let resolve!: (value: unknown) => void;
+      let reject!: (reason: unknown) => void;
+      const pending = new Promise((yes, no) => {
+        resolve = yes;
+        reject = no;
+      });
+      const held =
+        stage === 'temporary'
+          ? mocks.saveReviewCommentDraftApi
+          : stage === 'approve-user'
+            ? mocks.getUserTeamId
+            : stage === 'approve-references'
+              ? mocks.checkReferences
+              : stage === 'approve-load'
+                ? mocks.getRootReviewReferenceProgress
+                : stage.endsWith('linked')
+                  ? mocks.submitReviewerBatchDecision
+                  : mocks.submitReviewCommentApi;
+      if (stage.endsWith('linked'))
+        mocks.getRootReviewReferenceProgress.mockResolvedValue({
+          data: [
+            {
+              reference_review_id: 'linked-1',
+              state_code: 1,
+              actor_comment_state_code: 0,
+              target_table: 'flows',
+              data_version: '01.00.000',
+              data_name: {},
+            },
+          ],
+          error: null,
+        });
+      if (stage === 'confirm-root')
+        mocks.getRootReviewReferenceProgress.mockResolvedValue({ data: [], error: {} });
+      mocks.getReviewBatchEligibility.mockResolvedValue({
+        data: [{ review_id: 'linked-1', eligible: true }],
+        error: null,
+      });
+      held.mockImplementationOnce(() => pending);
+      const saved = vi.fn();
+      const close = vi.fn();
+      const target = {
+        reviewId: 'root-1',
+        dataId: 'p-1',
+        version: '01.00.000',
+        isModel: false,
+        mode: 'edit' as const,
+        tabType: 'review' as const,
+      };
+      const view = render(
+        <AppIntlProvider>
+          <ReviewDetailSheet target={target} onClose={close} onSaved={saved} />
+        </AppIntlProvider>,
+      );
+      await screen.findByText('Solar Process');
+      const waitForReadyRejectDialog = () =>
+        waitFor(() => expect(screen.getByRole('button', { name: /Confirm Reject/ })).toBeEnabled());
+      if (stage === 'temporary')
+        await user.click(screen.getByRole('button', { name: /Temporary Save/ }));
+      else if (stage.startsWith('reject')) {
+        await user.click(screen.getByRole('button', { name: /Reject Review/ }));
+        await waitForReadyRejectDialog();
+        fireEvent.change(screen.getByLabelText('Reject Reason'), { target: { value: 'reason' } });
+        await user.click(screen.getByRole('button', { name: /Confirm Reject/ }));
+      } else {
+        await user.click(screen.getByRole('button', { name: /Submit Review/ }));
+        if (stage === 'approve-linked')
+          await user.click(await screen.findByRole('button', { name: /Submit current and/ }));
+        if (stage === 'confirm-root')
+          await user.click(await screen.findByRole('button', { name: 'Submit current only' }));
+      }
+      await waitFor(() => expect(held).toHaveBeenCalled());
+      view.rerender(
+        <AppIntlProvider>
+          <ReviewDetailSheet target={null} onClose={close} onSaved={saved} />
+        </AppIntlProvider>,
+      );
+      await act(async () => {
+        if (outcome === 'failure') reject(new Error('obsolete'));
+        else
+          resolve(
+            stage === 'approve-user'
+              ? 'team'
+              : stage === 'approve-references'
+                ? { findProblemNodes: () => [] }
+                : stage === 'approve-load'
+                  ? { data: [], error: null }
+                  : stage.endsWith('linked')
+                    ? { data: [{ summary: { succeeded: 1, failed: 0 } }], error: null }
+                    : { data: [{}], error: null },
+          );
+      });
+      expect(saved).not.toHaveBeenCalled();
+      expect(close).not.toHaveBeenCalled();
+      expect(mocks.toastError).not.toHaveBeenCalled();
+      expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    },
+  );
+  it('prevents reentrant saves, review preparation, confirmation and rejection writes', async () => {
+    const user = userEvent.setup();
+    const target = {
+      reviewId: 'root-1',
+      dataId: 'p-1',
+      version: '01.00.000',
+      isModel: false,
+      mode: 'edit' as const,
+      tabType: 'review' as const,
+    };
+    const close = vi.fn();
+    render(
+      <AppIntlProvider>
+        <ReviewDetailSheet target={target} onClose={close} onSaved={vi.fn()} />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Solar Process');
+    act(() => {
+      mocks.capturedApprove!();
+    });
+    expect(mocks.submitReviewCommentApi).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(close).toHaveBeenCalledOnce();
+    close.mockClear();
+    let finish!: (value: unknown) => void;
+    mocks.saveReviewCommentDraftApi.mockImplementationOnce(() => {
+      fireEvent.click(screen.getByRole('button', { name: /Temporary Save/ }));
+      fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+      return new Promise((resolve) => {
+        finish = resolve;
+      });
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Temporary Save/ }));
+    await act(async () => {
+      await mocks.capturedReject!('must not submit');
+    });
+    expect(close).not.toHaveBeenCalled();
+    expect(mocks.saveReviewCommentDraftApi).toHaveBeenCalledOnce();
+    expect(mocks.submitReviewCommentApi).not.toHaveBeenCalled();
+    await act(async () => {
+      finish({ data: [{}], error: null });
+    });
+    mocks.getUserTeamId.mockImplementationOnce(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Submit Review/ }));
+      return 'team';
+    });
+    mocks.getRootReviewReferenceProgress.mockResolvedValue({ data: [], error: {} });
+    fireEvent.click(screen.getByRole('button', { name: /Submit Review/ }));
+    await screen.findByRole('button', { name: 'Submit current only' });
+    expect(mocks.getUserTeamId).toHaveBeenCalledOnce();
+    mocks.submitReviewCommentApi.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    act(() => {
+      mocks.capturedApprove!();
+      mocks.capturedApprove!();
+    });
+    expect(mocks.submitReviewCommentApi).toHaveBeenCalledOnce();
+    await act(async () => {
+      finish({ data: [{}], error: null });
+    });
+    expect(mocks.submitReviewerBatchDecision).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Reject Review/ }));
+    await screen.findByRole('button', { name: /Confirm Reject/ });
+  });
+
+  it('reject reason confirmation rejects reentrant clicks and stays disabled until references finish loading', async () => {
+    const user = userEvent.setup();
+    let finish!: () => void;
+    const confirm = vi.fn().mockImplementation(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm Reject' }));
+      return new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+    });
+    const view = render(
+      <AppIntlProvider>
+        <RejectReasonDialog open onOpenChange={vi.fn()} onConfirm={confirm} confirmDisabled />
+      </AppIntlProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'Confirm Reject' })).toBeDisabled();
+    view.rerender(
+      <AppIntlProvider>
+        <RejectReasonDialog open onOpenChange={vi.fn()} onConfirm={confirm} />
+      </AppIntlProvider>,
+    );
+    await user.type(screen.getByLabelText('Reject Reason'), 'reason');
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Reject' }));
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Confirm Reject' })).toBeDisabled();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    await act(async () => {
+      finish();
+    });
   });
 });
