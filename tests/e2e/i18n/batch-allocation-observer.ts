@@ -70,6 +70,19 @@ export function installBatchAllocationObserver(root: HTMLElement): string {
     if (value !== null && value.length > 128) throw 'shape-error';
     return value;
   };
+  const spa =
+    attribute(root, 'data-slot') === 'dialog-content' && attribute(root, 'role') === 'dialog';
+  const isTarget = (element: Element) =>
+    element.tagName === (spa ? 'BUTTON' : 'INPUT') &&
+    attribute(element, 'role') === 'combobox' &&
+    attribute(element, 'aria-label') === 'Target product' &&
+    (!spa || attribute(element, 'data-slot') === 'select-trigger');
+  const isShare = (element: Element) =>
+    element.tagName === 'INPUT' &&
+    attribute(element, 'aria-label') === 'Allocated fraction' &&
+    (spa
+      ? attribute(element, 'data-slot') === 'input' && attribute(element, 'type') === 'text'
+      : attribute(element, 'role') === 'spinbutton');
   const ancestry = (startNode: Node | null): { inside: boolean; category: TargetKind } => {
     let node = startNode;
     let category: TargetKind = 'other-within-batch';
@@ -78,11 +91,10 @@ export function installBatchAllocationObserver(root: HTMLElement): string {
       if (node === raw) category = 'raw-checkbox';
       else if (node === add) category = 'add-allocation';
       else if (node === ok) category = 'ok';
-      else if (node.nodeType === 1 && (node as Element).tagName === 'INPUT') {
-        const role = attribute(node as Element, 'role'),
-          label = attribute(node as Element, 'aria-label');
-        if (role === 'combobox' && label === 'Target product') category = 'target-combobox';
-        if (role === 'spinbutton' && label === 'Allocated fraction') category = 'share-input';
+      else if (node.nodeType === 1) {
+        const element = node as Element;
+        if (isTarget(element)) category = 'target-combobox';
+        if (isShare(element)) category = 'share-input';
       }
     }
     if (node) {
@@ -229,6 +241,10 @@ export function installBatchAllocationObserver(root: HTMLElement): string {
       if (!span) throw 'shape-error';
       return directText(span, 64, undefined, budget);
     };
+    const spaButtonLabel = (element: Element) => {
+      if (++buttons > 32) throw 'text-cap';
+      return directText(element, 64);
+    };
     try {
       for (const key of Object.keys(s.counts) as Array<keyof Snapshot['counts']>) s.counts[key] = 0;
       let node: Node | null = root,
@@ -243,24 +259,29 @@ export function installBatchAllocationObserver(root: HTMLElement): string {
           const el = node as Element;
           if (
             el.tagName === 'TR' &&
-            el.classList.contains('ant-table-row') &&
+            (spa || el.classList.contains('ant-table-row')) &&
             attribute(el, 'data-row-key') === '4'
           ) {
             push('rawRow', el);
             rawRowDepth = depth;
+          } else if (isTarget(el)) {
+            push('target', el);
+          } else if (isShare(el)) {
+            push('share', el);
           } else if (el.tagName === 'INPUT') {
             if (rawRowDepth >= 0 && attribute(el, 'type') === 'checkbox') push('rawCheckbox', el);
-            const role = attribute(el, 'role'),
-              label = attribute(el, 'aria-label');
-            if (role === 'combobox' && label === 'Target product') push('target', el);
-            if (role === 'spinbutton' && label === 'Allocated fraction') push('share', el);
-          } else if (el.tagName === 'BUTTON' && el.classList.contains('ant-btn')) {
-            const label = buttonLabel(el);
+          } else if (spa && el.tagName === 'BUTTON' && attribute(el, 'role') === 'checkbox') {
+            if (rawRowDepth >= 0) push('rawCheckbox', el);
+          } else if (
+            el.tagName === 'BUTTON' &&
+            (spa ? attribute(el, 'data-slot') === 'button' : el.classList.contains('ant-btn'))
+          ) {
+            const label = spa ? spaButtonLabel(el) : buttonLabel(el);
             if (label === 'Add product allocation') push('add', el);
-            if (label === 'OK') push('ok', el);
+            if (label === (spa ? 'Save' : 'OK')) push('ok', el);
           } else if (
             el.tagName === 'DIV' &&
-            el.classList.contains('ant-alert') &&
+            (spa ? attribute(el, 'data-slot') === 'alert' : el.classList.contains('ant-alert')) &&
             attribute(el, 'role') === 'alert'
           )
             push('alerts', el);
@@ -284,20 +305,27 @@ export function installBatchAllocationObserver(root: HTMLElement): string {
       ok = unique('ok');
       const target = unique('target'),
         share = unique('share');
-      const required: Array<keyof typeof found> =
-        stage === 'initial'
+      const required: Array<keyof typeof found> = spa
+        ? ['ok', 'target', 'share']
+        : stage === 'initial'
           ? ['rawRow', 'rawCheckbox', 'add', 'ok']
           : ['rawRow', 'rawCheckbox', 'add', 'ok', 'target', 'share'];
       s.controlCoverage =
-        required.some((k) => found[k].length > 1) ||
+        required.some((key) => found[key].length > 1) ||
         found.target.length > 1 ||
         found.share.length > 1
           ? 'ambiguous'
-          : required.some((k) => found[k].length === 0) ||
-              (stage === 'initial' && (found.target.length !== 0 || found.share.length !== 0))
+          : required.some((key) => found[key].length === 0) ||
+              (spa
+                ? found.rawRow.length !== 0 ||
+                  found.rawCheckbox.length !== 0 ||
+                  found.add.length !== 0
+                : stage === 'initial' && (found.target.length !== 0 || found.share.length !== 0))
             ? 'missing'
-            : 'expected';
-      if (raw) s.rawSelected = (raw as HTMLInputElement).checked ? 'true' : 'false';
+            : spa
+              ? 'spa-expected'
+              : 'expected';
+      if (raw && !spa) s.rawSelected = (raw as HTMLInputElement).checked ? 'true' : 'false';
       if (ok) {
         s.nativeOkDisabled = (ok as HTMLButtonElement).disabled ? 'true' : 'false';
         const aria = attribute(ok, 'aria-disabled');
@@ -316,44 +344,86 @@ export function installBatchAllocationObserver(root: HTMLElement): string {
         s.shareMatches100 = value === '100' ? 'true' : 'false';
       }
       if (target) {
-        const parent = target.parentElement;
-        if (
-          !parent ||
-          parent.tagName !== 'DIV' ||
-          !parent.classList.contains('ant-select-content') ||
-          !parent.classList.contains('ant-select-content-has-value') ||
-          parent.classList.contains('ant-select-content-has-option-style') ||
-          parent.classList.contains('ant-select-content-has-search-value')
-        )
-          throw 'shape-error';
-        const label = directText(parent, 64, target);
-        s.targetMatchesB =
-          visible(parent) === 'visible'
-            ? label === 'Product B (#2)'
-              ? 'true'
-              : 'false'
-            : 'unknown';
+        if (spa) {
+          const budget = { remaining: 8 };
+          const labelHolders = children(target, 3, budget).filter(
+            (node) =>
+              node.nodeType === 1 &&
+              (node as Element).tagName === 'SPAN' &&
+              (node as Element).classList.contains('truncate'),
+          );
+          if (labelHolders.length !== 1) throw 'shape-error';
+          const selected = children(labelHolders[0]!, 2, budget);
+          if (
+            selected.length !== 1 ||
+            selected[0]!.nodeType !== 1 ||
+            (selected[0] as Element).tagName !== 'SPAN'
+          )
+            throw 'shape-error';
+          const label = directText(selected[0]!, 64, undefined, budget);
+          s.targetMatchesB =
+            visible(target) === 'visible'
+              ? label === 'Product B (#2)'
+                ? 'true'
+                : 'false'
+              : 'unknown';
+        } else {
+          const parent = target.parentElement;
+          if (
+            !parent ||
+            parent.tagName !== 'DIV' ||
+            !parent.classList.contains('ant-select-content') ||
+            !parent.classList.contains('ant-select-content-has-value') ||
+            parent.classList.contains('ant-select-content-has-option-style') ||
+            parent.classList.contains('ant-select-content-has-search-value')
+          )
+            throw 'shape-error';
+          const label = directText(parent, 64, target);
+          s.targetMatchesB =
+            visible(parent) === 'visible'
+              ? label === 'Product B (#2)'
+                ? 'true'
+                : 'false'
+              : 'unknown';
+        }
       }
       s.alertVisibility = { invalid: 0, loadFailed: 0, other: 0 };
       for (const alert of found.alerts) {
-        const section = children(alert, 8).filter(
-          (child) =>
-            child.nodeType === 1 && (child as Element).classList.contains('ant-alert-section'),
-        );
-        if (section.length !== 1) throw 'shape-error';
-        const title = children(section[0], 8).filter(
-          (child) =>
-            child.nodeType === 1 && (child as Element).classList.contains('ant-alert-title'),
-        );
-        if (title.length !== 1) throw 'shape-error';
-        const label = directText(title[0], 256),
-          category =
-            label ===
-            'Check allocation targets and shares: each explicit allocation must total 100%, and legacy shares cannot be mixed with targeted allocations.'
-              ? 'invalid'
-              : label === 'Product targets could not be verified. Reopen to retry.'
-                ? 'loadFailed'
-                : 'other';
+        let label: string;
+        if (spa) {
+          const fields = children(alert, 8).filter(
+            (node) =>
+              node.nodeType === 1 &&
+              ['alert-description', 'alert-title'].includes(
+                attribute(node as Element, 'data-slot') ?? '',
+              ),
+          );
+          const descriptions = fields.filter(
+            (node) => attribute(node as Element, 'data-slot') === 'alert-description',
+          );
+          const selected = descriptions.length ? descriptions : fields;
+          if (selected.length !== 1) throw 'shape-error';
+          label = directText(selected[0]!, 256);
+        } else {
+          const section = children(alert, 8).filter(
+            (child) =>
+              child.nodeType === 1 && (child as Element).classList.contains('ant-alert-section'),
+          );
+          if (section.length !== 1) throw 'shape-error';
+          const title = children(section[0], 8).filter(
+            (child) =>
+              child.nodeType === 1 && (child as Element).classList.contains('ant-alert-title'),
+          );
+          if (title.length !== 1) throw 'shape-error';
+          label = directText(title[0]!, 256);
+        }
+        const category =
+          label ===
+          'Check allocation targets and shares: each explicit allocation must total 100%, and legacy shares cannot be mixed with targeted allocations.'
+            ? 'invalid'
+            : label === 'Product targets could not be verified. Reopen to retry.'
+              ? 'loadFailed'
+              : 'other';
         if (visible(alert) === 'visible') s.alertVisibility[category]!++;
       }
       s.rootElementVisibility = visible(root);
@@ -486,6 +556,7 @@ export function installBatchAllocationObserver(root: HTMLElement): string {
           'shape-error',
           'read-fault',
           'expected',
+          'spa-expected',
           'missing',
           'ambiguous',
           'not-applicable',
