@@ -1,7 +1,9 @@
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+const reportDir = process.env.TIANGONG_TEST_LOG_DIR;
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -14,6 +16,8 @@ export default defineConfig({
     },
   },
   test: {
+    reporters: reportDir ? ['default', 'json'] : ['default'],
+    outputFile: reportDir ? { json: join(reportDir, 'vitest.json') } : undefined,
     environment: 'jsdom',
     environmentOptions: {
       jsdom: {
