@@ -55,49 +55,57 @@ export async function runDatasetCheck({
     '@refObjectId': id,
     '@version': version,
   };
+  const incompleteIssue: ValidationIssue = { code: 'checkIncomplete', ref: rootRef, link: '' };
+  let rawIssues: ValidationIssue[];
 
-  const sdkResult = validateDatasetWithSdk(datasetType, orderedJson);
-  const normalizedDetails = sdkResult.success
-    ? []
-    : normalizeSdkDetails(sdkResult.issues, orderedJson);
-  const sdkInvalidDetails = [...normalizedDetails, ...extraSdkDetails];
-  const datasetSdkValid = sdkResult.success && extraSdkDetails.length === 0;
-  const sdkInvalidTabNames = Array.from(
-    new Set(
-      sdkInvalidDetails
-        .map((detail) => detail.tabName)
-        .filter((tab): tab is string => Boolean(tab?.trim())),
-    ),
-  );
-
-  const userTeamId = (await getTeamIdByUserId()) ?? '';
-  const unRuleVerification: refDataType[] = [];
-  const nonExistentRef: refDataType[] = [];
-  const pathRef = new ReffPath(rootRef, datasetSdkValid, false);
-
-  await checkData(rootRef, unRuleVerification, nonExistentRef, pathRef, {
-    actionFrom,
-    orderedJson,
-    userTeamId,
-  });
-
-  const problemNodes = pathRef.findProblemNodes(actionFrom);
-  const { getRefTabNames } = collectValidationIssueRefTabNames({
-    refs: getAllRefObj(orderedJson),
-    resolveTabName: (ref) => getErrRefTab(ref, formData),
-  });
-
-  const rawIssues = buildValidationIssues({
-    rootRef,
-    datasetSdkValid,
-    sdkInvalidDetails,
-    sdkInvalidTabNames,
-    unRuleVerification,
-    nonExistentRef,
-    problemNodes,
-    actionFrom,
-    getRefTabNames,
-  });
+  try {
+    const sdkResult = validateDatasetWithSdk(datasetType, orderedJson);
+    const normalizedDetails = sdkResult.success
+      ? []
+      : normalizeSdkDetails(sdkResult.issues, orderedJson);
+    const sdkInvalidDetails = [...normalizedDetails, ...extraSdkDetails];
+    const datasetSdkValid = sdkResult.success && extraSdkDetails.length === 0;
+    const sdkInvalidTabNames = Array.from(
+      new Set(
+        sdkInvalidDetails
+          .map((detail) => detail.tabName)
+          .filter((tab): tab is string => Boolean(tab?.trim())),
+      ),
+    );
+    const userTeamId = (await getTeamIdByUserId()) ?? '';
+    const unRuleVerification: refDataType[] = [];
+    const nonExistentRef: refDataType[] = [];
+    const pathRef = new ReffPath(rootRef, datasetSdkValid, false);
+    const checkResult = await checkData(rootRef, unRuleVerification, nonExistentRef, pathRef, {
+      actionFrom,
+      orderedJson,
+      userTeamId,
+    });
+    const problemNodes = pathRef.findProblemNodes(actionFrom);
+    const { getRefTabNames } = collectValidationIssueRefTabNames({
+      refs: getAllRefObj(orderedJson),
+      resolveTabName: (ref) => getErrRefTab(ref, formData),
+    });
+    rawIssues = buildValidationIssues({
+      rootRef,
+      datasetSdkValid,
+      sdkInvalidDetails,
+      sdkInvalidTabNames,
+      unRuleVerification,
+      nonExistentRef,
+      problemNodes,
+      actionFrom,
+      getRefTabNames,
+    });
+    if (
+      checkResult?.success !== true &&
+      !rawIssues.some((issue) => issue.code === 'checkIncomplete')
+    ) {
+      rawIssues = [...rawIssues, incompleteIssue];
+    }
+  } catch {
+    rawIssues = [incompleteIssue];
+  }
 
   if (rawIssues.length === 0) {
     toast.success(
@@ -109,12 +117,18 @@ export async function runDatasetCheck({
     return { valid: true, errorTabs: [], issues: [] };
   }
 
-  const enrichedIssues = await enrichValidationIssuesWithOwner(rawIssues);
+  let enrichedIssues = rawIssues;
+  try {
+    enrichedIssues = await enrichValidationIssuesWithOwner(rawIssues);
+  } catch {
+    // Owner metadata is optional. Keep the validation findings available for repair.
+  }
   const errorTabs = Array.from(
     new Set(
       enrichedIssues.flatMap((issue) => [
         ...(issue.tabNames ?? []),
         ...(issue.tabName ? [issue.tabName] : []),
+        ...(issue.sdkDetails ?? []).flatMap((detail) => (detail.tabName ? [detail.tabName] : [])),
       ]),
     ),
   );
@@ -122,13 +136,31 @@ export async function runDatasetCheck({
   showValidationIssueModal({
     intl,
     issues: enrichedIssues,
-    onNavigate: (target) => {
-      if (target.tabName && onNavigateTab) {
-        onNavigateTab(target.tabName);
-      }
-    },
+    title:
+      actionFrom === 'review'
+        ? {
+            id: 'pages.validationIssues.modal.reviewTitle',
+            defaultMessage: 'Review submission blocked',
+          }
+        : {
+            id: 'pages.validationIssues.modal.checkDataTitle',
+            defaultMessage: 'Data validation issues',
+          },
+    onNavigate: onNavigateTab
+      ? (target) => {
+          if (!target.tabName) return;
+          onNavigateTab(target.tabName);
+          if (target.fieldPath)
+            toast.info(
+              intl.formatMessage({
+                id: 'pages.validationIssues.navigation.sectionOnly',
+                defaultMessage:
+                  'The section is open. Locate the field using the path shown in the validation report.',
+              }),
+            );
+        }
+      : undefined,
   });
-
   return { valid: false, errorTabs, issues: enrichedIssues };
 }
 
@@ -136,22 +168,26 @@ export async function runDatasetSubmitForReview(
   params: RunDatasetCheckParams & { table: ReviewSubmitDatasetTable },
 ): Promise<boolean> {
   const checkResult = await runDatasetCheck({ ...params, actionFrom: 'review' });
-  if (!checkResult.valid) {
-    return false;
-  }
+  if (!checkResult.valid) return false;
 
-  const res = await submitDatasetReview(params.table, params.id, params.version);
-  if (res?.error) {
+  try {
+    const res = await submitDatasetReview(params.table, params.id, params.version);
+    if (!res || res.error) {
+      toast.error(
+        res?.error?.message ||
+          params.intl.formatMessage({
+            id: 'pages.action.error',
+            defaultMessage: 'Action failed',
+          }),
+      );
+      return false;
+    }
+  } catch {
     toast.error(
-      res.error.message ||
-        params.intl.formatMessage({
-          id: 'pages.action.error',
-          defaultMessage: 'Action failed',
-        }),
+      params.intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
     );
     return false;
   }
-
   toast.success(
     params.intl.formatMessage({
       id: 'pages.button.save.success',
