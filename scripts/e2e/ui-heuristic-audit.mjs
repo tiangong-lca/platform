@@ -62,6 +62,7 @@ Options:
   --env <dev|main>          Supabase frontend env for local builds (default: dev)
   --role <name>             Credential role from .env.users.local / TEST_USERS_JSON (default: user)
   --users-env-file <path>   Override path to local users env file (default: .env.users.local)
+  --synthetic               Use isolated local builds and the credential-free simulator
   --json                    Emit machine-readable JSON report to stdout
   --help                    Show this help text
 
@@ -94,6 +95,8 @@ function parseArgs(argv) {
     if (arg === '--help' || arg === '-h') {
       printHelp();
       process.exit(0);
+    } else if (arg === '--synthetic') {
+      options.synthetic = true;
     } else if (arg === '--json') {
       options.json = true;
     } else if (arg === '--base-url') {
@@ -137,6 +140,9 @@ function parseArgs(argv) {
     throw new Error(
       `--locales must specify at least one locale. Allowed: ${ALL_LOCALES.join(', ')}`,
     );
+  }
+  if (options.synthetic && (options.baseUrl || options.env === 'main')) {
+    throw new Error('Synthetic UI checks require a local qualification build.');
   }
   if (options.baseUrl) {
     let parsedUrl;
@@ -963,8 +969,10 @@ async function checkModelEditorSingleRowHeader(page, baseUrl, brand, locales, re
   await infoBtn.click();
   const metadataSheet = page.locator('[data-slot="sheet-content"]').first();
   await metadataSheet.waitFor({ state: 'visible', timeout: 10_000 });
+  const editor = page.locator('[data-slot="model-editor-header"]');
+  const draftId = (await editor.innerText()).match(/[a-f0-9-]{36}/i)?.[0];
   await metadataSheet
-    .locator('input')
+    .locator('[data-slot="multi-lang-field"] textarea')
     .first()
     .fill('Photovoltaics Lifecycle Assessment Reference Model 2026');
   await page.keyboard.press('Escape');
@@ -1030,6 +1038,41 @@ async function checkModelEditorSingleRowHeader(page, baseUrl, brand, locales, re
     await switchLocale(page, locale);
     await page.waitForTimeout(150);
 
+    const localeCatalog = (await import(`../../src/locales/${locale}.ts`)).default;
+    const headerText = await editor.textContent();
+    const preserved = Boolean(
+      draftId &&
+      headerText.includes(draftId) &&
+      headerText.includes(localeCatalog['pages.form.unsavedChanges']),
+    );
+    for (const width of [375, 390, 430, 768]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => document.fonts.ready);
+      const metrics = await measureHeader();
+      const save = editor.getByRole('button', {
+        name: localeCatalog['pages.button.save'],
+        exact: true,
+      });
+      const reachable = await save.click({ trial: true, timeout: 2000 }).then(
+        () => true,
+        () => false,
+      );
+      const ok =
+        preserved &&
+        reachable &&
+        metrics.clippedButtons.length === 0 &&
+        metrics.headerOverflowPx === 0 &&
+        metrics.docOverflowPx === 0;
+      recorder.record({
+        id: 'model-editor-draft-mobile',
+        brand,
+        scope: `${locale}@${width}x844`,
+        ok,
+        summary: `same dirty draft=${preserved}, save reachable=${reachable}, clipped buttons=${metrics.clippedButtons.length}`,
+        metrics,
+      });
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
     const m = await measureHeader();
 
     let moreMenuItemCount = 0;
@@ -1096,6 +1139,15 @@ async function checkModelEditorSingleRowHeader(page, baseUrl, brand, locales, re
       : `ModelEditorWorkspace lg(1024px) crush/clip: ${JSON.stringify(m1024)}`,
     metrics: m1024,
   });
+  // Explicitly discard only the temporary model created by this audit.
+  const active = (await import(`../../src/locales/${locales.at(-1)}.ts`)).default;
+  await editor
+    .getByRole('button', { name: active['pages.button.backToList'], exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: active['pages.form.discardConfirm'], exact: true })
+    .click();
+  await editor.waitFor({ state: 'hidden' });
 }
 
 async function checkModelViewSingleRowHeader(page, baseUrl, brand, locales, recorder) {
@@ -1130,6 +1182,13 @@ async function checkModelViewSingleRowHeader(page, baseUrl, brand, locales, reco
   }
 
   if (!openedView) {
+    recorder.record({
+      id: 'model-view-no-sample',
+      brand,
+      scope: 'model view',
+      ok: false,
+      summary: 'No readable model was available to check.',
+    });
     return;
   }
 
@@ -1728,11 +1787,24 @@ async function check4KCellUtilizationAndHoverTooltip(page, baseUrl, brand, local
   });
 }
 
-async function auditBrand({ browser, brand, baseUrl, locales, credentials, recorder, fullMatrix }) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+async function auditBrand({ browser, brand, baseUrl, locales, credentials, recorder, synthetic }) {
+  const context = await browser.newContext({
+    serviceWorkers: 'block',
+    viewport: { width: 1280, height: 800 },
+  });
   const page = await context.newPage();
 
   try {
+    let verifySimulator;
+    if (synthetic) {
+      const { installSemanticBackendSimulator, assertSemanticBackendSimulatorClosed } =
+        await import('../../tests/e2e/i18n/semantic-backend-simulator.ts');
+      const { installDatasetListFixture } =
+        await import('../../tests/e2e/dataset-lists/fixture.ts');
+      const simulator = await installSemanticBackendSimulator(context, 'data_product_manager');
+      await installDatasetListFixture(page);
+      verifySimulator = () => assertSemanticBackendSimulatorClosed(simulator);
+    }
     // 1. Unauthenticated screens: Login + ForgotPassword i18n & brand isolation
     await checkUnauthenticatedAuthScreens(page, baseUrl, brand, locales, recorder);
     await checkWebfonts(page, brand, recorder);
@@ -1755,10 +1827,6 @@ async function auditBrand({ browser, brand, baseUrl, locales, credentials, recor
     await checkWelcomeBrandIsolation(page, baseUrl, brand, locales, recorder);
     await checkOptionBSightline(page, baseUrl, brand, locales, recorder);
 
-    if (!fullMatrix) {
-      return;
-    }
-
     // 3. Full authenticated heuristic matrix
     await checkBreakpointCoherence(page, baseUrl, brand, recorder);
     await checkToolbarTableElasticityAndControlParity(page, baseUrl, brand, locales, recorder);
@@ -1768,6 +1836,7 @@ async function auditBrand({ browser, brand, baseUrl, locales, credentials, recor
     await checkModelEditorSingleRowHeader(page, baseUrl, brand, locales, recorder);
     await checkModelViewSingleRowHeader(page, baseUrl, brand, locales, recorder);
     await checkDropzoneLiveness(page, baseUrl, brand, recorder);
+    verifySimulator?.();
   } finally {
     await context.close();
   }
@@ -1793,7 +1862,14 @@ function printHumanReport(recorder, meta) {
 async function main() {
   const startedAt = Date.now();
   const options = parseArgs(process.argv.slice(2));
-  const credentials = loadCredentials(options.role, options.usersEnvFile);
+  if (options.synthetic) {
+    process.env.E2E_QUALIFICATION = 'true';
+    process.env.E2E_ALLOW_PRODUCTION_DATA = 'false';
+    process.env.E2E_AUTHENTICATED = 'true';
+  }
+  const credentials = options.synthetic
+    ? { email: 'semantic-harness@example.invalid', password: 'qualification-only' }
+    : loadCredentials(options.role, options.usersEnvFile);
   const recorder = new AuditRecorder();
 
   const tempRoot = options.baseUrl ? null : fs.mkdtempSync(path.join(os.tmpdir(), 'ui-audit-'));
@@ -1832,9 +1908,7 @@ async function main() {
 
     browser = await chromium.launch({ headless: true });
 
-    for (let index = 0; index < targets.length; index += 1) {
-      const target = targets[index];
-      const fullMatrix = target.brand === 'tiangong' || targets.length === 1;
+    for (const target of targets) {
       await auditBrand({
         browser,
         brand: target.brand,
@@ -1842,7 +1916,7 @@ async function main() {
         locales: options.locales,
         credentials,
         recorder,
-        fullMatrix,
+        synthetic: options.synthetic,
       });
     }
 
@@ -1850,7 +1924,7 @@ async function main() {
     const meta = {
       brands: options.brands,
       locales: options.locales,
-      env: options.baseUrl ? 'external' : options.env,
+      env: options.synthetic ? 'qualification' : options.baseUrl ? 'external' : options.env,
       durationMs,
       passed: recorder.passedCount,
       failed: recorder.failedCount,

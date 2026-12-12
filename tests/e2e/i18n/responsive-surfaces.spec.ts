@@ -254,20 +254,6 @@ async function configureThemeAndReload(page: Page, dark: boolean): Promise<void>
     .toBe(String(dark));
 }
 
-async function expectAppliedTheme(
-  page: Page,
-  locale: (typeof RESPONSIVE_SURFACE_LOCALES)[number],
-  dark: boolean,
-): Promise<void> {
-  const toggle = page.getByRole('button', {
-    name: getLocaleMessage(locale, 'pages.theme.toggleDarkMode'),
-    exact: true,
-  });
-  await expect(toggle).toBeVisible();
-  await expect(toggle.locator(`svg[data-icon="${dark ? 'sun' : 'moon'}"]`)).toHaveCount(1);
-  await expect(toggle.locator(`svg[data-icon="${dark ? 'moon' : 'sun'}"]`)).toHaveCount(0);
-}
-
 async function expectNoPageLevelHorizontalOverflow(page: Page): Promise<void> {
   await expect
     .poll(() =>
@@ -305,23 +291,17 @@ async function expectLocatorInsideContainer(locator: Locator, container: Locator
   expect(box!.y + box!.height).toBeLessThanOrEqual(containerBox!.y + containerBox!.height + 1);
 }
 
-async function expectHorizontalProTableOptionStrip(
+async function expectCatalogToolbar(
   page: Page,
   tableRoot: Locator,
   exerciseInteraction: boolean,
 ): Promise<void> {
-  const customOptions = tableRoot
-    .locator('.tg-pro-toolbar-button--option')
-    .filter({ visible: true });
+  const settingStrip = tableRoot.locator('[data-slot="data-table-toolbar"]');
+  const customOptions = settingStrip.locator('button[data-size="icon"][aria-label]');
   await expect(customOptions).toHaveCount(2);
-
-  // Tooltip clones its child, so each project-owned option is a direct child of the native
-  // setting-item wrapper. Anchor on our class and walk only to the shared settings strip; this
-  // avoids binding browser proof to an Ant/Pro private class name.
-  const settingStrip = customOptions.first().locator('xpath=../..');
   await expect(settingStrip).toBeVisible();
   const layout = await settingStrip.evaluate((element) => {
-    const children = Array.from(element.children)
+    const children = Array.from(element.querySelectorAll('button, input'))
       .map((child) => child.getBoundingClientRect())
       .filter((rect) => rect.width > 0 && rect.height > 0)
       .map((rect) => ({
@@ -350,46 +330,35 @@ async function expectHorizontalProTableOptionStrip(
   }
 
   if (exerciseInteraction) {
-    const option = customOptions.first();
+    const option = customOptions.last();
     await option.hover();
     await expect(page.getByRole('tooltip').filter({ visible: true })).toContainText(/\S/u);
     await page.mouse.move(0, 0);
 
-    await option.focus();
+    await customOptions.first().focus();
+    await page.keyboard.press('Tab');
     await expect(option).toBeFocused();
     const focusState = await option.evaluate((element) => {
       const style = getComputedStyle(element);
       return {
         focusVisible: element.matches(':focus-visible'),
-        outlineStyle: style.outlineStyle,
-        outlineWidth: style.outlineWidth,
+        ring: style.boxShadow,
       };
     });
     expect(focusState.focusVisible).toBe(true);
-    expect(focusState.outlineStyle).not.toBe('none');
-    expect(focusState.outlineWidth).not.toBe('0px');
+    expect(focusState.ring).not.toBe('none');
+    await customOptions.first().click();
+    const settings = page.locator('[data-slot="popover-content"]');
+    await expect(settings.getByRole('checkbox')).toHaveCount(6);
+    await expect(settings.getByRole('slider')).toHaveCount(5);
+    await page.keyboard.press('Escape');
+    await expect(settings).toBeHidden();
     await option.evaluate((element) => (element as HTMLElement).blur());
   }
 }
 
-async function waitForDrawerWrapperToSettle(locator: Locator, page: Page): Promise<void> {
-  await expect(locator).toBeVisible();
-  await expect
-    .poll(
-      async () => {
-        const [box, viewportWidth] = await Promise.all([
-          locator.boundingBox(),
-          page.evaluate(() => window.innerWidth),
-        ]);
-        return Boolean(box && box.x >= -1 && box.x <= 1 && box.x + box.width <= viewportWidth + 1);
-      },
-      { timeout: 10_000 },
-    )
-    .toBe(true);
-}
-
 type BlankGraphPoint = {
-  targetKind: 'graph-root' | 'svg-descendant';
+  targetKind: 'graph-root' | 'graph-pane';
   visibleGraphRect: { bottom: number; left: number; right: number; top: number };
   x: number;
   y: number;
@@ -408,7 +377,7 @@ async function findBlankGraphPoint(graph: Locator): Promise<BlankGraphPoint> {
       visibleGraphRect.right - visibleGraphRect.left <= 4 ||
       visibleGraphRect.bottom - visibleGraphRect.top <= 4
     ) {
-      throw new Error('The visible X6 graph clip is too small for a user gesture.');
+      throw new Error('The visible model graph clip is too small for a user gesture.');
     }
 
     const candidates: Array<{ x: number; y: number }> = [];
@@ -461,18 +430,18 @@ async function findBlankGraphPoint(graph: Locator): Promise<BlankGraphPoint> {
       const targetKind =
         target === element
           ? ('graph-root' as const)
-          : target.closest('.x6-graph-svg') !== null
-            ? ('svg-descendant' as const)
+          : target.closest('.react-flow__pane') !== null
+            ? ('graph-pane' as const)
             : undefined;
       const isInteractiveCell =
         target.closest(
-          '.x6-cell, .x6-cell-tools, .x6-widget-transform-resize, .x6-widget-transform-rotate',
+          '.react-flow__node, .react-flow__edge, .react-flow__panel, .react-flow__minimap',
         ) !== null;
       if (targetKind && !isInteractiveCell) {
         return { targetKind, visibleGraphRect, x, y };
       }
     }
-    throw new Error('No blank point inside the visible X6 graph clip accepts a user gesture.');
+    throw new Error('No blank point inside the visible model graph clip accepts a user gesture.');
   });
 }
 
@@ -483,11 +452,13 @@ async function armGraphWheelConsumptionProbe(graph: Locator): Promise<void> {
     graphElement.addEventListener(
       'wheel',
       (event) => {
-        graphElement.dataset.responsiveWheelConsumption = event.defaultPrevented
-          ? 'consumed'
-          : 'unconsumed';
+        setTimeout(() => {
+          graphElement.dataset.responsiveWheelConsumption = event.defaultPrevented
+            ? 'consumed'
+            : 'unconsumed';
+        }, 0);
       },
-      { once: true },
+      { once: true, capture: true },
     );
   });
 }
@@ -524,12 +495,14 @@ async function surfaceColor(locator: Locator): Promise<string> {
   return locator.evaluate((element) => getComputedStyle(element).backgroundColor);
 }
 
-async function closeVisibleWelcomeModal(page: Page): Promise<void> {
-  const dialog = page
-    .getByRole('dialog')
-    .filter({ has: page.locator('.tg-welcome-modal-container') })
-    .filter({ visible: true });
-  await dialog.locator('.tg-welcome-modal-close').click();
+async function closeVisibleWelcomeModal(
+  page: Page,
+  locale: (typeof APP_LOCALES)[number],
+): Promise<void> {
+  const dialog = page.getByRole('dialog').filter({ visible: true });
+  await dialog
+    .getByRole('button', { name: getLocaleMessage(locale, 'pages.button.close'), exact: true })
+    .click();
   await expect(dialog).toHaveCount(0);
 }
 
@@ -670,21 +643,25 @@ async function installLifeCycleModelFixture(page: Page): Promise<() => number> {
     await fulfillAuditedJson(route, contract, [lifeCycleModelRow]);
   });
   await page.route('**/rest/v1/processes*', async (route) => {
+    const url = new URL(route.request().url());
+    const detailed = url.searchParams.get('select') === 'id,json,version,modified_at,state_code';
     const contract = readContract(expectedTarget, {
       method: 'GET',
       pathname: '/rest/v1/processes',
-      searchParams: {
-        or: `(and(id.eq."${PROCESS_ID}",version.eq."${DATASET_VERSION}"))`,
-        order: 'id.asc,version.asc',
-        offset: '0',
-        limit: '1',
-        select: PROCESS_INSTANCE_SELECT,
-      },
+      searchParams: detailed
+        ? {
+            or: '(and(id.eq.' + PROCESS_ID + ',version.eq.' + DATASET_VERSION + '))',
+            select: 'id,json,version,modified_at,state_code',
+          }
+        : {
+            or: '(and(id.eq."' + PROCESS_ID + '",version.eq."' + DATASET_VERSION + '"))',
+            order: 'id.asc,version.asc',
+            offset: '0',
+            limit: '1',
+            select: PROCESS_INSTANCE_SELECT,
+          },
     });
-    if (!requestMatchesAuditedContract(route, contract)) {
-      await route.fallback();
-      return;
-    }
+    if (!requestMatchesAuditedContract(route, contract)) return route.fallback();
     await fulfillAuditedJson(route, contract, []);
   });
   return () => detailRequests;
@@ -722,18 +699,25 @@ test('process table keeps registry-derived long labels accessible through its in
             const tableRoot = page.locator('.responsive-data-list-table').filter({ visible: true });
             await expect(tableRoot).toHaveCount(1);
             if (viewport.id === 'desktop') {
-              await expectHorizontalProTableOptionStrip(
+              await expectCatalogToolbar(
                 page,
                 tableRoot,
                 locale === RESPONSIVE_SURFACE_LOCALES[0] && !theme.dark,
               );
             }
             const longCell = tableRoot
-              .locator('.responsive-data-list-cell-text')
+              .locator('tbody tr td:nth-child(2) [data-slot="truncated-cell"]')
               .filter({ hasText: expectedLongText });
             await expect(longCell).toHaveCount(1);
             await expect(longCell).toBeVisible();
-            await expect(longCell).toHaveAttribute('title', expectedLongText);
+            await expect(longCell).toHaveAttribute('data-full-text', expectedLongText);
+            if (viewport.id === 'desktop') {
+              await longCell.hover();
+              await expect(page.locator('[data-slot="tooltip-content"]:visible')).toContainText(
+                expectedLongText,
+              );
+              await page.mouse.move(0, 0);
+            }
             const clippingPolicy = await longCell.evaluate((element) => {
               const style = getComputedStyle(element);
               return { overflow: style.overflow, textOverflow: style.textOverflow };
@@ -761,7 +745,7 @@ test('process table keeps registry-derived long labels accessible through its in
                 .toBeGreaterThan(0);
 
               const mobileMoreActions = tableRoot
-                .locator('.responsive-data-list-more-action')
+                .locator('tbody button[aria-haspopup="menu"]')
                 .filter({ visible: true });
               await expect.poll(() => mobileMoreActions.count()).toBeGreaterThan(0);
               if (locale === RESPONSIVE_SURFACE_LOCALES[0] && !theme.dark) {
@@ -777,7 +761,7 @@ test('process table keeps registry-derived long labels accessible through its in
               }
             }
             await expectNoPageLevelHorizontalOverflow(page);
-            return surfaceColor(tableRoot.locator('.responsive-data-list-header-cell').first());
+            return surfaceColor(tableRoot.locator('thead').first());
           });
         if (theme.dark) {
           expect(color).not.toBe(lightColor);
@@ -826,17 +810,15 @@ test('welcome modal wraps every registry locale across responsive themes', async
 
             const dialog = page.getByRole('dialog').filter({ visible: true });
             await expect(dialog).toHaveCount(1);
-            const modalContent = dialog.locator('.tg-welcome-modal-container');
+            const modalContent = dialog;
             await expect(modalContent).toHaveCount(1);
             await expectContainerInsideViewport(modalContent, page);
             const expectedLongText = longTextForLocale(locale);
             const longTitle = dialog.getByText(expectedLongText, { exact: true }).first();
-            const titleContainer = longTitle.locator(
-              'xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " tg-welcome-team-title ")][1]',
-            );
+            const titleContainer = longTitle.locator('xpath=ancestor::button[1]');
             await expect(titleContainer).toHaveCount(1);
             await expectWrappedTextInside(longTitle, titleContainer);
-            const modalBody = dialog.locator('.tg-welcome-modal-body');
+            const modalBody = dialog;
             await expect(modalBody).toBeVisible();
             const scrollState = await modalBody.evaluate((element) => {
               const style = getComputedStyle(element);
@@ -864,7 +846,7 @@ test('welcome modal wraps every registry locale across responsive themes', async
             await expectNoPageLevelHorizontalOverflow(page);
 
             const renderedColor = await surfaceColor(modalContent);
-            await closeVisibleWelcomeModal(page);
+            await closeVisibleWelcomeModal(page, locale);
             return renderedColor;
           });
         if (theme.dark) {
@@ -906,118 +888,120 @@ test('life-cycle model drawer exposes accessible long graph labels and operable 
             await selectAppLocaleThroughUi(page, locale);
             await expect.poll(() => readStoredAppLocale(page)).toBe(locale);
             await configureThemeAndReload(page, theme.dark);
-            await page.goto(
-              `/#/mydata/models?id=${MODEL_ID}&version=${DATASET_VERSION}&mode=view`,
-              {
-                waitUntil: 'domcontentloaded',
-              },
+            await expect(page.locator('html')).toHaveAttribute('lang', locale);
+            await expect(page.locator('html')).toHaveAttribute(
+              'data-theme',
+              theme.dark ? 'dark' : 'light',
             );
-            await expectAppliedTheme(page, locale, theme.dark);
-
-            const drawer = page.getByRole('dialog').filter({ visible: true });
-            await expect(drawer).toHaveCount(1);
+            await page.goto(`/#/mydata/models/${MODEL_ID}/${DATASET_VERSION}`, {
+              waitUntil: 'domcontentloaded',
+            });
+            const toggle = page.getByRole('button', {
+              name: getLocaleMessage(locale, 'pages.theme.toggleDarkMode'),
+              exact: true,
+            });
             await expect(
-              drawer.getByText(getLocaleMessage(locale, 'pages.flow.model.drawer.title.view'), {
+              toggle.locator('svg.' + (theme.dark ? 'lucide-sun' : 'lucide-moon')),
+            ).toHaveCount(1);
+            const model = page.locator('[data-slot="model-view-page"]');
+            await expect(model).toHaveCount(1);
+            await expect(
+              model.getByText(getLocaleMessage(locale, 'pages.flow.model.drawer.title.view'), {
                 exact: true,
               }),
             ).toBeVisible();
-
-            const drawerWrapper = page
-              .locator('.tg-lifecycle-model-drawer-wrapper')
-              .filter({ visible: true });
-            const drawerContent = page
-              .locator('.tg-lifecycle-model-drawer-section')
-              .filter({ visible: true });
-            const drawerBody = drawer.locator('.tg-lifecycle-model-drawer-body');
-            await expect(drawerWrapper).toHaveCount(1);
-            await expect(drawerContent).toHaveCount(1);
-            await expect(drawerBody).toBeVisible();
-            await waitForDrawerWrapperToSettle(drawerWrapper, page);
-            await expectContainerInsideViewport(drawerWrapper, page);
-            await expectContainerInsideViewport(drawerContent, page);
-            await expectLocatorInsideContainer(drawerContent, drawerWrapper);
-
-            const graph = drawer.locator('.x6-graph');
+            await expectContainerInsideViewport(model, page);
+            const graph = model.locator('.react-flow');
             await expect(graph).toBeVisible();
-            await expectLocatorInsideContainer(graph, drawerBody);
-            const graphNode = graph.locator(`.x6-node[data-cell-id="${GRAPH_NODE_ID}"]`);
+            await expectLocatorInsideContainer(graph, model);
+            const graphNode = graph.locator('.react-flow__node[data-id="' + GRAPH_NODE_ID + '"]');
             await expect(graphNode).toBeVisible();
             const expectedLongText = longTextForLocale(locale);
-            const nodeLabel = graph.locator('[data-responsive-label-kind="node-title"]');
-            const portLabel = graph.locator('[data-responsive-label-kind="port-label"]');
-            await expect(nodeLabel).toHaveCount(1);
-            await expect(portLabel).toHaveCount(1);
-            await expect(nodeLabel).toBeVisible();
-            await expect(portLabel).toBeVisible();
-            await expect(nodeLabel).toHaveAttribute('aria-label', expectedLongText);
-            await expect(portLabel).toHaveAttribute('aria-label', expectedLongText);
-            await expect(graph.locator('title').filter({ hasText: expectedLongText })).toHaveCount(
-              2,
-            );
-            for (const renderedLabel of [nodeLabel, portLabel]) {
-              const renderedText = await renderedLabel.textContent();
-              expect(renderedText).not.toBe(expectedLongText);
-              expect(renderedText).toMatch(/\.\.\.$/u);
+            const nodeLabel = graphNode.locator('[data-responsive-label-kind="node-title"]');
+            const portLabel = graphNode.locator('[data-responsive-label-kind="port-label"]');
+            for (const label of [nodeLabel, portLabel]) {
+              await expect(label).toHaveCount(1);
+              await expect(label).toBeVisible();
+              await expect(label).toHaveAttribute('aria-label', expectedLongText);
+              await expect(label).toHaveAttribute('title', expectedLongText);
+              await expect(label).toHaveText(expectedLongText);
+              await expectLocatorInsideContainer(label, graphNode);
             }
-
+            expect(
+              await nodeLabel.evaluate((element) => getComputedStyle(element).webkitLineClamp),
+            ).toBe('2');
+            expect(
+              await portLabel.evaluate((element) => getComputedStyle(element).textOverflow),
+            ).toBe('ellipsis');
             const graphOverflow = await graph.evaluate(
               (element) => getComputedStyle(element).overflow,
             );
             expect(graphOverflow).toBe('hidden');
             await expectNoPageLevelHorizontalOverflow(page);
 
-            const graphTransformViewport = graph.locator('.x6-graph-svg-viewport');
+            const graphTransformViewport = graph.locator('.react-flow__viewport');
             await expect(graphTransformViewport).toBeVisible();
             await expect(
               page.locator('.tg-fullscreen-spin[aria-busy="true"]').filter({ visible: true }),
             ).toHaveCount(0, { timeout: 15_000 });
-            await expect(graph).toHaveClass(/\bx6-graph-pannable\b/u);
+            await expect(graph.locator('.react-flow__pane')).toBeVisible();
             const zoomPoint = await findBlankGraphPoint(graph);
             expect(zoomPoint.x).toBeGreaterThan(zoomPoint.visibleGraphRect.left);
             expect(zoomPoint.x).toBeLessThan(zoomPoint.visibleGraphRect.right);
             expect(zoomPoint.y).toBeGreaterThan(zoomPoint.visibleGraphRect.top);
             expect(zoomPoint.y).toBeLessThan(zoomPoint.visibleGraphRect.bottom);
-            expect(['graph-root', 'svg-descendant']).toContain(zoomPoint.targetKind);
+            expect(['graph-root', 'graph-pane']).toContain(zoomPoint.targetKind);
             await page.mouse.move(zoomPoint.x, zoomPoint.y);
             await page.mouse.click(zoomPoint.x, zoomPoint.y, { button: 'left' });
-            await expect(graph).toHaveClass(/\bx6-graph-pannable\b/u);
-            const beforeZoom = await graphTransformViewport.getAttribute('transform');
+            await expect(graph.locator('.react-flow__pane')).toBeVisible();
+            const pagePositionBeforeGesture = await page.evaluate(() => ({
+              x: scrollX,
+              y: scrollY,
+            }));
+            const beforeZoom = await graphTransformViewport.getAttribute('style');
             await armGraphWheelConsumptionProbe(graph);
             await page.mouse.wheel(0, -240);
             await expect(graph).toHaveAttribute('data-responsive-wheel-consumption', 'consumed');
             await expect
-              .poll(() => graphTransformViewport.getAttribute('transform'))
+              .poll(() => graphTransformViewport.getAttribute('style'))
               .not.toBe(beforeZoom);
             await graph.evaluate((element) => {
               delete (element as HTMLElement).dataset.responsiveWheelConsumption;
             });
 
-            const beforePan = await graphTransformViewport.getAttribute('transform');
+            const beforePan = await graphTransformViewport.getAttribute('style');
             const blankPoint = await findBlankGraphPoint(graph);
             await page.mouse.move(blankPoint.x, blankPoint.y);
             await page.mouse.down({ button: 'left' });
-            await expect(graph).toHaveClass(/\bx6-graph-panning\b/u);
             await page.mouse.move(blankPoint.x - 36, blankPoint.y - 28, { steps: 4 });
+            await expect(graph.locator('.react-flow__pane')).toHaveClass(/dragging/);
             await page.mouse.up({ button: 'left' });
-            await expect(graph).not.toHaveClass(/\bx6-graph-panning\b/u);
+            await expect(graph.locator('.react-flow__pane')).not.toHaveClass(/dragging/);
             await expect
-              .poll(() => graphTransformViewport.getAttribute('transform'))
+              .poll(() => graphTransformViewport.getAttribute('style'))
               .not.toBe(beforePan);
             const graphViewport = await graph.evaluate((element) => ({
               clientHeight: element.clientHeight,
               clientWidth: element.clientWidth,
               overflow: getComputedStyle(element).overflow,
-              scrollHeight: element.scrollHeight,
-              scrollWidth: element.scrollWidth,
+              scrollTop: element.scrollTop,
+              scrollLeft: element.scrollLeft,
+              verticalScrollbar: element.offsetWidth - element.clientWidth,
+              horizontalScrollbar: element.offsetHeight - element.clientHeight,
             }));
             expect(graphViewport.clientHeight).toBeGreaterThan(0);
             expect(graphViewport.clientWidth).toBeGreaterThan(0);
             expect(graphViewport.overflow).toBe('hidden');
-            expect(graphViewport.scrollHeight).toBeLessThanOrEqual(graphViewport.clientHeight + 1);
-            expect(graphViewport.scrollWidth).toBeLessThanOrEqual(graphViewport.clientWidth + 1);
-            await expectLocatorInsideContainer(graph, drawerBody);
+            expect(graphViewport.scrollTop).toBe(0);
+            expect(graphViewport.scrollLeft).toBe(0);
+            expect(graphViewport.verticalScrollbar).toBe(0);
+            expect(graphViewport.horizontalScrollbar).toBe(0);
+            expect(await page.evaluate(() => ({ x: scrollX, y: scrollY }))).toEqual(
+              pagePositionBeforeGesture,
+            );
+            await expectLocatorInsideContainer(graph, model);
 
-            return surfaceColor(drawerContent);
+            return surfaceColor(model.locator('[data-slot="flow-canvas"]'));
           });
         if (theme.dark) {
           expect(color).not.toBe(lightColor);
