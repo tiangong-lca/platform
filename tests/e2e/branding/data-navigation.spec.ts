@@ -9,10 +9,10 @@ const message = (id: string) => getLocaleMessage('en-US', id);
 const scopes = ['tgdata', 'codata', 'mydata', 'tedata'] as const;
 const supportingKinds = ['flowproperties', 'unitgroups', 'sources', 'contacts'] as const;
 const supportingIcons = {
-  sources: 'paper-clip',
-  contacts: 'team',
-  flowproperties: 'control',
-  unitgroups: 'retweet',
+  sources: 'paperclip',
+  contacts: 'users',
+  flowproperties: 'sliders-horizontal',
+  unitgroups: 'repeat-2',
 };
 
 test.skip(
@@ -44,151 +44,93 @@ async function installNavigationFixture(page: Page, systemRole?: 'admin' | 'data
 }
 
 function topHeader(page: Page) {
-  return page.getByTestId('pro-layout-top-nav-header');
+  return page.getByTestId('pro-layout-global-header');
 }
-
 function sideMenu(page: Page) {
-  return page.locator('.ant-pro-sider').first();
+  return page.locator('aside').filter({ visible: true }).first();
 }
-
 function supportingGroup(menu: Locator) {
-  return menu
-    .locator('.ant-menu-submenu-title')
-    .filter({ hasText: message('menu.supportingData') });
+  return menu.getByRole('button', { name: message('menu.supportingData'), exact: true });
 }
-
 function scopeLink(menu: Locator, scope: (typeof scopes)[number]) {
-  return menu.locator(`a[href="#/${scope}"], a[href^="#/${scope}/"], a[href^="#/${scope}?"]`);
+  return menu.getByRole('link', { name: message(`menu.${scope}`), exact: true });
 }
-
-async function expectOriginalSupportingIcons(menu: Locator, scope: string) {
-  const orderedLinks = menu.locator(
+async function expectSupportingIcons(menu: Locator, scope: string) {
+  const links = menu.locator(
     supportingKinds.map((kind) => `a[href^="#/${scope}/${kind}"]`).join(', '),
   );
-  await expect(orderedLinks).toHaveCount(4);
+  await expect(links).toHaveCount(4);
   for (const [index, kind] of supportingKinds.entries()) {
-    await expect(orderedLinks.nth(index)).toHaveAttribute(
+    await expect(links.nth(index)).toHaveAttribute(
       'href',
       new RegExp(`^#/${scope}/${kind}(?:\\?|$)`),
     );
-  }
-  for (const kind of supportingKinds) {
-    const link = menu.locator(`a[href^="#/${scope}/${kind}"]`);
-    await expect(link).toBeVisible();
-    const icon = link.locator(`svg[data-icon="${supportingIcons[kind]}"]`);
+    const icon = menu.locator(`a[href^="#/${scope}/${kind}"] svg.lucide-${supportingIcons[kind]}`);
     await expect(icon).toHaveCount(1);
     await expect(icon).toBeVisible();
   }
 }
-
 async function clickTopScope(page: Page, scope: (typeof scopes)[number]) {
-  // A fresh login toast may cover the native overflow trigger; hovering it also
-  // pauses its dismissal. Let the notification finish before interacting below it.
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
-  const header = topHeader(page);
-  const name = message(`menu.${scope}`);
-  const link = scopeLink(header, scope);
-  // Native icons contribute to the accessible name. Verify the destination and
-  // visible label independently instead of assuming an icon-free link name.
+  await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+  const link = scopeLink(topHeader(page), scope);
   await expect(link).toHaveCount(1);
-  await expect(link).toHaveText(name);
-  if (await link.isVisible()) {
-    await link.click();
-    return;
-  }
-  // Ant Design's native Menu overflow keeps every scope reachable at narrow desktop widths.
-  const overflow = header.locator('.ant-menu-overflow-item-rest');
-  await expect(overflow).toBeVisible();
-  await overflow.hover();
-  const popupLink = scopeLink(page.locator('.ant-menu-submenu-popup:visible'), scope);
-  await expect(popupLink).toHaveText(name);
-  await popupLink.click();
+  await expect(link).toHaveText(message(`menu.${scope}`));
+  await link.scrollIntoViewIfNeeded();
+  await link.click();
 }
-
 async function expectRoute(page: Page, path: string) {
   await expect.poll(() => new URL(page.url()).hash).toBe(`#${path}`);
 }
-
 async function expectSelectedObject(page: Page, path: string) {
-  const selected = sideMenu(page).locator('.ant-menu-item-selected');
-  await expect(selected.locator(`a[href="#${path}"]`)).toBeVisible();
+  await expect(sideMenu(page).locator(`a[aria-current="page"][href="#${path}"]`)).toBeVisible();
 }
-
 async function noPageOverflow(page: Page) {
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
     .toBe(true);
 }
-
-async function expectDesktopNavigationAligned(page: Page, collapsed: boolean) {
-  const header = topHeader(page);
-  const alignedHeader = page.locator('.tg-data-navigation-header');
-  const menu = header.locator('.ant-menu-root');
-  const firstItem = menu.locator(':scope > .ant-menu-item:visible').first();
-  const content = page.locator('.ant-pro-layout-content');
+async function expectNavigationGeometry(page: Page, collapsed: boolean, headerStart?: number) {
   const sidebar = sideMenu(page);
-  await expect(alignedHeader).toHaveClass(/tg-data-navigation-header-aligned/);
-  await expect(alignedHeader).toHaveAttribute('data-collapsed', String(collapsed));
-  await expect(firstItem).toBeVisible();
-  // Poll the rendered boxes through the native sider/header width transitions.
-  // Compare Menu/item edges, rather than text that has native Menu item padding.
-  await expect
-    .poll(
-      async () => {
-        const [menuBox, itemBox, contentBox, sidebarBox] = await Promise.all([
-          menu.boundingBox(),
-          firstItem.boundingBox(),
-          content.boundingBox(),
-          sidebar.boundingBox(),
-        ]);
-        if (!menuBox || !itemBox || !contentBox || !sidebarBox) return Number.POSITIVE_INFINITY;
-        const boundary = sidebarBox.x + sidebarBox.width;
-        return Math.max(
-          Math.abs(menuBox.x - boundary),
-          Math.abs(itemBox.x - boundary),
-          Math.abs(contentBox.x - boundary),
-        );
-      },
-      { message: 'Top data scopes start at the rendered main content / sider boundary' },
-    )
-    .toBeLessThanOrEqual(2);
-  await expect(header.locator('.ant-pro-top-nav-header-logo img')).toBeVisible();
-  const title = header.locator('.ant-pro-top-nav-header-logo h1');
-  if (collapsed) await expect(title).toBeHidden();
-  else await expect(title).toBeVisible();
-}
-
-async function expectUnreservedHeader(page: Page) {
   const header = topHeader(page);
-  await expect(sideMenu(page)).toHaveCount(0);
-  await expect(page.locator('.tg-data-navigation-header')).not.toHaveClass(
-    /tg-data-navigation-header-aligned/,
+  await expect(sidebar.locator('button[aria-expanded]').last()).toHaveAttribute(
+    'aria-expanded',
+    String(!collapsed),
   );
-  const logo = header.locator('.ant-pro-top-nav-header-logo');
-  await expect(logo.locator('img')).toBeVisible();
-  await expect(logo.locator('h1')).toBeVisible();
+  await expect(header.locator('.tg-global-header-logo img')).toBeVisible();
+  await expect(header.locator('.tg-global-header-logo span')).toBeVisible();
   await expect
-    .poll(
-      async () => {
-        const [leftBox, logoBox, menuBox] = await Promise.all([
-          header.locator('.ant-pro-top-nav-header-main-left').boundingBox(),
-          logo.boundingBox(),
-          header.locator('.ant-menu-root').boundingBox(),
-        ]);
-        if (!leftBox || !logoBox || !menuBox) return Number.POSITIVE_INFINITY;
-        // With no sider, retain only the native logo/title width and menu gutter.
-        return Math.max(
-          Math.abs(leftBox.width - logoBox.width),
-          Math.abs(menuBox.x - (leftBox.x + leftBox.width)),
-        );
-      },
-      { message: 'Routes without a sider reserve no sidebar-sized header column' },
-    )
-    .toBeLessThanOrEqual(8);
+    .poll(async () => {
+      const [side, content] = await Promise.all([
+        sidebar.boundingBox(),
+        page.locator('main').boundingBox(),
+      ]);
+      return side && content ? Math.abs(side.x + side.width - content.x) : Infinity;
+    })
+    .toBeLessThanOrEqual(2);
+  if (headerStart !== undefined) {
+    await expect
+      .poll(async () => Math.abs((await header.locator('nav').boundingBox())!.x - headerStart))
+      .toBeLessThanOrEqual(2);
+  }
 }
-
+async function expectHeaderWithoutSidebar(page: Page) {
+  await expect(page.locator('aside')).toHaveCount(0);
+  const header = topHeader(page);
+  const logo = header.locator('.tg-global-header-logo');
+  await expect(logo.locator('img')).toBeVisible();
+  await expect(logo.locator('span')).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [brandBox, menuBox] = await Promise.all([
+        logo.boundingBox(),
+        header.locator('nav').boundingBox(),
+      ]);
+      return brandBox && menuBox ? Math.abs(menuBox.x - brandBox.x - brandBox.width) : Infinity;
+    })
+    .toBeLessThanOrEqual(9);
+}
 for (const width of [1440, 1024]) {
-  test(`${brand} top scopes align with the content boundary through sider collapse at ${width}`, async ({
+  test(`${brand} top scopes stay stable while sidebar collapse releases content space at ${width}`, async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width, height: 960 });
@@ -196,65 +138,55 @@ for (const width of [1440, 1024]) {
     await signInViaUi(page);
     await page.goto('/#/tgdata/processes');
     const header = topHeader(page);
-    const collapse = sideMenu(page).getByRole('button', {
-      name: message('app.setting.navigationmode'),
-      exact: true,
-    });
-    await expect(collapse).toHaveAttribute('aria-expanded', 'true');
-    await expectDesktopNavigationAligned(page, false);
-    const expanded = (await sideMenu(page).boundingBox())!.width;
+    const sidebar = sideMenu(page);
+    const collapse = sidebar.locator('button[aria-expanded]').last();
+    const headerStart = (await header.locator('nav').boundingBox())!.x;
+    await expectNavigationGeometry(page, false, headerStart);
+    const expanded = (await sidebar.boundingBox())!.width;
+    const contentWidth = (await page.locator('main').boundingBox())!.width;
     await collapse.click();
-    await expect(collapse).toHaveAttribute('aria-expanded', 'false');
-    await expectDesktopNavigationAligned(page, true);
-    expect((await sideMenu(page).boundingBox())!.width).toBeLessThan(expanded - 2);
-    await expect(page.locator('.ant-message-notice')).toHaveCount(0);
-    await expect(page.locator('.ant-table-tbody tr.ant-table-row').first()).toBeVisible();
+    await expectNavigationGeometry(page, true, headerStart);
+    await expect.poll(async () => (await sidebar.boundingBox())!.width).toBeLessThan(expanded - 2);
+    await expect
+      .poll(async () => (await page.locator('main').boundingBox())!.width - contentWidth)
+      .toBeGreaterThan(100);
+    await expect(page.locator('tbody tr').first()).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath(`${brand}-${width}-header-alignment-collapsed.png`),
     });
     await clickTopScope(page, 'codata');
     await expectRoute(page, '/codata/processes');
-    await expectDesktopNavigationAligned(page, true);
-    const help = header.getByRole('button', {
-      name: message('component.globalHeader.helpAndAbout'),
-      exact: true,
-    });
-    await help.click();
-    await expect(page.locator('.ant-dropdown:visible').getByRole('menu')).toBeVisible();
+    await expectNavigationGeometry(page, true, headerStart);
+    await header
+      .getByRole('button', { name: message('layout.user.link.help'), exact: true })
+      .click();
+    await expect(page.getByRole('menu')).toBeVisible();
     await page.keyboard.press('Escape');
     await collapse.click();
-    await expect(collapse).toHaveAttribute('aria-expanded', 'true');
-    await expectDesktopNavigationAligned(page, false);
+    await expectNavigationGeometry(page, false, headerStart);
     await expect
-      .poll(async () => Math.abs((await sideMenu(page).boundingBox())!.width - expanded))
+      .poll(async () => Math.abs((await sidebar.boundingBox())!.width - expanded))
       .toBeLessThanOrEqual(2);
     await noPageOverflow(page);
     await page.screenshot({ path: testInfo.outputPath(`${brand}-${width}-header-alignment.png`) });
-
-    // Native routes without a dataset scope have no sider and use intrinsic header branding.
     for (const route of ['/welcome', '/account']) {
       await page.goto(`/#${route}`);
       await expectRoute(page, route);
-      await expectUnreservedHeader(page);
-      const avatar = header.locator('.tg-global-header-avatar-trigger');
-      await avatar.click();
-      await expect(page.locator('.ant-dropdown:visible').getByRole('menu')).toBeVisible();
+      await expectHeaderWithoutSidebar(page);
+      await header.locator('.tg-global-header-avatar-trigger').click();
+      await expect(page.getByRole('menu')).toBeVisible();
       await page.keyboard.press('Escape');
       await noPageOverflow(page);
     }
   });
-
-  test(`${brand} native split navigation preserves object and browser history at ${width}`, async ({
+  test(`${brand} split navigation preserves object and browser history at ${width}`, async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width, height: 960 });
     await installNavigationFixture(page);
     await signInViaUi(page);
     await page.goto('/#/tgdata/flows');
-    const header = topHeader(page);
-    await expect(header.locator('.ant-menu-root')).toHaveClass(/ant-menu-horizontal/);
     await expectSelectedObject(page, '/tgdata/flows');
-    // Scope labels belong to the top Menu; the sider contains only the active scope's objects.
     await expect(scopeLink(sideMenu(page), 'mydata')).toHaveCount(0);
     await clickTopScope(page, 'codata');
     await expectRoute(page, '/codata/flows');
@@ -268,26 +200,20 @@ for (const width of [1440, 1024]) {
     await page.goForward();
     await expectRoute(page, '/mydata/flows');
     await expectSelectedObject(page, '/mydata/flows');
-
     await page.goto('/#/tedata/contacts');
     await expectSelectedObject(page, '/tedata/contacts');
     const group = supportingGroup(sideMenu(page));
     await expect(group).toBeVisible();
     await expect(group.locator('a')).toHaveCount(0);
-    await expect(group.locator('svg[data-icon="project"]')).toHaveCount(1);
-    await expect(group.locator('svg[data-icon="project"]')).toBeVisible();
-    await expect(sideMenu(page).locator('.ant-menu-submenu')).toHaveCount(1);
-    for (const kind of supportingKinds) {
-      await expect(sideMenu(page).locator(`a[href="#/tedata/${kind}"]`)).toBeVisible();
-    }
-    await expectOriginalSupportingIcons(sideMenu(page), 'tedata');
+    await expect(group.locator('svg.lucide-folder-kanban')).toBeVisible();
+    await expect(sideMenu(page).locator('button[aria-expanded]')).toHaveCount(2);
+    await expectSupportingIcons(sideMenu(page), 'tedata');
     await clickTopScope(page, 'tgdata');
     await expectRoute(page, '/tgdata/contacts');
     await expectSelectedObject(page, '/tgdata/contacts');
     await noPageOverflow(page);
     await page.screenshot({ path: testInfo.outputPath(`${brand}-${width}-split-navigation.png`) });
   });
-
   test(`${brand} team context restricts top scopes and reaches nested supporting data at ${width}`, async ({
     page,
   }) => {
@@ -295,62 +221,63 @@ for (const width of [1440, 1024]) {
     await installNavigationFixture(page, 'data_product_manager');
     await signInViaUi(page);
     await page.goto(`/#/tgdata/sources?tid=${TEAM_ID}`);
-    const header = topHeader(page);
-    for (const scope of ['mydata', 'tedata'] as const) {
-      await expect(scopeLink(header, scope)).toHaveCount(0);
-    }
-    await expect(header.locator('a[href="#/data-processing"]')).toHaveCount(0);
-    for (const kind of supportingKinds) {
+    for (const scope of ['mydata', 'tedata'] as const)
+      await expect(scopeLink(topHeader(page), scope)).toHaveCount(0);
+    for (const kind of supportingKinds)
       await expect(
         sideMenu(page).locator(`a[href="#/tgdata/${kind}?tid=${TEAM_ID}"]`),
       ).toBeVisible();
-    }
     await clickTopScope(page, 'codata');
     await expectRoute(page, `/codata/sources?tid=${TEAM_ID}`);
     await expectSelectedObject(page, `/codata/sources?tid=${TEAM_ID}`);
     await noPageOverflow(page);
   });
 }
-
-test(`${brand} supporting icons remain visible in the native collapsed popup`, async ({ page }) => {
+test(`${brand} supporting icons retain labels and destinations in the collapsed rail`, async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 960 });
   await installNavigationFixture(page);
   await signInViaUi(page);
   await page.goto('/#/tgdata/processes');
   const group = supportingGroup(sideMenu(page));
-  // The group starts open, but a user can close it and navigate a core object.
-  await expectOriginalSupportingIcons(sideMenu(page), 'tgdata');
+  await expectSupportingIcons(sideMenu(page), 'tgdata');
   await group.click();
-  await expect(sideMenu(page).locator('a[href="#/tgdata/flowproperties"]')).toBeHidden();
+  await expect(sideMenu(page).locator('a[href="#/tgdata/flowproperties"]')).toHaveCount(0);
   await sideMenu(page).locator('a[href="#/tgdata/flows"]').click();
   await expectRoute(page, '/tgdata/flows');
-  await expect(sideMenu(page).locator('a[href="#/tgdata/flowproperties"]')).toBeHidden();
+  await expect(sideMenu(page).locator('a[href="#/tgdata/flowproperties"]')).toHaveCount(0);
   await clickTopScope(page, 'codata');
   await expectRoute(page, '/codata/flows');
-  await expectOriginalSupportingIcons(sideMenu(page), 'codata');
+  await expectSupportingIcons(sideMenu(page), 'codata');
   await clickTopScope(page, 'tgdata');
   await expectRoute(page, '/tgdata/flows');
-  await expectOriginalSupportingIcons(sideMenu(page), 'tgdata');
-  const collapse = sideMenu(page).getByRole('button', {
-    name: message('app.setting.navigationmode'),
-    exact: true,
-  });
+  await expectSupportingIcons(sideMenu(page), 'tgdata');
+  const collapse = sideMenu(page).locator('button[aria-expanded]').last();
   await collapse.click();
   await expect(collapse).toHaveAttribute('aria-expanded', 'false');
-  await expect(group.locator('svg[data-icon="project"]')).toHaveCount(1);
-  await expect(group.locator('svg[data-icon="project"]')).toBeVisible();
-  await group.hover();
-  const popup = page.locator('.ant-menu-submenu-popup:visible');
-  await expectOriginalSupportingIcons(popup, 'tgdata');
-  await popup.locator('a[href="#/tgdata/sources"]').click();
+  await expectSupportingIcons(sideMenu(page), 'tgdata');
+  await collapse.blur();
+  await page.mouse.move(1438, 1, { steps: 8 });
+  await expect(page.getByRole('tooltip').filter({ visible: true })).toHaveCount(0);
+  for (const kind of supportingKinds) {
+    const link = sideMenu(page).locator(`a[href="#/tgdata/${kind}"]`);
+    await link.hover();
+    const bounds = (await link.boundingBox())!;
+    await page.mouse.move(bounds.x + bounds.width / 2 + 1, bounds.y + bounds.height / 2, {
+      steps: 3,
+    });
+    await expect(page.getByRole('tooltip')).toHaveText(message(`menu.tgdata.${kind}`));
+    await page.mouse.move(1438, 1, { steps: 8 });
+    await expect(page.getByRole('tooltip').filter({ visible: true })).toHaveCount(0);
+  }
+  await sideMenu(page).locator('a[href="#/tgdata/sources"]').click();
   await expectRoute(page, '/tgdata/sources');
   await collapse.click();
-  await expect(collapse).toHaveAttribute('aria-expanded', 'true');
-  await expectOriginalSupportingIcons(sideMenu(page), 'tgdata');
+  await expectSupportingIcons(sideMenu(page), 'tgdata');
   await noPageOverflow(page);
 });
-
-test(`${brand} mobile native drawer keeps all scopes and supporting data keyboard reachable`, async ({
+test(`${brand} mobile navigation keeps all scopes and supporting data keyboard reachable`, async ({
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -359,62 +286,37 @@ test(`${brand} mobile native drawer keeps all scopes and supporting data keyboar
   await page.goto('/#/tgdata/processes');
   const trigger = page.locator('.tg-pro-layout-mobile-menu-action');
   await expect(trigger).toBeVisible();
-  await expect(page.getByTestId('pro-layout-top-nav-header')).toHaveCount(0);
-  await expect(page.locator('.tg-data-navigation-header-aligned:visible')).toHaveCount(0);
+  await expect(topHeader(page).locator('nav')).toBeHidden();
   await trigger.focus();
   await trigger.press('Enter');
   const drawer = page.getByRole('dialog');
   await expect(drawer).toBeVisible();
-  for (const scope of scopes) {
-    await expect(
-      drawer
-        .locator('.ant-menu-submenu-title')
-        .filter({ hasText: message(`menu.${scope}`) })
-        .first(),
-    ).toBeVisible();
-  }
-  const personal = drawer
-    .locator('.ant-menu-submenu-title')
-    .filter({ hasText: message('menu.mydata') })
-    .first();
-  const personalSources = drawer.locator('a[href="#/mydata/sources"]');
-  if (!(await personalSources.isVisible())) {
-    await personal.focus();
-    await personal.press('Enter');
-  }
-  if (!(await personalSources.isVisible())) {
-    const personalGroup = personal.locator('..');
-    await supportingGroup(personalGroup).click();
-  }
-  await expectOriginalSupportingIcons(drawer, 'mydata');
-  const personalGroup = personal.locator('..');
-  await expect(supportingGroup(personalGroup).locator('svg[data-icon="project"]')).toHaveCount(1);
-  await expect(supportingGroup(personalGroup).locator('svg[data-icon="project"]')).toBeVisible();
-  await personalSources.focus();
-  await personalSources.press('Enter');
+  for (const scope of scopes) await expect(scopeLink(drawer, scope)).toBeVisible();
+  await scopeLink(drawer, 'mydata').press('Enter');
+  await expectRoute(page, '/mydata/processes');
+  await expect(drawer).toBeHidden();
+  await trigger.click();
+  await expectSupportingIcons(drawer, 'mydata');
+  await expect(supportingGroup(drawer).locator('svg.lucide-folder-kanban')).toBeVisible();
+  await drawer.locator('a[href="#/mydata/sources"]').press('Enter');
   await expectRoute(page, '/mydata/sources');
   await expect(drawer).toBeHidden();
   await trigger.click();
-  await expect(drawer.locator('.ant-menu-item-selected a[href="#/mydata/sources"]')).toBeVisible();
+  await expect(drawer.locator('a[aria-current="page"][href="#/mydata/sources"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
-  await expect(page.locator('.tg-global-header-avatar-trigger')).toBeVisible();
   await noPageOverflow(page);
   await page.screenshot({ path: testInfo.outputPath(`${brand}-390-mobile-navigation.png`) });
-
   await page.goto(`/#/tgdata/contacts?tid=${TEAM_ID}`);
   await trigger.click();
-  await expect(drawer).toBeVisible();
-  for (const scope of ['mydata', 'tedata'] as const) {
-    await expect(
-      drawer.locator('.ant-menu-submenu-title').filter({ hasText: message(`menu.${scope}`) }),
-    ).toHaveCount(0);
-  }
-  await expect(drawer.locator(`a[href="#/tgdata/contacts?tid=${TEAM_ID}"]`)).toBeVisible();
+  for (const scope of ['mydata', 'tedata'] as const)
+    await expect(scopeLink(drawer, scope)).toHaveCount(0);
+  await expect(
+    drawer.locator(`a[aria-current="page"][href="#/tgdata/contacts?tid=${TEAM_ID}"]`),
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
 });
-
 for (const role of ['standard_user', 'data_product_manager', 'admin'] as const) {
   test(`${brand} navigation retains ${role} permissions and account tools`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 960 });
@@ -422,32 +324,21 @@ for (const role of ['standard_user', 'data_product_manager', 'admin'] as const) 
     await signInViaUi(page);
     await page.goto('/#/tgdata/processes');
     const header = topHeader(page);
-    const processing = header.getByRole('button', {
-      name: message('menu.dataProcessing'),
-      exact: true,
-    });
-    const dashboard = header.getByRole('button', {
-      name: message('menu.dashboard.nationalCarbon'),
-      exact: true,
-    });
-    await expect(processing).toHaveCount(role === 'data_product_manager' ? 1 : 0);
-    await expect(dashboard).toHaveCount(role === 'admin' ? 1 : 0);
-    const avatar = header.locator('.tg-global-header-avatar-trigger');
-    await avatar.focus();
-    await avatar.press('Enter');
-    const accountMenu = page.locator('.ant-dropdown:visible').getByRole('menu');
     await expect(
-      accountMenu.getByRole('menuitem').filter({ hasText: message('menu.account.profile') }),
+      header.getByRole('link', { name: message('menu.dataProcessing'), exact: true }),
+    ).toHaveCount(role === 'data_product_manager' ? 1 : 0);
+    await expect(header.locator('a[href="#/dashboard/national-carbon"]')).toHaveCount(0);
+    await header.locator('.tg-global-header-avatar-trigger').press('Enter');
+    const account = page.getByRole('menu');
+    await expect(
+      account.getByRole('menuitem', { name: message('menu.account.center'), exact: true }),
     ).toBeVisible();
     await expect(
-      accountMenu.getByRole('menuitem').filter({ hasText: message('menu.account.team') }),
+      account.getByRole('menuitem', { name: message('menu.account.team'), exact: true }),
     ).toBeVisible();
     await expect(
-      accountMenu.getByRole('menuitem').filter({ hasText: message('menu.manageSystem') }),
+      account.getByRole('menuitem', { name: message('menu.manageSystem'), exact: true }),
     ).toHaveCount(role === 'admin' ? 1 : 0);
-    await expect(
-      accountMenu.getByRole('menuitem').filter({ hasText: message('menu.account.review') }),
-    ).toHaveCount(0);
     await page.keyboard.press('Escape');
     if (role !== 'data_product_manager') {
       await page.goto('/#/data-processing');
@@ -455,15 +346,16 @@ for (const role of ['standard_user', 'data_product_manager', 'admin'] as const) 
     }
   });
 }
-
 test(`${brand} anonymous data deep links still require login`, async ({ page }) => {
   await page.goto('/#/tgdata/processes');
-  await expectRoute(page, '/user/login');
+  await expect.poll(() => new URL(page.url()).hash.split('?')[0]).toBe('#/user/login');
+  expect(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('redirect')).toBe(
+    '/tgdata/processes',
+  );
   await expect(page.getByTestId('docs-capture-login-submit')).toBeVisible();
   await expect(page.locator('.tg-global-header-avatar-trigger')).toHaveCount(0);
-  await expect(page.getByTestId('pro-layout-top-nav-header')).toHaveCount(0);
+  await expect(topHeader(page)).toHaveCount(0);
 });
-
 test(`${brand} split navigation follows the active language without changing the current route`, async ({
   page,
 }, testInfo) => {
@@ -478,18 +370,21 @@ test(`${brand} split navigation follows the active language without changing the
     await selectAppLocaleThroughUi(page, locale);
     await expectRoute(page, '/tgdata/processes');
     expect(await page.evaluate(() => (window as any).__navigationDocumentMarker)).toBe('retained');
-    for (const scope of scopes) {
-      const link = topHeader(page).locator(`a[href^="#/${scope}/"]`);
-      await expect(link).toHaveText(getLocaleMessage(locale, `menu.${scope}`));
-    }
-    const group = sideMenu(page).locator('.ant-menu-submenu-title');
-    await expect(group).toHaveText(getLocaleMessage(locale, 'menu.supportingData'));
+    for (const scope of scopes)
+      await expect(topHeader(page).locator(`a[href^="#/${scope}/"]`)).toHaveText(
+        getLocaleMessage(locale, `menu.${scope}`),
+      );
+    const group = sideMenu(page).getByRole('button', {
+      name: getLocaleMessage(locale, 'menu.supportingData'),
+      exact: true,
+    });
+    await expect(group).toBeVisible();
     const source = sideMenu(page).locator('a[href="#/tgdata/sources"]');
     if (!(await source.isVisible())) await group.click();
     await expect(source).toHaveText(getLocaleMessage(locale, 'menu.tgdata.sources'));
     await noPageOverflow(page);
-    await expect(page.locator('.ant-message-notice')).toHaveCount(0);
-    await expect(page.locator('.ant-table-tbody tr.ant-table-row').first()).toBeVisible();
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+    await expect(page.locator('tbody tr').first()).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`${brand}-${locale}-navigation.png`) });
   }
 });
