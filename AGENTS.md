@@ -50,8 +50,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 180b102d9a79cee5ecba6ef8703dfbe9b5ea9330
-lastReviewedNote: 'Platform #1659 reviewed the eligible Playwright and user-event versions, React type declarations and native archive, browser and container identities. Existing gate and deployment boundaries remain in force.'
+lastReviewedCommit: 72a0a7bb2d6d94c226e0d1d57190f48d2ae444b2
+lastReviewedNote: 'Platform #1659 reviewed the Playwright, user-event and React type changes against #1657 routine validation. The four browser identities, dependency routing and release boundaries stay independently checked.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
@@ -126,7 +126,7 @@ Do not start from additional governed source docs, proposal docs, or README-leve
 ## Operational Pointers
 
 - local bootstrap and canonical day-to-day commands live in `DEV.md`
-- minimum proof and protected-branch gate expectations live in `docs/agents/repo-validation.md`
+- minimum proof, automatic routine Dev PR validation, and protected-branch gate expectations live in `docs/agents/repo-validation.md`
 - path-level ownership, routing intents, governed-doc inventory, and lint rules live in `.docpact/config.yaml`
 - app-shell support, branding/package surfaces, and local-stack path mapping live in `docs/agents/repo-architecture.md`
 - the compiler/tooling track is TypeScript `7.0.2` only: `pnpm tsc` checks the web project and `pnpm tsc:electron` checks the Electron project; there is no TypeScript 6 compatibility alias or `tsc6` command

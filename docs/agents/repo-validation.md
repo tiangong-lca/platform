@@ -48,8 +48,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 180b102d9a79cee5ecba6ef8703dfbe9b5ea9330
-lastReviewedNote: 'Platform #1659 reviewed the eligible Playwright and user-event versions, React type declarations and native archive, browser and container identities. Existing gate and deployment boundaries remain in force.'
+lastReviewedCommit: 72a0a7bb2d6d94c226e0d1d57190f48d2ae444b2
+lastReviewedNote: 'Platform #1659 reviewed the Playwright, user-event and React type changes against #1657 routine validation. The four browser identities, dependency routing and release boundaries stay independently checked.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -86,6 +86,14 @@ pnpm docpact:gate
 ```bash
 pnpm prepush:gate
 ```
+
+## Routine Dev PR validation
+
+`routine-pr.yml` runs automatically for every opened, synchronized, reopened or ready-for-review PR into `dev`, without a top-level path filter. Its dependency-free planner checks the complete merge-base-to-exact-head Git diff, including deleted paths and both sides of renames. The explicit Markdown-only allowlist stays cheap; runtime assets, tests, configuration, executable documentation inputs and unknown paths select `pnpm prepush:gate` followed by `pnpm build` on the exact head after a pinned frozen install. Complete gate logs are retained for seven days.
+
+Dependency/install-policy and workflow paths retain `Dependency PR validation` as their aggregate and browser owner, including mixed source/dependency PRs. Beyond 3,000 paths the planner also runs routine validation because GitHub can truncate the dependency workflow’s trigger diff. Marker-bound Dev Release PRs retain `Release Readiness`, which independently verifies exact candidate identity. These delegated routes do not run a second routine aggregate. The stable `Routine Dev Validation` summary always runs and fails if classification fails or the selected code gate is missing, skipped, cancelled or failed. A successful delegated summary records routing only; inspect the owning workflow's independent result before merge.
+
+Run `node --test scripts/qualification/routine-pr-ci.test.cjs` and `actionlint -shellcheck= -pyflakes= .github/workflows/routine-pr.yml` for focused CI routing proof. The planner also runs the Node contract tests before selecting a route. Documentation-only PRs do not install product dependencies or run the aggregate; the existing local Docpact gate remains required. Routine validation has read-only contents permission, no persisted checkout credentials, no publication or browser command, and no production-writing authority. Main candidate, release proof, manual semantic qualification and protected local operator checks retain their existing owners.
 
 ## Ordinary dependency PR validation
 

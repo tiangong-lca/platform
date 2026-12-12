@@ -23,8 +23,8 @@ checkPaths:
   - tests/unit/config/protocolBabel.test.ts
   - docs/agents/browser-support-contract.md
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 180b102d9a79cee5ecba6ef8703dfbe9b5ea9330
-lastReviewedNote: 'Platform #1659 reviewed the eligible Playwright and user-event versions, React type declarations and native archive, browser and container identities. Existing gate and deployment boundaries remain in force.'
+lastReviewedCommit: 72a0a7bb2d6d94c226e0d1d57190f48d2ae444b2
+lastReviewedNote: 'Platform #1659 reviewed the Playwright, user-event and React type changes against #1657 routine validation. The four browser identities, dependency routing and release boundaries stay independently checked.'
 related:
   - ../../AGENTS.md
   - repo-architecture.md
