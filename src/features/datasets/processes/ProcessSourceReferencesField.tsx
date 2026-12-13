@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
@@ -28,6 +28,7 @@ export function ProcessSourceReferencesField({
   disabled?: boolean;
 }) {
   const intl = useIntl();
+  const [adding, setAdding] = useState(false);
   const latest = useRef({ value, onChange, disabled });
   const active = useRef(true);
   const requests = useRef(new WeakMap<TidasReferenceValue, symbol>());
@@ -105,7 +106,7 @@ export function ProcessSourceReferencesField({
               )}
             />
           </div>
-          {value.length > 0 && (
+          {value.length > 0 && !reference['@refObjectId'] && (
             <Button
               type='button'
               variant='ghost'
@@ -125,13 +126,20 @@ export function ProcessSourceReferencesField({
         variant='outline'
         size='sm'
         disabled={disabled}
-        onClick={() =>
-          emit(latest.current.value.length > 0 ? [...latest.current.value, {}] : [{}, {}])
-        }
+        onClick={() => setAdding(true)}
       >
         <Plus className='size-4' />
-        <FormattedMessage id='pages.button.add' defaultMessage='Add' /> {label}
+        <FormattedMessage id='pages.process.sources.add' defaultMessage='Add source' />
       </Button>
+      <SourcePickerDialog
+        open={adding}
+        onClose={() => setAdding(false)}
+        onSelect={(reference) => {
+          if (active.current && !latest.current.disabled)
+            emit([...latest.current.value, reference]);
+          setAdding(false);
+        }}
+      />
     </div>
   );
 }

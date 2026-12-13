@@ -40,6 +40,7 @@ import {
 import { formClassToTaxonomySelection } from '../shared/datasetOptions';
 import { ProcessExchangeViewTable } from './ProcessExchangeEditor';
 import { ProcessSourceReferencesView } from './ProcessSourceReferencesField';
+import { ProcessVariableParametersView } from './ProcessVariableParameters';
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import { ProcessLciaResultsTab } from './ProcessLciaResultsTab';
 import {
@@ -310,6 +311,37 @@ export function ProcessViewSheet({
                     lang={lang}
                   />
                 ),
+                span: 'full',
+              },
+              {
+                key: 'modelDescription',
+                label: intl.formatMessage({
+                  id: 'pages.process.view.processInformation.modelDescription',
+                  defaultMessage: 'Model description',
+                }),
+                value: (
+                  <ProcessMultilingualValue
+                    value={info.mathematicalRelations?.modelDescription}
+                    field='modelDescription'
+                    lang={lang}
+                  />
+                ),
+                isEmpty: getLangText(info.mathematicalRelations?.modelDescription, lang) === '-',
+                span: 'full',
+              },
+              {
+                key: 'variables',
+                label: intl.formatMessage({
+                  id: 'pages.process.view.processInformation.variableParameter',
+                  defaultMessage: 'Variable / parameter',
+                }),
+                value: (
+                  <ProcessVariableParametersView
+                    value={info.mathematicalRelations?.variableParameter}
+                    lang={lang}
+                  />
+                ),
+                isEmpty: jsonToList(info.mathematicalRelations?.variableParameter).length === 0,
                 span: 'full',
               },
               {

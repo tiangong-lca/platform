@@ -70,6 +70,7 @@ import { SourcePickerDialog } from '../sources/SourcePickerDialog';
 import { ProcessReferenceValue, useProcessReferences } from './processPresentation';
 import { ProcessExchangeEditor } from './ProcessExchangeEditor';
 import { ProcessSourceReferencesField } from './ProcessSourceReferencesField';
+import { ProcessVariableParametersForm } from './ProcessVariableParameters';
 import { ProcessLciaResultsTab } from './ProcessLciaResultsTab';
 import {
   ProcessComplianceFormSection,
@@ -203,6 +204,7 @@ function ProcessSelect({
 export interface ProcessFormSheetProps {
   state: DatasetFormOpenState | null;
   presentation?: 'sheet' | 'page';
+  hideReviewAction?: boolean;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -210,6 +212,7 @@ export interface ProcessFormSheetProps {
 export function ProcessFormSheet({
   state,
   presentation = 'sheet',
+  hideReviewAction = false,
   onClose,
   onSaved,
 }: ProcessFormSheetProps) {
@@ -759,6 +762,16 @@ export function ProcessFormSheet({
               ['processInformation', 'mathematicalRelations', 'modelDescription'],
               { multiline: true },
             )}
+            <ProcessVariableParametersForm
+              value={info.mathematicalRelations?.variableParameter}
+              disabled={ctrl.saving || ctrl.checking || ctrl.submittingReview}
+              onChange={(next) =>
+                ctrl.updateField(
+                  ['processInformation', 'mathematicalRelations', 'variableParameter'],
+                  next,
+                )
+              }
+            />
           </FormSectionCard>
         </div>
       ),
@@ -1390,7 +1403,11 @@ export function ProcessFormSheet({
       onTabChange={ctrl.setActiveTab}
       onSave={() => void ctrl.handleSave()}
       onCheckData={state?.action === 'edit' ? () => void ctrl.handleCheckData() : undefined}
-      onSubmitReview={state?.action === 'edit' ? () => void ctrl.handleSubmitReview() : undefined}
+      onSubmitReview={
+        !hideReviewAction && state?.action === 'edit'
+          ? () => void ctrl.handleSubmitReview()
+          : undefined
+      }
       loading={ctrl.loading}
       loadError={ctrl.loadError}
       onRetryLoad={ctrl.retryLoad}

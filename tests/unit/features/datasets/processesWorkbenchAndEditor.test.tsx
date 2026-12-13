@@ -804,6 +804,74 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await waitFor(() => expect(mocks.createProcessVersion).toHaveBeenCalled());
   });
 
+  it('updates complete variable parameters through the Process form and reads them in the detail view', async () => {
+    const user = userEvent.setup();
+    const variables = [
+      {
+        '@name': 'factor',
+        formula: 'base * 2',
+        meanValue: '0',
+        comment: [{ '@xml:lang': 'en', '#text': 'Comment preserved' }],
+        extension: { keep: true },
+      },
+      { '@name': 'second', formula: '1', meanValue: '3' },
+    ];
+    const raw = {
+      ...sampleRawProcess,
+      processDataSet: {
+        ...sampleRawProcess.processDataSet,
+        processInformation: {
+          ...sampleRawProcess.processDataSet.processInformation,
+          mathematicalRelations: { variableParameter: variables },
+        },
+      },
+    };
+    mocks.getProcessDetail.mockResolvedValueOnce({ success: true, data: { json: raw } });
+    const form = wrap(
+      <ProcessFormSheet
+        state={{ action: 'edit', id: '11111111-1111-4111-8111-111111111111', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    const formula = await screen.findAllByLabelText('Formula');
+    fireEvent.change(formula[0], { target: { value: 'base * 3' } });
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mocks.updateProcess).toHaveBeenCalled());
+    expect(
+      mocks.updateProcess.mock.calls[0][2].processInformation.mathematicalRelations
+        .variableParameter,
+    ).toEqual([{ ...variables[0], formula: 'base * 3' }, variables[1]]);
+    form.unmount();
+    mocks.getProcessDetail.mockResolvedValueOnce({ success: true, data: { json: raw } });
+    wrap(
+      <ProcessViewSheet
+        id='11111111-1111-4111-8111-111111111111'
+        version='01.00.000'
+        onClose={vi.fn()}
+      />,
+    );
+    await screen.findByText('base * 2');
+    const view = document.querySelector('[data-slot="process-variable-parameters-view"]')!;
+    expect(within(view as HTMLElement).getByText('0')).toBeInTheDocument();
+    expect(view.querySelectorAll('[data-variable-index]')).toHaveLength(2);
+  });
+
+  it('hides only the review action when the Process editor is embedded', async () => {
+    const view = wrap(
+      <ProcessFormSheet
+        state={{ action: 'edit', id: '11111111-1111-4111-8111-111111111111', version: '01.00.000' }}
+        hideReviewAction
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'Data Check' });
+    expect(screen.queryByRole('button', { name: 'Submit for Review' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+    view.unmount();
+  });
+
   it('runs required deep-link validation after a closed editor hydrates and when that record is reopened', async () => {
     const onClose = vi.fn();
     const onSaved = vi.fn();

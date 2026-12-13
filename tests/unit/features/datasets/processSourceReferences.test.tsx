@@ -100,17 +100,26 @@ describe('per-row Process and exchange source references', () => {
     expect(snapshot()[1]).toEqual(initial[1]);
     await user.click(within(rows()[0]).getByRole('button', { name: 'Clear' }));
     expect(snapshot()).toEqual([initial[1]]);
-    await user.click(screen.getByRole('button', { name: 'Add Sources' }));
-    expect(snapshot()).toEqual([initial[1], {}]);
-    await user.click(within(rows()[1]).getByRole('button', { name: 'Select' }));
+    await user.click(screen.getByRole('button', { name: 'Add source' }));
+    expect(snapshot()).toEqual([initial[1]]);
     await user.click(screen.getByRole('button', { name: 'Pick exact source' }));
     expect(snapshot().map((ref) => ref['@refObjectId'])).toEqual(['b', 'selected']);
-    await user.click(within(rows()[0]).getByRole('button', { name: 'Delete Sources 1' }));
+    await user.click(within(rows()[0]).getByRole('button', { name: 'Clear' }));
     expect(snapshot().map((ref) => ref['@refObjectId'])).toEqual(['selected']);
-    await user.click(within(rows()[0]).getByRole('button', { name: 'Delete Sources 1' }));
+    await user.click(within(rows()[0]).getByRole('button', { name: 'Clear' }));
     expect(snapshot()).toEqual([]);
-    await user.click(screen.getByRole('button', { name: 'Add Sources' }));
-    expect(rows()).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Add source' }));
+    expect(snapshot()).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Pick exact source' }));
+    expect(snapshot()).toHaveLength(1);
+    expect(snapshot()[0]['@refObjectId']).toBe('selected');
+  });
+  it('provides a separate delete action only for a pre-existing empty reference row', async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={[{}]} />);
+    expect(within(rows()[0]).queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Delete Sources 1' }));
+    expect(snapshot()).toEqual([]);
   });
   it('allows the first selection without persisting an empty placeholder', async () => {
     const user = userEvent.setup();
@@ -129,7 +138,7 @@ describe('per-row Process and exchange source references', () => {
     );
     render(<Harness initial={[source('a'), source('b'), source('c')]} />);
     await user.click(within(rows()[1]).getByRole('button', { name: 'Update Reference' }));
-    await user.click(within(rows()[0]).getByRole('button', { name: 'Delete Sources 1' }));
+    await user.click(within(rows()[0]).getByRole('button', { name: 'Clear' }));
     await act(async () => resolve(source('b', '02.00.000')));
     expect(snapshot()).toEqual([source('b', '02.00.000'), source('c')]);
   });
@@ -147,7 +156,7 @@ describe('per-row Process and exchange source references', () => {
       const view = render(<Harness initial={initial} />);
       await user.click(within(rows()[0]).getByRole('button', { name: 'Update Reference' }));
       if (mode === 'delete')
-        await user.click(within(rows()[0]).getByRole('button', { name: 'Delete Sources 1' }));
+        await user.click(within(rows()[0]).getByRole('button', { name: 'Clear' }));
       if (mode === 'replace') {
         await user.click(within(rows()[0]).getByRole('button', { name: 'Reselect' }));
         await user.click(screen.getByRole('button', { name: 'Pick exact source' }));
@@ -185,7 +194,7 @@ describe('per-row Process and exchange source references', () => {
     const view = render(<Harness initial={initial} />);
     await user.click(within(rows()[0]).getByRole('button', { name: 'Reselect' }));
     const old = mocks.selection!;
-    await user.click(within(rows()[0]).getByRole('button', { name: 'Delete Sources 1' }));
+    await user.click(within(rows()[0]).getByRole('button', { name: 'Clear' }));
     act(() => old(source('unexpected')));
     expect(snapshot()).toEqual([initial[1]]);
     await user.click(within(rows()[0]).getByRole('button', { name: 'Reselect' }));
@@ -211,7 +220,7 @@ describe('per-row Process and exchange source references', () => {
       );
     render(<Harness initial={[source('a'), source('b'), source('c')]} />);
     await user.click(within(rows()[1]).getByRole('button', { name: 'Update Reference' }));
-    await user.click(within(rows()[0]).getByRole('button', { name: 'Delete Sources 1' }));
+    await user.click(within(rows()[0]).getByRole('button', { name: 'Clear' }));
     await user.click(within(rows()[0]).getByRole('button', { name: 'Update Reference' }));
     await user.click(within(rows()[1]).getByRole('button', { name: 'Reselect' }));
     await user.click(screen.getByRole('button', { name: 'Pick exact source' }));
