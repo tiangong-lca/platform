@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useId } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { FormattedMessage, useIntl, type IntlShape } from 'react-intl';
 
 import { MultiLangField } from '@/components/shared/MultiLangField';
 import { Button } from '@/components/ui/button';
@@ -19,65 +19,91 @@ import { ProcessMultilingualValue } from './processPresentation';
 
 export type ProcessVariableParameter = Record<string, any>;
 type VariableValue = ProcessVariableParameter | ProcessVariableParameter[] | undefined;
-const FIELDS = [
-  {
-    key: '@name',
-    id: 'pages.process.view.processInformation.variableParameter.name',
-    defaultMessage: 'Name of variable',
-  },
-  {
-    key: 'formula',
-    id: 'pages.process.view.processInformation.variableParameter.formula',
-    defaultMessage: 'Formula',
-  },
-  {
-    key: 'meanValue',
-    id: 'pages.process.view.processInformation.variableParameter.meanValue',
-    defaultMessage: 'Mean value',
-  },
-  {
-    key: 'minimumValue',
-    id: 'pages.process.view.processInformation.variableParameter.minimumValue',
-    defaultMessage: 'Minimum value',
-  },
-  {
-    key: 'maximumValue',
-    id: 'pages.process.view.processInformation.variableParameter.maximumValue',
-    defaultMessage: 'Maximum value',
-  },
-  {
-    key: 'relativeStandardDeviation95In',
-    id: 'pages.process.view.processInformation.variableParameter.relativeStandardDeviation95In',
-    defaultMessage: 'Relative standard deviation (95%) in %',
-  },
-] as const;
-const DISTRIBUTIONS = [
-  {
-    value: 'undefined',
-    id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.undefined',
-    defaultMessage: 'Undefined',
-  },
-  {
-    value: 'log-normal',
-    id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.logNormal',
-    defaultMessage: 'Log-normal',
-  },
-  {
-    value: 'normal',
-    id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.normal',
-    defaultMessage: 'Normal',
-  },
-  {
-    value: 'triangular',
-    id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.triangular',
-    defaultMessage: 'Triangular',
-  },
-  {
-    value: 'uniform',
-    id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.uniform',
-    defaultMessage: 'Uniform',
-  },
-] as const;
+function variableLabels(intl: IntlShape) {
+  const fields = [
+    {
+      key: '@name',
+      label: intl.formatMessage({
+        id: 'pages.process.view.processInformation.variableParameter.name',
+        defaultMessage: 'Name of variable',
+      }),
+    },
+    {
+      key: 'formula',
+      label: intl.formatMessage({
+        id: 'pages.process.view.processInformation.variableParameter.formula',
+        defaultMessage: 'Formula',
+      }),
+    },
+    {
+      key: 'meanValue',
+      label: intl.formatMessage({
+        id: 'pages.process.view.processInformation.variableParameter.meanValue',
+        defaultMessage: 'Mean value',
+      }),
+    },
+    {
+      key: 'minimumValue',
+      label: intl.formatMessage({
+        id: 'pages.process.view.processInformation.variableParameter.minimumValue',
+        defaultMessage: 'Minimum value',
+      }),
+    },
+    {
+      key: 'maximumValue',
+      label: intl.formatMessage({
+        id: 'pages.process.view.processInformation.variableParameter.maximumValue',
+        defaultMessage: 'Maximum value',
+      }),
+    },
+    {
+      key: 'relativeStandardDeviation95In',
+      label: intl.formatMessage({
+        id: 'pages.process.view.processInformation.variableParameter.relativeStandardDeviation95In',
+        defaultMessage: 'Relative standard deviation (95%) in %',
+      }),
+    },
+  ] as const;
+  const distributions = [
+    {
+      value: 'undefined',
+      label: intl.formatMessage({
+        id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.undefined',
+        defaultMessage: 'Undefined',
+      }),
+    },
+    {
+      value: 'log-normal',
+      label: intl.formatMessage({
+        id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.logNormal',
+        defaultMessage: 'Log-normal',
+      }),
+    },
+    {
+      value: 'normal',
+      label: intl.formatMessage({
+        id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.normal',
+        defaultMessage: 'Normal',
+      }),
+    },
+    {
+      value: 'triangular',
+      label: intl.formatMessage({
+        id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.triangular',
+        defaultMessage: 'Triangular',
+      }),
+    },
+    {
+      value: 'uniform',
+      label: intl.formatMessage({
+        id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.uniform',
+        defaultMessage: 'Uniform',
+      }),
+    },
+  ] as const;
+  return { fields, distributions };
+}
+
 const variableMessage = {
   id: 'pages.process.view.processInformation.variableParameter',
   defaultMessage: 'Variable / parameter',
@@ -102,6 +128,7 @@ export function ProcessVariableParametersForm({
   disabled?: boolean;
 }) {
   const intl = useIntl();
+  const { fields, distributions } = variableLabels(intl);
   const instance = useId();
   const rows = jsonToList(value) as ProcessVariableParameter[];
   const update = (index: number, field: string, next: unknown) => {
@@ -114,7 +141,7 @@ export function ProcessVariableParametersForm({
     <div data-slot='process-variable-parameters' className='space-y-3'>
       {rows.map((row, index) => {
         const distribution = scalar(row.uncertaintyDistributionType);
-        const known = DISTRIBUTIONS.some((option) => option.value === distribution);
+        const known = distributions.some((option) => option.value === distribution);
         return (
           <div key={index} data-variable-index={index} className='rounded-md border p-3'>
             <div className='mb-3 flex items-center justify-between gap-2'>
@@ -133,11 +160,11 @@ export function ProcessVariableParametersForm({
               </Button>
             </div>
             <FormGrid>
-              {FIELDS.map((field) => {
+              {fields.map((field) => {
                 const id = `${instance}-${index}-${field.key}`;
                 return (
                   <div key={field.key} className='col-span-12 @md/form:col-span-6'>
-                    <Label htmlFor={id}>{intl.formatMessage(field)}</Label>
+                    <Label htmlFor={id}>{field.label}</Label>
                     <Input
                       id={id}
                       value={scalar(row[field.key])}
@@ -167,9 +194,9 @@ export function ProcessVariableParametersForm({
                     {!known && distribution && (
                       <SelectItem value={distribution}>{distribution}</SelectItem>
                     )}
-                    {DISTRIBUTIONS.map((option) => (
+                    {distributions.map((option) => (
                       <SelectItem key={option.value} value={option.value}>
-                        {intl.formatMessage(option)}
+                        {option.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -211,6 +238,7 @@ export function ProcessVariableParametersView({
   lang: string;
 }) {
   const intl = useIntl();
+  const { fields, distributions } = variableLabels(intl);
   const rows = jsonToList(value) as ProcessVariableParameter[];
   return (
     <div data-slot='process-variable-parameters-view' className='space-y-3'>
@@ -218,21 +246,21 @@ export function ProcessVariableParametersView({
         ? '—'
         : rows.map((row, index) => {
             const distribution = scalar(row.uncertaintyDistributionType);
-            const option = DISTRIBUTIONS.find((item) => item.value === distribution);
+            const option = distributions.find((item) => item.value === distribution);
             return (
               <div key={index} data-variable-index={index}>
                 <FormSectionCard title={`${intl.formatMessage(variableMessage)} ${index + 1}`}>
                   <ViewFieldGrid
                     items={[
-                      ...FIELDS.map((field) => ({
+                      ...fields.map((field) => ({
                         key: field.key,
-                        label: intl.formatMessage(field),
+                        label: field.label,
                         value: scalar(row[field.key]),
                       })),
                       {
                         key: 'distribution',
                         label: intl.formatMessage(distributionMessage),
-                        value: option ? intl.formatMessage(option) : distribution,
+                        value: option ? option.label : distribution,
                       },
                       {
                         key: 'comment',
