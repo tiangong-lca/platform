@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
-lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
+lastReviewedAt: 2026-12-14
+lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
+lastReviewedNote: 'Platform #1665. Documented the Process save behavior for explicit results and missing variable-dependent amounts.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -128,6 +128,7 @@ Rules:
 - Account Basic Information reads current profile metadata through `supabase.auth.getUser()` and writes `display_name` plus the optional, trimmed, 200-character `organization` string through `supabase.auth.updateUser()`. The page may refresh the session after a successful write, but organization remains descriptive profile data and must never control frontend access or backend authorization
 - Account Connected Applications lists and revokes Supabase OAuth grants only. It contains no API-key history, password reauthentication form, Cognito provisioning action, or Cognito password/email synchronization helper; Supabase Auth is the sole account identity and credential owner
 - Process and Flow ordered-dataset serializers normalize TIDAS year values to bounded integers and percentage values to canonical strings. Their create, update, and create-version service paths reject non-empty affected scalars that cannot be represented canonically before invoking persistence; unrelated invalid-draft behavior remains unchanged
+- Process saves preserve explicit exchange results as strings, including zero. Only a missing result on an exchange without a variable may fall back to its mean. A variable-dependent exchange needs its own result. Existing amount conflicts remain visible to validation and LCIA.
 - the startup system-status service treats `APP_RUNTIME_CONFIG_ENABLED` as a build-time emergency bypass: loading remains enabled by default, and only an explicit case-insensitive `false` returns the normal status without starting the Supabase RPC or its timeout
 - UI copy changes must update every supported locale and the deterministic canonical-message audit; one message key owns one concept and one UI role
 - a new locale may land reviewed leaf modules before activation, but it must not gain a top-level `src/locales/<locale>.ts` entry until manifest parity and the locale-specific review gate are complete

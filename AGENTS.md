@@ -49,9 +49,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
-lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
+lastReviewedAt: 2026-12-14
+lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
+lastReviewedNote: 'Platform #1665. Reviewed the Process quantity fix under the existing service ownership and routine delivery rules.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
