@@ -230,6 +230,8 @@ export default {
   'pages.action.error': 'Die Aktion ist fehlgeschlagen.',
   'pages.review.underReview': 'Die Daten werden geprüft und können nicht gespeichert werden.',
   'pages.review.openData': 'Dieser Datensatz gehört zu Open Data und kann nicht gespeichert werden.',
+  'pages.contact.syncToOpenData.confirm': 'Kontakt {id} ({version}) speichern und diese Version als offene Daten veröffentlichen? Bei fehlgeschlagener Prüfung bleibt nur der Entwurf gespeichert.',
+  'pages.contact.syncToOpenData.unconfirmed': 'Entwurf gespeichert. Die Veröffentlichung konnte nicht bestätigt werden. Laden Sie den Kontakt erneut, um den Status zu prüfen.',
   'pages.contact.syncToOpenData.ruleVerificationRequired': 'Die aktuellen Kontaktdaten sind unvollständig. Füllen Sie vor der Synchronisierung alle Pflichtfelder aus.',
   'pages.contact.syncToOpenData.invalidContactReference': 'Die Kontaktreferenz {id} ({version}) muss mit der ID und Version des aktuellen Kontakts übereinstimmen.',
   'pages.contact.syncToOpenData.invalidReferenceState': 'Der referenzierte Datensatz {id} ({version}) muss zu Open Data gehören.',

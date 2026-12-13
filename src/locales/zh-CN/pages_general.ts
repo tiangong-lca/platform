@@ -229,6 +229,8 @@ export default {
   'pages.action.error': '操作失败',
   'pages.review.underReview': '数据正在审核中，保存失败',
   'pages.review.openData': '此数据为开放数据，保存失败',
+  'pages.contact.syncToOpenData.confirm': '保存联系人 {id}（{version}）并将此版本同步到开放数据？校验未通过时仅保存草稿。',
+  'pages.contact.syncToOpenData.unconfirmed': '草稿已保存。无法确认发布结果，请重新加载联系人核对状态。',
   'pages.contact.syncToOpenData.ruleVerificationRequired': '当前联系人数据未通过必填校验，请先补全必填项后再同步。',
   'pages.contact.syncToOpenData.invalidContactReference': '联系人引用 {id}({version}) 必须与当前联系人 ID 和版本一致。',
   'pages.contact.syncToOpenData.invalidReferenceState': '引用数据 {id}({version}) 需为开放数据。',

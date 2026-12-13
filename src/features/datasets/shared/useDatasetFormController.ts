@@ -52,6 +52,7 @@ export interface UseDatasetFormControllerOptions {
           json?: Record<string, unknown>;
           modifiedAt?: string | Date | null;
           stateCode?: number;
+          userId?: string;
         } | null;
       }
     | undefined
@@ -112,6 +113,8 @@ export function useDatasetFormController({
   const [loading, setLoading] = useState(Boolean(state));
   const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [editSource, setEditSource] =
+    useState<Pick<NonNullable<DetailResult['data']>, 'userId' | 'stateCode'>>();
   const [loadedState, setLoadedState] = useState<DatasetFormOpenState | null>(null);
   const busyRef = useRef(false);
   const editorEpoch = useRef(0);
@@ -157,6 +160,7 @@ export function useDatasetFormController({
     setLoading(true);
     setLoadError(false);
     setLoadedState(null);
+    setEditSource(undefined);
     setActiveTab(defaultTab);
     setErrorTabs([]);
     setDirty(false);
@@ -194,7 +198,10 @@ export function useDatasetFormController({
           }
           const rawDetail = detail?.data?.json?.[importKey];
           if (detail?.success === false || !rawDetail) throw new Error('Dataset read failed');
-          if (state.action === 'edit') sourceRevision = getSourceRevision(detail!);
+          if (state.action === 'edit') {
+            sourceRevision = getSourceRevision(detail!);
+            setEditSource({ userId: detail!.data!.userId, stateCode: detail!.data!.stateCode });
+          }
           const parsed = parseFromRaw(rawDetail);
           if (!parsed) throw new Error('Invalid dataset');
           nextId = state.action === 'copy' ? v4() : state.id;
@@ -404,7 +411,10 @@ export function useDatasetFormController({
     state?.version ??
     initVersion;
 
-  const handleSave = async () => {
+  // Keep follow-up actions inside the same operation and editor/session fence.
+  const handleSave = async (
+    afterSave?: (result: unknown, isCurrent: () => boolean) => Promise<boolean>,
+  ) => {
     if (!ready || renderEpoch !== editorEpoch.current || busyRef.current || !isEditorCurrent())
       return;
     const isCurrent = captureOperation();
@@ -423,16 +433,22 @@ export function useDatasetFormController({
 
       if (!isCurrent()) return;
       if (!result || typeof result !== 'object') throw new Error('Missing save acknowledgement');
-      const ok = handleDatasetSaveFeedback(
-        result as { error?: { message?: string; code?: string } | null },
-        intl,
-        action === 'edit' ? 'edit' : 'create',
-      );
-      if (ok) {
-        if (draftBinding.current) discardDatasetDraft(draftBinding.current.identity);
-        flushSync(() => setDirty(false));
-        onSaved();
+      const acknowledgement = result as { error?: { message?: string; code?: string } | null };
+      let close = true;
+      if (afterSave && !acknowledgement.error) {
+        close = await afterSave(result, isCurrent);
+        if (!isCurrent()) return;
+      } else if (
+        !handleDatasetSaveFeedback(acknowledgement, intl, action === 'edit' ? 'edit' : 'create')
+      ) {
+        return;
       }
+      if (draftBinding.current) discardDatasetDraft(draftBinding.current.identity);
+      flushSync(() => setDirty(false));
+      if (close) onSaved();
+      // A saved draft can remain open when its follow-up action was refused.
+      // Rebind recovery to the current revision before accepting more edits.
+      else retryLoad();
     } catch {
       if (isCurrent()) reportActionError();
     } finally {
@@ -539,6 +555,7 @@ export function useDatasetFormController({
     currentVersion,
     loading,
     ready,
+    editSource,
     loadError,
     retryLoad,
     saving,

@@ -230,6 +230,8 @@ export default {
   'pages.action.error': 'Action failed',
   'pages.review.underReview': 'Data is under review, save failed',
   'pages.review.openData': 'This data is open data, save failed',
+  'pages.contact.syncToOpenData.confirm': 'Save contact {id} ({version}) and publish this version as open data? If validation fails, the saved draft stays private.',
+  'pages.contact.syncToOpenData.unconfirmed': 'Draft saved. Publication could not be confirmed. Reload the contact to check its status.',
   'pages.contact.syncToOpenData.ruleVerificationRequired': 'Current contact data is incomplete. Please fill all required fields before syncing.',
   'pages.contact.syncToOpenData.invalidContactReference': 'Contact reference {id}({version}) must match the current contact ID and version.',
   'pages.contact.syncToOpenData.invalidReferenceState': 'Referenced data {id}({version}) must be open data.',

@@ -33,6 +33,7 @@ import { genContactFromData, genContactJsonOrdered } from '@/services/contacts/u
 import { initVersion } from '@/services/general/data';
 import { formatDateTime, getLang } from '@/services/general/util';
 
+import { ContactSyncAction } from './ContactSyncAction';
 import { ContactPickerDialog } from './ContactPickerDialog';
 
 export interface ContactFormSheetProps {
@@ -117,6 +118,21 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
         if (!next) onClose();
       }}
       title={state ? titleByAction[state.action] : ''}
+      headerActions={
+        state?.action === 'edit' &&
+        ctrl.ready &&
+        ctrl.editSource?.stateCode === 0 &&
+        ctrl.editSource.userId ? (
+          <ContactSyncAction
+            key={`${state.id}@${state.version}`}
+            id={state.id!}
+            version={state.version!}
+            ownerId={ctrl.editSource.userId}
+            disabled={ctrl.saving || ctrl.checking || ctrl.submittingReview}
+            save={ctrl.handleSave}
+          />
+        ) : undefined
+      }
       subtitle={`${ctrl.datasetId} · ${ctrl.currentVersion}`}
       activeTab={ctrl.activeTab}
       onTabChange={ctrl.setActiveTab}

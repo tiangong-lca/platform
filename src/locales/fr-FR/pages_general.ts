@@ -230,6 +230,8 @@ export default {
   'pages.action.error': "Échec de l'action",
   'pages.review.underReview': "Les données sont en cours de revue ; échec de l'enregistrement",
   'pages.review.openData': "Ces données sont ouvertes ; échec de l'enregistrement",
+  'pages.contact.syncToOpenData.confirm': 'Enregistrer le contact {id} ({version}) et publier cette version en données ouvertes ? Si la validation échoue, seul le brouillon sera enregistré.',
+  'pages.contact.syncToOpenData.unconfirmed': 'Brouillon enregistré. La publication n’a pas pu être confirmée. Rechargez le contact pour vérifier son statut.',
   'pages.contact.syncToOpenData.ruleVerificationRequired': 'Les données de contact actuelles sont incomplètes. Renseignez tous les champs obligatoires avant la synchronisation.',
   'pages.contact.syncToOpenData.invalidContactReference': "La référence du contact {id}({version}) doit correspondre à l'ID et à la version du contact actuel.",
   'pages.contact.syncToOpenData.invalidReferenceState': 'Les données référencées {id}({version}) doivent être des données ouvertes.',
