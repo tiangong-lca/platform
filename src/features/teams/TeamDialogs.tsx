@@ -167,6 +167,13 @@ export function TeamLogoField({
   const intl = useIntl();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const readGeneration = useRef(0);
+  useEffect(
+    () => () => {
+      readGeneration.current += 1;
+    },
+    [value],
+  );
   const hasPreview = Boolean(value.previewUrl && value.previewUrl !== '.');
 
   const handleFileChange = async (file: File | undefined) => {
@@ -180,7 +187,9 @@ export function TeamLogoField({
       );
       return;
     }
+    const generation = ++readGeneration.current;
     const previewUrl = await getBase64(file);
+    if (generation !== readGeneration.current) return;
     onChange({ storedPath: '', file, previewUrl });
   };
 
@@ -246,7 +255,10 @@ export function TeamLogoField({
                 id: 'pages.button.delete',
                 defaultMessage: 'Delete',
               })}
-              onClick={() => onChange(EMPTY_LOGO_SLOT)}
+              onClick={() => {
+                readGeneration.current += 1;
+                onChange(EMPTY_LOGO_SLOT);
+              }}
             >
               <Trash2 className='size-4' />
             </Button>

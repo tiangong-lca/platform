@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { Crown, HelpCircle, Plus, Trash2, User, UserPlus, Users } from 'lucide-react';
-import { useCallback, useEffect, useState, type SyntheticEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocation, useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -60,6 +60,8 @@ export function TeamsPage() {
   const intl = useIntl();
   const location = useLocation();
   const navigate = useNavigate();
+  const intlRef = useRef(intl);
+  intlRef.current = intl;
 
   const rawAction = new URLSearchParams(location.search).get('action');
   const routeAction = rawAction ? resolveRouteViewState('team-action', rawAction) : null;
@@ -72,6 +74,8 @@ export function TeamsPage() {
 
   const [loadingInfo, setLoadingInfo] = useState(false);
   const [savingInfo, setSavingInfo] = useState(false);
+  const [loadedTeamId, setLoadedTeamId] = useState<string | null>(null);
+  const [loadedInfoScope, setLoadedInfoScope] = useState<string | null>(null);
   const [title, setTitle] = useState<MultiLangEntry[]>(() => emptyRequiredTeamText(intl.locale));
   const [description, setDescription] = useState<MultiLangEntry[]>(() =>
     emptyRequiredTeamText(intl.locale),
@@ -120,62 +124,90 @@ export function TeamsPage() {
           ? 'edit'
           : 'noTeam';
 
+  const infoScope = effectiveMode === 'edit' ? `edit:${teamId}` : effectiveMode;
   useEffect(() => {
-    if (effectiveMode !== 'edit' || !teamId) return;
     let active = true;
+    setLoadedTeamId(null);
+    setTitle(emptyRequiredTeamText(intlRef.current.locale));
+    setDescription(emptyRequiredTeamText(intlRef.current.locale));
+    setIsPublic(false);
+    setRank(-1);
+    setLightLogo(EMPTY_LOGO_SLOT);
+    setDarkLogo(EMPTY_LOGO_SLOT);
+    setInitialLightPath('');
+    setInitialDarkPath('');
+    setTitleError('');
+    setDescriptionError('');
+    setLightLogoError('');
+    setDarkLogoError('');
+    setActiveTab('info');
+    if (effectiveMode !== 'edit' || !teamId) {
+      setLoadingInfo(false);
+      setLoadedInfoScope(infoScope);
+      return;
+    }
+    setLoadingInfo(true);
     const loadTeam = async () => {
-      setLoadingInfo(true);
-      const { data, error } = await getTeamMessageApi(teamId);
-      if (active) {
-        if (error) {
-          toast.error(
-            intl.formatMessage({
-              id: 'pages.team.getDetailError',
-              defaultMessage: 'Failed to get details, please refresh!',
-            }),
-          );
-        } else if (data && data.length > 0) {
-          const record = data[0];
-          setTitle(Array.isArray(record.json?.title) ? record.json.title : emptyRequiredTeamText());
-          setDescription(
-            Array.isArray(record.json?.description)
-              ? record.json.description
-              : emptyRequiredTeamText(),
-          );
-          setRank(typeof record.rank === 'number' ? record.rank : -1);
-          setIsPublic(Boolean(record.is_public));
-
+      try {
+        const { data, error } = await getTeamMessageApi(teamId);
+        if (!active) return;
+        if (error) throw error;
+        const record = data?.[0];
+        if (record) {
           const storedLight =
             typeof record.json?.lightLogo === 'string' ? record.json.lightLogo : '';
           const storedDark = typeof record.json?.darkLogo === 'string' ? record.json.darkLogo : '';
-          setInitialLightPath(storedLight);
-          setInitialDarkPath(storedDark);
-
           const [lightThumbs, darkThumbs] = await Promise.all([
             storedLight ? getThumbFileUrls([{ '@uri': storedLight }]) : Promise.resolve([]),
             storedDark ? getThumbFileUrls([{ '@uri': storedDark }]) : Promise.resolve([]),
           ]);
-          if (active) {
-            setLightLogo({
-              storedPath: storedLight,
-              file: null,
-              previewUrl: lightThumbs[0]?.status === 'done' ? lightThumbs[0].thumbUrl : '',
-            });
-            setDarkLogo({
-              storedPath: storedDark,
-              file: null,
-              previewUrl: darkThumbs[0]?.status === 'done' ? darkThumbs[0].thumbUrl : '',
-            });
-          }
+          if (!active) return;
+          setTitle(
+            Array.isArray(record.json?.title)
+              ? record.json.title
+              : emptyRequiredTeamText(intlRef.current.locale),
+          );
+          setDescription(
+            Array.isArray(record.json?.description)
+              ? record.json.description
+              : emptyRequiredTeamText(intlRef.current.locale),
+          );
+          setRank(typeof record.rank === 'number' ? record.rank : -1);
+          setIsPublic(Boolean(record.is_public));
+          setInitialLightPath(storedLight);
+          setInitialDarkPath(storedDark);
+          setLightLogo({
+            storedPath: storedLight,
+            file: null,
+            previewUrl: lightThumbs[0]?.status === 'done' ? lightThumbs[0].thumbUrl : '',
+          });
+          setDarkLogo({
+            storedPath: storedDark,
+            file: null,
+            previewUrl: darkThumbs[0]?.status === 'done' ? darkThumbs[0].thumbUrl : '',
+          });
+          setLoadedTeamId(teamId);
         }
-        setLoadingInfo(false);
+      } catch {
+        if (active)
+          toast.error(
+            intlRef.current.formatMessage({
+              id: 'pages.team.getDetailError',
+              defaultMessage: 'Failed to get details, please refresh!',
+            }),
+          );
+      } finally {
+        if (active) {
+          setLoadingInfo(false);
+          setLoadedInfoScope(infoScope);
+        }
       }
     };
     void loadTeam();
     return () => {
       active = false;
     };
-  }, [effectiveMode, intl, teamId]);
+  }, [effectiveMode, infoScope, teamId]);
 
   const loadMembers = useCallback(async () => {
     if (effectiveMode !== 'edit' || !teamId) {
@@ -200,7 +232,9 @@ export function TeamsPage() {
   }, [loadMembers]);
 
   const formDisabled =
-    (userRole !== 'admin' && userRole !== 'owner' && effectiveMode !== 'create') || rank > 0;
+    (userRole !== 'admin' && userRole !== 'owner' && effectiveMode !== 'create') ||
+    rank > 0 ||
+    (effectiveMode === 'edit' && loadedTeamId !== teamId);
 
   const handleSubmitTeam = async (event: SyntheticEvent) => {
     event.preventDefault();
@@ -555,13 +589,18 @@ export function TeamsPage() {
         </TabsList>
 
         <TabsContent value='info'>
-          {loadingInfo ? (
+          {loadingInfo || loadedInfoScope !== infoScope ? (
             <div className='flex flex-col gap-4'>
               <Skeleton className='h-40 w-full' />
               <Skeleton className='h-40 w-full' />
             </div>
           ) : (
-            <form onSubmit={(e) => void handleSubmitTeam(e)} className='flex flex-col gap-5'>
+            <form
+              data-slot='team-info-form'
+              data-team-id={effectiveMode === 'edit' ? teamId : undefined}
+              onSubmit={(e) => void handleSubmitTeam(e)}
+              className='flex flex-col gap-5'
+            >
               <Card>
                 <CardHeader>
                   <CardTitle className='text-base'>

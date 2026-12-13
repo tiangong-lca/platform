@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -105,7 +105,7 @@ vi.mock('sonner', () => ({
   },
 }));
 
-import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import { AppIntlProvider, useAppLocale } from '@/app/providers/AppIntlProvider';
 import { ManageSystemPage } from '@/features/manage-system/ManageSystemPage';
 import { AllTeamsPanel } from '@/features/teams/AllTeamsPanel';
 import {
@@ -118,6 +118,25 @@ import {
   uploadTeamLogoFile,
 } from '@/features/teams/TeamDialogs';
 import { TeamsPage } from '@/features/teams/TeamsPage';
+
+function TeamDraftHarness() {
+  const { setLocale } = useAppLocale();
+  const navigate = useNavigate();
+  return (
+    <>
+      <button type='button' onClick={() => setLocale('zh-CN')}>
+        Chinese UI
+      </button>
+      <button type='button' onClick={() => setLocale('en-US')}>
+        English UI
+      </button>
+      <button type='button' onClick={() => navigate('/team?action=create')}>
+        New team mode
+      </button>
+      <TeamsPage />
+    </>
+  );
+}
 
 const sampleTeams = [
   {
@@ -980,4 +999,208 @@ describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => 
     );
     await user.click(screen.getByLabelText(/Refresh/i));
   });
+  it('keeps title, description, visibility and an uploaded logo across UI locale changes', async () => {
+    const user = userEvent.setup();
+    mocks.getTeamMessageApi.mockResolvedValue({
+      data: [{ ...sampleTeams[0], rank: -1 }],
+      error: null,
+    });
+    render(
+      <AppIntlProvider initialLocale='en-US'>
+        <MemoryRouter initialEntries={['/team?action=edit']}>
+          <TeamDraftHarness />
+        </MemoryRouter>
+      </AppIntlProvider>,
+    );
+    await screen.findByDisplayValue('Alpha Team');
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /Delete/ })).toHaveLength(2));
+    fireEvent.change(document.getElementById('team-info-title-0')!, {
+      target: { value: 'Unsaved team title' },
+    });
+    fireEvent.change(document.getElementById('team-info-desc-0')!, {
+      target: { value: 'Unsaved description' },
+    });
+    await user.click(screen.getByLabelText('Public team information'));
+    await user.click(screen.getByLabelText('Apply to display on the homepage'));
+    const logo = new File(['new-logo'], 'draft.png', { type: 'image/png' });
+    fireEvent.change(document.querySelector('input[type=file]')!, { target: { files: [logo] } });
+    await waitFor(() =>
+      expect(document.querySelector('img[src="data:image/png;base64,abc"]')).not.toBeNull(),
+    );
+    await user.click(screen.getByRole('button', { name: 'Chinese UI' }));
+    await user.click(screen.getByRole('button', { name: 'English UI' }));
+    await waitFor(() => expect(screen.getByDisplayValue('Unsaved team title')).toBeInTheDocument());
+    expect(screen.getByDisplayValue('Unsaved description')).toBeInTheDocument();
+    expect(screen.getByLabelText('Public team information')).not.toBeChecked();
+    expect(screen.getByLabelText('Apply to display on the homepage')).toBeChecked();
+    expect(document.querySelector('img[src="data:image/png;base64,abc"]')).not.toBeNull();
+    expect(mocks.getTeamMessageApi).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole('button', { name: /^Submit$/ }));
+    await waitFor(() =>
+      expect(mocks.editTeamMessage).toHaveBeenCalledWith(
+        'team-1',
+        expect.objectContaining({
+          title: [{ '@xml:lang': 'en', '#text': 'Unsaved team title' }],
+          description: [{ '@xml:lang': 'en', '#text': 'Unsaved description' }],
+          lightLogo: expect.stringContaining('logo/new.png'),
+        }),
+        0,
+        false,
+      ),
+    );
+    expect(mocks.uploadLogoApi.mock.calls.some((args: unknown[]) => args.includes(logo))).toBe(
+      true,
+    );
+  });
+
+  it('discards previous-team thumbnails when creating and then entering the newly created team', async () => {
+    const user = userEvent.setup();
+    let oldThumbs!: (value: unknown) => void;
+    mocks.getThumbFileUrls.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          oldThumbs = resolve;
+        }),
+    );
+    mocks.getUserRoles
+      .mockResolvedValueOnce({ success: true, data: [{ team_id: 'team-1', role: 'owner' }] })
+      .mockResolvedValueOnce({ success: true, data: [{ team_id: 'team-2', role: 'owner' }] });
+    mocks.getTeamMessageApi
+      .mockResolvedValueOnce({ data: [{ ...sampleTeams[0], rank: -1 }], error: null })
+      .mockResolvedValueOnce({
+        data: [
+          {
+            id: 'team-2',
+            rank: -1,
+            is_public: false,
+            json: {
+              title: [{ '@xml:lang': 'en', '#text': 'Created team server value' }],
+              description: [],
+            },
+          },
+        ],
+        error: null,
+      });
+    render(
+      <AppIntlProvider initialLocale='en-US'>
+        <MemoryRouter initialEntries={['/team?action=edit']}>
+          <TeamDraftHarness />
+        </MemoryRouter>
+      </AppIntlProvider>,
+    );
+    await waitFor(() => expect(mocks.getThumbFileUrls).toHaveBeenCalledTimes(2));
+    await user.click(screen.getByRole('button', { name: 'New team mode' }));
+    await screen.findByText('Basic Information');
+    expect(document.getElementById('team-info-title-0')).toHaveValue('');
+    await act(async () => {
+      oldThumbs([{ status: 'done', thumbUrl: 'blob:obsolete-team' }]);
+    });
+    expect(document.getElementById('team-info-title-0')).toHaveValue('');
+    expect(document.querySelector('img')).toBeNull();
+    fireEvent.change(document.getElementById('team-info-title-0')!, {
+      target: { value: 'New team' },
+    });
+    fireEvent.change(document.getElementById('team-info-desc-0')!, {
+      target: { value: 'New team description' },
+    });
+    await user.click(screen.getByRole('button', { name: /^Submit$/ }));
+    await screen.findByDisplayValue('Created team server value');
+    expect(mocks.getTeamMessageApi).toHaveBeenLastCalledWith('team-2');
+    expect(document.querySelector('img')).toBeNull();
+  });
+
+  it('keeps the latest selected logo and ignores file-reader completions after removal or unmount', async () => {
+    const user = userEvent.setup();
+    let finishFirst!: (value: string) => void;
+    const changed = vi.fn();
+    mocks.getBase64.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishFirst = resolve;
+        }),
+    );
+    const props = {
+      label: 'Logo',
+      value: { storedPath: 'old.png', file: null, previewUrl: 'old.png' },
+      onChange: changed,
+    };
+    const view = render(
+      <AppIntlProvider>
+        <TeamLogoField {...props} />
+      </AppIntlProvider>,
+    );
+    const input = document.querySelector('input[type=file]')!;
+    fireEvent.change(input, {
+      target: { files: [new File(['a'], 'one.png', { type: 'image/png' })] },
+    });
+    fireEvent.change(input, {
+      target: { files: [new File(['b'], 'two.png', { type: 'image/png' })] },
+    });
+    await waitFor(() => expect(changed).toHaveBeenCalledOnce());
+    await act(async () => {
+      finishFirst('data:obsolete');
+    });
+    expect(changed).toHaveBeenCalledOnce();
+    mocks.getBase64.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishFirst = resolve;
+        }),
+    );
+    fireEvent.change(input, {
+      target: { files: [new File(['c'], 'three.png', { type: 'image/png' })] },
+    });
+    await user.click(screen.getByRole('button', { name: /Delete/ }));
+    await act(async () => {
+      finishFirst('data:removed');
+    });
+    expect(changed).toHaveBeenLastCalledWith(EMPTY_LOGO_SLOT);
+    mocks.getBase64.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishFirst = resolve;
+        }),
+    );
+    fireEvent.change(input, {
+      target: { files: [new File(['d'], 'four.png', { type: 'image/png' })] },
+    });
+    const beforeUnmount = changed.mock.calls.length;
+    view.unmount();
+    await act(async () => {
+      finishFirst('data:unmounted');
+    });
+    expect(changed).toHaveBeenCalledTimes(beforeUnmount);
+  });
+  it.each(['success', 'failure'] as const)(
+    'ignores an obsolete team detail %s after entering create mode',
+    async (outcome) => {
+      const user = userEvent.setup();
+      let finish!: (value: unknown) => void;
+      let fail!: (error: unknown) => void;
+      mocks.getTeamMessageApi.mockImplementationOnce(
+        () =>
+          new Promise((resolve, reject) => {
+            finish = resolve;
+            fail = reject;
+          }),
+      );
+      render(
+        <AppIntlProvider initialLocale='en-US'>
+          <MemoryRouter initialEntries={['/team?action=edit']}>
+            <TeamDraftHarness />
+          </MemoryRouter>
+        </AppIntlProvider>,
+      );
+      await waitFor(() => expect(mocks.getTeamMessageApi).toHaveBeenCalledOnce());
+      await user.click(screen.getByRole('button', { name: 'New team mode' }));
+      await screen.findByText('Basic Information');
+      await act(async () => {
+        if (outcome === 'success') finish({ data: [sampleTeams[0]], error: null });
+        else fail(new Error('obsolete'));
+      });
+      expect(document.getElementById('team-info-title-0')).toHaveValue('');
+      expect(document.querySelector('img')).toBeNull();
+      expect(mocks.toastError).not.toHaveBeenCalled();
+    },
+  );
 });
