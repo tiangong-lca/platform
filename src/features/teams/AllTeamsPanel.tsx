@@ -28,12 +28,13 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { TruncatedCell } from '@/components/shared/TruncatedCell';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -67,6 +68,8 @@ function SortableTeamRow({
   lang,
   canEdit,
   manageMode,
+  canReorder,
+  rankHelpId,
   onView,
   onEdit,
   onRemove,
@@ -76,6 +79,8 @@ function SortableTeamRow({
   lang: string;
   canEdit: boolean;
   manageMode: boolean;
+  canReorder: boolean;
+  rankHelpId?: string;
   onView: () => void;
   onEdit: () => void;
   onRemove: () => void;
@@ -83,7 +88,7 @@ function SortableTeamRow({
   const intl = useIntl();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: team.id,
-    disabled: !manageMode,
+    disabled: !manageMode || !canReorder,
   });
 
   const description = getLangText(team.json?.description, lang);
@@ -103,6 +108,7 @@ function SortableTeamRow({
           {manageMode && (
             <button
               type='button'
+              disabled={!canReorder}
               data-slot='team-rank-handle'
               className='text-muted-foreground hover:text-foreground cursor-grab'
               aria-label={`${intl.formatMessage({
@@ -111,6 +117,9 @@ function SortableTeamRow({
               })} ${team.id}`}
               {...attributes}
               {...listeners}
+              aria-describedby={
+                [attributes['aria-describedby'], rankHelpId].filter(Boolean).join(' ') || undefined
+              }
             >
               <GripVertical className='size-4' />
             </button>
@@ -174,6 +183,9 @@ function SortableTeamRow({
 
 export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps) {
   const intl = useIntl();
+  const intlRef = useRef(intl);
+  intlRef.current = intl;
+  const rankHelpId = useId();
   const lang = getLang(intl.locale);
   const manageMode = tableType === 'manageSystem';
   const canEdit = systemUserRole === 'admin' || systemUserRole === 'owner';
@@ -187,6 +199,26 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
   const [draftKeyword, setDraftKeyword] = useState('');
   const [loading, setLoading] = useState(false);
   const [isDragged, setIsDragged] = useState(false);
+  const [rankSlots, setRankSlots] = useState<number[]>([]);
+  const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [savingRanks, setSavingRanks] = useState(false);
+  const readGeneration = useRef(0);
+  const writePending = useRef(false);
+  const queryKey = JSON.stringify([tableType, systemUserRole, page, keyword]);
+  const queryRef = useRef(queryKey);
+  queryRef.current = queryKey;
+  const busy = loading || loadedQuery !== queryKey;
+  const filteredRanksSafe =
+    rankSlots.length === rows.length &&
+    rankSlots.every(
+      (rank, index) =>
+        Number.isSafeInteger(rank) && rank > 0 && (index === 0 || rank > rankSlots[index - 1]),
+    );
+  const filteredRanksUnavailable =
+    manageMode && canReorder && Boolean(keyword) && !busy && !filteredRanksSafe;
+  const canReorderRows =
+    manageMode && canReorder && !busy && !savingRanks && (!keyword || filteredRanksSafe);
 
   const [viewId, setViewId] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
@@ -200,33 +232,52 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
 
   const loadTeams = useCallback(
     async (nextPage: number, nextKeyword: string) => {
-      if (manageMode && !systemUserRole) {
-        setRows([]);
-        setTotal(0);
-        return;
-      }
+      const generation = ++readGeneration.current;
+      const key = JSON.stringify([tableType, systemUserRole, nextPage, nextKeyword]);
+      const isCurrent = () => generation === readGeneration.current && key === queryRef.current;
       setLoading(true);
+      setLoadFailed(false);
+      setIsDragged(false);
       try {
-        if (nextKeyword.length > 0) {
-          const result = await getTeamsByKeyword(nextKeyword, tableType);
-          const list = result.data as TeamTable[];
-          setRows(list);
-          setTotal(list.length);
-        } else {
-          const result = await getAllTableTeams({ current: nextPage, pageSize }, tableType);
-          setRows(result.data as TeamTable[]);
-          setTotal(result.total);
+        if (manageMode && !systemUserRole) {
+          setRows([]);
+          setRankSlots([]);
+          setTotal(0);
+          setLoadedQuery(key);
+          return;
         }
-        setIsDragged(false);
+        const result = nextKeyword
+          ? await getTeamsByKeyword(nextKeyword, tableType, { current: nextPage, pageSize })
+          : await getAllTableTeams({ current: nextPage, pageSize }, tableType);
+        if (!isCurrent()) return;
+        if (!result.success) throw new Error('Team list unavailable');
+        const list = result.data as TeamTable[];
+        if (list.length === 0 && nextPage > 1) {
+          setPage(nextPage - 1);
+          return;
+        }
+        setRows(list);
+        setRankSlots(list.map((team) => team.rank));
+        setTotal(result.total);
+        setLoadedQuery(key);
+      } catch {
+        if (!isCurrent()) return;
+        setRows([]);
+        setRankSlots([]);
+        setTotal(0);
+        setLoadFailed(true);
+        setLoadedQuery(key);
       } finally {
-        setLoading(false);
+        if (isCurrent()) setLoading(false);
       }
     },
     [manageMode, systemUserRole, tableType],
   );
-
   useEffect(() => {
     void loadTeams(page, keyword);
+    return () => {
+      readGeneration.current += 1;
+    };
   }, [keyword, loadTeams, page]);
 
   const handleSearch = () => {
@@ -252,6 +303,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
       );
       return;
     }
+    if (!canReorderRows) return;
     const oldIndex = rows.findIndex((item) => item.id === active.id);
     const newIndex = rows.findIndex((item) => item.id === over.id);
     if (oldIndex < 0 || newIndex < 0) return;
@@ -260,25 +312,48 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
   };
 
   const handleSaveRanks = async () => {
+    if (writePending.current || !canReorderRows || !isDragged) return;
+    writePending.current = true;
+    const generation = readGeneration.current;
+    const key = queryKey;
+    const isCurrent = () => generation === readGeneration.current && key === queryRef.current;
     const startIndex = (page - 1) * pageSize;
-    const updates = rows.map((team, idx) => ({ id: team.id, rank: startIndex + idx + 1 }));
-    const { error } = await updateSort(updates);
-    if (error) {
+    const updates = rows.flatMap((team, index) => {
+      const rank = keyword ? rankSlots[index] : startIndex + index + 1;
+      return keyword && rank === team.rank ? [] : [{ id: team.id, rank }];
+    });
+    setSavingRanks(true);
+    try {
+      const { error } = await updateSort(updates, isCurrent);
+      if (!isCurrent()) return;
+      if (error) {
+        toast.error(
+          intlRef.current.formatMessage({
+            id: 'component.allTeams.table.fail',
+            defaultMessage: 'Failed to update the team order.',
+          }),
+        );
+      } else {
+        toast.success(
+          intlRef.current.formatMessage({
+            id: 'component.allTeams.table.success',
+            defaultMessage: 'Team order updated successfully.',
+          }),
+        );
+      }
+      void loadTeams(page, keyword);
+    } catch {
+      if (!isCurrent()) return;
       toast.error(
-        intl.formatMessage({
+        intlRef.current.formatMessage({
           id: 'component.allTeams.table.fail',
           defaultMessage: 'Failed to update the team order.',
         }),
       );
-    } else {
-      toast.success(
-        intl.formatMessage({
-          id: 'component.allTeams.table.success',
-          defaultMessage: 'Team order updated successfully.',
-        }),
-      );
-      setIsDragged(false);
       void loadTeams(page, keyword);
+    } finally {
+      writePending.current = false;
+      setSavingRanks(false);
     }
   };
 
@@ -310,12 +385,33 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
   return (
     <div
       data-slot='all-teams'
-      aria-busy={loading}
+      aria-busy={busy}
       className={cn(
         'flex min-h-0 min-w-0 flex-col gap-3',
         !manageMode && 'max-h-[calc(85dvh-5rem)] gap-2',
       )}
     >
+      {loadFailed && (
+        <Alert variant='destructive'>
+          <AlertTitle>
+            {intl.formatMessage({
+              id: 'component.request.failed',
+              defaultMessage: 'Request failed. Please try again.',
+            })}
+          </AlertTitle>
+        </Alert>
+      )}
+      {filteredRanksUnavailable && (
+        <Alert id={rankHelpId}>
+          <AlertDescription>
+            {intl.formatMessage({
+              id: 'component.allTeams.table.sort.filteredUnavailable',
+              defaultMessage:
+                'These search results cannot be reordered safely. Clear the search to adjust the ranking.',
+            })}
+          </AlertDescription>
+        </Alert>
+      )}
       {!manageMode && (
         <p className='text-muted-foreground text-xs'>
           <FormattedMessage
@@ -330,6 +426,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
           <div className='relative flex-1'>
             <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
             <Input
+              disabled={savingRanks}
               value={draftKeyword}
               onChange={(event) => setDraftKeyword(event.target.value)}
               onKeyDown={(event) => {
@@ -348,6 +445,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
             {draftKeyword && (
               <button
                 type='button'
+                disabled={savingRanks}
                 onClick={handleClearSearch}
                 aria-label={intl.formatMessage({
                   id: 'pages.button.clear',
@@ -359,14 +457,17 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
               </button>
             )}
           </div>
-          <Button variant='outline' onClick={handleSearch}>
+          <Button variant='outline' disabled={savingRanks} onClick={handleSearch}>
             <FormattedMessage id='pages.button.search' defaultMessage='Search' />
           </Button>
         </div>
 
         <div className='flex items-center gap-2'>
           {manageMode && isDragged && (
-            <Button disabled={!canReorder} onClick={() => void handleSaveRanks()}>
+            <Button
+              disabled={!canReorderRows || savingRanks}
+              onClick={() => void handleSaveRanks()}
+            >
               <Save className='size-4' />
               <FormattedMessage
                 id='component.allTeams.table.saveRanks.tooltip'
@@ -375,7 +476,11 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
             </Button>
           )}
           {manageMode && (
-            <Button variant='outline' disabled={!canEdit} onClick={() => setSelectOpen(true)}>
+            <Button
+              variant='outline'
+              disabled={!canEdit || savingRanks}
+              onClick={() => setSelectOpen(true)}
+            >
               <Plus className='size-4' />
               <FormattedMessage
                 id='component.allTeams.table.select.tooltip'
@@ -390,6 +495,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
               id: 'pages.button.refresh',
               defaultMessage: 'Refresh',
             })}
+            disabled={savingRanks}
             onClick={() => void loadTeams(page, keyword)}
           >
             <RefreshCw className={cn('size-4', loading && 'animate-spin')} />
@@ -403,7 +509,12 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
           !manageMode && 'min-h-[4.5rem] flex-1 [&>[data-slot=table-container]]:h-full',
         )}
       >
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <DndContext
+          key={queryKey}
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
           <SortableContext items={rows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
             <Table className='min-w-[52rem] table-fixed'>
               <colgroup>
@@ -460,7 +571,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {loading ? (
+                {busy ? (
                   Array.from({ length: 3 }).map((_, idx) => (
                     <TableRow key={`skeleton-${idx}`}>
                       {Array.from({ length: columnCount }).map((__, colIdx) => (
@@ -486,7 +597,9 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
                       team={team}
                       index={(page - 1) * pageSize + idx + 1}
                       lang={lang}
-                      canEdit={canEdit}
+                      canEdit={canEdit && !savingRanks}
+                      canReorder={canReorderRows}
+                      rankHelpId={filteredRanksUnavailable ? rankHelpId : undefined}
                       manageMode={manageMode}
                       onView={() => setViewId(team.id)}
                       onEdit={() => setEditId(team.id)}
@@ -506,7 +619,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
           <Button
             variant='outline'
             size='icon-sm'
-            disabled={page <= 1}
+            disabled={page <= 1 || busy || savingRanks}
             aria-label={intl.formatMessage({
               id: 'pages.table.pagination.previous',
               defaultMessage: 'Previous page',
@@ -518,7 +631,7 @@ export function AllTeamsPanel({ tableType, systemUserRole }: AllTeamsPanelProps)
           <Button
             variant='outline'
             size='icon-sm'
-            disabled={page >= totalPages}
+            disabled={page >= totalPages || busy || savingRanks}
             aria-label={intl.formatMessage({
               id: 'pages.table.pagination.next',
               defaultMessage: 'Next page',

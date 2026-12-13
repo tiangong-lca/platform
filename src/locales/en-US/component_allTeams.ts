@@ -5,6 +5,7 @@ export default {
   'component.allTeams.table.name': 'Team Name',
   'component.allTeams.table.description': 'Description',
   'component.allTeams.table.contact': 'Contact',
+  'component.allTeams.table.sort.filteredUnavailable': 'These search results cannot be reordered safely. Clear the search to adjust the ranking.',
   'component.allTeams.table.rank': 'Rank',
   'component.allTeams.table.confirm': 'Confirm rank changes?',
   'component.allTeams.table.success': 'Team order updated successfully.',

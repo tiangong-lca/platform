@@ -168,7 +168,7 @@ describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => 
     vi.clearAllMocks();
     mocks.lastDragEnd = null;
     mocks.getAllTableTeams.mockResolvedValue({ data: sampleTeams, success: true, total: 12 });
-    mocks.getTeamsByKeyword.mockResolvedValue({ data: [sampleTeams[0]], success: true });
+    mocks.getTeamsByKeyword.mockResolvedValue({ data: [sampleTeams[0]], success: true, total: 1 });
     mocks.updateSort.mockResolvedValue({ data: [], error: null });
     mocks.updateTeamRank.mockResolvedValue({ ok: true });
     mocks.getTeamMessageApi.mockResolvedValue({ data: [sampleTeams[0]], error: null });
@@ -560,7 +560,10 @@ describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => 
     fireEvent.change(searchInput, { target: { value: 'Alpha' } });
     fireEvent.keyDown(searchInput, { key: 'Enter' });
     await waitFor(() =>
-      expect(mocks.getTeamsByKeyword).toHaveBeenCalledWith('Alpha', 'manageSystem'),
+      expect(mocks.getTeamsByKeyword).toHaveBeenCalledWith('Alpha', 'manageSystem', {
+        current: 1,
+        pageSize: 10,
+      }),
     );
     await user.click(screen.getByLabelText(/Clear/i));
     await waitFor(() => expect(mocks.getAllTableTeams).toHaveBeenCalledTimes(2));
@@ -589,6 +592,15 @@ describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => 
       expect(mocks.toastError).toHaveBeenCalledWith('Failed to update the team order.'),
     );
 
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="all-teams"]')).toHaveAttribute(
+        'aria-busy',
+        'false',
+      ),
+    );
+    act(() => {
+      mocks.lastDragEnd?.({ active: { id: 'team-1' }, over: { id: 'team-dragging' } });
+    });
     mocks.updateSort.mockResolvedValueOnce({ data: [], error: null });
     await user.click(screen.getByRole('button', { name: /Save Ranks/i }));
     await waitFor(() =>
@@ -1203,4 +1215,310 @@ describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => 
       expect(mocks.toastError).not.toHaveBeenCalled();
     },
   );
+  it.each(['joinTeam', 'manageSystem'] as const)(
+    'reads real keyword pages beyond 100 for %s',
+    async (tableType) => {
+      const user = userEvent.setup();
+      const teams = Array.from({ length: 123 }, (_, index) => ({
+        ...sampleTeams[0],
+        id: 'paged-' + (index + 1),
+        rank: (index + 1) * 20,
+        json: { title: [{ '@xml:lang': 'en', '#text': 'Paged team ' + (index + 1) }] },
+      }));
+      mocks.getTeamsByKeyword.mockImplementation(
+        (_word: string, _type: string, params = { current: 1, pageSize: 100 }) =>
+          Promise.resolve({
+            success: true,
+            total: teams.length,
+            data: teams.slice(
+              (params.current - 1) * params.pageSize,
+              params.current * params.pageSize,
+            ),
+          }),
+      );
+      render(
+        <AppIntlProvider>
+          <AllTeamsPanel
+            tableType={tableType}
+            systemUserRole={tableType === 'manageSystem' ? 'owner' : undefined}
+          />
+        </AppIntlProvider>,
+      );
+      await screen.findByText('Alpha Team');
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: 'paged' } });
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+      await screen.findByText('Paged team 1');
+      const ids = () =>
+        [...document.querySelectorAll('tbody tr[data-team-id]')].map((row) =>
+          row.getAttribute('data-team-id'),
+        );
+      const first = ids();
+      expect(first).toHaveLength(10);
+      await user.click(screen.getByRole('button', { name: 'Next page' }));
+      await screen.findByText('Paged team 11');
+      expect(ids()).toHaveLength(10);
+      expect(ids().some((id) => first.includes(id))).toBe(false);
+      for (let page = 3; page <= 12; page += 1) {
+        await user.click(screen.getByRole('button', { name: 'Next page' }));
+        await screen.findByText('Paged team ' + ((page - 1) * 10 + 1));
+      }
+      expect(mocks.getTeamsByKeyword).toHaveBeenLastCalledWith('paged', tableType, {
+        current: 12,
+        pageSize: 10,
+      });
+      expect(ids()[0]).toBe('paged-111');
+      expect(document.querySelector('[data-slot="list-pagination"]')).toHaveTextContent(
+        '123 · 12 / 13',
+      );
+    },
+  );
+
+  it.each(['success', 'failure'] as const)(
+    'keeps a replacement query busy and ignores the old query %s',
+    async (outcome) => {
+      const user = userEvent.setup();
+      let old!: (value: unknown) => void;
+      let rejectOld!: (error: unknown) => void;
+      let latest!: (value: unknown) => void;
+      mocks.getTeamsByKeyword
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve, reject) => {
+              old = resolve;
+              rejectOld = reject;
+            }),
+        )
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              latest = resolve;
+            }),
+        );
+      render(
+        <AppIntlProvider>
+          <AllTeamsPanel tableType='manageSystem' systemUserRole='owner' />
+        </AppIntlProvider>,
+      );
+      await screen.findByText('Alpha Team');
+      const search = screen.getByRole('textbox');
+      fireEvent.change(search, { target: { value: 'old' } });
+      await user.click(screen.getByRole('button', { name: /^Search$/ }));
+      fireEvent.change(search, { target: { value: 'latest' } });
+      await user.click(screen.getByRole('button', { name: /^Search$/ }));
+      await act(async () => {
+        if (outcome === 'success') old({ data: sampleTeams, total: 12, success: true });
+        else rejectOld(new Error('obsolete'));
+      });
+      expect(document.querySelector('[data-slot="all-teams"]')).toHaveAttribute(
+        'aria-busy',
+        'true',
+      );
+      expect(screen.queryByText('Alpha Team')).not.toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      await act(async () => {
+        latest({
+          data: [
+            { ...sampleTeams[0], json: { title: [{ '@xml:lang': 'en', '#text': 'Latest only' }] } },
+          ],
+          total: 1,
+          success: true,
+        });
+      });
+      expect(screen.getByText('Latest only')).toBeInTheDocument();
+      expect(document.querySelector('[data-slot="all-teams"]')).toHaveAttribute(
+        'aria-busy',
+        'false',
+      );
+    },
+  );
+
+  it('reports current list failures, retries, and returns to an existing page after the last page disappears', async () => {
+    const user = userEvent.setup();
+    mocks.getAllTableTeams
+      .mockResolvedValueOnce({ data: [], total: 0, success: false })
+      .mockResolvedValueOnce({ data: sampleTeams, total: 12, success: true })
+      .mockResolvedValueOnce({ data: [], total: 0, success: true })
+      .mockResolvedValueOnce({ data: sampleTeams, total: 2, success: true });
+    render(
+      <AppIntlProvider>
+        <AllTeamsPanel tableType='manageSystem' systemUserRole='owner' />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Request failed/);
+    await user.click(screen.getByRole('button', { name: 'Refresh' }));
+    await screen.findByText('Alpha Team');
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    await waitFor(() => expect(mocks.getAllTableTeams).toHaveBeenCalledTimes(4));
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="all-teams"]')).toHaveAttribute(
+        'aria-busy',
+        'false',
+      ),
+    );
+    expect(document.querySelector('[data-slot="list-pagination"]')).toHaveTextContent('2 · 1 / 1');
+  });
+
+  it('permutes original filtered rank slots and prevents duplicate saves', async () => {
+    const user = userEvent.setup();
+    const teams = Array.from({ length: 13 }, (_, index) => ({
+      ...sampleTeams[0],
+      id: 'rank-' + (index + 1),
+      rank: (index + 1) * 20,
+      json: { title: [{ '@xml:lang': 'en', '#text': 'Rank team ' + (index + 1) }] },
+    }));
+    mocks.getTeamsByKeyword.mockImplementation(
+      (_word: string, _type: string, params: { current: number; pageSize: number }) =>
+        Promise.resolve({
+          success: true,
+          total: teams.length,
+          data: teams.slice(
+            (params.current - 1) * params.pageSize,
+            params.current * params.pageSize,
+          ),
+        }),
+    );
+    let saved!: (value: unknown) => void;
+    mocks.updateSort.mockImplementationOnce(() => {
+      fireEvent.click(screen.getByRole('button', { name: /Save Ranks/ }));
+      return new Promise((resolve) => {
+        saved = resolve;
+      });
+    });
+    render(
+      <AppIntlProvider>
+        <AllTeamsPanel tableType='manageSystem' systemUserRole='member' />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Alpha Team');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'rank' } });
+    await user.click(screen.getByRole('button', { name: /^Search$/ }));
+    await screen.findByText('Rank team 1');
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    await screen.findByText('Rank team 11');
+    act(() => {
+      mocks.lastDragEnd?.({ active: { id: 'rank-11' }, over: { id: 'rank-12' } });
+    });
+    await user.click(screen.getByRole('button', { name: /Save Ranks/ }));
+    expect(mocks.updateSort).toHaveBeenCalledWith(
+      [
+        { id: 'rank-12', rank: 220 },
+        { id: 'rank-11', rank: 240 },
+      ],
+      expect.any(Function),
+    );
+    expect(screen.getByRole('button', { name: /Save Ranks/ })).toBeDisabled();
+    expect(screen.getByRole('textbox')).toBeDisabled();
+    await act(async () => {
+      saved({ data: [], error: null });
+    });
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="all-teams"]')).toHaveAttribute(
+        'aria-busy',
+        'false',
+      ),
+    );
+    expect(mocks.updateSort).toHaveBeenCalledOnce();
+  });
+
+  it('explains unsafe filtered duplicate ranks to keyboard users and does not write them', async () => {
+    const user = userEvent.setup();
+    mocks.getTeamsByKeyword.mockResolvedValue({
+      success: true,
+      total: 2,
+      data: sampleTeams.map((team) => ({ ...team, rank: 1 })),
+    });
+    render(
+      <AppIntlProvider>
+        <AllTeamsPanel tableType='manageSystem' systemUserRole='owner' />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Alpha Team');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'duplicate' } });
+    await user.click(screen.getByRole('button', { name: /^Search$/ }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/cannot be reordered safely/);
+    const handles = [...document.querySelectorAll('button[data-slot="team-rank-handle"]')];
+    expect(handles).toHaveLength(2);
+    for (const handle of handles) {
+      expect(handle).toBeDisabled();
+      expect(handle).toHaveAttribute('aria-describedby', alert.id);
+    }
+    act(() => {
+      mocks.lastDragEnd?.({ active: { id: 'team-1' }, over: { id: 'team-dragging' } });
+    });
+    expect(mocks.updateSort).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /Save Ranks/ })).not.toBeInTheDocument();
+  });
+
+  it.each(['success', 'failure'] as const)(
+    'does not refresh a new scope after an obsolete rank save %s',
+    async (outcome) => {
+      const user = userEvent.setup();
+      let finish!: (value: unknown) => void;
+      let fail!: (error: unknown) => void;
+      mocks.updateSort.mockImplementationOnce(
+        () =>
+          new Promise((resolve, reject) => {
+            finish = resolve;
+            fail = reject;
+          }),
+      );
+      const view = render(
+        <AppIntlProvider>
+          <AllTeamsPanel tableType='manageSystem' systemUserRole='owner' />
+        </AppIntlProvider>,
+      );
+      await screen.findByText('Alpha Team');
+      act(() => {
+        mocks.lastDragEnd?.({ active: { id: 'team-1' }, over: { id: 'team-dragging' } });
+      });
+      await user.click(screen.getByRole('button', { name: /Save Ranks/ }));
+      const guard = mocks.updateSort.mock.calls[0][1] as () => boolean;
+      expect(guard()).toBe(true);
+      view.rerender(
+        <AppIntlProvider>
+          <AllTeamsPanel tableType='joinTeam' />
+        </AppIntlProvider>,
+      );
+      await waitFor(() =>
+        expect(mocks.getAllTableTeams).toHaveBeenLastCalledWith(
+          { current: 1, pageSize: 10 },
+          'joinTeam',
+        ),
+      );
+      expect(guard()).toBe(false);
+      await act(async () => {
+        if (outcome === 'success') finish({ data: [], error: null });
+        else fail(new Error('obsolete'));
+      });
+      expect(mocks.getAllTableTeams).toHaveBeenCalledTimes(2);
+      expect(mocks.toastSuccess).not.toHaveBeenCalled();
+      expect(mocks.toastError).not.toHaveBeenCalled();
+    },
+  );
+  it('recovers a current rank transport failure by reading the authoritative page again', async () => {
+    const user = userEvent.setup();
+    mocks.updateSort.mockRejectedValueOnce(new Error('transport rejected'));
+    render(
+      <AppIntlProvider>
+        <AllTeamsPanel tableType='manageSystem' systemUserRole='owner' />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Alpha Team');
+    act(() => {
+      mocks.lastDragEnd?.({ active: { id: 'team-1' }, over: { id: 'team-dragging' } });
+    });
+    await user.click(screen.getByRole('button', { name: /Save Ranks/ }));
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith('Failed to update the team order.'),
+    );
+    await waitFor(() => expect(mocks.getAllTableTeams).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="all-teams"]')).toHaveAttribute(
+        'aria-busy',
+        'false',
+      ),
+    );
+    expect(screen.queryByRole('button', { name: /Save Ranks/ })).not.toBeInTheDocument();
+  });
 });

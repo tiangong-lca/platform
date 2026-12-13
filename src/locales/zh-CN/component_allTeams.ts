@@ -5,6 +5,7 @@ export default {
   'component.allTeams.table.name': '团队名称',
   'component.allTeams.table.description': '团队简介',
   'component.allTeams.table.contact': '联系方式',
+  'component.allTeams.table.sort.filteredUnavailable': '这些搜索结果无法安全排序，请清空搜索条件后调整排名。',
   'component.allTeams.table.rank': '排序',
   'component.allTeams.table.confirm': '确认修改排序？',
   'component.allTeams.table.success': '团队排序更新成功。',

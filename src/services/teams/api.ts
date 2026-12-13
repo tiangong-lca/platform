@@ -69,8 +69,13 @@ const enrichMissingTeamOwners = async (teams: ReturnType<typeof mapTeamListRows>
 const getTeamListMode = (tableType?: TeamTableType) =>
   tableType === 'joinTeam' ? 'public' : 'ranked';
 
-async function invokeTeamCommand(command: string, body: Record<string, unknown>) {
+async function invokeTeamCommand(
+  command: string,
+  body: Record<string, unknown>,
+  isCurrent: () => boolean = () => true,
+) {
   const session = await supabase.auth.getSession();
+  if (!isCurrent()) return { data: null, error: { message: 'Team operation cancelled' } };
   if (!session.data.session) {
     return {
       data: null,
@@ -138,25 +143,28 @@ export async function getTeams() {
   });
 }
 
-export async function getTeamsByKeyword(keyword: string, tableType?: TeamTableType) {
-  const result = await supabase.rpc('qry_team_list', {
-    p_mode: getTeamListMode(tableType),
-    p_keyword: keyword,
-    p_page: 1,
-    p_page_size: 100,
-  });
-
-  if (result.error) {
-    return Promise.resolve({
-      data: [],
-      success: false,
+export async function getTeamsByKeyword(
+  keyword: string,
+  tableType?: TeamTableType,
+  params: { current?: number; pageSize?: number } = {},
+) {
+  try {
+    const result = await supabase.rpc('qry_team_list', {
+      p_mode: getTeamListMode(tableType),
+      p_keyword: keyword,
+      p_page: params.current ?? 1,
+      p_page_size: params.pageSize ?? 10,
     });
+    if (result.error) throw result.error;
+    const rows = (result.data ?? []) as TeamListRpcRow[];
+    return {
+      data: mapTeamListRows(rows),
+      success: true,
+      total: Number(rows[0]?.total_count ?? 0) || 0,
+    };
+  } catch {
+    return { data: [], success: false, total: 0 };
   }
-
-  return Promise.resolve({
-    data: mapTeamListRows((result.data ?? []) as TeamListRpcRow[]),
-    success: true,
-  });
 }
 
 export async function getAllTableTeams(
@@ -197,14 +205,15 @@ export async function updateTeamRank(id: string, rank: number) {
   return result?.data;
 }
 
-export async function updateSort(params: { id: string; rank: number }[]) {
+export async function updateSort(
+  params: { id: string; rank: number }[],
+  isCurrent: () => boolean = () => true,
+) {
   const results: any[] = [];
 
   for (const { id, rank } of params) {
-    const result = await invokeTeamCommand('admin_team_set_rank', {
-      teamId: id,
-      rank,
-    });
+    if (!isCurrent()) return { data: null, error: { message: 'Team operation cancelled' } };
+    const result = await invokeTeamCommand('admin_team_set_rank', { teamId: id, rank }, isCurrent);
     const commandError = getCommandError(result);
 
     if (commandError) {
