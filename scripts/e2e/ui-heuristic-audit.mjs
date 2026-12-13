@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import { chromium } from '@playwright/test';
+import { staticContentType } from './static-content-type.mjs';
 
 import {
   CANONICAL_SOURCE_APP_LOCALE,
@@ -25,25 +26,6 @@ const LOCALE_NATIVE_LABELS = Object.fromEntries(
 );
 const PRIMARY_LOCALIZED_LOCALE =
   ALL_LOCALES.find((loc) => loc !== CANONICAL_SOURCE_APP_LOCALE) ?? ALL_LOCALES[0];
-
-const MIME_TYPES = new Map([
-  ['.css', 'text/css; charset=utf-8'],
-  ['.gif', 'image/gif'],
-  ['.gz', 'application/gzip'],
-  ['.html', 'text/html; charset=utf-8'],
-  ['.ico', 'image/x-icon'],
-  ['.jpeg', 'image/jpeg'],
-  ['.jpg', 'image/jpeg'],
-  ['.js', 'text/javascript; charset=utf-8'],
-  ['.json', 'application/json; charset=utf-8'],
-  ['.mjs', 'text/javascript; charset=utf-8'],
-  ['.png', 'image/png'],
-  ['.svg', 'image/svg+xml'],
-  ['.txt', 'text/plain; charset=utf-8'],
-  ['.webp', 'image/webp'],
-  ['.woff', 'font/woff'],
-  ['.woff2', 'font/woff2'],
-]);
 
 const RAW_I18N_KEY_PATTERN =
   /\b(?:pages|menu|component|layout|navBar)\.[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+\b/g;
@@ -280,10 +262,9 @@ async function startStaticServer(rootDir) {
       return;
     }
 
-    const ext = path.extname(candidate).toLowerCase();
     const body = fs.readFileSync(candidate);
     res.statusCode = 200;
-    res.setHeader('Content-Type', MIME_TYPES.get(ext) || 'application/octet-stream');
+    res.setHeader('Content-Type', staticContentType(candidate));
     res.setHeader('Content-Length', String(body.byteLength));
     res.setHeader('Cache-Control', 'no-cache');
     res.end(body);
