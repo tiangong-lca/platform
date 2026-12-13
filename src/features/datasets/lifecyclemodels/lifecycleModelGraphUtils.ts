@@ -671,7 +671,16 @@ export function buildLifecycleModelSavePayload({
   edges: FlowExchangeEdge[];
   storedNodes?: LifeCycleModelGraphNode[];
 }): LifeCycleModelEditorFormState {
-  const rawXflow = reactFlowToXflow(nodes, edges);
+  // React Flow measures rendered content as locale and fonts change. These
+  // measurements are presentation state, not an authored node resize.
+  const rawXflow = reactFlowToXflow(
+    nodes.map((node) => {
+      const { measured, ...authoredNode } = node;
+      void measured;
+      return authoredNode;
+    }),
+    edges,
+  );
   const indexByNode = new Map<string, string>();
   const reserved = new Set<string>();
   for (const node of storedNodes ?? rawXflow.nodes) {

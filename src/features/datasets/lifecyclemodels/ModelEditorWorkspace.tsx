@@ -149,6 +149,11 @@ import {
   resolveModelReviewRefreshMessageId,
   validateModelReferences,
 } from './validateModelReferences';
+import {
+  captureModelPersistenceBaseline,
+  prepareModelGraphPersistence,
+  type ModelPersistenceBaseline,
+} from './modelGraphPersistence';
 import { ModelMetadataEditSheet } from './ModelMetadataSheet';
 import {
   ConnectableProcessesDialog,
@@ -220,6 +225,8 @@ export function ModelEditorWorkspace({
   const bundleRevisionRef = useRef<string | null>(null);
   const pendingOpRef = useRef<ModelBundleOperation | null>(null);
   const pendingDraftSignatureRef = useRef<string | null>(null);
+  const persistenceBaselineRef = useRef<ModelPersistenceBaseline | null>(null);
+  const pendingPersistenceRef = useRef<ModelPersistenceBaseline | null>(null);
   const calcOpRef = useRef<CalculationOperation | null>(null);
   const nodesRef = useRef(nodes);
   const edgesRef = useRef(edges);
@@ -252,6 +259,8 @@ export function ModelEditorWorkspace({
     bundleRevisionRef.current = null;
     pendingOpRef.current = null;
     pendingDraftSignatureRef.current = null;
+    persistenceBaselineRef.current = null;
+    pendingPersistenceRef.current = null;
     setBaselineSignature(null);
     setFailedState(null);
     setInfoOpen(false);
@@ -290,6 +299,18 @@ export function ModelEditorWorkspace({
         setJsonTg(imported?.json_tg ?? {});
         setNodes(converted.nodes);
         setEdges(converted.edges);
+        persistenceBaselineRef.current = captureModelPersistenceBaseline({
+          metadata: nextInfo,
+          storedGraph: {
+            nodes: imported?.json_tg?.xflow?.nodes ?? [],
+            edges: imported?.json_tg?.xflow?.edges ?? [],
+          },
+          hydratedGraph: buildLifecycleModelSavePayload({
+            infoData: nextInfo,
+            nodes: converted.nodes,
+            edges: converted.edges,
+          }).model!,
+        });
         setBaselineSignature(
           JSON.stringify([nextInfo, buildModelGraphSignature(converted.nodes, converted.edges)]),
         );
@@ -352,6 +373,18 @@ export function ModelEditorWorkspace({
         setJsonTg(isEdit ? normalizedTg : { xflow: normalizedTg.xflow });
         setNodes(converted.nodes);
         setEdges(converted.edges);
+        persistenceBaselineRef.current = captureModelPersistenceBaseline({
+          metadata: nextInfo,
+          storedGraph: {
+            nodes: res.data.json_tg?.xflow?.nodes ?? [],
+            edges: res.data.json_tg?.xflow?.edges ?? [],
+          },
+          hydratedGraph: buildLifecycleModelSavePayload({
+            infoData: nextInfo,
+            nodes: converted.nodes,
+            edges: converted.edges,
+          }).model!,
+        });
         setBaselineSignature(
           JSON.stringify([nextInfo, buildModelGraphSignature(converted.nodes, converted.edges)]),
         );
@@ -607,6 +640,25 @@ export function ModelEditorWorkspace({
             recovered.lifecycleModel,
           );
           setInfoData(recoveredInfo);
+          const recoveredGraph = recovered.lifecycleModel?.json_tg?.xflow;
+          const pendingBaseline = pendingPersistenceRef.current;
+          persistenceBaselineRef.current =
+            recoveredGraph?.nodes && recoveredGraph.edges && pendingBaseline
+              ? captureModelPersistenceBaseline({
+                  metadata: mergeSavedProcessInstances(
+                    {
+                      ...pendingBaseline.metadata,
+                      id: recovered.modelId,
+                      version: recovered.version,
+                    },
+                    recovered.lifecycleModel,
+                  ),
+                  storedGraph: { nodes: recoveredGraph.nodes, edges: recoveredGraph.edges },
+                  hydratedGraph: pendingBaseline.hydratedGraph,
+                })
+              : null;
+          pendingPersistenceRef.current = null;
+          if (recovered.lifecycleModel?.json_tg) setJsonTg(recovered.lifecycleModel.json_tg);
           if (recoveredDraftChanged) {
             setBaselineSignature(originalDraftSignature);
             toast.warning(
@@ -636,6 +688,7 @@ export function ModelEditorWorkspace({
         if (recovered.code === 'MODEL_BUNDLE_READBACK_CHANGED') {
           pendingOpRef.current = null;
           pendingDraftSignatureRef.current = null;
+          pendingPersistenceRef.current = null;
           bundleRevisionRef.current = null;
         }
         toast.warning(recovered.message);
@@ -647,11 +700,21 @@ export function ModelEditorWorkspace({
         nodes: nodesRef.current,
         edges: edgesRef.current,
       });
+      const persistence = prepareModelGraphPersistence(payload, persistenceBaselineRef.current);
+      const submittedPersistence = captureModelPersistenceBaseline({
+        metadata: infoData,
+        storedGraph: persistence.persistenceGraph,
+        hydratedGraph: payload.model!,
+      });
       const operation = new CalculationOperation();
       calcOpRef.current = operation;
 
       const mutationOptions = {
-        guardedSave: { revision: bundleRevisionRef.current },
+        persistenceGraph: persistence.persistenceGraph,
+        guardedSave: {
+          revision: bundleRevisionRef.current,
+          ...(mode === 'edit' && persistence.layoutOnly ? { layoutOnly: true } : {}),
+        },
         operation,
         hasModelChanged: () => editorSignatureRef.current !== signatureAtStart,
       };
@@ -704,6 +767,19 @@ export function ModelEditorWorkspace({
           edgesRef.current = savedEdges;
           setEdges(savedEdges);
         }
+        const savedGraph = result.lifecycleModel?.json_tg?.xflow;
+        persistenceBaselineRef.current =
+          savedGraph?.nodes && savedGraph.edges
+            ? captureModelPersistenceBaseline({
+                metadata: savedInfo,
+                storedGraph: { nodes: savedGraph.nodes, edges: savedGraph.edges },
+                hydratedGraph: buildLifecycleModelSavePayload({
+                  infoData: savedInfo,
+                  nodes: nodesRef.current,
+                  edges: savedEdges,
+                }).model!,
+              })
+            : null;
         setBaselineSignature(
           JSON.stringify([savedInfo, buildModelGraphSignature(nodesRef.current, savedEdges)]),
         );
@@ -730,6 +806,7 @@ export function ModelEditorWorkspace({
       if (result.code === 'SAVE_STATUS_UNKNOWN') {
         pendingOpRef.current = result.pendingBundleOperation ?? null;
         pendingDraftSignatureRef.current = signatureAtStart;
+        pendingPersistenceRef.current = submittedPersistence;
       }
       if (isCalculationErrorCode(result.code)) {
         const xflowNodes = reactFlowToXflow(nodesRef.current, edgesRef.current).nodes;

@@ -1089,6 +1089,113 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     );
   });
 
+  it('sends moved nodes through exact layout persistence and keeps display hydration out of the stored graph', async () => {
+    const original = {
+      ...twoNodeDetailResponse,
+      data: {
+        ...twoNodeDetailResponse.data,
+        json_tg: {
+          ...twoNodeDetailResponse.data.json_tg,
+          xflow: {
+            nodes: [
+              {
+                id: 'n1',
+                x: 1,
+                y: 2,
+                data: {
+                  id: 'proc-added',
+                  version: '01.00.000',
+                  index: '0',
+                  legacy: { keep: true },
+                },
+              },
+            ],
+            edges: [],
+          },
+        },
+      },
+    };
+    mocks.getLifeCycleModelDetail.mockResolvedValueOnce(original);
+    mocks.updateLifeCycleModel.mockResolvedValueOnce({
+      ok: false,
+      code: 'CALCULATION_CANCELLED',
+      message: '',
+    });
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Measure node' }));
+    expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Start drag' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Finish drag' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const [payload, options] = mocks.updateLifeCycleModel.mock.calls.at(-1)!;
+    expect(payload.model.nodes[0].data).toMatchObject({
+      quantitativeReference: '1',
+      label: expect.any(Object),
+    });
+    expect(options.guardedSave).toEqual({ revision: 'rev-1', layoutOnly: true });
+    expect(options.persistenceGraph).toEqual({
+      nodes: [{ ...original.data.json_tg.xflow.nodes[0], x: 50, y: 60 }],
+      edges: [],
+    });
+  });
+
+  it('uses the recovered authoritative graph as the persistence baseline without swallowing a newer layout draft', async () => {
+    mocks.updateLifeCycleModel
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'SAVE_STATUS_UNKNOWN',
+        message: 'pending',
+        pendingBundleOperation: { operationId: 'unknown' },
+      })
+      .mockResolvedValueOnce({ ok: false, code: 'CALCULATION_CANCELLED', message: '' });
+    const onSaved = vi.fn();
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={onSaved}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'ConnectValid' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const graph = JSON.parse(
+      JSON.stringify(mocks.updateLifeCycleModel.mock.calls.at(-1)![1].persistenceGraph),
+    );
+    graph.edges[0].data.connection.exchangeAmount = 77;
+    mocks.recoverLifecycleModelSave.mockResolvedValueOnce({
+      ok: true,
+      modelId: 'model-1',
+      version: '01.00.000',
+      bundleRevision: 'recovered',
+      lifecycleModel: {
+        id: 'model-1',
+        version: '01.00.000',
+        json: twoNodeDetailResponse.data.json,
+        json_tg: { ...twoNodeDetailResponse.data.json_tg, xflow: graph },
+      },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Start drag' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Finish drag' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const options = mocks.updateLifeCycleModel.mock.calls.at(-1)![1];
+    expect(options.guardedSave).toEqual({ revision: 'recovered', layoutOnly: true });
+    expect(options.persistenceGraph.nodes[0]).toMatchObject({ x: 50, y: 60 });
+    expect(options.persistenceGraph.edges[0].data.connection.exchangeAmount).toBe(77);
+  });
+
   it('supports interactive graph editing, port pruning, layout, undo/redo, duplicate, delete, and metadata editing', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
