@@ -1,5 +1,8 @@
 import { AlertTriangle, ExternalLink } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { getAdmittedSessionIdentity } from '@/services/auth/taskCenters';
+import { upsertValidationIssueNotification } from '@/services/notifications/api';
 import { FormattedMessage } from 'react-intl';
 
 import { Badge } from '@/components/ui/badge';
@@ -86,11 +89,100 @@ const DATASET_TYPES: Record<string, { id: string; defaultMessage: string }> = {
   },
 };
 
+function NotifyOwnerButton({
+  issues,
+  intl,
+}: {
+  issues: ValidationIssue[];
+  intl: ValidationIssueModalOptions['intl'];
+}) {
+  const [issue] = issues;
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [session] = useState(getAdmittedSessionIdentity);
+  const live = useRef(false);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+  const current = () =>
+    live.current && getAdmittedSessionIdentity().generation === session.generation;
+  const notify = async () => {
+    if (!current()) return;
+    const recipientUserId = issue.ownerUserId?.trim();
+    if (!recipientUserId || !session.ownerId || recipientUserId === session.ownerId) {
+      toast.error(
+        intl.formatMessage({
+          id: 'pages.validationIssues.notifyDataOwner.ownerMissing',
+          defaultMessage: 'Unable to identify the data owner.',
+        }),
+      );
+      return;
+    }
+    setStatus('sending');
+    try {
+      const result = await upsertValidationIssueNotification({
+        expectedSenderUserId: session.ownerId,
+        recipientUserId,
+        ref: issue.ref,
+        link: issue.link,
+        issues: issues.map(({ code, tabName, tabNames, underReviewVersion }) => ({
+          code,
+          tabName,
+          tabNames,
+          underReviewVersion,
+        })),
+      });
+      if (!result.success) throw result.error;
+      if (current()) {
+        setStatus('sent');
+        toast.success(
+          intl.formatMessage({
+            id: 'pages.validationIssues.notifyDataOwner.success',
+            defaultMessage: 'Notification sent to the data owner.',
+          }),
+        );
+      }
+    } catch {
+      if (current()) {
+        setStatus('idle');
+        toast.error(
+          intl.formatMessage({
+            id: 'pages.validationIssues.notifyDataOwner.error',
+            defaultMessage: 'Failed to notify the data owner.',
+          }),
+        );
+      }
+    }
+  };
+  return (
+    <Button
+      variant='outline'
+      size='xs'
+      disabled={status !== 'idle'}
+      aria-busy={status === 'sending'}
+      onClick={notify}
+    >
+      {status === 'sent' ? (
+        <FormattedMessage id='pages.validationIssues.dataOwnerNotified' defaultMessage='Notified' />
+      ) : (
+        <FormattedMessage
+          id='pages.validationIssues.notifyDataOwner'
+          defaultMessage='Notify data owner'
+        />
+      )}
+    </Button>
+  );
+}
+
 export function ValidationIssueDialogHost() {
+  const [instance, setInstance] = useState(0);
   const [payload, setPayload] = useState<ValidationIssueModalOptions | null>(null);
 
   useEffect(() => {
     registerValidationIssueModalHandler((options) => {
+      setInstance((n) => n + 1);
       setPayload(options);
     });
     return () => {
@@ -110,10 +202,30 @@ export function ValidationIssueDialogHost() {
       });
 
   const handleClose = () => setPayload(null);
+  // Keep individual explanations but send one notification per owner and exact revision.
+  const recipients = new Map<string, ValidationIssue[]>();
+  const byRow = new Map<number, ValidationIssue[]>();
+  payload.issues.forEach((issue, index) => {
+    if (issue.isOwnedByCurrentUser !== false) return;
+    const ref = issue.ref;
+    const key = JSON.stringify([
+      issue.ownerUserId,
+      ref['@type'],
+      ref['@refObjectId'],
+      ref['@version'],
+    ]);
+    const group = recipients.get(key);
+    if (group) group.push(issue);
+    else {
+      const entries = [issue];
+      recipients.set(key, entries);
+      byRow.set(index, entries);
+    }
+  });
 
   return (
     <Dialog open onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className='max-h-[85vh] overflow-hidden sm:max-w-2xl'>
+      <DialogContent key={instance} className='max-h-[85vh] overflow-hidden sm:max-w-2xl'>
         <DialogHeader>
           <DialogTitle className='flex items-center gap-2'>
             <AlertTriangle className='text-warning size-5 shrink-0' />
@@ -130,6 +242,8 @@ export function ValidationIssueDialogHost() {
 
         <div className='flex max-h-[55vh] flex-col gap-3 overflow-y-auto pr-1'>
           {payload.issues.map((issue, idx) => {
+            const notification = byRow.get(idx);
+            const navigate = issue.isOwnedByCurrentUser === false ? undefined : payload.onNavigate;
             const details = (issue.sdkDetails ?? []).filter(
               (detail, index, all) => all.findIndex((item) => item.key === detail.key) === index,
             );
@@ -165,12 +279,15 @@ export function ValidationIssueDialogHost() {
                     {sectionLabel && <Badge variant='warning'>{sectionLabel}</Badge>}
                   </div>
                   <div className='flex items-center gap-1.5'>
-                    {payload.onNavigate && tabName && (
+                    {notification && (
+                      <NotifyOwnerButton issues={notification} intl={payload.intl} />
+                    )}
+                    {navigate && tabName && (
                       <Button
                         variant='outline'
                         size='xs'
                         onClick={() => {
-                          payload.onNavigate?.({
+                          navigate({
                             tabName,
                             fieldPath: firstDetail?.fieldPath,
                           });
@@ -235,7 +352,7 @@ export function ValidationIssueDialogHost() {
                             {detail.fieldPath}
                           </code>
                         </div>
-                        {payload.onNavigate &&
+                        {navigate &&
                           (detail.tabName ||
                             tabName ||
                             detail.fieldPath.startsWith('processInstance[#')) && (
@@ -243,7 +360,7 @@ export function ValidationIssueDialogHost() {
                               type='button'
                               className='text-link hover:underline'
                               onClick={() => {
-                                payload.onNavigate?.({
+                                navigate({
                                   tabName: detail.tabName ?? tabName,
                                   fieldPath: detail.fieldPath,
                                 });

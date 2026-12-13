@@ -77,11 +77,13 @@ const mapNotificationRow = (row: NotificationQueryRow): NotificationListItem => 
 };
 
 export async function upsertValidationIssueNotification({
+  expectedSenderUserId,
   recipientUserId,
   ref,
   link,
   issues,
 }: {
+  expectedSenderUserId?: string;
   recipientUserId?: string;
   ref: NotificationRef;
   link?: string;
@@ -96,6 +98,7 @@ export async function upsertValidationIssueNotification({
 
   if (
     !senderUserId ||
+    (expectedSenderUserId !== undefined && senderUserId !== expectedSenderUserId) ||
     !normalizedRecipientUserId ||
     senderUserId === normalizedRecipientUserId ||
     !datasetType ||
@@ -135,13 +138,13 @@ export async function upsertValidationIssueNotification({
     };
   }
 
-  if (data?.ok === false) {
+  if (data?.ok !== true) {
     return {
       success: false,
-      error: Object.assign(new Error(data.message || 'Request failed'), {
-        code: data.code,
-        details: data.details,
-        status: data.status,
+      error: Object.assign(new Error(data?.message || 'Request failed'), {
+        code: data?.code,
+        details: data?.details,
+        status: data?.status,
       }),
     };
   }

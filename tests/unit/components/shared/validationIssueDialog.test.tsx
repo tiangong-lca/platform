@@ -1,7 +1,7 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import enGeneralMessages from '@/locales/en-US/pages_general';
 import { ValidationIssueDialogHost } from '@/components/shared/ValidationIssueDialog';
@@ -189,5 +189,106 @@ describe('validation issue explanations and repair actions', () => {
       tabName: 'processInformation',
       fieldPath: field.fieldPath,
     });
+  });
+});
+
+function pendingNotification() {
+  let resolve!: (value: { success: boolean }) => void;
+  const promise = new Promise<{ success: boolean }>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+const ownerMocks = vi.hoisted(() => ({
+  send: vi.fn(),
+  success: vi.fn(),
+  error: vi.fn(),
+  identity: vi.fn(),
+}));
+vi.mock('@/services/notifications/api', () => ({
+  upsertValidationIssueNotification: ownerMocks.send,
+}));
+vi.mock('@/services/auth/taskCenters', () => ({ getAdmittedSessionIdentity: ownerMocks.identity }));
+vi.mock('sonner', () => ({ toast: { success: ownerMocks.success, error: ownerMocks.error } }));
+
+describe('validation issue owner notifications', () => {
+  const issue: ValidationIssue = {
+    ...baseIssue,
+    ownerUserId: 'author',
+    isOwnedByCurrentUser: false,
+    tabName: 'exchanges',
+    sdkDetails: [field],
+  };
+  const sender = { ownerId: 'editor', generation: 7 };
+  beforeEach(() => {
+    ownerMocks.identity.mockReturnValue(sender);
+    ownerMocks.send.mockReset();
+  });
+  it('notifies only on click, grouping issues for one owner, dataset and version without sending form data', async () => {
+    const user = userEvent.setup();
+    const next = { ...issue, ref: { ...issue.ref, '@version': '02.00.000' } };
+    const second = {
+      ...issue,
+      code: 'ruleVerificationFailed' as const,
+      tabName: 'administrativeInformation',
+    };
+    const pending = pendingNotification();
+    ownerMocks.send
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce({ success: false })
+      .mockResolvedValueOnce({ success: true });
+    open([issue, second, next], { onNavigate: vi.fn() });
+    expect(screen.queryByText('Fix issue')).toBeNull();
+    const buttons = screen.getAllByRole('button', { name: 'Notify data owner' });
+    expect(buttons).toHaveLength(2);
+    expect(ownerMocks.send).not.toHaveBeenCalled();
+    await user.click(buttons[0]);
+    expect(buttons[0]).toBeDisabled();
+    await user.click(buttons[0]);
+    expect(ownerMocks.send).toHaveBeenCalledTimes(1);
+    expect(ownerMocks.send).toHaveBeenCalledWith({
+      expectedSenderUserId: 'editor',
+      recipientUserId: 'author',
+      link: issue.link,
+      ref: issue.ref,
+      issues: [
+        { code: 'sdkInvalid', tabName: 'exchanges' },
+        { code: 'ruleVerificationFailed', tabName: 'administrativeInformation' },
+      ],
+    });
+    await act(async () => pending.resolve({ success: true }));
+    expect(screen.getByRole('button', { name: 'Notified' })).toBeDisabled();
+    await user.click(buttons[1]);
+    await waitFor(() =>
+      expect(ownerMocks.error).toHaveBeenCalledWith('Failed to notify the data owner.'),
+    );
+    expect(buttons[1]).toBeEnabled();
+    await user.click(buttons[1]);
+    expect(ownerMocks.send).toHaveBeenLastCalledWith(expect.objectContaining({ ref: next.ref }));
+    expect(screen.getAllByRole('button', { name: 'Notified' })).toHaveLength(2);
+  });
+  it('refuses unknown owners, self and a changed sender', async () => {
+    const user = userEvent.setup();
+    open([{ ...issue, ownerUserId: undefined }, { ...issue, ownerUserId: 'editor' }, issue]);
+    const actions = screen.getAllByRole('button', { name: 'Notify data owner' });
+    await user.click(actions[0]);
+    await user.click(actions[1]);
+    expect(ownerMocks.error).toHaveBeenCalledTimes(2);
+    ownerMocks.identity.mockReturnValue({ ownerId: 'second', generation: 8 });
+    await user.click(actions[2]);
+    expect(ownerMocks.send).not.toHaveBeenCalled();
+  });
+  it.each([true, false])('ignores late results after another check opens (%s)', async (success) => {
+    const user = userEvent.setup();
+    const later = pendingNotification();
+    ownerMocks.send.mockReturnValueOnce(later.promise);
+    open([issue]);
+    await user.click(screen.getByText('Notify data owner'));
+    act(() => showValidationIssueModal({ intl, issues: [issue] }));
+    await act(async () => later.resolve({ success }));
+    expect(screen.getByRole('button', { name: 'Notify data owner' })).toBeEnabled();
+    expect(ownerMocks.error).not.toHaveBeenCalled();
+    expect(ownerMocks.success).not.toHaveBeenCalled();
   });
 });

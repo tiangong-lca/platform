@@ -45,6 +45,31 @@ describe('Notifications API service (src/services/notifications/api.ts)', () => 
   });
 
   describe('upsertValidationIssueNotification', () => {
+    it('rejects sender changes and missing command acknowledgements', async () => {
+      const request = {
+        recipientUserId: 'owner-1',
+        ref: { '@type': 'source data set', '@refObjectId': 'source-1', '@version': '01.00.000' },
+        issues: [],
+      };
+      expect(
+        (
+          await notificationsApi.upsertValidationIssueNotification({
+            ...request,
+            expectedSenderUserId: 'other',
+          })
+        ).success,
+      ).toBe(false);
+      expect(mockFunctionsInvoke).not.toHaveBeenCalled();
+      mockFunctionsInvoke.mockResolvedValueOnce({ data: null, error: null });
+      expect(
+        (
+          await notificationsApi.upsertValidationIssueNotification({
+            ...request,
+            expectedSenderUserId: 'sender-user-id',
+          })
+        ).success,
+      ).toBe(false);
+    });
     it('returns failure when the sender session is unavailable', async () => {
       mockAuthGetSession.mockResolvedValueOnce({
         data: {
