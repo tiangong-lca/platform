@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: ce13a1478518f33e298a9085652461350139e8d1
-lastReviewedNote: 'Platform #1637: updated Stable Path Map for the UX/HCI visual redesign (4-tier full-page Model/Process routes, docked collapsible ModelInspectorPanel, ReviewDetailSheet split screen, active-locale MultiLangField, @container FormGrid/ViewFieldGrid, React Flow v13 color-scheme isolation, and Dialog/Alert/Badge/Label design-system primitives). Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637.'
+lastReviewedAt: 2026-12-13
+lastReviewedCommit: 6d358b4a8e86529084eb7adc0b74f7057b156634
+lastReviewedNote: 'Platform #1637: updated Stable Path Map for the UX/HCI visual redesign (4-tier full-page Model/Process routes, docked collapsible ModelInspectorPanel, ReviewDetailSheet split screen, active-locale MultiLangField, @container FormGrid/ViewFieldGrid, React Flow v13 color-scheme isolation, and Dialog/Alert/Badge/Label design-system primitives). Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637. Platform #1637 follow-up reviewed multi-source edits, variables and publication safeguards.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -168,6 +168,16 @@ Process Analysis keeps exact process/version selections across pages. Changing i
 `UnsavedChangesProvider` coordinates the application's route blocker for both full-page editors and sheets. Cross-document navigation also uses the browser's unload warning. An unreadable or mismatched version cannot be saved or reviewed. Editing an existing dataset requires saving before submitting for review. Model localization changes presentation without reloading graph state. Model validation checks the pending bundle and its exact references before review.
 
 For an existing record in the six non-model dataset forms, `datasetDraftStore.ts` keeps an in-memory copy for up to 30 minutes in the current document. The store binds owner, session generation, table, UUID, version and source revision. The leave dialog offers to retain the draft. Restoration requires an explicit choice and a fresh source check. Saving, discarding, signing out or changing identity clears the applicable copy. Reloading or closing the tab loses it. New, copied and new-version records retain the normal leave warning. No draft is written to browser storage or automatically submitted to the server.
+
+### Source references and variable definitions
+
+Process and Exchange editors share `ProcessSourceReferencesField`. Each picker edits one source and each refresh replaces only its original entry. Preserve the other UUIDs, versions, URIs and order through saving and reopening. Cancelling a picker must not add a blank reference. The mathematical model section edits repeated variable definitions, including formula, numerical parameters, uncertainty and multilingual comments. Exchange variable references continue to use the existing TIDAS field.
+
+### Validation and Contact publication
+
+The validation dialog groups notifications by recipient, dataset type, UUID and version. Only an explicit user action may send a notification. The service submits issue codes, counts, tab names and the validated link without form content. A late response must not update another dialog or a new session.
+
+An authenticated review admin may sync their own saved Contact draft to open data. The confirmation identifies the Contact and version. The form saves first and checks the acknowledged identity, owner, draft state and validation result. Contact links must match the exact record. Other recognized references must be public at the selected version. Check the role again before publishing. If publication is refused, refresh the saved draft before accepting further edits. Ordinary Save and Submit for Review remain separate.
 
 ### Version-aware Process/Flow Hybrid Search
 

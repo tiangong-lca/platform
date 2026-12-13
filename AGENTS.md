@@ -53,9 +53,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
-lastReviewedNote: 'Platform #1637: updated repo contract for the pure SPA rewrite to Vite 8 + React 19 + Tailwind CSS v4 + shadcn/ui (Radix UI) + @xyflow/react + Recharts + Vitest 4, retiring Umi/AntD/X6/Jest while deferring NationalCarbonDashboard and Electron desktop packaging.'
+lastReviewedAt: 2026-12-13
+lastReviewedCommit: 6d358b4a8e86529084eb7adc0b74f7057b156634
+lastReviewedNote: 'Platform #1637: updated repo contract for the pure SPA rewrite to Vite 8 + React 19 + Tailwind CSS v4 + shadcn/ui (Radix UI) + @xyflow/react + Recharts + Vitest 4, retiring Umi/AntD/X6/Jest while deferring NationalCarbonDashboard and Electron desktop packaging. Platform #1637 follow-up reviewed the browser-only check and exact-candidate adapter commands.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
@@ -179,7 +179,7 @@ Keep these entry-level facts in `AGENTS.md`. Use `DEV.md` and `docs/agents/repo-
 - default CI-style test entry: `pnpm test` (`vitest run`)
 - direct semantic localization E2E: `pnpm e2e:dev` (`pnpm test:e2e:i18n` remains the CI-compatible alias)
 - exact-candidate local release E2E: `pnpm e2e:env:install`, `pnpm e2e:env:doctor`, then `pnpm e2e:release`
-- exact-candidate scope-closure proof: `pnpm test:qualification:scope-closure:browser --output <result.json> --run-id <uuid>` with the documented non-production confirmation and loopback backend environment
+- exact-candidate scope-closure proof: `node scripts/qualification/scope-closure-next-qualification.mjs --output <outside-repo.json> --run-id <uuid>` with the documented non-production confirmation and loopback backend environment
 - build when shipped behavior, branding/package surfaces, or static assets change: `pnpm build`
 - standalone Study report view/package: `pnpm study-report:build`, `pnpm study-report:test:package`, and separately selected `pnpm study-report:test:browser`; [renderer contract](docs/agents/study-report-renderer-contract.md) owns view/trust/release limits
 - protected-branch parity gate: `pnpm prepush:gate`
