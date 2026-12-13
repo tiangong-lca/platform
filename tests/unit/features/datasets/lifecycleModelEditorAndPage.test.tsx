@@ -1,11 +1,13 @@
 import { EdgeChangeset, NodeChangeset } from '@xyflow/react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   guard: { blocked: false, stay: vi.fn(), leave: vi.fn(), release: vi.fn() },
+  nodeBeforeJson: undefined as unknown,
+  nodeModelState: null as any,
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   toastWarning: vi.fn(),
@@ -149,6 +151,35 @@ vi.mock('@/features/datasets/processes/ProcessViewSheet', () => ({
       <button type='button' onClick={onClose}>
         Close Mock ProcessView:{id}
       </button>
+    ) : null,
+}));
+
+vi.mock('@/features/datasets/lifecyclemodels/ModelNodeWorkspace', () => ({
+  ModelNodeWorkspace: ({ reference, onClose, onSaved, renderModelEditor }: any) =>
+    reference ? (
+      mocks.nodeModelState ? (
+        renderModelEditor(
+          mocks.nodeModelState,
+          onClose,
+          () => void onSaved(reference, mocks.nodeBeforeJson),
+        )
+      ) : (
+        <div data-testid='node-workspace'>
+          <button type='button' onClick={onClose}>
+            Close Mock ProcessView:{reference.id}
+          </button>
+          <button
+            type='button'
+            onClick={() =>
+              void onSaved(reference, mocks.nodeBeforeJson)
+                .then(onClose)
+                .catch(() => {})
+            }
+          >
+            Complete node save
+          </button>
+        </div>
+      )
     ) : null,
 }));
 
@@ -413,6 +444,8 @@ vi.mock('@/components/flow-canvas/FlowCanvas', () => ({
 }));
 
 import { rememberManualRuntimeLocale } from '@/services/general/runtimeLocale';
+import { xflowToReactFlow, reactFlowToXflow } from '@/components/flow-canvas/xflowCodec';
+import { refreshNodesFromProcessDetails } from '@/features/datasets/lifecyclemodels/lifecycleModelGraphUtils';
 import { AppIntlProvider, useAppLocale } from '@/app/providers/AppIntlProvider';
 import {
   LifeCycleModelsPage,
@@ -524,6 +557,7 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     vi.clearAllMocks();
     rememberManualRuntimeLocale('en-US');
     mocks.guard.blocked = false;
+    mocks.nodeModelState = null;
     mocks.getLifeCycleModelDetail.mockResolvedValue(twoNodeDetailResponse);
     mocks.getProcessDetailByIdAndVersion.mockResolvedValue({ data: [addedProcessDetail] });
     mocks.getTeamIdByUserId.mockResolvedValue('team-1');
@@ -1194,6 +1228,274 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     expect(options.guardedSave).toEqual({ revision: 'recovered', layoutOnly: true });
     expect(options.persistenceGraph.nodes[0]).toMatchObject({ x: 50, y: 60 });
     expect(options.persistenceGraph.edges[0].data.connection.exchangeAmount).toBe(77);
+  });
+
+  it('loads a legacy model without stored xflow as an empty graph without inventing a layout change', async () => {
+    mocks.getLifeCycleModelDetail.mockResolvedValueOnce({
+      ...twoNodeDetailResponse,
+      data: { ...twoNodeDetailResponse.data, json_tg: undefined },
+    });
+    mocks.updateLifeCycleModel.mockResolvedValueOnce({
+      ok: false,
+      code: 'CALCULATION_CANCELLED',
+      message: '',
+    });
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+    expect(screen.getByTestId('node-count')).toHaveTextContent('0');
+    expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const options = mocks.updateLifeCycleModel.mock.calls.at(-1)![1];
+    expect(options.persistenceGraph).toEqual({ nodes: [], edges: [] });
+    expect(options.guardedSave.layoutOnly).toBeUndefined();
+  });
+
+  it('uses a guarded edit read while copies and new versions remain exact read-only source reads', async () => {
+    const { rerender } = wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    expect(mocks.getLifeCycleModelDetail).toHaveBeenLastCalledWith('model-1', '01.00.000', true);
+    for (const action of ['copy', 'createVersion'] as const) {
+      rerender(
+        <MemoryRouter>
+          <AppIntlProvider>
+            <ModelEditorWorkspace
+              presentation='page'
+              state={{ action, id: 'model-1', version: '01.00.000' }}
+              onClose={vi.fn()}
+              onSaved={vi.fn()}
+            />
+          </AppIntlProvider>
+        </MemoryRouter>,
+      );
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+      expect(mocks.getLifeCycleModelDetail).toHaveBeenLastCalledWith('model-1', '01.00.000', false);
+    }
+  });
+
+  it('invalidates parent results after a numeric-only process edit and does not misclassify a later move as layout-only', async () => {
+    const process = JSON.parse(JSON.stringify(addedProcessDetail));
+    process.id = 'p1';
+    process.json.processDataSet.processInformation.quantitativeReference = {
+      referenceToReferenceFlow: '0',
+    };
+    const original = JSON.parse(JSON.stringify(twoNodeDetailResponse));
+    original.data.json_tg.xflow = { nodes: [original.data.json_tg.xflow.nodes[0]], edges: [] };
+    const converted = xflowToReactFlow(original.data.json_tg.xflow, 'en');
+    const hydrated = refreshNodesFromProcessDetails(
+      converted.nodes,
+      new Map([['p1@01.00.000', process]]),
+      'en',
+    );
+    original.data.json_tg.xflow = reactFlowToXflow(hydrated, []);
+    mocks.getLifeCycleModelDetail.mockResolvedValueOnce(original);
+    mocks.getProcessDetailByIdAndVersion.mockResolvedValueOnce({ data: [process] });
+    mocks.nodeBeforeJson = process.json;
+    const updated = JSON.parse(JSON.stringify(process));
+    updated.json.processDataSet.exchanges.exchange[0].meanAmount = '200';
+    mocks.getProcessDetail.mockResolvedValueOnce({
+      success: true,
+      data: { id: 'p1', version: '01.00.000', json: updated.json },
+    });
+    mocks.updateLifeCycleModel.mockResolvedValueOnce({
+      ok: false,
+      code: 'CALCULATION_CANCELLED',
+      message: '',
+    });
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Process information' }));
+    await userEvent.click(screen.getByText('Complete node save'));
+    await waitFor(() => expect(screen.queryByTestId('node-workspace')).not.toBeInTheDocument());
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+    expect(mocks.getProcessDetail).toHaveBeenCalledWith('p1', '01.00.000', {
+      fallbackToLatest: false,
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Start drag' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Finish drag' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(mocks.updateLifeCycleModel.mock.calls.at(-1)![1].guardedSave).toEqual({
+      revision: 'rev-1',
+    });
+  });
+
+  it('retains the parent draft and marks stale references after failed child readback', async () => {
+    mocks.getProcessDetail.mockRejectedValueOnce(new Error('readback failed'));
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Process information' }));
+    await userEvent.click(screen.getByText('Complete node save'));
+    await screen.findByText('Unsaved changes');
+    expect(screen.getByTestId('node-count')).toHaveTextContent('2');
+  });
+
+  it('keeps an unchanged exact process readback clean', async () => {
+    const json = { processDataSet: { unchanged: true } };
+    mocks.nodeBeforeJson = json;
+    mocks.getProcessDetail.mockResolvedValueOnce({
+      success: true,
+      data: { id: 'p1', version: '01.00.000', json },
+    });
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Process information' }));
+    await userEvent.click(screen.getByText('Complete node save'));
+    await waitFor(() => expect(screen.queryByTestId('node-workspace')).not.toBeInTheDocument());
+    expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+  });
+
+  it('updates exact process validation highlights without changing node identity', async () => {
+    const process = JSON.parse(JSON.stringify(addedProcessDetail));
+    mocks.nodeBeforeJson = {};
+    mocks.getProcessDetail.mockResolvedValueOnce({
+      success: true,
+      data: { id: 'p1', version: '01.00.000', json: process.json },
+    });
+    mocks.validateDatasetWithSdk.mockReturnValueOnce({ success: false, issues: [] });
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Process information' }));
+    await userEvent.click(screen.getByText('Complete node save'));
+    await waitFor(() =>
+      expect(document.querySelector('[data-node-id="n1"]')).toHaveAttribute('data-problem', 'true'),
+    );
+    mocks.getProcessDetail.mockResolvedValueOnce({
+      success: true,
+      data: { id: 'p1', version: '01.00.000', json: process.json },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Process information' }));
+    await userEvent.click(screen.getByText('Complete node save'));
+    await waitFor(() =>
+      expect(document.querySelector('[data-node-id="n1"]')).toHaveAttribute(
+        'data-problem',
+        'false',
+      ),
+    );
+  });
+
+  it.each(['resolve', 'reject'] as const)(
+    'ignores late source readback %s after the parent editor closes',
+    async (outcome) => {
+      let finish!: (value: any) => void, fail!: (value: any) => void;
+      mocks.getProcessDetail.mockImplementationOnce(
+        () =>
+          new Promise((resolve, reject) => {
+            finish = resolve;
+            fail = reject;
+          }),
+      );
+      const { rerender } = wrap(
+        <ModelEditorWorkspace
+          presentation='page'
+          state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+          onClose={vi.fn()}
+          onSaved={vi.fn()}
+        />,
+      );
+      await screen.findByRole('button', { name: 'SelectNode:n1' });
+      await userEvent.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Process information' }));
+      await userEvent.click(screen.getByText('Complete node save'));
+      rerender(
+        <MemoryRouter>
+          <AppIntlProvider>
+            <ModelEditorWorkspace
+              presentation='page'
+              state={null}
+              onClose={vi.fn()}
+              onSaved={vi.fn()}
+            />
+          </AppIntlProvider>
+        </MemoryRouter>,
+      );
+      await act(async () => {
+        if (outcome === 'resolve')
+          finish({
+            success: true,
+            data: { id: 'p1', version: '01.00.000', json: { processDataSet: { changed: true } } },
+          });
+        else fail(new Error('old readback'));
+      });
+      expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('node-workspace')).not.toBeInTheDocument();
+    },
+  );
+
+  it('opens a stable nested model editor without exposing a nested review action', async () => {
+    const nested = {
+      ...twoNodeDetailResponse,
+      data: { ...twoNodeDetailResponse.data, id: 'child-model', version: '03.01.023' },
+    };
+    mocks.getLifeCycleModelDetail
+      .mockResolvedValueOnce(twoNodeDetailResponse)
+      .mockResolvedValueOnce(nested);
+    wrap(
+      <ModelEditorWorkspace
+        presentation='page'
+        state={{ action: 'edit', id: 'model-1', version: '01.00.000' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    await screen.findByRole('button', { name: 'SelectNode:n1' });
+    await userEvent.click(screen.getByRole('button', { name: 'SelectNode:n1' }));
+    mocks.nodeModelState = { action: 'edit', id: 'child-model', version: '03.01.023' };
+    await userEvent.click(screen.getByRole('button', { name: 'Process information' }));
+    const dialog = await screen.findByRole('dialog', { name: /Edit Model/ });
+    await waitFor(() =>
+      expect(mocks.getLifeCycleModelDetail).toHaveBeenLastCalledWith(
+        'child-model',
+        '03.01.023',
+        true,
+      ),
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'More actions' }));
+    expect(screen.queryByRole('menuitem', { name: 'Submit for Review' })).not.toBeInTheDocument();
   });
 
   it('supports interactive graph editing, port pruning, layout, undo/redo, duplicate, delete, and metadata editing', async () => {

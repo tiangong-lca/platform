@@ -123,7 +123,8 @@ import {
 import { getProcessDetailByIdAndVersion } from '@/services/processes/api';
 import type { ProcessDetailByVersionItem } from '@/services/processes/data';
 import { ProcessPickerDialog } from '../processes/ProcessPickerDialog';
-import { ProcessViewSheet } from '../processes/ProcessViewSheet';
+import { ModelNodeWorkspace } from './ModelNodeWorkspace';
+import { readExactModelProcess, type ModelNodeReference } from './modelNodeActions';
 import type { DatasetFormOpenState } from '../shared/DatasetListWorkbench';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
@@ -151,6 +152,7 @@ import {
 } from './validateModelReferences';
 import {
   captureModelPersistenceBaseline,
+  stableModelJson,
   prepareModelGraphPersistence,
   type ModelPersistenceBaseline,
 } from './modelGraphPersistence';
@@ -167,6 +169,7 @@ import {
 export interface ModelEditorWorkspaceProps {
   state: DatasetFormOpenState | null;
   presentation?: 'sheet' | 'page';
+  hideReviewAction?: boolean;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -177,9 +180,19 @@ interface CalculationFailureDialogState {
   issues: ResolvedCalculationIssue[];
 }
 
+function makeEditorSignature(
+  metadata: LifeCycleModelEditorFormState,
+  nodes: FlowProcessNode[],
+  edges: FlowExchangeEdge[],
+  referenceRevision: number,
+) {
+  return JSON.stringify([metadata, buildModelGraphSignature(nodes, edges), referenceRevision]);
+}
+
 export function ModelEditorWorkspace({
   state,
   presentation = 'sheet',
+  hideReviewAction = false,
   onClose,
   onSaved,
 }: ModelEditorWorkspaceProps) {
@@ -215,13 +228,16 @@ export function ModelEditorWorkspace({
     portId: string;
     flowVersion: string;
   } | null>(null);
-  const [inspectProcess, setInspectProcess] = useState<{ id: string; version: string } | null>(
-    null,
-  );
+  const [inspectProcess, setInspectProcess] = useState<ModelNodeReference | null>(null);
   const [inspectEdgeOpen, setInspectEdgeOpen] = useState(false);
   const [calcFailure, setCalcFailure] = useState<CalculationFailureDialogState | null>(null);
   const [inspectorOpen, setInspectorOpen] = useState(state?.action !== 'create');
 
+  const [referenceRevision, setReferenceRevision] = useState(0);
+  const referenceRevisionRef = useRef(referenceRevision);
+  referenceRevisionRef.current = referenceRevision;
+  const calculatedReferenceRevisionRef = useRef(0);
+  const pendingReferenceRevisionRef = useRef(0);
   const bundleRevisionRef = useRef<string | null>(null);
   const pendingOpRef = useRef<ModelBundleOperation | null>(null);
   const pendingDraftSignatureRef = useRef<string | null>(null);
@@ -233,7 +249,7 @@ export function ModelEditorWorkspace({
   nodesRef.current = nodes;
   edgesRef.current = edges;
 
-  const editorSignature = JSON.stringify([infoData, buildModelGraphSignature(nodes, edges)]);
+  const editorSignature = makeEditorSignature(infoData, nodes, edges, referenceRevision);
   const editorSignatureRef = useRef(editorSignature);
   editorSignatureRef.current = editorSignature;
   const ready = baselineSignature !== null;
@@ -248,7 +264,10 @@ export function ModelEditorWorkspace({
 
   // Load initial state on open
   useEffect(() => {
-    if (!state) return;
+    if (!state) {
+      setInspectProcess(null);
+      return;
+    }
     let active = true;
     editorSessionRef.current += 1;
     savingRef.current = false;
@@ -259,6 +278,10 @@ export function ModelEditorWorkspace({
     bundleRevisionRef.current = null;
     pendingOpRef.current = null;
     pendingDraftSignatureRef.current = null;
+    setReferenceRevision(0);
+    referenceRevisionRef.current = 0;
+    calculatedReferenceRevisionRef.current = 0;
+    pendingReferenceRevisionRef.current = 0;
     persistenceBaselineRef.current = null;
     pendingPersistenceRef.current = null;
     setBaselineSignature(null);
@@ -311,15 +334,13 @@ export function ModelEditorWorkspace({
             edges: converted.edges,
           }).model!,
         });
-        setBaselineSignature(
-          JSON.stringify([nextInfo, buildModelGraphSignature(converted.nodes, converted.edges)]),
-        );
+        setBaselineSignature(makeEditorSignature(nextInfo, converted.nodes, converted.edges, 0));
         return;
       }
 
       const sourceId = state.id ?? '';
       const sourceVersion = state.version ?? initVersion;
-      const res = await getLifeCycleModelDetail(sourceId, sourceVersion);
+      const res = await getLifeCycleModelDetail(sourceId, sourceVersion, state.action === 'edit');
       if (!active) return;
       if (
         !res.success ||
@@ -385,9 +406,7 @@ export function ModelEditorWorkspace({
             edges: converted.edges,
           }).model!,
         });
-        setBaselineSignature(
-          JSON.stringify([nextInfo, buildModelGraphSignature(converted.nodes, converted.edges)]),
-        );
+        setBaselineSignature(makeEditorSignature(nextInfo, converted.nodes, converted.edges, 0));
       }
     };
 
@@ -606,6 +625,57 @@ export function ModelEditorWorkspace({
     }
   }, [commitGraphChange, intl, lang]);
 
+  const refreshSavedNode = useCallback(
+    async (reference: ModelNodeReference, previousProcessJson: unknown) => {
+      const session = editorSessionRef.current;
+      const matches = () =>
+        nodesRef.current.some(
+          (node) =>
+            node.id === reference.nodeId &&
+            node.data.modelData.id === reference.id &&
+            node.data.modelData.version === reference.version,
+        );
+      try {
+        const detail = await readExactModelProcess(reference);
+        if (session !== editorSessionRef.current || !matches()) return;
+        if (stableModelJson(detail.json) === stableModelJson(previousProcessJson)) return;
+        const refreshed = refreshNodesFromProcessDetails(
+          nodesRef.current,
+          new Map([
+            [
+              `${reference.id}@${reference.version}`,
+              { id: reference.id, version: reference.version, json: detail.json },
+            ],
+          ]),
+          lang,
+        );
+        commitGraphChange(refreshed, edgesRef.current);
+        setReferenceRevision((revision) => revision + 1);
+        const valid = validateDatasetWithSdk('process data set', detail.json).success;
+        const indices = new Set(
+          refreshed
+            .filter(
+              (node) =>
+                node.data.modelData.id === reference.id &&
+                node.data.modelData.version === reference.version &&
+                node.data.modelData.index !== undefined,
+            )
+            .map((node) => String(node.data.modelData.index)),
+        );
+        setProblemInstanceIds((previous) =>
+          valid
+            ? previous.filter((index) => !indices.has(index))
+            : [...new Set([...previous, ...indices])],
+        );
+      } catch (error) {
+        if (session !== editorSessionRef.current || !matches()) return;
+        setReferenceRevision((revision) => revision + 1);
+        throw error;
+      }
+    },
+    [commitGraphChange, lang],
+  );
+
   const focusNodeById = useCallback((nodeId: string) => {
     setNodes((prev) => prev.map((n) => ({ ...n, selected: n.id === nodeId })));
     setEdges((prev) => prev.map((e) => ({ ...e, selected: false })));
@@ -632,6 +702,7 @@ export function ModelEditorWorkspace({
           pendingOpRef.current = null;
           pendingDraftSignatureRef.current = null;
           bundleRevisionRef.current = recovered.bundleRevision ?? null;
+          calculatedReferenceRevisionRef.current = pendingReferenceRevisionRef.current;
           setMode('edit');
           setModelId(recovered.modelId);
           setModelVersion(recovered.version);
@@ -670,10 +741,12 @@ export function ModelEditorWorkspace({
             return { ok: true, savedId: recovered.modelId, savedVersion: recovered.version };
           }
           setBaselineSignature(
-            JSON.stringify([
+            makeEditorSignature(
               recoveredInfo,
-              buildModelGraphSignature(nodesRef.current, edgesRef.current),
-            ]),
+              nodesRef.current,
+              edgesRef.current,
+              referenceRevisionRef.current,
+            ),
           );
           toast.success(
             intl.formatMessage({
@@ -713,7 +786,11 @@ export function ModelEditorWorkspace({
         persistenceGraph: persistence.persistenceGraph,
         guardedSave: {
           revision: bundleRevisionRef.current,
-          ...(mode === 'edit' && persistence.layoutOnly ? { layoutOnly: true } : {}),
+          ...(mode === 'edit' &&
+          referenceRevisionRef.current === calculatedReferenceRevisionRef.current &&
+          persistence.layoutOnly
+            ? { layoutOnly: true }
+            : {}),
         },
         operation,
         hasModelChanged: () => editorSignatureRef.current !== signatureAtStart,
@@ -743,6 +820,7 @@ export function ModelEditorWorkspace({
         return { ok: false, savedId: modelId, savedVersion: modelVersion };
       if (result.ok) {
         bundleRevisionRef.current = result.bundleRevision ?? null;
+        calculatedReferenceRevisionRef.current = referenceRevisionRef.current;
         const savedId = result.lifecycleModel?.id ?? result.modelId;
         const savedVer = result.lifecycleModel?.version ?? result.version;
         const savedTg = result.lifecycleModel?.json_tg ?? jsonTg;
@@ -781,7 +859,12 @@ export function ModelEditorWorkspace({
               })
             : null;
         setBaselineSignature(
-          JSON.stringify([savedInfo, buildModelGraphSignature(nodesRef.current, savedEdges)]),
+          makeEditorSignature(
+            savedInfo,
+            nodesRef.current,
+            savedEdges,
+            referenceRevisionRef.current,
+          ),
         );
         toast.success(
           intl.formatMessage({
@@ -807,6 +890,7 @@ export function ModelEditorWorkspace({
         pendingOpRef.current = result.pendingBundleOperation ?? null;
         pendingDraftSignatureRef.current = signatureAtStart;
         pendingPersistenceRef.current = submittedPersistence;
+        pendingReferenceRevisionRef.current = referenceRevisionRef.current;
       }
       if (isCalculationErrorCode(result.code)) {
         const xflowNodes = reactFlowToXflow(nodesRef.current, edgesRef.current).nodes;
@@ -1184,7 +1268,7 @@ export function ModelEditorWorkspace({
         variant='secondary'
         size='sm'
         className='shrink-0 whitespace-nowrap'
-        disabled={saving || submittingReview}
+        disabled={saving || submittingReview || Boolean(inspectProcess)}
         onClick={() => setAddProcessOpen(true)}
       >
         <Plus className='size-3.5' />
@@ -1197,7 +1281,7 @@ export function ModelEditorWorkspace({
         variant='outline'
         size='sm'
         className='shrink-0 whitespace-nowrap'
-        disabled={saving || submittingReview}
+        disabled={saving || submittingReview || Boolean(inspectProcess)}
         onClick={() => setInfoOpen(true)}
       >
         <Info className='size-3.5' />
@@ -1262,14 +1346,18 @@ export function ModelEditorWorkspace({
             <RefreshCw className='size-3.5' />
             <FormattedMessage id='pages.button.updateReference' defaultMessage='Update Reference' />
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={submittingReview || saving}
-            onSelect={() => void handleSubmitReview()}
-          >
-            <Send className='size-3.5' />
-            <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
-          </DropdownMenuItem>
+          {!hideReviewAction && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                disabled={submittingReview || saving}
+                onSelect={() => void handleSubmitReview()}
+              >
+                <Send className='size-3.5' />
+                <FormattedMessage id='pages.button.review' defaultMessage='Submit for Review' />
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -1296,7 +1384,7 @@ export function ModelEditorWorkspace({
         type='button'
         size='sm'
         className='shrink-0 whitespace-nowrap'
-        disabled={saving || submittingReview}
+        disabled={saving || submittingReview || Boolean(inspectProcess)}
         onClick={() => void handleSave()}
       >
         <Save className='size-3.5' />
@@ -1339,7 +1427,7 @@ export function ModelEditorWorkspace({
   const handleInspectActiveProcess = () => {
     const pid = activeNode!.data.modelData.id;
     const pver = activeNode!.data.modelData.version;
-    if (pid && pver) setInspectProcess({ id: pid, version: pver });
+    if (pid && pver) setInspectProcess({ nodeId: activeNode!.id, id: pid, version: pver });
   };
   const handleInspectActiveEdge = () => setInspectEdgeOpen(true);
 
@@ -1367,7 +1455,7 @@ export function ModelEditorWorkspace({
           <Skeleton className='h-full min-h-[320px] w-full' />
         ) : (
           <FlowCanvas
-            readOnly={saving || submittingReview}
+            readOnly={saving || submittingReview || Boolean(inspectProcess)}
             nodes={displayNodes}
             edges={edges}
             onNodesChange={handleNodesChange}
@@ -1492,13 +1580,13 @@ export function ModelEditorWorkspace({
       {ready && inspectorOpen && (
         <ModelInspectorPanel
           lang={lang}
-          readOnly={saving || submittingReview}
+          readOnly={saving || submittingReview || Boolean(inspectProcess)}
           nodesCount={nodes.length}
           edgesCount={edges.length}
           refNode={refNode}
           selectedNode={activeNode}
           selectedEdge={activeEdge}
-          onInspectProcess={setInspectProcess}
+          onInspectProcess={handleInspectActiveProcess}
           onInspectPorts={setPortDialogDir}
           onInspectEdge={handleInspectActiveEdge}
           onSetReference={activeNode ? handleSetActiveNodeReference : undefined}
@@ -1750,10 +1838,18 @@ export function ModelEditorWorkspace({
         showPreviousResultNotice={dirty && (jsonTg.submodels?.length ?? 0) > 0}
       />
 
-      <ProcessViewSheet
-        id={inspectProcess?.id ?? null}
-        version={inspectProcess?.version ?? null}
+      <ModelNodeWorkspace
+        reference={inspectProcess}
         onClose={() => setInspectProcess(null)}
+        onSaved={refreshSavedNode}
+        renderModelEditor={(childState, close, saved) => (
+          <ModelEditorWorkspace
+            state={childState}
+            hideReviewAction
+            onClose={close}
+            onSaved={saved}
+          />
+        )}
       />
 
       <EdgeExchangeViewDialog

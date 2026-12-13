@@ -259,4 +259,57 @@ describe('model graph persistence after hydration', () => {
       }),
     ).toEqual(named);
   });
+  it('treats JSONB key reordering as equal while keeping array ordering scientific', () => {
+    const graph: LifeCycleModelGraphData = {
+      nodes: [
+        {
+          id: 'n',
+          x: 1,
+          y: 2,
+          data: {
+            id: 'process',
+            version: '01.00.000',
+            index: '0',
+            nested: { a: 1, b: 2 },
+            list: [1, 2],
+          },
+        },
+      ],
+      edges: [],
+    };
+    const reordered: LifeCycleModelGraphData = {
+      nodes: [
+        {
+          data: {
+            list: [1, 2],
+            nested: { b: 2, a: 1 },
+            index: '0',
+            version: '01.00.000',
+            id: 'process',
+          },
+          y: 2,
+          x: 1,
+          id: 'n',
+        },
+      ],
+      edges: [],
+    };
+    const info = { id: 'model', version: '01.00.000' };
+    const saved = captureModelPersistenceBaseline({
+      metadata: { version: '01.00.000', id: 'model' },
+      storedGraph: graph,
+      hydratedGraph: graph,
+    });
+    expect(prepareModelGraphPersistence({ ...info, model: reordered }, saved).layoutOnly).toBe(
+      false,
+    );
+    reordered.nodes[0]!.x = 99;
+    expect(prepareModelGraphPersistence({ ...info, model: reordered }, saved).layoutOnly).toBe(
+      true,
+    );
+    reordered.nodes[0]!.data!.list = [2, 1];
+    expect(prepareModelGraphPersistence({ ...info, model: reordered }, saved).layoutOnly).toBe(
+      false,
+    );
+  });
 });

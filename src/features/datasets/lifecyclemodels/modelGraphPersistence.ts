@@ -13,6 +13,18 @@ export interface ModelPersistenceBaseline extends ModelGraphHydrationBaseline {
   metadata: LifeCycleModelEditorFormState;
 }
 
+// PostgreSQL JSONB may reorder object properties. Arrays retain their semantic order.
+export const stableModelJson = (value: unknown) =>
+  JSON.stringify(value, (_key, item: unknown) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+    const record = item as Record<string, unknown>;
+    return Object.fromEntries(
+      Object.keys(record)
+        .sort()
+        .map((key) => [key, record[key]]),
+    );
+  });
+
 // This comparison excludes presentation geometry and keeps every scientific field.
 export function withoutModelLayout(payload: LifeCycleModelEditorFormState) {
   const nodes = payload.model?.nodes.map((value) => {
@@ -25,7 +37,7 @@ export function withoutModelLayout(payload: LifeCycleModelEditorFormState) {
     delete edge.vertices;
     return edge;
   });
-  return JSON.stringify({ ...payload, model: { nodes, edges } });
+  return stableModelJson({ ...payload, model: { nodes, edges } });
 }
 
 const ABSENT_GRAPH_VALUE = Symbol('absent-graph-value');
@@ -35,7 +47,7 @@ const isSameGraphValue = (left: GraphValue, right: GraphValue) => {
   if (left === ABSENT_GRAPH_VALUE || right === ABSENT_GRAPH_VALUE) {
     return left === right;
   }
-  return JSON.stringify(left) === JSON.stringify(right);
+  return stableModelJson(left) === stableModelJson(right);
 };
 
 const isGraphRecord = (value: GraphValue): value is Record<string, unknown> =>
@@ -197,7 +209,7 @@ export function prepareModelGraphPersistence(
   if (!baseline) return { persistenceGraph: graph, layoutOnly: false };
   const persistenceGraph = reconcileHydratedModelGraphForPersistence(graph, baseline);
   const layoutOnly =
-    JSON.stringify(persistenceGraph) !== JSON.stringify(baseline.storedGraph) &&
+    stableModelJson(persistenceGraph) !== stableModelJson(baseline.storedGraph) &&
     withoutModelLayout({ ...payload, model: persistenceGraph }) ===
       withoutModelLayout({ ...baseline.metadata, model: baseline.storedGraph });
   return { persistenceGraph, layoutOnly };
