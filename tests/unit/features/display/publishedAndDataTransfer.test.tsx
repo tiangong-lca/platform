@@ -1,0 +1,832 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  queryFinalResult: vi.fn(),
+  sourceFinalResults: vi.fn(),
+  exportFinalResultJson: vi.fn(),
+  currentFinalPublication: vi.fn(),
+  finalPublicationHistory: vi.fn(),
+  finalResultDownload: vi.fn(),
+  getCurrentLcaRelease: vi.fn(),
+  getLcaRelease: vi.fn(),
+  getCurrentLcaReleaseForProcess: vi.fn(),
+  createLcaReleaseArtifactDownload: vi.fn(),
+  getSystemUserRoleApi: vi.fn(),
+  submitTidasPackageExportTask: vi.fn(),
+  submitTidasPackageImportTask: vi.fn(),
+  getTidasPackageTaskGeneration: vi.fn(() => 1),
+  getTidasPackageTaskOwnerId: vi.fn(() => 'owner-1'),
+  getTidasPackageJobApi: vi.fn(),
+  fetchPackageReport: vi.fn(),
+  buildDownloadableImportReport: vi.fn((r: unknown) => r),
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
+  toastWarning: vi.fn(),
+}));
+
+vi.mock('@/services/lcaReleases/finalResults', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/services/lcaReleases/finalResults')>();
+  return {
+    ...actual,
+    queryFinalResult: (...args: unknown[]) => mocks.queryFinalResult(...args),
+    sourceFinalResults: (...args: unknown[]) => mocks.sourceFinalResults(...args),
+    currentFinalPublication: (...args: unknown[]) => mocks.currentFinalPublication(...args),
+    finalPublicationHistory: (...args: unknown[]) => mocks.finalPublicationHistory(...args),
+    finalResultDownload: (...args: unknown[]) => mocks.finalResultDownload(...args),
+  };
+});
+
+vi.mock('@/services/lcaReleases/exportFinalResult', () => ({
+  exportFinalResultJson: (...args: unknown[]) => mocks.exportFinalResultJson(...args),
+}));
+
+vi.mock('@/services/lcaReleases', () => ({
+  getCurrentLcaRelease: (...args: unknown[]) => mocks.getCurrentLcaRelease(...args),
+  getLcaRelease: (...args: unknown[]) => mocks.getLcaRelease(...args),
+  getCurrentLcaReleaseForProcess: (...args: unknown[]) =>
+    mocks.getCurrentLcaReleaseForProcess(...args),
+  createLcaReleaseArtifactDownload: (...args: unknown[]) =>
+    mocks.createLcaReleaseArtifactDownload(...args),
+}));
+
+vi.mock('@/services/roles/api', () => ({
+  getSystemUserRoleApi: (...args: unknown[]) => mocks.getSystemUserRoleApi(...args),
+}));
+
+vi.mock('@/services/tidasPackage/taskCenter', () => ({
+  submitTidasPackageExportTask: (...args: unknown[]) => mocks.submitTidasPackageExportTask(...args),
+  submitTidasPackageImportTask: (...args: unknown[]) => mocks.submitTidasPackageImportTask(...args),
+  getTidasPackageTaskGeneration: () => mocks.getTidasPackageTaskGeneration(),
+  getTidasPackageTaskOwnerId: () => mocks.getTidasPackageTaskOwnerId(),
+}));
+
+vi.mock('@/services/general/api', () => ({
+  getTidasPackageJobApi: (...args: unknown[]) => mocks.getTidasPackageJobApi(...args),
+  fetchPackageReport: (...args: unknown[]) => mocks.fetchPackageReport(...args),
+}));
+
+vi.mock('@/components/ImportTidasPackage/reportContent', () => ({
+  buildDownloadableImportReport: (report: any) => mocks.buildDownloadableImportReport(report),
+}));
+
+vi.mock('sonner', () => ({
+  toast: {
+    success: (...args: unknown[]) => mocks.toastSuccess(...args),
+    error: (...args: unknown[]) => mocks.toastError(...args),
+    warning: (...args: unknown[]) => mocks.toastWarning(...args),
+  },
+}));
+
+import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import {
+  DataTransferPage,
+  TidasImportPanel,
+  TidasImportReportButton,
+} from '@/features/display/DataTransferPage';
+import {
+  datasetForRole,
+  FinalSourceResults,
+  LcaReleaseReadPanel,
+  PublishedResultsPage,
+  releaseArtifactFilename,
+  releaseProfileLabel,
+} from '@/features/display/PublishedResultsPage';
+
+const sampleOverview = {
+  publicationId: 'pub-1',
+  releaseVersion: '2026.05',
+  runtimeRevision: 'rev-1',
+  data: {
+    lciaAvailable: true,
+    result: {
+      relationKind: 'derived',
+      quantitativeReference: {
+        value: 1,
+        flowName: 'Electricity',
+        flowVersion: '01.00.000',
+        unit: {
+          name: 'kWh',
+          flowPropertyId: 'fp-1',
+          flowPropertyVersion: '01.00.000',
+          unitGroupId: 'ug-1',
+          unitGroupVersion: '01.00.000',
+          internalId: '0',
+        },
+      },
+    },
+  },
+};
+
+const sampleLcia = {
+  publicationId: 'pub-1',
+  releaseVersion: '2026.05',
+  runtimeRevision: 'rev-1',
+  data: {
+    impacts: [
+      {
+        method: { id: 'm-1', version: '01.00.000', name: 'Climate change', unit: 'kg CO2 eq' },
+        amount: 0.72,
+      },
+    ],
+  },
+};
+
+const sampleLciPage1 = {
+  publicationId: 'pub-1',
+  releaseVersion: '2026.05',
+  runtimeRevision: 'rev-1',
+  data: {
+    items: [
+      {
+        name: 'Carbon dioxide',
+        amount: 0.5,
+        key: {
+          flowVersion: '01.00.000',
+          direction: 'Output',
+          location: 'CN',
+          functionType: 'Elementary',
+          unit: {
+            name: 'kg',
+            flowPropertyId: 'fp-2',
+            flowPropertyVersion: '01.00.000',
+            unitGroupId: 'ug-2',
+            unitGroupVersion: '01.00.000',
+            internalId: '0',
+          },
+        },
+      },
+      {
+        name: 'Coal input',
+        amount: 0.2,
+        key: {
+          flowVersion: '01.00.000',
+          direction: 'Input',
+          unit: {
+            name: 'kg',
+            flowPropertyId: 'fp-2',
+            flowPropertyVersion: '01.00.000',
+            unitGroupId: 'ug-2',
+            unitGroupVersion: '01.00.000',
+            internalId: '0',
+          },
+        },
+      },
+    ],
+    nextCursor: 'cursor-2',
+  },
+};
+
+const sampleLciPage2 = {
+  publicationId: 'pub-1',
+  releaseVersion: '2026.05',
+  runtimeRevision: 'rev-1',
+  data: {
+    items: [],
+    nextCursor: null,
+  },
+};
+
+const sampleReleaseProjection = {
+  releaseRunId: 'run-1',
+  releaseVersion: '2026.05',
+  status: 'published',
+  readbackVerifiedAt: '2026-05-01T00:00:00Z',
+  releaseManifestHash: 'sha-manifest',
+  artifactSetHash: 'sha-artifacts',
+  blockers: ['check-x'],
+  datasetCounts: { unit_process: 10 },
+  datasets: [
+    { role: 'unit_process', uuid: 'u-1', version: '01.00.000' },
+    { role: 'lifecycle_model', uuid: 'm-1', version: '01.00.000' },
+  ],
+  validation: { schema: 'passed', completeness: 'warning', extra: undefined },
+  artifacts: [
+    {
+      artifactId: 'art-1',
+      profileId: 'unit-process-full-closure.v1',
+      format: 'tidas',
+      byteSize: 2 * 1024 * 1024,
+      sha256: 'abc123',
+    },
+    {
+      artifactId: 'art-2',
+      profileId: 'standalone-lifecyclemodel-result-full-closure.v1',
+      format: 'ilcd',
+      byteSize: 1024 * 1024,
+      sha256: 'def456',
+    },
+  ],
+};
+
+describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel & DataTransferPage', () => {
+  const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getTidasPackageTaskGeneration.mockReturnValue(1);
+    mocks.getTidasPackageTaskOwnerId.mockReturnValue('owner-1');
+    mocks.queryFinalResult.mockImplementation((_id, q) => {
+      if (q.kind === 'overview')
+        return Promise.resolve({ status: 'ready', result: sampleOverview });
+      if (q.kind === 'lcia') return Promise.resolve({ status: 'ready', result: sampleLcia });
+      return Promise.resolve({
+        status: 'ready',
+        result: q.cursor ? sampleLciPage2 : sampleLciPage1,
+      });
+    });
+    mocks.sourceFinalResults.mockResolvedValue({
+      status: 'ready',
+      page: {
+        publication: { publicationId: 'pub-1', format: 'final-v2' },
+        results: [
+          { uuid: 'r-1', version: '01.00.000' },
+          { uuid: 'r-2', version: '01.00.000' },
+        ],
+        nextResultKey: 'after-2',
+      },
+    });
+    mocks.exportFinalResultJson.mockImplementation(async (_ov, _sig, _src, onProgress) => {
+      onProgress?.(1, 2);
+    });
+    mocks.getCurrentLcaRelease.mockResolvedValue({ data: sampleReleaseProjection, error: null });
+    mocks.getLcaRelease.mockResolvedValue({ data: sampleReleaseProjection, error: null });
+    mocks.getCurrentLcaReleaseForProcess.mockResolvedValue({
+      data: sampleReleaseProjection,
+      error: null,
+    });
+    mocks.createLcaReleaseArtifactDownload.mockResolvedValue({
+      data: { signedDownloadUrl: 'https://example.com/a.zip' },
+      error: null,
+    });
+    mocks.getSystemUserRoleApi.mockResolvedValue({ user_id: 'u-1', role: 'admin' });
+    mocks.currentFinalPublication.mockResolvedValue({
+      status: 'ready',
+      publication: { publicationId: 'pub-1', releaseVersion: '2026.05' },
+    });
+    mocks.finalPublicationHistory.mockResolvedValue({
+      status: 'ready',
+      page: {
+        publications: [
+          {
+            publicationId: 'pub-0',
+            releaseVersion: '2026.04',
+            publishedAt: '2026-04-01T00:00:00Z',
+            formats: ['tidas'],
+          },
+          {
+            publicationId: 'pub-empty',
+            releaseVersion: '2026.03',
+            publishedAt: '2026-03-01T00:00:00Z',
+            formats: [],
+          },
+        ],
+        nextCursor: { publishedAt: '2026-03-01T00:00:00Z', publicationId: 'pub-empty' },
+      },
+    });
+    mocks.finalResultDownload.mockResolvedValue({
+      status: 'ready',
+      download: { url: 'https://example.com/archive.7z', file: { name: 'archive.7z' } },
+    });
+    mocks.getTidasPackageJobApi.mockResolvedValue({
+      data: {
+        ok: true,
+        artifacts_by_kind: {
+          import_report: { signed_download_url: 'https://example.com/report.json' },
+        },
+      },
+      error: null,
+    });
+    mocks.fetchPackageReport.mockResolvedValue({ ok: true });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('covers helper utilities and PublishedResultsPage (invalid link, LCIA, LCI search/paging, popover, export, errors, preparing)', async () => {
+    expect(releaseProfileLabel('unit-process-full-closure.v1')).toBe('Unit Process');
+    expect(releaseProfileLabel('standalone-lifecyclemodel-result-full-closure.v1')).toBe(
+      'LifecycleModel + Result',
+    );
+    expect(releaseProfileLabel('custom')).toBe('custom');
+    expect(
+      releaseArtifactFilename('2026.05', {
+        profileId: 'unit-process-full-closure.v1',
+        format: 'tidas',
+      }),
+    ).toContain('unit-process.tidas.zip');
+    expect(releaseArtifactFilename('2026.05', { profileId: 'other', format: 'ilcd' })).toContain(
+      'model-result.ilcd.zip',
+    );
+    expect(datasetForRole(undefined, 'unit_process')).toBeUndefined();
+
+    const user = userEvent.setup();
+
+    // Invalid link
+    const invalidView = render(
+      <AppIntlProvider>
+        <MemoryRouter initialEntries={['/published-results']}>
+          <Routes>
+            <Route path='/published-results' element={<PublishedResultsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AppIntlProvider>,
+    );
+    expect(screen.getByText('This result link is incomplete or invalid.')).toBeInTheDocument();
+    invalidView.unmount();
+
+    // Valid link
+    const validView = render(
+      <AppIntlProvider>
+        <MemoryRouter
+          initialEntries={[
+            '/published-results?resultId=11111111-1111-4111-8111-111111111111&resultVersion=01.00.000&publicationId=22222222-2222-4222-8222-222222222222',
+          ]}
+        >
+          <Routes>
+            <Route path='/published-results' element={<PublishedResultsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AppIntlProvider>,
+    );
+
+    expect(await screen.findByText('Climate change')).toBeInTheDocument();
+
+    // Open Result information popover
+    await user.click(screen.getByLabelText('Result information'));
+    expect(await screen.findByText('Derived result')).toBeInTheDocument();
+
+    // Export JSON success then error
+    await user.click(screen.getByLabelText('Export current calculation result as JSON'));
+    await waitFor(() => expect(mocks.exportFinalResultJson).toHaveBeenCalledTimes(1));
+
+    mocks.exportFinalResultJson.mockRejectedValueOnce(new Error('export fail'));
+    await user.click(screen.getByLabelText('Export current calculation result as JSON'));
+    expect(
+      await screen.findByText('The complete result could not be exported. Please retry.'),
+    ).toBeInTheDocument();
+
+    // Switch to LCI tab -> search (Enter + button) -> paginate next & prev & revisit cached cursor
+    await user.click(screen.getByRole('tab', { name: /LCI results/i }));
+    expect(await screen.findByText('Carbon dioxide')).toBeInTheDocument();
+    expect(screen.getByText('Coal input')).toBeInTheDocument();
+
+    const searchBox = screen.getByLabelText('Search inventory');
+    fireEvent.change(searchBox, { target: { value: 'CO2' } });
+    fireEvent.keyDown(searchBox, { key: 'Enter' });
+    await user.click(screen.getByRole('button', { name: 'Search inventory' }));
+
+    // Next page -> Previous page -> Next page (uses cached cursor)
+    await user.click(screen.getByLabelText('Next page'));
+    await waitFor(() => expect(screen.getByText('2')).toBeInTheDocument());
+    await user.click(screen.getByLabelText('Previous page'));
+    await waitFor(() => expect(screen.getByText('1')).toBeInTheDocument());
+    await user.click(screen.getByLabelText('Next page'));
+    await waitFor(() => expect(screen.getByText('2')).toBeInTheDocument());
+
+    // Restart button
+    await user.click(screen.getByLabelText('Refresh results'));
+    expect(await screen.findByText('Climate change')).toBeInTheDocument();
+    validView.unmount();
+
+    // Direct relation + lciaAvailable: false + status branches (preparing + timer retry, changed, unavailable, error)
+    const realSetTimeout = globalThis.setTimeout;
+    let capturedPoll: (() => void) | undefined;
+    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
+      fn: any,
+      ms?: number,
+      ...args: any[]
+    ) => {
+      if (ms === 2000) {
+        capturedPoll = fn;
+        return 999 as any;
+      }
+      return realSetTimeout(fn, ms, ...args);
+    }) as any);
+    mocks.queryFinalResult.mockResolvedValueOnce({
+      status: 'preparing',
+      pins: { publicationId: 'pub-1' },
+    });
+    const prepView = render(
+      <AppIntlProvider>
+        <MemoryRouter
+          initialEntries={[
+            '/published-results?resultId=11111111-1111-4111-8111-111111111111&resultVersion=01.00.000&publicationId=22222222-2222-4222-8222-222222222222',
+          ]}
+        >
+          <Routes>
+            <Route path='/published-results' element={<PublishedResultsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AppIntlProvider>,
+    );
+    expect(
+      await screen.findByText('Preparing published results. Please retry shortly.'),
+    ).toBeInTheDocument();
+    // Execute scheduled poll callback once
+    mocks.queryFinalResult.mockResolvedValueOnce({ status: 'changed' });
+    capturedPoll?.();
+    setTimeoutSpy.mockRestore();
+    expect(
+      await screen.findByText(
+        'The publication or result reader changed. Reload the result selection.',
+      ),
+    ).toBeInTheDocument();
+    mocks.queryFinalResult.mockRejectedValueOnce(new Error('boom'));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(
+      await screen.findByText('Published results could not be loaded. Please retry.'),
+    ).toBeInTheDocument();
+
+    // No LCIA fallback + direct relation
+    mocks.queryFinalResult
+      .mockResolvedValueOnce({
+        status: 'ready',
+        result: {
+          ...sampleOverview,
+          data: {
+            lciaAvailable: false,
+            result: { relationKind: 'direct' },
+          },
+        },
+      })
+      .mockResolvedValueOnce({ status: 'ready', result: sampleLciPage1 });
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('This result has no LCIA data.')).toBeInTheDocument();
+    await user.click(screen.getByLabelText('Result information'));
+    expect(await screen.findByText('Direct result')).toBeInTheDocument();
+    prepView.unmount();
+  });
+
+  it('covers FinalSourceResults multi-result selection, pagination, legacy, unavailable, and errors', async () => {
+    const user = userEvent.setup();
+
+    const view1 = render(
+      <AppIntlProvider>
+        <FinalSourceResults id='src-1' version='01.00.000' />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('Climate change')).toBeInTheDocument();
+
+    // Load more results appends to page
+    mocks.sourceFinalResults.mockResolvedValueOnce({
+      status: 'ready',
+      page: {
+        publication: { publicationId: 'pub-1', format: 'final-v2' },
+        results: [{ uuid: 'r-3', version: '01.00.000' }],
+        nextResultKey: null,
+      },
+    });
+    await user.click(screen.getByRole('button', { name: /Load more results/i }));
+    await waitFor(() => expect(mocks.sourceFinalResults).toHaveBeenCalledTimes(2));
+    view1.unmount();
+
+    // Single result without nextResultKey hides selector bar
+    mocks.sourceFinalResults.mockResolvedValueOnce({
+      status: 'ready',
+      page: {
+        publication: { publicationId: 'pub-1', format: 'final-v2' },
+        results: [{ uuid: 'r-only', version: '01.00.000' }],
+        nextResultKey: null,
+      },
+    });
+    const viewSingle = render(
+      <AppIntlProvider>
+        <FinalSourceResults id='src-1' version='01.00.000' />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('Climate change')).toBeInTheDocument();
+    viewSingle.unmount();
+
+    // Legacy publication with and without legacy renderer
+    mocks.sourceFinalResults.mockResolvedValueOnce({
+      status: 'ready',
+      page: {
+        publication: { publicationId: 'pub-legacy', format: 'legacy-four-zip.v1' },
+        results: [],
+      },
+    });
+    const viewLegacy = render(
+      <AppIntlProvider>
+        <FinalSourceResults
+          id='src-1'
+          version='01.00.000'
+          legacy={(pubId) => <div>Legacy:{pubId}</div>}
+        />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('Legacy:pub-legacy')).toBeInTheDocument();
+    viewLegacy.unmount();
+
+    mocks.sourceFinalResults.mockResolvedValueOnce({
+      status: 'ready',
+      page: {
+        publication: { publicationId: 'pub-legacy', format: 'legacy-four-zip.v1' },
+        results: [],
+      },
+    });
+    const viewLegacyNoProp = render(
+      <AppIntlProvider>
+        <FinalSourceResults id='src-1' version='01.00.000' />
+      </AppIntlProvider>,
+    );
+    expect(
+      await screen.findByText('No published results are available for this exact version.'),
+    ).toBeInTheDocument();
+    viewLegacyNoProp.unmount();
+
+    // Empty results -> unavailable, status !== ready -> error, rejected promise -> error
+    mocks.sourceFinalResults.mockResolvedValueOnce({
+      status: 'ready',
+      page: { publication: { publicationId: 'pub-1', format: 'final-v2' }, results: [] },
+    });
+    const viewEmpty = render(
+      <AppIntlProvider>
+        <FinalSourceResults id='src-1' version='01.00.000' />
+      </AppIntlProvider>,
+    );
+    expect(
+      await screen.findByText('No published results are available for this exact version.'),
+    ).toBeInTheDocument();
+    mocks.sourceFinalResults.mockResolvedValueOnce({ status: 'unavailable' });
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(
+      await screen.findByText('No published results are available for this exact version.'),
+    ).toBeInTheDocument();
+    mocks.sourceFinalResults.mockRejectedValueOnce(new Error('net'));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(
+      await screen.findByText('Published results could not be loaded. Please retry.'),
+    ).toBeInTheDocument();
+    viewEmpty.unmount();
+  });
+
+  it('covers LcaReleaseReadPanel global, process, releaseRunId, compact, error/empty, and artifact downloads', async () => {
+    const user = userEvent.setup();
+
+    // Global release
+    const globalView = render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('Model / Result Release')).toBeInTheDocument();
+    expect(screen.getByText('unit_process: 10')).toBeInTheDocument();
+    expect(screen.getByText('Verified')).toBeInTheDocument();
+    expect(screen.getByText(/Blockers: check-x/)).toBeInTheDocument();
+
+    // Download artifact success & error (with and without message)
+    await user.click(screen.getAllByRole('button', { name: /Download ZIP/i })[0]);
+    await waitFor(() => expect(clickSpy).toHaveBeenCalled());
+
+    mocks.createLcaReleaseArtifactDownload.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'Link expired' },
+    });
+    await user.click(screen.getAllByRole('button', { name: /Download ZIP/i })[0]);
+    expect(await screen.findByText('Link expired')).toBeInTheDocument();
+
+    mocks.createLcaReleaseArtifactDownload.mockResolvedValueOnce({ data: {}, error: null });
+    await user.click(screen.getAllByRole('button', { name: /Download ZIP/i })[1]);
+    expect(
+      await screen.findByText('The secure download link could not be refreshed. Please retry.'),
+    ).toBeInTheDocument();
+
+    // Refresh
+    await user.click(screen.getByRole('button', { name: /Refresh/i }));
+    globalView.unmount();
+
+    // Non-compact with null releaseManifestHash & undefined datasetCounts
+    mocks.getCurrentLcaRelease.mockResolvedValueOnce({
+      data: {
+        ...sampleReleaseProjection,
+        releaseManifestHash: null,
+        datasetCounts: undefined,
+      },
+      error: null,
+    });
+    const nullMetaView = render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('Model / Result Release')).toBeInTheDocument();
+    nullMetaView.unmount();
+
+    // Process release (compact + pending readback + null manifestHash)
+    mocks.getCurrentLcaReleaseForProcess.mockResolvedValueOnce({
+      data: {
+        ...sampleReleaseProjection,
+        readbackVerifiedAt: null,
+        releaseManifestHash: null,
+        blockers: [],
+      },
+      error: null,
+    });
+    const procView = render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel processId='p-1' processVersion='01.00.000' compact />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('Process release')).toBeInTheDocument();
+    expect(screen.getByText('Pending')).toBeInTheDocument();
+    procView.unmount();
+
+    // releaseRunId -> publication_not_found empty state -> retry -> generic error
+    mocks.getLcaRelease.mockResolvedValueOnce({
+      data: null,
+      error: { code: 'publication_not_found', message: 'not found' },
+    });
+    const runView = render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel releaseRunId='run-x' />
+      </AppIntlProvider>,
+    );
+    expect(
+      await screen.findByText(/No canonical Model \/ Result Release is available/i),
+    ).toBeInTheDocument();
+    mocks.getLcaRelease.mockResolvedValueOnce({ data: null, error: null });
+    await user.click(screen.getByRole('button', { name: /Retry/i }));
+    expect(await screen.findByText('Release metadata is unavailable.')).toBeInTheDocument();
+    runView.unmount();
+  });
+
+  it('covers DataTransferPage, TidasImportPanel, PublicationHistoryPanel, and TidasImportReportButton', async () => {
+    const user = userEvent.setup();
+    const createUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:report');
+    const revokeUrlSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+
+    render(
+      <AppIntlProvider>
+        <DataTransferPage />
+      </AppIntlProvider>,
+    );
+
+    expect(await screen.findByText('2026.05')).toBeInTheDocument();
+    expect(screen.getByText('Public datasets')).toBeInTheDocument();
+
+    // Export current_user & open_data (success + thrown error)
+    const exportBtns = screen.getAllByRole('button', { name: /Export TIDAS ZIP/i });
+    await user.click(exportBtns[0]);
+    expect(mocks.submitTidasPackageExportTask).toHaveBeenCalledWith({ scope: 'current_user' });
+    await user.click(exportBtns[1]);
+    expect(mocks.submitTidasPackageExportTask).toHaveBeenCalledWith({ scope: 'open_data' });
+
+    mocks.submitTidasPackageExportTask.mockImplementationOnce(() => {
+      throw new Error('fail');
+    });
+    await user.click(exportBtns[0]);
+    expect(mocks.toastError).toHaveBeenCalledWith('Could not read or download. Please retry.');
+
+    // Current release archive download (success + unavailable error)
+    await user.click(screen.getByRole('button', { name: /TIDAS 7z/i }));
+    await waitFor(() => expect(clickSpy).toHaveBeenCalled());
+
+    mocks.finalResultDownload.mockResolvedValueOnce({ status: 'unavailable' });
+    await user.click(screen.getByRole('button', { name: /ILCD 7z/i }));
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith('Could not read or download. Please retry.'),
+    );
+
+    // Expand Previous releases -> Load more (deduplicating) -> error + retry -> empty
+    await user.click(screen.getByRole('button', { name: /Previous releases/i }));
+    expect(await screen.findByText('2026.04')).toBeInTheDocument();
+    expect(screen.getByText('No download available')).toBeInTheDocument();
+
+    const historyDownloadBtns = screen.getAllByRole('button', { name: /TIDAS 7z/i });
+    await user.click(historyDownloadBtns[historyDownloadBtns.length - 1]);
+
+    mocks.finalPublicationHistory.mockResolvedValueOnce({
+      status: 'ready',
+      page: {
+        publications: [
+          {
+            publicationId: 'pub-0',
+            releaseVersion: '2026.04',
+            publishedAt: '2026-04-01T00:00:00Z',
+            formats: ['tidas'],
+          },
+          {
+            publicationId: 'pub-older',
+            releaseVersion: '2026.02',
+            publishedAt: '2026-02-01T00:00:00Z',
+            formats: ['ilcd'],
+          },
+        ],
+        nextCursor: null,
+      },
+    });
+    await user.click(screen.getByRole('button', { name: /Load more/i }));
+    expect(await screen.findByText('2026.02')).toBeInTheDocument();
+
+    // Refresh release -> null release, then rejected release + rejected role
+    mocks.currentFinalPublication.mockResolvedValueOnce({ status: 'ready', publication: null });
+    mocks.finalPublicationHistory.mockResolvedValueOnce({ status: 'error' });
+    await user.click(screen.getByLabelText('Refresh release'));
+    expect(
+      await screen.findByText('No published result library is available.'),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Could not load previous releases')).toBeInTheDocument();
+    mocks.finalPublicationHistory.mockResolvedValueOnce({
+      status: 'ready',
+      page: { publications: [], nextCursor: null },
+    });
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('No previous releases')).toBeInTheDocument();
+
+    mocks.currentFinalPublication.mockResolvedValueOnce({ status: 'error' });
+    mocks.getSystemUserRoleApi.mockResolvedValueOnce({ user_id: 'u-1', role: 'owner' });
+    await user.click(screen.getByLabelText('Refresh release'));
+    expect(
+      await screen.findByText('Could not read or download. Please retry.'),
+    ).toBeInTheDocument();
+
+    mocks.currentFinalPublication.mockRejectedValueOnce(new Error('net'));
+    mocks.getSystemUserRoleApi.mockRejectedValueOnce(new Error('role err'));
+    await user.click(screen.getByLabelText('Refresh release'));
+    expect(
+      await screen.findByText('Could not read or download. Please retry.'),
+    ).toBeInTheDocument();
+
+    // Switch to Import tab
+    await user.click(screen.getByRole('tab', { name: /^Import$/i }));
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+    // Empty file change ignored
+    fireEvent.change(fileInput, { target: { files: [] } });
+    // Non-zip rejected
+    fireEvent.change(fileInput, {
+      target: { files: [new File(['x'], 'bad.txt', { type: 'text/plain' })] },
+    });
+    expect(mocks.toastError).toHaveBeenCalledWith('Only ZIP packages are supported');
+
+    // Drag-and-drop zip, remove, re-select via button, fail import, stale generation, succeed import
+    const dropZone = screen.getByText(/Click or drag a ZIP package/i).parentElement!;
+    fireEvent.dragOver(dropZone);
+    const zipFile = new File(['zip'], 'pkg.zip', { type: 'application/zip' });
+    fireEvent.drop(dropZone, { dataTransfer: { files: [zipFile] } });
+    expect(screen.getByText('pkg.zip')).toBeInTheDocument();
+    await user.click(screen.getByLabelText('Delete'));
+    expect(screen.queryByText('pkg.zip')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Upload/i }));
+    fireEvent.change(fileInput, { target: { files: [zipFile] } });
+
+    mocks.submitTidasPackageImportTask.mockRejectedValueOnce(new Error('imp fail'));
+    await user.click(screen.getByRole('button', { name: /^Import$/i }));
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith('Failed to import TIDAS package'),
+    );
+
+    // Stale generation skips toast on resolve & reject
+    mocks.submitTidasPackageImportTask.mockImplementationOnce(async () => {
+      mocks.getTidasPackageTaskGeneration.mockReturnValueOnce(2);
+    });
+    await user.click(screen.getByRole('button', { name: /^Import$/i }));
+    mocks.submitTidasPackageImportTask.mockImplementationOnce(async () => {
+      mocks.getTidasPackageTaskGeneration.mockReturnValueOnce(3);
+      throw new Error('stale');
+    });
+    await user.click(screen.getByRole('button', { name: /^Import$/i }));
+
+    mocks.submitTidasPackageImportTask.mockResolvedValueOnce(undefined);
+    await user.click(screen.getByRole('button', { name: /^Import$/i }));
+    await waitFor(() =>
+      expect(mocks.toastSuccess).toHaveBeenCalledWith(
+        'Import submitted. View progress and results in Task Center.',
+      ),
+    );
+
+    // TidasImportReportButton: success, missing artifact warning, unmount mid-flight
+    const reportView = render(
+      <AppIntlProvider>
+        <TidasImportReportButton jobId='job/1' />
+      </AppIntlProvider>,
+    );
+    await user.click(screen.getByLabelText('Download report'));
+    await waitFor(() => expect(createUrlSpy).toHaveBeenCalled());
+    expect(revokeUrlSpy).toHaveBeenCalled();
+
+    mocks.getTidasPackageJobApi.mockResolvedValueOnce({ data: { ok: false }, error: null });
+    await user.click(screen.getByLabelText('Download report'));
+    await waitFor(() =>
+      expect(mocks.toastWarning).toHaveBeenCalledWith(
+        'Unable to load the latest result. This does not mean the import failed.',
+      ),
+    );
+    reportView.unmount();
+
+    // Direct TidasImportPanel smoke
+    const panelView = render(
+      <AppIntlProvider>
+        <TidasImportPanel onImported={vi.fn()} />
+      </AppIntlProvider>,
+    );
+    panelView.unmount();
+
+    createUrlSpy.mockRestore();
+    revokeUrlSpy.mockRestore();
+  });
+});

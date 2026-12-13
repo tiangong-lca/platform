@@ -18,9 +18,9 @@ checkPaths:
   - docs/agents/data_audit_instruction.md
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 731576f709b304213b717d0fcca1d9aed2d9cfa1
-lastReviewedNote: 'Platform #1647 follow-up: Covered legacy result membership, metadata dirty state, final save/review checks, stale sessions and presentation-only highlight changes.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed seven-type Review submission, reviewer assignment, approval/rejection dialogs, and quality diagnostic UI parity in src/features/review/**; backend review semantics remain unchanged.'
 ---
 
 # Audit Status Reference

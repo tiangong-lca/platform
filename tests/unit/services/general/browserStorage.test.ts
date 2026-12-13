@@ -1,7 +1,7 @@
 import { readBrowserStorage, writeBrowserStorage } from '@/services/general/browserStorage';
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
   window.localStorage.clear();
 });
 
@@ -12,10 +12,10 @@ it('reads and writes available browser preferences', () => {
 });
 
 it('tolerates denied reads and writes', () => {
-  jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
     throw new DOMException('Storage denied', 'SecurityError');
   });
-  jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new DOMException('Storage denied', 'SecurityError');
   });
   expect(readBrowserStorage('preference')).toBeNull();

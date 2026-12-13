@@ -18,7 +18,7 @@ const { createProcess } = installedRequire(
 );
 const { ProcessSchema, LifeCycleModelSchema } = installedRequire('@tiangong-lca/tidas-sdk/schemas');
 it('persists independent providers, reuses identities and recalculates the standard graph without double allocation', () => {
-  expect(jest.isMockFunction(createProcess)).toBe(false);
+  expect(vi.isMockFunction(createProcess)).toBe(false);
   expect(createProcess({}, { mode: 'strict' }).validateEnhanced().success).toBe(false);
   const { original, model, payload } = productDemandFixture();
   const outcome = runMatrixCalculation({ type: 'calculate', runId: 'persist', payload });

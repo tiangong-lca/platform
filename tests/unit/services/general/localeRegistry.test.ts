@@ -131,6 +131,8 @@ describe('localeRegistry', () => {
   );
 
   it('does not invent a TIDAS fallback target for unsupported locales', () => {
+    expect(getLocaleFallbackDefinition('es-ES', 'documentationLocale')).toBeUndefined();
+    expect(hasLocaleFallback('es-ES', 'documentationLocale')).toBe(false);
     expect(getWelcomeTidasFallbackDefinition('es-ES', 'imageLocale')).toBeUndefined();
     expect(hasWelcomeTidasFallback('es-ES', 'documentationLocale')).toBe(false);
   });

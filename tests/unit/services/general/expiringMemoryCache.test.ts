@@ -2,11 +2,11 @@ import { ExpiringMemoryCache } from '@/services/general/expiringMemoryCache';
 
 describe('ExpiringMemoryCache', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('creates composite keys and returns cached entries before they expire', () => {
-    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1_000);
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(1_000);
     const cache = new ExpiringMemoryCache(500);
 
     expect(cache.createKey('prefix', 'en', 1, true, null, undefined)).toBe('prefix:en:1:true::');
@@ -18,7 +18,7 @@ describe('ExpiringMemoryCache', () => {
   });
 
   it('evicts expired entries on read', () => {
-    const nowSpy = jest.spyOn(Date, 'now');
+    const nowSpy = vi.spyOn(Date, 'now');
     nowSpy.mockReturnValue(2_000);
 
     const cache = new ExpiringMemoryCache(100);

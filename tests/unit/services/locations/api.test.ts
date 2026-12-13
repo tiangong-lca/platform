@@ -3,11 +3,11 @@
  * Path: src/services/locations/api.ts
  */
 
-const mockGetCachedOrFetchLocationFileData = jest.fn();
-const mockResolveReferenceResource = jest.fn();
+const mockGetCachedOrFetchLocationFileData = vi.fn();
+const mockResolveReferenceResource = vi.fn();
 
-jest.mock('@/services/locations/util', () => {
-  const actual = jest.requireActual('@/services/locations/util');
+vi.mock('@/services/locations/util', async () => {
+  const actual = await vi.importActual('@/services/locations/util');
   return {
     __esModule: true,
     ...actual,
@@ -16,8 +16,8 @@ jest.mock('@/services/locations/util', () => {
   };
 });
 
-jest.mock('@/services/referenceResources/resolver', () => {
-  const actual = jest.requireActual('@/services/referenceResources/resolver');
+vi.mock('@/services/referenceResources/resolver', async () => {
+  const actual = await vi.importActual('@/services/referenceResources/resolver');
   return {
     __esModule: true,
     ...actual,
@@ -39,19 +39,19 @@ const LOCATION_ZH_FILE = locationResource.runtimeAssets.zh!.fileName;
 const LOCATION_ZH_STEM = LOCATION_ZH_FILE.replace(/\.min\.json\.gz$/u, '');
 
 describe('Locations API (src/services/locations/api.ts)', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    const actual = jest.requireActual('@/services/referenceResources/resolver');
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    const actual = await vi.importActual<any>('@/services/referenceResources/resolver');
     mockResolveReferenceResource.mockReset();
     mockResolveReferenceResource.mockImplementation(actual.resolveReferenceResource);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('rejects location reads when localization is explicitly missing', async () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     mockResolveReferenceResource.mockReturnValue({
       status: 'missing',
       resourceId: 'ilcd-locations',
@@ -228,7 +228,7 @@ describe('Locations API (src/services/locations/api.ts)', () => {
   });
 
   it('returns a failure payload when loading all locations throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetCachedOrFetchLocationFileData.mockResolvedValue(null);
 
     const result = await getILCDLocationAll('en');
@@ -257,7 +257,7 @@ describe('Locations API (src/services/locations/api.ts)', () => {
   });
 
   it('returns a failure payload when getILCDLocationByValues cannot load entries', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockGetCachedOrFetchLocationFileData.mockRejectedValueOnce(new Error('location load failed'));
 
     const result = await getILCDLocationByValues('en', ['US']);

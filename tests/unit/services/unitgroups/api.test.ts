@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 /**
  * Tests for unit group service API functions
  * Path: src/services/unitgroups/api.ts
@@ -17,26 +18,26 @@ import {
   updateUnitGroup,
 } from '@/services/unitgroups/api';
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
-  createUnitGroup: jest.fn().mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+  createUnitGroup: vi.fn().mockReturnValue({
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   }),
 }));
 
-jest.mock('@/services/unitgroups/util', () => ({
-  genUnitGroupJsonOrdered: jest.fn(),
+vi.mock('@/services/unitgroups/util', () => ({
+  genUnitGroupJsonOrdered: vi.fn(),
 }));
 
-const { genUnitGroupJsonOrdered: mockGenUnitGroupJsonOrdered } = jest.requireMock(
+const { genUnitGroupJsonOrdered: mockGenUnitGroupJsonOrdered } = await vi.importMock<any>(
   '@/services/unitgroups/util',
 );
 
-jest.mock('@/services/general/util', () => ({
-  classificationToString: jest.fn(),
-  genLocalizedClassification: jest.fn(),
-  getLangText: jest.fn(),
-  jsonToList: jest.fn(),
+vi.mock('@/services/general/util', () => ({
+  classificationToString: vi.fn(),
+  genLocalizedClassification: vi.fn(),
+  getLangText: vi.fn(),
+  jsonToList: vi.fn(),
 }));
 
 const {
@@ -44,29 +45,29 @@ const {
   genLocalizedClassification: mockGenLocalizedClassification,
   getLangText: mockGetLangText,
   jsonToList: mockJsonToList,
-} = jest.requireMock('@/services/general/util');
+} = await vi.importMock<any>('@/services/general/util');
 
-jest.mock('@/services/classifications/cache', () => ({
-  getCachedClassificationData: jest.fn(),
+vi.mock('@/services/classifications/cache', () => ({
+  getCachedClassificationData: vi.fn(),
   ilcdCache: {
-    get: jest.fn(),
-    set: jest.fn(),
-    clear: jest.fn(),
+    get: vi.fn(),
+    set: vi.fn(),
+    clear: vi.fn(),
   },
 }));
 
-const { getCachedClassificationData: mockGetCachedClassificationData } = jest.requireMock(
+const { getCachedClassificationData: mockGetCachedClassificationData } = await vi.importMock<any>(
   '@/services/classifications/cache',
 );
 
-jest.mock('@/services/general/api', () => ({
-  attachLangNormalizationMetadata: jest.fn(),
-  buildLangNormalizationMetadata: jest.fn(),
-  getDataDetail: jest.fn(),
-  getTeamIdByUserId: jest.fn(),
-  invokeDatasetCommand: jest.fn(),
-  invokeDatasetCreateVersion: jest.fn(),
-  normalizeLangPayloadForSave: jest.fn(),
+vi.mock('@/services/general/api', () => ({
+  attachLangNormalizationMetadata: vi.fn(),
+  buildLangNormalizationMetadata: vi.fn(),
+  getDataDetail: vi.fn(),
+  getTeamIdByUserId: vi.fn(),
+  invokeDatasetCommand: vi.fn(),
+  invokeDatasetCreateVersion: vi.fn(),
+  normalizeLangPayloadForSave: vi.fn(),
 }));
 
 const {
@@ -77,7 +78,7 @@ const {
   invokeDatasetCommand: mockInvokeDatasetCommand,
   invokeDatasetCreateVersion: mockInvokeDatasetCreateVersion,
   normalizeLangPayloadForSave: mockNormalizeLangPayloadForSave,
-} = jest.requireMock('@/services/general/api');
+} = await vi.importMock<any>('@/services/general/api');
 
 class MockQuery<T = any> {
   public calls = {
@@ -149,32 +150,33 @@ class MockQuery<T = any> {
   }
 }
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
-    from: jest.fn(),
+    from: vi.fn(),
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
     functions: {
-      invoke: jest.fn(),
+      invoke: vi.fn(),
     },
-    rpc: jest.fn(),
+    rpc: vi.fn(),
   },
 }));
 
 const {
+  supabase,
   supabase: {
     from: mockFrom,
     auth: { getSession: mockAuthGetSession },
     functions: { invoke: mockFunctionsInvoke },
     rpc: mockRpc,
   },
-} = jest.requireMock('@/services/supabase');
+} = await vi.importMock<any>('@/services/supabase');
 
 const createQuery = <T>(result: T) => new MockQuery(result);
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 
   mockGenUnitGroupJsonOrdered.mockImplementation((id: string, data: any) => ({
     id,
@@ -848,7 +850,7 @@ describe('getUnitGroupTableAll', () => {
   });
 
   it('logs query errors and keeps transformed response', async () => {
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     mockRpc.mockResolvedValueOnce({
       data: [
         latestUnitGroupRow({
@@ -903,7 +905,7 @@ describe('getUnitGroupTableAll', () => {
   });
 
   it('falls back to id-only row when mapping throws', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockRpc.mockResolvedValueOnce({
       data: [
         latestUnitGroupRow({
@@ -930,7 +932,7 @@ describe('getUnitGroupTableAll', () => {
   });
 
   it('handles zh mapping exceptions by returning id-only rows', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockRpc.mockResolvedValueOnce({
       data: [
         latestUnitGroupRow({
@@ -1337,7 +1339,7 @@ describe('getUnitGroupTablePgroongaSearch', () => {
   });
 
   it('logs rpc error and returns raw payload when data is absent', async () => {
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     mockRpc.mockResolvedValueOnce({ data: null, error: { message: 'rpc failed' } } as any);
 
     const result = await getUnitGroupTablePgroongaSearch(
@@ -1421,7 +1423,7 @@ describe('getUnitGroupTablePgroongaSearch', () => {
   });
 
   it('returns id-only row when zh rpc mapping throws', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockGetCachedClassificationData.mockResolvedValueOnce([]);
     mockRpc.mockResolvedValueOnce({
       data: [
@@ -1458,7 +1460,7 @@ describe('getUnitGroupTablePgroongaSearch', () => {
   });
 
   it('returns id-only row when english rpc mapping throws', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockRpc.mockResolvedValueOnce({
       data: [
         {
@@ -1933,12 +1935,11 @@ describe('unitgroup server classification query contract', () => {
     datasetFilters: { datasetId: 'id-filter' },
   };
   const filters = { ...params.datasetFilters, classification: params.classification };
-  let rpc: jest.SpiedFunction<(...args: any[]) => any>;
-  let session: jest.SpiedFunction<(...args: any[]) => any>;
+  let rpc: MockInstance<(...args: any[]) => any>;
+  let session: MockInstance<(...args: any[]) => any>;
   beforeEach(() => {
-    const { supabase } = jest.requireMock('@/services/supabase');
-    rpc = jest.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
-    session = jest
+    rpc = vi.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
+    session = vi
       .spyOn(supabase.auth, 'getSession')
       .mockResolvedValue({ data: { session: { user: { id: 'actor' }, access_token: 'token' } } });
   });
@@ -1960,8 +1961,7 @@ describe('unitgroup server classification query contract', () => {
       ],
       error: null,
     });
-    const api = require('@/services/unitgroups/api');
-    const result = await api.getUnitGroupTableAll(
+    const result = await getUnitGroupTableAll(
       params,
       { modifiedAt: 'ascend' },
       'en',
@@ -1990,8 +1990,7 @@ describe('unitgroup server classification query contract', () => {
   });
 
   it('passes complete filters to lexical search and keeps page inputs', async () => {
-    const api = require('@/services/unitgroups/api');
-    await api.getUnitGroupTablePgroongaSearch(
+    await getUnitGroupTablePgroongaSearch(
       params,
       'en',
       'my',
@@ -2011,8 +2010,7 @@ describe('unitgroup server classification query contract', () => {
   });
 
   it('passes complete filters to UUID server pagination', async () => {
-    const api = require('@/services/unitgroups/api');
-    await api.getUnitGroupTableUuidMentionSearch(
+    await getUnitGroupTableUuidMentionSearch(
       params,
       'en',
       'my',
@@ -2032,12 +2030,10 @@ describe('unitgroup server classification query contract', () => {
   });
 
   it('passes complete filters to hybrid search without filtering one returned page locally', async () => {
-    const api = require('@/services/unitgroups/api');
-    const { supabase } = jest.requireMock('@/services/supabase');
-    const invoke = jest
+    const invoke = vi
       .spyOn(supabase.functions, 'invoke')
       .mockResolvedValue({ data: [], error: null });
-    await api.unitgroup_hybrid_search(params, 'en', 'my', 'query', { datasetId: 'old' }, 'all', '');
+    await unitgroup_hybrid_search(params, 'en', 'my', 'query', { datasetId: 'old' }, 'all', '');
     expect(invoke).toHaveBeenCalledWith(
       'unitgroup_hybrid_search',
       expect.objectContaining({
@@ -2052,8 +2048,7 @@ describe('unitgroup server classification query contract', () => {
   });
 
   it('preserves open-data publication/source scope together with classification', async () => {
-    const api = require('@/services/unitgroups/api');
-    await api.getUnitGroupTableAll(params, {}, 'en', 'tg', '', 'all', true);
+    await getUnitGroupTableAll(params, {}, 'en', 'tg', '', 'all', true);
     expect(rpc).toHaveBeenCalledWith(
       'search_open_data_catalog',
       expect.objectContaining({

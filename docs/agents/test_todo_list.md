@@ -24,7 +24,8 @@ checkPaths:
   - .ncurc.json
   - jsconfig.json
   - tsconfig*.json
-  - jest.config.cjs
+  - vite.config.mts
+  - vitest*.config.mts
   - playwright.config.ts
   - playwright.dataset-lists.config.ts
   - playwright.result-preview.config.ts
@@ -35,8 +36,6 @@ checkPaths:
   - tests/e2e/dataset-lists/**
   - .github/workflows/i18n-semantic-e2e.yml
   - tests/**
-  - scripts/test-runner.cjs
-  - scripts/jest-sequencer.cjs
   - scripts/oxlint-plugin-tiangong.mjs
   - scripts/prepush-gate-receipt.cjs
   - scripts/typescript-native-parser.*
@@ -45,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
-lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
+lastReviewedCommit: ce13a1478518f33e298a9085652461350139e8d1
+lastReviewedNote: 'Platform #1637: reviewed complete SPA unit, component, service, data-workflow, script/config/i18n contract, and Chromium Playwright verification under Vitest 4 with 100% source coverage. Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637.'
 ---
 
 # Testing Execution State
@@ -67,6 +66,8 @@ The Linux coverage scheduling study [#1564](https://github.com/tiangong-lca/plat
 This is a checked-in reference, not a per-PR execution ledger. A delivery's post-commit, hook-owned full-gate result belongs in its PR validation evidence; update this section when the reference counts, coverage policy, or queue state materially changes.
 
 ## Current State
+
+Platform #1637 adds synthetic SPA browser coverage for version-qualified analysis, result identity, draft recovery, catalog error states, model editing and both brand layouts. The separate `playwright.result-preview.config.ts` suite checks the exact published Process entry, frozen metadata, refusal of legacy fallback, complete pinned JSON export, permissions for library downloads on Data Transfer, and narrow-screen bundle previews. Run it on each supported brand with synthetic data. These checks supplement the 99-case language qualification. Use the current Vitest and Playwright commands in the validation guide. Earlier entries describe the historical runners and their release evidence.
 
 - Issue #1413 also owns the observed hosted cleanup failure: original exact-source canonical success remains historical evidence; bounded operation telemetry and explicit smoke identity/cleanup require fresh hosted resource closure. No source coverage queue or production authority is opened.
 
@@ -118,7 +119,7 @@ This is a checked-in reference, not a per-PR execution ledger. A delivery's post
 - exact marker-bound dev Release PRs run the non-browser reusable Release Gate against their exact base/head and emit a 30-day proof only after static/full tests succeed; generated candidate/promotion local pushes use restricted Docpact-plus-static profiles
 - the main promotion PR and canonical version-changing `main` push reuse that dev proof only when both exact two-parent merges, main/dev bases, candidate tree/version, successful job, run attempt, and artifact payload all match; direct/squash/rebase merges, changed trees, expired or missing proof, or API failure fail closed and require a new dev candidate, while explicit manual tag and recovery dispatch events may run a fresh full Release Gate
 - an explicitly marked direct main hotfix must match its tracked Issue, current main base, and exact PR head, keep `package.json.version` unchanged, and pass one fresh static/full clean-runner gate; focused fixtures reject stale markers, non-ancestral bases, and version drift
-- release qualification delegates the complete Jest inventory to one `prepush:gate` lane on the exact dev Release PR; tag creation waits for proof verification, normal later stages never repeat candidate acceptance, and no release stage runs or requires browser E2E
+- release qualification delegates the complete Vitest inventory to one `prepush:gate` lane on the exact dev Release PR; tag creation waits for proof verification, normal later stages never repeat candidate acceptance, and no release stage runs or requires browser E2E
 - Issue #819 established the complete coverage inventory and `512MB` idle-memory recycle boundary; Issue #1522 retains those protections and selects only the qualified host profile documented in [repo validation](repo-validation.md), with full managed-gate proof; lower boundaries that force collection around the normal instrumented worker footprint are not an accepted optimization
 - a failed managed transport may be retried without repeating the full gate only through the ignored, exact-intent, one-hour receipt and argument-free `pnpm push:retry`; any controlled-input drift requires a fresh managed push and gate
 - checked-push eligibility now accepts the normal exact-branch `HEAD` spelling and fails every other invalid ref shape before gates; raw deletion-only pushes skip gates, so branch cleanup cannot spend the full-suite budget

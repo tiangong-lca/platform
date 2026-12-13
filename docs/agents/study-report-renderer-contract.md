@@ -18,9 +18,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/study-report.yml
   - tests/unit/config/studyReportWorkflow.test.ts
-lastReviewedAt: 2026-11-27
-lastReviewedCommit: 2a038b3579e21b403b091329c9a6950bdeb1e17b
-lastReviewedNote: 'Platform #1554. Reviewed the offline delivery contract after the first-party online preview was retired.'
+lastReviewedAt: 2026-12-08
+lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
+lastReviewedNote: 'Platform #1637: reviewed untouched src/standalone/studyReport/**, vendor/study-renderer/**, and study-report.yml updated from Jest flags to Vitest (pnpm test:ci --maxWorkers=1); offline renderer protocol and package proof remain unchanged.'
 related:
   - repo-architecture.md
   - repo-validation.md

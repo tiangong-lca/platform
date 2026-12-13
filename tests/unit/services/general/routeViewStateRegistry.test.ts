@@ -19,8 +19,6 @@ describe('route view state registry', () => {
     ['data-processing-tab', 'preview', 'preview'],
     ['data-processing-tab', 'exports', 'exports'],
     ['data-processing-tab', 'publication', 'publication'],
-    ['national-carbon-screen', 'flow_topology', 'flow_topology'],
-    ['national-carbon-autoplay', '0', 'disabled'],
   ] as const)('resolves %s %s to %s', (registryId, queryValue, expected) => {
     expect(resolveRouteViewState(registryId, queryValue)).toBe(expected);
   });
@@ -31,8 +29,6 @@ describe('route view state registry', () => {
     ['dataset-required', 'true', 'optional'],
     ['team-action', 'delete', 'base'],
     ['data-processing-tab', 'admin', 'builds'],
-    ['national-carbon-screen', 'new-screen', 'overview'],
-    ['national-carbon-autoplay', 'yes', 'enabled'],
   ] as const)('fails closed for unknown %s query values', (registryId, queryValue, expected) => {
     expect(resolveRouteViewState(registryId, queryValue)).toBe(expected);
   });

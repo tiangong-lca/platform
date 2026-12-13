@@ -5,6 +5,7 @@ export default {
   'component.allTeams.table.name': 'Teamname',
   'component.allTeams.table.description': 'Beschreibung',
   'component.allTeams.table.contact': 'Kontakt',
+  'component.allTeams.table.sort.filteredUnavailable': 'Für diese Suchergebnisse ist keine sichere Sortierung möglich. Löschen Sie die Suche, um die Rangfolge zu ändern.',
   'component.allTeams.table.rank': 'Reihenfolge',
   'component.allTeams.table.confirm': 'Änderungen an der Reihenfolge bestätigen?',
   'component.allTeams.table.success': 'Die Teamreihenfolge wurde erfolgreich aktualisiert.',

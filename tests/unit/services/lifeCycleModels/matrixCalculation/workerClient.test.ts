@@ -5,8 +5,14 @@
  * en-US: Run binding, cancellation and the synchronous fallback (no Worker in Jest).
  */
 
-import { MatrixCalculationClient } from '@/services/lifeCycleModels/matrixCalculation/workerClient';
-import type { MatrixCalculationPayload } from '@/services/lifeCycleModels/matrixCalculation/types';
+import {
+  createCalculationWorker,
+  MatrixCalculationClient,
+} from '@/services/lifeCycleModels/matrixCalculation/workerClient';
+import {
+  CalculationOperation,
+  type MatrixCalculationPayload,
+} from '@/services/lifeCycleModels/matrixCalculation/types';
 
 const buildPayload = (
   targetAmount: number,
@@ -38,6 +44,25 @@ const buildPayload = (
 });
 
 describe('MatrixCalculationClient', () => {
+  let originalWorkerDescriptor: PropertyDescriptor | undefined;
+
+  beforeEach(() => {
+    originalWorkerDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+    Object.defineProperty(globalThis, 'Worker', {
+      configurable: true,
+      writable: true,
+      value: undefined,
+    });
+  });
+
+  afterEach(() => {
+    if (originalWorkerDescriptor) {
+      Object.defineProperty(globalThis, 'Worker', originalWorkerDescriptor);
+    } else {
+      delete (globalThis as Record<string, unknown>).Worker;
+    }
+  });
+
   it('completes a calculation through the synchronous fallback', async () => {
     const client = new MatrixCalculationClient();
     const outcome = await client.run(buildPayload(5));
@@ -100,16 +125,27 @@ describe('MatrixCalculationClient worker path', () => {
     }
   }
 
+  let originalWorkerDescriptor: PropertyDescriptor | undefined;
+
   beforeEach(() => {
+    originalWorkerDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
     FakeWorker.instances = [];
     (globalThis as Record<string, unknown>).__failWorkerConstruction = false;
     // 客户端先检查 Worker 是否存在；工厂注入决定实际创建行为
-    (globalThis as Record<string, unknown>).Worker = FakeWorker;
+    Object.defineProperty(globalThis, 'Worker', {
+      configurable: true,
+      writable: true,
+      value: FakeWorker,
+    });
   });
 
   afterEach(() => {
     delete (globalThis as Record<string, unknown>).__failWorkerConstruction;
-    delete (globalThis as Record<string, unknown>).Worker;
+    if (originalWorkerDescriptor) {
+      Object.defineProperty(globalThis, 'Worker', originalWorkerDescriptor);
+    } else {
+      delete (globalThis as Record<string, unknown>).Worker;
+    }
   });
 
   it('resolves results delivered through the worker message channel and ignores non-result messages', async () => {
@@ -244,11 +280,28 @@ describe('MatrixCalculationClient operation-scope cancellation', () => {
     // 排队中的运行在分发前就被操作取消：不会创建或使用 Worker
     const client = new MatrixCalculationClient();
     const operation = {
-      isCancelled: jest.fn().mockReturnValueOnce(false).mockReturnValue(true),
-    } as unknown as import('@/services/lifeCycleModels/matrixCalculation/types').CalculationOperation;
+      isCancelled: vi.fn().mockReturnValueOnce(false).mockReturnValue(true),
+    } as unknown as CalculationOperation;
     const pending = client.run(buildPayload(1), { operation });
     const outcome = await pending;
     expect(outcome.status).toBe('cancelled');
     expect(operation.isCancelled).toHaveBeenCalled();
+
+    const realOp = new CalculationOperation();
+    expect(realOp.currentStage).toBe('preparing');
+    realOp.beginStage('solving');
+    expect(realOp.currentStage).toBe('solving');
+
+    const prevWorker = globalThis.Worker;
+    const workerSpy = vi.fn(function FakeWorkerCtor() {
+      return { terminate: vi.fn() };
+    });
+    (globalThis as unknown as { Worker: unknown }).Worker = workerSpy;
+    try {
+      expect(createCalculationWorker()).toBeDefined();
+      expect(workerSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      (globalThis as unknown as { Worker: unknown }).Worker = prevWorker;
+    }
   });
 });

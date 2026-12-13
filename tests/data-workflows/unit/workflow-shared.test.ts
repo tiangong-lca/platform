@@ -50,7 +50,7 @@ describe('workflow-shared output helpers', () => {
   });
 
   it('prints compact data workflow summaries as four lines', () => {
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
     try {
       printCompactSmokeSummary({
@@ -71,7 +71,7 @@ describe('workflow-shared output helpers', () => {
   });
 
   it('prints expectation results with english-only labels', () => {
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
     try {
       printExpectationResults([{ passed: true }, { passed: false }], 'Check');

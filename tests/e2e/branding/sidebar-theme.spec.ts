@@ -12,35 +12,18 @@ test.skip(
 
 const palettes = {
   light: {
-    background: 'rgb(0, 21, 41)',
-    text: 'rgba(255, 255, 255, 0.65)',
-    headerText: 'rgb(83, 103, 119)',
-    title: 'rgb(255, 255, 255)',
-    selected: 'rgb(255, 255, 255)',
-    selectedBackground: 'rgb(47, 107, 154)',
-    hover: 'rgb(255, 255, 255)',
-    hoverBackground: 'rgba(0, 0, 0, 0)',
-    collapseBackground: 'rgb(0, 33, 64)',
-    popup: 'rgb(0, 21, 41)',
-    contentBackground: 'rgb(242, 244, 244)',
-    containerBackground: 'rgb(255, 255, 255)',
-    focus: 'rgb(78, 131, 166)',
+    background: 'rgb(238, 237, 230)',
+    selectedBackground: 'rgb(243, 241, 236)',
+    hoverBackground: 'rgb(228, 225, 214)',
+    contentBackground: 'rgb(247, 245, 239)',
+    containerBackground: 'rgb(255, 254, 250)',
   },
   dark: {
-    background: 'rgb(0, 21, 41)',
-    text: 'rgba(255, 255, 255, 0.65)',
-    headerText: 'rgb(173, 188, 201)',
-    title: 'rgb(255, 255, 255)',
-    selected: 'rgb(255, 255, 255)',
-    selectedBackground: 'rgb(85, 121, 162)',
-    hover: 'rgb(255, 255, 255)',
-    hoverBackground: 'rgba(0, 0, 0, 0)',
-    collapseBackground: 'rgb(0, 33, 64)',
-    popup: 'rgb(0, 21, 41)',
-    contentBackground: 'rgb(8, 21, 34)',
+    background: 'rgb(16, 35, 55)',
+    selectedBackground: 'rgb(59, 46, 11)',
+    hoverBackground: 'rgb(26, 48, 71)',
+    contentBackground: 'rgb(8, 26, 43)',
     containerBackground: 'rgb(16, 35, 55)',
-    // The primary-text-hover token retains contrast on hovered dark surfaces.
-    focus: 'rgb(124, 152, 181)',
   },
 } as const;
 type Mode = keyof typeof palettes;
@@ -106,8 +89,14 @@ async function readable(locator: Locator, minimum = 4.5, foregroundProperty = 'c
   const measure = () =>
     locator.evaluate((element, property) => {
       const parse = (color: string) => {
-        const values = color.match(/[\d.]+/g)?.map(Number) ?? [];
-        return [values[0] ?? 0, values[1] ?? 0, values[2] ?? 0, values[3] ?? 1];
+        const canvas = document.createElement('canvas');
+        canvas.width = 1;
+        canvas.height = 1;
+        const context = canvas.getContext('2d')!;
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const values = [...context.getImageData(0, 0, 1, 1).data];
+        return [values[0], values[1], values[2], values[3] / 255];
       };
       const over = (front: number[], back: number[]) => {
         const alpha = front[3] + back[3] * (1 - front[3]);
@@ -158,54 +147,40 @@ function themeToggle(scope: Page | Locator) {
 }
 
 async function expectGlobalContentMode(page: Page, mode: Mode) {
-  await expect(page.locator('.atlas-app-shell .ant-pro-layout-container')).toHaveCSS(
+  await expect(page.locator('body')).toHaveCSS(
     'background-color',
     palettes[mode].contentBackground,
   );
-  await expect(page.locator('.ant-table').first()).toHaveCSS(
+  await expect(page.locator('[data-slot="table-frame"]').first()).toHaveCSS(
     'background-color',
     palettes[mode].containerBackground,
   );
 }
-
-async function expectNativeDarkMenu(sidebar: Locator) {
-  await expect(sidebar.locator('.ant-pro-sider-menu.ant-menu-root')).toHaveClass(/ant-menu-dark/);
-}
-
 function supportingGroup(sidebar: Locator) {
-  return sidebar
-    .locator('.ant-menu-submenu-title')
-    .filter({ hasText: message('menu.supportingData') });
+  return sidebar.getByRole('button', { name: message('menu.supportingData'), exact: true });
 }
-
 async function applyMode(page: Page, mode: Mode) {
   const toggle = themeToggle(page);
   if (mode === 'dark') await toggle.click();
-  await expect(
-    toggle.locator(`svg[data-icon="${mode === 'dark' ? 'sun' : 'moon'}"]`),
-  ).toBeVisible();
+  await expect(toggle.locator(`svg.lucide-${mode === 'dark' ? 'sun' : 'moon'}`)).toBeVisible();
   if (mode === 'dark') {
     await expect.poll(() => page.evaluate(() => localStorage.getItem('isDarkMode'))).toBe('true');
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(themeToggle(page).locator('svg[data-icon="sun"]')).toBeVisible();
+    await expect(themeToggle(page).locator('svg.lucide-sun')).toBeVisible();
   }
 }
-
-async function focusVisible(page: Page, control: Locator, mode: Mode) {
-  // Establish keyboard modality before focus; mouse focus must not masquerade as
-  // keyboard focus proof for :focus-visible styles.
+async function focusVisible(page: Page, control: Locator) {
   await page.keyboard.press('Tab');
   await control.focus();
   await expect(control).toBeFocused();
   await expect
     .poll(() => control.evaluate((element) => element.matches(':focus-visible')))
     .toBe(true);
-  await expect(control).toHaveCSS('outline-style', 'solid');
-  await expect(control).toHaveCSS('outline-width', '2px');
-  await expect(control).toHaveCSS('outline-color', palettes[mode].focus);
-  await readable(control, 3, 'outline-color');
+  await expect
+    .poll(() => control.evaluate((element) => getComputedStyle(element).boxShadow))
+    .not.toBe('none');
+  await readable(control, 3, '--tw-ring-color');
 }
-
 for (const mode of ['light', 'dark'] as const) {
   for (const width of [1440, 1024]) {
     test(`Atlas ${mode} split navigation preserves menus and header controls at ${width}`, async ({
@@ -219,132 +194,111 @@ for (const mode of ['light', 'dark'] as const) {
       await applyMode(page, mode);
       await page.goto('/#/tgdata/processes');
       const palette = palettes[mode];
-      const sidebar = page.locator('.ant-pro-sider').first();
-      const header = page.getByTestId('pro-layout-top-nav-header');
-      const collapse = sidebar.getByRole('button', {
-        name: message('app.setting.navigationmode'),
-        exact: true,
-      });
-      const table = page.locator('.responsive-data-list-viewport').first();
-      await expect(table.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
+      const sidebar = page.locator('aside');
+      const header = page.getByTestId('pro-layout-global-header');
+      const collapse = sidebar.locator('button[aria-expanded]').last();
+      const table = page.locator('[data-slot="data-table"]').first();
+      await expect(table.locator('tbody > tr')).toHaveCount(50);
       await expect(sidebar).toHaveCSS('background-color', palette.background);
-      // The native TopNavHeader is transparent; its Layout.Header owns the surface.
-      await expect(page.getByTestId('pro-layout-header')).toHaveCSS(
-        'background-color',
-        palette.background,
-      );
-      await expect(header.locator('.ant-menu-root')).toHaveClass(/ant-menu-horizontal/);
-      await expect(header.locator('.ant-menu-root')).toHaveClass(/ant-menu-dark/);
+      await expect(header).toHaveCSS('background-color', 'rgb(6, 22, 41)');
       await expectGlobalContentMode(page, mode);
-      await expectNativeDarkMenu(sidebar);
+      await expect(header.locator('nav')).toBeVisible();
       await expect(sidebar.locator('a[href="#/mydata/models"]')).toHaveCount(0);
-      const selected = sidebar.locator('.ant-menu-item:has(a[href="#/tgdata/processes"])');
-      const flow = sidebar.locator('.ant-menu-item:has(a[href="#/tgdata/flows"])');
-      await expect(selected).toHaveClass(/ant-menu-item-selected/);
+      const selected = sidebar.locator('a[href="#/tgdata/processes"]');
+      const flow = sidebar.locator('a[href="#/tgdata/flows"]');
+      await expect(selected).toHaveAttribute('aria-current', 'page');
       await expect(selected).toHaveCSS('background-color', palette.selectedBackground);
-      await readable(selected.locator('a'));
-      await expect(flow.locator('a')).toHaveCSS('color', palette.text);
-      await readable(flow.locator('a'));
+      await readable(selected);
+      await readable(flow);
       await flow.hover();
-      await expect(flow.locator('a')).toHaveCSS('color', palette.hover);
-      await readable(flow.locator('a'));
+      await expect(flow).toHaveCSS('background-color', palette.hoverBackground);
+      await readable(flow);
       await capture(page, sidebar, testInfo, `${mode}-${width}-object-hover`);
-      await page.mouse.move(width - 2, 2);
-
+      await page.mouse.move(width - 2, 2, { steps: 8 });
       const avatar = header.locator('.tg-global-header-avatar-trigger');
       await insideViewport(avatar);
-      await readable(avatar.locator('.tg-global-header-avatar-name-text'));
-      const tools = header
-        .locator('.ant-pro-global-header-header-actions-item')
-        .getByRole('button');
+      await expect(avatar).toHaveAttribute('aria-label', /\S/u);
+      await readable(avatar.locator('svg'), 3);
+      if (width === 1440) await readable(avatar.locator('span'));
+      const tools = header.locator('button').filter({ visible: true });
       expect(await tools.count()).toBeGreaterThanOrEqual(5);
       for (const tool of await tools.all()) {
         await insideViewport(tool);
         await expect(tool.locator('svg').first()).toBeVisible();
-        await readable(tool.locator('.anticon').first(), 3);
-        await focusVisible(page, tool, mode);
+        await readable(tool.locator('svg').first(), 3);
+        await focusVisible(page, tool);
       }
-      await page.mouse.move(width - 2, 2);
-      await focusVisible(page, avatar, mode);
+      await page.mouse.move(width - 2, 2, { steps: 8 });
+      await focusVisible(page, avatar);
       await capture(page, header, testInfo, `${mode}-${width}-header-account-focus`);
       await avatar.blur();
-      // Supporting data is the sole submenu below the active scope on desktop.
-      const supporting = supportingGroup(sidebar);
-      await expect(sidebar.locator('a[href="#/tgdata/sources"]')).toBeVisible();
-      await expect(sidebar.locator('.ant-menu-sub.ant-menu-inline')).toHaveCSS(
-        'background-color',
-        'rgb(0, 12, 23)',
-      );
+      await expect(supportingGroup(sidebar)).toHaveAttribute('aria-expanded', 'true');
       await sidebar.locator('a[href="#/tgdata/sources"]').click();
       await expect(page).toHaveURL(/#\/tgdata\/sources$/);
+      await expect(
+        page
+          .locator('main')
+          .getByRole('heading', { name: message('menu.tgdata.sources'), exact: true }),
+      ).toBeVisible();
+      await expect(table.locator('tbody > tr')).toHaveCount(50);
       await expect(table).toBeVisible();
       const expandedWidth = (await table.boundingBox())!.width;
-      await expect(collapse).toHaveCSS('background-color', palette.collapseBackground);
-      await focusVisible(page, collapse, mode);
+      await focusVisible(page, collapse);
       await collapse.press('Enter');
       await expect(collapse).toHaveAttribute('aria-expanded', 'false');
       await expect(collapse).toBeFocused();
       await expect
         .poll(async () => (await table.boundingBox())!.width - expandedWidth)
         .toBeGreaterThan(100);
-      // Account/tools remain in the native header when only the sider collapses.
-      await insideViewport(avatar);
-      await expect(avatar.locator('.tg-global-header-avatar-name-text')).toBeVisible();
-      await supporting.hover();
-      const popup = page.locator('.ant-menu-submenu-popup:visible').first();
-      await insideViewport(popup);
-      await expect(popup).toHaveClass(/ant-menu-dark/);
-      await expect(popup.locator('.ant-menu').first()).toHaveCSS('background-color', palette.popup);
-      const popupSelected = popup.locator('.ant-menu-item-selected');
-      await expect(popupSelected).toHaveCSS('background-color', palette.selectedBackground);
-      await readable(popupSelected.locator('a'));
-      await capture(page, popup, testInfo, `${mode}-${width}-supporting-popup`);
-      await page.mouse.move(width - 2, 2);
-      await expect(popup).toBeHidden();
+      const compactSource = sidebar.locator('a[href="#/tgdata/sources"]');
+      await expect(compactSource).toBeVisible();
+      await expect(compactSource.locator('svg')).toBeVisible();
+      await compactSource.hover();
+      const label = await captureReadableTooltip(page, message('menu.tgdata.sources'));
+      await testInfo.attach(`${mode}-${width}-supporting-label`, {
+        body: label.screenshot,
+        contentType: 'image/png',
+      });
+      await readable(compactSource, 3);
+      await page.mouse.move(width - 2, 2, { steps: 8 });
       await collapse.focus();
       await collapse.press('Space');
       await expect(collapse).toHaveAttribute('aria-expanded', 'true');
       await expect
         .poll(async () => Math.abs((await table.boundingBox())!.width - expandedWidth))
         .toBeLessThanOrEqual(1);
-
       if (width === 1440) {
         const toggle = themeToggle(header);
-        const help = header.getByRole('button', {
-          name: message('component.globalHeader.helpAndAbout'),
-          exact: true,
-        });
+        const help = header.locator(`button[aria-label="${message('layout.user.link.help')}"]`);
         await help.hover();
-        await expect(help).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.12)');
+        await readable(help.locator('svg'), 3);
         await page.mouse.down();
         await expect.poll(() => help.evaluate((element) => element.matches(':active'))).toBe(true);
-        await expect(help).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.18)');
+        await readable(help.locator('svg'), 3);
         await capture(page, header, testInfo, `${mode}-header-tool-active`);
-        await page.mouse.move(width - 2, 2);
+        await page.mouse.move(width - 2, 2, { steps: 8 });
         await page.mouse.up();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('menu')).toBeHidden();
         await toggle.hover();
         const tooltip = await captureReadableTooltip(page, message('pages.theme.toggleDarkMode'));
         await testInfo.attach(`${mode}-header-tool-tooltip`, {
           body: tooltip.screenshot,
           contentType: 'image/png',
         });
-        await page.mouse.move(width - 2, 2);
+        await page.mouse.move(width - 2, 2, { steps: 8 });
         for (const [name, trigger] of [
           ['help', help],
-          [
-            'language',
-            header.getByRole('button', { name: message('pages.lang.select'), exact: true }),
-          ],
+          ['language', header.locator('.tg-global-language-selector')],
           ['account', avatar],
         ] as const) {
-          if (name === 'account') await trigger.hover();
-          else await trigger.click();
-          const menu = page.locator('.ant-dropdown:visible').getByRole('menu').first();
+          await trigger.click();
+          const menu = page.getByRole('menu').filter({ visible: true });
           await insideViewport(menu);
           await readable(menu.getByRole('menuitem').first());
           await capture(page, menu, testInfo, `${mode}-${name}-dropdown`);
           await page.keyboard.press('Escape');
-          await page.mouse.move(width - 2, 2);
+          await page.mouse.move(width - 2, 2, { steps: 8 });
           await expect(menu).toBeHidden();
         }
         await toggle.click();
@@ -353,16 +307,14 @@ for (const mode of ['light', 'dark'] as const) {
           .toBe(String(mode !== 'dark'));
         await page.reload({ waitUntil: 'domcontentloaded' });
         await expectGlobalContentMode(page, mode === 'dark' ? 'light' : 'dark');
-        await expectNativeDarkMenu(sidebar);
         await themeToggle(header).click();
         await page.reload({ waitUntil: 'domcontentloaded' });
         await expectGlobalContentMode(page, mode);
-        await expectNativeDarkMenu(sidebar);
+        await expect(sidebar).toHaveCSS('background-color', palette.background);
       }
       expect(errors).toEqual([]);
     });
   }
-
   test(`Atlas ${mode} mobile drawer keeps theme, navigation and tools readable`, async ({
     page,
   }, testInfo) => {
@@ -376,42 +328,35 @@ for (const mode of ['light', 'dark'] as const) {
     const mobileTrigger = page.locator('.tg-pro-layout-mobile-menu-action');
     await insideViewport(mobileTrigger);
     const header = page.getByTestId('pro-layout-global-header');
-    await expect(page.getByTestId('pro-layout-header')).toHaveCSS(
-      'background-color',
-      palettes[mode].background,
-    );
+    await expect(header).toHaveCSS('background-color', 'rgb(6, 22, 41)');
     const avatar = header.locator('.tg-global-header-avatar-trigger');
     await insideViewport(avatar);
-    await readable(avatar.locator('.tg-global-header-avatar-name-text'));
-    const controls = header
-      .locator('.ant-pro-global-header-header-actions-item')
-      .getByRole('button');
+    await expect(avatar).toHaveAttribute('aria-label', /\S/u);
+    await readable(avatar.locator('svg'), 3);
+    const controls = header.locator('button').filter({ visible: true });
     expect(await controls.count()).toBeGreaterThanOrEqual(6);
     for (const control of await controls.all()) {
       await insideViewport(control);
-      await readable(control.locator('.anticon').first(), 3);
-      await focusVisible(page, control, mode);
+      await readable(control.locator('svg').first(), 3);
+      await focusVisible(page, control);
     }
-    await page.mouse.move(389, 1);
+    await page.mouse.move(389, 1, { steps: 8 });
     await capture(page, header, testInfo, `${mode}-390-mobile-header`);
-    await focusVisible(page, mobileTrigger, mode);
+    await focusVisible(page, mobileTrigger);
     await mobileTrigger.press('Enter');
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
-    const sidebar = drawer.locator('.ant-pro-sider');
-    await expect(sidebar).toHaveCSS('background-color', palettes[mode].background);
-    await expectNativeDarkMenu(sidebar);
-    const selected = drawer.locator('.ant-menu-item-selected:has(a[href="#/tgdata/processes"])');
-    await readable(selected.locator('a'));
-    await expect(selected).toHaveCSS('background-color', palettes[mode].selectedBackground);
-    await page.mouse.move(389, 1);
+    await readable(drawer.locator('a[aria-current="page"][href="#/tgdata/processes"]'));
+    await expect(drawer.locator('a[aria-current="page"][href="#/tgdata/processes"]')).toHaveCSS(
+      'background-color',
+      palettes[mode].selectedBackground,
+    );
     await capture(page, drawer, testInfo, `${mode}-390-mobile-drawer`);
     await drawer.locator('a[href="#/tgdata/flows"]').click();
     await expect(page).toHaveURL(/#\/tgdata\/flows$/);
     await expect(drawer).toBeHidden();
     await mobileTrigger.click();
-    await expect(drawer).toBeVisible();
-    await expect(drawer.locator('.ant-menu-item-selected a[href="#/tgdata/flows"]')).toBeVisible();
+    await expect(drawer.locator('a[aria-current="page"][href="#/tgdata/flows"]')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
     await insideViewport(mobileTrigger);

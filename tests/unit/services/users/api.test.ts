@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /**
  * Tests for user service API functions
  * Path: src/services/users/api.ts
@@ -19,21 +20,21 @@ import {
   updateUserContact,
 } from '@/services/users/api';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
-    from: jest.fn(),
+    from: vi.fn(),
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
     functions: {
-      invoke: jest.fn(),
+      invoke: vi.fn(),
     },
-    rpc: jest.fn(),
+    rpc: vi.fn(),
   },
 }));
 
-jest.mock('@/services/auth', () => ({
-  getCurrentUser: jest.fn(),
+vi.mock('@/services/auth', () => ({
+  getCurrentUser: vi.fn(),
 }));
 
 const {
@@ -43,13 +44,13 @@ const {
     functions: { invoke: mockFunctionsInvoke },
     rpc: mockRpc,
   },
-} = jest.requireMock('@/services/supabase');
+} = await vi.importMock<any>('@/services/supabase');
 
-const { getCurrentUser: mockGetCurrentUser } = jest.requireMock('@/services/auth');
+const { getCurrentUser: mockGetCurrentUser } = await vi.importMock<any>('@/services/auth');
 
 describe('Users API service (src/services/users/api.ts)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockRpc.mockImplementation(async (name: string, args: Record<string, any> = {}) => {
       if (name === 'qry_identity_get_visible_users') {
         return mockFrom('users')
@@ -98,10 +99,10 @@ describe('Users API service (src/services/users/api.ts)', () => {
         { id: 'user-2', email: 'user2@example.com', display_name: 'User Two' },
       ];
 
-      const mockSelect = jest.fn().mockReturnThis();
-      const mockIn = jest.fn().mockResolvedValue({ data: mockUsers, error: null });
+      const mockSelect = vi.fn().mockReturnThis();
+      const mockIn = vi.fn().mockResolvedValue({ data: mockUsers, error: null });
 
-      (mockFrom as jest.Mock).mockReturnValue({
+      (mockFrom as Mock).mockReturnValue({
         select: mockSelect.mockReturnValue({
           in: mockIn,
         }),
@@ -118,10 +119,10 @@ describe('Users API service (src/services/users/api.ts)', () => {
     });
 
     it('returns null when an error occurs', async () => {
-      const mockSelect = jest.fn().mockReturnThis();
-      const mockIn = jest.fn().mockResolvedValue({ data: null, error: { message: 'DB error' } });
+      const mockSelect = vi.fn().mockReturnThis();
+      const mockIn = vi.fn().mockResolvedValue({ data: null, error: { message: 'DB error' } });
 
-      (mockFrom as jest.Mock).mockReturnValue({
+      (mockFrom as Mock).mockReturnValue({
         select: mockSelect.mockReturnValue({
           in: mockIn,
         }),
@@ -133,7 +134,7 @@ describe('Users API service (src/services/users/api.ts)', () => {
     });
 
     it('handles exceptions gracefully', async () => {
-      (mockFrom as jest.Mock).mockImplementation(() => {
+      (mockFrom as Mock).mockImplementation(() => {
         throw new Error('Connection error');
       });
 
@@ -145,11 +146,11 @@ describe('Users API service (src/services/users/api.ts)', () => {
 
   describe('getUserIdByEmail', () => {
     it('finds a user ID by email address', async () => {
-      const mockSelect = jest.fn().mockReturnThis();
-      const mockEq = jest.fn().mockReturnThis();
-      const mockSingle = jest.fn().mockResolvedValue({ data: { id: 'user-123' }, error: null });
+      const mockSelect = vi.fn().mockReturnThis();
+      const mockEq = vi.fn().mockReturnThis();
+      const mockSingle = vi.fn().mockResolvedValue({ data: { id: 'user-123' }, error: null });
 
-      (mockFrom as jest.Mock).mockReturnValue({
+      (mockFrom as Mock).mockReturnValue({
         select: mockSelect.mockReturnValue({
           eq: mockEq.mockReturnValue({
             single: mockSingle,
@@ -166,13 +167,11 @@ describe('Users API service (src/services/users/api.ts)', () => {
     });
 
     it('returns null when user is not found', async () => {
-      const mockSelect = jest.fn().mockReturnThis();
-      const mockEq = jest.fn().mockReturnThis();
-      const mockSingle = jest
-        .fn()
-        .mockResolvedValue({ data: null, error: { message: 'Not found' } });
+      const mockSelect = vi.fn().mockReturnThis();
+      const mockEq = vi.fn().mockReturnThis();
+      const mockSingle = vi.fn().mockResolvedValue({ data: null, error: { message: 'Not found' } });
 
-      (mockFrom as jest.Mock).mockReturnValue({
+      (mockFrom as Mock).mockReturnValue({
         select: mockSelect.mockReturnValue({
           eq: mockEq.mockReturnValue({
             single: mockSingle,
@@ -327,10 +326,10 @@ describe('Users API service (src/services/users/api.ts)', () => {
         { id: 'user-2', email: 'user2@example.com' },
       ];
 
-      const mockSelect = jest.fn().mockReturnThis();
-      const mockIn = jest.fn().mockResolvedValue({ data: mockData, error: null });
+      const mockSelect = vi.fn().mockReturnThis();
+      const mockIn = vi.fn().mockResolvedValue({ data: mockData, error: null });
 
-      (mockFrom as jest.Mock).mockReturnValue({
+      (mockFrom as Mock).mockReturnValue({
         select: mockSelect.mockReturnValue({
           in: mockIn,
         }),
@@ -342,10 +341,10 @@ describe('Users API service (src/services/users/api.ts)', () => {
     });
 
     it('returns empty array when data is null', async () => {
-      const mockSelect = jest.fn().mockReturnThis();
-      const mockIn = jest.fn().mockResolvedValue({ data: null, error: null });
+      const mockSelect = vi.fn().mockReturnThis();
+      const mockIn = vi.fn().mockResolvedValue({ data: null, error: null });
 
-      (mockFrom as jest.Mock).mockReturnValue({
+      (mockFrom as Mock).mockReturnValue({
         select: mockSelect.mockReturnValue({
           in: mockIn,
         }),
@@ -414,11 +413,11 @@ describe('Users API service (src/services/users/api.ts)', () => {
         contact: { phone: '123-456-7890' },
       };
 
-      const mockSelect = jest.fn().mockReturnThis();
-      const mockEq = jest.fn().mockReturnThis();
-      const mockSingle = jest.fn().mockResolvedValue({ data: mockUserData, error: null });
+      const mockSelect = vi.fn().mockReturnThis();
+      const mockEq = vi.fn().mockReturnThis();
+      const mockSingle = vi.fn().mockResolvedValue({ data: mockUserData, error: null });
 
-      (mockFrom as jest.Mock).mockReturnValue({
+      (mockFrom as Mock).mockReturnValue({
         select: mockSelect.mockReturnValue({
           eq: mockEq.mockReturnValue({
             single: mockSingle,
@@ -442,11 +441,11 @@ describe('Users API service (src/services/users/api.ts)', () => {
         contact: null,
       };
 
-      const mockSelect = jest.fn().mockReturnThis();
-      const mockEq = jest.fn().mockReturnThis();
-      const mockSingle = jest.fn().mockResolvedValue({ data: mockUserData, error: null });
+      const mockSelect = vi.fn().mockReturnThis();
+      const mockEq = vi.fn().mockReturnThis();
+      const mockSingle = vi.fn().mockResolvedValue({ data: mockUserData, error: null });
 
-      (mockFrom as jest.Mock).mockReturnValue({
+      (mockFrom as Mock).mockReturnValue({
         select: mockSelect.mockReturnValue({
           eq: mockEq.mockReturnValue({
             single: mockSingle,
@@ -465,11 +464,11 @@ describe('Users API service (src/services/users/api.ts)', () => {
 
     it('returns error when user lookup fails', async () => {
       const mockError = { message: 'User not found' };
-      const mockSelect = jest.fn().mockReturnThis();
-      const mockEq = jest.fn().mockReturnThis();
-      const mockSingle = jest.fn().mockResolvedValue({ data: null, error: mockError });
+      const mockSelect = vi.fn().mockReturnThis();
+      const mockEq = vi.fn().mockReturnThis();
+      const mockSingle = vi.fn().mockResolvedValue({ data: null, error: mockError });
 
-      (mockFrom as jest.Mock).mockReturnValue({
+      (mockFrom as Mock).mockReturnValue({
         select: mockSelect.mockReturnValue({
           eq: mockEq.mockReturnValue({
             single: mockSingle,
@@ -553,13 +552,11 @@ describe('Users API service (src/services/users/api.ts)', () => {
       } as any);
 
       const mockContact = { phone: '123-456-7890' };
-      const mockSelect = jest.fn().mockReturnThis();
-      const mockEq = jest.fn().mockReturnThis();
-      const mockSingle = jest
-        .fn()
-        .mockResolvedValue({ data: { contact: mockContact }, error: null });
+      const mockSelect = vi.fn().mockReturnThis();
+      const mockEq = vi.fn().mockReturnThis();
+      const mockSingle = vi.fn().mockResolvedValue({ data: { contact: mockContact }, error: null });
 
-      (mockFrom as jest.Mock).mockReturnValue({
+      (mockFrom as Mock).mockReturnValue({
         select: mockSelect.mockReturnValue({
           eq: mockEq.mockReturnValue({
             single: mockSingle,

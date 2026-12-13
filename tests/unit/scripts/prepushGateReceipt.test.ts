@@ -67,7 +67,7 @@ const LOCAL_GIT_ENVIRONMENT_KEYS = [
 ] as const;
 
 const SUBPROCESS_CONCURRENCY = Math.max(2, Math.min(4, os.availableParallelism()));
-jest.setTimeout(60_000);
+vi.setConfig({ testTimeout: 60_000 });
 let activeSubprocesses = 0;
 const subprocessWaiters: Array<() => void> = [];
 
@@ -193,10 +193,9 @@ const createFixtureSeed = (): FixtureSeed => {
   ]) {
     writeJson(path.join(root, configPath), {});
   }
-  fs.writeFileSync(
-    path.join(root, 'jest.config.cjs'),
-    "module.exports = { testSequencer: '<rootDir>/scripts/jest-sequencer.cjs' };\n",
-  );
+  fs.writeFileSync(path.join(root, 'vite.config.mts'), 'export default {};\n');
+  fs.writeFileSync(path.join(root, 'vitest.config.mts'), 'export default {};\n');
+  fs.writeFileSync(path.join(root, 'vitest.data-workflows.config.mts'), 'export default {};\n');
 
   const scriptsDirectory = path.join(root, 'scripts');
   fs.mkdirSync(scriptsDirectory);
@@ -205,8 +204,8 @@ const createFixtureSeed = (): FixtureSeed => {
     path.join(scriptsDirectory, 'prepush-gate-receipt.cjs'),
   );
   fs.copyFileSync(
-    path.join(process.cwd(), 'scripts/jest-sequencer.cjs'),
-    path.join(scriptsDirectory, 'jest-sequencer.cjs'),
+    path.join(process.cwd(), 'scripts/test-coverage-report.js'),
+    path.join(scriptsDirectory, 'test-coverage-report.js'),
   );
   writeExecutable(
     path.join(scriptsDirectory, 'fake-docpact'),
@@ -439,14 +438,9 @@ describe('bounded checked-push transport receipt', () => {
         'node scripts/prepush-gate-receipt.cjs checked-push',
       );
       expect(packageJson.scripts['push:retry']).toBe('node scripts/prepush-gate-receipt.cjs retry');
-      expect(packageJson.scripts['test:prepush-receipt']).toBe(
-        'cross-env NODE_OPTIONS=--max-old-space-size=8192 node scripts/test-runner.cjs --stage prepush-receipt --runInBand --runTestsByPath tests/unit/scripts/prepushGateReceipt.test.ts --testTimeout=20000 --no-coverage --no-watchman',
-      );
-      expect(packageJson.scripts['test:coverage:collect']).toBe(
-        'cross-env NODE_OPTIONS=--max-old-space-size=8192 node scripts/test-runner.cjs --stage coverage --default-coverage-workers --workerIdleMemoryLimit=512MB --testTimeout=20000 --coverage --no-watchman --testPathIgnorePatterns="<rootDir>/tests/unit/scripts/prepushGateReceipt[.]test[.]ts$"',
-      );
-      expect(packageJson.scripts['test:coverage']).toBe(
-        'pnpm test:prepush-receipt && pnpm test:coverage:collect',
+      expect(packageJson.scripts['test:coverage']).toBe('vitest run --coverage');
+      expect(packageJson.scripts['test:coverage:assert-full']).toBe(
+        'node scripts/test-coverage-report.js --assert-full',
       );
       expect(packageJson.scripts['test:coverage:report']).toBe(
         'pnpm test:coverage && node scripts/test-coverage-report.js',
@@ -456,7 +450,7 @@ describe('bounded checked-push transport receipt', () => {
       expect(fixtureEnvironment).not.toHaveProperty('GIT_WORK_TREE');
     });
 
-    it('binds every compiler, linter, Jest, and runner input into the gate checkpoint', async () => {
+    it('binds every compiler, linter, Vitest, and runner input into the gate checkpoint', async () => {
       await withFixture(async (current) => {
         const gateInputs = [
           '.gitignore',
@@ -464,11 +458,13 @@ describe('bounded checked-push transport receipt', () => {
           '.prettierignore',
           '.prettierrc.js',
           'jsconfig.json',
-          'jest.config.cjs',
           'pnpm-workspace.yaml',
-          'scripts/jest-sequencer.cjs',
+          'scripts/test-coverage-report.js',
           'tsconfig.json',
           'tsconfig.electron.json',
+          'vite.config.mts',
+          'vitest.config.mts',
+          'vitest.data-workflows.config.mts',
         ];
         let previousDigest = receiptHelper.collectCheckpoint(
           current.root,

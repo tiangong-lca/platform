@@ -6,24 +6,24 @@
 import { extractContributeDataError } from '@/components/ContributeData/utils';
 import { contributeDatasetWithRefs } from '@/services/general/contribute';
 
-const mockGetAllRefObj = jest.fn();
-const mockGetRefTableName = jest.fn();
-const mockGetCurrentUser = jest.fn();
-const mockContributeSource = jest.fn();
-const mockGetRefData = jest.fn();
+const mockGetAllRefObj = vi.fn();
+const mockGetRefTableName = vi.fn();
+const mockGetCurrentUser = vi.fn();
+const mockContributeSource = vi.fn();
+const mockGetRefData = vi.fn();
 
-jest.mock('@/pages/Utils/review', () => ({
+vi.mock('@/pages/Utils/review', () => ({
   __esModule: true,
   getAllRefObj: (...args: any[]) => mockGetAllRefObj(...args),
   getRefTableName: (...args: any[]) => mockGetRefTableName(...args),
 }));
 
-jest.mock('@/services/auth', () => ({
+vi.mock('@/services/auth', () => ({
   __esModule: true,
   getCurrentUser: (...args: any[]) => mockGetCurrentUser(...args),
 }));
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   __esModule: true,
   contributeSource: (...args: any[]) => mockContributeSource(...args),
   getRefData: (...args: any[]) => mockGetRefData(...args),
@@ -35,7 +35,7 @@ describe('contributeDatasetWithRefs', () => {
   const userId = 'user-1';
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockGetCurrentUser.mockResolvedValue({ userid: userId });
     mockGetAllRefObj.mockReturnValue([]);
     mockGetRefTableName.mockImplementation((type: string) => {
@@ -51,8 +51,8 @@ describe('contributeDatasetWithRefs', () => {
 
   it('returns an error without calling loadDetail when current user has no userid', async () => {
     mockGetCurrentUser.mockResolvedValueOnce(null);
-    const loadDetail = jest.fn();
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const loadDetail = vi.fn();
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = await contributeDatasetWithRefs({
       id: rootId,
@@ -271,7 +271,7 @@ describe('contributeDatasetWithRefs', () => {
     });
 
     mockContributeSource.mockRejectedValueOnce(new Error('network failure'));
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = await contributeDatasetWithRefs({
       id: rootId,

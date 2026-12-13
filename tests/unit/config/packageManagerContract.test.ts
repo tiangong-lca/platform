@@ -63,7 +63,7 @@ describe('pnpm package-manager contract', () => {
     )) {
       expect(workflow.source).toContain('node-version: 24.19.0');
     }
-    expect(packageJson.devDependencies['@jest/test-sequencer']).toBe('^30.5.2');
+    expect(packageJson.devDependencies.vitest).toBe('4.1.12');
     expect(JSON.parse(read('.ncurc.json')).reject).toContain('@types/node');
     expect(fs.existsSync(path.join(repositoryRoot, 'pnpm-lock.yaml'))).toBe(true);
     expect(fs.existsSync(path.join(repositoryRoot, 'package-lock.json'))).toBe(false);
@@ -86,78 +86,64 @@ describe('pnpm package-manager contract', () => {
     const workspace = read('pnpm-workspace.yaml');
 
     expect(workspace).not.toContain("  - '@ant-design/*'");
-    expect(workspace).toContain("  - '@babel/*'");
-    expect(workspace).toContain('  - umi');
-    expect(workspace).toMatch(/electron-winstaller:\s+true/u);
     expect(workspace).toMatch(/esbuild:\s+true/u);
-    expect(workspace).toMatch(/core-js:\s+false/u);
-    expect(workspace).toMatch(/core-js-pure:\s+false/u);
-    expect(workspace).toMatch(/es5-ext:\s+false/u);
     expect(workspace).toMatch(/'@parcel\/watcher':\s+false/u);
     expect(workspace).toMatch(/unrs-resolver:\s+false/u);
-    expect(workspace).toContain("'@umijs/max>antd': 6.7.2");
-    expect(workspace).toContain("'@umijs/plugins>@ant-design/pro-components': 3.1.14-6");
-    expect(workspace).toContain("'@umijs/preset-umi>react': 19.3.1");
-    expect(workspace).toContain("'@umijs/preset-umi>react-dom': 19.3.1");
-    expect(workspace).toContain("'@umijs/server>react': 19.3.1");
-    expect(workspace).toContain("'@umijs/server>react-dom': 19.3.1");
     expect(workspace).not.toMatch(
       /set this to true or false|shamefullyHoist|dangerouslyAllowAllBuilds/u,
     );
   });
 
-  it('pins one native React 19 and Ant Design 6 application stack', () => {
+  it('pins one native React 19, Vite 8, Tailwind v4, Radix, React Flow, and Recharts SPA stack', () => {
     const packageJson = JSON.parse(read('package.json'));
-    const config = read('config/config.ts');
+    const viteConfig = read('vite.config.mts');
     const lockfile = read('pnpm-lock.yaml');
 
     expect(packageJson.dependencies).toMatchObject({
-      '@ant-design/icons': '6.3.4',
-      '@ant-design/pro-components': '3.1.14-6',
-      antd: '6.7.2',
+      '@xyflow/react': '13.0.3',
+      'radix-ui': '1.6.7',
       react: '19.3.1',
       'react-dom': '19.3.1',
+      'react-router': '8.5.3',
+      recharts: '3.11.3',
     });
     expect(packageJson.devDependencies).toMatchObject({
+      '@tailwindcss/vite': '4.3.5',
       '@types/react': '19.3.3',
       '@types/react-dom': '19.3.0',
-      '@umijs/max': '4.7.33',
-      '@umijs/max-plugin-openapi': '2.0.3',
-      '@umijs/request-record': '1.1.4',
+      '@vitejs/plugin-react': '6.1.0',
+      tailwindcss: '4.3.5',
+      vite: '8.3.5',
     });
-    expect(packageJson.devDependencies).not.toHaveProperty('umi-presets-pro');
-    expect(config).toMatch(
-      /plugins:\s*\[\s*'@umijs\/max-plugin-openapi',\s*'@umijs\/request-record',\s*'\.\/config\/brandAssets',\s*'\.\/config\/plugins\/babelTargets',?\s*\]/u,
-    );
-    expect(config).not.toContain('root-entry-name');
-    expect(config).not.toContain('umi-presets-pro');
-    expect(lockfile).not.toMatch(/(?:^|\W)antd@(?:4|5)\./mu);
-    expect(lockfile).not.toMatch(/^\s{2}'?@ant-design\/icons@6\.3\.2'?:/mu);
-    expect(lockfile).not.toMatch(/@ant-design\/pro-components@2\./u);
+    for (const retiredDep of [
+      'antd',
+      '@ant-design/icons',
+      '@ant-design/pro-components',
+      '@antv/x6',
+    ]) {
+      expect(packageJson.dependencies).not.toHaveProperty(retiredDep);
+    }
+    for (const retiredDevDep of ['@umijs/max', 'umi', 'jest', '@types/jest']) {
+      expect(packageJson.devDependencies).not.toHaveProperty(retiredDevDep);
+    }
+    expect(viteConfig).toContain('brandAssetsVitePlugin');
+    expect(viteConfig).toContain('rawGzipAssetsVitePlugin');
     expect(lockfile).not.toMatch(/(?:^|\W)react(?:-dom)?@18\./mu);
   });
 
-  it('pins the reviewed Jest 30, DOM, Electron 44, and dependency-audit majors', () => {
+  it('pins the reviewed Vitest 4, DOM, and dependency-audit majors', () => {
     const packageJson = JSON.parse(read('package.json'));
     const devDependencies = packageJson.devDependencies as Record<string, string>;
-    const lockfile = read('pnpm-lock.yaml');
     const firstPartySources = trackedRuntimeSources();
 
     expect(devDependencies).toMatchObject({
-      '@jest/test-sequencer': '^30.5.2',
       '@testing-library/jest-dom': '^7.0.1',
-      '@types/jest': '^30.0.0',
-      electron: '^44.9.1',
-      jest: '^30.5.2',
-      'jest-environment-jsdom': '^30.5.2',
+      '@vitest/coverage-v8': '4.1.12',
       'npm-check-updates': '^23.1.0',
+      vitest: '4.1.12',
     });
     expect(packageJson.scripts.ncu).toBe('ncu');
     expect(packageJson.scripts['ncu:update']).toBe('ncu -u');
-    expect(lockfile).not.toMatch(
-      /^\s{2}(?:'@jest\/test-sequencer|jest|jest-environment-jsdom)@29\./mu,
-    );
-    expect(lockfile).not.toMatch(/^\s{2}electron@43\./mu);
 
     const removedJestMatcherAlias =
       /\.(?:toBeCalled|toBeCalledTimes|toBeCalledWith|lastCalledWith|nthCalledWith|toReturn|toReturnTimes|toReturnWith|lastReturnedWith|nthReturnedWith|toThrowError)\s*\(/u;
@@ -177,11 +163,10 @@ describe('pnpm package-manager contract', () => {
         source: expect.not.stringMatching(/\bjest\.SpyInstance\b/u),
       });
     }
-    expect(read('jest.config.cjs')).not.toMatch(/\btestPathPattern\b/u);
   });
 
-  it('enforces full source-mapped branch coverage under Jest 30', () => {
-    const jestConfig = read('jest.config.cjs');
+  it('enforces full source-mapped branch coverage under Vitest 4', () => {
+    const vitestConfig = read('vitest.config.mts');
     const coverageReportSource = read('scripts/test-coverage-report.js');
     const packageJson = JSON.parse(read('package.json'));
     const { assertRawBranchSummary, summarizeSourceMappedBranches } = require(
@@ -209,8 +194,7 @@ describe('pnpm package-manager contract', () => {
       start: { column: 0, line: 2 },
     };
 
-    expect(jestConfig).toContain('source-less synthetic alternate slots');
-    expect(jestConfig).not.toMatch(/coverageThreshold:[\s\S]*?branches:\s*100/u);
+    expect(vitestConfig).toContain("provider: 'v8'");
     expect(packageJson.scripts['prepush:gate']).toContain('test:coverage:assert-full');
     expect(coverageReportSource).toContain("['Branches', total.branches]");
 

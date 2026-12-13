@@ -16,7 +16,7 @@ async function assertToolbarContained(root: Locator) {
         const container = element.getBoundingClientRect();
         return Array.from(
           element.querySelectorAll<HTMLElement>(
-            '.responsive-data-list-toolbar .ant-select, .responsive-data-list-toolbar button',
+            '[data-slot="data-table-toolbar"] input, [data-slot="data-table-toolbar"] button',
           ),
         )
           .filter(
@@ -35,16 +35,12 @@ async function assertToolbarContained(root: Locator) {
 
 async function assertToolbarSingleRow(
   root: Locator,
-  toolbarSelector = '.responsive-data-list-toolbar',
+  toolbarSelector = '[data-slot="data-table-toolbar"]',
 ) {
   await expect
     .poll(() =>
       root.locator(toolbarSelector).evaluate((toolbar) => {
-        const centers = Array.from(
-          toolbar.querySelectorAll<HTMLElement>(
-            '.ant-input-search, .ant-checkbox-wrapper, .ant-select, .ant-btn, .ant-pro-table-list-toolbar-setting-item',
-          ),
-        )
+        const centers = Array.from(toolbar.querySelectorAll<HTMLElement>('input, button'))
           .map((element) => element.getBoundingClientRect())
           .filter((bounds) => bounds.width > 0 && bounds.height > 0)
           .map((bounds) => bounds.y + bounds.height / 2);
@@ -67,7 +63,7 @@ test('all seven catalog tables fill the viewport and retain controls across scre
 }, testInfo) => {
   const queries = await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   await selectAppLocaleThroughUi(page, 'zh-CN');
   for (const size of [
     { width: 1920, height: 1080 },
@@ -77,10 +73,10 @@ test('all seven catalog tables fill the viewport and retain controls across scre
     await page.setViewportSize(size);
     for (const kind of kinds) {
       await page.goto(`/#/tgdata/${routeNames[kind]}`);
-      const root = page.locator('.responsive-data-list-viewport').first();
-      await expect(root.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
-      await expect(root.locator('.ant-pagination')).toBeVisible();
-      await expect(root.locator('.ant-input-search')).toBeVisible();
+      const root = page.locator('[data-slot="data-table"]').first();
+      await expect(root.locator('tbody tr[data-row-key]')).toHaveCount(50);
+      await expect(root.locator('[data-slot="table-pagination"]')).toBeVisible();
+      await expect(root.locator('[data-slot="data-table-toolbar"] input')).toBeVisible();
       await expect(root.locator('.tg-open-data-catalog-source-filter')).toHaveCount(0);
       await expect(
         root.getByRole('button', { name: /^(全部数据|文献数据|企业数据|商业数据)$/ }),
@@ -95,9 +91,11 @@ test('all seven catalog tables fill the viewport and retain controls across scre
       if (size.width >= 1366) {
         await assertToolbarSingleRow(root);
       }
-      await expect(page.locator('.ant-pro-global-footer')).toHaveCount(0);
-      await expect(root.locator('.responsive-data-list-toolbar')).not.toContainText('开放数据 /');
-      const headers = await root.locator('.ant-table-header th').allTextContents();
+      await expect(page.locator('main footer')).toHaveCount(0);
+      await expect(root.locator('[data-slot="data-table-toolbar"]')).not.toContainText(
+        '开放数据 /',
+      );
+      const headers = await root.locator('thead th').allTextContents();
       expect(headers.slice(0, 6)).toEqual([
         '序号',
         '名称',
@@ -110,21 +108,25 @@ test('all seven catalog tables fill the viewport and retain controls across scre
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
         .toBe(true);
-      const searchBounds = await root.locator('.ant-input-search-btn').boundingBox();
+      const searchBounds = await root
+        .locator('[data-slot="data-table-toolbar"] button:has(svg.lucide-search)')
+        .boundingBox();
       const cardBounds = await root.boundingBox();
       expect(searchBounds!.x + searchBounds!.width).toBeLessThanOrEqual(
         cardBounds!.x + cardBounds!.width,
       );
-      const bounds = await root.locator('.ant-pagination').boundingBox();
+      const bounds = await root.locator('[data-slot="table-pagination"]').boundingBox();
       expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(size.height + 1);
-      const body = root.locator('.ant-table-body');
+      const body = root.locator('[data-slot="table-container"]');
       expect(await body.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
         true,
       );
       await body.evaluate((element) => {
         element.scrollTop = 300;
       });
-      await expect(root.locator('.ant-table-header')).toBeVisible();
+      await expect(root.locator('thead')).toBeInViewport({ ratio: 0.2 });
+      const top = (await root.locator('thead').boundingBox())!.y;
+      expect(Math.abs(top - (await body.boundingBox())!.y)).toBeLessThanOrEqual(1);
       await body.evaluate((element) => {
         element.scrollTop = 0;
       });
@@ -142,14 +144,14 @@ test('desktop toolbar stays in one row and brand links move to the global help m
 }, testInfo) => {
   await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   await selectAppLocaleThroughUi(page, 'zh-CN');
   await page.setViewportSize({ width: 2319, height: 1079 });
   await page.goto('/#/tgdata/processes');
-  const root = page.locator('.responsive-data-list-viewport').first();
-  await expect(root.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
+  const root = page.locator('[data-slot="data-table"]').first();
+  await expect(root.locator('tbody tr[data-row-key]')).toHaveCount(50);
   await assertToolbarSingleRow(root);
-  await expect(page.locator('.ant-pro-global-footer')).toHaveCount(0);
+  await expect(page.locator('main footer')).toHaveCount(0);
   await page.mouse.move(0, 0);
   await page.screenshot({ path: testInfo.outputPath('process-wide-compact.png'), fullPage: true });
 
@@ -159,48 +161,34 @@ test('desktop toolbar stays in one row and brand links move to the global help m
       exact: true,
     })
     .click();
-  await expect
-    .poll(() =>
-      root.locator('.responsive-data-list-card').evaluate((card) => {
-        const background = getComputedStyle(card).backgroundColor.match(/\d+/g)?.slice(0, 3);
-        return Boolean(background && background.every((channel) => Number(channel) < 80));
-      }),
-    )
-    .toBe(true);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await assertToolbarSingleRow(root);
   await page.mouse.move(0, 0);
-  await expect(page.locator('.ant-tooltip:visible')).toHaveCount(0);
+  await expect(page.locator('[data-slot="tooltip-content"]:visible')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('process-wide-dark.png'), fullPage: true });
 
-  const help = page.getByRole('button', { name: '帮助与关于', exact: true });
+  const help = page.getByRole('button', {
+    name: getLocaleMessage('zh-CN', 'layout.user.link.help'),
+    exact: true,
+  });
   await help.focus();
   await page.keyboard.press('Enter');
-  await expect(help).toHaveAttribute('aria-expanded', 'true');
-  const helpMenu = page.getByRole('menu', { name: '帮助与关于', exact: true });
+  await expect(page.locator('header button[aria-haspopup=menu][aria-expanded=true]')).toHaveCount(
+    1,
+  );
+  const helpMenu = page.getByRole('menu');
   await expect(helpMenu).toBeVisible();
-  await expect(page.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute(
+  await expect(helpMenu.getByRole('menuitem', { name: 'GitHub' })).toHaveAttribute(
     'href',
-    'https://github.com/tiangong-lca/platform',
+    /github.com\/tiangong-lca\/platform/,
   );
-  await expect(page.getByRole('link', { name: '使用文档', exact: true })).toHaveAttribute(
-    'href',
-    'https://docs.tiangong.earth',
-  );
-  await expect(page.getByText('© TianGong LCA', { exact: true })).toBeVisible();
-  await expect
-    .poll(() =>
-      helpMenu.evaluate((menu) => {
-        const popup = menu.closest('.ant-dropdown');
-        return Boolean(
-          popup &&
-          Number(getComputedStyle(popup).opacity) === 1 &&
-          popup
-            .getAnimations({ subtree: true })
-            .every((animation) => animation.playState !== 'running'),
-        );
-      }),
-    )
-    .toBe(true);
+  await expect(
+    helpMenu.getByRole('menuitem', {
+      name: getLocaleMessage('zh-CN', 'layout.user.link.help'),
+      exact: true,
+    }),
+  ).toHaveAttribute('href', /^https:\/\//);
+  await expect(helpMenu.getByRole('menuitem')).toHaveCount(4);
   await page.screenshot({ path: testInfo.outputPath('global-help-and-about.png'), fullPage: true });
   await page.keyboard.press('Escape');
   await expect(helpMenu).not.toBeVisible();
@@ -212,28 +200,27 @@ test('classification combines with paging, full text and reference lookup on the
 }, testInfo) => {
   const queries = await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   await selectAppLocaleThroughUi(page, 'zh-CN');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#/mydata/processes');
-  const root = page.locator('.responsive-data-list-viewport').first();
-  await expect(root.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
-  await root
-    .getByRole('combobox', { name: getLocaleMessage('zh-CN', 'pages.table.title.classification') })
-    .click();
-  const choice = page.locator('.ant-cascader-menu-item').filter({ hasText: '制造业' }).first();
+  const root = page.locator('[data-slot="data-table"]').first();
+  await expect(root.locator('tbody tr[data-row-key]')).toHaveCount(50);
+  await root.locator('[data-slot="taxonomy-trigger"]').click();
+  const choice = page
+    .locator('[data-slot="taxonomy-options"] button')
+    .filter({ hasText: '制造业' })
+    .first();
   await expect(choice).toBeVisible();
   const beforeDraft = queries.length;
   await choice.click();
-  const classificationPopup = page.locator('.ant-cascader-dropdown:visible');
+  const classificationPopup = page.locator('[data-slot="taxonomy-popup"]');
   await expect(classificationPopup).toBeVisible();
   expect(queries).toHaveLength(beforeDraft);
-  await classificationPopup.getByRole('button', { name: '取消', exact: true }).click();
+  await page.keyboard.press('Escape');
   await expect(classificationPopup).not.toBeVisible();
   expect(queries).toHaveLength(beforeDraft);
-  await root
-    .getByRole('combobox', { name: getLocaleMessage('zh-CN', 'pages.table.title.classification') })
-    .click();
+  await root.locator('[data-slot="taxonomy-trigger"]').click();
   await choice.click();
   await classificationPopup.getByRole('button', { name: '确认', exact: true }).click();
   await expect
@@ -241,33 +228,38 @@ test('classification combines with paging, full text and reference lookup on the
     .toBe(1);
   expect(queries).toHaveLength(beforeDraft + 1);
   await page.keyboard.press('Escape');
-  await root.locator('.ant-pagination-item-2').click();
+  await root
+    .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.table.pagination.next') })
+    .click();
   await expect.poll(() => queries[queries.length - 1]?.body.p_page_current).toBe(2);
-  await expect(root.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(26);
-  await expect(
-    root.locator('.ant-table-tbody > tr[data-row-key]').first().locator('td').first(),
-  ).toHaveText('51');
-  const search = root.locator('input[type="search"]');
+  await expect(root.locator('tbody tr[data-row-key]')).toHaveCount(26);
+  await expect(root.locator('tbody tr[data-row-key]').first().locator('td').first()).toHaveText(
+    '51',
+  );
+  const search = root.locator('[data-slot="data-table-toolbar"] input');
   await search.fill('水泥');
   await search.press('Enter');
   await expect.poll(() => queries[queries.length - 1]?.rpc).toBe('search_processes');
   expect(queries[queries.length - 1]?.body.filter_condition.classification).toHaveLength(1);
   expect(queries[queries.length - 1]?.body.page_current).toBe(1);
-  await expect(
-    root.locator('.ant-table-tbody > tr[data-row-key]').first().locator('td').first(),
-  ).toHaveText('1');
+  await expect(root.locator('tbody tr[data-row-key]').first().locator('td').first()).toHaveText(
+    '1',
+  );
   await root
-    .getByRole('checkbox', { name: getLocaleMessage('zh-CN', 'pages.search.referenceLookup') })
-    .check();
+    .getByRole('combobox', { name: getLocaleMessage('zh-CN', 'pages.search.mode') })
+    .click();
+  await page
+    .getByRole('option', { name: getLocaleMessage('zh-CN', 'pages.search.referenceLookup') })
+    .click();
   await search.fill('12130000-0000-4000-8000-000000000001');
   await search.press('Enter');
   await expect
     .poll(() => queries[queries.length - 1]?.rpc)
     .toBe('search_dataset_uuid_mentions_page');
   expect(queries[queries.length - 1]?.body.p_filter_condition.classification).toHaveLength(1);
-  await expect(
-    root.locator('.ant-table-tbody > tr[data-row-key]').first().locator('td').first(),
-  ).toHaveText('1');
+  await expect(root.locator('tbody tr[data-row-key]').first().locator('td').first()).toHaveText(
+    '1',
+  );
   await page.screenshot({
     path: testInfo.outputPath('process-classification-reference.png'),
     fullPage: true,
@@ -279,15 +271,16 @@ test('mixed display pages share the layout and preserve dataset-kind filtering',
 }, testInfo) => {
   const queries = await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type=error]')).toHaveCount(0);
   await selectAppLocaleThroughUi(page, 'zh-CN');
   for (const route of ['/dataset-display-settings', '/displayed-datasets']) {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/#${route}`);
-      const root = page.locator('.responsive-data-list-viewport').first();
-      await expect(root.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
-      const headers = await root.locator('.ant-table-header th').allTextContents();
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      const root = page.locator('[data-slot="data-table"]').first();
+      await expect(root.locator('tbody > tr[data-row-key]')).toHaveCount(50);
+      const headers = await root.locator('thead th').allTextContents();
       const start = headers.indexOf('序号');
       expect(headers.slice(start, start + 6)).toEqual([
         '序号',
@@ -298,30 +291,78 @@ test('mixed display pages share the layout and preserve dataset-kind filtering',
         '版本',
       ]);
       await root
-        .getByRole('combobox', {
-          name: getLocaleMessage('zh-CN', 'pages.table.filter.all.datasetType'),
+        .getByRole('button', {
+          name: getLocaleMessage('zh-CN', 'pages.table.pagination.next'),
+          exact: true,
         })
         .click();
-      await page
-        .locator('.ant-select-dropdown:visible .ant-select-item-option')
-        .filter({ hasText: '过程' })
-        .click();
-      await expect.poll(() => queries[queries.length - 1]?.body.p_dataset_kind).toBe('process');
+      await expect(root.locator('tbody tr[data-row-key]')).toHaveCount(50);
       await expect(
-        root.getByRole('combobox', {
+        root.locator('tbody tr[data-row-key]').first().getByText('51', { exact: true }),
+      ).toBeVisible();
+      for (const size of [20, 100, 50]) {
+        await root
+          .getByRole('combobox', {
+            name: getLocaleMessage('zh-CN', 'pages.table.pagination.pageSize'),
+            exact: true,
+          })
+          .click();
+        await page.getByRole('option', { name: new RegExp(`^${size}\\b`) }).click();
+        await expect(root.locator('tbody tr[data-row-key]')).toHaveCount(size);
+        await expect(
+          root.locator('tbody tr[data-row-key]').first().getByText('1', { exact: true }),
+        ).toBeVisible();
+      }
+      if (route === '/dataset-display-settings') {
+        await root.locator('tbody tr[data-row-key]').nth(0).getByRole('checkbox').click();
+        await root.locator('tbody tr[data-row-key]').nth(1).getByRole('checkbox').click();
+        await expect(
+          root.getByRole('button', {
+            name: getLocaleMessage('zh-CN', 'pages.datasetDisplay.showSelected').replace(
+              '{count}',
+              '2',
+            ),
+            exact: true,
+          }),
+        ).toBeEnabled();
+      }
+      await root
+        .getByRole('combobox', {
+          name: getLocaleMessage('zh-CN', 'pages.validationIssues.table.datasetType'),
+        })
+        .click();
+      await page.getByRole('option', { name: '过程', exact: true }).click();
+      await expect.poll(() => queries[queries.length - 1]?.body.p_dataset_kind).toBe('process');
+      if (route === '/dataset-display-settings')
+        await expect(
+          root.getByRole('button', {
+            name: getLocaleMessage('zh-CN', 'pages.datasetDisplay.showSelected').replace(
+              '{count}',
+              '0',
+            ),
+            exact: true,
+          }),
+        ).toBeDisabled();
+      await expect(
+        root.getByRole('button', {
           name: getLocaleMessage('zh-CN', 'pages.table.title.classification'),
+          exact: true,
         }),
       ).toBeVisible();
-      const search = root.locator('.ant-input-search input');
+      const search = root.getByRole('textbox', {
+        name: getLocaleMessage('zh-CN', 'pages.button.search'),
+        exact: true,
+      });
       await search.fill('069');
       await search.press('Enter');
       await expect.poll(() => queries[queries.length - 1]?.body.p_query).toBe('069');
       await root
-        .getByRole('combobox', {
+        .getByRole('button', {
           name: getLocaleMessage('zh-CN', 'pages.table.title.classification'),
+          exact: true,
         })
         .click();
-      const popup = page.locator('.ant-cascader-dropdown:visible');
+      const popup = page.locator('[data-slot="taxonomy-popup"]:visible');
       await expect(popup).toBeVisible();
       await expect
         .poll(async () => {
@@ -329,7 +370,7 @@ test('mixed display pages share the layout and preserve dataset-kind filtering',
           return Boolean(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width);
         })
         .toBe(true);
-      await popup.locator('.ant-cascader-menu-item').filter({ hasText: '制造业' }).first().click();
+      await popup.getByRole('button', { name: '制造业', exact: true }).click();
       await popup.getByRole('button', { name: '确认', exact: true }).click();
       await expect
         .poll(() => queries[queries.length - 1]?.body.p_filter_condition?.classification?.length)
@@ -343,7 +384,7 @@ test('mixed display pages share the layout and preserve dataset-kind filtering',
       await page.keyboard.press('Escape');
       await assertToolbarContained(root);
       await page.mouse.move(0, 0);
-      await expect(page.locator('.ant-select-dropdown:visible')).toHaveCount(0);
+      await expect(page.getByRole('listbox')).toHaveCount(0);
       await page.screenshot({
         path: testInfo.outputPath(`${route.slice(1)}-${width}.png`),
         fullPage: true,
@@ -357,33 +398,49 @@ test('version drawer and table fullscreen recalculate their own scroll boundary'
 }, testInfo) => {
   await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   await selectAppLocaleThroughUi(page, 'zh-CN');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#/tgdata/processes');
-  const root = page.locator('.responsive-data-list-viewport').first();
-  await expect(root.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
+  const root = page.locator('[data-slot="data-table"]').first();
+  await expect(root.locator('tbody tr[data-row-key]')).toHaveCount(50);
   await root
-    .locator('.ant-table-tbody > tr[data-row-key]')
+    .locator('tbody tr[data-row-key]')
     .first()
-    .getByRole('button', { name: 'bars' })
+    .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.table.moreActions') })
     .click();
-  const drawer = page.locator('.ant-drawer:visible').last();
+  await page
+    .getByRole('menuitem', { name: getLocaleMessage('zh-CN', 'pages.button.allVersion') })
+    .click();
+  const drawer = page.getByRole('dialog');
   await expect(drawer).toBeVisible();
-  await expect(drawer.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
-  await expect(drawer.locator('.ant-pagination')).toContainText('137');
-  const pagination = await drawer.locator('.ant-pagination').boundingBox();
+  await expect(drawer.locator('tbody tr')).toHaveCount(50);
+  await expect(drawer.locator('[data-slot="table-pagination"]')).toContainText('137');
+  const pagination = await drawer.locator('[data-slot="table-pagination"]').boundingBox();
   expect(pagination!.y + pagination!.height).toBeLessThanOrEqual(900);
   await page.screenshot({ path: testInfo.outputPath('process-all-versions.png'), fullPage: true });
-  await drawer.getByRole('button', { name: 'Close' }).click();
+  const next = drawer.getByRole('button', {
+    name: getLocaleMessage('zh-CN', 'pages.table.pagination.next'),
+  });
+  for (const version of ['01.00.086', '01.00.036']) {
+    await next.click();
+    await expect(drawer.locator('tbody tr').first()).toContainText(version);
+  }
+  await expect(drawer.locator('tbody tr')).toHaveCount(37);
+  await expect(drawer.locator('tbody tr').last()).toContainText('01.00.000');
+  await expect(next).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
   await page.mouse.move(0, 0);
   await page.keyboard.press('Escape');
-  await expect(page.locator('.ant-dropdown:visible')).toHaveCount(0);
-  await root.getByRole('img', { name: 'fullscreen' }).click();
+  await expect(page.locator('[role="menu"]:visible')).toHaveCount(0);
+  await page
+    .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.table.fullscreen') })
+    .click();
   await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
   await expect
     .poll(async () => {
-      const rect = await root.locator('.ant-pagination').boundingBox();
+      const rect = await root.locator('[data-slot="table-pagination"]').boundingBox();
       return rect!.y + rect!.height <= 900;
     })
     .toBe(true);
@@ -405,7 +462,7 @@ test('version drawer and table fullscreen recalculate their own scroll boundary'
     .toBe(true);
   await expect
     .poll(async () => {
-      const rect = await root.locator('.ant-pagination').boundingBox();
+      const rect = await root.locator('[data-slot="table-pagination"]').boundingBox();
       return rect!.y + rect!.height <= 720 && rect!.x >= 0 && rect!.x + rect!.width <= 1152;
     })
     .toBe(true);
@@ -422,11 +479,11 @@ test('nested Flow selectors retain real metadata and usable controls in every so
 }, testInfo) => {
   await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type=error]')).toHaveCount(0);
   await selectAppLocaleThroughUi(page, 'zh-CN');
   await page.setViewportSize({ width: 1440, height: 900 });
   const process = datasetRow('process', 0);
-  await page.goto(`/#/mydata/processes?id=${process.id}&version=${process.version}`);
+  await page.goto(`/#/mydata/processes?id=${process.id}&version=${process.version}&mode=edit`);
   const processDrawer = page.getByRole('dialog', {
     name: getLocaleMessage('zh-CN', 'pages.process.drawer.title.edit'),
     exact: true,
@@ -439,7 +496,7 @@ test('nested Flow selectors retain real metadata and usable controls in every so
     })
     .click();
   await processDrawer
-    .locator('.process-exchange-table')
+    .locator('[data-slot="process-exchange-editor"]')
     .first()
     .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.button.create'), exact: true })
     .click();
@@ -462,30 +519,18 @@ test('nested Flow selectors retain real metadata and usable controls in every so
     const tabs = flowDrawer.getByRole('tab');
     for (let index = 0; index < (await tabs.count()); index++) {
       const tab = tabs.nth(index);
-      const tabBounds = await tab.boundingBox();
-      const stripBounds = await flowDrawer.locator('.ant-tabs-nav-wrap').boundingBox();
-      if (
-        tabBounds!.x < stripBounds!.x ||
-        tabBounds!.x + tabBounds!.width > stripBounds!.x + stripBounds!.width
-      ) {
-        const label = await tab.innerText();
-        await flowDrawer.locator('.ant-tabs-nav-more').hover();
-        await page.getByRole('option', { name: label, exact: true }).click();
-      } else {
-        await tab.click();
-      }
+      await tab.scrollIntoViewIfNeeded();
+      await tab.click();
       await expect(tab).toHaveAttribute('aria-selected', 'true');
-      const table = flowDrawer.locator('.tg-dataset-selector-table:visible');
-      await expect(table.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
-      await expect(table.locator('.ant-table-tbody > tr[data-row-key]').first()).toContainText(
-        '全球',
-      );
+      const table = flowDrawer.locator('[data-slot="data-table"]:visible');
+      await expect(table.locator('tbody > tr[data-row-key]')).toHaveCount(50);
+      await expect(table.locator('tbody > tr[data-row-key]').first()).toContainText('全球');
       await assertToolbarContained(table);
-      const pagination = await table.locator('.ant-pagination').boundingBox();
-      const footer = await flowDrawer.locator('.ant-drawer-footer').boundingBox();
+      const pagination = await table.locator('[data-slot="table-pagination"]').boundingBox();
+      const footer = await flowDrawer.locator('[data-slot="dialog-footer"]').boundingBox();
       expect(pagination!.y + pagination!.height).toBeLessThanOrEqual(footer!.y);
       await page.mouse.move(0, 0);
-      await expect(page.locator('.ant-tabs-dropdown:visible')).toHaveCount(0);
+      await expect(page.getByRole('listbox')).toHaveCount(0);
       await page.screenshot({
         path: testInfo.outputPath(`flow-selector-tab${index}-${width}.png`),
         fullPage: true,
@@ -499,35 +544,55 @@ test('model results keep the primary row and paginate the complete subproduct co
 }, testInfo) => {
   await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   await selectAppLocaleThroughUi(page, 'zh-CN');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/#/tgdata/models');
-  const root = page.locator('.responsive-data-list-viewport').first();
-  await expect(root.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
-  await root
-    .locator('.ant-table-tbody > tr[data-row-key]')
-    .first()
-    .getByRole('button', { name: 'profile' })
-    .click();
-  const modelView = page.locator('.ant-drawer:visible').last();
-  await expect(modelView).toBeVisible();
-  await modelView.getByRole('button', { name: 'product' }).click();
-  const result = page.getByRole('dialog', {
-    name: getLocaleMessage('zh-CN', 'pages.button.model.result'),
-    exact: true,
+  const primary = datasetRow('process', 0);
+  const others = Array.from({ length: 70 }, (_, index) => datasetRow('process', index + 1));
+  await page.route('https://semantic-harness.invalid/rest/v1/lifecyclemodels*', async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    await route.fulfill({
+      json: [
+        {
+          ...datasetRow('lifecyclemodel', 0),
+          json_tg: {
+            xflow: { nodes: [], edges: [] },
+            submodels: [
+              { id: primary.id, version: primary.version, type: 'primary' },
+              ...others.map((row) => ({ id: row.id, version: row.version, type: 'secondary' })),
+            ],
+          },
+        },
+      ],
+    });
   });
-  const tables = result.locator('.responsive-data-list-table');
-  await expect(tables).toHaveCount(2);
-  await expect(tables.first().locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(1);
-  await expect(tables.last().locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
-  await tables.last().locator('.ant-pagination-item-2').click();
-  await expect(tables.last().locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(20);
-  const search = tables.last().locator('input[type="search"]');
+  await page.goto('/#/tgdata/models');
+  await page
+    .locator('tbody tr[data-row-key]')
+    .first()
+    .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.button.view') })
+    .click();
+  await page
+    .locator('[data-slot=model-view-page]')
+    .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.button.model.result') })
+    .click();
+  const main = page.locator('[data-result-kind=primary]');
+  const other = page.locator('[data-result-kind=secondary]');
+  await expect(main.locator('tbody tr')).toHaveCount(1);
+  await expect(other.locator('tbody tr')).toHaveCount(50);
+  await other
+    .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.table.pagination.next') })
+    .click();
+  await expect(other.locator('tbody tr')).toHaveCount(20);
+  const search = other.getByRole('textbox').first();
   await search.fill('069');
   await search.press('Enter');
-  await expect(tables.last().locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(1);
-  await expect(tables.last()).toContainText('069');
+  await expect(other.locator('tbody tr')).toHaveCount(1);
+  await expect(other.locator('tbody tr')).toContainText('069');
+  await expect(main.locator('tbody tr')).toHaveAttribute(
+    'data-row-key',
+    primary.id + ':' + primary.version,
+  );
   await page.mouse.move(0, 0);
   await page.screenshot({
     path: testInfo.outputPath('model-results-filtered.png'),
@@ -540,13 +605,13 @@ test('native toolbar remains contained with long locale labels and the dark them
 }, testInfo) => {
   await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/#/mydata/processes');
   for (const locale of ['de-DE', 'fr-FR'] as const) {
     await selectAppLocaleThroughUi(page, locale);
-    const root = page.locator('.responsive-data-list-viewport').first();
-    await expect(root.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
+    const root = page.locator('[data-slot="data-table"]').first();
+    await expect(root.locator('tbody tr[data-row-key]')).toHaveCount(50);
     await assertToolbarContained(root);
     await page.mouse.move(0, 0);
     await page.screenshot({ path: testInfo.outputPath(`process-${locale}.png`), fullPage: true });
@@ -557,21 +622,11 @@ test('native toolbar remains contained with long locale labels and the dark them
       exact: true,
     })
     .click();
-  const root = page.locator('.responsive-data-list-viewport').first();
-  await expect
-    .poll(() =>
-      root.locator('.responsive-data-list-card').evaluate((card) => {
-        const background = getComputedStyle(card)
-          .backgroundColor.match(/\d+/g)
-          ?.slice(0, 3)
-          .map(Number);
-        return Boolean(background && background.every((channel) => channel < 80));
-      }),
-    )
-    .toBe(true);
+  const root = page.locator('[data-slot="data-table"]').first();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await assertToolbarContained(root);
   await page.mouse.move(0, 0);
-  await expect(page.locator('.ant-tooltip:visible')).toHaveCount(0);
+  await expect(page.locator('[data-slot="tooltip-content"]:visible')).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('process-dark.png'), fullPage: true });
 });
 
@@ -580,7 +635,7 @@ test('all analysis modes keep compact controls and metadata across desktop and n
 }, testInfo) => {
   await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   await selectAppLocaleThroughUi(page, 'zh-CN');
   await page.goto('/#/mydata/processes/analysis');
   for (const mode of ['profile', 'compare', 'grouped', 'path'] as const) {
@@ -593,43 +648,30 @@ test('all analysis modes keep compact controls and metadata across desktop and n
       .click();
     for (const width of [1920, 1366, 390]) {
       await page.setViewportSize({ width, height: 1080 });
-      const panel = page.getByRole('tabpanel').filter({ visible: true });
-      const table = panel.locator('.ant-table-wrapper').first();
-      const toolbarSelector =
-        mode === 'profile' ? '.lca-analysis-input-toolbar' : '.lca-process-selection-toolbar';
-      const root = mode === 'profile' ? page.locator('.ant-pro-page-container') : table;
+      const table = page.locator('main table').first();
+      const toolbarSelector = '[data-slot=analysis-toolbar]';
+      const root = page.locator('main');
       const toolbar = root.locator(toolbarSelector);
-      if (mode !== 'profile') {
-        await expect(table.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
-        const headers = await table.locator('th').allTextContents();
-        const start = headers.indexOf('序号');
-        expect(headers.slice(start, start + 6)).toEqual([
-          '序号',
-          '名称',
-          '地理位置',
-          '参考年份',
-          '数据集类型',
-          '版本',
-        ]);
-      }
-      await expect(
-        toolbar.getByRole('combobox', {
-          name: getLocaleMessage('zh-CN', 'pages.table.title.classification'),
-        }),
-      ).toBeVisible();
-      if (width >= 1366) {
-        await assertToolbarSingleRow(root, toolbarSelector);
-      }
+      await expect(table.locator('tbody tr')).toHaveCount(50);
+      const headers = await table.locator('th').allTextContents();
+      expect(headers.slice(1, 7)).toEqual([
+        '序号',
+        '名称',
+        '地理位置',
+        '参考年份',
+        '数据集类型',
+        '版本',
+      ]);
+      await expect(toolbar.locator('[data-slot=taxonomy-trigger]')).toBeVisible();
+      if (width >= 1366) await assertToolbarSingleRow(root, toolbarSelector);
       await expect
         .poll(() =>
           toolbar.evaluate((element) => {
-            const boundary = element.getBoundingClientRect();
-            return Array.from(element.querySelectorAll('.ant-input-search, .ant-select')).every(
-              (control) => {
-                const bounds = control.getBoundingClientRect();
-                return bounds.left >= boundary.left - 1 && bounds.right <= boundary.right + 1;
-              },
-            );
+            const box = element.getBoundingClientRect();
+            return [...element.querySelectorAll('input, button')].every((control) => {
+              const b = control.getBoundingClientRect();
+              return b.left >= box.left - 1 && b.right <= box.right + 1;
+            });
           }),
         )
         .toBe(true);
@@ -648,12 +690,12 @@ test('metadata stays compact while names and contextual search receive the extra
 }, testInfo) => {
   await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   for (const locale of ['zh-CN', 'en-US', 'de-DE', 'fr-FR'] as const) {
     await selectAppLocaleThroughUi(page, locale);
     await page.goto('/#/tgdata/processes');
-    const root = page.locator('.responsive-data-list-viewport').first();
-    await expect(root.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
+    const root = page.locator('[data-slot="data-table"]').first();
+    await expect(root.locator('tbody tr[data-row-key]')).toHaveCount(50);
     const sizes: Array<{ name: number; search: number }> = [];
     for (const width of [1920, 2319]) {
       await page.setViewportSize({ width, height: 1080 });
@@ -661,7 +703,7 @@ test('metadata stays compact while names and contextual search receive the extra
       await expect
         .poll(async () => {
           const cells = await root
-            .locator('.ant-table-tbody > tr[data-row-key]')
+            .locator('tbody tr[data-row-key]')
             .first()
             .locator('td')
             .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().width));
@@ -669,22 +711,24 @@ test('metadata stays compact while names and contextual search receive the extra
         })
         .toBe(true);
       const geometry = await root.evaluate((element) => {
-        const cells = element
-          .querySelector('.ant-table-tbody > tr[data-row-key]')!
-          .querySelectorAll('td');
+        const cells = element.querySelector('tbody tr[data-row-key]')!.querySelectorAll('td');
         const toolbar = element
-          .querySelector('.ant-pro-table-list-toolbar-container')!
+          .querySelector('[data-slot=data-table-toolbar]')!
           .getBoundingClientRect();
-        const search = element.querySelector('.ant-input-search')!.getBoundingClientRect();
+        const search = element
+          .querySelector('[data-slot=data-table-toolbar] input')!
+          .getBoundingClientRect();
         const controls = element
-          .querySelector('.ant-pro-table-list-toolbar-right')!
+          .querySelector('[data-slot=data-table-toolbar]')!
+          .lastElementChild!.getBoundingClientRect();
+        const body = element.querySelector('[data-slot="table-container"]')!;
+        const table = element
+          .querySelector('[data-slot="table-container"] table')!
           .getBoundingClientRect();
-        const body = element.querySelector('.ant-table-body')!;
-        const table = element.querySelector('.ant-table-body table')!.getBoundingClientRect();
         return {
           name: cells[1].getBoundingClientRect().width,
           search: search.width,
-          unused: toolbar.width - search.width - controls.width,
+          unused: Math.abs(toolbar.right - controls.right),
           tableWidth: table.width,
           bodyWidth: body.clientWidth,
         };
@@ -695,23 +739,23 @@ test('metadata stays compact while names and contextual search receive the extra
     }
     expect(sizes[1].name - sizes[0].name).toBeCloseTo(399, 0);
     expect(sizes[1].search - sizes[0].search).toBeCloseTo(399, 0);
-    const row = root.locator('.ant-table-tbody > tr[data-row-key]').first();
-    await row.locator('td').nth(1).hover();
-    await expect(page.getByRole('tooltip').filter({ hasText: LONG_PROCESS_NAME })).toBeVisible();
-    await page.mouse.move(0, 0);
-    await expect(page.locator('.ant-tooltip:visible')).toHaveCount(0);
-    const datasetType = row.locator('td').nth(4);
-    const localizedType = await datasetType.innerText();
-    await datasetType.hover();
-    await expect(page.getByRole('tooltip').filter({ hasText: localizedType.trim() })).toBeVisible();
-    await page.mouse.move(0, 0);
-    await expect(page.locator('.ant-tooltip:visible')).toHaveCount(0);
-    const date = row.locator('td').nth(6);
-    const formattedDate = await date.innerText();
-    await date.hover();
-    await expect(page.getByRole('tooltip').filter({ hasText: formattedDate.trim() })).toBeVisible();
-    await page.mouse.move(0, 0);
-    await expect(page.locator('.ant-tooltip:visible')).toHaveCount(0);
+    const row = root.locator('tbody tr[data-row-key]').first();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const name = row.locator('td').nth(1).locator('[data-slot=truncated-cell]');
+    await name.hover();
+    const tip = page.locator('[data-slot=tooltip-content]:visible');
+    await expect(tip).toContainText(LONG_PROCESS_NAME);
+    await page.mouse.move(4, 4, { steps: 8 });
+    await expect(tip).toHaveCount(0);
+    for (const index of [4, 6]) {
+      const cell = row.locator('td').nth(index).locator('[data-slot=truncated-cell]');
+      const clipped = await cell.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+      await cell.hover();
+      if (clipped) await expect(tip).toContainText((await cell.innerText()).trim());
+      else await expect(tip).toHaveCount(0);
+      await page.mouse.move(4, 4, { steps: 8 });
+      await expect(tip).toHaveCount(0);
+    }
     await page.screenshot({
       path: testInfo.outputPath(`fluid-columns-search-${locale}.png`),
       fullPage: true,
@@ -724,26 +768,34 @@ test('classification confirmation stages a searched leaf and cancels the first o
 }, testInfo) => {
   const queries = await installDatasetListFixture(page);
   await signInViaUi(page);
-  await expect(page.locator('.ant-message-notice')).toHaveCount(0);
+  await expect(page.locator('[data-sonner-toast][data-type="error"]')).toHaveCount(0);
   await selectAppLocaleThroughUi(page, 'zh-CN');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#/tgdata/processes');
-  const root = page.locator('.responsive-data-list-viewport').first();
-  await expect(root.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
-  const selector = root.getByRole('combobox', { name: '分类', exact: true });
-  const popup = page.locator('.ant-cascader-dropdown:visible');
+  const root = page.locator('[data-slot="data-table"]').first();
+  await expect(root.locator('tbody tr[data-row-key]')).toHaveCount(50);
+  const selector = root.locator('[data-slot=taxonomy-trigger]');
+  const popup = page.locator('[data-slot="taxonomy-popup"]');
   const before = queries.length;
   await selector.click();
-  await selector.fill('水泥');
-  await popup.locator('.ant-cascader-menu-item').filter({ hasText: '水泥' }).first().click();
+  await popup.getByRole('textbox').fill('水泥');
+  await popup
+    .locator('[data-slot="taxonomy-options"] button')
+    .filter({ hasText: '水泥' })
+    .first()
+    .click();
   await expect(popup.getByRole('button', { name: '确认', exact: true })).toBeVisible();
   expect(queries).toHaveLength(before);
-  await page.locator('.ant-pro-layout-content').click({ position: { x: 4, y: 4 } });
+  await page.locator('main').click({ position: { x: 4, y: 4 } });
   await expect(popup).not.toBeVisible();
   expect(queries).toHaveLength(before);
   await selector.click();
-  await selector.fill('水泥');
-  await popup.locator('.ant-cascader-menu-item').filter({ hasText: '水泥' }).first().click();
+  await popup.getByRole('textbox').fill('水泥');
+  await popup
+    .locator('[data-slot="taxonomy-options"] button')
+    .filter({ hasText: '水泥' })
+    .first()
+    .click();
   await expect(popup).toBeVisible();
   await expect
     .poll(async () => {

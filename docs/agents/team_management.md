@@ -19,9 +19,9 @@ checkPaths:
   - src/pages/Teams/**
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
-lastReviewedNote: 'Platform #1645: Reviewed validation refresh before existing dataset review submission; team roles, membership and owner notification contracts remain unchanged.'
+lastReviewedAt: 2026-12-13
+lastReviewedCommit: 6d358b4a8e86529084eb7adc0b74f7057b156634
+lastReviewedNote: 'Platform #1637: reviewed Teams, ManageSystem, and member/role workflows rewritten in src/features/{teams,manage-system}/**; role permissions and Supabase service contracts remain unchanged. Platform #1637 follow-up reviewed team edit identity, filtered pagination and ranking.'
 ---
 
 # Team Management Reference
@@ -50,9 +50,13 @@ lastReviewedNote: 'Platform #1645: Reviewed validation refresh before existing d
 | join a team   | show teams with `rank >= 0`; user contacts the team by email to join |
 | create a team | user fills team information and becomes the owner after creation     |
 
+Editing a team keeps the current title, description, visibility and pending logos when the UI language changes. Only the active team and mode may initialize the editor. Stale profile, thumbnail and file-read results must not overwrite a later selection.
+
 ## Member-Management Rule
 
 All Teams uses the shared data-list toolbar and viewport in both system management and the join-team modal. Search sits in the toolbar at the default control size; the surrounding page or modal supplies the title. System-management tabs move above the content on narrow screens. The team table retains its ten-row paging, submitted-keyword lookup, drag ordering, rank-save operation and existing role checks.
+
+Send the submitted keyword, page and page size to `qry_team_list`. Use its total count and render only that page. Search changes start at page one and late results from a previous query must be discarded. Filtered reordering uses the original rank slots for the visible teams. When the slots cannot be safely assigned, clear the search before reordering. Rank commands are sequential, so a failure requires a fresh server read.
 
 Member-management actions are always role-gated:
 

@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 /**
  * Tests for flow service API functions
  * Path: src/services/flows/api.ts
@@ -19,27 +20,27 @@ import {
 } from '@/services/flows/api';
 import { FunctionRegion } from '@supabase/supabase-js';
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
-  createFlow: jest.fn().mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+  createFlow: vi.fn().mockReturnValue({
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   }),
 }));
 
-jest.mock('@/services/flows/util', () => ({
-  genFlowJsonOrdered: jest.fn(),
-  genFlowName: jest.fn(),
+vi.mock('@/services/flows/util', () => ({
+  genFlowJsonOrdered: vi.fn(),
+  genFlowName: vi.fn(),
 }));
 
 const { genFlowJsonOrdered: mockGenFlowJsonOrdered, genFlowName: mockGenFlowName } =
-  jest.requireMock('@/services/flows/util');
+  await vi.importMock<any>('@/services/flows/util');
 
-jest.mock('@/services/general/util', () => ({
-  classificationToString: jest.fn(),
-  genClassificationZH: jest.fn(),
-  genLocalizedClassification: jest.fn(),
-  getLangText: jest.fn(),
-  jsonToList: jest.fn(),
+vi.mock('@/services/general/util', () => ({
+  classificationToString: vi.fn(),
+  genClassificationZH: vi.fn(),
+  genLocalizedClassification: vi.fn(),
+  getLangText: vi.fn(),
+  jsonToList: vi.fn(),
 }));
 
 const {
@@ -47,39 +48,38 @@ const {
   genLocalizedClassification: mockGenClassificationZH,
   getLangText: mockGetLangText,
   jsonToList: mockJsonToList,
-} = jest.requireMock('@/services/general/util');
+} = await vi.importMock<any>('@/services/general/util');
 
-jest.mock('@/services/locations/api', () => ({
-  getILCDLocationByValues: jest.fn(),
+vi.mock('@/services/locations/api', () => ({
+  getILCDLocationByValues: vi.fn(),
 }));
 
-const { getILCDLocationByValues: mockGetILCDLocationByValues } = jest.requireMock(
+const { getILCDLocationByValues: mockGetILCDLocationByValues } = await vi.importMock<any>(
   '@/services/locations/api',
 );
 
-jest.mock('@/services/locations/cache', () => ({
-  getCachedLocationData: jest.fn(),
+vi.mock('@/services/locations/cache', () => ({
+  getCachedLocationData: vi.fn(),
 }));
 
-jest.mock('@/services/classifications/cache', () => ({
-  getCachedFlowCategorizationAll: jest.fn(),
+vi.mock('@/services/classifications/cache', () => ({
+  getCachedFlowCategorizationAll: vi.fn(),
 }));
 
-const { getCachedLocationData: mockGetCachedLocationData } = jest.requireMock(
+const { getCachedLocationData: mockGetCachedLocationData } = await vi.importMock<any>(
   '@/services/locations/cache',
 );
-const { getCachedFlowCategorizationAll: mockGetCachedFlowCategorizationAll } = jest.requireMock(
-  '@/services/classifications/cache',
-);
+const { getCachedFlowCategorizationAll: mockGetCachedFlowCategorizationAll } =
+  await vi.importMock<any>('@/services/classifications/cache');
 
-jest.mock('@/services/general/api', () => ({
-  attachLangNormalizationMetadata: jest.fn(),
-  buildLangNormalizationMetadata: jest.fn(),
-  getDataDetail: jest.fn(),
-  getTeamIdByUserId: jest.fn(),
-  invokeDatasetCommand: jest.fn(),
-  invokeDatasetCreateVersion: jest.fn(),
-  normalizeLangPayloadForSave: jest.fn(),
+vi.mock('@/services/general/api', () => ({
+  attachLangNormalizationMetadata: vi.fn(),
+  buildLangNormalizationMetadata: vi.fn(),
+  getDataDetail: vi.fn(),
+  getTeamIdByUserId: vi.fn(),
+  invokeDatasetCommand: vi.fn(),
+  invokeDatasetCreateVersion: vi.fn(),
+  normalizeLangPayloadForSave: vi.fn(),
 }));
 
 const {
@@ -90,7 +90,7 @@ const {
   invokeDatasetCommand: mockInvokeDatasetCommand,
   invokeDatasetCreateVersion: mockInvokeDatasetCreateVersion,
   normalizeLangPayloadForSave: mockNormalizeLangPayloadForSave,
-} = jest.requireMock('@/services/general/api');
+} = await vi.importMock<any>('@/services/general/api');
 
 class MockQuery<T = any> {
   public calls = {
@@ -174,27 +174,26 @@ class MockQuery<T = any> {
   }
 }
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
-    from: jest.fn(),
+    from: vi.fn(),
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
     functions: {
-      invoke: jest.fn(),
+      invoke: vi.fn(),
     },
-    rpc: jest.fn(),
+    rpc: vi.fn(),
   },
 }));
 
+const { supabase } = await vi.importMock<any>('@/services/supabase');
 const {
-  supabase: {
-    from: mockFrom,
-    auth: { getSession: mockAuthGetSession },
-    functions: { invoke: mockFunctionsInvoke },
-    rpc: mockRpc,
-  },
-} = jest.requireMock('@/services/supabase');
+  from: mockFrom,
+  auth: { getSession: mockAuthGetSession },
+  functions: { invoke: mockFunctionsInvoke },
+  rpc: mockRpc,
+} = supabase;
 
 const defaultLocationResponse = { data: [] };
 const defaultClassificationResponse = { data: { categoryElementaryFlow: [], category: [] } };
@@ -279,7 +278,7 @@ const createQuery = <T extends { data?: any[] | null; count?: number | null; err
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 
   mockGenFlowJsonOrdered.mockImplementation((id: string, data: any) => ({ id, ...data }));
   mockGenFlowName.mockImplementation((name: any, lang: string) => {
@@ -944,7 +943,7 @@ describe('getFlowTableAll', () => {
   });
 
   it('applies TianGong team filters and logs query errors before returning empty success', async () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const query = createQuery({ data: [], count: 0, error: { message: 'query failed' } });
     mockFrom.mockReturnValue(query as any);
 
@@ -1088,7 +1087,7 @@ describe('getFlowTableAll', () => {
   });
 
   it('returns id-only rows when english table mapping throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const query = createQuery({
       data: [
         {
@@ -1126,7 +1125,7 @@ describe('getFlowTableAll', () => {
   });
 
   it('returns id-only rows when chinese table mapping throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const query = createQuery({
       data: [
         {
@@ -1394,7 +1393,7 @@ describe('getFlowTablePgroongaSearch', () => {
   });
 
   it('logs PGroonga errors and returns failure', async () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const mockError = { message: 'rpc failed' };
     mockRpc.mockResolvedValue({ data: null, error: mockError });
 
@@ -1657,7 +1656,7 @@ describe('getFlowTablePgroongaSearch', () => {
   });
 
   it('falls back to id-only rows when PGroonga mapping throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockRpc.mockResolvedValue({
       data: [
         {
@@ -1704,7 +1703,7 @@ describe('getFlowTablePgroongaSearch', () => {
   });
 
   it('falls back to id-only rows when chinese PGroonga mapping throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockRpc.mockResolvedValue({
       data: [
         {
@@ -2139,7 +2138,7 @@ describe('getFlowTableUuidMentionSearch', () => {
   });
 
   it('returns fallback rows when reference lookup flow mapping throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockRpc.mockResolvedValueOnce({
       data: [
         mentionRow({
@@ -2573,7 +2572,7 @@ describe('flow_hybrid_search', () => {
   });
 
   it('logs hybrid search errors and returns failure', async () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const mockError = { message: 'hybrid failed' };
     mockFunctionsInvoke.mockResolvedValue({ data: null, error: mockError });
 
@@ -2791,7 +2790,7 @@ describe('flow_hybrid_search', () => {
   });
 
   it('retains exact identity when chinese hybrid mapping throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockFunctionsInvoke.mockResolvedValue({
       data: {
         versionScope: 'matched',
@@ -2854,7 +2853,7 @@ describe('flow_hybrid_search', () => {
   });
 
   it('retains exact identity when hybrid mapping throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockFunctionsInvoke.mockResolvedValue({
       data: {
         versionScope: 'matched',
@@ -3606,7 +3605,7 @@ describe('getFlowStateCodeByIdsAndVersions', () => {
   });
 
   it('falls back to id-only rows when english state-code mapping throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const query = createQuery({
       data: [
         {
@@ -3642,7 +3641,7 @@ describe('getFlowStateCodeByIdsAndVersions', () => {
   });
 
   it('falls back to id-only rows when chinese state-code mapping throws', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const query = createQuery({
       data: [
         {
@@ -3701,18 +3700,17 @@ describe('flow server classification query contract', () => {
     datasetFilters: { datasetId: 'id-filter' },
   };
   const filters = { ...params.datasetFilters, classification: params.classification };
-  let rpc: jest.SpiedFunction<(...args: any[]) => any>;
-  let session: jest.SpiedFunction<(...args: any[]) => any>;
+  let rpc: MockInstance<(...args: any[]) => any>;
+  let session: MockInstance<(...args: any[]) => any>;
   beforeEach(() => {
-    const { supabase } = jest.requireMock('@/services/supabase');
-    rpc = jest.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
-    session = jest
+    rpc = vi.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
+    session = vi
       .spyOn(supabase.auth, 'getSession')
       .mockResolvedValue({ data: { session: { user: { id: 'actor' }, access_token: 'token' } } });
   });
   afterEach(() => {
-    rpc.mockRestore();
-    session.mockRestore();
+    rpc?.mockRestore();
+    session?.mockRestore();
   });
 
   it('filters ordinary pages before count through the dataset catalog facade', async () => {
@@ -3728,8 +3726,7 @@ describe('flow server classification query contract', () => {
       ],
       error: null,
     });
-    const api = require('@/services/flows/api');
-    const result = await api.getFlowTableAll(
+    const result = await getFlowTableAll(
       params,
       { modifiedAt: 'ascend' },
       'en',
@@ -3759,13 +3756,12 @@ describe('flow server classification query contract', () => {
   });
 
   it('passes complete filters to lexical search and keeps page inputs', async () => {
-    const api = require('@/services/flows/api');
-    await api.getFlowTablePgroongaSearch(
+    await getFlowTablePgroongaSearch(
       params,
       'en',
       'my',
       'query',
-      { datasetId: 'old' },
+      { datasetId: 'old' } as any,
       'all',
       undefined,
       '',
@@ -3781,8 +3777,7 @@ describe('flow server classification query contract', () => {
   });
 
   it('passes complete filters to UUID server pagination', async () => {
-    const api = require('@/services/flows/api');
-    await api.getFlowTableUuidMentionSearch(
+    await getFlowTableUuidMentionSearch(
       params,
       'en',
       'my',
@@ -3802,17 +3797,15 @@ describe('flow server classification query contract', () => {
   });
 
   it('passes complete filters to hybrid search without filtering one returned page locally', async () => {
-    const api = require('@/services/flows/api');
-    const { supabase } = jest.requireMock('@/services/supabase');
-    const invoke = jest
+    const invoke = vi
       .spyOn(supabase.functions, 'invoke')
       .mockResolvedValue({ data: [], error: null });
-    await api.flow_hybrid_search(
+    await flow_hybrid_search(
       params,
       'en',
       'my',
       'query',
-      { datasetId: 'old' },
+      { datasetId: 'old' } as any,
       'all',
       '',
       undefined,
@@ -3831,17 +3824,7 @@ describe('flow server classification query contract', () => {
   });
 
   it('preserves open-data publication/source scope together with classification', async () => {
-    const api = require('@/services/flows/api');
-    await api.getFlowTableAll(
-      params,
-      {},
-      'en',
-      'tg',
-      '',
-      { flowType: 'Product flow' },
-      'all',
-      true,
-    );
+    await getFlowTableAll(params, {}, 'en', 'tg', '', { flowType: 'Product flow' }, 'all', true);
     expect(rpc).toHaveBeenCalledWith(
       'search_open_data_catalog',
       expect.objectContaining({

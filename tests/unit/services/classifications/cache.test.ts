@@ -3,17 +3,17 @@
  * Path: src/services/classifications/cache.ts
  */
 
-const mockGetILCDClassification = jest.fn();
-const mockGetILCDFlowCategorization = jest.fn();
-const mockResolveReferenceResource = jest.fn();
+const mockGetILCDClassification = vi.fn();
+const mockGetILCDFlowCategorization = vi.fn();
+const mockResolveReferenceResource = vi.fn();
 
-jest.mock('@/services/classifications/api', () => ({
+vi.mock('@/services/classifications/api', () => ({
   getILCDClassification: (...args: any[]) => mockGetILCDClassification(...args),
   getILCDFlowCategorization: (...args: any[]) => mockGetILCDFlowCategorization(...args),
 }));
 
-jest.mock('@/services/referenceResources/resolver', () => {
-  const actual = jest.requireActual('@/services/referenceResources/resolver');
+vi.mock('@/services/referenceResources/resolver', async () => {
+  const actual = await vi.importActual('@/services/referenceResources/resolver');
   return {
     __esModule: true,
     ...actual,
@@ -28,16 +28,16 @@ import {
 } from '@/services/classifications/cache';
 
 describe('Classifications Cache (src/services/classifications/cache.ts)', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    const actual = jest.requireActual('@/services/referenceResources/resolver');
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    const actual = await vi.importActual<any>('@/services/referenceResources/resolver');
     mockResolveReferenceResource.mockReset();
     mockResolveReferenceResource.mockImplementation(actual.resolveReferenceResource);
     classificationCache.clear();
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('supports direct get/set/clear operations on the shared cache instance', () => {
@@ -121,7 +121,7 @@ describe('Classifications Cache (src/services/classifications/cache.ts)', () => 
   });
 
   it('builds a stable cache identity from the base asset when localization is missing', async () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     mockResolveReferenceResource.mockReturnValue({
       status: 'missing',
       resourceId: 'ilcd-classification',

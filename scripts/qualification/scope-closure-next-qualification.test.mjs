@@ -3,6 +3,7 @@ import test from 'node:test';
 import { mkdtempSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { staticContentType } from '../e2e/static-content-type.mjs';
 
 import {
   EXPECTED_TEST_TITLES,
@@ -98,4 +99,13 @@ test('candidate install requires a private modules directory and leaves caller h
   mkdirSync(path.join(candidate, 'node_modules'));
   assert.doesNotThrow(() => installCandidateDependencies(candidate, environment, execute));
   assert.equal(environment.HUSKY, 'caller-value');
+});
+
+test('serves Vite documents, module scripts and styles with browser-recognized media types', () => {
+  assert.equal(staticContentType('index.html'), 'text/html; charset=utf-8');
+  for (const name of ['assets/index-a1.js', 'assets/chunk-b2.mjs']) {
+    assert.equal(staticContentType(name), 'text/javascript; charset=utf-8');
+  }
+  assert.equal(staticContentType('assets/index-a1.css'), 'text/css; charset=utf-8');
+  assert.equal(staticContentType('assets/unknown'), 'application/octet-stream');
 });

@@ -116,7 +116,7 @@ function assertSnapshot(v, stage) {
       'shape-error',
       'read-fault',
     ].includes(v.scanStatus) ||
-    !['expected', 'missing', 'ambiguous', 'not-applicable', 'unknown'].includes(
+    !['expected', 'spa-expected', 'missing', 'ambiguous', 'not-applicable', 'unknown'].includes(
       v.controlCoverage,
     ) ||
     !['none', 'body', 'share', 'ok', 'other-within-batch', 'outside', 'unknown'].includes(v.focus)
@@ -153,6 +153,16 @@ function assertSnapshot(v, stage) {
       fail();
   } else {
     if (v.scanStatus === 'detached' || v.controlCoverage === 'not-applicable') fail();
+    // The SPA dialog opens with its own target, share and Save controls.
+    // Selection belongs to the outer editor, outside the observed root.
+    if (v.controlCoverage === 'spa-expected') {
+      if (
+        v.scanStatus !== 'complete' ||
+        ['rawRow', 'rawCheckbox', 'add'].some((k) => v.counts[k] !== 0) ||
+        ['target', 'share', 'ok'].some((k) => v.counts[k] !== 1)
+      )
+        fail();
+    }
     if (v.controlCoverage === 'expected') {
       const required =
         stage === 'initial'
@@ -255,18 +265,19 @@ function assertCapture(v) {
     fail();
   return v;
 }
-function captureComplete(capture) {
+function captureComplete(capture, mode = 'controlled-native') {
   assertCapture(capture);
+  const expected = mode === 'archived-candidate' ? 'spa-expected' : 'expected';
   return (
     capture.slots.initial.status === 'observed' &&
     capture.slots.initial.snapshot.rootConnected &&
-    capture.slots.initial.snapshot.controlCoverage === 'expected' &&
+    capture.slots.initial.snapshot.controlCoverage === expected &&
     capture.slots.final.status === 'observed' &&
     SLOTS.every(
       (k) =>
         capture.slots[k].status !== 'observer-fault' &&
         (capture.slots[k].status !== 'observed' ||
-          (['expected', 'not-applicable'].includes(capture.slots[k].snapshot.controlCoverage) &&
+          ([expected, 'not-applicable'].includes(capture.slots[k].snapshot.controlCoverage) &&
             ['complete', 'detached'].includes(capture.slots[k].snapshot.scanStatus))),
     ) &&
     !Object.values(capture.overflow).some(Boolean) &&
@@ -349,7 +360,8 @@ function assertReport(v) {
   assertCapture(v.capture);
   if (
     (v.scope === 'native-control') !== (v.source.mode === 'controlled-native') ||
-    (v.captureStatus === 'complete' && (!captureComplete(v.capture) || v.counterOverflow)) ||
+    (v.captureStatus === 'complete' &&
+      (!captureComplete(v.capture, v.source.mode) || v.counterOverflow)) ||
     Buffer.byteLength(JSON.stringify(v) + '\n') > LIMITS.bytes
   )
     fail();
@@ -390,7 +402,9 @@ function buildReport(source, capture, counters, outcome, identity, observerFaile
     originalStepOutcome: outcome,
     captureStatus: !valid
       ? 'invalid'
-      : !observerFailed && !counters.counterOverflow && captureComplete(validatedCapture)
+      : !observerFailed &&
+          !counters.counterOverflow &&
+          captureComplete(validatedCapture, source.mode)
         ? 'complete'
         : 'incomplete',
     pageErrorCount: counters.pageErrorCount,
@@ -574,29 +588,27 @@ function inspectRuntimeBinding(env = process.env, root = process.cwd(), identity
   // Resolve and hash the actual installed ESM shape inputs, without importing
   // their package code. The image contract identifies runtime, not execution.
   const req = createRequire(path.join(root, 'package.json'));
-  const antdRoot = path.dirname(req.resolve('antd/package.json'));
-  const antdReq = createRequire(path.join(antdRoot, 'package.json'));
+  const radixRoot = path.dirname(req.resolve('radix-ui/package.json'));
+  const radixReq = createRequire(path.join(radixRoot, 'package.json'));
   const installed = [
-    [antdRoot, 'package.json'],
-    [antdRoot, 'es/button/Button.js'],
-    [antdRoot, 'es/button/buttonHelpers.js'],
-    [antdRoot, 'es/alert/Alert.js'],
-    ...['index.js', 'useWave.js', 'WaveEffect.js', 'style.js'].map((file) => [
-      antdRoot,
-      `es/_util/wave/${file}`,
-    ]),
     ...[
-      [
-        '@rc-component/select',
-        ['es/SelectInput/Content/SingleContent.js', 'es/SelectInput/Input.js'],
-      ],
-      ['@rc-component/input-number', ['es/InputNumber.js']],
-      ['@rc-component/dialog', ['es/Dialog/Content/Panel.js']],
-      ['@rc-component/table', ['es/Table.js', 'es/Body/BodyRow.js']],
-    ].flatMap(([pkg, names]) => {
-      const base = path.dirname(antdReq.resolve(`${pkg}/package.json`));
-      return [[base, 'package.json'], ...names.map((name) => [base, name])];
-    }),
+      'src/features/datasets/processes/ProcessExchangeEditor.tsx',
+      'src/components/ui/button.tsx',
+      'src/components/ui/dialog.tsx',
+      'src/components/ui/input.tsx',
+      'src/components/ui/select.tsx',
+    ].map((file) => [root, file]),
+    ...[
+      radixRoot,
+      ...['dialog', 'select', 'slot'].map((control) => {
+        // Radix subpackages expose their entry point but not package.json.
+        const entry = radixReq.resolve(`@radix-ui/react-${control}`);
+        return path.dirname(path.dirname(entry));
+      }),
+    ].flatMap((base) => [
+      [base, 'package.json'],
+      [base, 'dist/index.mjs'],
+    ]),
   ].map(([directory, relative]) => fs.realpathSync(exactInstalledPath(directory, relative)));
   source.installedControlsSha256 = hash(
     Buffer.from(

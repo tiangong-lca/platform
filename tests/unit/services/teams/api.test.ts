@@ -13,33 +13,33 @@ import {
   updateTeamRank,
 } from '@/services/teams/api';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
-    from: jest.fn(),
-    rpc: jest.fn(),
+    from: vi.fn(),
+    rpc: vi.fn(),
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
     functions: {
-      invoke: jest.fn(),
+      invoke: vi.fn(),
     },
   },
 }));
 
-jest.mock('@/services/roles/api', () => ({
-  getTeamRoles: jest.fn(),
-  getUserIdsByTeamIds: jest.fn(),
+vi.mock('@/services/roles/api', () => ({
+  getTeamRoles: vi.fn(),
+  getUserIdsByTeamIds: vi.fn(),
 }));
 
-jest.mock('@/services/users/api', () => ({
-  getUserEmailByUserIds: jest.fn(),
-  findTeamInvitableUserByEmail: jest.fn(),
+vi.mock('@/services/users/api', () => ({
+  getUserEmailByUserIds: vi.fn(),
+  findTeamInvitableUserByEmail: vi.fn(),
 }));
 
-const { supabase } = jest.requireMock('@/services/supabase');
-const { getTeamRoles, getUserIdsByTeamIds } = jest.requireMock('@/services/roles/api');
+const { supabase } = await vi.importMock<any>('@/services/supabase');
+const { getTeamRoles, getUserIdsByTeamIds } = await vi.importMock<any>('@/services/roles/api');
 const { findTeamInvitableUserByEmail, getUserEmailByUserIds } =
-  jest.requireMock('@/services/users/api');
+  await vi.importMock<any>('@/services/users/api');
 
 const createQueryBuilder = (
   resolvedValue: {
@@ -52,12 +52,12 @@ const createQueryBuilder = (
     count: resolvedValue.count,
     data: resolvedValue.data,
     error: resolvedValue.error ?? null,
-    select: jest.fn().mockReturnThis(),
-    eq: jest.fn().mockReturnThis(),
-    gt: jest.fn().mockReturnThis(),
-    order: jest.fn().mockReturnThis(),
-    or: jest.fn().mockReturnThis(),
-    range: jest.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    gt: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    or: vi.fn().mockReturnThis(),
+    range: vi.fn().mockReturnThis(),
     then: (resolve: any, reject?: any) =>
       Promise.resolve({
         data: resolvedValue.data,
@@ -73,7 +73,7 @@ const createTeamsQueryBuilder = createQueryBuilder;
 
 describe('teams api task-4 boundaries', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     supabase.rpc.mockReset();
     supabase.auth.getSession.mockResolvedValue({
       data: {
@@ -185,10 +185,12 @@ describe('teams api task-4 boundaries', () => {
     expect(successResult).toEqual({
       data: [{ id: 'team-2' }],
       success: true,
+      total: 0,
     });
     expect(failureResult).toEqual({
       data: [],
       success: false,
+      total: 0,
     });
   });
 
@@ -735,6 +737,7 @@ describe('teams api task-4 boundaries', () => {
     expect(success).toEqual({
       data: [{ id: 'team-1' }],
       success: true,
+      total: 0,
     });
 
     const errorBuilder = createTeamsQueryBuilder({
@@ -748,6 +751,7 @@ describe('teams api task-4 boundaries', () => {
     expect(failure).toEqual({
       data: [],
       success: false,
+      total: 0,
     });
   });
 
@@ -976,6 +980,7 @@ describe('teams api task-4 boundaries', () => {
     expect(keywordResult).toEqual({
       data: [],
       success: true,
+      total: 0,
     });
     expect(tableBuilder.range).toHaveBeenCalledWith(0, 9);
     expect(tableBuilder.eq).toHaveBeenCalledWith('is_public', true);
@@ -1046,7 +1051,7 @@ describe('teams api task-4 boundaries', () => {
     const unrankedResult = await getUnrankedTeams({});
 
     expect(rankedResult).toEqual({ data: [], success: true });
-    expect(keywordResult).toEqual({ data: [], success: true });
+    expect(keywordResult).toEqual({ data: [], success: true, total: 0 });
     expect(manageBuilder.range).toHaveBeenCalledWith(0, 9);
     expect(manageResult).toEqual({
       data: [],
@@ -1173,7 +1178,7 @@ describe('teams api task-4 boundaries', () => {
       success: true,
     });
     await expect(getTeams()).resolves.toEqual({ data: [], success: true });
-    await expect(getTeamsByKeyword('none')).resolves.toEqual({ data: [], success: true });
+    await expect(getTeamsByKeyword('none')).resolves.toEqual({ data: [], success: true, total: 0 });
   });
 
   it('handles direct facade errors and null payloads for paged team lists', async () => {
@@ -1225,6 +1230,104 @@ describe('teams api task-4 boundaries', () => {
       data: [{ id: 'team-unranked-without-total', rank: 0 }],
       success: true,
       total: 0,
+    });
+  });
+  it.each(['joinTeam', 'manageSystem'] as const)(
+    'pages keyword results beyond the first 100 with the %s RPC scope and server total',
+    async (tableType) => {
+      supabase.rpc.mockResolvedValueOnce({
+        data: [
+          {
+            id: 'team-111',
+            rank: 400,
+            json: {},
+            total_count: '123',
+            owner_user_id: 'owner',
+            owner_email: 'owner@example.invalid',
+          },
+        ],
+        error: null,
+      });
+      const result = await getTeamsByKeyword('literal%_keyword', tableType, {
+        current: 12,
+        pageSize: 10,
+      });
+      expect(supabase.rpc).toHaveBeenCalledWith('qry_team_list', {
+        p_mode: tableType === 'joinTeam' ? 'public' : 'ranked',
+        p_keyword: 'literal%_keyword',
+        p_page: 12,
+        p_page_size: 10,
+      });
+      expect(result).toEqual({
+        data: [
+          {
+            id: 'team-111',
+            rank: 400,
+            json: {},
+            user_id: 'owner',
+            ownerEmail: 'owner@example.invalid',
+          },
+        ],
+        success: true,
+        total: 123,
+      });
+      expect(getUserIdsByTeamIds).not.toHaveBeenCalled();
+    },
+  );
+  it('does not dispatch a rank write after cancellation before or during session resolution', async () => {
+    await expect(updateSort([{ id: 'one', rank: 20 }], () => false)).resolves.toEqual({
+      data: null,
+      error: { message: 'Team operation cancelled' },
+    });
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+    let current = true;
+    let session!: (value: unknown) => void;
+    supabase.auth.getSession.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          session = resolve;
+        }),
+    );
+    const pending = updateSort([{ id: 'one', rank: 20 }], () => current);
+    current = false;
+    session({ data: { session: { access_token: 'owned-token' } } });
+    await expect(pending).resolves.toEqual({
+      data: null,
+      error: { message: 'Team operation cancelled' },
+    });
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+  });
+  it('stops subsequent rank commands when the read scope changes after one applied update', async () => {
+    let current = true;
+    supabase.functions.invoke.mockImplementationOnce(async () => {
+      current = false;
+      return { data: { ok: true }, error: null };
+    });
+    const result = await updateSort(
+      [
+        { id: 'one', rank: 40 },
+        { id: 'two', rank: 20 },
+      ],
+      () => current,
+    );
+    expect(result.error).toEqual({ message: 'Team operation cancelled' });
+    expect(supabase.functions.invoke).toHaveBeenCalledOnce();
+    expect(supabase.functions.invoke).toHaveBeenCalledWith(
+      'admin_team_set_rank',
+      expect.objectContaining({ body: { teamId: 'one', rank: 40 } }),
+    );
+  });
+  it('returns an explicit failed keyword page on rejected transport and keeps empty totals exact', async () => {
+    supabase.rpc
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ data: null, error: null });
+    await expect(
+      getTeamsByKeyword('query', 'joinTeam', { current: 4, pageSize: 10 }),
+    ).resolves.toEqual({ data: [], total: 0, success: false });
+    await expect(getTeamsByKeyword('query', 'joinTeam', {})).resolves.toEqual({
+      data: [],
+      total: 0,
+      success: true,
     });
   });
 });

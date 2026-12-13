@@ -7,7 +7,7 @@ const bridgeScript = fs.readFileSync(path.join(publicRoot, 'oauth-consent-bridge
 const edgeOneConfig = JSON.parse(fs.readFileSync(path.join(publicRoot, 'edgeone.json'), 'utf8'));
 
 const runBridge = (search: string) => {
-  const replace = jest.fn();
+  const replace = vi.fn();
   vm.runInNewContext(bridgeScript, {
     URLSearchParams,
     window: { location: { replace, search } },

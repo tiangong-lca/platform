@@ -18,7 +18,7 @@ import {
   type SourceBinding,
   type Identity,
 } from '../../../scripts/e2e/batch-allocation-diagnostic.cjs';
-import { runtimeFixture } from '../e2e/fixtures/mobileNavigationRuntime';
+import { vi, expect, it } from 'vitest';
 const hash = (raw: string | Buffer) => crypto.createHash('sha256').update(raw).digest('hex');
 const source = (): SourceBinding => ({
   mode: 'controlled-native',
@@ -327,6 +327,78 @@ it.each(['install', 'finish', 'page', 'console', 'publish', 'none'])(
   },
 );
 
+function runtimeFixture() {
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'allocation-contract-')));
+  const outputDirectory = path.join(directory, 'output');
+  fs.mkdirSync(outputDirectory, { mode: 0o700 });
+  const sourceRoot = process.cwd();
+  const root = path.join(directory, 'inert-candidate');
+  fs.mkdirSync(root, { mode: 0o700 });
+  for (const relative of [
+    'package.json',
+    'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
+    'src/features/datasets/processes/ProcessExchangeEditor.tsx',
+    'src/components/ui/button.tsx',
+    'src/components/ui/dialog.tsx',
+    'src/components/ui/input.tsx',
+    'src/components/ui/select.tsx',
+  ]) {
+    const target = path.join(root, relative);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(path.join(sourceRoot, relative), target);
+  }
+  const environmentPath = path.join(directory, 'environment.json');
+  const manifestPath = path.join(directory, 'candidate-manifest.json');
+  const environment = {
+    kind: 'tiangong-next-release-e2e-environment',
+    schemaVersion: 1,
+    workdir: root,
+    outputPath: outputDirectory,
+    candidateManifestPath: manifestPath,
+    environmentContractPath: environmentPath,
+  };
+  const environmentRaw = JSON.stringify(environment);
+  fs.writeFileSync(environmentPath, environmentRaw);
+  fs.mkdirSync(path.join(root, 'docker/e2e'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'docker/e2e/environment.json'), environmentRaw);
+  const manifest = {
+    kind: 'tiangong-next-release-e2e-candidate',
+    schemaVersion: 6,
+    repository: { canonical: 'tiangong-lca/platform', packageName: 'tiangong-lca-next' },
+    environment: { frontendTarget: 'qualification', contractSha256: hash(environmentRaw) },
+    candidate: {
+      commit: '1'.repeat(40),
+      tree: '2'.repeat(40),
+      archiveSha256: '3'.repeat(64),
+      evidenceIdentity: { observedHeadCommit: '1'.repeat(40) },
+      packageJsonSha256: hash(fs.readFileSync(path.join(root, 'package.json'))),
+      dependencyLockSha256: hash(fs.readFileSync(path.join(root, 'pnpm-lock.yaml'))),
+      pnpmWorkspaceSha256: hash(fs.readFileSync(path.join(root, 'pnpm-workspace.yaml'))),
+    },
+    sources: { e2eTree: '5'.repeat(40), containerRunnerTree: '6'.repeat(40) },
+  };
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+  const env = {
+    E2E_QUALIFICATION: 'true',
+    E2E_RELEASE_MODE: 'true',
+    E2E_ALLOW_PRODUCTION_DATA: 'false',
+    E2E_WRITE_VERIFIED_EVIDENCE: 'false',
+    E2E_CANDIDATE_MANIFEST_PATH: manifestPath,
+    E2E_ENVIRONMENT_CONTRACT_PATH: environmentPath,
+  };
+  return {
+    directory,
+    outputDirectory,
+    root,
+    environmentPath,
+    manifestPath,
+    environment,
+    manifest,
+    env,
+  };
+}
+
 function diagnosticRuntimeFixture() {
   const fixture = runtimeFixture();
   for (const name of [
@@ -351,7 +423,7 @@ it('checks every installed admission input with exact spelling before case-folde
     control: null,
   };
   try {
-    const read = jest.spyOn(fs, 'readFileSync');
+    const read = vi.spyOn(fs, 'readFileSync');
     let files: string[];
     try {
       validateRuntimeAdmission(fixture.env, fixture.root, id);
@@ -362,17 +434,19 @@ it('checks every installed admission input with exact spelling before case-folde
       read.mockRestore();
     }
     // This is the admitted installed-source inventory, not a browser run.
-    expect(files).toHaveLength(19);
-    const button = files.find((file) => file.endsWith(`${path.sep}Button.js`))!;
-    const select = files.find((file) => file.endsWith(`${path.sep}SingleContent.js`))!;
-    expect(button).toBeDefined();
-    expect(select).toBeDefined();
-    for (const input of [...files, path.dirname(button), path.dirname(select)]) {
+    // Four package manifests, four ESM controls, and the Playwright browser manifest.
+    expect(files).toHaveLength(9);
+    const entries = files.filter((file) => file.endsWith(`${path.sep}index.mjs`));
+    expect(entries).toHaveLength(4);
+    for (const input of [...files, ...entries.map((file) => path.dirname(file))]) {
       const parent = path.dirname(input);
       const name = path.basename(input);
       const readDirectory = fs.readdirSync;
       let observed = false;
-      const listing = jest.spyOn(fs, 'readdirSync').mockImplementation(((directory, options) => {
+      const listing = vi.spyOn(fs, 'readdirSync').mockImplementation(((
+        directory: fs.PathLike,
+        options: unknown,
+      ) => {
         const entries = Reflect.apply(readDirectory, fs, [directory, options]);
         if (String(directory) !== parent) return entries;
         observed = true;
@@ -451,5 +525,56 @@ it('binds the actual installed control files and archived source, reserves befor
     ).toThrow();
   } finally {
     fs.rmSync(fixture.directory, { recursive: true, force: true });
+  }
+});
+
+it('keeps the observed SPA dialog schema separate from native controls and rejects missing or extra controls', () => {
+  const capture = emptyCapture();
+  for (const stage of SLOTS)
+    capture.slots[stage] = {
+      status: 'observed',
+      fault: null,
+      snapshot: {
+        rootConnected: true,
+        rootElementVisibility: 'visible',
+        scanStatus: 'complete',
+        counts: { rawRow: 0, rawCheckbox: 0, add: 0, ok: 1, target: 1, share: 1, alerts: 0 },
+        controlCoverage: 'spa-expected',
+        rawSelected: 'unknown',
+        targetMatchesB: 'false',
+        shareMatches100: 'true',
+        nativeOkDisabled: 'false',
+        ariaOkDisabled: 'unknown',
+        alertVisibility: { invalid: 0, loadFailed: 0, other: 0 },
+        focus: 'other-within-batch',
+      },
+    };
+  capture.observerErrors = 0;
+  capture.disposal = { closed: true, removed: 11, failed: 0, handleDeleted: true };
+  const archived: SourceBinding = {
+    ...source(),
+    mode: 'archived-candidate',
+    candidateArchiveSha256: '1'.repeat(64),
+    candidateManifestSha256: '2'.repeat(64),
+    e2eTree: '3'.repeat(40),
+    runnerTree: '4'.repeat(40),
+  };
+  const spa: Identity = { ...identity(), scope: 'qualification-diagnostic-only', control: null };
+  const report = buildReport(archived, capture, counters(), 'passed', spa);
+  expect(report.captureStatus).toBe('complete');
+  expect(buildReport(source(), capture, counters(), 'passed', identity()).captureStatus).toBe(
+    'incomplete',
+  );
+  for (const counts of [
+    { target: 0 },
+    { share: 2 },
+    { ok: 0 },
+    { rawCheckbox: 1 },
+    { add: 1 },
+    { rawRow: 1 },
+  ]) {
+    const malformed = structuredClone(capture);
+    Object.assign(malformed.slots.initial.snapshot!.counts, counts);
+    expect(() => assertCapture(malformed)).toThrow();
   }
 });

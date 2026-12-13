@@ -17,9 +17,9 @@ checkPaths:
   - src/services/lifeCycleModels/**
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
-lastReviewedNote: 'Platform #1645: Reviewed current-bundle validation and flag-only refresh; product-demand semantics, functional units and result calculation remain unchanged.'
+lastReviewedAt: 2026-12-13
+lastReviewedCommit: 6d358b4a8e86529084eb7adc0b74f7057b156634
+lastReviewedNote: 'Platform #1637: reviewed LifeCycleModels graph editor migrated from @antv/x6 to @xyflow/react v13 + Dagre in src/components/flow-canvas/** and src/features/datasets/lifecyclemodels/** with lossless json_tg.xflow compatibility and product-demand parity. Platform #1637 follow-up reviewed the distinction between editing the graph layout and editing scientific inputs.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md
@@ -228,6 +228,8 @@ Model 的数据有三种相互关联的表达：
 计算诊断显示涉及的过程与产品，并提供节点定位和对应的处理说明。计算失败时保持已保存的模型与结果；成功计算并保存后，结果才反映新的过程版本、需求和分配依据。
 
 保存和重算沿用已有结果自己的 ID 与版本，结果不必与模型同 ID、同版本。检查只校验当前编辑内容；送审要求先明确保存，不隐式保存或重算。结果列表按主产品/其他产品角色和精确引用读取。只有一个标准结果引用、且缺少页面附加成员信息时，可以据此显示主结果；多个引用缺少明确角色时，不推测哪个是主结果。
+
+编辑已有模型时，前端读取模型及其结果组的修订号。若只调整节点位置或连线路径，保存前再次核对修订号，仅更新编辑图并保留标准模型和已有结果。语言切换、字体和渲染尺寸变化不会改变计算输入。目标量、过程版本或供应关系发生变化时，仍执行原有校验和计算。修订号不一致时，需先重新加载模型。
 
 ## 10. 计算流程
 

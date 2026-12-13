@@ -1,3 +1,4 @@
+import { getProcessWorkspace } from './process-workspace';
 import { CONTENT_LANGUAGE_REGISTRY } from '../../../src/services/general/contentLanguageRegistry';
 import { signInViaUi } from './auth';
 import {
@@ -48,7 +49,7 @@ test('one ledger-controlled Process UI save persists every authoring language', 
     // Remount the auto-open drawer after the prior localized instance was closed. Every
     // pre-save pass remains read-only and targets the same exact ledger UUID.
     await page.reload({ waitUntil: 'domcontentloaded' });
-    const drawer = page.locator('.tg-process-drawer:visible').filter({
+    const drawer = getProcessWorkspace(page).filter({
       has: page.getByText(getLocaleMessage(locale, 'pages.process.drawer.title.edit'), {
         exact: true,
       }),
@@ -63,6 +64,9 @@ test('one ledger-controlled Process UI save persists every authoring language', 
         exact: true,
       }),
     ).toBeVisible();
+    await card
+      .getByRole('button', { name: getLocaleMessage(locale, 'pages.lang.showAll'), exact: true })
+      .click();
     await expect(card.locator('[data-content-language]')).toHaveCount(
       AUTHORING_LANGUAGE_DEFINITIONS.length,
       { timeout: 45_000 },
@@ -83,7 +87,10 @@ test('one ledger-controlled Process UI save persists every authoring language', 
         getCodexE2EProcessSynonym(ledger!, languageCode, 'before-ui-save'),
       );
     }
-    const closeButton = drawer.getByTestId('process-edit-close');
+    const closeButton = drawer.getByRole('button', {
+      name: getLocaleMessage(locale, 'pages.button.cancel'),
+      exact: true,
+    });
     await expect(closeButton).toBeVisible();
     await closeButton.evaluate((button) => (button as HTMLButtonElement).click());
     await expect(drawer).toBeHidden();
@@ -134,7 +141,7 @@ test('one ledger-controlled Process UI save persists every authoring language', 
   await selectAppLocaleThroughUi(page, 'fr-FR');
   const viewRoute = `/mydata/processes?id=${ledger!.id}&version=${ledger!.version}&mode=view`;
   await page.goto(routeToCandidateUrl(baseURL!, viewRoute), { waitUntil: 'domcontentloaded' });
-  const viewDrawer = page.locator('.tg-process-drawer:visible').filter({
+  const viewDrawer = getProcessWorkspace(page).filter({
     has: page.getByText(getLocaleMessage('fr-FR', 'pages.process.drawer.title.view'), {
       exact: true,
     }),
@@ -142,13 +149,18 @@ test('one ledger-controlled Process UI save persists every authoring language', 
   await expect(viewDrawer).toHaveCount(1);
   await expect(viewDrawer).toBeVisible();
 
+  await viewDrawer
+    .getByTestId('process-view-field-synonyms')
+    .getByRole('button', { name: getLocaleMessage('fr-FR', 'pages.lang.showAll'), exact: true })
+    .click();
+
   for (const { languageCode, nativeLabel } of AUTHORING_LANGUAGE_DEFINITIONS) {
     const afterValue = getCodexE2EProcessSynonym(ledger!, languageCode, 'after-ui-save');
     const beforeValue = getCodexE2EProcessSynonym(ledger!, languageCode, 'before-ui-save');
     const valueCell = viewDrawer.getByText(afterValue, { exact: true });
     await expect(valueCell).toHaveCount(1);
     await expect(valueCell).toBeVisible();
-    const languageRow = valueCell.locator('xpath=ancestor::tr[1]');
+    const languageRow = valueCell.locator('xpath=ancestor::*[@data-content-language][1]');
     await expect(languageRow.getByText(nativeLabel, { exact: true })).toHaveCount(1);
     await expect(languageRow.getByText(afterValue, { exact: true })).toHaveCount(1);
     await expect(languageRow.getByText(/^\s*-\s*$/u)).toHaveCount(0);

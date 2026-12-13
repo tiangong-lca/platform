@@ -11,7 +11,7 @@ test('readability rejects hidden, collapsed, clipped and moving tooltip controls
       [role=tooltip] { box-sizing: border-box; width: 240px; height: 80px; padding: 12px; background: white; }
       @keyframes move { to { transform: translateX(20px); } }
     </style>
-    <div id="shell"><div role="tooltip"><span>Full classification path</span></div></div>
+    <div id="shell"><div role="tooltip" data-slot="tooltip-content"><span>Full classification path</span></div></div>
   `);
   const tooltip = page.getByRole('tooltip', { includeHidden: true });
   const text = 'Full classification path';

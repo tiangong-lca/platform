@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   finishBatchAllocationObserver,
   installBatchAllocationObserver,
@@ -5,295 +6,358 @@ import {
 import {
   assertCapture,
   captureComplete,
-  runObservedStep,
+  type BrowserCapture,
 } from '../../../scripts/e2e/batch-allocation-diagnostic.cjs';
 
-let ownerToken: string | undefined;
-const install = (root: HTMLElement) => {
-  ownerToken = installBatchAllocationObserver(root);
-  return ownerToken;
-};
+const secret = 'private-user-data-must-never-enter-the-diagnostic';
+const invalid =
+  'Check allocation targets and shares: each explicit allocation must total 100%, and legacy shares cannot be mixed with targeted allocations.';
+const loadFailed = 'Product targets could not be verified. Reopen to retry.';
+let token: string | undefined;
 
-// Inert DOM only: no product modules, native browser, network or server.
-const initial = () => {
-  document.body.innerHTML =
-    '<div role="dialog"><table><tbody><tr class="ant-table-row" data-row-key="4"><td><input type="checkbox"></td><td>PRIVATE ROW BAIT</td></tr></tbody></table><button class="ant-btn" id="add"><span>Add product allocation</span></button><button class="ant-btn" id="ok"><span>OK</span></button></div>';
-  return document.body.firstElementChild as HTMLElement;
-};
-const addEntry = (root: HTMLElement, value = '100') => {
-  const editor = document.createElement('div');
-  editor.innerHTML =
-    '<div class="ant-select-content ant-select-content-has-value">Product B (#2)<input role="combobox" aria-label="Target product"></div><input role="spinbutton" aria-label="Allocated fraction">';
-  root.append(editor);
-  (root.querySelector('[role=spinbutton]') as HTMLInputElement).value = value;
-};
-const finish = () => {
-  const value = finishBatchAllocationObserver(ownerToken)!;
-  assertCapture(value);
-  return value;
-};
+function dialog() {
+  const root = document.createElement('div');
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('data-slot', 'dialog-content');
+  root.innerHTML = `<h2>Batch allocation</h2>
+    <button type="button" role="combobox" data-slot="select-trigger"><span class="truncate"><span>Fill unconfigured exchanges only</span></span><svg aria-hidden="true"></svg></button>
+    <button type="button" role="combobox" data-slot="select-trigger" aria-label="Target product"><span class="truncate"><span style="pointer-events:none">Product A (#1)</span></span><svg aria-hidden="true"></svg></button>
+    <input data-slot="input" type="text" aria-label="Allocated fraction" value="100">
+    <button type="button" data-slot="button">Cancel</button>
+    <button type="button" data-slot="button">Save</button>
+    <button type="button" aria-label="Close"><svg aria-hidden="true"></svg></button>`;
+  document.body.append(root);
+  return root;
+}
+function controls(root: HTMLElement) {
+  return {
+    target: root.querySelector<HTMLButtonElement>('[aria-label="Target product"]')!,
+    share: root.querySelector<HTMLInputElement>('[aria-label="Allocated fraction"]')!,
+    save: Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find(
+      (button) => button.textContent === 'Save',
+    )!,
+  };
+}
+function finish(): BrowserCapture {
+  const capture = finishBatchAllocationObserver(token);
+  token = undefined;
+  expect(capture).toBeDefined();
+  assertCapture(capture);
+  return capture!;
+}
+function serialized<T extends (...args: any[]) => any>(fn: T): T {
+  // Exercise the same independent function serialization used by Playwright evaluate.
+  return new Function(`return (${fn.toString()});`)() as T;
+}
+
 beforeEach(() => {
-  ownerToken = undefined;
-  jest
-    .spyOn(Element.prototype, 'getBoundingClientRect')
-    .mockReturnValue({ width: 10, height: 10 } as DOMRect);
+  document.body.replaceChildren();
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+    x: 0,
+    y: 0,
+    top: 0,
+    left: 0,
+    right: 300,
+    bottom: 100,
+    width: 300,
+    height: 100,
+    toJSON: () => ({}),
+  });
 });
 afterEach(() => {
-  try {
-    finishBatchAllocationObserver(ownerToken);
-  } finally {
-    jest.restoreAllMocks();
-    document.body.innerHTML = '';
-  }
+  finishBatchAllocationObserver(token);
+  token = undefined;
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
 });
 
-it('admits initial absent entries and detached success while preserving exact public event slots', () => {
-  const root = initial();
-  install(root);
-  addEntry(root);
-  root.querySelector('[role=spinbutton]')!.dispatchEvent(new Event('input', { bubbles: true }));
-  root.querySelector('#ok')!.addEventListener('click', () => root.remove());
-  root.querySelector('#ok')!.dispatchEvent(new Event('click', { bubbles: true }));
-  const value = finish();
-  expect(value.slots.initial.snapshot?.counts.target).toBe(0);
-  expect(value.slots.initial.snapshot?.targetMatchesB).toBe('unknown');
-  expect(value.slots['first-share-input-capture'].snapshot?.targetMatchesB).toBe('true');
-  expect(value.slots['first-share-input-capture'].snapshot?.shareMatches100).toBe('true');
-  expect(value.slots.final.snapshot?.rootConnected).toBe(false);
-  expect(value.slots.final.snapshot?.rootElementVisibility).toBe('unknown');
-  expect(value.slots.final.snapshot?.counts.ok).toBeNull();
-  expect(captureComplete(value)).toBe(true);
-  expect(JSON.stringify(value)).not.toMatch(/PRIVATE|Product B|"100"|aria-label/);
-});
-
-it('keeps public rejection distinct from private value, and does not require share delivery', () => {
-  const root = initial();
-  install(root);
-  addEntry(root, '');
-  const alert = document.createElement('div');
-  alert.className = 'ant-alert';
-  alert.setAttribute('role', 'alert');
-  alert.innerHTML =
-    '<div class="ant-alert-section"><div class="ant-alert-title">Check allocation targets and shares: each explicit allocation must total 100%, and legacy shares cannot be mixed with targeted allocations.</div></div>';
-  root.append(alert);
-  root.querySelector('#ok')!.dispatchEvent(new Event('click', { bubbles: true }));
-  const value = finish();
-  expect(value.slots['first-share-input-capture']).toEqual({
-    status: 'not-observed',
-    snapshot: null,
-    fault: null,
+describe('archived SPA batch allocation observer', () => {
+  it('captures the actual Radix initial controls without fabricating absent rows or add actions', () => {
+    const root = dialog();
+    token = installBatchAllocationObserver(root);
+    const capture = finish();
+    expect(capture.slots.initial.snapshot).toMatchObject({
+      rootConnected: true,
+      rootElementVisibility: 'visible',
+      scanStatus: 'complete',
+      counts: { rawRow: 0, rawCheckbox: 0, add: 0, target: 1, share: 1, ok: 1, alerts: 0 },
+      controlCoverage: 'spa-expected',
+      rawSelected: 'unknown',
+      targetMatchesB: 'false',
+      shareMatches100: 'true',
+      nativeOkDisabled: 'false',
+      ariaOkDisabled: 'unknown',
+    });
+    expect(captureComplete(capture, 'archived-candidate')).toBe(true);
+    expect(captureComplete(capture, 'controlled-native')).toBe(false);
+    expect(capture.observerErrors).toBe(0);
+    expect(capture.disposal).toEqual({ closed: true, removed: 11, failed: 0, handleDeleted: true });
   });
-  expect(value.slots.final.snapshot?.alertVisibility.invalid).toBe(1);
-  expect(value.slots.final.snapshot?.shareMatches100).toBe('false');
-  expect(captureComplete(value)).toBe(true);
-});
 
-it('never rebinds a replaced root and permits cancel with no OK observations', () => {
-  const root = initial();
-  install(root);
-  addEntry(root);
-  const replacement = root.cloneNode(true);
-  root.replaceWith(replacement);
-  const value = finish();
-  expect(document.querySelector('[role=dialog]')).toBe(replacement);
-  expect(value.slots.final.snapshot?.rootConnected).toBe(false);
-  expect(value.slots['first-ok-capture'].status).toBe('not-observed');
-  expect(captureComplete(value)).toBe(true);
-});
+  it('records all five stages, event phases and raw-root detachment without reacquiring a replacement', () => {
+    const root = dialog();
+    const { target, share, save } = controls(root);
+    token = installBatchAllocationObserver(root);
+    target.querySelector('span > span')!.textContent = 'Product B (#2)';
+    target.dispatchEvent(new Event('click', { bubbles: true }));
+    share.value = '100';
+    share.focus();
+    share.addEventListener('input', (event) => event.preventDefault());
+    share.dispatchEvent(
+      new InputEvent('input', { bubbles: true, cancelable: true, isComposing: false }),
+    );
+    save.focus();
+    save.addEventListener('click', (event) => {
+      event.preventDefault();
+      root.remove();
+      dialog();
+    });
+    save.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    const capture = finish();
+    expect(Object.values(capture.slots).every((slot) => slot.status === 'observed')).toBe(true);
+    expect(capture.slots['first-share-input-capture'].snapshot).toMatchObject({
+      controlCoverage: 'spa-expected',
+      targetMatchesB: 'true',
+      shareMatches100: 'true',
+      focus: 'share',
+    });
+    expect(capture.slots['first-ok-capture'].snapshot).toMatchObject({
+      rootConnected: true,
+      controlCoverage: 'spa-expected',
+      focus: 'ok',
+    });
+    expect(capture.slots['first-ok-bubble'].snapshot).toMatchObject({
+      rootConnected: false,
+      scanStatus: 'detached',
+      controlCoverage: 'not-applicable',
+    });
+    expect(capture.slots.final.snapshot?.rootConnected).toBe(false);
+    expect(capture.records).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          event: 'input',
+          target: 'share-input',
+          phase: 'document-capture',
+          defaultPrevented: false,
+          composing: 'false',
+        }),
+        expect.objectContaining({
+          event: 'input',
+          target: 'share-input',
+          phase: 'window-bubble',
+          defaultPrevented: true,
+        }),
+        expect.objectContaining({
+          event: 'click',
+          target: 'ok',
+          phase: 'document-capture',
+          defaultPrevented: false,
+        }),
+        expect.objectContaining({
+          event: 'click',
+          target: 'ok',
+          phase: 'window-bubble',
+          defaultPrevented: true,
+        }),
+      ]),
+    );
+    expect(
+      capture.records
+        .filter((record) => record.event === 'input' || record.event === 'click')
+        .every((record) => record.trusted === false),
+    ).toBe(true);
+    expect(captureComplete(capture, 'archived-candidate')).toBe(true);
+    expect(capture.observerErrors).toBe(0);
+  });
 
-it('records missing bubble without concluding that the application handler was absent', () => {
-  const root = initial();
-  install(root);
-  addEntry(root);
-  root.querySelector('#ok')!.addEventListener('click', (event) => event.stopPropagation());
-  root.querySelector('#ok')!.dispatchEvent(new Event('click', { bubbles: true }));
-  const value = finish();
-  expect(value.slots['first-ok-capture'].status).toBe('observed');
-  expect(value.slots['first-ok-bubble'].status).toBe('not-observed');
-  expect(captureComplete(value)).toBe(true);
-});
+  it('serializes install and finish independently and retains the closed frozen schema', () => {
+    const root = dialog();
+    token = serialized(installBatchAllocationObserver)(root);
+    const localToken = token;
+    const capture = serialized(finishBatchAllocationObserver)(token)!;
+    token = undefined;
+    assertCapture(capture);
+    expect(captureComplete(capture, 'archived-candidate')).toBe(true);
+    expect(Object.isFrozen(capture)).toBe(true);
+    expect(Object.isFrozen(capture.slots.initial.snapshot)).toBe(true);
+    expect(JSON.stringify(capture)).not.toContain(localToken);
+    expect(finishBatchAllocationObserver(localToken)).toBeUndefined();
+  });
 
-it.each(['nested', 'duplicate', 'long', 'node-cap', 'depth-cap'])(
-  'fails closed on %s permitted-control bait',
-  (kind) => {
-    const root = initial();
-    install(root);
-    addEntry(root);
-    if (kind === 'nested')
-      root
-        .querySelector('.ant-select-content')!
-        .firstChild!.replaceWith(document.createElement('strong'));
-    if (kind === 'duplicate') root.append(root.querySelector('[role=spinbutton]')!.cloneNode());
-    if (kind === 'long')
-      (root.querySelector('[role=spinbutton]') as HTMLInputElement).value = 'PRIVATE'.repeat(1000);
-    if (kind === 'node-cap')
-      for (let i = 0; i < 2050; i++) root.append(document.createElement('i'));
-    if (kind === 'depth-cap') {
-      let node: Element = root;
+  it('omits portalled option contents and unrelated user data from both snapshots and event records', () => {
+    const root = dialog();
+    const privateInput = document.createElement('input');
+    privateInput.setAttribute('aria-label', secret);
+    Object.defineProperty(privateInput, 'value', {
+      get: () => {
+        throw new Error(secret);
+      },
+    });
+    root.append(privateInput, document.createTextNode(secret.repeat(100)));
+    const popup = document.createElement('div');
+    popup.setAttribute('role', 'listbox');
+    popup.textContent = secret;
+    document.body.append(popup);
+    token = installBatchAllocationObserver(root);
+    popup.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const capture = finish();
+    expect(capture.records).toEqual([]);
+    expect(capture.popupObservation).toBe('omitted');
+    expect(capture.observerErrors).toBe(0);
+    expect(JSON.stringify(capture)).not.toContain(secret);
+    expect(captureComplete(capture, 'archived-candidate')).toBe(true);
+  });
+
+  it('classifies known alerts and unknown alerts without retaining their raw strings', () => {
+    const root = dialog();
+    for (const label of [invalid, loadFailed, secret]) {
+      const alert = document.createElement('div');
+      alert.setAttribute('data-slot', 'alert');
+      alert.setAttribute('role', 'alert');
+      const description = document.createElement('div');
+      description.setAttribute('data-slot', 'alert-description');
+      description.textContent = label;
+      alert.append(description);
+      root.append(alert);
+    }
+    token = installBatchAllocationObserver(root);
+    const capture = finish();
+    expect(capture.slots.initial.snapshot?.alertVisibility).toEqual({
+      invalid: 1,
+      loadFailed: 1,
+      other: 1,
+    });
+    expect(JSON.stringify(capture)).not.toContain(secret);
+    expect(JSON.stringify(capture)).not.toContain(invalid);
+    expect(capture.observerErrors).toBe(0);
+  });
+
+  it('reports disabled states, unverified shares and composition honestly', () => {
+    const root = dialog();
+    const { share, save } = controls(root);
+    share.value = '99';
+    save.disabled = true;
+    save.setAttribute('aria-disabled', 'true');
+    token = installBatchAllocationObserver(root);
+    share.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+    const capture = finish();
+    expect(capture.slots.initial.snapshot).toMatchObject({
+      shareMatches100: 'false',
+      nativeOkDisabled: 'true',
+      ariaOkDisabled: 'true',
+    });
+    expect(capture.records[0]).toMatchObject({ target: 'share-input', composing: 'true' });
+  });
+
+  it('rejects disconnected and foreign roots and preserves a previous instance after failed installation', () => {
+    expect(() => installBatchAllocationObserver(document.createElement('div'))).toThrow(
+      'installation failed',
+    );
+    const foreign = document.implementation.createHTMLDocument().body;
+    expect(() => installBatchAllocationObserver(foreign)).toThrow('installation failed');
+    const root = dialog();
+    token = installBatchAllocationObserver(root);
+    expect(() => installBatchAllocationObserver(dialog())).toThrow('installation failed');
+    expect(finishBatchAllocationObserver('0'.repeat(32))).toBeUndefined();
+    expect(finishBatchAllocationObserver()).toBeUndefined();
+    expect(finishBatchAllocationObserver('bad-token')).toBeUndefined();
+    expect(finish().observerErrors).toBe(0);
+  });
+
+  it.each(['missing', 'duplicate', 'unexpected-add'] as const)(
+    'fails closed for %s controls',
+    (scenario) => {
+      const root = dialog();
+      const { share, save } = controls(root);
+      if (scenario === 'missing') share.remove();
+      else if (scenario === 'duplicate') root.append(save.cloneNode(true));
+      else {
+        const add = document.createElement('button');
+        add.setAttribute('data-slot', 'button');
+        add.textContent = 'Add product allocation';
+        root.append(add);
+      }
+      token = installBatchAllocationObserver(root);
+      const capture = finish();
+      expect(capture.slots.initial.snapshot?.controlCoverage).toBe(
+        scenario === 'duplicate' ? 'ambiguous' : 'missing',
+      );
+      expect(captureComplete(capture, 'archived-candidate')).toBe(false);
+    },
+  );
+
+  it.each(['shape', 'private-value', 'throwing-reader'] as const)(
+    'records %s faults without leaking details',
+    (scenario) => {
+      const root = dialog();
+      const { target, share } = controls(root);
+      if (scenario === 'shape') target.querySelector('span')!.innerHTML = '<b>' + secret + '</b>';
+      else if (scenario === 'private-value') share.value = secret;
+      else
+        Object.defineProperty(share, 'value', {
+          get: () => {
+            throw new Error(secret);
+          },
+        });
+      token = installBatchAllocationObserver(root);
+      const capture = finish();
+      expect(capture.slots.initial.snapshot?.scanStatus).toBe(
+        scenario === 'throwing-reader' ? 'read-fault' : 'shape-error',
+      );
+      expect(captureComplete(capture, 'archived-candidate')).toBe(false);
+      expect(capture.observerErrors).toBeGreaterThan(0);
+      expect(JSON.stringify(capture)).not.toContain(secret);
+    },
+  );
+
+  it('enforces record and callback budgets and still removes every listener', () => {
+    const root = dialog();
+    token = installBatchAllocationObserver(root);
+    const { share } = controls(root);
+    for (let i = 0; i < 200; i++) share.dispatchEvent(new Event('change', { bubbles: true }));
+    const capture = finish();
+    expect(capture.records).toHaveLength(48);
+    expect(capture.counters.callbacks).toBe(256);
+    expect(capture.overflow).toMatchObject({ records: true, eventWork: true });
+    expect(capture.disposal.removed).toBe(11);
+    expect(captureComplete(capture, 'archived-candidate')).toBe(false);
+  });
+
+  it.each(['node', 'depth', 'text'] as const)('retains the %s scan budget', (budget) => {
+    const root = dialog();
+    if (budget === 'node') for (let i = 0; i < 2050; i++) root.append(document.createElement('i'));
+    else if (budget === 'depth') {
+      let parent: HTMLElement = root;
       for (let i = 0; i < 34; i++) {
-        const child = document.createElement('i');
-        node.append(child);
-        node = child;
+        const child = document.createElement('div');
+        parent.append(child);
+        parent = child;
       }
-    }
-    const value = finish();
-    expect(captureComplete(value)).toBe(false);
-    expect(JSON.stringify(value)).not.toContain('PRIVATE');
-  },
-);
-
-it('disarms at the callback work cap and never resumes snapshot discovery in late callbacks', () => {
-  const root = initial();
-  install(root);
-  addEntry(root);
-  const input = root.querySelector('[role=spinbutton]')!;
-  for (let i = 0; i < 140; i++) input.dispatchEvent(new Event('input', { bubbles: true }));
-  const value = finish();
-  expect(value.counters.callbacks).toBe(256);
-  expect(value.overflow.eventWork).toBe(true);
-  expect(value.records).toHaveLength(48);
-  expect(value.overflow.records).toBe(true);
-  expect(captureComplete(value)).toBe(false);
-});
-
-it('attempts independent listener removals, freezes cached capture and leaves newer ownership intact', () => {
-  const root = initial();
-  install(root);
-  const handle = (window as any).__tgBatchAllocationDiagnostic;
-  const remove = jest.spyOn(document, 'removeEventListener').mockImplementationOnce(() => {
-    throw new Error('PRIVATE');
+    } else controls(root).save.textContent = secret.repeat(2);
+    token = installBatchAllocationObserver(root);
+    const capture = finish();
+    expect(capture.slots.initial.snapshot?.scanStatus).toBe(budget + '-cap');
+    expect(captureComplete(capture, 'archived-candidate')).toBe(false);
+    expect(JSON.stringify(capture)).not.toContain(secret);
   });
-  const value = handle.finish();
-  assertCapture(value);
-  expect(value.disposal.failed).toBe(1);
-  expect(value.disposal.removed).toBe(10);
-  expect(Object.isFrozen(value)).toBe(true);
-  const failedRemoval = remove.mock.calls[0];
-  remove.mockRestore();
-  // Recover the deliberately failed inert removal without changing its failed
-  // receipt, so this test leaves no listener in the suite's shared document.
-  document.removeEventListener(...failedRemoval);
-  install(root);
-  const newer = (window as any).__tgBatchAllocationDiagnostic;
-  expect(handle.finish()).toBe(value);
-  expect((window as any).__tgBatchAllocationDiagnostic).toBe(newer);
-  expect(captureComplete(value)).toBe(false);
-});
 
-it('failed invocation never finishes a preexisting owner, and an old token never finishes a new owner', async () => {
-  const root = initial();
-  const first = install(root);
-  const previous = (window as any).__tgBatchAllocationDiagnostic;
-  let failedInvocationToken: string | undefined,
-    calls = 0;
-  await expect(
-    runObservedStep({
-      install: async () => {
-        failedInvocationToken = installBatchAllocationObserver(root);
-      },
-      original: async () => {
-        calls++;
-      },
-      finish: async () => finishBatchAllocationObserver(failedInvocationToken),
-      removePageError: () => {},
-      removeConsoleError: () => {},
-      publish: () => false,
-    }),
-  ).rejects.toThrow('Mandatory batch allocation diagnostic capture failed.');
-  expect(calls).toBe(1);
-  expect((window as any).__tgBatchAllocationDiagnostic).toBe(previous);
-  expect(finishBatchAllocationObserver(undefined)).toBeUndefined();
-  expect((window as any).__tgBatchAllocationDiagnostic).toBe(previous);
-  finishBatchAllocationObserver(first);
-  const second = install(root),
-    newer = (window as any).__tgBatchAllocationDiagnostic;
-  expect(second).not.toBe(first);
-  expect(finishBatchAllocationObserver(first)).toBeUndefined();
-  expect((window as any).__tgBatchAllocationDiagnostic).toBe(newer);
-  const capture = finishBatchAllocationObserver(second)!;
-  expect(JSON.stringify(capture)).not.toContain(first);
-  expect(JSON.stringify(capture)).not.toContain(second);
-});
-
-it.each(['empty', 'mounted'])(
-  'admits the actual installed %s Wave holder without reading its text or waiting',
-  (shape) => {
-    const root = initial();
-    install(root);
-    addEntry(root);
-    for (const button of [root.querySelector('#add')!, root.querySelector('#ok')!]) {
-      const holder = document.createElement('div');
-      holder.style.position = 'absolute';
-      holder.style.left = '0px';
-      holder.style.top = '0px';
-      if (shape === 'mounted') {
-        const wave = document.createElement('div');
-        wave.className = 'ant-wave css-fixture wave-motion-appear';
-        holder.append(wave);
-      }
-      button.prepend(holder);
-    }
-    const value = finish();
-    expect(value.slots.final.snapshot?.scanStatus).toBe('complete');
-    expect(captureComplete(value)).toBe(true);
-  },
-);
-
-it.each(['duplicate', 'unrelated', 'classed', 'position', 'nested', 'text'])(
-  'rejects %s Wave-holder bait within the original budgets',
-  (kind) => {
-    const root = initial();
-    install(root);
-    addEntry(root);
-    const holder = document.createElement('div');
-    holder.style.position = 'absolute';
-    holder.style.left = '0px';
-    holder.style.top = '0px';
-    root.querySelector('#ok')!.prepend(holder);
-    if (kind === 'duplicate') holder.after(holder.cloneNode());
-    if (kind === 'unrelated') holder.append(document.createElement('i'));
-    if (kind === 'classed') holder.className = 'unrelated';
-    if (kind === 'position') holder.style.left = '1px';
-    if (kind === 'nested') {
-      const wave = document.createElement('div');
-      wave.className = 'ant-wave';
-      wave.append(document.createElement('i'));
-      holder.append(wave);
-    }
-    if (kind === 'text') holder.append(document.createTextNode('SECRET WAVE PAYLOAD'));
-    const value = finish();
-    expect(captureComplete(value)).toBe(false);
-    expect(JSON.stringify(value)).not.toContain('SECRET WAVE');
-  },
-);
-
-it('admits exactly eight button child visits and faults before reading a ninth child', () => {
-  const root = initial();
-  install(root);
-  addEntry(root);
-  const button = root.querySelector('#ok')!,
-    span = button.querySelector('span')!;
-  const holder = document.createElement('div');
-  holder.style.position = 'absolute';
-  holder.style.left = '0px';
-  holder.style.top = '0px';
-  const wave = document.createElement('div');
-  wave.className = 'ant-wave';
-  holder.append(wave);
-  button.prepend(holder);
-  button.append(document.createTextNode(''), document.createComment(''));
-  span.append(document.createTextNode(''), document.createComment(''));
-  button.dispatchEvent(new Event('click', { bubbles: true }));
-  const handle = (window as any).__tgBatchAllocationDiagnostic;
-  // OK capture/bubble have read the legitimate maximal eight-visit shape.
-  const ninth = document.createTextNode(''),
-    readNinth = jest.fn(() => 0);
-  Object.defineProperty(ninth, 'length', { get: readNinth });
-  span.append(ninth);
-  const value = handle.finish();
-  assertCapture(value);
-  expect(value.slots['first-ok-capture'].snapshot?.scanStatus).toBe('complete');
-  expect(value.slots.final.snapshot?.scanStatus).toBe('text-cap');
-  expect(readNinth).not.toHaveBeenCalled();
-  expect(captureComplete(value)).toBe(false);
+  it('keeps the historical native DOM parser distinct in memory without producing control evidence', () => {
+    const root = document.createElement('div');
+    root.innerHTML =
+      '<table><tbody><tr class="ant-table-row" data-row-key="4"><td><input type="checkbox" checked></td></tr></tbody></table><button class="ant-btn"><span>Add product allocation</span></button><button class="ant-btn"><span>OK</span></button>';
+    document.body.append(root);
+    token = installBatchAllocationObserver(root);
+    root.insertAdjacentHTML(
+      'beforeend',
+      '<div class="ant-select-content ant-select-content-has-value">Product B (#2)<input role="combobox" aria-label="Target product"></div><input role="spinbutton" aria-label="Allocated fraction" value="100">',
+    );
+    const capture = finish();
+    expect(capture.slots.initial.snapshot?.controlCoverage).toBe('expected');
+    expect(capture.slots.initial.snapshot?.rawSelected).toBe('true');
+    expect(capture.slots.final.snapshot).toMatchObject({
+      controlCoverage: 'expected',
+      targetMatchesB: 'true',
+    });
+    expect(captureComplete(capture, 'archived-candidate')).toBe(false);
+  });
 });

@@ -1,9 +1,10 @@
+import type { Mock } from 'vitest';
 import { queryFinalResult } from '@/services/lcaReleases/finalResults';
 import {
   collectFinalResult,
   exportFinalResultJson,
 } from '@/services/lcaReleases/exportFinalResult';
-jest.mock('@/services/lcaReleases/finalResults', () => ({ queryFinalResult: jest.fn() }));
+vi.mock('@/services/lcaReleases/finalResults', () => ({ queryFinalResult: vi.fn() }));
 const identity = { uuid: '11111111-1111-4111-8111-111111111111', version: '01.00.000' };
 const row = { ...identity, relationKind: 'direct', quantitativeReference: { value: 1 } };
 const overview = {
@@ -17,10 +18,10 @@ const reply = (data: unknown, extra = {}) => ({
   status: 'ready',
   result: { ...overview, ...extra, data: { result: row, ...(data as object) } },
 });
-const run = (query: jest.Mock, value = overview, signal = new AbortController().signal) =>
+const run = (query: Mock, value = overview, signal = new AbortController().signal) =>
   collectFinalResult(value, signal, undefined, query);
 it('exports every unfiltered cursor page with exact publication/reader pins and keeps zero LCIA and signed LCI', async () => {
-  const query = jest
+  const query = vi
     .fn()
     .mockResolvedValueOnce(reply({ impacts: [{ amount: 0 }] }))
     .mockResolvedValueOnce(reply({ items: [{ amount: -2 }], nextCursor: 'next', nonzeroCount: 2 }))
@@ -42,24 +43,22 @@ it.each([
   reply({ impacts: [] }, { publicationId: 'other' }),
   reply({ impacts: [] }, { runtimeRevision: 'other' }),
 ])('rejects failed or changed responses without a partial result', async (failure) => {
-  await expect(run(jest.fn().mockResolvedValue(failure))).rejects.toThrow();
+  await expect(run(vi.fn().mockResolvedValue(failure))).rejects.toThrow();
 });
 it('rejects truncated inventory and repeated cursors', async () => {
-  const query = jest
+  const query = vi
     .fn()
     .mockResolvedValueOnce(reply({ impacts: [] }))
     .mockResolvedValueOnce(reply({ items: [], nextCursor: null, nonzeroCount: 2 }));
   await expect(run(query)).rejects.toThrow('Incomplete LCI');
-  const loop = jest
+  const loop = vi
     .fn()
     .mockResolvedValueOnce(reply({ impacts: [] }))
     .mockResolvedValue(reply({ items: [{ amount: 1 }], nextCursor: 'same', nonzeroCount: 20 }));
   await expect(run(loop)).rejects.toThrow('Invalid LCI pagination');
 });
 it('preserves unavailable LCIA as null and stops on cancellation', async () => {
-  const query = jest
-    .fn()
-    .mockResolvedValue(reply({ items: [], nextCursor: null, nonzeroCount: 0 }));
+  const query = vi.fn().mockResolvedValue(reply({ items: [], nextCursor: null, nonzeroCount: 0 }));
   expect(
     (
       await run(query, {
@@ -75,13 +74,13 @@ it('preserves unavailable LCIA as null and stops on cancellation', async () => {
 });
 
 it('rejects a non-overview and missing or changing result sections', async () => {
-  await expect(run(jest.fn(), { ...overview, data: { result: row } })).rejects.toThrow(
+  await expect(run(vi.fn(), { ...overview, data: { result: row } })).rejects.toThrow(
     'Invalid result overview',
   );
-  await expect(run(jest.fn().mockResolvedValue(reply({})))).rejects.toThrow('Missing LCIA');
+  await expect(run(vi.fn().mockResolvedValue(reply({})))).rejects.toThrow('Missing LCIA');
   await expect(
     run(
-      jest
+      vi
         .fn()
         .mockResolvedValueOnce(reply({ impacts: [] }))
         .mockResolvedValueOnce(reply({})),
@@ -89,7 +88,7 @@ it('rejects a non-overview and missing or changing result sections', async () =>
   ).rejects.toThrow('Missing LCI');
   await expect(
     run(
-      jest
+      vi
         .fn()
         .mockResolvedValueOnce(reply({ impacts: [] }))
         .mockResolvedValueOnce(
@@ -102,18 +101,17 @@ it('rejects a non-overview and missing or changing result sections', async () =>
 it.each([{ ...identity, name: 'Source' }, undefined])(
   'creates a complete JSON download with optional source metadata, then releases its URL',
   async (source) => {
-    jest.clearAllMocks();
-    jest
-      .mocked(queryFinalResult)
+    vi.clearAllMocks();
+    vi.mocked(queryFinalResult)
       .mockResolvedValueOnce(reply({ impacts: [{ amount: 0 }] }) as any)
       .mockResolvedValueOnce(
         reply({ items: [{ amount: -2 }], nextCursor: null, nonzeroCount: 1 }) as any,
       );
-    const create = jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:result');
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:result');
     const previousRevoke = URL.revokeObjectURL;
-    const revoke = jest.fn();
+    const revoke = vi.fn();
     URL.revokeObjectURL = revoke;
-    const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
     ) {
       expect(this.download).toBe(`result-${identity.uuid}-${identity.version}.json`);

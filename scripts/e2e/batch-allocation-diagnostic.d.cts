@@ -25,7 +25,8 @@ export type Snapshot = {
     'rawRow' | 'rawCheckbox' | 'add' | 'target' | 'share' | 'ok' | 'alerts',
     number | null
   >;
-  controlCoverage: 'expected' | 'missing' | 'ambiguous' | 'not-applicable' | 'unknown';
+  controlCoverage:
+    'expected' | 'spa-expected' | 'missing' | 'ambiguous' | 'not-applicable' | 'unknown';
   rawSelected: Tri;
   targetMatchesB: Tri;
   shareMatches100: Tri;
@@ -119,7 +120,7 @@ export const FLAGS: readonly (keyof BrowserCapture['overflow'])[];
 export const HISTORICAL_COMMIT: string;
 export const HISTORICAL_TREE: string;
 export function assertCapture(value: unknown): BrowserCapture;
-export function captureComplete(value: BrowserCapture): boolean;
+export function captureComplete(value: BrowserCapture, mode?: SourceBinding['mode']): boolean;
 export function assertSource(value: unknown): void;
 export function assertIdentity(value: unknown): void;
 export function assertReport(value: unknown): DiagnosticReport;

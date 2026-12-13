@@ -1,0 +1,441 @@
+import { useState } from 'react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+const storageMocks = vi.hoisted(() => ({
+  getThumbFileUrls: vi.fn(),
+  getOriginalFileUrl: vi.fn(),
+  uploadFile: vi.fn(),
+  removeFile: vi.fn(),
+}));
+
+vi.mock('@/services/supabase/storage', async () => {
+  const actual = await vi.importActual<typeof import('@/services/supabase/storage')>(
+    '@/services/supabase/storage',
+  );
+  return {
+    ...actual,
+    getThumbFileUrls: (...args: unknown[]) => storageMocks.getThumbFileUrls(...args),
+    getOriginalFileUrl: (...args: unknown[]) => storageMocks.getOriginalFileUrl(...args),
+    uploadFile: (...args: unknown[]) => storageMocks.uploadFile(...args),
+    removeFile: (...args: unknown[]) => storageMocks.removeFile(...args),
+  };
+});
+
+import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { FileAssetUploader } from '@/components/shared/FileAssetUploader';
+import {
+  hasMultiLangContent,
+  MultiLangDisplay,
+  MultiLangField,
+  normalizeMultiLangEntries,
+} from '@/components/shared/MultiLangField';
+import { ReferencePickerField } from '@/components/shared/ReferencePickerField';
+import { ValidationIssueDialogHost } from '@/components/shared/ValidationIssueDialog';
+import { showValidationIssueModal } from '@/services/general/validationIssueBus';
+
+function wrap(ui: React.ReactElement) {
+  return render(<AppIntlProvider initialLocale='en-US'>{ui}</AppIntlProvider>);
+}
+
+describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDialog, and FileAssetUploader', () => {
+  it('keeps the same authoring control, focus and label association across long text', async () => {
+    function Fields() {
+      const [value, setValue] = useState([{ '@xml:lang': 'en', '#text': 'a'.repeat(80) }]);
+      return (
+        <>
+          <MultiLangField label='Primary' value={value} onChange={setValue} />
+          <MultiLangField label='Translation' onChange={vi.fn()} />
+        </>
+      );
+    }
+    const user = userEvent.setup();
+    wrap(<Fields />);
+    const primary = screen.getByLabelText('Primary');
+    await user.click(screen.getByText('Primary'));
+    await user.keyboard('{End}bcde');
+    expect(primary).toHaveValue('a'.repeat(80) + 'bcde');
+    expect(primary).toHaveFocus();
+    await user.click(screen.getByText('Translation'));
+    expect(screen.getByLabelText('Translation')).toHaveFocus();
+    expect(screen.getByLabelText('Translation').id).not.toBe(primary.id);
+  });
+
+  it('manages multi-language authoring entries and read-only display', async () => {
+    const user = userEvent.setup();
+    expect(normalizeMultiLangEntries(undefined, 'en-US')).toEqual([
+      { '@xml:lang': 'en', '#text': '' },
+    ]);
+
+    const onChange = vi.fn();
+    const view = wrap(
+      <MultiLangField
+        label='Base name'
+        required
+        error='Required'
+        value={[
+          { '@xml:lang': 'en', '#text': 'Steel' },
+          { '@xml:lang': 'zh', '#text': '钢' },
+        ]}
+        onChange={onChange}
+      />,
+    );
+
+    // Compact mode defaults to current system locale (en)
+    await user.type(screen.getByDisplayValue('Steel'), '!');
+    expect(onChange).toHaveBeenCalledWith([
+      { '@xml:lang': 'en', '#text': 'Steel!' },
+      { '@xml:lang': 'zh', '#text': '钢' },
+    ]);
+
+    // Switch pill to zh and remove zh in compact mode
+    await user.click(screen.getByRole('button', { name: 'zh' }));
+    expect(screen.getByDisplayValue('钢')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Steel' }]);
+
+    // Add next language (de)
+    await user.click(screen.getByRole('button', { name: /Add/i }));
+    expect(onChange).toHaveBeenLastCalledWith([
+      { '@xml:lang': 'en', '#text': 'Steel' },
+      { '@xml:lang': 'zh', '#text': '钢' },
+      { '@xml:lang': 'de', '#text': '' },
+    ]);
+
+    // Expand all languages with en active + delete non-active language & change non-active language select + long single-line auto-textarea
+    await user.click(screen.getByRole('button', { name: 'en' }));
+    await user.click(screen.getByRole('button', { name: /All languages/i }));
+    await user.click(screen.getByRole('combobox', { name: 'Base name Select a language 2' }));
+    await user.click(screen.getByRole('option', { name: /Deutsch/i }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Steel' }]);
+
+    // Long non-multiline text triggers 2-row Textarea automatically
+    const longText = 'A'.repeat(90);
+    view.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <MultiLangField
+          label='Long single'
+          value={[{ '@xml:lang': 'en', '#text': longText }]}
+          onChange={onChange}
+        />
+      </AppIntlProvider>,
+    );
+    expect(screen.getByDisplayValue(longText).tagName).toBe('TEXTAREA');
+
+    expect(hasMultiLangContent(null)).toBe(false);
+    expect(hasMultiLangContent({ '@xml:lang': 'en', '#text': 'Hi' })).toBe(true);
+    expect(hasMultiLangContent([{ '@xml:lang': 'en', '#text': '' }])).toBe(false);
+
+    // Multiline variant + language selection
+    view.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <MultiLangField
+          label='Comment'
+          multiline
+          value={[{ '@xml:lang': 'zh', '#text': 'Note' }]}
+          onChange={onChange}
+        />
+      </AppIntlProvider>,
+    );
+    await user.type(screen.getByDisplayValue('Note'), 's');
+    expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'zh', '#text': 'Notes' }]);
+    await user.click(screen.getByRole('combobox', { name: 'Comment Select a language 1' }));
+    await user.click(screen.getByRole('option', { name: /English/i }));
+    expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Note' }]);
+
+    // Display helper: empty, single object, multi-language array
+    const displayView = wrap(
+      <div>
+        <MultiLangDisplay value={null} />
+        <MultiLangDisplay value={{ '@xml:lang': 'en', '#text': 'Single' }} />
+        <MultiLangDisplay
+          value={[
+            { '@xml:lang': 'zh', '#text': '多语' },
+            { '@xml:lang': 'en', '#text': 'Multi' },
+            { '@xml:lang': 'de', '#text': 'Mehrsprachig' },
+          ]}
+        />
+      </div>,
+    );
+    expect(screen.getByText('-')).toBeInTheDocument();
+    expect(screen.getByText('Single')).toBeInTheDocument();
+    expect(screen.getByText('多语')).toBeInTheDocument();
+    expect(screen.getByText('Multi')).toBeInTheDocument();
+    displayView.unmount();
+  });
+
+  it('handles ReferencePickerField selection, update-latest, view, and clear', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onUpdateLatest = vi.fn().mockResolvedValue(undefined);
+    const onView = vi.fn();
+
+    const view = wrap(
+      <ReferencePickerField
+        label='Contact'
+        required
+        error='Missing contact'
+        value={null}
+        onChange={onChange}
+        renderPicker={({ open, onSelect, onClose }) =>
+          open ? (
+            <div>
+              <button
+                type='button'
+                onClick={() =>
+                  onSelect({
+                    '@refObjectId': 'c-1',
+                    '@version': '01.00.000',
+                    'common:shortDescription': [{ '@xml:lang': 'en', '#text': 'Alice' }],
+                  })
+                }
+              >
+                Pick Alice
+              </button>
+              <button type='button' onClick={onClose}>
+                Close picker
+              </button>
+            </div>
+          ) : null
+        }
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Select/i }));
+    await user.click(screen.getByRole('button', { name: 'Pick Alice' }));
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ '@refObjectId': 'c-1' }));
+
+    view.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <ReferencePickerField
+          label='Contact'
+          value={{
+            '@refObjectId': 'c-1',
+            '@version': '01.00.000',
+            'common:shortDescription': [{ '@xml:lang': 'en', '#text': 'Alice' }],
+          }}
+          onChange={onChange}
+          onUpdateLatest={onUpdateLatest}
+          onView={onView}
+          renderPicker={({ open, onClose }) =>
+            open ? (
+              <button type='button' onClick={onClose}>
+                Dismiss
+              </button>
+            ) : null
+          }
+        />
+      </AppIntlProvider>,
+    );
+
+    expect(screen.getByText('Alice')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Reselect/i }));
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await user.click(screen.getByRole('button', { name: /Update Reference/i }));
+    expect(onUpdateLatest).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'View' }));
+    expect(onView).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(onChange).toHaveBeenLastCalledWith(null);
+
+    // zh-CN locale (fresh provider mount) + value without shortDescription + error states on populated & disabled empty
+    view.unmount();
+    const zhView = render(
+      <AppIntlProvider initialLocale='zh-CN'>
+        <div>
+          <ReferencePickerField
+            label='Contact'
+            error='Invalid ref'
+            value={{ '@refObjectId': 'c-bare' }}
+          />
+          <ReferencePickerField label='Disabled Ref' disabled error='Missing' value={null} />
+        </div>
+      </AppIntlProvider>,
+    );
+    expect(screen.getAllByText('c-bare').length).toBeGreaterThan(0);
+    zhView.unmount();
+  });
+
+  it('opens ValidationIssueDialogHost via validationIssueBus and handles navigation & ConfirmDialog', async () => {
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    const fmt = ({ id, defaultMessage }: { id: string; defaultMessage?: string }) =>
+      defaultMessage ?? id;
+
+    const host = wrap(<ValidationIssueDialogHost />);
+    act(() => {
+      showValidationIssueModal({
+        intl: { locale: 'en-US', formatMessage: fmt },
+        onNavigate,
+        issues: [
+          {
+            code: 'ruleVerificationFailed',
+            ref: { '@type': 'process data set', '@refObjectId': 'p-1', '@version': '01.00.000' },
+            link: 'https://example.invalid/p-1',
+            tabName: 'processInformation',
+            sdkDetails: [
+              {
+                key: 'k1',
+                fieldLabel: 'Base name',
+                fieldPath: 'processInformation.name',
+                reasonMessage: 'Required',
+                presentation: 'field',
+                validationCode: 'required',
+              },
+            ],
+          } as any,
+          {
+            code: 'nonExistentRef',
+            ref: { '@type': 'flow data set', '@refObjectId': 'f-1' },
+            link: '',
+          } as any,
+        ],
+      });
+    });
+
+    expect(await screen.findByText('Validation issues')).toBeInTheDocument();
+    const fixButtons = screen.getAllByRole('button', { name: 'Fix issue' });
+    await user.click(fixButtons[1]);
+    expect(onNavigate).toHaveBeenCalledWith({
+      tabName: 'processInformation',
+      fieldPath: 'processInformation.name',
+    });
+
+    // Trigger again with explicit title and click header-level Fix issue
+    act(() => {
+      showValidationIssueModal({
+        intl: { locale: 'en-US', formatMessage: fmt },
+        title: { id: 'pages.validationIssues.modal.reviewTitle', defaultMessage: 'Review blocked' },
+        onNavigate,
+        issues: [
+          {
+            code: 'ruleVerificationFailed',
+            ref: { '@type': 'process data set', '@refObjectId': 'p-2' },
+            link: '',
+            tabNames: ['exchanges'],
+          } as any,
+        ],
+      });
+    });
+    expect(await screen.findByText('Review blocked')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Fix issue' }));
+    expect(onNavigate).toHaveBeenLastCalledWith({ tabName: 'exchanges', fieldPath: undefined });
+
+    // Close via Got it button & Escape/onOpenChange
+    act(() => {
+      showValidationIssueModal({
+        intl: { locale: 'en-US', formatMessage: fmt },
+        issues: [],
+      });
+    });
+    expect(await screen.findByText('Validation issues')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    host.unmount();
+
+    // ConfirmDialog (destructive + non-destructive Cancel)
+    const onConfirm = vi.fn().mockResolvedValue(undefined);
+    const onOpenChange = vi.fn();
+    const confirmView = wrap(
+      <ConfirmDialog
+        open
+        onOpenChange={onOpenChange}
+        title='Delete record'
+        description='Cannot be undone'
+        destructive
+        onConfirm={onConfirm}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+
+    confirmView.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <ConfirmDialog open onOpenChange={onOpenChange} title='Submit' onConfirm={onConfirm} />
+      </AppIntlProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('uploads, previews, opens, and deletes files in FileAssetUploader', async () => {
+    const user = userEvent.setup();
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    storageMocks.getThumbFileUrls.mockResolvedValue([
+      {
+        uid: '../external_docs/pic.png',
+        name: '1.png',
+        status: 'done',
+        thumbUrl: 'blob:thumb',
+        url: 'blob:thumb',
+        previewState: 'resolved',
+      },
+      {
+        uid: '../external_docs/doc.pdf',
+        name: '2.pdf',
+        url: '',
+        previewState: 'unchecked',
+      },
+    ]);
+    storageMocks.getOriginalFileUrl.mockResolvedValueOnce({ url: 'blob:full' });
+    storageMocks.uploadFile
+      .mockResolvedValueOnce({ data: { path: 'x' }, error: null })
+      .mockResolvedValueOnce({ data: null, error: { message: 'failed' } });
+    storageMocks.removeFile.mockResolvedValue({ data: [], error: null });
+
+    const onChange = vi.fn();
+    const view = wrap(
+      <FileAssetUploader
+        value={[{ '@uri': '../external_docs/pic.png' }, { '@uri': '../external_docs/doc.pdf' }]}
+        onChange={onChange}
+      />,
+    );
+
+    expect(await screen.findByAltText('1.png')).toBeInTheDocument();
+    expect(screen.getByText('2.pdf')).toBeInTheDocument();
+
+    const openButtons = screen.getAllByRole('button', { name: 'Open file' });
+    await user.click(openButtons[0]);
+    await waitFor(() =>
+      expect(openSpy).toHaveBeenCalledWith('blob:full', '_blank', 'noopener,noreferrer'),
+    );
+
+    const deleteButtons = screen.getAllByRole('button', { name: 'Delete' });
+    await user.click(deleteButtons[0]);
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith([{ '@uri': '../external_docs/doc.pdf' }]),
+    );
+
+    const input = screen.getByTestId('file-asset-input') as HTMLInputElement;
+    await user.click(screen.getByRole('button', { name: /Upload/i }));
+    await user.upload(input, [
+      new File(['hello'], 'report.pdf', { type: 'application/pdf' }),
+      new File(['bad'], 'noext', { type: 'text/plain' }),
+    ]);
+    await waitFor(() => expect(storageMocks.uploadFile).toHaveBeenCalledTimes(2));
+
+    // Empty file list onChange is a safe no-op
+    storageMocks.getOriginalFileUrl.mockResolvedValueOnce({ url: '' });
+    await user.click(openButtons[1]);
+    view.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <FileAssetUploader value={[{ '@uri': '../external_docs/pic.png' }]} />
+      </AppIntlProvider>,
+    );
+    await user.upload(screen.getByTestId('file-asset-input') as HTMLInputElement, [
+      new File(['x'], 'ignored.txt', { type: 'text/plain' }),
+    ]);
+
+    // Empty read-only view
+    view.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <FileAssetUploader value={[]} readOnly />
+      </AppIntlProvider>,
+    );
+    expect(screen.getByText('No records found')).toBeInTheDocument();
+    openSpy.mockRestore();
+  });
+});

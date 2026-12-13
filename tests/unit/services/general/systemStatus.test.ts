@@ -1,11 +1,11 @@
-const mockAbortSignal = jest.fn();
-const mockRpc = jest.fn(() => ({ abortSignal: mockAbortSignal }));
-const mockSchema = jest.fn((schema: string) => {
+const mockAbortSignal = vi.fn();
+const mockRpc = vi.fn(() => ({ abortSignal: mockAbortSignal }));
+const mockSchema = vi.fn((schema: string) => {
   void schema;
   return { rpc: mockRpc };
 });
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: { schema: (schema: string) => mockSchema(schema) },
 }));
@@ -32,7 +32,7 @@ const originalRuntimeConfigEnabled = process.env.APP_RUNTIME_CONFIG_ENABLED;
 
 describe('systemStatus', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     delete process.env.APP_RUNTIME_CONFIG_ENABLED;
     mockAbortSignal.mockResolvedValue({ data: maintenanceStatus, error: null });
   });
@@ -90,7 +90,7 @@ describe('systemStatus', () => {
   });
 
   it('aborts a startup read after the fixed timeout', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     let finishRequest!: (value: unknown) => void;
     mockAbortSignal.mockImplementationOnce(
       (signal: AbortSignal) =>
@@ -102,11 +102,11 @@ describe('systemStatus', () => {
 
     const request = getSystemStatus();
     const signal = mockAbortSignal.mock.calls[0][0] as AbortSignal;
-    jest.advanceTimersByTime(4000);
+    vi.advanceTimersByTime(4000);
     expect(signal.aborted).toBe(true);
     finishRequest({ data: NORMAL_SYSTEM_STATUS, error: null });
     await expect(request).resolves.toEqual(NORMAL_SYSTEM_STATUS);
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('accepts only the versioned status shape', () => {

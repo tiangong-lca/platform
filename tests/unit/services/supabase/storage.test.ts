@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /**
  * Tests for Supabase storage utility functions
  * Path: src/services/supabase/storage.ts
@@ -20,10 +21,10 @@ import {
   uploadLogoApi,
 } from '@/services/supabase/storage';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     storage: {
-      from: jest.fn(),
+      from: vi.fn(),
     },
   },
 }));
@@ -32,14 +33,14 @@ const {
   supabase: {
     storage: { from: mockStorageFrom },
   },
-} = jest.requireMock('@/services/supabase');
+} = await vi.importMock<any>('@/services/supabase');
 
 // Mock URL.createObjectURL
-global.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
+global.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
 
 describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('Source locator regressions', () => {
@@ -49,9 +50,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
       'https://example.org/reports/example.pdf',
     ])('keeps external reference %s out of authenticated Storage operations', async (uri) => {
       mockStorageFrom.mockReturnValue({
-        download: jest.fn().mockResolvedValue({ data: new Blob(), error: null }),
-        createSignedUrl: jest.fn(),
-        remove: jest.fn(),
+        download: vi.fn().mockResolvedValue({ data: new Blob(), error: null }),
+        createSignedUrl: vi.fn(),
+        remove: vi.fn(),
       });
       const thumbs = await getThumbFileUrls([{ '@uri': uri }]);
       const original = await getOriginalFileUrl(uri, 'external');
@@ -62,7 +63,7 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
       expect(mockStorageFrom).not.toHaveBeenCalled();
     });
     it('supports deep managed keys without changing their bytes', async () => {
-      const download = jest.fn().mockResolvedValue({ data: new Blob(), error: null });
+      const download = vi.fn().mockResolvedValue({ data: new Blob(), error: null });
       mockStorageFrom.mockReturnValue({ download });
       const result = await getThumbFileUrls([{ '@uri': '../external_docs/a/b/example.jpg' }]);
       expect(download).toHaveBeenCalledWith('a/b/example.jpg', expect.any(Object));
@@ -76,7 +77,7 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
       'does not mark a failed managed image as done (HTTP %s)',
       async (statusCode) => {
         mockStorageFrom.mockReturnValue({
-          download: jest
+          download: vi
             .fn()
             .mockResolvedValue({ data: null, error: { statusCode, message: 'unavailable' } }),
         });
@@ -114,7 +115,7 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
 
   it('does not trust Blob data accompanying a returned Storage error', async () => {
     mockStorageFrom.mockReturnValue({
-      download: jest.fn().mockResolvedValue({ data: new Blob(), error: { statusCode: '403' } }),
+      download: vi.fn().mockResolvedValue({ data: new Blob(), error: { statusCode: '403' } }),
     });
     const result = await getOriginalFileUrl('../external_docs/a.png', 'a.png');
     expect(result).toMatchObject({
@@ -151,7 +152,7 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
   });
   it('refuses a signed URL returned together with a permission error', async () => {
     mockStorageFrom.mockReturnValue({
-      createSignedUrl: jest.fn().mockResolvedValue({
+      createSignedUrl: vi.fn().mockResolvedValue({
         data: { signedUrl: 'https://example.org/signed' },
         error: { statusCode: '403' },
       }),
@@ -166,13 +167,15 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
 
       // Mock FileReader
       const mockFileReader = {
-        readAsDataURL: jest.fn(),
+        readAsDataURL: vi.fn(),
         onload: null as any,
         onerror: null as any,
         result: mockBase64,
       };
 
-      jest.spyOn(global, 'FileReader').mockImplementation(() => mockFileReader as any);
+      vi.spyOn(global, 'FileReader').mockImplementation(function () {
+        return mockFileReader as any;
+      });
 
       const promise = getBase64(mockFile as any);
 
@@ -194,12 +197,14 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
       const mockError = new Error('Read failed');
 
       const mockFileReader = {
-        readAsDataURL: jest.fn(),
+        readAsDataURL: vi.fn(),
         onload: null as any,
         onerror: null as any,
       };
 
-      jest.spyOn(global, 'FileReader').mockImplementation(() => mockFileReader as any);
+      vi.spyOn(global, 'FileReader').mockImplementation(function () {
+        return mockFileReader as any;
+      });
 
       const promise = getBase64(mockFile as any);
 
@@ -241,9 +246,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
   describe('getOriginalFileUrl', () => {
     it('downloads and creates URL for valid file path', async () => {
       const mockBlob = new Blob(['file content'], { type: 'image/png' });
-      const mockDownload = jest.fn().mockResolvedValue({ data: mockBlob, error: null });
+      const mockDownload = vi.fn().mockResolvedValue({ data: mockBlob, error: null });
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         download: mockDownload,
       });
 
@@ -260,11 +265,11 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
     });
 
     it('returns error status when file download fails', async () => {
-      const mockDownload = jest
+      const mockDownload = vi
         .fn()
         .mockResolvedValue({ data: null, error: { message: 'Not found' } });
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         download: mockDownload,
       });
 
@@ -296,9 +301,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
     });
 
     it('handles download exceptions gracefully', async () => {
-      const mockDownload = jest.fn().mockRejectedValue(new Error('Network error'));
+      const mockDownload = vi.fn().mockRejectedValue(new Error('Network error'));
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         download: mockDownload,
       });
 
@@ -321,9 +326,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
 
     it('generates thumbnail URLs for image files', async () => {
       const mockBlob = new Blob(['image content'], { type: 'image/png' });
-      const mockDownload = jest.fn().mockResolvedValue({ data: mockBlob, error: null });
+      const mockDownload = vi.fn().mockResolvedValue({ data: mockBlob, error: null });
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         download: mockDownload,
       });
 
@@ -351,8 +356,8 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
     });
 
     it('does not claim a resolved preview for unchecked documents', async () => {
-      (mockStorageFrom as jest.Mock).mockReturnValue({
-        download: jest.fn().mockResolvedValue({ data: new Blob(), error: null }),
+      (mockStorageFrom as Mock).mockReturnValue({
+        download: vi.fn().mockResolvedValue({ data: new Blob(), error: null }),
       });
 
       const fileList = [{ '@uri': 'storage/bucket-name/document.pdf' }];
@@ -371,9 +376,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
 
     it('handles 4-part file paths correctly', async () => {
       const mockBlob = new Blob(['image content'], { type: 'image/png' });
-      const mockDownload = jest.fn().mockResolvedValue({ data: mockBlob, error: null });
+      const mockDownload = vi.fn().mockResolvedValue({ data: mockBlob, error: null });
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         download: mockDownload,
       });
 
@@ -387,9 +392,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
     });
 
     it('returns error status when thumbnail generation fails', async () => {
-      const mockDownload = jest.fn().mockRejectedValue(new Error('Network error'));
+      const mockDownload = vi.fn().mockRejectedValue(new Error('Network error'));
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         download: mockDownload,
       });
 
@@ -407,9 +412,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
     });
 
     it('returns error status when thumbnail generation fails for 4-part paths', async () => {
-      const mockDownload = jest.fn().mockRejectedValue(new Error('Nested network error'));
+      const mockDownload = vi.fn().mockRejectedValue(new Error('Nested network error'));
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         download: mockDownload,
       });
 
@@ -441,14 +446,14 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
 
   describe('getSignedStorageFileUrl', () => {
     it('returns a signed URL for a nested storage path', async () => {
-      const mockCreateSignedUrl = jest.fn().mockResolvedValue({
+      const mockCreateSignedUrl = vi.fn().mockResolvedValue({
         data: {
           signedUrl:
             'https://example.supabase.co/storage/v1/object/sign/sys-files/video/platform_usage_process_first_matched.mp4?token=signed',
         },
       });
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         createSignedUrl: mockCreateSignedUrl,
       });
 
@@ -474,11 +479,11 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
     });
 
     it('returns an empty string when storage does not provide a signed URL', async () => {
-      const mockCreateSignedUrl = jest.fn().mockResolvedValue({
+      const mockCreateSignedUrl = vi.fn().mockResolvedValue({
         data: {},
       });
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         createSignedUrl: mockCreateSignedUrl,
       });
 
@@ -495,9 +500,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
     });
 
     it('returns an empty string when signed URL creation throws', async () => {
-      const mockCreateSignedUrl = jest.fn().mockRejectedValue(new Error('Bucket not found'));
+      const mockCreateSignedUrl = vi.fn().mockRejectedValue(new Error('Bucket not found'));
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         createSignedUrl: mockCreateSignedUrl,
       });
 
@@ -520,9 +525,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
     it('uploads file to storage bucket', async () => {
       const mockFile = new File(['content'], 'test.txt');
       const mockResult = { data: { path: 'test.txt' }, error: null };
-      const mockUpload = jest.fn().mockResolvedValue(mockResult);
+      const mockUpload = vi.fn().mockResolvedValue(mockResult);
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         upload: mockUpload,
       });
 
@@ -537,9 +542,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
   describe('removeFile', () => {
     it('removes multiple files from storage', async () => {
       const mockResult = { data: null, error: null };
-      const mockRemove = jest.fn().mockResolvedValue(mockResult);
+      const mockRemove = vi.fn().mockResolvedValue(mockResult);
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         remove: mockRemove,
       });
 
@@ -556,9 +561,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
     it('uploads logo file with generated UUID name', async () => {
       const mockFile = new File(['logo'], 'logo.png', { type: 'image/png' });
       const mockResult = { data: { path: 'logo/uuid.png' }, error: null };
-      const mockUpload = jest.fn().mockResolvedValue(mockResult);
+      const mockUpload = vi.fn().mockResolvedValue(mockResult);
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         upload: mockUpload,
       });
 
@@ -572,9 +577,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
     it('throws error when upload fails', async () => {
       const mockFile = new File(['logo'], 'logo.png', { type: 'image/png' });
       const mockError = { message: 'Upload failed' };
-      const mockUpload = jest.fn().mockResolvedValue({ data: null, error: mockError });
+      const mockUpload = vi.fn().mockResolvedValue({ data: null, error: mockError });
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         upload: mockUpload,
       });
 
@@ -585,9 +590,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
   describe('removeLogoApi', () => {
     it('removes logo files with path normalization', async () => {
       const mockResult = { data: null, error: null };
-      const mockRemove = jest.fn().mockResolvedValue(mockResult);
+      const mockRemove = vi.fn().mockResolvedValue(mockResult);
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         remove: mockRemove,
       });
 
@@ -601,9 +606,9 @@ describe('Supabase Storage service (src/services/supabase/storage.ts)', () => {
 
     it('throws error when removal fails', async () => {
       const mockError = { message: 'Remove failed' };
-      const mockRemove = jest.fn().mockResolvedValue({ data: null, error: mockError });
+      const mockRemove = vi.fn().mockResolvedValue({ data: null, error: mockError });
 
-      (mockStorageFrom as jest.Mock).mockReturnValue({
+      (mockStorageFrom as Mock).mockReturnValue({
         remove: mockRemove,
       });
 

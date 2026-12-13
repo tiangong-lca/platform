@@ -8,10 +8,10 @@ import LCIACacheMonitor, { isLciaCacheManifestCurrent } from '@/components/LCIAC
 import { STATIC_LCIA_CACHE_MANIFEST } from '@/services/lciaMethods/evidence';
 import { act, render } from '@testing-library/react';
 
-const mockCacheAndDecompressMethod = jest.fn();
-const mockGetCacheManifest = jest.fn();
-const mockGetCachedMethodList = jest.fn();
-const mockSetCacheManifest = jest.fn();
+const mockCacheAndDecompressMethod = vi.fn();
+const mockGetCacheManifest = vi.fn();
+const mockGetCachedMethodList = vi.fn();
+const mockSetCacheManifest = vi.fn();
 const currentManifest = (overrides: Record<string, unknown> = {}) => ({
   version: 'lcia.browser_cache_manifest.v2',
   cacheSchemaVersion: 'lcia.browser_cache_manifest.v2' as const,
@@ -23,7 +23,7 @@ const currentManifest = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-jest.mock('@/services/lciaMethods/util', () => ({
+vi.mock('@/services/lciaMethods/util', () => ({
   cacheAndDecompressMethod: (...args: any[]) => mockCacheAndDecompressMethod(...args),
   getCacheManifest: (...args: any[]) => mockGetCacheManifest(...args),
   getCachedMethodList: (...args: any[]) => mockGetCachedMethodList(...args),
@@ -32,7 +32,7 @@ jest.mock('@/services/lciaMethods/util', () => ({
 
 const flushCacheMonitor = async () => {
   await act(async () => {
-    jest.advanceTimersByTime(3000);
+    vi.advanceTimersByTime(3000);
     await Promise.resolve();
     await Promise.resolve();
     await Promise.resolve();
@@ -45,16 +45,16 @@ const GenericCacheMonitor = ({ options }: any) => {
 };
 
 describe('LCIACacheMonitor', () => {
-  const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-  const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     localStorage.clear();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   afterAll(() => {
@@ -63,7 +63,7 @@ describe('LCIACacheMonitor', () => {
   });
 
   it('caches LCIA methods when no manifest is stored', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockGetCacheManifest.mockReturnValue(undefined);
     mockGetCachedMethodList.mockResolvedValue([]);
     mockCacheAndDecompressMethod.mockResolvedValue(true);
@@ -86,7 +86,7 @@ describe('LCIACacheMonitor', () => {
   });
 
   it('skips caching when manifest is current and files are already cached', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const now = Date.now();
     const manifest = currentManifest({ cachedAt: now });
 
@@ -103,7 +103,7 @@ describe('LCIACacheMonitor', () => {
   });
 
   it('recaches when the stored manifest version is outdated', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockGetCacheManifest.mockReturnValue({
       version: '1.0.0',
       files: ['flow_factors.json.gz', 'list.json'],
@@ -122,7 +122,7 @@ describe('LCIACacheMonitor', () => {
   });
 
   it('recaches when the manifest is stale for more than 24 hours', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockGetCacheManifest.mockReturnValue(
       currentManifest({ cachedAt: Date.now() - 25 * 60 * 60 * 1000 }),
     );
@@ -138,7 +138,7 @@ describe('LCIACacheMonitor', () => {
   });
 
   it('recaches when manifest is current but IndexedDB is missing files', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockGetCacheManifest.mockReturnValue(currentManifest());
     mockGetCachedMethodList.mockResolvedValue(['flow_factors.json.gz']);
     mockCacheAndDecompressMethod.mockResolvedValue(true);
@@ -153,7 +153,7 @@ describe('LCIACacheMonitor', () => {
   });
 
   it('recaches when stored manifest is not marked as decompressed', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockGetCacheManifest.mockReturnValue(currentManifest({ decompressed: false }));
     mockCacheAndDecompressMethod.mockResolvedValue(true);
 
@@ -167,7 +167,7 @@ describe('LCIACacheMonitor', () => {
   });
 
   it('recaches when the manifest file list changes', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockGetCacheManifest.mockReturnValue(currentManifest({ files: ['flow_factors.json.gz'] }));
     mockCacheAndDecompressMethod.mockResolvedValue(true);
 
@@ -198,10 +198,10 @@ describe('LCIACacheMonitor', () => {
   });
 
   it('treats a matching generic manifest as current when no custom predicate is supplied', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const cachedAt = Date.now();
-    const cacheFile = jest.fn();
-    const getCachedFileList = jest.fn().mockResolvedValue(['a.json']);
+    const cacheFile = vi.fn();
+    const getCachedFileList = vi.fn().mockResolvedValue(['a.json']);
     render(
       <GenericCacheMonitor
         options={{
@@ -214,7 +214,7 @@ describe('LCIACacheMonitor', () => {
             cachedAt,
             decompressed: true,
           }),
-          setManifest: jest.fn(),
+          setManifest: vi.fn(),
           getCachedFileList,
           cacheFile,
           startDelayMs: 0,
@@ -230,7 +230,7 @@ describe('LCIACacheMonitor', () => {
     );
 
     await act(async () => {
-      jest.advanceTimersByTime(0);
+      vi.advanceTimersByTime(0);
       await Promise.resolve();
       await Promise.resolve();
     });
@@ -240,7 +240,7 @@ describe('LCIACacheMonitor', () => {
   });
 
   it('logs partial cache failures when some files fail to cache', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockGetCacheManifest.mockReturnValue(undefined);
     mockCacheAndDecompressMethod
       .mockResolvedValueOnce(true)
@@ -258,7 +258,7 @@ describe('LCIACacheMonitor', () => {
   });
 
   it('handles caching errors without crashing the app', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockGetCacheManifest.mockImplementation(() => {
       throw new Error('manifest unavailable');
     });

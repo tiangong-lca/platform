@@ -1,0 +1,132 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { IntlProvider } from 'react-intl';
+import { createMemoryRouter, Link, Outlet, RouterProvider, useNavigate } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/services/tidasPackage/taskCenter', () => ({ submitTidasPackageExportTask: vi.fn() }));
+import { UnsavedChangesProvider } from '@/app/useUnsavedChangesGuard';
+import { DatasetFormShell } from '@/features/datasets/shared/DatasetFormShell';
+
+const tabs = [{ id: 'details', label: 'Details', content: <div>Dataset fields</div> }];
+function Editor() {
+  const navigate = useNavigate();
+  const [dirty, setDirty] = useState(false);
+  return (
+    <>
+      <Link to='/flows'>Flows</Link>
+      <button type='button' onClick={() => setDirty(true)}>
+        Modify dataset
+      </button>
+      <DatasetFormShell
+        open
+        presentation='page'
+        title='Edit process'
+        activeTab='details'
+        onTabChange={() => {}}
+        tabs={tabs}
+        dirty={dirty}
+        onOpenChange={() => navigate('/flows')}
+        onSave={() => {}}
+      />
+    </>
+  );
+}
+function routerSetup() {
+  const router = createMemoryRouter(
+    [
+      {
+        element: (
+          <UnsavedChangesProvider>
+            <Outlet />
+          </UnsavedChangesProvider>
+        ),
+        children: [
+          { path: '/edit', element: <Editor /> },
+          { path: '/flows', element: <h1>Flow list</h1> },
+        ],
+      },
+    ],
+    { initialEntries: ['/flows', '/edit'] },
+  );
+  render(
+    <IntlProvider locale='en'>
+      <RouterProvider router={router} />
+    </IntlProvider>,
+  );
+  return router;
+}
+
+describe('dataset editor navigation confirmation', () => {
+  it('retains edits when navigation is cancelled and completes confirmed navigation once', async () => {
+    const user = userEvent.setup();
+    const router = routerSetup();
+    await user.click(screen.getByRole('button', { name: 'Modify dataset' }));
+    await user.click(screen.getByRole('link', { name: 'Flows' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Discard unsaved changes?' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: 'Cancel' }).at(-1)!);
+    expect(router.state.location.pathname).toBe('/edit');
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Flows' }));
+    await user.click(await screen.findByRole('button', { name: 'Discard' }));
+    await screen.findByRole('heading', { name: 'Flow list' });
+    expect(router.state.location.pathname).toBe('/flows');
+    router.dispose();
+  });
+
+  it('protects browser-back navigation and releases the guard for confirmed local close', async () => {
+    const user = userEvent.setup();
+    const router = routerSetup();
+    await user.click(screen.getByRole('button', { name: 'Modify dataset' }));
+    await act(async () => {
+      await router.navigate(-1);
+    });
+    await user.click(await screen.findByRole('button', { name: 'Discard' }));
+    await screen.findByRole('heading', { name: 'Flow list' });
+    router.dispose();
+    cleanup();
+    const next = routerSetup();
+    await user.click(screen.getByRole('button', { name: 'Modify dataset' }));
+    await user.click(screen.getByRole('button', { name: 'Back to list' }));
+    await user.click(await screen.findByRole('button', { name: 'Discard' }));
+    await screen.findByRole('heading', { name: 'Flow list' });
+    expect(next.state.location.pathname).toBe('/flows');
+    next.dispose();
+  });
+
+  it('renders a retryable error in the full-page form and disables every write action', async () => {
+    const retry = vi.fn();
+    const save = vi.fn();
+    const review = vi.fn();
+    render(
+      <IntlProvider locale='en'>
+        <DatasetFormShell
+          open
+          presentation='page'
+          title='Edit process'
+          activeTab='details'
+          onTabChange={() => {}}
+          tabs={tabs}
+          onOpenChange={() => {}}
+          onSave={save}
+          onSubmitReview={review}
+          onCheckData={() => {}}
+          loadError
+          onRetryLoad={retry}
+        />
+      </IntlProvider>,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Unable to load this dataset.');
+    expect(screen.queryByText('Dataset fields')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Submit for Review' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Data Check' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(retry).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(save).not.toHaveBeenCalled());
+    expect(review).not.toHaveBeenCalled();
+  });
+});

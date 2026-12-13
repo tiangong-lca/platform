@@ -8,28 +8,28 @@
   },
   "messageHelpers": [
     {
-      "file": "src/pages/DataProcessing/index.tsx",
+      "file": "src/features/data-processing/DataProcessingPage.tsx",
       "name": "t",
       "defaultArgumentIndex": 1
     },
     {
-      "file": "src/pages/DataProcessing/CalculationBundlePanel.tsx",
+      "file": "src/features/data-processing/CalculationBundlePanel.tsx",
       "name": "t",
       "defaultArgumentIndex": 1
     },
     {
-      "file": "src/components/LcaReleaseReadPanel/index.tsx",
+      "file": "src/features/data-processing/ClosureTaskDetail.tsx",
       "name": "t",
       "defaultArgumentIndex": 1
     },
     {
-      "file": "src/pages/Welcome.tsx",
-      "name": "guideMessage",
-      "prefix": "pages.welcome.carbonFootprintGuide"
+      "file": "src/features/data-processing/ResultSetDirectory.tsx",
+      "name": "t",
+      "defaultArgumentIndex": 1
     },
     {
-      "file": "src/pages/DataProcessing/ResultSetDirectory.tsx",
-      "name": "t",
+      "file": "src/features/display/PublishedResultsPage.tsx",
+      "name": "tr",
       "defaultArgumentIndex": 1
     },
     {
@@ -57,12 +57,21 @@
         "proof": "The local translation helper receives literals or descriptors from the finite command action configuration. Literal members remain covered by source-locale key checks, and any new computed boundary changes the exact callsite registry."
       },
       "keys": [
+        "pages.button.cancel",
+        "pages.button.clear",
+        "pages.dataProcessing.action.calculateFromCheck",
+        "pages.dataProcessing.action.checkCompleteness",
         "pages.dataProcessing.action.createBuild",
+        "pages.dataProcessing.action.downloadClosureMachineResult",
+        "pages.dataProcessing.action.downloadClosureReport",
         "pages.dataProcessing.action.previewPackage",
         "pages.dataProcessing.action.publishPackage",
+        "pages.dataProcessing.action.rerunClosureCheck",
         "pages.dataProcessing.action.unpublishPublication",
+        "pages.dataProcessing.bundle.advancedFiles",
         "pages.dataProcessing.bundle.amount",
         "pages.dataProcessing.bundle.artifactCount",
+        "pages.dataProcessing.bundle.auditFiles",
         "pages.dataProcessing.bundle.blocked",
         "pages.dataProcessing.bundle.complete",
         "pages.dataProcessing.bundle.contentHash",
@@ -82,7 +91,9 @@
         "pages.dataProcessing.bundle.methodSetHash",
         "pages.dataProcessing.bundle.process",
         "pages.dataProcessing.bundle.processCount",
+        "pages.dataProcessing.bundle.records",
         "pages.dataProcessing.bundle.refresh",
+        "pages.dataProcessing.bundle.resultFiles",
         "pages.dataProcessing.bundle.retry",
         "pages.dataProcessing.bundle.schema",
         "pages.dataProcessing.bundle.selectionHash",
@@ -91,7 +102,37 @@
         "pages.dataProcessing.bundle.title",
         "pages.dataProcessing.bundle.unit",
         "pages.dataProcessing.bundle.version",
+        "pages.dataProcessing.closure.artifact.availableUntil",
+        "pages.dataProcessing.closure.artifact.downloadFailed",
+        "pages.dataProcessing.closure.artifact.expiredGuidance",
+        "pages.dataProcessing.closure.artifact.failedGuidance",
+        "pages.dataProcessing.closure.artifact.humanReport",
+        "pages.dataProcessing.closure.artifact.machineResult",
+        "pages.dataProcessing.closure.artifact.preparing",
+        "pages.dataProcessing.closure.artifact.unavailable",
+        "pages.dataProcessing.closure.artifacts.title",
+        "pages.dataProcessing.closure.buildRequiresValidCertificate",
+        "pages.dataProcessing.closure.certificate",
+        "pages.dataProcessing.closure.completeness",
+        "pages.dataProcessing.closure.detailLoading",
+        "pages.dataProcessing.closure.detailUnavailable",
+        "pages.dataProcessing.closure.errorCode",
+        "pages.dataProcessing.closure.executionCancelled",
+        "pages.dataProcessing.closure.executionFailed",
+        "pages.dataProcessing.closure.executionFailedFallback",
+        "pages.dataProcessing.closure.executionPending",
+        "pages.dataProcessing.closure.history",
+        "pages.dataProcessing.closure.issueList",
+        "pages.dataProcessing.closure.issues",
+        "pages.dataProcessing.closure.issuesEmpty",
+        "pages.dataProcessing.closure.loadMoreIssues",
+        "pages.dataProcessing.closure.notChecked",
+        "pages.dataProcessing.closure.scopeMismatch",
+        "pages.dataProcessing.closure.status",
+        "pages.dataProcessing.closure.title",
+        "pages.dataProcessing.closure.workerJobId",
         "pages.dataProcessing.command.buildId",
+        "pages.dataProcessing.command.closureCheckId",
         "pages.dataProcessing.command.createBuildSuccess",
         "pages.dataProcessing.command.failed",
         "pages.dataProcessing.command.packageId",
@@ -161,6 +202,7 @@
         "pages.dataProcessing.preview.storage",
         "pages.dataProcessing.preview.summaryTitle",
         "pages.dataProcessing.preview.value",
+        "pages.dataProcessing.preview.valueUnavailable",
         "pages.dataProcessing.preview.warningTitle",
         "pages.dataProcessing.publications.current",
         "pages.dataProcessing.publications.empty",
@@ -184,13 +226,54 @@
         "pages.dataProcessing.release.title",
         "pages.dataProcessing.release.verified",
         "pages.dataProcessing.release.version",
+        "pages.dataProcessing.resultSets.backToList",
+        "pages.dataProcessing.resultSets.create",
+        "pages.dataProcessing.resultSets.newName",
+        "pages.dataProcessing.resultSets.refresh",
+        "pages.dataProcessing.resultSets.select",
+        "pages.dataProcessing.resultSets.selectToContinue",
+        "pages.dataProcessing.resultSets.selectToContinueDescription",
+        "pages.dataProcessing.resultSets.status.build",
+        "pages.dataProcessing.resultSets.status.closure",
+        "pages.dataProcessing.resultSets.title",
+        "pages.dataProcessing.resultView.details",
+        "pages.dataProcessing.resultView.existing",
+        "pages.dataProcessing.resultView.exportLci",
+        "pages.dataProcessing.resultView.exportLcia",
+        "pages.dataProcessing.resultView.flow",
+        "pages.dataProcessing.resultView.input",
+        "pages.dataProcessing.resultView.matrixReview",
+        "pages.dataProcessing.resultView.matrixReviewDetail",
+        "pages.dataProcessing.resultView.metadataUnavailable",
+        "pages.dataProcessing.resultView.open",
+        "pages.dataProcessing.resultView.output",
+        "pages.dataProcessing.resultView.processUnavailable",
+        "pages.dataProcessing.resultView.recalculate",
+        "pages.dataProcessing.resultView.reference",
+        "pages.dataProcessing.resultView.title",
         "pages.dataProcessing.tabs.builds",
         "pages.dataProcessing.tabs.preview",
         "pages.dataProcessing.tabs.publication",
         "pages.dataProcessing.title",
         "pages.dataProcessing.validation.defaultImpactCategoryRequired",
+        "pages.dataProcessing.validation.methodCatalogUnavailable",
         "pages.dataProcessing.validation.packageIdRequired",
-        "pages.dataProcessing.validation.packageNameRequired"
+        "pages.dataProcessing.validation.packageNameRequired",
+        "pages.dataProcessing.workspace.allStatuses",
+        "pages.dataProcessing.workspace.created",
+        "pages.dataProcessing.workspace.evidence",
+        "pages.dataProcessing.workspace.exportAll",
+        "pages.dataProcessing.workspace.exports",
+        "pages.dataProcessing.workspace.loadVersion",
+        "pages.dataProcessing.workspace.newest",
+        "pages.dataProcessing.workspace.oldest",
+        "pages.dataProcessing.workspace.search",
+        "pages.dataProcessing.workspace.selectVersion",
+        "pages.dataProcessing.workspace.sort",
+        "pages.dataProcessing.workspace.version",
+        "pages.process.lca.taskCenter.phasePrefix",
+        "pages.process.lca.taskCenter.refresh",
+        "pages.process.view.exchange.referenceToReferenceFlow"
       ]
     },
     "datasetEntityKinds": {
@@ -548,155 +631,333 @@
         "pages.lifecyclemodel.calculation.repair.missingProductAllocation",
         "pages.lifecyclemodel.calculation.repair.missingReferenceAllocation"
       ]
+    },
+    "appNavigation": {
+      "proof": "AppShell navigation objects, scopes, and data-manager links are defined by repository-owned static arrays.",
+      "unknownHandling": {
+        "kind": "closedWorld",
+        "proof": "DATASET_OBJECT_ITEMS, DATA_SCOPE_ITEMS, and DATA_MANAGER_NAV_LINKS are closed static arrays."
+      },
+      "keys": [
+        "menu.codata",
+        "menu.dataProcessing",
+        "menu.datasetDisplaySettings",
+        "menu.tgdata",
+        "menu.tgdata.contacts",
+        "menu.tgdata.flowproperties",
+        "menu.tgdata.flows",
+        "menu.tgdata.models",
+        "menu.tgdata.processes",
+        "menu.tgdata.sources",
+        "menu.tgdata.unitgroups"
+      ]
+    },
+    "validationModalTitles": {
+      "proof": "ValidationIssueDialog renders either its default title or a caller-provided static title descriptor.",
+      "unknownHandling": {
+        "kind": "closedWorld",
+        "proof": "The shared dataset validation runner and review callers supply only static check or review title descriptors. Other callers use the default validation dialog title."
+      },
+      "keys": [
+        "pages.validationIssues.modal.checkDataTitle",
+        "pages.validationIssues.modal.reviewTitle",
+        "pages.validationIssues.modal.title"
+      ]
+    },
+    "datasetOptionCatalogs": {
+      "proof": "Flow, source, compliance, process, and lifecycle-model Select/view option lists are bounded static LocalizedOption arrays.",
+      "unknownHandling": {
+        "kind": "closedWorld",
+        "proof": "All rendered option descriptors come from repository-owned static option arrays; unrecognized persisted values fall back to raw values without becoming message IDs."
+      },
+      "keys": [
+        "pages.flow.view.flowProperties.dataDerivationType.calculated",
+        "pages.flow.view.flowProperties.dataDerivationType.estimated",
+        "pages.flow.view.flowProperties.dataDerivationType.measured",
+        "pages.flow.view.flowProperties.dataDerivationType.unknown",
+        "pages.flow.view.flowProperties.uncertaintyDistributionType.logNormal",
+        "pages.flow.view.flowProperties.uncertaintyDistributionType.normal",
+        "pages.flow.view.flowProperties.uncertaintyDistributionType.triangular",
+        "pages.flow.view.flowProperties.uncertaintyDistributionType.undefined",
+        "pages.flow.view.flowProperties.uncertaintyDistributionType.uniform",
+        "pages.flow.view.modellingAndValidation.approvalOfOverallCompliance.fullyCompliant",
+        "pages.flow.view.modellingAndValidation.approvalOfOverallCompliance.notCompliant",
+        "pages.flow.view.modellingAndValidation.approvalOfOverallCompliance.notDefined",
+        "pages.flow.view.modellingAndValidation.typeOfDataSet.elementaryFlow",
+        "pages.flow.view.modellingAndValidation.typeOfDataSet.otherFlow",
+        "pages.flow.view.modellingAndValidation.typeOfDataSet.productFlow",
+        "pages.flow.view.modellingAndValidation.typeOfDataSet.wasteFlow",
+        "pages.lifeCycleModel.administrativeInformation.licenseType.freeOfChargeForAllUsersAndUses",
+        "pages.lifeCycleModel.administrativeInformation.licenseType.freeOfChargeForMembersOnly",
+        "pages.lifeCycleModel.administrativeInformation.licenseType.freeOfChargeForSomeUserTypesOrUseTypes",
+        "pages.lifeCycleModel.administrativeInformation.licenseType.licenseFee",
+        "pages.lifeCycleModel.administrativeInformation.licenseType.other",
+        "pages.lifeCycleModel.view.administrativeInformation.copyright.no",
+        "pages.lifeCycleModel.view.administrativeInformation.copyright.yes",
+        "pages.process.exchange.input",
+        "pages.process.exchange.output",
+        "pages.process.modellingAndValidation.approvalOfOverallCompliance.fullyCompliant",
+        "pages.process.modellingAndValidation.approvalOfOverallCompliance.notCompliant",
+        "pages.process.modellingAndValidation.approvalOfOverallCompliance.notDefined",
+        "pages.process.modellingAndValidation.dataQualityIndicatorName.completeness",
+        "pages.process.modellingAndValidation.dataQualityIndicatorName.geographicalRepresentativeness",
+        "pages.process.modellingAndValidation.dataQualityIndicatorName.methodologicalAppropriateness",
+        "pages.process.modellingAndValidation.dataQualityIndicatorName.overallQuality",
+        "pages.process.modellingAndValidation.dataQualityIndicatorName.precision",
+        "pages.process.modellingAndValidation.dataQualityIndicatorName.technologicalRepresentativeness",
+        "pages.process.modellingAndValidation.dataQualityIndicatorName.timeRepresentativeness",
+        "pages.process.modellingAndValidation.dataQualityIndicatorValue.fair",
+        "pages.process.modellingAndValidation.dataQualityIndicatorValue.good",
+        "pages.process.modellingAndValidation.dataQualityIndicatorValue.notApplicable",
+        "pages.process.modellingAndValidation.dataQualityIndicatorValue.notEvaluatedUnknown",
+        "pages.process.modellingAndValidation.dataQualityIndicatorValue.poor",
+        "pages.process.modellingAndValidation.dataQualityIndicatorValue.veryGood",
+        "pages.process.modellingAndValidation.dataQualityIndicatorValue.veryPoor",
+        "pages.process.modellingAndValidation.methodName.complianceWithISO14040to14044",
+        "pages.process.modellingAndValidation.methodName.complianceWithLegalLimits",
+        "pages.process.modellingAndValidation.methodName.crossCheckWithOtherDataSet",
+        "pages.process.modellingAndValidation.methodName.crossCheckWithOtherSource",
+        "pages.process.modellingAndValidation.methodName.documentation",
+        "pages.process.modellingAndValidation.methodName.elementBalance",
+        "pages.process.modellingAndValidation.methodName.energyBalance",
+        "pages.process.modellingAndValidation.methodName.evidenceCollection",
+        "pages.process.modellingAndValidation.methodName.expertJudgement",
+        "pages.process.modellingAndValidation.methodName.massBalance",
+        "pages.process.modellingAndValidation.methodName.sampleTestsOnCalculations",
+        "pages.process.modellingAndValidation.methodName.validationOfDataSources",
+        "pages.process.modellingAndValidation.scopeName.documentation",
+        "pages.process.modellingAndValidation.scopeName.goalAndScopeDefinition",
+        "pages.process.modellingAndValidation.scopeName.lciResultsPartlyTerminatedSystem",
+        "pages.process.modellingAndValidation.scopeName.lciaResults",
+        "pages.process.modellingAndValidation.scopeName.lciaResultsCalculation",
+        "pages.process.modellingAndValidation.scopeName.lifeCycleInventoryMethods",
+        "pages.process.modellingAndValidation.scopeName.rawData",
+        "pages.process.modellingAndValidation.scopeName.unitProcessBlackBox",
+        "pages.process.modellingAndValidation.scopeName.unitProcessSingleOperation",
+        "pages.process.view.administrativeInformation.licenseType.freeOfChargeForAllUsersAndUses",
+        "pages.process.view.administrativeInformation.licenseType.freeOfChargeForMembersOnly",
+        "pages.process.view.administrativeInformation.licenseType.freeOfChargeForSomeUserTypesOrUseTypes",
+        "pages.process.view.administrativeInformation.licenseType.licenseFee",
+        "pages.process.view.administrativeInformation.licenseType.other",
+        "pages.process.view.administrativeInformation.workflowAndPublicationStatus.dataSetFinalisedEntirelyPublished",
+        "pages.process.view.administrativeInformation.workflowAndPublicationStatus.dataSetFinalisedSubsystemsPublished",
+        "pages.process.view.administrativeInformation.workflowAndPublicationStatus.dataSetFinalisedUnpublished",
+        "pages.process.view.administrativeInformation.workflowAndPublicationStatus.finalDraftForExternalReview",
+        "pages.process.view.administrativeInformation.workflowAndPublicationStatus.finalDraftForInternalReview",
+        "pages.process.view.administrativeInformation.workflowAndPublicationStatus.underRevision",
+        "pages.process.view.administrativeInformation.workflowAndPublicationStatus.withdrawn",
+        "pages.process.view.administrativeInformation.workflowAndPublicationStatus.workingDraft",
+        "pages.process.view.dataSourceType.mixedPrimarySecondary",
+        "pages.process.view.dataSourceType.over90Primary",
+        "pages.process.view.dataSourceType.primary",
+        "pages.process.view.dataSourceType.secondary",
+        "pages.process.view.functionType.allocationReminderFlow",
+        "pages.process.view.functionType.generalReminderFlow",
+        "pages.process.view.functionType.systemExpansionReminderFlow",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocation100%ToMainFunction",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationAbilityToBear",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationElementContent",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationEqualDistribution",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationExergeticContent",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationGrossCalorificValue",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationMarginalCausality",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationMarketValue",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationMass",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationNetCalorificValue",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationOtherExplicitAssignment",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationPhysicalCausality",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationRecycledContent",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.allocationVolume",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.consequentialEffectsOther",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.notApplicable",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.other",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.substitutionAverageMarketPriceCorrection",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.substitutionAverageNoCorrection",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.substitutionAverageTechnicalPropertiesCorrection",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.substitutionBAT",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.substitutionRecyclingPotential",
+        "pages.process.view.modellingAndValidation.LCIMethodApproach.substitutionSpecific",
+        "pages.process.view.modellingAndValidation.LCIMethodPrinciple.attributional",
+        "pages.process.view.modellingAndValidation.LCIMethodPrinciple.consequential",
+        "pages.process.view.modellingAndValidation.LCIMethodPrinciple.consequentialWithAttributionalComponents",
+        "pages.process.view.modellingAndValidation.LCIMethodPrinciple.notApplicable",
+        "pages.process.view.modellingAndValidation.LCIMethodPrinciple.other",
+        "pages.process.view.modellingAndValidation.Validation.Review.accreditedThirdPartyReview",
+        "pages.process.view.modellingAndValidation.Validation.Review.dependentInternalReview",
+        "pages.process.view.modellingAndValidation.Validation.Review.independentExternalReview",
+        "pages.process.view.modellingAndValidation.Validation.Review.independentInternalReview",
+        "pages.process.view.modellingAndValidation.Validation.Review.independentReviewPanel",
+        "pages.process.view.modellingAndValidation.Validation.Review.notReviewed",
+        "pages.process.view.modellingAndValidation.completeness.acidification",
+        "pages.process.view.modellingAndValidation.completeness.allRelevantFlowsQuantified",
+        "pages.process.view.modellingAndValidation.completeness.climateChange",
+        "pages.process.view.modellingAndValidation.completeness.eutrophication",
+        "pages.process.view.modellingAndValidation.completeness.freshwaterEcotoxicity",
+        "pages.process.view.modellingAndValidation.completeness.humanToxicity",
+        "pages.process.view.modellingAndValidation.completeness.landUse",
+        "pages.process.view.modellingAndValidation.completeness.noStatement",
+        "pages.process.view.modellingAndValidation.completeness.noise",
+        "pages.process.view.modellingAndValidation.completeness.nonRenewableMaterialResourceDepletion",
+        "pages.process.view.modellingAndValidation.completeness.nonRenewablePrimaryEnergyDepletion",
+        "pages.process.view.modellingAndValidation.completeness.ozoneDepletion",
+        "pages.process.view.modellingAndValidation.completeness.particulateMatterRespiratoryInorganics",
+        "pages.process.view.modellingAndValidation.completeness.radioactivity",
+        "pages.process.view.modellingAndValidation.completeness.relevantFlowsMissing",
+        "pages.process.view.modellingAndValidation.completeness.renewableMaterialResourceConsumption",
+        "pages.process.view.modellingAndValidation.completeness.renewablePrimaryEnergyConsumption",
+        "pages.process.view.modellingAndValidation.completeness.seawaterEcoToxicity",
+        "pages.process.view.modellingAndValidation.completeness.speciesDepletion",
+        "pages.process.view.modellingAndValidation.completeness.summerSmog",
+        "pages.process.view.modellingAndValidation.completeness.terrestricEcoToxicity",
+        "pages.process.view.modellingAndValidation.completeness.topicNotRelevant",
+        "pages.process.view.modellingAndValidation.typeOfDataSet.LCIResult",
+        "pages.process.view.modellingAndValidation.typeOfDataSet.avoidedProductSystem",
+        "pages.process.view.modellingAndValidation.typeOfDataSet.partlyTerminatedSystem",
+        "pages.process.view.modellingAndValidation.typeOfDataSet.unitProcessSingleOperation",
+        "pages.process.view.modellingAndValidation.typeOfDataSet.unitProcessesBlackBox",
+        "pages.source.view.sourceInformation.publicationType.articleInPeriodical",
+        "pages.source.view.sourceInformation.publicationType.chapterInAnthology",
+        "pages.source.view.sourceInformation.publicationType.directMeasurement",
+        "pages.source.view.sourceInformation.publicationType.monograph",
+        "pages.source.view.sourceInformation.publicationType.oralCommunication",
+        "pages.source.view.sourceInformation.publicationType.otherUnpublishedAndGreyLiterature",
+        "pages.source.view.sourceInformation.publicationType.personalWrittenCommunication",
+        "pages.source.view.sourceInformation.publicationType.questionnaire",
+        "pages.source.view.sourceInformation.publicationType.softwareOrDatabase",
+        "pages.source.view.sourceInformation.publicationType.undefined"
+      ]
+    },
+    "lifecycleModelSaveNotices": {
+      "proof": "resolveSaveFailureNotice maps known LifeCycleModelMutationResult failure codes to reviewed static message IDs and leaves unknown errors as plain strings without an id.",
+      "unknownHandling": {
+        "kind": "localizedRuntimeFallback",
+        "status": "implemented",
+        "strategy": "plain-fallback-message-without-dynamic-id",
+        "keys": ["pages.lifecyclemodel.calculation.error.CALCULATION_FAILED"],
+        "proof": "Unknown failure codes omit notice.id so formatMessage is never called with an arbitrary code."
+      },
+      "keys": [
+        "pages.button.create.error.duplicateId",
+        "pages.lifecyclemodel.calculation.error.CALCULATION_FAILED",
+        "pages.lifecyclemodel.calculation.error.EMPTY_MODEL",
+        "pages.lifecyclemodel.calculation.error.INCOMPATIBLE_FLOW",
+        "pages.lifecyclemodel.calculation.error.INVALID_ALLOCATION",
+        "pages.lifecyclemodel.calculation.error.INVALID_CONNECTION",
+        "pages.lifecyclemodel.calculation.error.INVALID_EXCHANGE_AMOUNT",
+        "pages.lifecyclemodel.calculation.error.INVALID_REFERENCE",
+        "pages.lifecyclemodel.calculation.error.INVALID_REFERENCE_EXCHANGE",
+        "pages.lifecyclemodel.calculation.error.INVALID_TARGET_AMOUNT",
+        "pages.lifecyclemodel.calculation.error.LOCAL_LIMIT_EXCEEDED",
+        "pages.lifecyclemodel.calculation.error.MODEL_NOT_SOLVABLE",
+        "pages.lifecyclemodel.calculation.error.MULTIPLE_PROVIDERS",
+        "pages.lifecyclemodel.calculation.error.NEGATIVE_ACTIVITY",
+        "pages.lifecyclemodel.calculation.error.NUMERIC_RESULT_INVALID",
+        "pages.lifecyclemodel.calculation.error.SOURCE_UNAVAILABLE",
+        "pages.lifecyclemodel.calculation.status.cancelled",
+        "pages.lifecyclemodel.calculation.status.resultDiscarded",
+        "pages.lifecyclemodel.calculation.status.saveRejected",
+        "pages.lifecyclemodel.calculation.status.saveStatusUnknown",
+        "pages.lifecyclemodel.error.missingReferenceProcess",
+        "pages.lifecyclemodel.error.primaryProductChanged",
+        "pages.review.openData",
+        "pages.review.underReview"
+      ]
+    },
+    "lcaEvidenceBanner": {
+      "proof": "EVIDENCE_TITLE_KEYS and EVIDENCE_DETAIL_KEYS are exhaustive Records over the four-value LciaCalculationStatus union.",
+      "unknownHandling": {
+        "kind": "closedWorld",
+        "proof": "LciaCalculationStatus is a closed four-value TypeScript union normalized before rendering."
+      },
+      "keys": [
+        "pages.process.lca.evidence.complete.detail",
+        "pages.process.lca.evidence.complete.title",
+        "pages.process.lca.evidence.drift.detail",
+        "pages.process.lca.evidence.drift.title",
+        "pages.process.lca.evidence.failure.detail",
+        "pages.process.lca.evidence.failure.title",
+        "pages.process.lca.evidence.incomplete.detail",
+        "pages.process.lca.evidence.incomplete.title"
+      ]
+    },
+    "reviewBatchReasons": {
+      "proof": "ReviewDialogs maps known batch-ineligibility reason codes through a finite map with explicit localized fallback NOT_APPLICABLE.",
+      "unknownHandling": {
+        "kind": "localizedRuntimeFallback",
+        "status": "implemented",
+        "strategy": "localized-not-applicable-fallback",
+        "keys": ["pages.review.batch.reason.NOT_APPLICABLE"],
+        "proof": "Any unrecognized reason_code resolves to pages.review.batch.reason.NOT_APPLICABLE."
+      },
+      "keys": [
+        "pages.review.approve.disabled.approvalRequired",
+        "pages.review.batch.reason.NOT_APPLICABLE",
+        "pages.review.batch.reason.REVIEWER_OPINIONS_PENDING",
+        "pages.review.batch.reason.REVIEWER_REQUIRED",
+        "pages.review.batch.reason.REVIEW_ALREADY_COMPLETED",
+        "pages.review.batch.reason.REVIEW_NOT_FOUND",
+        "pages.review.batch.reason.REVIEW_NOT_IN_PROGRESS"
+      ]
+    },
+    "reviewTargetTables": {
+      "proof": "TARGET_TABLE_CANDIDATES is a closed seven-entry list of reviewable dataset tables.",
+      "unknownHandling": {
+        "kind": "closedWorld",
+        "proof": "All review target table filter labels come from the static TARGET_TABLE_CANDIDATES constant."
+      },
+      "keys": [
+        "menu.lifeCycleModels",
+        "menu.mydata.contacts",
+        "menu.mydata.flowproperties",
+        "menu.mydata.flows",
+        "menu.mydata.sources",
+        "menu.mydata.unitgroups",
+        "menu.processes"
+      ]
+    },
+    "datasetValidationCodes": {
+      "proof": "ValidationIssueDialog maps the typed ValidationIssue code to an exhaustive record of descriptors.",
+      "unknownHandling": {
+        "kind": "closedWorld",
+        "proof": "The local check and review builders emit ValidationIssue codes. The descriptor record is checked against that union at compilation."
+      },
+      "keys": [
+        "pages.validationIssues.issue.checkIncomplete",
+        "pages.validationIssues.issue.nonExistentRef",
+        "pages.validationIssues.issue.referenceUnavailable",
+        "pages.validationIssues.issue.ruleVerificationFailed",
+        "pages.validationIssues.issue.sdkInvalid",
+        "pages.validationIssues.issue.storedRuleVerificationFailed",
+        "pages.validationIssues.issue.underReview",
+        "pages.validationIssues.issue.versionIsInTg",
+        "pages.validationIssues.issue.versionUnderReview"
+      ]
+    },
+    "modelReviewRefresh": {
+      "proof": "The guarded refresh maps changed, conflict, validation and membership outcomes to fixed review messages.",
+      "unknownHandling": {
+        "kind": "localizedRuntimeFallback",
+        "status": "implemented",
+        "strategy": "localized-review-refresh-failure",
+        "keys": ["pages.lifecyclemodel.review.refreshFailed"],
+        "proof": "resolveModelReviewRefreshMessageId accepts only mapped local codes and falls back to pages.lifecyclemodel.review.refreshFailed for every unrecognized or missing value."
+      },
+      "keys": [
+        "pages.lifecyclemodel.review.bundleConflict",
+        "pages.lifecyclemodel.review.changedDuringCheck",
+        "pages.lifecyclemodel.review.membershipInvalid",
+        "pages.lifecyclemodel.review.refreshFailed",
+        "pages.lifecyclemodel.review.validationFailed"
+      ]
     }
   },
   "callsites": [
     {
       "api": "formatMessage",
       "count": 1,
-      "file": "src/components/DatasetUuidMentionSearch/index.tsx",
-      "expression": "ENTITY_KIND_MESSAGES[value]",
-      "family": "datasetEntityKinds"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/components/TableFilter/index.tsx",
-      "expression": "option.messageId",
-      "family": "tableFilter"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
       "file": "src/pages/Account/roleMessage.ts",
       "expression": "ACCOUNT_ROLE_MESSAGES[normalizedRole]",
       "family": "accountRoles"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/DataProcessing/index.tsx",
-      "expression": "id",
-      "family": "dataProcessing"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/DataProcessing/CalculationBundlePanel.tsx",
-      "expression": "id",
-      "family": "dataProcessing"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/components/LcaReleaseReadPanel/index.tsx",
-      "expression": "id",
-      "family": "dataProcessing"
-    },
-    {
-      "api": "messageHelper",
-      "count": 1,
-      "file": "src/pages/DataProcessing/index.tsx",
-      "expression": "messages[action].id",
-      "family": "dataProcessing"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Processes/Components/AnnualSupplyOrProductionVolume/form.tsx",
-      "expression": "requiredRule?.messageKey ?? 'validator.lang.text.required'",
-      "family": "schemaValidation"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Processes/Components/lcaCalculationEvidenceNotice.tsx",
-      "expression": "`pages.process.lca.evidence.reason.${resolved.reason}`",
-      "family": "lcaEvidenceReason"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Processes/Components/lcaCalculationEvidenceNotice.tsx",
-      "expression": "`pages.process.lca.evidence.source.${resolved.sourceKind}`",
-      "family": "lcaEvidenceSource"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Processes/Components/lcaCalculationEvidenceNotice.tsx",
-      "expression": "`pages.process.lca.evidence.status.${resolved.status}`",
-      "family": "lcaEvidenceStatus"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Processes/Components/lcaProcessSelectionTable.tsx",
-      "expression": "messages.empty.id",
-      "family": "lcaSelection"
-    },
-    {
-      "api": "FormattedMessage",
-      "count": 1,
-      "file": "src/pages/Processes/Components/lcaProcessSelectionTable.tsx",
-      "expression": "messages.hint.id",
-      "family": "lcaSelection"
-    },
-    {
-      "api": "FormattedMessage",
-      "count": 1,
-      "file": "src/pages/Processes/Components/lcaProcessSelectionTable.tsx",
-      "expression": "messages.title.id",
-      "family": "lcaSelection"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Processes/Components/ReviewDetail/index.tsx",
-      "expression": "REVIEW_ACTION_MESSAGES[action as keyof typeof REVIEW_ACTION_MESSAGES]",
-      "family": "reviewDetail"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Processes/sdkValidationUi.ts",
-      "expression": "`pages.validationIssues.sdkDetail.suggestedFix.${detail.validationCode}`",
-      "family": "sdkSuggestedFix"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Processes/sdkValidationUi.ts",
-      "expression": "id",
-      "family": "schemaValidation"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Processes/sdkValidationUi.ts",
-      "expression": "rule.messageKey ?? DEFAULT_REQUIRED_MESSAGE.id",
-      "family": "schemaValidation"
-    },
-    {
-      "api": "FormattedMessage",
-      "count": 1,
-      "file": "src/pages/Review/Components/ReviewMember.tsx",
-      "expression": "`pages.review.members.${drawerTabType}`",
-      "family": "reviewMembers"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Teams/Components/AddMemberModal.tsx",
-      "expression": "messageConfig",
-      "family": "teamMemberErrors"
-    },
-    {
-      "api": "FormattedMessage",
-      "count": 1,
-      "file": "src/pages/Utils/index.tsx",
-      "expression": "rule.messageKey",
-      "family": "schemaValidation"
     },
     {
       "api": "formatMessage",
@@ -728,94 +989,332 @@
     },
     {
       "api": "formatMessage",
-      "count": 1,
-      "file": "src/pages/Welcome.tsx",
-      "expression": "`${CARBON_FOOTPRINT_GUIDE_I18N_PREFIX}.${id}`",
-      "family": "welcomeGuide"
+      "count": 2,
+      "file": "src/app/layout/AppShell.tsx",
+      "expression": "item.labelId",
+      "family": "appNavigation"
     },
     {
-      "api": "messageHelper",
+      "api": "FormattedMessage",
       "count": 1,
-      "file": "src/pages/Welcome.tsx",
-      "expression": "`preparationItems.${key}.description`",
-      "family": "welcomeGuide"
+      "file": "src/app/layout/AppShell.tsx",
+      "expression": "labelId",
+      "family": "appNavigation"
     },
     {
-      "api": "messageHelper",
-      "count": 1,
-      "file": "src/pages/Welcome.tsx",
-      "expression": "`preparationItems.${key}.title`",
-      "family": "welcomeGuide"
-    },
-    {
-      "api": "messageHelper",
-      "count": 1,
-      "file": "src/pages/Welcome.tsx",
-      "expression": "`schemaItems.${key}.description`",
-      "family": "welcomeGuide"
-    },
-    {
-      "api": "messageHelper",
-      "count": 1,
-      "file": "src/pages/Welcome.tsx",
-      "expression": "`schemaItems.${key}.title`",
-      "family": "welcomeGuide"
-    },
-    {
-      "api": "messageHelper",
-      "count": 1,
-      "file": "src/pages/Welcome.tsx",
-      "expression": "`teachingSteps.${key}.description`",
-      "family": "welcomeGuide"
-    },
-    {
-      "api": "messageHelper",
-      "count": 1,
-      "file": "src/pages/Welcome.tsx",
-      "expression": "`teachingSteps.${key}.title`",
-      "family": "welcomeGuide"
+      "api": "FormattedMessage",
+      "count": 2,
+      "file": "src/app/layout/AppShell.tsx",
+      "expression": "scope.labelId",
+      "family": "appNavigation"
     },
     {
       "api": "formatMessage",
       "count": 1,
-      "file": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-      "expression": "CALCULATION_ERROR_MESSAGE_IDS[result.code] ?? CALCULATION_ERROR_MESSAGE_IDS.CALCULATION_FAILED",
+      "file": "src/components/shared/ValidationIssueDialog.tsx",
+      "expression": "payload.title",
+      "family": "validationModalTitles"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/data-processing/CalculationBundlePanel.tsx",
+      "expression": "id",
+      "family": "dataProcessing"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/data-processing/ClosureTaskDetail.tsx",
+      "expression": "id",
+      "family": "dataProcessing"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/data-processing/DataProcessingPage.tsx",
+      "expression": "id",
+      "family": "dataProcessing"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/data-processing/ResultSetDirectory.tsx",
+      "expression": "id",
+      "family": "dataProcessing"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/display/PublishedResultsPage.tsx",
+      "expression": "id",
+      "family": "dataProcessing"
+    },
+    {
+      "api": "FormattedMessage",
+      "count": 3,
+      "file": "src/features/datasets/flows/FlowFormSheet.tsx",
+      "expression": "opt.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "FormattedMessage",
+      "count": 1,
+      "file": "src/features/datasets/flows/FlowsPage.tsx",
+      "expression": "opt.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
+      "expression": "catalog.id",
       "family": "lifecycleModelCalculationErrors"
     },
     {
       "api": "formatMessage",
       "count": 1,
-      "file": "src/components/DatasetKindFilter/index.tsx",
+      "file": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
+      "expression": "notice.id",
+      "family": "lifecycleModelSaveNotices"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
+      "expression": "repairId",
+      "family": "lifecycleModelAllocationRepair"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/lifecyclemodels/ModelMetadataSheet.tsx",
+      "expression": "match.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "formatMessage",
+      "count": 2,
+      "file": "src/features/datasets/lifecyclemodels/ModelMetadataSheet.tsx",
+      "expression": "opt.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/processes/ProcessesPage.tsx",
+      "expression": "opt.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "FormattedMessage",
+      "count": 1,
+      "file": "src/features/datasets/processes/ProcessesPage.tsx",
+      "expression": "opt.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/processes/ProcessExchangeEditor.tsx",
+      "expression": "opt.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/processes/ProcessFormSheet.tsx",
+      "expression": "opt.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
+      "expression": "EVIDENCE_DETAIL_KEYS[resolved.status]",
+      "family": "lcaEvidenceBanner"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
+      "expression": "EVIDENCE_TITLE_KEYS[resolved.status]",
+      "family": "lcaEvidenceBanner"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/processes/ProcessReviewComplianceTabs.tsx",
+      "expression": "hit.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/processes/ProcessReviewComplianceTabs.tsx",
+      "expression": "opt.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "FormattedMessage",
+      "count": 1,
+      "file": "src/features/datasets/shared/AdminAndComplianceSections.tsx",
+      "expression": "opt.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "FormattedMessage",
+      "count": 1,
+      "file": "src/features/datasets/shared/DatasetListWorkbench.tsx",
+      "expression": "opt.id",
+      "family": "tableFilter"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/shared/datasetOptions.ts",
+      "expression": "match.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "FormattedMessage",
+      "count": 1,
+      "file": "src/features/datasets/shared/DatasetListWorkbench.tsx",
+      "expression": "scopeMeta.id",
+      "family": "appNavigation"
+    },
+    {
+      "api": "FormattedMessage",
+      "count": 1,
+      "file": "src/features/datasets/shared/DatasetPickerDialog.tsx",
+      "expression": "tab.id",
+      "family": "appNavigation"
+    },
+    {
+      "api": "FormattedMessage",
+      "count": 1,
+      "file": "src/features/datasets/sources/SourceFormSheet.tsx",
+      "expression": "opt.id",
+      "family": "datasetOptionCatalogs"
+    },
+    {
+      "api": "formatMessage",
+      "count": 2,
+      "file": "src/features/display/DatasetDisplayControls.tsx",
       "expression": "datasetKindMessage(kind)",
       "family": "datasetDisplayKinds"
     },
     {
       "api": "formatMessage",
       "count": 1,
-      "file": "src/pages/DisplayedDatasets/index.tsx",
-      "expression": "datasetKindMessage(row.datasetKind)",
-      "family": "datasetDisplayKinds"
+      "file": "src/features/display/DatasetDisplayControls.tsx",
+      "expression": "matched.id",
+      "family": "datasetOptionCatalogs"
     },
     {
       "api": "formatMessage",
       "count": 1,
-      "file": "src/pages/DatasetDisplaySettings/index.tsx",
-      "expression": "datasetKindMessage(row.datasetKind)",
-      "family": "datasetDisplayKinds"
+      "file": "src/features/review/ReviewDialogs.tsx",
+      "expression": "matched[0]",
+      "family": "reviewBatchReasons"
     },
     {
       "api": "formatMessage",
       "count": 1,
-      "file": "src/pages/LifeCycleModels/Components/toolbar/editIndex.tsx",
-      "expression": "getAllocationRepairMessageId(item.issue)",
-      "family": "lifecycleModelAllocationRepair"
+      "file": "src/features/review/ReviewQueuePanel.tsx",
+      "expression": "`pages.review.members.${workloadSheet.tabType}`",
+      "family": "reviewMembers"
+    },
+    {
+      "api": "formatMessage",
+      "count": 2,
+      "file": "src/features/review/ReviewQueuePanel.tsx",
+      "expression": "opt.labelId",
+      "family": "reviewTargetTables"
     },
     {
       "api": "formatMessage",
       "count": 1,
-      "file": "src/pages/DataProcessing/ResultSetDirectory.tsx",
+      "file": "src/features/system/WelcomePage.tsx",
+      "expression": "`pages.welcome.carbonFootprintGuide.preparationItems.${key}.description`",
+      "family": "welcomeGuide"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/system/WelcomePage.tsx",
+      "expression": "`pages.welcome.carbonFootprintGuide.preparationItems.${key}.title`",
+      "family": "welcomeGuide"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/system/WelcomePage.tsx",
+      "expression": "`pages.welcome.carbonFootprintGuide.schemaItems.${key}.description`",
+      "family": "welcomeGuide"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/system/WelcomePage.tsx",
+      "expression": "`pages.welcome.carbonFootprintGuide.schemaItems.${key}.title`",
+      "family": "welcomeGuide"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/system/WelcomePage.tsx",
+      "expression": "`pages.welcome.carbonFootprintGuide.teachingSteps.${key}.description`",
+      "family": "welcomeGuide"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/system/WelcomePage.tsx",
+      "expression": "`pages.welcome.carbonFootprintGuide.teachingSteps.${key}.title`",
+      "family": "welcomeGuide"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/teams/TeamDialogs.tsx",
+      "expression": "descriptor",
+      "family": "teamMemberErrors"
+    },
+    {
+      "api": "messageHelper",
+      "count": 1,
+      "file": "src/features/data-processing/DataProcessingPage.tsx",
+      "expression": "descriptor.id",
+      "family": "dataProcessing"
+    },
+    {
+      "api": "messageHelper",
+      "count": 1,
+      "file": "src/features/data-processing/DataProcessingPage.tsx",
       "expression": "id",
       "family": "dataProcessing"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/components/shared/ValidationIssueDialog.tsx",
+      "expression": "datasetType",
+      "family": "datasetEntityKinds"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/components/shared/ValidationIssueDialog.tsx",
+      "expression": "ISSUE_DESCRIPTIONS[issue.code]",
+      "family": "datasetValidationCodes"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
+      "expression": "resolveModelReviewRefreshMessageId(refreshed.code)",
+      "family": "modelReviewRefresh"
     }
   ]
 }

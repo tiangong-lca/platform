@@ -10,6 +10,7 @@ import {
   getReviewUserRoleApi,
   getRoleByUserId,
   getRoleByuserId,
+  getSessionSystemRoles,
   getSystemMembersApi,
   getSystemUserRoleApi,
   getTeamInvitationCountApi,
@@ -26,31 +27,31 @@ import {
 
 const SYSTEM_TEAM_ID = '00000000-0000-0000-0000-000000000000';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
-    from: jest.fn(),
-    rpc: jest.fn(),
+    from: vi.fn(),
+    rpc: vi.fn(),
     functions: {
-      invoke: jest.fn(),
+      invoke: vi.fn(),
     },
   },
 }));
 
-jest.mock('@/services/teams/api', () => ({
-  addTeam: jest.fn(),
+vi.mock('@/services/teams/api', () => ({
+  addTeam: vi.fn(),
 }));
 
-jest.mock('@/services/users/api', () => ({
-  getUserId: jest.fn(),
-  getUserIdByEmail: jest.fn(),
+vi.mock('@/services/users/api', () => ({
+  getUserId: vi.fn(),
+  getUserIdByEmail: vi.fn(),
 }));
 
-const { supabase } = jest.requireMock('@/services/supabase');
-const { addTeam } = jest.requireMock('@/services/teams/api');
-const { getUserId, getUserIdByEmail } = jest.requireMock('@/services/users/api');
+const { supabase } = await vi.importMock<any>('@/services/supabase');
+const { addTeam } = await vi.importMock<any>('@/services/teams/api');
+const { getUserId, getUserIdByEmail } = await vi.importMock<any>('@/services/users/api');
 
 const createQueryBuilder = (
   resolvedValue: {
@@ -63,17 +64,17 @@ const createQueryBuilder = (
     count: resolvedValue.count,
     data: resolvedValue.data,
     error: resolvedValue.error ?? null,
-    select: jest.fn().mockReturnThis(),
-    eq: jest.fn().mockReturnThis(),
-    neq: jest.fn().mockReturnThis(),
-    in: jest.fn().mockReturnThis(),
-    order: jest.fn().mockReturnThis(),
-    range: jest.fn().mockReturnThis(),
-    limit: jest.fn().mockReturnThis(),
-    maybeSingle: jest
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    neq: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    range: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(),
+    maybeSingle: vi
       .fn()
       .mockResolvedValue({ data: resolvedValue.data, error: resolvedValue.error ?? null }),
-    single: jest
+    single: vi
       .fn()
       .mockResolvedValue({ data: resolvedValue.data, error: resolvedValue.error ?? null }),
     then: (resolve: any, reject?: any) =>
@@ -91,7 +92,7 @@ const createRolesQueryBuilder = createQueryBuilder;
 
 describe('roles api task-4 boundaries', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     supabase.rpc.mockReset();
     supabase.rpc.mockResolvedValue({ data: [], error: null });
     getUserId.mockReset();
@@ -253,7 +254,7 @@ describe('roles api task-4 boundaries', () => {
         data: null,
         error: { message: 'boom' },
       });
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     const successResult = await updateRoleApi('team-id', 'user-id', 'admin');
     const failureResult = await updateRoleApi(SYSTEM_TEAM_ID, 'user-id', 'member');
@@ -267,7 +268,7 @@ describe('roles api task-4 boundaries', () => {
   });
 
   it('logs and returns invoke errors when updateRoleApi cannot resolve a session', async () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     supabase.auth.getSession.mockResolvedValueOnce({
       data: {
         session: null,
@@ -341,7 +342,7 @@ describe('roles api task-4 boundaries', () => {
         data: null,
         error: { message: 'reject failed' },
       });
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     const reinviteResult = await reInvitedApi('user-id', 'team-id');
     const acceptResult = await acceptTeamInvitationApi('team-id', 'ignored');
@@ -383,7 +384,7 @@ describe('roles api task-4 boundaries', () => {
   });
 
   it('logs and returns invitation command failures', async () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     supabase.auth.getSession.mockResolvedValueOnce({ data: { session: null } });
     supabase.auth.getSession.mockResolvedValueOnce({ data: { session: null } });
     supabase.auth.getSession.mockResolvedValueOnce({ data: { session: null } });
@@ -651,7 +652,7 @@ describe('roles api task-4 boundaries', () => {
         error: null,
       })
       .mockResolvedValueOnce({ data: null, error: { message: 'review failed' } });
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     const systemSuccess = await getSystemUserRoleApi();
     const systemFailure = await getSystemUserRoleApi();
@@ -708,6 +709,22 @@ describe('roles api task-4 boundaries', () => {
     await expect(getSystemUserRoleApi()).resolves.toBeNull();
   });
 
+  it('exposes only roles from the system team for the session menu', async () => {
+    supabase.rpc
+      .mockResolvedValueOnce({
+        data: [
+          { team_id: 'other', role: 'admin' },
+          { team_id: SYSTEM_TEAM_ID, role: 'review-admin' },
+          { team_id: SYSTEM_TEAM_ID, role: 'member' },
+        ],
+      })
+      .mockResolvedValueOnce({ data: null })
+      .mockResolvedValueOnce({ error: new Error('read failed') });
+    await expect(getSessionSystemRoles()).resolves.toEqual(['review-admin', 'member']);
+    await expect(getSessionSystemRoles()).resolves.toEqual([]);
+    await expect(getSessionSystemRoles()).rejects.toThrow('read failed');
+  });
+
   it('loads system members via qry_system_get_member_list and falls back on rpc errors', async () => {
     supabase.rpc
       .mockResolvedValueOnce({
@@ -726,7 +743,7 @@ describe('roles api task-4 boundaries', () => {
         data: [],
         error: { message: 'system list failed' },
       });
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     const successResult = await getSystemMembersApi({ current: 1, pageSize: 10 }, {});
     const failureResult = await getSystemMembersApi({ current: 1, pageSize: 10 }, {});
@@ -818,7 +835,7 @@ describe('roles api task-4 boundaries', () => {
         data: { ok: false, code: 'FORBIDDEN', message: 'forbidden' },
         error: null,
       });
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     const successResult = await addSystemMemberApi('u@example.com');
     const notRegisteredResult = await addSystemMemberApi('missing@example.com');
@@ -933,7 +950,7 @@ describe('roles api task-4 boundaries', () => {
     supabase.functions.invoke
       .mockResolvedValueOnce({ data: { ok: true }, error: null })
       .mockRejectedValueOnce(new Error('invoke exploded'));
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     const successResult = await addReviewMemberApi('user-id');
     const emptyUserResult = await addReviewMemberApi('');
@@ -1072,7 +1089,7 @@ describe('roles api task-4 boundaries', () => {
         data: null,
         error: null,
       });
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     const reinviteError = await reInvitedApi('user-id', 'team-id');
     const emptyDeletePayload = await delRoleApi('team-id', 'user-id', 'admin');
@@ -1084,7 +1101,7 @@ describe('roles api task-4 boundaries', () => {
   });
 
   it('returns notRegistered and false results from addSystemMemberApi when prerequisites fail', async () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     getUserIdByEmail.mockResolvedValueOnce(null);
 
     const missingUser = await addSystemMemberApi('missing@example.com');
@@ -1175,7 +1192,7 @@ describe('roles api task-4 boundaries', () => {
   });
 
   it('returns system and review roles when maybeSingle succeeds and null when it fails', async () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const systemSuccessBuilder = createRolesQueryBuilder({
       data: { user_id: 'user-id', role: 'admin' },
     });
@@ -1271,7 +1288,7 @@ describe('roles api task-4 boundaries', () => {
   });
 
   it('adds review members, returns undefined for blank ids, and handles thrown failures', async () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     supabase.functions.invoke.mockResolvedValueOnce({ data: { ok: true }, error: null });
 
     const success = await addReviewMemberApi('user-1');
@@ -1505,7 +1522,7 @@ describe('roles api task-4 boundaries', () => {
   });
 
   it('returns sparse fallback objects when delete-role and add-system-member commands have no data payload', async () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     supabase.functions.invoke
       .mockResolvedValueOnce({ data: null, error: null })
       .mockResolvedValueOnce({

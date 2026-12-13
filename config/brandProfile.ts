@@ -1,10 +1,9 @@
-import type { ProLayoutProps } from '@ant-design/pro-components';
-import type { ThemeConfig } from 'antd';
 import type { SupportedAppLocale } from '../src/services/general/localeRegistry';
 import atlas from './brands/atlas.json';
 import tiangong from './brands/tiangong.json';
 
 export type BrandId = 'tiangong' | 'atlas';
+export type BrandLayoutMode = 'mix' | 'side' | 'top';
 type LocalizedBrandText = Record<SupportedAppLocale, string>;
 
 export interface BrandProfile {
@@ -19,21 +18,15 @@ export interface BrandProfile {
     {
       colorPrimary: string;
       logo: string;
-      tokens?: ThemeConfig['token'];
-      components?: ThemeConfig['components'];
-      layoutTokens?: ProLayoutProps['token'];
     }
   >;
-  layout?: Pick<
-    ProLayoutProps,
-    | 'layout'
-    | 'siderWidth'
-    | 'fixedHeader'
-    | 'fixSiderbar'
-    | 'splitMenus'
-    | 'contentWidth'
-    | 'menuProps'
-  >;
+  layout?: {
+    layout?: BrandLayoutMode;
+    siderWidth?: number;
+    fixedHeader?: boolean;
+    fixSiderbar?: boolean;
+    splitMenus?: boolean;
+  };
   presentation?: {
     login: 'standard' | 'split';
     welcome: 'overview' | 'workspace';

@@ -1,0 +1,948 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import * as exactQueries from '@/features/datasets/processes/queryExactImpactValues';
+import { ProcessAnalysisPage } from '@/features/datasets/processes/ProcessAnalysisPage';
+import { LcaFunctionInvokeError } from '@/services/lca';
+
+const mocks = vi.hoisted(() => ({
+  navigate: vi.fn(),
+  listProcessesForLcaAnalysis: vi.fn(),
+  loadImpactOptions: vi.fn(),
+  getLcaMethodMetaMap: vi.fn(),
+  getTeams: vi.fn(),
+  loadClassificationTaxonomy: vi.fn(),
+  queryPublishedLciaResults: vi.fn(),
+  queryLcaResults: vi.fn(),
+  submitLcaContributionPath: vi.fn(),
+  pollLcaJobUntilTerminal: vi.fn(),
+  getLcaContributionPathResult: vi.fn(),
+}));
+
+vi.mock('react-router', async (orig) => {
+  const actual = await orig<typeof import('react-router')>();
+  return { ...actual, useNavigate: () => mocks.navigate };
+});
+
+vi.mock('recharts', () => ({
+  ResponsiveContainer: ({ children }: any) => (
+    <div data-testid='recharts-container'>{children}</div>
+  ),
+  BarChart: ({ data, children }: any) => (
+    <div data-testid='mock-bar-chart' data-count={data?.length ?? 0}>
+      {children}
+    </div>
+  ),
+  Bar: () => <div data-testid='mock-bar' />,
+  CartesianGrid: () => null,
+  XAxis: () => null,
+  YAxis: () => null,
+  Tooltip: ({ formatter }: any) => {
+    if (typeof formatter === 'function') {
+      formatter(12.3);
+      formatter(undefined);
+    }
+    return null;
+  },
+  Sankey: ({ data, children }: any) => (
+    <div
+      data-testid='mock-sankey'
+      data-nodes={data?.nodes?.length ?? 0}
+      data-links={data?.links?.length ?? 0}
+    >
+      {children}
+    </div>
+  ),
+}));
+
+vi.mock('@/services/processes/api', () => ({
+  listProcessesForLcaAnalysis: (...a: unknown[]) => mocks.listProcessesForLcaAnalysis(...a),
+}));
+
+vi.mock('@/features/datasets/shared/datasetOptions', async (orig) => ({
+  ...(await orig<typeof import('@/features/datasets/shared/datasetOptions')>()),
+  loadClassificationTaxonomy: (...a: unknown[]) => mocks.loadClassificationTaxonomy(...a),
+}));
+
+vi.mock('@/services/teams/api', () => ({
+  getTeams: (...a: unknown[]) => mocks.getTeams(...a),
+}));
+
+vi.mock('@/services/dataProducts', () => ({
+  queryPublishedLciaResults: (...a: unknown[]) => mocks.queryPublishedLciaResults(...a),
+}));
+
+vi.mock('@/services/lca', async (orig) => {
+  const actual = await orig<typeof import('@/services/lca')>();
+  return {
+    ...actual,
+    queryLcaResults: (...a: unknown[]) => mocks.queryLcaResults(...a),
+    submitLcaContributionPath: (...a: unknown[]) => mocks.submitLcaContributionPath(...a),
+    pollLcaJobUntilTerminal: (...a: unknown[]) => mocks.pollLcaJobUntilTerminal(...a),
+    getLcaContributionPathResult: (...a: unknown[]) => mocks.getLcaContributionPathResult(...a),
+  };
+});
+
+vi.mock('@/pages/Processes/Components/lcaAnalysisShared', async (orig) => {
+  const actual = await orig<typeof import('@/pages/Processes/Components/lcaAnalysisShared')>();
+  return {
+    ...actual,
+    loadImpactOptions: (...a: unknown[]) => mocks.loadImpactOptions(...a),
+    getLcaMethodMetaMap: (...a: unknown[]) => mocks.getLcaMethodMetaMap(...a),
+  };
+});
+
+vi.mock('@/services/lciaMethods/evidence', async (orig) => {
+  const actual = await orig<typeof import('@/services/lciaMethods/evidence')>();
+  return {
+    ...actual,
+    resolveServiceLciaStatus: () => ({
+      status: 'complete',
+      evidence: null,
+      matrix: null,
+      reason: null,
+    }),
+  };
+});
+
+function wrap() {
+  return render(
+    <MemoryRouter initialEntries={['/mydata/processes/analysis']}>
+      <AppIntlProvider>
+        <ProcessAnalysisPage />
+      </AppIntlProvider>
+    </MemoryRouter>,
+  );
+}
+
+const sampleProcesses = [
+  {
+    key: 'p1:01.00.000',
+    id: 'p1',
+    version: '01.00.000',
+    name: 'Electricity Generation Very Long Process Name Exceeding Limit',
+    classification: 'Energy',
+    location: 'CN',
+    referenceYear: '2024',
+    typeOfDataSet: 'Unit process, single operation',
+    teamId: 'team-1',
+    modelId: '',
+    lang: 'en',
+    generalComment: '',
+    modifiedAt: new Date(),
+  },
+  {
+    key: 'p2:01.00.000',
+    id: 'p2',
+    version: '01.00.000',
+    name: 'Steel Rolling',
+    classification: 'Metals',
+    location: '',
+    referenceYear: '2024',
+    typeOfDataSet: 'LCI result',
+    teamId: '',
+    modelId: '',
+    lang: 'en',
+    generalComment: '',
+    modifiedAt: new Date(),
+  },
+];
+
+const sampleContributionPayload = {
+  version: 1,
+  format: 'contribution-path:v1',
+  snapshot_id: 'snap-1',
+  job_id: 'job-1',
+  process_id: 'p1',
+  impact_id: 'imp-1',
+  amount: 1,
+  options: { max_depth: 4, top_k_children: 5, cutoff_share: 0.01, max_nodes: 80 },
+  summary: {
+    total_impact: 100,
+    unit: 'kg CO2 eq',
+    coverage_ratio: 0.92,
+    expanded_node_count: 2,
+    truncated_node_count: 0,
+    computed_at: '2026-01-01T00:00:00Z',
+  },
+  root: { process_id: 'p1', label: 'Electricity' },
+  impact: { impact_id: 'imp-1', label: 'Climate change', unit: 'kg CO2 eq' },
+  meta: { source: 'solver', snapshot_index_version: 1 },
+  process_contributions: [
+    {
+      process_id: 'p1',
+      process_index: 0,
+      label: 'Electricity',
+      direct_impact: 60,
+      share_of_total: 0.6,
+      is_root: true,
+      depth_min: 0,
+    },
+    {
+      process_id: 'p2',
+      process_index: 1,
+      label: 'Steel',
+      direct_impact: 40,
+      share_of_total: 0.4,
+      is_root: false,
+      depth_min: 1,
+    },
+  ],
+  branches: [
+    {
+      rank: 1,
+      path_process_ids: ['p1', 'p2'],
+      path_labels: ['Electricity', 'Steel'],
+      path_score: 40,
+      terminal_reason: 'leaf',
+    },
+  ],
+  links: [
+    {
+      source_process_id: 'p1',
+      target_process_id: 'p2',
+      source_label: 'Electricity',
+      target_label: 'Steel',
+      depth_from_root: 1,
+      cycle_cut: false,
+      direct_impact: 40,
+      share_of_total: 0.4,
+    },
+  ],
+};
+
+function exactImpactResponse(
+  processId: string,
+  value = 12,
+  impactId = 'imp-1',
+  snapshotId = 'snapshot',
+  resultId = 'result',
+) {
+  return {
+    mode: 'process_all_impacts',
+    source: 'all_unit',
+    snapshot_id: snapshotId,
+    result_id: resultId,
+    data: {
+      process_id: processId,
+      values: [{ impact_id: impactId, impact_version: '01.00.000', unit: 'kg CO2 eq', value }],
+    },
+    meta: { computed_at: '2026-12-12' },
+  };
+}
+function mockExactQueries(impactId = 'imp-1', snapshotId = 'snapshot', resultId = 'result') {
+  mocks.queryLcaResults.mockImplementation(async (request: any) =>
+    exactImpactResponse(
+      request.process_id,
+      request.process_id === 'p1' ? 12 : 3,
+      impactId,
+      snapshotId,
+      resultId,
+    ),
+  );
+}
+
+describe('ProcessAnalysisPage (pure React Recharts)', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mocks.loadClassificationTaxonomy.mockResolvedValue([
+      { id: 'A', value: 'A', label: 'Agriculture' },
+    ]);
+    mocks.listProcessesForLcaAnalysis.mockResolvedValue({
+      data: sampleProcesses,
+      total: 140,
+      success: true,
+    });
+    mocks.loadImpactOptions.mockResolvedValue([
+      { value: 'imp-1', label: 'Climate change', unit: 'kg CO2 eq' },
+      { value: 'imp-no-unit', label: 'No Unit Impact', unit: '' },
+    ]);
+    mocks.getLcaMethodMetaMap.mockResolvedValue(new Map());
+    mocks.getTeams.mockResolvedValue({
+      data: [
+        { id: 'team-1', json: { title: [{ '@xml:lang': 'en', '#text': 'Grid Team' }] } },
+        { id: 'team-2', json: {} },
+        { json: {} },
+      ],
+    });
+  });
+
+  it('runs Profile, Compare, Grouped, and Contribution Path analyses with Recharts visualizations', async () => {
+    const user = userEvent.setup();
+    wrap();
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('Electricity Generation Very Long Process Name Exceeding Limit'),
+      ).toBeInTheDocument(),
+    );
+
+    // Back button
+    await user.click(screen.getByRole('button', { name: /Back to processes/i }));
+    expect(mocks.navigate).toHaveBeenCalledWith('/mydata/processes');
+
+    // Pagination + search + refresh + select all / clear / single checkbox
+    await user.click(screen.getByRole('button', { name: /Next page/i }));
+    await user.click(screen.getByRole('button', { name: /Previous page/i }));
+    await user.click(screen.getByRole('button', { name: /Refresh options/i }));
+    await user.click(screen.getByRole('button', { name: /Clear selection/i }));
+    await user.click(screen.getByRole('button', { name: /Select all visible/i }));
+    const checkbox = screen.getByRole('checkbox', { name: /Select Steel Rolling/i });
+    await user.click(checkbox);
+    await user.click(checkbox);
+
+    // 1. Profile tab (solver with missing values array + solver success)
+    mocks.queryLcaResults.mockResolvedValueOnce({ data: {}, meta: {} }).mockResolvedValueOnce({
+      data: {
+        values: [
+          { impact_id: 'imp-1', impact_name: 'Climate change', unit: 'kg CO2 eq', value: 25 },
+          { impact_id: 'imp-2', impact_name: 'Carbon Credit', unit: 'kg CO2 eq', value: -5 },
+        ],
+      },
+      meta: { calculation_evidence: { schema_version: 'v2' } },
+    });
+    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
+    await waitFor(() => expect(mocks.queryLcaResults).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
+    await waitFor(() => expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument());
+
+    // 2. Compare tab (solver missing values fallback + solver success without unit)
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
+    await user.click(screen.getByRole('combobox', { name: 'Impact category' }));
+    await user.click(await screen.findByRole('option', { name: /No Unit Impact/i }));
+    mocks.queryLcaResults.mockResolvedValueOnce({ data: {}, meta: {} });
+    mockExactQueries('imp-no-unit');
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    await waitFor(() =>
+      expect(screen.getByText(/Failed to run impact analysis/)).toBeInTheDocument(),
+    );
+    expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    await waitFor(() => expect(mocks.queryLcaResults).toHaveBeenCalledTimes(5));
+    expect(await screen.findByTestId('mock-bar-chart')).toBeInTheDocument();
+
+    // 3. Grouped tab binds the same exact result across every selected process.
+    await user.click(screen.getByRole('tab', { name: /Grouped results/i }));
+    await user.click(screen.getByRole('combobox', { name: 'Group by' }));
+    await user.click(await screen.findByRole('option', { name: /Team/i }));
+    mockExactQueries('imp-no-unit');
+    await user.click(screen.getByRole('button', { name: /Run grouped analysis/i }));
+    await waitFor(() => expect(screen.getByText('Grid Team')).toBeInTheDocument());
+
+    // 4. Contribution path tab (cache_hit -> Recharts Sankey + BarChart + branches; also non-numeric fallback options)
+    await user.click(screen.getByRole('tab', { name: /Contribution path/i }));
+    fireEvent.change(screen.getByLabelText(/Demand amount/i), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/Max depth/i), { target: { value: 'bad' } });
+    fireEvent.change(screen.getByLabelText(/Top-K children/i), { target: { value: 'bad' } });
+    fireEvent.change(screen.getByLabelText(/Cutoff share/i), { target: { value: 'bad' } });
+    fireEvent.change(screen.getByLabelText(/Max nodes/i), { target: { value: 'bad' } });
+
+    mocks.submitLcaContributionPath.mockResolvedValueOnce({
+      mode: 'cache_hit',
+      snapshot_id: 'snap-1',
+      cache_key: 'k1',
+      result_id: 'res-1',
+    });
+    mocks.getLcaContributionPathResult.mockResolvedValueOnce({
+      result_id: 'res-1',
+      data: {
+        ...sampleContributionPayload,
+        summary: { ...sampleContributionPayload.summary, unit: '' },
+        impact: { ...sampleContributionPayload.impact, unit: '' },
+      },
+    });
+    await user.click(screen.getByRole('button', { name: /Run contribution path analysis/i }));
+    await waitFor(() => expect(screen.getByTestId('recharts-sankey-chart')).toBeInTheDocument());
+    expect(screen.getByTestId('mock-sankey')).toHaveAttribute('data-links', '1');
+  });
+
+  it('handles open_data published mode, empty/validation states, polling states, and errors', async () => {
+    const user = userEvent.setup();
+    mocks.getTeams.mockResolvedValueOnce({});
+    wrap();
+    await waitFor(() => expect(mocks.listProcessesForLcaAnalysis).toHaveBeenCalled());
+
+    // Switch data scope to open_data (uses published results API)
+    await user.click(screen.getByRole('combobox', { name: 'Data scope' }));
+    await user.click(await screen.findByRole('option', { name: /Open data/i }));
+
+    // Published profile: non-array values, success, & error
+    mocks.queryPublishedLciaResults
+      .mockResolvedValueOnce({ data: {}, error: null })
+      .mockResolvedValueOnce({
+        data: { values: [{ impact_id: 'imp-1', impact_name: 'GWP', unit: 'kg', value: 12 }] },
+        error: null,
+      })
+      .mockResolvedValueOnce({ data: null, error: { message: 'pub profile err' } });
+
+    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
+    await waitFor(() => expect(mocks.queryPublishedLciaResults).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
+    await waitFor(() => expect(mocks.queryPublishedLciaResults).toHaveBeenCalledTimes(2));
+
+    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
+    await waitFor(() => expect(screen.getByText('pub profile err')).toBeInTheDocument());
+
+    // Published compare success & error
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
+    mocks.queryPublishedLciaResults
+      .mockResolvedValueOnce({ data: { values: { p1: 5, p2: 0 } }, error: null })
+      .mockResolvedValueOnce({ data: null, error: { message: 'pub compare err' } });
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    await waitFor(() => expect(screen.getByTestId('mock-bar-chart')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    await waitFor(() => expect(screen.getByText('pub compare err')).toBeInTheDocument());
+
+    // Clear selection -> compare & grouped validation errors
+    await user.click(screen.getByRole('button', { name: /Clear selection/i }));
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    expect(screen.getByText(/Please select at least one process/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Grouped results/i }));
+    await user.click(screen.getByRole('button', { name: /Run grouped analysis/i }));
+    expect(screen.getByText(/Please select at least one process/i)).toBeInTheDocument();
+
+    // Grouped error via LcaFunctionInvokeError (with empty message -> fallback)
+    await user.click(screen.getByRole('button', { name: /Select all visible/i }));
+    mocks.queryPublishedLciaResults.mockRejectedValueOnce(new LcaFunctionInvokeError(''));
+    await user.click(screen.getByRole('button', { name: /Run grouped analysis/i }));
+    await waitFor(() =>
+      expect(screen.getByText(/Failed to run grouped analysis/i)).toBeInTheDocument(),
+    );
+
+    // Path tab: amount validation, snapshot_building, queued -> failed, queued -> missing result, invalid payload, empty links, thrown error
+    await user.click(screen.getByRole('tab', { name: /Contribution path/i }));
+    fireEvent.change(screen.getByLabelText(/Demand amount/i), { target: { value: '0' } });
+    await user.click(screen.getByRole('button', { name: /Run contribution path analysis/i }));
+    expect(screen.getByText(/Please enter a non-zero amount/i)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Demand amount/i), { target: { value: '1' } });
+    mocks.submitLcaContributionPath
+      .mockResolvedValueOnce({
+        mode: 'snapshot_building',
+        build_job_id: 'b1',
+        build_snapshot_id: 's1',
+        snapshot_id: 's1',
+      })
+      .mockResolvedValueOnce({
+        mode: 'queued',
+        job_id: 'j-fail',
+        snapshot_id: 's1',
+        cache_key: 'c1',
+      })
+      .mockResolvedValueOnce({
+        mode: 'queued',
+        job_id: 'j-nores',
+        snapshot_id: 's1',
+        cache_key: 'c2',
+      })
+      .mockResolvedValueOnce({
+        mode: 'queued',
+        job_id: 'j-bad',
+        snapshot_id: 's1',
+        cache_key: 'c3',
+      })
+      .mockResolvedValueOnce({
+        mode: 'cache_hit',
+        result_id: 'r-empty',
+        snapshot_id: 's1',
+        cache_key: 'c4',
+      })
+      .mockRejectedValueOnce('unexpected throw');
+
+    mocks.pollLcaJobUntilTerminal
+      .mockResolvedValueOnce({ status: 'failed', result: null })
+      .mockResolvedValueOnce({ status: 'completed', result: null })
+      .mockResolvedValueOnce({ status: 'completed', result: { result_id: 'r-bad' } });
+
+    mocks.getLcaContributionPathResult
+      .mockResolvedValueOnce({ result_id: 'r-bad', data: null })
+      .mockResolvedValueOnce({
+        result_id: 'r-empty',
+        data: { ...sampleContributionPayload, links: [], branches: [], process_contributions: [] },
+      });
+
+    const runPathBtn = screen.getByRole('button', { name: /Run contribution path analysis/i });
+    await user.click(runPathBtn);
+    await waitFor(() => expect(screen.getByText(/b1/)).toBeInTheDocument());
+
+    await user.click(runPathBtn);
+    await waitFor(() =>
+      expect(screen.getByText(/Contribution path analysis failed/i)).toBeInTheDocument(),
+    );
+
+    await user.click(runPathBtn);
+    await waitFor(() => expect(screen.getByText(/finished without a result/i)).toBeInTheDocument());
+
+    await user.click(runPathBtn);
+    await waitFor(() =>
+      expect(screen.getByText(/Unexpected contribution path payload/i)).toBeInTheDocument(),
+    );
+
+    await user.click(runPathBtn);
+    await waitFor(() =>
+      expect(screen.getByText(/No traversed links are available for Sankey/i)).toBeInTheDocument(),
+    );
+
+    await user.click(runPathBtn);
+    await waitFor(() =>
+      expect(screen.getByText(/Failed to run contribution path analysis/i)).toBeInTheDocument(),
+    );
+  });
+
+  it('handles empty process list, failed loads, and missing impact category validations', async () => {
+    const user = userEvent.setup();
+    mocks.loadImpactOptions.mockRejectedValueOnce(new Error('no impacts'));
+    mocks.getTeams.mockRejectedValueOnce(new Error('no teams'));
+    mocks.listProcessesForLcaAnalysis
+      .mockResolvedValueOnce({ data: [], total: 0, success: true })
+      .mockResolvedValueOnce({ data: sampleProcesses, total: undefined, success: true })
+      .mockResolvedValueOnce({ data: [], total: 0, success: false })
+      .mockRejectedValueOnce(new Error('load crash'));
+
+    wrap();
+    await waitFor(() =>
+      expect(
+        screen.getByText(/No processes are available for the selected data scope/i),
+      ).toBeInTheDocument(),
+    );
+
+    // Profile with no process selected
+    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
+    expect(screen.getByText(/Please select a process/i)).toBeInTheDocument();
+
+    // Compare & Grouped with no impact selected
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    expect(screen.getByText(/Please select an impact category/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Grouped results/i }));
+    await user.click(screen.getByRole('button', { name: /Run grouped analysis/i }));
+    expect(screen.getByText(/Please select an impact category/i)).toBeInTheDocument();
+
+    // Path with no process selected
+    await user.click(screen.getByRole('tab', { name: /Contribution path/i }));
+    await user.click(screen.getByRole('button', { name: /Run contribution path analysis/i }));
+    expect(screen.getByText(/Please select a process/i)).toBeInTheDocument();
+
+    // Path with process present but NO impact category selected
+    await user.click(screen.getByRole('button', { name: /Refresh options/i }));
+    await waitFor(() =>
+      expect(
+        screen.getByText('Electricity Generation Very Long Process Name Exceeding Limit'),
+      ).toBeInTheDocument(),
+    );
+    await user.click(screen.getByRole('button', { name: /Run contribution path analysis/i }));
+    expect(screen.getByText(/Please select an impact category/i)).toBeInTheDocument();
+
+    // Search triggers success=false, then refresh triggers thrown load error
+    fireEvent.change(screen.getByPlaceholderText(/Search processes/i), {
+      target: { value: 'abc' },
+    });
+    await waitFor(() => expect(screen.getByText(/Failed to load processes/i)).toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: /Refresh options/i }));
+    await waitFor(() => expect(mocks.listProcessesForLcaAnalysis).toHaveBeenCalledTimes(4));
+  });
+  it('keeps exact selected processes across pages and sends strict solver requests', async () => {
+    const user = userEvent.setup();
+    mocks.listProcessesForLcaAnalysis.mockImplementation(({ current }: { current: number }) =>
+      Promise.resolve({
+        success: true,
+        total: 140,
+        data: [sampleProcesses[current === 1 ? 0 : 1]],
+      }),
+    );
+    mockExactQueries();
+    wrap();
+    await screen.findByRole('checkbox', { name: /Select Electricity/ });
+    await user.click(screen.getByRole('button', { name: /Next page/i }));
+    await user.click(await screen.findByRole('checkbox', { name: /Select Steel Rolling/ }));
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    await waitFor(() =>
+      expect(mocks.queryLcaResults).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mode: 'process_all_impacts',
+          process_id: 'p1',
+          process_version: '01.00.000',
+          allow_fallback: false,
+        }),
+      ),
+    );
+    expect(mocks.queryLcaResults).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: 'process_all_impacts',
+        process_id: 'p2',
+        process_version: '01.00.000',
+        snapshot_id: 'snapshot',
+        allow_fallback: false,
+      }),
+    );
+    expect(await screen.findByText('15')).toBeInTheDocument();
+  });
+
+  it('invalidates completed and pending comparison values when the impact changes', async () => {
+    const user = userEvent.setup();
+    let finish!: (value: unknown) => void;
+    mocks.queryLcaResults.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    wrap();
+    await screen.findByRole('checkbox', { name: /Select Electricity/ });
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    await user.click(screen.getByRole('combobox', { name: 'Impact category' }));
+    await user.click(await screen.findByRole('option', { name: /No Unit Impact/i }));
+    await act(async () => {
+      finish({ data: { values: { p1: 12, p2: 3 } }, meta: {} });
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Run analysis/i })).toBeEnabled(),
+    );
+    expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
+    mockExactQueries('imp-no-unit');
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    await screen.findByTestId('mock-bar-chart');
+    await user.click(screen.getByRole('combobox', { name: 'Impact category' }));
+    await user.click(await screen.findByRole('option', { name: /Climate change/i }));
+    expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
+  });
+  it('retains separate versions, blocks ambiguous bulk analysis, and uses the exact version for profiles', async () => {
+    const user = userEvent.setup();
+    mocks.listProcessesForLcaAnalysis.mockResolvedValue({
+      success: true,
+      total: 2,
+      data: [sampleProcesses[0], { ...sampleProcesses[0], version: '02.00.000' }],
+    });
+    mocks.queryLcaResults.mockResolvedValue({ data: { values: [] }, meta: {} });
+    wrap();
+    await screen.findByRole('checkbox', { name: /02.00.000/ });
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    expect(screen.getByText(/Select only one version/)).toBeInTheDocument();
+    expect(mocks.queryLcaResults).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('tab', { name: /Grouped results/i }));
+    await user.click(screen.getByRole('button', { name: /Run grouped analysis/i }));
+    expect(screen.getByText(/Select only one version/)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Process profile/i }));
+    await user.click(screen.getByRole('combobox', { name: 'Process' }));
+    await user.click(await screen.findByRole('option', { name: /02.00.000/ }));
+    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
+    expect(mocks.queryLcaResults).toHaveBeenCalledWith(
+      expect.objectContaining({
+        process_id: 'p1',
+        process_version: '02.00.000',
+        allow_fallback: false,
+      }),
+    );
+  });
+
+  it('forwards classification and page capacity, preserves clear selection on paging, and resets query candidates', async () => {
+    const user = userEvent.setup();
+    wrap();
+    await screen.findByRole('checkbox', { name: /Select Electricity/ });
+    await user.click(screen.getByRole('button', { name: /Clear selection/ }));
+    await user.click(screen.getByRole('button', { name: /Next page/ }));
+    await waitFor(() =>
+      expect(mocks.listProcessesForLcaAnalysis).toHaveBeenLastCalledWith(
+        expect.objectContaining({ current: 2 }),
+        'en',
+        'public_plus_owner_draft',
+        '',
+      ),
+    );
+    expect(
+      screen
+        .getAllByRole('checkbox')
+        .every((checkbox) => checkbox.getAttribute('data-state') === 'unchecked'),
+    ).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Classification' }));
+    await user.click(await screen.findByRole('button', { name: 'Agriculture' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() =>
+      expect(mocks.listProcessesForLcaAnalysis).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          current: 1,
+          classification: [{ scope: 'classification', code: 'A', path: ['A'] }],
+        }),
+        'en',
+        'public_plus_owner_draft',
+        '',
+      ),
+    );
+    await user.click(screen.getByRole('combobox', { name: 'Results per page' }));
+    await user.click(await screen.findByRole('option', { name: /^20$/ }));
+    expect(mocks.listProcessesForLcaAnalysis).toHaveBeenLastCalledWith(
+      expect.objectContaining({ current: 1, pageSize: 20 }),
+      'en',
+      'public_plus_owner_draft',
+      '',
+    );
+    mocks.listProcessesForLcaAnalysis.mockResolvedValue({
+      success: true,
+      data: [sampleProcesses[1]],
+      total: 1,
+    });
+    fireEvent.change(screen.getByPlaceholderText(/Search processes/), {
+      target: { value: 'steel' },
+    });
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('checkbox', { name: /Select Electricity/ }),
+      ).not.toBeInTheDocument(),
+    );
+    await user.click(screen.getByRole('combobox', { name: 'Process' }));
+    expect(screen.queryByRole('option', { name: /Electricity/ })).not.toBeInTheDocument();
+  });
+
+  it.each(['success', 'failure'] as const)(
+    'ignores an older process page %s after a new query',
+    async (outcome) => {
+      const user = userEvent.setup();
+      let resolve!: (value: unknown) => void;
+      let reject!: (reason: unknown) => void;
+      mocks.listProcessesForLcaAnalysis.mockImplementationOnce(
+        () =>
+          new Promise((yes, no) => {
+            resolve = yes;
+            reject = no;
+          }),
+      );
+      wrap();
+      fireEvent.change(screen.getByPlaceholderText(/Search processes/), {
+        target: { value: 'new' },
+      });
+      await screen.findByRole('checkbox', { name: /Select Electricity/ });
+      await act(async () => {
+        if (outcome === 'success') resolve({ success: true, data: [], total: 0 });
+        else reject(new Error('obsolete'));
+      });
+      expect(screen.getByRole('checkbox', { name: /Select Electricity/ })).toBeInTheDocument();
+      expect(screen.queryByText(/Failed to load processes/)).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: /Clear selection/ }));
+    },
+  );
+
+  it('ignores metadata and taxonomy requests after unmount', async () => {
+    let resolve!: (value: unknown) => void;
+    let taxonomy!: (value: unknown) => void;
+    mocks.loadImpactOptions.mockImplementationOnce(
+      () =>
+        new Promise((yes) => {
+          resolve = yes;
+        }),
+    );
+    mocks.loadClassificationTaxonomy.mockImplementationOnce(
+      () =>
+        new Promise((yes) => {
+          taxonomy = yes;
+        }),
+    );
+    const view = wrap();
+    view.unmount();
+    await act(async () => {
+      resolve([]);
+      taxonomy([]);
+    });
+  });
+
+  it.each([
+    ['profile', 'solver', 'success'],
+    ['profile', 'solver', 'failure'],
+    ['profile', 'published', 'success'],
+    ['profile', 'metadata', 'success'],
+    ['profile', 'published-metadata', 'success'],
+    ['compare', 'query', 'failure'],
+    ['grouped', 'query', 'success'],
+    ['grouped', 'query', 'failure'],
+    ['path', 'submit', 'success'],
+    ['path', 'poll', 'success'],
+    ['path', 'result', 'success'],
+    ['path', 'submit', 'failure'],
+  ])(
+    'discards obsolete %s %s %s without restoring results or errors',
+    async (kind, stage, outcome) => {
+      const user = userEvent.setup();
+      let resolve!: (value: any) => void;
+      let reject!: (reason: unknown) => void;
+      const deferred = new Promise((yes, no) => {
+        resolve = yes;
+        reject = no;
+      });
+      mocks.queryLcaResults.mockResolvedValue({ data: { values: [] }, meta: {} });
+      mocks.queryPublishedLciaResults.mockResolvedValue({ data: { values: [] } });
+      mocks.submitLcaContributionPath.mockResolvedValue({ mode: 'queued', job_id: 'job1' });
+      mocks.pollLcaJobUntilTerminal.mockResolvedValue({
+        status: 'completed',
+        result: { result_id: 'r1' },
+      });
+      mocks.getLcaContributionPathResult.mockResolvedValue({ data: sampleContributionPayload });
+      const held =
+        kind === 'path'
+          ? stage === 'submit'
+            ? mocks.submitLcaContributionPath
+            : stage === 'poll'
+              ? mocks.pollLcaJobUntilTerminal
+              : mocks.getLcaContributionPathResult
+          : stage.includes('metadata')
+            ? mocks.getLcaMethodMetaMap
+            : stage === 'published'
+              ? mocks.queryPublishedLciaResults
+              : mocks.queryLcaResults;
+      held.mockReturnValueOnce(deferred);
+      wrap();
+      await screen.findByRole('checkbox', { name: /Select Electricity/ });
+      if (stage.startsWith('published')) {
+        await user.click(screen.getByRole('combobox', { name: 'Data scope' }));
+        await user.click(await screen.findByRole('option', { name: /Open data/ }));
+        await screen.findByRole('checkbox', { name: /Select Electricity/ });
+      }
+      const tabs: Record<string, RegExp> = {
+        profile: /Process profile/,
+        compare: /Impact comparison/,
+        grouped: /Grouped results/,
+        path: /Contribution path/,
+      };
+      const buttons: Record<string, RegExp> = {
+        profile: /Load LCIA profile/,
+        compare: /^Run analysis$/,
+        grouped: /Run grouped analysis/,
+        path: /Run contribution path analysis/,
+      };
+      await user.click(screen.getByRole('tab', { name: tabs[kind] }));
+      await user.click(screen.getByRole('button', { name: buttons[kind] }));
+      await waitFor(() => expect(held).toHaveBeenCalled());
+      fireEvent.change(screen.getByPlaceholderText(/Search processes/), {
+        target: { value: 'changed' },
+      });
+      await act(async () => {
+        if (outcome === 'failure') reject(new Error('obsolete error'));
+        else
+          resolve(
+            stage.includes('metadata')
+              ? new Map()
+              : kind === 'path'
+                ? stage === 'submit'
+                  ? { mode: 'cache_hit', result_id: 'r1' }
+                  : stage === 'poll'
+                    ? { status: 'completed', result: { result_id: 'r1' } }
+                    : { data: sampleContributionPayload }
+                : { data: { values: [] }, meta: {} },
+          );
+      });
+      expect(screen.queryByTestId('analysis-query-evidence')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
+      expect(screen.queryByText('obsolete error')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: buttons[kind] })).toBeEnabled();
+    },
+  );
+  it.each(['success', 'failure'] as const)(
+    'keeps a new comparison pending when an obsolete request finishes with %s',
+    async (outcome) => {
+      const user = userEvent.setup();
+      let resolveOld!: (value: unknown) => void;
+      let rejectOld!: (reason: unknown) => void;
+      let resolveNew!: (value: unknown) => void;
+      mockExactQueries('imp-no-unit', 'new-snapshot', 'new-result');
+      mocks.queryLcaResults
+        .mockImplementationOnce(
+          () =>
+            new Promise((yes, no) => {
+              resolveOld = yes;
+              rejectOld = no;
+            }),
+        )
+        .mockImplementationOnce(
+          () =>
+            new Promise((yes) => {
+              resolveNew = yes;
+            }),
+        );
+      wrap();
+      await screen.findByRole('checkbox', { name: /Select Electricity/ });
+      await user.click(screen.getByRole('tab', { name: /Impact comparison/ }));
+      await user.click(screen.getByRole('button', { name: /^Run analysis$/ }));
+      await user.click(screen.getByRole('combobox', { name: 'Impact category' }));
+      await user.click(await screen.findByRole('option', { name: /No Unit Impact/ }));
+      await user.click(screen.getByRole('button', { name: /^Run analysis$/ }));
+      await act(async () => {
+        if (outcome === 'success') resolveOld({ data: { values: { p1: 999 } }, meta: {} });
+        else rejectOld(new Error('obsolete failure'));
+      });
+      expect(screen.getByRole('button', { name: /^Run analysis$/ })).toBeDisabled();
+      expect(screen.queryByText('obsolete failure')).not.toBeInTheDocument();
+      await act(async () => {
+        resolveNew(exactImpactResponse('p1', 12, 'imp-no-unit', 'new-snapshot', 'new-result'));
+      });
+      expect(screen.getByRole('button', { name: /^Run analysis$/ })).toBeEnabled();
+      expect(screen.getByTestId('analysis-query-evidence')).toHaveTextContent('new-snapshot');
+      expect(screen.getByTestId('analysis-query-evidence')).toHaveTextContent('new-result');
+      expect(screen.getByTestId('analysis-query-evidence')).toHaveTextContent('No Unit Impact');
+    },
+  );
+  it('clears a completed comparison before rerunning and never retains it after a rejected source', async () => {
+    const user = userEvent.setup();
+    mockExactQueries();
+    wrap();
+    await screen.findByRole('checkbox', { name: /Select Electricity/ });
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/ }));
+    await user.click(screen.getByRole('button', { name: /^Run analysis$/ }));
+    await screen.findByTestId('mock-bar-chart');
+    mocks.queryLcaResults.mockResolvedValueOnce({
+      ...exactImpactResponse('p1'),
+      source: 'fallback_solve_one',
+    });
+    await user.click(screen.getByRole('button', { name: /^Run analysis$/ }));
+    await screen.findByText(/Failed to run impact analysis/);
+    expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('analysis-query-evidence')).not.toBeInTheDocument();
+  });
+  it.each(['compare', 'grouped'] as const)(
+    'rejects a completed helper response if the %s UI changed before delivery',
+    async (kind) => {
+      const user = userEvent.setup();
+      let finish!: (value: any) => void;
+      const spy = vi.spyOn(exactQueries, 'queryExactImpactValues').mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      );
+      try {
+        wrap();
+        await screen.findByRole('checkbox', { name: /Select Electricity/ });
+        await user.click(
+          screen.getByRole('tab', {
+            name: kind === 'compare' ? /Impact comparison/ : /Grouped results/,
+          }),
+        );
+        await user.click(
+          screen.getByRole('button', {
+            name: kind === 'compare' ? /^Run analysis$/ : /Run grouped analysis/,
+          }),
+        );
+        fireEvent.change(screen.getByPlaceholderText(/Search processes/), {
+          target: { value: 'new inputs' },
+        });
+        await act(async () =>
+          finish({
+            values: { p1: 999, p2: 999 },
+            unit: 'kg',
+            meta: { snapshotId: 'old', resultId: 'old', source: 'all_unit', computedAt: 'old' },
+          }),
+        );
+        expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('analysis-query-evidence')).not.toBeInTheDocument();
+      } finally {
+        spy.mockRestore();
+      }
+    },
+  );
+});

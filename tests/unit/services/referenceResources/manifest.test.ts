@@ -86,7 +86,7 @@ describe('reference resource manifest and resolver', () => {
   });
 
   it('does not report a native reference-resource resolution as fallback', () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     reportReferenceResourceResolution(resolveReferenceResource('cpc', 'en'));
 
@@ -156,7 +156,7 @@ describe('reference resource manifest and resolver', () => {
         resource.runtimeAssets.en!.fileName.replace(/\.min\.json\.gz$/u, ''),
       );
 
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       reportReferenceResourceResolution(resolution);
       reportReferenceResourceResolution(resolution);
       expect(consoleWarnSpy).toHaveBeenCalledTimes(1);

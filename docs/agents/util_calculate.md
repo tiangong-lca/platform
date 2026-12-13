@@ -21,9 +21,9 @@ checkPaths:
   - src/services/lciaMethods/**
   - src/components/LcaTaskCenter/**
   - src/pages/Processes/Analysis/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
-lastReviewedNote: 'Platform #1645: Reviewed validation after result planning and flag-only review refresh; matrix solving, allocation, result membership and calculation outputs remain unchanged.'
+lastReviewedAt: 2026-12-13
+lastReviewedCommit: 6d358b4a8e86529084eb7adc0b74f7057b156634
+lastReviewedNote: 'Platform #1637: reviewed calculation utility boundaries and decoupled LCA/model/process service modules consumed by the rewritten SPA; calculation formulas and allocation semantics remain unchanged. Platform #1637 follow-up reviewed guarded graph persistence and independent layout updates.'
 ---
 
 # Lifecycle Model Calculation Reference
@@ -74,6 +74,8 @@ lastReviewedNote: 'Platform #1645: Reviewed validation after result planning and
 On editor load, `viewCompatibility.ts` restores a missing reference-node target from the unique canonical instance multiplier and the exact referenced Process revision's reference exchange quantity (`target = multiplier × reference quantity`). It preserves explicit targets, performs no persistence, and leaves missing, ambiguous, non-positive or non-finite evidence for the existing calculation validation to reject. Calculation failures provide cancel/close back to retained edits; `INVALID_TARGET_AMOUNT` also opens the target-quantity editor without retrying the save.
 
 Failures throw `CalculationError` (typed `code` plus locatable `issues`) or `CalculationCancelledError`; the save shell maps them to mutation results. Failures never mutate saved results.
+
+For an existing Model, the editor loads the exact guarded bundle revision. `modelGraphPersistence.ts` compares the stored graph, the initial display graph and the current edit. It restores untouched hydrated values before deciding whether an edit changes scientific inputs. Object key order is immaterial and array order is preserved. A geometry-only update uses the guarded layout path with the existing standard JSON, metadata and result membership, and no Process mutations or solver call. A missing baseline, an unknown save outcome or a revision conflict cannot be treated as a verified layout-only update.
 
 ## Pipeline Summary
 

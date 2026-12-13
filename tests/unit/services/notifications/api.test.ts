@@ -1,11 +1,11 @@
 import { FunctionRegion } from '@supabase/supabase-js';
 
-const mockAuthGetSession = jest.fn();
-const mockFunctionsInvoke = jest.fn();
-const mockRpc = jest.fn();
-const mockResolveFunctionInvokeError = jest.fn();
+const mockAuthGetSession = vi.fn();
+const mockFunctionsInvoke = vi.fn();
+const mockRpc = vi.fn();
+const mockResolveFunctionInvokeError = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     auth: {
@@ -18,7 +18,7 @@ jest.mock('@/services/supabase', () => ({
   },
 }));
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   __esModule: true,
   resolveFunctionInvokeError: (...args: any[]) => mockResolveFunctionInvokeError.apply(null, args),
 }));
@@ -27,7 +27,7 @@ import * as notificationsApi from '@/services/notifications/api';
 
 describe('Notifications API service (src/services/notifications/api.ts)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockAuthGetSession.mockResolvedValue({
       data: {
         session: {
@@ -45,6 +45,31 @@ describe('Notifications API service (src/services/notifications/api.ts)', () => 
   });
 
   describe('upsertValidationIssueNotification', () => {
+    it('rejects sender changes and missing command acknowledgements', async () => {
+      const request = {
+        recipientUserId: 'owner-1',
+        ref: { '@type': 'source data set', '@refObjectId': 'source-1', '@version': '01.00.000' },
+        issues: [],
+      };
+      expect(
+        (
+          await notificationsApi.upsertValidationIssueNotification({
+            ...request,
+            expectedSenderUserId: 'other',
+          })
+        ).success,
+      ).toBe(false);
+      expect(mockFunctionsInvoke).not.toHaveBeenCalled();
+      mockFunctionsInvoke.mockResolvedValueOnce({ data: null, error: null });
+      expect(
+        (
+          await notificationsApi.upsertValidationIssueNotification({
+            ...request,
+            expectedSenderUserId: 'sender-user-id',
+          })
+        ).success,
+      ).toBe(false);
+    });
     it('returns failure when the sender session is unavailable', async () => {
       mockAuthGetSession.mockResolvedValueOnce({
         data: {

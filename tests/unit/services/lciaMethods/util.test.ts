@@ -1,9 +1,10 @@
+import type { Mock } from 'vitest';
 /**
  * Tests for LCIA Methods utility functions
  * Path: src/services/lciaMethods/util.ts
  */
 
-const mockGetLangJson = jest.fn((value: any) => {
+const mockGetLangJson = vi.fn((value: any) => {
   if (Array.isArray(value)) {
     return (
       value.find((item: any) => item?.['@xml:lang'] === 'en')?.['#text'] ?? value[0]?.['#text']
@@ -15,12 +16,12 @@ const mockGetLangJson = jest.fn((value: any) => {
   return value ?? '';
 });
 
-jest.mock('@/services/general/util', () => {
-  const actual: any = jest.requireActual('@/services/general/util');
+vi.mock('@/services/general/util', async () => {
+  const actual: any = await vi.importActual('@/services/general/util');
   return {
     __esModule: true,
     ...actual,
-    getLangJson: (...args: any[]) => mockGetLangJson.apply(null, args),
+    getLangJson: (...args: any[]) => mockGetLangJson(args[0]),
   };
 });
 
@@ -267,17 +268,17 @@ const createLocalStorageMock = () => {
   let store: Record<string, string> = {};
 
   return {
-    getItem: jest.fn((key: string) => store[key] || null),
-    setItem: jest.fn((key: string, value: string) => {
+    getItem: vi.fn((key: string) => store[key] || null),
+    setItem: vi.fn((key: string, value: string) => {
       store[key] = value.toString();
     }),
-    removeItem: jest.fn((key: string) => {
+    removeItem: vi.fn((key: string) => {
       delete store[key];
     }),
-    clear: jest.fn(() => {
+    clear: vi.fn(() => {
       store = {};
     }),
-    key: jest.fn((index: number) => {
+    key: vi.fn((index: number) => {
       const keys = Object.keys(store);
       return keys[index] || null;
     }),
@@ -321,7 +322,7 @@ describe('LCIA Methods Utility Functions', () => {
     // Mock IndexedDB
     mockDB = new MockIDBDatabase();
     const mockIndexedDB = {
-      open: jest.fn(() => {
+      open: vi.fn(() => {
         const request = new MockIDBRequest();
         (request as any).onupgradeneeded = null;
         setTimeout(() => {
@@ -360,8 +361,8 @@ describe('LCIA Methods Utility Functions', () => {
       constructor(underlyingSource?: any) {
         if (underlyingSource?.start) {
           const controller = {
-            enqueue: jest.fn(),
-            close: jest.fn(),
+            enqueue: vi.fn(),
+            close: vi.fn(),
           };
           underlyingSource.start(controller);
         }
@@ -393,7 +394,7 @@ describe('LCIA Methods Utility Functions', () => {
       }
     } as any;
 
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockGetLangJson.mockReset();
     mockGetLangJson.mockImplementation((value: any) => {
       if (Array.isArray(value)) {
@@ -446,7 +447,7 @@ describe('LCIA Methods Utility Functions', () => {
 
     it('should return null when IndexedDB fails', async () => {
       const originalOpen = global.indexedDB.open;
-      (global.indexedDB.open as any) = jest.fn(() => {
+      (global.indexedDB.open as any) = vi.fn(() => {
         const request = new MockIDBRequest();
         setTimeout(() => request.fail(new Error('DB Error')), 0);
         return request;
@@ -469,9 +470,9 @@ describe('LCIA Methods Utility Functions', () => {
         bytes.byteOffset + bytes.byteLength,
       ) as ArrayBuffer;
       Object.defineProperty(globalThis, 'crypto', { configurable: true, value: webcrypto });
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        arrayBuffer: jest.fn().mockResolvedValue(arrayBuffer),
+        arrayBuffer: vi.fn().mockResolvedValue(arrayBuffer),
       });
 
       const entry = await getVerifiedDecompressedMethodEntry<any>('list.json');
@@ -484,7 +485,7 @@ describe('LCIA Methods Utility Functions', () => {
     it('evicts a corrupt digest and fails closed after one failed refresh', async () => {
       setCachedMethod('list.json', { files: [] });
       mockDB._getStore()._getData().get('list.json').sha256 = '0'.repeat(64);
-      global.fetch = jest.fn().mockResolvedValue({ ok: false });
+      global.fetch = vi.fn().mockResolvedValue({ ok: false });
 
       await expect(getVerifiedDecompressedMethodEntry('list.json')).resolves.toBeNull();
       expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -495,9 +496,9 @@ describe('LCIA Methods Utility Functions', () => {
       const mockFilename = 'test-method_01.00.000.json.gz';
       const mockDecompressedData = { id: 'test-method', name: 'Test Method' };
 
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        arrayBuffer: jest.fn().mockResolvedValue(new Uint8Array([1, 2, 3]).buffer),
+        arrayBuffer: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3]).buffer),
       });
 
       // Mock Response.text() to return decompressed data
@@ -520,9 +521,9 @@ describe('LCIA Methods Utility Functions', () => {
       const mockFilename = 'list.json';
       const mockData = { methods: ['method1', 'method2'] };
 
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        text: jest.fn().mockResolvedValue(JSON.stringify(mockData)),
+        text: vi.fn().mockResolvedValue(JSON.stringify(mockData)),
       });
 
       const result = await cacheAndDecompressMethod(mockFilename);
@@ -534,7 +535,7 @@ describe('LCIA Methods Utility Functions', () => {
     it('should return false when fetch fails', async () => {
       const mockFilename = 'test-method.json.gz';
 
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 404,
       });
@@ -547,9 +548,9 @@ describe('LCIA Methods Utility Functions', () => {
     it('should return false when decompression fails', async () => {
       const mockFilename = 'corrupt-method.json.gz';
 
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        arrayBuffer: jest.fn().mockResolvedValue(new Uint8Array([1, 2, 3]).buffer),
+        arrayBuffer: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3]).buffer),
       });
 
       // Mock Response to throw error
@@ -569,9 +570,9 @@ describe('LCIA Methods Utility Functions', () => {
     it('should return false when storing the decompressed file in IndexedDB fails', async () => {
       mockDB._getStore().setPutShouldFail(true);
 
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        text: jest.fn().mockResolvedValue(JSON.stringify({ id: 'list' })),
+        text: vi.fn().mockResolvedValue(JSON.stringify({ id: 'list' })),
       });
 
       const result = await cacheAndDecompressMethod('list.json');
@@ -584,9 +585,9 @@ describe('LCIA Methods Utility Functions', () => {
       const originalDecompressionStream = (global as any).DecompressionStream;
 
       (global as any).DecompressionStream = undefined;
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        arrayBuffer: jest.fn().mockResolvedValue(new Uint8Array([1, 2, 3]).buffer),
+        arrayBuffer: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3]).buffer),
       });
 
       try {
@@ -604,9 +605,9 @@ describe('LCIA Methods Utility Functions', () => {
         bytes.byteOffset + bytes.byteLength,
       ) as ArrayBuffer;
       Object.defineProperty(globalThis, 'crypto', { configurable: true, value: webcrypto });
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        arrayBuffer: jest.fn().mockResolvedValue(arrayBuffer),
+        arrayBuffer: vi.fn().mockResolvedValue(arrayBuffer),
       });
       const originalDecompressionStream = globalThis.DecompressionStream;
       (globalThis as any).DecompressionStream = undefined;
@@ -623,9 +624,9 @@ describe('LCIA Methods Utility Functions', () => {
         bytes.byteOffset + bytes.byteLength,
       ) as ArrayBuffer;
       Object.defineProperty(globalThis, 'crypto', { configurable: true, value: webcrypto });
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        arrayBuffer: jest.fn().mockResolvedValue(arrayBuffer),
+        arrayBuffer: vi.fn().mockResolvedValue(arrayBuffer),
       });
 
       await expect(cacheAndDecompressMethod('flow_factors.json.gz')).resolves.toBe(true);
@@ -639,7 +640,7 @@ describe('LCIA Methods Utility Functions', () => {
       setCachedMethod('list.json', { files: [] });
       mockDB._getStore()._getData().get('list.json').sha256 = '0'.repeat(64);
       let openCount = 0;
-      (global.indexedDB.open as any) = jest.fn(() => {
+      (global.indexedDB.open as any) = vi.fn(() => {
         const request = new MockIDBRequest();
         openCount += 1;
         setTimeout(() => {
@@ -660,15 +661,15 @@ describe('LCIA Methods Utility Functions', () => {
         bytes.byteOffset + bytes.byteLength,
       ) as ArrayBuffer;
       Object.defineProperty(globalThis, 'crypto', { configurable: true, value: webcrypto });
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        arrayBuffer: jest.fn().mockResolvedValue(arrayBuffer),
+        arrayBuffer: vi.fn().mockResolvedValue(arrayBuffer),
       });
       const store = mockDB._getStore();
       const originalPut = store.put.bind(store);
-      jest
-        .spyOn(store, 'put')
-        .mockImplementation((value: any) => originalPut({ ...value, sha256: '0'.repeat(64) }));
+      vi.spyOn(store, 'put').mockImplementation((value: any) =>
+        originalPut({ ...value, sha256: '0'.repeat(64) }),
+      );
 
       await expect(getVerifiedDecompressedMethodEntry('list.json')).resolves.toBeNull();
       expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -681,12 +682,12 @@ describe('LCIA Methods Utility Functions', () => {
         bytes.byteOffset + bytes.byteLength,
       ) as ArrayBuffer;
       Object.defineProperty(globalThis, 'crypto', { configurable: true, value: webcrypto });
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        arrayBuffer: jest.fn().mockResolvedValue(arrayBuffer),
+        arrayBuffer: vi.fn().mockResolvedValue(arrayBuffer),
       });
-      const stringifySpy = jest.spyOn(JSON, 'stringify');
-      const openSpy = global.indexedDB.open as jest.Mock;
+      const stringifySpy = vi.spyOn(JSON, 'stringify');
+      const openSpy = global.indexedDB.open as Mock;
 
       try {
         const [first, second, third] = await Promise.all([
@@ -884,7 +885,7 @@ describe('LCIA Methods Utility Functions', () => {
     });
 
     it('should warn and keep zero indexedDB size when database initialization throws', async () => {
-      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const originalOpen = global.indexedDB.open;
 
       localStorageMock._store['lcia_methods_cache_manifest'] = JSON.stringify({
@@ -894,7 +895,7 @@ describe('LCIA Methods Utility Functions', () => {
         decompressed: true,
       });
 
-      (global.indexedDB.open as any) = jest.fn(() => {
+      (global.indexedDB.open as any) = vi.fn(() => {
         throw new Error('indexeddb init failed');
       });
 
@@ -1020,7 +1021,7 @@ describe('LCIA Methods Utility Functions', () => {
 
     it('should return empty array when indexedDB open fails', async () => {
       const originalOpen = global.indexedDB.open;
-      (global.indexedDB.open as any) = jest.fn(() => {
+      (global.indexedDB.open as any) = vi.fn(() => {
         const request = new MockIDBRequest();
         setTimeout(() => request.fail(new Error('open failed')), 0);
         return request;
@@ -1043,7 +1044,7 @@ describe('LCIA Methods Utility Functions', () => {
 
   describe('getReferenceQuantityFromMethod', () => {
     it('should return early when lcia results are undefined', async () => {
-      global.fetch = jest.fn();
+      global.fetch = vi.fn();
 
       const result = await getReferenceQuantityFromMethod(undefined);
 
@@ -1072,7 +1073,7 @@ describe('LCIA Methods Utility Functions', () => {
           },
         },
       ];
-      global.fetch = jest.fn();
+      global.fetch = vi.fn();
 
       await getReferenceQuantityFromMethod(lciaResults);
 
@@ -1112,9 +1113,9 @@ describe('LCIA Methods Utility Functions', () => {
       });
       delete mockDB._getStore()._getData().get('list.json').sha256;
 
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        text: jest.fn().mockResolvedValue(
+        text: vi.fn().mockResolvedValue(
           JSON.stringify({
             files: [
               {
@@ -1147,7 +1148,7 @@ describe('LCIA Methods Utility Functions', () => {
       setCachedMethod('list.json', {
         files: [{ id: 'method-1' }],
       });
-      global.fetch = jest.fn().mockResolvedValue({ ok: false });
+      global.fetch = vi.fn().mockResolvedValue({ ok: false });
 
       const lciaResults: any[] = [
         {
@@ -1164,7 +1165,7 @@ describe('LCIA Methods Utility Functions', () => {
     });
 
     it('should swallow enrichment errors and log a warning', async () => {
-      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
       setCachedMethod('list.json', {
         files: [
@@ -1324,7 +1325,7 @@ describe('LCIA Methods Utility Functions', () => {
     });
 
     it('should return undefined when list.json is unavailable and refresh fails', async () => {
-      global.fetch = jest.fn().mockResolvedValue({ ok: false });
+      global.fetch = vi.fn().mockResolvedValue({ ok: false });
 
       const result = await LCIAResultCalculation([
         {
@@ -1351,7 +1352,7 @@ describe('LCIA Methods Utility Functions', () => {
           },
         ],
       });
-      global.fetch = jest.fn().mockResolvedValue({ ok: false });
+      global.fetch = vi.fn().mockResolvedValue({ ok: false });
 
       const result = await LCIAResultCalculation([
         {
@@ -1373,9 +1374,9 @@ describe('LCIA Methods Utility Functions', () => {
         'flow-1:OUTPUT': { '@version': '01.00.000', factor: [{ key: 'method-1', value: '1' }] },
       });
 
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        text: jest.fn().mockResolvedValue(
+        text: vi.fn().mockResolvedValue(
           JSON.stringify({
             files: [
               {
@@ -1419,9 +1420,9 @@ describe('LCIA Methods Utility Functions', () => {
         ],
       });
 
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        arrayBuffer: jest.fn().mockResolvedValue(new Uint8Array([1, 2, 3]).buffer),
+        arrayBuffer: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3]).buffer),
       });
       global.Response = class MockResponseForFlowFactors {
         // eslint-disable-next-line @typescript-eslint/no-useless-constructor, @typescript-eslint/no-unused-vars
@@ -1481,7 +1482,7 @@ describe('LCIA Methods Utility Functions', () => {
     });
 
     it('returns undefined when LCIA aggregation hits an unexpected processing error', async () => {
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       setCachedMethod('list.json', {
         files: {

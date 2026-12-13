@@ -56,4 +56,30 @@ describe('submitted dataset search', () => {
     expect(result.current.submittedRef.current).toBe(reference);
     expect(result.current.submitted).toBe(reference);
   });
+  it('retains independent draft modes and submitted queries for picker scope tabs', () => {
+    const { result, rerender } = renderHook(
+      ({ scope }) => useSubmittedDatasetSearch('normal', scope),
+      { initialProps: { scope: 'tg' } },
+    );
+    const initial = result.current.submitted;
+    rerender({ scope: 'tg' });
+    expect(result.current.submitted).toBe(initial);
+    act(() => result.current.setDraftMode('smart'));
+    act(() => result.current.submitSearch('open data query'));
+    const openData = result.current.submitted;
+    rerender({ scope: 'co' });
+    expect(result.current.draftMode).toBe('normal');
+    expect(result.current.submitted.keyword).toBe('');
+    act(() => result.current.setDraftMode('reference'));
+    expect(result.current.submitted).toBe(initial);
+    act(() => expect(result.current.submitSearch('')).toBe(false));
+    act(() => result.current.submitSearch('d1380000-0000-4000-8000-000000000001'));
+    rerender({ scope: 'tg' });
+    expect(result.current.draftMode).toBe('smart');
+    expect(result.current.submitted).toBe(openData);
+    expect(result.current.submittedRef.current).toBe(openData);
+    rerender({ scope: 'co' });
+    expect(result.current.draftMode).toBe('reference');
+    expect(result.current.submitted.keyword).toBe('d1380000-0000-4000-8000-000000000001');
+  });
 });

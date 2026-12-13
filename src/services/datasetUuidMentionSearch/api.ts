@@ -69,7 +69,7 @@ async function getDatasetUuidMentionTeamFilter(
   teamId?: string | null,
 ): Promise<string | null> {
   if (dataSource === 'te') {
-    const { getTeamIdByUserId } = require('../general/api') as typeof import('../general/api');
+    const { getTeamIdByUserId } = await import('../general/api');
     return (await getTeamIdByUserId()) ?? null;
   }
   if (dataSource === 'tg' || dataSource === 'co' || dataSource === 'ex') {
@@ -120,7 +120,7 @@ export async function searchDatasetJsonUuidMentions({
     return { data: [], success: true };
   }
 
-  const { supabase } = require('@/services/supabase') as typeof import('@/services/supabase');
+  const { supabase } = await import('@/services/supabase');
   const session = await supabase.auth.getSession();
   if (!session.data.session) {
     return { data: [], success: false, error: 'not_authenticated' };
@@ -180,7 +180,7 @@ export async function searchDatasetJsonUuidMentionPage({
   if (!normalizedUuid || sourceEntityKinds.length === 0) {
     return emptyPage;
   }
-  const { supabase } = require('@/services/supabase') as typeof import('@/services/supabase');
+  const { supabase } = await import('@/services/supabase');
   const session = await supabase.auth.getSession();
   if (!session.data.session) {
     return { ...emptyPage, success: false, error: 'not_authenticated' };
