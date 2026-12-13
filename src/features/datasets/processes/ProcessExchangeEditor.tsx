@@ -66,7 +66,11 @@ import {
   UNCERTAINTY_DISTRIBUTION_OPTIONS,
   type LocalizedOption,
 } from '../shared/datasetOptions';
-import { SourcePickerDialog } from '../sources/SourcePickerDialog';
+import {
+  ProcessSourceReferencesField,
+  ProcessSourceReferencesView,
+  updateExchangeSources,
+} from './ProcessSourceReferencesField';
 import {
   DATA_SOURCE_TYPE_OPTIONS,
   EXCHANGE_DIRECTION_OPTIONS,
@@ -882,32 +886,14 @@ export function ProcessExchangeEditor({
                 )}
               </div>
 
-              <ReferencePickerField
+              <ProcessSourceReferencesField
+                value={draftSources}
                 label={intl.formatMessage({
                   id: 'pages.process.view.exchange.referenceToDataSource',
                   defaultMessage: 'Data source(s)',
                 })}
-                value={draftSources[0]}
-                onChange={(next) =>
-                  setDraft({
-                    ...draft,
-                    referencesToDataSource: {
-                      referenceToDataSource: next ? [next as ReferenceItem] : [],
-                    },
-                  })
-                }
-                onUpdateLatest={async () => {
-                  const updated = await refreshReferenceToLatest('sources', draftSources[0]);
-                  if (updated) {
-                    setDraft({
-                      ...draft,
-                      referencesToDataSource: { referenceToDataSource: [updated as ReferenceItem] },
-                    });
-                  }
-                }}
-                renderPicker={({ open, onClose, onSelect }) => (
-                  <SourcePickerDialog open={open} onClose={onClose} onSelect={onSelect} />
-                )}
+                disabled={disabled}
+                onChange={(next) => setDraft((current) => updateExchangeSources(current, next))}
               />
 
               <MultiLangField
@@ -1202,6 +1188,21 @@ export function ProcessExchangeViewTable({
                   defaultMessage: 'Location',
                 })}
                 value={normalizeExchangeLocationCode(inspected.location) || '-'}
+              />
+              <ViewFieldRow
+                label={intl.formatMessage({
+                  id: 'pages.process.view.exchange.referenceToDataSource',
+                  defaultMessage: 'Data source(s)',
+                })}
+                value={
+                  <ProcessSourceReferencesView
+                    value={
+                      jsonToList(
+                        inspected.referencesToDataSource?.referenceToDataSource,
+                      ) as TidasReferenceValue[]
+                    }
+                  />
+                }
               />
               <ViewFieldRow
                 label={intl.formatMessage({

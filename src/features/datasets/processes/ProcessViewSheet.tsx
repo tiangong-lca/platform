@@ -39,6 +39,8 @@ import {
 } from './processPresentation';
 import { formClassToTaxonomySelection } from '../shared/datasetOptions';
 import { ProcessExchangeViewTable } from './ProcessExchangeEditor';
+import { ProcessSourceReferencesView } from './ProcessSourceReferencesField';
+import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import { ProcessLciaResultsTab } from './ProcessLciaResultsTab';
 import {
   ProcessComplianceViewSection,
@@ -383,6 +385,19 @@ export function ProcessViewSheet({
                   defaultMessage: 'Data cut-off and completeness principles',
                 }),
                 value: getLangText(ds.dataCutOffAndCompletenessPrinciples, lang),
+                span: 'full',
+              },
+              {
+                key: 'dataSources',
+                label: intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.referenceToDataSource',
+                  defaultMessage: 'Data source(s) used for this data set',
+                }),
+                value: (
+                  <ProcessSourceReferencesView
+                    value={jsonToList(ds.referenceToDataSource) as TidasReferenceValue[]}
+                  />
+                ),
                 span: 'full',
               },
               {

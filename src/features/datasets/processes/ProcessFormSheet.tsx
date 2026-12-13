@@ -62,7 +62,6 @@ import {
 import type { DatasetFormOpenState } from '../shared/DatasetListWorkbench';
 import {
   formClassToTaxonomySelection,
-  refreshReferenceToLatest,
   taxonomySelectionToFormClass,
   type LocalizedOption,
 } from '../shared/datasetOptions';
@@ -70,6 +69,7 @@ import { useDatasetFormController, type DefaultRefSeed } from '../shared/useData
 import { SourcePickerDialog } from '../sources/SourcePickerDialog';
 import { ProcessReferenceValue, useProcessReferences } from './processPresentation';
 import { ProcessExchangeEditor } from './ProcessExchangeEditor';
+import { ProcessSourceReferencesField } from './ProcessSourceReferencesField';
 import { ProcessLciaResultsTab } from './ProcessLciaResultsTab';
 import {
   ProcessComplianceFormSection,
@@ -896,12 +896,13 @@ export function ProcessFormSheet({
               ],
               ds.referenceToDataHandlingPrinciples,
             )}
-            <ReferencePickerField
+            <ProcessSourceReferencesField
+              value={dataSourcesList}
               label={intl.formatMessage({
                 id: 'pages.process.view.modellingAndValidation.referenceToDataSource',
                 defaultMessage: 'Data source(s) used for this data set',
               })}
-              value={dataSourcesList[0]}
+              disabled={ctrl.saving || ctrl.checking || ctrl.submittingReview}
               onChange={(next) =>
                 ctrl.updateField(
                   [
@@ -909,25 +910,9 @@ export function ProcessFormSheet({
                     'dataSourcesTreatmentAndRepresentativeness',
                     'referenceToDataSource',
                   ],
-                  next ? [next] : [],
+                  next,
                 )
               }
-              onUpdateLatest={async () => {
-                const updated = await refreshReferenceToLatest('sources', dataSourcesList[0]);
-                if (updated) {
-                  ctrl.updateField(
-                    [
-                      'modellingAndValidation',
-                      'dataSourcesTreatmentAndRepresentativeness',
-                      'referenceToDataSource',
-                    ],
-                    [updated],
-                  );
-                }
-              }}
-              renderPicker={({ open, onClose: closePicker, onSelect }) => (
-                <SourcePickerDialog open={open} onClose={closePicker} onSelect={onSelect} />
-              )}
             />
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
               <div className='space-y-1.5'>
