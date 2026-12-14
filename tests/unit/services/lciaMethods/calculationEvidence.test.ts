@@ -22,6 +22,7 @@ import {
   toCanonicalLciaMethodId,
   toLciaArtifactLocatorId,
 } from '@/services/lciaMethods/evidence';
+import { genProcessJsonOrdered } from '@/services/processes/util';
 import { webcrypto } from 'node:crypto';
 
 const manifest = STATIC_LCIA_CACHE_MANIFEST;
@@ -287,6 +288,33 @@ describe('reviewed LCIA calculation and evidence', () => {
     }
     expect(normalizeLcaCalculationEvidence(null)).toBeNull();
     expect(normalizeLcaCalculationEvidence({ schema_version: 'unknown' })).toBeNull();
+  });
+
+  it('calculates from serialized zeros and still rejects a conflicting unparameterized zero', async () => {
+    const run = (referenceToVariable?: string) => {
+      const saved = genProcessJsonOrdered('test-process', {
+        exchanges: {
+          exchange: [exchange({ meanAmount: '4', resultingAmount: '0', referenceToVariable })],
+        },
+      });
+      return calculateStaticLcia({
+        exchanges: saved.processDataSet.exchanges.exchange,
+        listData,
+        factors: {
+          'flow-1:OUTPUT': {
+            '@version': '01.00.000',
+            factor: [{ key: primary.method_id, value: '2' }],
+          },
+        },
+        ...sourceProof,
+      });
+    };
+
+    const scaled = await run('scale');
+    expect(scaled.results[0].meanAmount).toBe('0');
+    const conflict = await run();
+    expect(conflict.results).toEqual([]);
+    expect(conflict.report.failure_reason).toContain('exchange[0].resultingAmount');
   });
 
   it('records a missing variable-dependent effective amount as an invalid quantity', async () => {
