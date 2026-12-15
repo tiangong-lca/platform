@@ -5,9 +5,19 @@ import { getLangText } from '@/services/general/util';
 import { ProcessExchangeTable } from '@/services/processes/data';
 import { ProColumns } from '@ant-design/pro-components';
 import { FormattedMessage } from '@umijs/max';
-import { Tooltip } from 'antd';
+import { Tooltip, Typography } from 'antd';
+import { isValidExchangeAmount } from './amountFields';
 
 export const PROCESS_EXCHANGE_TABLE_SCROLL = { x: 'max-content' };
+
+function renderExchangeAmount(value: string | number) {
+  if (value === '-' || isValidExchangeAmount(value)) return <AlignedNumber value={value} />;
+  return (
+    <Tooltip title={<FormattedMessage id='pages.process.exchange.amountFormat' />}>
+      <Typography.Text type='danger'>{value}</Typography.Text>
+    </Tooltip>
+  );
+}
 
 export function getExchangeColumns(lang: string): ProColumns<ProcessExchangeTable>[] {
   return [
@@ -85,9 +95,7 @@ export function getExchangeColumns(lang: string): ProColumns<ProcessExchangeTabl
       sorter: false,
       search: false,
       width: 140,
-      render: (_, record) => {
-        return <AlignedNumber value={record.meanAmount} />;
-      },
+      render: (_, record) => renderExchangeAmount(record.meanAmount),
     },
     {
       title: (
@@ -101,9 +109,7 @@ export function getExchangeColumns(lang: string): ProColumns<ProcessExchangeTabl
       sorter: false,
       search: false,
       width: 140,
-      render: (_, record) => {
-        return <AlignedNumber value={record.resultingAmount} />;
-      },
+      render: (_, record) => renderExchangeAmount(record.resultingAmount),
     },
     {
       title: (

@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { withExchangePortKeys } from '@/pages/LifeCycleModels/Components/toolbar/utils/exchangePorts';
 import IoPortView from '@/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView';
 import userEvent from '@testing-library/user-event';
 import { act, render, screen, waitFor } from '../../../../../../helpers/testUtils';
@@ -19,7 +20,14 @@ const mockGetLangText = jest.fn((value: any) =>
     : (value?.label ?? value ?? '-'),
 );
 const mockGetUnitData = jest.fn();
-const mockGenProcessExchangeTableData = jest.fn(() => 'table-data');
+const mockGenProcessExchangeTableData = jest.fn((data) =>
+  data.map((row) => ({
+    key: `${row.exchangeDirection}:${row.referenceToFlowDataSet?.['@refObjectId']}`,
+    exchangeDirection: row.exchangeDirection,
+    dataSetInternalID: row['@dataSetInternalID'],
+    referenceToFlowDataSet: 'Flow',
+  })),
+);
 const mockGenProcessFromData = jest.fn();
 const mockGetFolwypeOfDataSetOptions = jest.fn((value: string) => `type:${value}`);
 
@@ -172,7 +180,13 @@ describe('LifeCycleModelIoPortView', () => {
     });
     mockGenProcessFromData.mockReturnValue({
       exchanges: {
-        exchange: [{ '@dataSetInternalID': 'exchange-raw-1' }],
+        exchange: [
+          {
+            '@dataSetInternalID': 'exchange-raw-1',
+            exchangeDirection: 'Input',
+            referenceToFlowDataSet: { '@refObjectId': 'flow-1' },
+          },
+        ],
       },
     });
     mockGetProcessExchange.mockResolvedValue({
@@ -201,6 +215,10 @@ describe('LifeCycleModelIoPortView', () => {
     mockGetUnitData.mockImplementation(async (_type: string, data: any[]) => data);
   });
 
+  it('returns an empty table during the initial request before process details arrive', () => {
+    expect(withExchangePortKeys([], undefined)).toEqual([]);
+  });
+
   it('loads process exchanges and renders lifecycle-specific columns when the drawer is opened', async () => {
     const onDrawerVisible = jest.fn();
 
@@ -209,7 +227,7 @@ describe('LifeCycleModelIoPortView', () => {
         node={
           {
             data: { id: 'process-1', version: '1.0.0' },
-            ports: { items: [{ id: 'port-1' }, { id: 'port-2' }] },
+            ports: { items: [{ id: 'INPUT:flow-1' }, { id: 'OUTPUT:flow-1' }] },
           } as any
         }
         lang='en'
@@ -223,7 +241,7 @@ describe('LifeCycleModelIoPortView', () => {
     await waitFor(() => expect(mockGetProcessExchange).toHaveBeenCalled());
 
     expect(mockGenProcessExchangeTableData).toHaveBeenCalled();
-    expect(mockGetProcessExchange).toHaveBeenCalledWith('table-data', 'Input', {
+    expect(mockGetProcessExchange).toHaveBeenCalledWith(expect.any(Array), 'Input', {
       current: 1,
       pageSize: 10,
     });
@@ -235,9 +253,9 @@ describe('LifeCycleModelIoPortView', () => {
         }),
       ]),
     );
-    expect(screen.getByTestId('selected-keys')).toHaveTextContent('["port-1","port-2"]');
+    expect(screen.getByTestId('selected-keys')).toHaveTextContent('["INPUT:flow-1"]');
     expect(screen.getByTestId('drawer-container')).toHaveTextContent('has-container');
-    expect(screen.getByText('type:product')).toBeInTheDocument();
+    expect(await screen.findByText('type:product')).toBeInTheDocument();
     expect(screen.getByText('10')).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(
@@ -248,6 +266,76 @@ describe('LifeCycleModelIoPortView', () => {
 
     await userEvent.click(screen.getAllByRole('button', { name: /close/i })[0]);
     expect(onDrawerVisible).toHaveBeenCalledWith(false);
+  });
+
+  it('matches the saved exchange in the read-only table when two outputs use the same flow', async () => {
+    const id = 'OUTPUT:exchange-7:same-flow';
+    mockGenProcessFromData.mockReturnValue({
+      exchanges: {
+        exchange: ['7', '3'].map((internalId) => ({
+          '@dataSetInternalID': internalId,
+          exchangeDirection: 'Output',
+          referenceToFlowDataSet: { '@refObjectId': 'same-flow' },
+        })),
+      },
+    });
+    render(
+      <IoPortView
+        node={{
+          data: { id: 'test', version: '1' },
+          ports: { items: [{ id, group: 'groupOutput', data: { exchangeInternalId: '7' } }] },
+        }}
+        lang='en'
+        direction='Output'
+        drawerVisible
+        onDrawerVisible={jest.fn()}
+      />,
+    );
+    await waitFor(() =>
+      expect(mockGetProcessExchange).toHaveBeenCalledWith(
+        [
+          expect.objectContaining({
+            key: id,
+            dataSetInternalID: '7',
+            referenceToFlowDataSet: 'Flow #7',
+          }),
+          expect.objectContaining({ key: 'OUTPUT:exchange-3:same-flow', dataSetInternalID: '3' }),
+        ],
+        'Output',
+        expect.anything(),
+      ),
+    );
+    expect(screen.getByTestId('selected-keys')).toHaveTextContent(JSON.stringify([id]));
+  });
+
+  it('does not show a removed exchange as selected when its sibling is the only remaining row', async () => {
+    mockGenProcessFromData.mockReturnValue({
+      exchanges: {
+        exchange: [
+          {
+            '@dataSetInternalID': '2',
+            exchangeDirection: 'Input',
+            referenceToFlowDataSet: { '@refObjectId': 'flow' },
+          },
+        ],
+      },
+    });
+    render(
+      <IoPortView
+        node={{
+          data: { id: 'test', version: '1' },
+          ports: {
+            items: [{ id: 'INPUT:flow', group: 'groupInput', data: { exchangeInternalId: '1' } }],
+          },
+        }}
+        lang='en'
+        direction='Input'
+        drawerVisible
+        onDrawerVisible={jest.fn()}
+      />,
+    );
+    await waitFor(() => expect(mockGetProcessExchange).toHaveBeenCalled());
+    expect(screen.getByTestId('selected-keys')).toHaveTextContent('[]');
   });
 
   it('does not request process data while the drawer is closed', () => {
@@ -272,7 +360,14 @@ describe('LifeCycleModelIoPortView', () => {
       processId === 'process-a' ? requestA.promise : requestB.promise,
     );
     mockGenProcessFromData.mockImplementation((data: any) => ({
-      exchanges: { exchange: [{ marker: data.marker }] },
+      exchanges: {
+        exchange: [
+          {
+            exchangeDirection: data.marker === 'B' ? 'output' : 'input',
+            referenceToFlowDataSet: { '@refObjectId': `flow-${data.marker}` },
+          },
+        ],
+      },
     }));
 
     const commonProps = {
@@ -361,9 +456,9 @@ describe('LifeCycleModelIoPortView', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalledWith('', ''));
     await waitFor(() => expect(mockGetProcessExchange).toHaveBeenCalled());
 
-    expect(screen.getByTestId('selected-keys')).toHaveTextContent('["","port-2"]');
+    expect(screen.getByTestId('selected-keys')).toHaveTextContent('[]');
+    expect(await screen.findByText('type:')).toBeInTheDocument();
     expect(mockGetFolwypeOfDataSetOptions).toHaveBeenCalledWith('');
-    expect(screen.getByText('type:')).toBeInTheDocument();
     expect(screen.getByText('quantitative-no')).toBeInTheDocument();
   });
 

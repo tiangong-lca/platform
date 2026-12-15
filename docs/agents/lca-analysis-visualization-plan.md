@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
-lastReviewedNote: 'Platform #1645: Reviewed validation/report changes; proposed LCIA analysis surfaces and result-source contracts remain unchanged.'
+lastReviewedAt: 2026-12-15
+lastReviewedCommit: cd4fd4504afaa7f2af1c96730b0fdd22c4fc31e7
+lastReviewedNote: 'Platform #1667 and #1668. The graph editor distinguishes exchanges locally. Analysis result sources and views remain unchanged.'
 ---
 
 # LCA Analysis And Visualization Plan

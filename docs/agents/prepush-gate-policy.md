@@ -46,9 +46,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-14
-lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
-lastReviewedNote: 'Platform #1665. The serializer fix uses the existing full gate and checked push. Release proof requirements stay unchanged.'
+lastReviewedAt: 2026-12-15
+lastReviewedCommit: cd4fd4504afaa7f2af1c96730b0fdd22c4fc31e7
+lastReviewedNote: 'Platform #1667 and #1668. Form and port regression tests use the existing test gate and coverage requirements.'
 ---
 
 # Pre-Push Gate Policy

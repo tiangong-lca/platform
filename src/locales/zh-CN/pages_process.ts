@@ -970,4 +970,5 @@ export default {
   'pages.publishedResults.refreshSelection': '刷新结果',
   'pages.publishedResults.invalidLink': '此结果链接不完整或无效。',
   'pages.publishedResults.openResult': '打开结果链接',
+  'pages.process.exchange.amountFormat': '请按 1234.56 的格式填写，使用小数点并省略千分位分隔符。',
 };

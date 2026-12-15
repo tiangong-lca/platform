@@ -22,11 +22,7 @@ import type {
   LifeCycleModelSelectedPortPayload,
 } from '@/services/lifeCycleModels/data';
 import { getProcessDetail, getProcessExchange } from '@/services/processes/api';
-import type {
-  ProcessDetailResponse,
-  ProcessExchangeData,
-  ProcessExchangeTable,
-} from '@/services/processes/data';
+import type { ProcessDetailResponse, ProcessExchangeTable } from '@/services/processes/data';
 import { genProcessExchangeTableData, genProcessFromData } from '@/services/processes/util';
 import styles from '@/style/custom.less';
 import { CloseOutlined } from '@ant-design/icons';
@@ -35,6 +31,12 @@ import { Button, Drawer, Space, Tooltip } from 'antd';
 import type { FC, Key } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FormattedMessage } from 'umi';
+import {
+  resolveExchangePorts,
+  selectedExchangePortIds,
+  withExchangePortKeys,
+  type ExchangePort,
+} from '../utils/exchangePorts';
 
 export const getFolwypeOfDataSetOptions = (value: string) => {
   const option = [...myFlowTypeOptions, ...flowTypeOptions].find((opt) => opt.value === value);
@@ -58,7 +60,11 @@ const IoPortSelect: FC<Props> = ({
   onDrawerVisible,
 }) => {
   const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([]);
-  const [exchangeDataSource, setExchangeDataSource] = useState<ProcessExchangeData[]>([]);
+  const [exchangePorts, setExchangePorts] = useState<ExchangePort[]>();
+  const exchangeDataSource = useMemo(
+    () => exchangePorts?.map(({ exchange }) => exchange) ?? [],
+    [exchangePorts],
+  );
 
   const [dataLoading, setDataLoading] = useState(false);
   const actionRefSelect = useRef<ActionType>(undefined);
@@ -245,7 +251,8 @@ const IoPortSelect: FC<Props> = ({
     detailRequestEpochRef.current = requestEpoch;
     exchangeRequestEpochRef.current += 1;
     setDataLoading(true);
-    setExchangeDataSource([]);
+    setExchangePorts(undefined);
+    setSelectedRowKeys([]);
 
     void getProcessDetail(requestSnapshot.processId, requestSnapshot.processVersion).then(
       (result: ProcessDetailResponse) => {
@@ -256,39 +263,30 @@ const IoPortSelect: FC<Props> = ({
           return;
         }
 
-        setExchangeDataSource([
-          ...(genProcessFromData(result.data?.json?.processDataSet ?? {})?.exchanges?.exchange ??
-            []),
-        ]);
-        const selectedRowKeys: Key[] = [];
-        processPortItems?.forEach((item) => {
-          const ids = item.id.split(':');
-          if (
-            ids.length === 2 &&
-            ids[0]?.toUpperCase() === requestSnapshot.direction.toUpperCase()
-          ) {
-            selectedRowKeys.push(`${ids[0]?.toUpperCase()}:${ids[1]}`);
-          }
-          if (
-            ids.length === 3 &&
-            ids[0]?.toUpperCase() === requestSnapshot.direction.toUpperCase()
-          ) {
-            selectedRowKeys.push(`${ids[0]?.toUpperCase()}:${ids[2]}`);
-          }
-        });
-        setSelectedRowKeys(selectedRowKeys);
-        actionRefSelect.current?.reload();
-        // setDataLoading(false);
+        if (!result.data?.json?.processDataSet) {
+          setDataLoading(false);
+          return;
+        }
+
+        const ports = resolveExchangePorts(
+          genProcessFromData(result.data.json.processDataSet)?.exchanges?.exchange ?? [],
+          processPortItems,
+        );
+        setExchangePorts(ports);
+        setSelectedRowKeys(selectedExchangePortIds(ports, requestSnapshot.direction));
       },
     );
 
     return () => {
-      if (detailRequestEpochRef.current === requestEpoch) {
-        detailRequestEpochRef.current += 1;
-      }
+      detailRequestEpochRef.current += 1;
       exchangeRequestEpochRef.current += 1;
     };
   }, [direction, drawerVisible, processId, processPortItems, processVersion]);
+
+  // Wait until ProTable has the new request closure before triggering reload.
+  useEffect(() => {
+    if (exchangePorts) actionRefSelect.current?.reload();
+  }, [exchangePorts]);
 
   useEffect(() => {
     if (drawerVisible) {
@@ -332,23 +330,18 @@ const IoPortSelect: FC<Props> = ({
               <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
             </Button>
             <Button
+              disabled={!exchangePorts}
               onClick={() => {
-                const selectedRowData = exchangeDataSource.filter((item) => {
-                  const flowRef = Array.isArray(item?.referenceToFlowDataSet)
-                    ? item?.referenceToFlowDataSet[0]
-                    : item?.referenceToFlowDataSet;
-                  const itemKey =
-                    (item?.exchangeDirection ?? '-').toUpperCase() +
-                    ':' +
-                    (flowRef?.['@refObjectId'] ?? '-');
+                const selected = new Set(selectedRowKeys);
+                const selectedRowData = exchangePorts!
+                  .filter(
+                    ({ id, exchange }) =>
+                      exchange?.exchangeDirection?.toUpperCase() === direction.toUpperCase() &&
+                      selected.has(id),
+                  )
+                  .map(({ exchange, id }) => ({ ...exchange, portId: id }));
 
-                  return (
-                    item?.exchangeDirection?.toUpperCase() === direction.toUpperCase() &&
-                    selectedRowKeys.includes(itemKey)
-                  );
-                });
-
-                onData({ selectedRowData: selectedRowData });
+                onData({ selectedRowData });
                 onDrawerClose();
               }}
               type='primary'
@@ -363,6 +356,7 @@ const IoPortSelect: FC<Props> = ({
             <ProTable<ProcessExchangeTable, ContentLanguageAwareTableParams>
               {...responsiveDataListTableProps}
               scroll={scroll}
+              rowKey='key'
               actionRef={actionRefSelect}
               params={exchangeTableParams}
               loading={dataLoading}
@@ -377,7 +371,10 @@ const IoPortSelect: FC<Props> = ({
 
                 try {
                   const res = await getProcessExchange(
-                    genProcessExchangeTableData(exchangeDataSource, contentLanguage),
+                    withExchangePortKeys(
+                      genProcessExchangeTableData(exchangeDataSource, contentLanguage),
+                      exchangePorts,
+                    ),
                     direction,
                     params,
                   );

@@ -20,6 +20,7 @@ import type {
 import { genProcessFromData, genProcessNameJson } from '@/services/processes/util';
 import type { Graph, Edge as X6Edge, Node as X6Node } from '@antv/x6';
 import { getEdgeLabel, type EdgeLabelText } from './edge';
+import { exchangeFlow, resolveExchangePorts } from './exchangePorts';
 import {
   getPortLabelWithAllocation,
   getPortTextColor,
@@ -336,15 +337,15 @@ export const buildPortSelectionUpdate = ({
     [];
   const nodeWidth = selectedNode.size.width;
   const selectedRows = payload?.selectedRowData ?? [];
+  const portIds = selectedRows.every((row) => row.portId)
+    ? selectedRows.map((row) => row.portId!)
+    : resolveExchangePorts(selectedRows, selectedNode.ports?.items, direction).map(({ id }) => id);
   const baseY = group === 'groupOutput' ? 65 + originalItems.length * 20 : 65;
   const newItems: LifeCycleModelPortItem[] = selectedRows.map(
     (item: ProcessExchangeData, index) => {
-      const refFlow = Array.isArray(item?.referenceToFlowDataSet)
-        ? item?.referenceToFlowDataSet[0]
-        : item?.referenceToFlowDataSet;
+      const refFlow = exchangeFlow(item);
       const textLang = refFlow?.['common:shortDescription'];
       const flowDirection = direction.toUpperCase();
-      const flowUUID = refFlow?.['@refObjectId'] ?? '-';
       const label = getLangText(textLang, lang);
       const labelWithAllocation = getPortLabelWithAllocation(
         label,
@@ -353,7 +354,7 @@ export const buildPortSelectionUpdate = ({
       );
 
       return {
-        id: `${flowDirection}:${flowUUID}`,
+        id: portIds[index],
         args: { x: group === 'groupOutput' ? '100%' : 0, y: baseY + index * 20 },
         attrs: {
           text: {
@@ -366,6 +367,7 @@ export const buildPortSelectionUpdate = ({
         },
         group,
         data: {
+          exchangeInternalId: item?.['@dataSetInternalID'],
           textLang,
           flowId: refFlow?.['@refObjectId'],
           flowVersion: refFlow?.['@version'],
@@ -463,9 +465,7 @@ export const buildProcessNodesFromDetails = ({
     const exchange = (genProcessFromData(data?.json?.processDataSet ?? {})?.exchanges?.exchange ??
       []) as ProcessExchangeData[];
     const refExchange = exchange.find((item) => item?.quantitativeReference === true);
-    const refFlow = Array.isArray(refExchange?.referenceToFlowDataSet)
-      ? refExchange?.referenceToFlowDataSet[0]
-      : refExchange?.referenceToFlowDataSet;
+    const refFlow = exchangeFlow(refExchange);
     const direction = refExchange?.exchangeDirection ?? '';
     const isInput = direction.toUpperCase() === 'INPUT';
     const text = getLangText(refFlow?.['common:shortDescription'], lang);
@@ -492,6 +492,7 @@ export const buildProcessNodesFromDetails = ({
       },
       group: direction.toUpperCase() === 'OUTPUT' ? 'groupOutput' : 'groupInput',
       data: {
+        exchangeInternalId: refExchange?.['@dataSetInternalID'],
         textLang: refFlow?.['common:shortDescription'],
         flowId: refFlow?.['@refObjectId'],
         flowVersion: refFlow?.['@version'],
@@ -572,25 +573,15 @@ export const buildUpdatedNodeReferencePayload = ({
   };
   const exchanges = (genProcessFromData(processDataSet ?? {})?.exchanges?.exchange ??
     []) as ProcessExchangeData[];
+  const exchangesByPort = new Map(
+    resolveExchangePorts(exchanges, node.ports?.items)
+      .filter(({ selected }) => selected)
+      .map(({ id, exchange }) => [id, exchange]),
+  );
   const newItems = (node?.ports?.items ?? []).map((item: LifeCycleModelPortItem) => {
-    const newItem = exchanges.find((exchangeItem: ProcessExchangeData) => {
-      const ids = item?.id?.split(':') ?? [];
-      if (ids.length < 2) {
-        return false;
-      }
-      const flowRef = Array.isArray(exchangeItem?.referenceToFlowDataSet)
-        ? exchangeItem?.referenceToFlowDataSet[0]
-        : exchangeItem?.referenceToFlowDataSet;
-      return (
-        `${(exchangeItem?.exchangeDirection ?? '-').toUpperCase()}:${flowRef?.['@refObjectId'] ?? '-'}` ===
-        `${ids[0].toUpperCase()}:${ids[ids.length - 1]}`
-      );
-    });
-
+    const newItem = exchangesByPort.get(item.id);
     if (newItem) {
-      const newRefFlow = Array.isArray(newItem?.referenceToFlowDataSet)
-        ? newItem?.referenceToFlowDataSet[0]
-        : newItem?.referenceToFlowDataSet;
+      const newRefFlow = exchangeFlow(newItem);
       const newTitle = getLangText(newRefFlow?.['common:shortDescription'], lang) ?? '';
       const newTitleWithAllocation = getPortLabelWithAllocation(
         newTitle,
@@ -612,6 +603,7 @@ export const buildUpdatedNodeReferencePayload = ({
         },
         data: {
           ...item?.data,
+          exchangeInternalId: newItem?.['@dataSetInternalID'],
           textLang: newRefFlow?.['common:shortDescription'],
           flowId: newRefFlow?.['@refObjectId'],
           flowVersion: newRefFlow?.['@version'],

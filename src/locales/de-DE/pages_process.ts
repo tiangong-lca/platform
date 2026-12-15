@@ -973,4 +973,5 @@ export default {
   'pages.publishedResults.refreshSelection': 'Ergebnisse aktualisieren',
   'pages.publishedResults.invalidLink': 'Dieser Ergebnislink ist unvollständig oder ungültig.',
   'pages.publishedResults.openResult': 'Ergebnislink öffnen',
+  'pages.process.exchange.amountFormat': 'Geben Sie die Menge mit Dezimalpunkt und ohne Tausendertrennzeichen ein, z. B. 1234.56.',
 };

@@ -9,18 +9,20 @@ import {
 import { getLangText, getUnitData } from '@/services/general/util';
 import type { LifeCycleModelGraphNode } from '@/services/lifeCycleModels/data';
 import { getProcessDetail, getProcessExchange } from '@/services/processes/api';
-import type {
-  ProcessDetailResponse,
-  ProcessExchangeData,
-  ProcessExchangeTable,
-} from '@/services/processes/data';
+import type { ProcessDetailResponse, ProcessExchangeTable } from '@/services/processes/data';
 import { genProcessExchangeTableData, genProcessFromData } from '@/services/processes/util';
 import { CloseOutlined } from '@ant-design/icons';
 import { ActionType, ProColumns, ProTable } from '@ant-design/pro-components';
 import { Button, Drawer, Space, Tooltip } from 'antd';
-import type { FC, Key } from 'react';
+import type { FC } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FormattedMessage } from 'umi';
+import {
+  resolveExchangePorts,
+  selectedExchangePortIds,
+  withExchangePortKeys,
+  type ExchangePort,
+} from '../utils/exchangePorts';
 import { getFolwypeOfDataSetOptions } from './ioPortSelect';
 
 type Props = {
@@ -32,8 +34,11 @@ type Props = {
 };
 
 const IoPortSelector: FC<Props> = ({ node, lang, direction, drawerVisible, onDrawerVisible }) => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([]);
-  const [exchangeDataSource, setExchangeDataSource] = useState<ProcessExchangeData[]>([]);
+  const [exchangePorts, setExchangePorts] = useState<ExchangePort[]>();
+  const exchangeDataSource = useMemo(
+    () => exchangePorts?.map(({ exchange }) => exchange) ?? [],
+    [exchangePorts],
+  );
 
   const [dataLoading, setDataLoading] = useState(false);
   const actionRefSelect = useRef<ActionType>(undefined);
@@ -207,8 +212,7 @@ const IoPortSelector: FC<Props> = ({ node, lang, direction, drawerVisible, onDra
     detailRequestEpochRef.current = requestEpoch;
     exchangeRequestEpochRef.current += 1;
     setDataLoading(true);
-    setExchangeDataSource([]);
-    setSelectedRowKeys(processPortItems?.map((item) => item?.id ?? '') ?? []);
+    setExchangePorts(undefined);
 
     void getProcessDetail(requestSnapshot.processId, requestSnapshot.processVersion).then(
       (result: ProcessDetailResponse) => {
@@ -219,21 +223,24 @@ const IoPortSelector: FC<Props> = ({ node, lang, direction, drawerVisible, onDra
           return;
         }
 
-        setExchangeDataSource([
-          ...(genProcessFromData(result.data?.json?.processDataSet ?? {})?.exchanges?.exchange ??
-            []),
-        ]);
-        actionRefSelect.current?.reload();
+        const ports = resolveExchangePorts(
+          genProcessFromData(result.data?.json?.processDataSet ?? {})?.exchanges?.exchange ?? [],
+          processPortItems,
+        );
+        setExchangePorts(ports);
       },
     );
 
     return () => {
-      if (detailRequestEpochRef.current === requestEpoch) {
-        detailRequestEpochRef.current += 1;
-      }
+      detailRequestEpochRef.current += 1;
       exchangeRequestEpochRef.current += 1;
     };
   }, [direction, drawerVisible, processId, processPortItems, processVersion]);
+
+  // Wait until ProTable has the new request closure before triggering reload.
+  useEffect(() => {
+    if (exchangePorts) actionRefSelect.current?.reload();
+  }, [exchangePorts]);
 
   useEffect(() => {
     if (drawerVisible) {
@@ -260,6 +267,7 @@ const IoPortSelector: FC<Props> = ({ node, lang, direction, drawerVisible, onDra
         footer={false}
       >
         <ProTable<ProcessExchangeTable, ContentLanguageAwareTableParams>
+          rowKey='key'
           actionRef={actionRefSelect}
           params={exchangeTableParams}
           loading={dataLoading}
@@ -276,7 +284,10 @@ const IoPortSelector: FC<Props> = ({ node, lang, direction, drawerVisible, onDra
 
             try {
               const res = await getProcessExchange(
-                genProcessExchangeTableData(exchangeDataSource, contentLanguage),
+                withExchangePortKeys(
+                  genProcessExchangeTableData(exchangeDataSource, contentLanguage),
+                  exchangePorts,
+                ),
                 direction,
                 params,
               );
@@ -314,7 +325,7 @@ const IoPortSelector: FC<Props> = ({ node, lang, direction, drawerVisible, onDra
           tableAlertOptionRender={false}
           rowSelection={{
             alwaysShowAlert: false,
-            selectedRowKeys: selectedRowKeys,
+            selectedRowKeys: selectedExchangePortIds(exchangePorts ?? [], direction),
           }}
         />
       </Drawer>

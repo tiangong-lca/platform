@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-14
-lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
-lastReviewedNote: 'Platform #1665. Documented the Process save behavior for explicit results and missing variable-dependent amounts.'
+lastReviewedAt: 2026-12-15
+lastReviewedCommit: cd4fd4504afaa7f2af1c96730b0fdd22c4fc31e7
+lastReviewedNote: 'Platform #1667 and #1668. Documented exchange amount entry and graph port identity.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -119,6 +119,8 @@ Rules:
 
 - route and page components orchestrate
 - process exchange creation initializes direction from its input/output entrypoint through ProForm `initialValues`, including reopening after a manual direction change. Exchange create/edit read the current complete form store when synchronizing reference selection and saving, so multilingual names are retained while dynamic `Form.List` fields register.
+- Exchange editors trim whitespace and normalize unambiguous comma grouping only on edited amounts at save. A single comma without a decimal point requires clarification. Invalid stored text remains visible until corrected.
+- Model port selection uses the process exchange internal ID to distinguish repeated flows in the same direction. Existing X6 port IDs remain attached to their edges. Calculation and connection payloads keep the flow UUID.
 - Process allocation authoring uses `src/services/processes/allocation.ts` for object/array round trips and vector checks, `allocationTargets.ts` for exact-revision product verification, and shared exchange editor/batch controls. Generated Model Process results keep their already allocated inventories without adding legacy default shares. Calculation semantics remain in `util_calculate.md`.
 - `src/services/lifeCycleModels/ruleVerification.ts` validates pending Model bundles; `lifeCycleModels/api.ts` owns guarded flag refresh before review submission. [Lifecycle Model author validation](data_audit_instruction.md#lifecycle-model-author-validation) owns current-result, exact-reference and persistence semantics.
 - service modules own app-side data access

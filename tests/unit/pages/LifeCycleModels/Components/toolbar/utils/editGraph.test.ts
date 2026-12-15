@@ -18,6 +18,7 @@ import {
   resolveDeleteSelection,
   withoutEditorLayout,
 } from '@/pages/LifeCycleModels/Components/toolbar/utils/editGraph';
+import { resolveExchangePorts } from '@/pages/LifeCycleModels/Components/toolbar/utils/exchangePorts';
 import { SUPPORTED_CONTENT_LANGUAGES } from '@/services/general/contentLanguageRegistry';
 
 const mockGetLangText = jest.fn();
@@ -537,6 +538,103 @@ describe('toolbar/utils/editGraph', () => {
         }),
       ]),
     );
+  });
+
+  it('keeps the legacy reference port and refreshes both same-flow outputs by exchange ID', () => {
+    const exchanges = ['4', '0'].map((id) => ({
+      '@dataSetInternalID': id,
+      exchangeDirection: 'Output',
+      quantitativeReference: id === '0',
+      referenceToFlowDataSet: { '@refObjectId': 'flow', '@version': '1.0' },
+    }));
+    const existing = [
+      { id: 'OUTPUT:flow', group: 'groupOutput', data: { quantitativeReference: true } },
+      { id: 'INPUT:flow', group: 'groupInput' },
+    ];
+    const selected = resolveExchangePorts(exchanges, existing);
+    expect(selected).toMatchObject([
+      { id: 'OUTPUT:exchange-4:flow', selected: false },
+      { id: 'OUTPUT:flow', selected: true },
+    ]);
+    const update = buildPortSelectionUpdate({
+      selectedNode: { size: { width: 200, height: 80 }, ports: { items: existing } },
+      direction: 'Output',
+      payload: {
+        selectedRowData: selected.map(({ exchange, id }) => ({ ...exchange, portId: id })),
+      },
+      lang: 'en',
+      token,
+      portsTemplate: { groups: {}, items: [] },
+    });
+    expect(update?.ports.items).toMatchObject([
+      { id: 'INPUT:flow' },
+      { id: 'OUTPUT:exchange-4:flow', data: { exchangeInternalId: '4', flowVersion: '1.0' } },
+      { id: 'OUTPUT:flow', data: { exchangeInternalId: '0', quantitativeReference: true } },
+    ]);
+
+    const changed = [...exchanges].reverse().map((exchange, index) => ({
+      ...exchange,
+      allocations: { allocation: { '@allocatedFraction': index === 0 ? '0.6' : '0.4' } },
+      referenceToFlowDataSet: { '@refObjectId': 'flow', '@version': index === 0 ? '2.0' : '3.0' },
+    }));
+    mockGenProcessFromData.mockReturnValue({ exchanges: { exchange: changed } });
+    const refreshed = buildUpdatedNodeReferencePayload({
+      node: { ports: update?.ports },
+      result: { data: {} } as any,
+      refTool,
+      nonRefTool,
+      inputFlowTool,
+      outputFlowTool,
+      token,
+      lang: 'en',
+      nodeTemplateWidth: 350,
+    });
+    expect(refreshed.ports.items).toMatchObject([
+      { id: 'INPUT:flow' },
+      {
+        id: 'OUTPUT:exchange-4:flow',
+        data: { flowVersion: '3.0', allocations: changed[1].allocations },
+      },
+      { id: 'OUTPUT:flow', data: { flowVersion: '2.0', allocations: changed[0].allocations } },
+    ]);
+    expect(resolveExchangePorts(changed, refreshed.ports.items)).toMatchObject([
+      { id: 'OUTPUT:flow', selected: true },
+      { id: 'OUTPUT:exchange-4:flow', selected: true },
+    ]);
+  });
+
+  it('restores the version-specific legacy port and does not switch a deleted duplicate to its sibling', () => {
+    const exchanges = ['1', '2'].map((id) => ({
+      '@dataSetInternalID': id,
+      exchangeDirection: 'Input',
+      referenceToFlowDataSet: { '@refObjectId': 'flow', '@version': id },
+    }));
+    const legacy = { id: 'INPUT:old:flow', group: 'groupInput', data: { flowVersion: '2' } };
+    expect(resolveExchangePorts(exchanges, [legacy])).toMatchObject([
+      { id: 'INPUT:exchange-1:flow', selected: false },
+      { id: 'INPUT:old:flow', selected: true },
+    ]);
+    const saved = {
+      id: 'INPUT:exchange-1:flow',
+      group: 'groupInput',
+      data: { exchangeInternalId: '1' },
+    };
+    expect(resolveExchangePorts([exchanges[1]], [saved])).toMatchObject([{ selected: false }]);
+  });
+
+  it('generates unique IDs even for incomplete duplicate exchanges', () => {
+    const exchanges = [undefined, undefined, '7', '7'].map((id) => ({
+      '@dataSetInternalID': id,
+      exchangeDirection: 'Input',
+      referenceToFlowDataSet: { '@refObjectId': 'flow' },
+    }));
+    const rows = resolveExchangePorts(exchanges);
+    expect(new Set(rows.map(({ id }) => id)).size).toBe(4);
+    expect(
+      resolveExchangePorts(exchanges, [
+        { id: rows[3].id, group: 'groupInput', data: { exchangeInternalId: '7' } },
+      ]).map(({ selected }) => selected),
+    ).toEqual([false, false, false, true]);
   });
 
   it('builds updated node reference payloads for matched, unmatched, and malformed port ids', () => {

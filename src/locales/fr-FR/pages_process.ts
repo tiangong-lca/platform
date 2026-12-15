@@ -972,4 +972,5 @@ export default {
   'pages.publishedResults.refreshSelection': 'Actualiser les résultats',
   'pages.publishedResults.invalidLink': 'Ce lien de résultat est incomplet ou invalide.',
   'pages.publishedResults.openResult': 'Ouvrir le lien du résultat',
+  'pages.process.exchange.amountFormat': 'Saisissez une quantité comme 1234.56, avec un point décimal et sans séparateur de milliers.',
 };

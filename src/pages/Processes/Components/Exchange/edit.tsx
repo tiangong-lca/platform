@@ -1,5 +1,6 @@
 import { findProcessExchangeAmountConflict } from '@tiangong-lca/tidas-sdk/core';
-import { synchronizedAmountEdit } from './amountFields';
+import { normalizeEditedExchangeAmounts, synchronizedAmountEdit } from './amountFields';
+import { getAmountFieldProps } from './amountFieldProps';
 import AllocationField from './allocationField';
 import { isLegacyAllocation } from '@/services/processes/allocation';
 import LangTextItemForm from '@/components/LangTextItem/form';
@@ -498,8 +499,9 @@ const ProcessExchangeEdit: FC<Props> = ({
           }}
           onFinish={async () => {
             // Reference selectors can update Form.List before its fields finish registering.
-            const nextFormData = normalizeExchangeFormData(
-              formRefEdit.current?.getFieldsValue(true) ?? {},
+            const nextFormData = normalizeEditedExchangeAmounts(
+              normalizeExchangeFormData(formRefEdit.current?.getFieldsValue(true) ?? {}),
+              initData,
             );
             if (findProcessExchangeAmountConflict(nextFormData)) return false;
             const nextExchangeData = normalizeQuantitativeReferenceSelection(
@@ -657,14 +659,7 @@ const ProcessExchangeEdit: FC<Props> = ({
                   />
                 }
                 required
-                name={'meanAmount'}
-                rules={
-                  showRules
-                    ? getRules(
-                        schema['processDataSet']['exchanges']['exchange'][0]['meanAmount']['rules'],
-                      )
-                    : []
-                }
+                {...getAmountFieldProps('meanAmount', showRules, initData.meanAmount)}
               >
                 <Input
                   onClick={() => {
@@ -684,20 +679,13 @@ const ProcessExchangeEdit: FC<Props> = ({
                   />
                 }
                 required
-                name={'resultingAmount'}
+                {...getAmountFieldProps('resultingAmount', showRules, initData.resultingAmount)}
                 extra={
-                  findProcessExchangeAmountConflict(fromData) ? (
+                  findProcessExchangeAmountConflict(
+                    normalizeEditedExchangeAmounts(fromData, initData),
+                  ) ? (
                     <FormattedMessage id='pages.process.exchange.amountConflict' />
                   ) : undefined
-                }
-                rules={
-                  showRules
-                    ? getRules(
-                        schema['processDataSet']['exchanges']['exchange'][0]['resultingAmount'][
-                          'rules'
-                        ],
-                      )
-                    : []
                 }
               >
                 <Input

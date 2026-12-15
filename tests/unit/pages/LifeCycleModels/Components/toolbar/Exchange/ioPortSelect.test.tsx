@@ -21,7 +21,14 @@ const mockGetLangText = jest.fn((value: any) =>
     : (value?.label ?? value ?? '-'),
 );
 const mockGetUnitData = jest.fn();
-const mockGenProcessExchangeTableData = jest.fn(() => 'table-data');
+const mockGenProcessExchangeTableData = jest.fn((data) =>
+  data.map((row) => ({
+    key: `${row.exchangeDirection}:${row.referenceToFlowDataSet?.['@refObjectId']}`,
+    exchangeDirection: row.exchangeDirection,
+    dataSetInternalID: row['@dataSetInternalID'],
+    referenceToFlowDataSet: 'Flow',
+  })),
+);
 const mockGenProcessFromData = jest.fn();
 
 jest.mock('umi', () => ({
@@ -105,6 +112,12 @@ jest.mock('@ant-design/pro-components', () => {
     return (
       <div>
         <div data-testid='selected-keys'>{JSON.stringify(rowSelection?.selectedRowKeys ?? [])}</div>
+        <button type='button' onClick={() => rowSelection.onChange(rows.map(({ key }) => key))}>
+          Select all
+        </button>
+        <button type='button' onClick={() => rowSelection.onChange([])}>
+          Clear
+        </button>
         {rows.map((row, rowIndex) => (
           <div key={row.dataSetInternalID ?? rowIndex}>
             {columns.map((column: any, columnIndex: number) => (
@@ -116,8 +129,8 @@ jest.mock('@ant-design/pro-components', () => {
             ))}
             <button
               type='button'
-              onClick={() => rowSelection?.onChange?.([row.selectionKey])}
-            >{`select:${row.selectionKey}`}</button>
+              onClick={() => rowSelection?.onChange?.([row.key])}
+            >{`select:${row.key}`}</button>
           </div>
         ))}
       </div>
@@ -202,7 +215,7 @@ describe('LifeCycleModelIoPortSelect', () => {
     mockGetProcessExchange.mockResolvedValue({
       data: [
         {
-          selectionKey: 'INPUT:flow-single',
+          key: 'INPUT:flow-single',
           dataSetInternalID: 'exchange-1',
           referenceToFlowDataSet: 'Flow 1',
           typeOfDataSet: 'product',
@@ -218,7 +231,7 @@ describe('LifeCycleModelIoPortSelect', () => {
           quantitativeReference: true,
         },
         {
-          selectionKey: 'INPUT:flow-array',
+          key: 'INPUT:ignored:flow-array',
           dataSetInternalID: 'exchange-2',
           referenceToFlowDataSet: 'Flow 2',
           typeOfDataSet: 'waste',
@@ -247,7 +260,7 @@ describe('LifeCycleModelIoPortSelect', () => {
     expect(getFolwypeOfDataSetOptions('unknown')).toBe('-');
   });
 
-  it('loads ports, normalizes selected keys, and submits the selected exchange data', async () => {
+  it('keeps legacy port IDs attached to the selected exchanges', async () => {
     const onData = jest.fn();
     const onDrawerVisible = jest.fn();
 
@@ -276,18 +289,18 @@ describe('LifeCycleModelIoPortSelect', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalledWith('process-1', '1.0.0'));
     await waitFor(() =>
       expect(screen.getByTestId('selected-keys')).toHaveTextContent(
-        '["INPUT:flow-single","INPUT:flow-array"]',
+        '["INPUT:flow-single","INPUT:ignored:flow-array"]',
       ),
     );
 
-    expect(screen.getByText('Product Flow')).toBeInTheDocument();
+    expect(await screen.findByText('Product Flow')).toBeInTheDocument();
     expect(screen.getByText('Waste Flow')).toBeInTheDocument();
     expect(screen.getByText('exchange-view:exchange-1:en:icon')).toBeInTheDocument();
     expect(screen.getByTestId('drawer-container')).toHaveTextContent('has-container');
 
-    await userEvent.click(screen.getByRole('button', { name: 'select:INPUT:flow-array' }));
+    await userEvent.click(screen.getByRole('button', { name: 'select:INPUT:ignored:flow-array' }));
     await waitFor(() =>
-      expect(screen.getByTestId('selected-keys')).toHaveTextContent('["INPUT:flow-array"]'),
+      expect(screen.getByTestId('selected-keys')).toHaveTextContent('["INPUT:ignored:flow-array"]'),
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
@@ -295,6 +308,7 @@ describe('LifeCycleModelIoPortSelect', () => {
     expect(onData).toHaveBeenCalledWith({
       selectedRowData: [
         {
+          portId: 'INPUT:ignored:flow-array',
           exchangeDirection: 'input',
           referenceToFlowDataSet: [{ '@refObjectId': 'flow-array' }],
         },
@@ -302,6 +316,74 @@ describe('LifeCycleModelIoPortSelect', () => {
     });
     expect(onDrawerVisible).toHaveBeenCalledWith(false);
   });
+
+  it.each(['Input', 'Output'])(
+    'selects one, both or neither of two %s exchanges of one flow',
+    async (direction) => {
+      const onData = jest.fn();
+      const rows = ['0', '15'].map((id, index) => ({
+        '@dataSetInternalID': id,
+        exchangeDirection: direction,
+        referenceToFlowDataSet: { '@refObjectId': 'same-flow', '@version': '03.00.004' },
+        resultingAmount: 2 + index,
+      }));
+      mockGenProcessFromData.mockReturnValue({ exchanges: { exchange: rows } });
+      mockGetProcessExchange.mockImplementation(async (data) => ({
+        data,
+        success: true,
+        total: data.length,
+      }));
+      const [first, second] = rows.map(
+        (row) => `${direction.toUpperCase()}:exchange-${row['@dataSetInternalID']}:same-flow`,
+      );
+      const props = {
+        lang: 'en',
+        direction,
+        drawerVisible: true,
+        onData,
+        onDrawerVisible: jest.fn(),
+      };
+      const { rerender } = render(
+        <IoPortSelect
+          {...props}
+          node={{ data: { id: 'test', version: '1' }, ports: { items: [] } }}
+        />,
+      );
+
+      const submit = screen.getByRole('button', { name: 'Submit' });
+      await userEvent.click(await screen.findByRole('button', { name: `select:${second}` }));
+      expect(screen.getByText('Flow #0')).toBeInTheDocument();
+      expect(screen.getByText('Flow #15')).toBeInTheDocument();
+      await userEvent.click(submit);
+      expect(onData).toHaveBeenLastCalledWith({
+        selectedRowData: [{ ...rows[1], portId: second }],
+      });
+      await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+      await userEvent.click(submit);
+      expect(onData).toHaveBeenLastCalledWith({
+        selectedRowData: [
+          { ...rows[0], portId: first },
+          { ...rows[1], portId: second },
+        ],
+      });
+      await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+      await userEvent.click(submit);
+      expect(onData).toHaveBeenLastCalledWith({ selectedRowData: [] });
+
+      rerender(
+        <IoPortSelect
+          {...props}
+          node={{
+            data: { id: 'test', version: '1' },
+            ports: { items: [{ id: second, data: { exchangeInternalId: '15' } }] },
+          }}
+        />,
+      );
+      await waitFor(() =>
+        expect(screen.getByTestId('selected-keys')).toHaveTextContent(JSON.stringify([second])),
+      );
+    },
+  );
 
   it('does not request process data while the drawer is closed', () => {
     render(
@@ -386,12 +468,43 @@ describe('LifeCycleModelIoPortSelect', () => {
     expect(mockGenProcessFromData).toHaveBeenCalledTimes(acceptedDetailCount);
   });
 
-  it('falls back to empty process payloads and missing port ids', async () => {
+  it.each([true, false])(
+    'keeps submission disabled when process data is missing (success %s)',
+    async (success) => {
+      const pending = deferred<any>();
+      mockGetProcessDetail.mockReturnValueOnce(pending.promise);
+      const onData = jest.fn();
+      render(
+        <IoPortSelect
+          node={{
+            data: { id: 'missing', version: '1.0' },
+            ports: { items: [{ id: 'OUTPUT:flow', group: 'groupOutput' }] },
+          }}
+          lang='en'
+          direction='Output'
+          drawerVisible
+          onData={onData}
+          onDrawerVisible={jest.fn()}
+        />,
+      );
+      const submit = screen.getByRole('button', { name: 'Submit' });
+      expect(submit).toBeDisabled();
+      await act(async () => {
+        pending.resolve({ data: null, success });
+        await pending.promise;
+      });
+      expect(submit).toBeDisabled();
+      await userEvent.click(submit);
+      expect(onData).not.toHaveBeenCalled();
+    },
+  );
+
+  it('allows clearing the selection for a valid empty exchange list', async () => {
     const onData = jest.fn();
 
     mockGetProcessDetail.mockResolvedValue({
       data: {
-        json: {},
+        json: { processDataSet: {} },
       },
     });
     mockGenProcessFromData.mockReturnValue({});
@@ -427,7 +540,7 @@ describe('LifeCycleModelIoPortSelect', () => {
     mockGetProcessExchange.mockResolvedValue({
       data: [
         {
-          selectionKey: '-:-',
+          key: '-:-',
           dataSetInternalID: 'exchange-fallback',
           referenceToFlowDataSet: 'Fallback flow',
           referenceToFlowDataSetVersion: '0.0.0',
@@ -455,7 +568,7 @@ describe('LifeCycleModelIoPortSelect', () => {
     );
 
     await waitFor(() => expect(mockGetProcessExchange).toHaveBeenCalled());
-    expect(screen.getByText('Fallback flow')).toBeInTheDocument();
+    expect(await screen.findByText('Fallback flow')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'select:-:-' }));
     await waitFor(() => expect(screen.getByTestId('selected-keys')).toHaveTextContent('["-:-"]'));

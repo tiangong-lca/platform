@@ -19,7 +19,12 @@ const mockGetLangText = jest.fn((value: any) =>
     : (value?.label ?? value ?? '-'),
 );
 const mockGetUnitData = jest.fn();
-const mockGenProcessExchangeTableData = jest.fn(() => 'table-data');
+const mockGenProcessExchangeTableData = jest.fn((data) =>
+  data.map((row) => ({
+    dataSetInternalID: row['@dataSetInternalID'],
+    referenceToFlowDataSet: 'Flow 1',
+  })),
+);
 const mockGenProcessFromData = jest.fn();
 
 jest.mock('umi', () => ({
@@ -170,7 +175,11 @@ describe('ReviewLifeCycleModelIoPortView', () => {
     });
     mockGenProcessFromData.mockReturnValue({
       exchanges: {
-        exchange: [{ '@dataSetInternalID': 'exchange-raw-1' }],
+        exchange: ['1', '2'].map((id) => ({
+          '@dataSetInternalID': id,
+          exchangeDirection: 'Output',
+          referenceToFlowDataSet: { '@refObjectId': 'flow-1' },
+        })),
       },
     });
     mockGetProcessExchange.mockResolvedValue({
@@ -206,7 +215,7 @@ describe('ReviewLifeCycleModelIoPortView', () => {
         node={
           {
             data: { id: 'process-1', version: '1.0.0' },
-            ports: { items: [{ id: 'port-1' }, { id: 'port-2' }] },
+            ports: { items: [{ id: 'OUTPUT:exchange-2:flow-1' }, { id: 'INPUT:flow-1' }] },
           } as any
         }
         lang='en'
@@ -220,10 +229,20 @@ describe('ReviewLifeCycleModelIoPortView', () => {
     await waitFor(() => expect(mockGetProcessExchange).toHaveBeenCalled());
 
     expect(mockGenProcessExchangeTableData).toHaveBeenCalled();
-    expect(mockGetProcessExchange).toHaveBeenCalledWith('table-data', 'Output', {
-      current: 1,
-      pageSize: 10,
-    });
+    expect(mockGetProcessExchange).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          key: 'OUTPUT:exchange-1:flow-1',
+          referenceToFlowDataSet: 'Flow 1 #1',
+        }),
+        expect.objectContaining({
+          key: 'OUTPUT:exchange-2:flow-1',
+          referenceToFlowDataSet: 'Flow 1 #2',
+        }),
+      ],
+      'Output',
+      { current: 1, pageSize: 10 },
+    );
     expect(mockGetUnitData).toHaveBeenCalledWith(
       'flow',
       expect.arrayContaining([
@@ -232,10 +251,10 @@ describe('ReviewLifeCycleModelIoPortView', () => {
         }),
       ]),
     );
-    expect(screen.getByTestId('selected-keys')).toHaveTextContent('["port-1","port-2"]');
+    expect(screen.getByTestId('selected-keys')).toHaveTextContent('["OUTPUT:exchange-2:flow-1"]');
     expect(screen.getByTestId('port-columns')).toHaveTextContent('Flow type');
     expect(screen.getByTestId('drawer-container')).toHaveTextContent('has-container');
-    expect(screen.getByText('10')).toBeInTheDocument();
+    expect(await screen.findByText('10')).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(
       screen.getAllByText((_, element) => element?.textContent === 'Kilogram (kg)')[0],
@@ -269,7 +288,14 @@ describe('ReviewLifeCycleModelIoPortView', () => {
       processId === 'process-a' ? requestA.promise : requestB.promise,
     );
     mockGenProcessFromData.mockImplementation((data: any) => ({
-      exchanges: { exchange: [{ marker: data.marker }] },
+      exchanges: {
+        exchange: [
+          {
+            exchangeDirection: data.marker === 'B' ? 'Output' : 'Input',
+            referenceToFlowDataSet: { '@refObjectId': `flow-${data.marker}` },
+          },
+        ],
+      },
     }));
 
     const commonProps = {
@@ -357,8 +383,8 @@ describe('ReviewLifeCycleModelIoPortView', () => {
     await waitFor(() => expect(mockGetProcessDetail).toHaveBeenCalledWith('', ''));
     await waitFor(() => expect(mockGetProcessExchange).toHaveBeenCalled());
 
-    expect(screen.getByTestId('selected-keys')).toHaveTextContent('[""]');
-    expect(screen.getByText('quantitative-no')).toBeInTheDocument();
+    expect(screen.getByTestId('selected-keys')).toHaveTextContent('[]');
+    expect(await screen.findByText('quantitative-no')).toBeInTheDocument();
   });
 
   it('falls back to an empty table when review unit enrichment returns no rows', async () => {
