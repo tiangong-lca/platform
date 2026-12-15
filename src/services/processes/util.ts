@@ -26,7 +26,6 @@ import {
   jsonToList,
   listToJson,
   removeEmptyObjects,
-  toAmountNumber,
 } from '../general/util';
 import {
   ANNUAL_SUPPLY_VOLUME_DEFAULT_SUFFIX,
@@ -128,8 +127,15 @@ export function genProcessJsonOrdered(
         functionalUnitOrOther: getLangJson(item.functionalUnitOrOther),
       };
     }
-    const resultingAmount =
-      toAmountNumber(item.resultingAmount) === 0 ? item.meanAmount : item.resultingAmount;
+    const meanAmount = toExchangeAmountString(item.meanAmount);
+    const result = toExchangeAmountString(item.resultingAmount);
+    // Preserve explicit tokens for validation. Only legacy, unparameterized rows can use the mean.
+    const variable = item.referenceToVariable;
+    const unparameterized =
+      variable === null ||
+      variable === undefined ||
+      (typeof variable === 'string' && !variable.trim());
+    const resultingAmount = result?.trim() ? result : unparameterized ? meanAmount : undefined;
     return {
       '@dataSetInternalID': item?.['@dataSetInternalID'],
       referenceToFlowDataSet: {
@@ -145,8 +151,8 @@ export function genProcessJsonOrdered(
       functionType: item.functionType,
       exchangeDirection: item.exchangeDirection,
       referenceToVariable: item.referenceToVariable,
-      meanAmount: toExchangeAmountString(item.meanAmount),
-      resultingAmount: toExchangeAmountString(resultingAmount),
+      meanAmount,
+      resultingAmount,
       minimumAmount: item.minimumAmount,
       maximumAmount: item.maximumAmount,
       uncertaintyDistributionType: item.uncertaintyDistributionType,
