@@ -973,4 +973,5 @@ export default {
   'pages.publishedResults.refreshSelection': 'Refresh results',
   'pages.publishedResults.invalidLink': 'This result link is incomplete or invalid.',
   'pages.publishedResults.openResult': 'Open result link',
+  'pages.process.exchange.amountFormat': 'Enter an amount such as 1234.56 using a decimal point and no thousands separators.',
 };

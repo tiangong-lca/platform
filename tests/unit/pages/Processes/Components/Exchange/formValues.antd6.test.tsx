@@ -7,6 +7,7 @@ let mockForm: {
   getFieldValue: (name: string) => unknown;
 };
 let mockImmediateReference: unknown;
+const mockFinishResult = jest.fn();
 
 const mockSelectedReference = {
   '@refObjectId': '00000000-0000-4000-8000-000000000001',
@@ -44,6 +45,11 @@ jest.mock('@ant-design/pro-components', () => {
     ProForm: (props: any) => (
       <ProForm
         {...props}
+        onFinish={async (values: unknown) => {
+          const result = await props.onFinish(values);
+          mockFinishResult(result);
+          return result;
+        }}
         onInit={(_: unknown, form: typeof mockForm) => {
           mockForm = form;
         }}
@@ -91,6 +97,108 @@ jest.mock('@/pages/Flows/Components/select/form', () => {
     </>
   );
 });
+
+it('checks the entire grouped input and saves both exact quantities', async () => {
+  const onData = jest.fn();
+  render(<ProcessExchangeCreate direction='input' lang='en' onData={onData} showRules />);
+  fireEvent.click(screen.getByRole('button', { name: 'Open exchange' }));
+  const mean = await screen.findByLabelText('Mean amount');
+  for (const digit of '1,234,5678') {
+    fireEvent.change(mean, { target: { value: (mean as HTMLInputElement).value + digit } });
+  }
+  expect(mean).toHaveValue('1,234,5678');
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await screen.findAllByText('pages.process.exchange.amountFormat');
+  expect(onData).not.toHaveBeenCalled();
+  fireEvent.change(mean, { target: { value: '717,389.3835' } });
+  expect(screen.getByLabelText('Resulting amount')).toHaveValue('717,389.3835');
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() =>
+    expect(onData).toHaveBeenCalledWith(
+      expect.objectContaining({ meanAmount: '717389.3835', resultingAmount: '717389.3835' }),
+    ),
+  );
+});
+
+it('trims padded decimals on save and still catches unparameterized amount conflicts', async () => {
+  const onData = jest.fn();
+  mockFinishResult.mockClear();
+  render(<ProcessExchangeCreate direction='input' lang='en' onData={onData} showRules />);
+  fireEvent.click(screen.getByRole('button', { name: 'Open exchange' }));
+  const mean = await screen.findByLabelText('Mean amount');
+  const variable = screen.getByLabelText('Variable');
+  const result = screen.getByLabelText('Resulting amount');
+  fireEvent.change(variable, { target: { value: 'factor' } });
+  fireEvent.change(mean, { target: { value: ' 717389.3835 ' } });
+  fireEvent.change(result, { target: { value: '999' } });
+  fireEvent.change(variable, { target: { value: '' } });
+  expect(await screen.findByText('pages.process.exchange.amountConflict')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(mockFinishResult).toHaveBeenCalledWith(false));
+  expect(onData).not.toHaveBeenCalled();
+  expect(result).toHaveValue('999');
+  fireEvent.change(result, { target: { value: ' 717389.3835 ' } });
+  expect(screen.queryByText('pages.process.exchange.amountConflict')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(mockFinishResult).toHaveBeenCalledWith(true));
+  expect(onData).toHaveBeenCalledTimes(1);
+  expect(onData).toHaveBeenCalledWith(
+    expect.objectContaining({ meanAmount: '717389.3835', resultingAmount: '717389.3835' }),
+  );
+});
+
+it.each([
+  {
+    variable: '',
+    mean: '717,389.3835',
+    result: '717,389.3835',
+    expectedMean: '-1234.0000000000000001',
+  },
+  { variable: 'x', mean: 0, result: '12,34', expectedMean: 0 },
+])(
+  'preserves invalid output until an explicit correction (variable "$variable")',
+  async ({ variable, mean, result, expectedMean }) => {
+    const onData = jest.fn();
+    render(
+      <ProcessExchangeEdit
+        id='0'
+        data={[
+          {
+            '@dataSetInternalID': '0',
+            exchangeDirection: 'Output',
+            referenceToVariable: variable,
+            meanAmount: mean,
+            resultingAmount: result,
+          },
+        ]}
+        lang='en'
+        buttonType='text'
+        setViewDrawerVisible={jest.fn()}
+        onData={onData}
+        showRules={false}
+        autoOpen
+      />,
+    );
+    const output = await screen.findByLabelText('Resulting amount');
+    expect(output).toHaveValue(result);
+    expect(mockForm.getFieldValue('meanAmount')).toBe(mean);
+    const save = screen.getByRole('button', { name: 'Save' });
+    fireEvent.click(save);
+    await screen.findAllByText('pages.process.exchange.amountFormat');
+    expect(onData).not.toHaveBeenCalled();
+    expect(output).toHaveValue(result);
+    fireEvent.change(output, { target: { value: '-1,234.0000000000000001' } });
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(onData).toHaveBeenCalledWith([
+        expect.objectContaining({
+          meanAmount: expectedMean,
+          resultingAmount: '-1234.0000000000000001',
+        }),
+      ]),
+    );
+  },
+);
 
 it.each(['create', 'edit'] as const)(
   '%s saves multilingual flow names selected last without another field change',

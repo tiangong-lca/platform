@@ -46,9 +46,9 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-14
-lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
-lastReviewedNote: 'Platform #1665. The new boundary cases use the current unit and service testing strategy.'
+lastReviewedAt: 2026-12-15
+lastReviewedCommit: cd4fd4504afaa7f2af1c96730b0fdd22c4fc31e7
+lastReviewedNote: 'Platform #1667 and #1668. The added form and graph tests fit the existing test strategy.'
 ---
 
 # Testing Strategy

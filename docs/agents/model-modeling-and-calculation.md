@@ -17,9 +17,9 @@ checkPaths:
   - src/services/lifeCycleModels/**
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
-lastReviewedNote: 'Platform #1645: Reviewed current-bundle validation and flag-only refresh; product-demand semantics, functional units and result calculation remain unchanged.'
+lastReviewedAt: 2026-12-15
+lastReviewedCommit: cd4fd4504afaa7f2af1c96730b0fdd22c4fc31e7
+lastReviewedNote: 'Platform #1667 and #1668. Display choices preserve the original process exchanges, functional unit and product demand.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

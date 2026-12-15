@@ -47,9 +47,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-12-14
-lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
-lastReviewedNote: 'Platform #1665. Reviewed the focused serializer, Process and Flow API, scalar storage, and LCIA checks. The validation workflow remains unchanged.'
+lastReviewedAt: 2026-12-15
+lastReviewedCommit: cd4fd4504afaa7f2af1c96730b0fdd22c4fc31e7
+lastReviewedNote: 'Platform #1667 and #1668. The focused form, graph and localization checks use existing validation commands.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml

@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "b15c9cdae1c6511137dbe61ed551414d880269e3fc8a3d217b73c5e4e08f3730",
+    "auditedInputDigest": "691c2802f0fd8334ca11026bc8a6422ab67b52e0192cd912f05db3672fd76c77",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -69,13 +69,13 @@
   "summary": {
     "localeCount": 4,
     "localeLeafModuleCounts": { "en-US": 31, "zh-CN": 31, "de-DE": 31, "fr-FR": 31 },
-    "localeUniqueKeyCounts": { "en-US": 3727, "zh-CN": 3727, "de-DE": 3727, "fr-FR": 3727 },
-    "canonicalCandidateKeyCount": 3727,
-    "activeStaticKeyCount": 2497,
+    "localeUniqueKeyCounts": { "en-US": 3728, "zh-CN": 3728, "de-DE": 3728, "fr-FR": 3728 },
+    "canonicalCandidateKeyCount": 3728,
+    "activeStaticKeyCount": 2498,
     "activeDynamicKeyCount": 323,
     "reservedKeyCount": 907,
-    "productionSourceFileCount": 548,
-    "literalReferenceCount": 4548,
+    "productionSourceFileCount": 550,
+    "literalReferenceCount": 4550,
     "dynamicCallsiteCount": 38,
     "dynamicCallsiteSummaryCount": 38,
     "registeredDynamicCallsiteCount": 38,
@@ -34602,7 +34602,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 310,
+          "line": 308,
           "column": 17,
           "symbol": "displayColumns",
           "defaultMessage": "Flows",
@@ -34668,7 +34668,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 310,
+              "line": 308,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -49954,7 +49954,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 546,
+          "line": 531,
           "column": 31,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Add",
@@ -49963,7 +49963,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 945,
+          "line": 933,
           "column": 33,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Add",
@@ -49987,13 +49987,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 546,
+              "line": 531,
               "column": 31,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 945,
+              "line": 933,
               "column": 33,
               "kind": "FormattedMessage"
             },
@@ -50345,7 +50345,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 332,
+          "line": 330,
           "column": 15,
           "symbol": "IoPortSelect",
           "defaultMessage": "Cancel",
@@ -50372,7 +50372,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 143,
+          "line": 144,
           "column": 15,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Cancel",
@@ -50381,7 +50381,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 472,
+          "line": 473,
           "column": 15,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Cancel",
@@ -50618,7 +50618,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 332,
+              "line": 330,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -50636,13 +50636,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 143,
+              "line": 144,
               "column": 15,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 472,
+              "line": 473,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -51956,7 +51956,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 90,
+          "line": 91,
           "column": 18,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Create",
@@ -52058,7 +52058,7 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 90,
+              "line": 91,
               "column": 18,
               "kind": "FormattedMessage"
             },
@@ -54197,7 +54197,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 419,
+          "line": 420,
           "column": 23,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Edit",
@@ -54206,7 +54206,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 430,
+          "line": 431,
           "column": 13,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Edit",
@@ -54377,13 +54377,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 419,
+              "line": 420,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 430,
+              "line": 431,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -54946,7 +54946,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 551,
+          "line": 536,
           "column": 29,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Item",
@@ -54955,7 +54955,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 950,
+          "line": 938,
           "column": 31,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Item",
@@ -55045,13 +55045,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 551,
+              "line": 536,
               "column": 29,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 950,
+              "line": 938,
               "column": 31,
               "kind": "FormattedMessage"
             },
@@ -58196,7 +58196,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 146,
+          "line": 147,
           "column": 15,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Save",
@@ -58205,7 +58205,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 475,
+          "line": 476,
           "column": 15,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Save",
@@ -58352,13 +58352,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 146,
+              "line": 147,
               "column": 15,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 475,
+              "line": 476,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -58886,7 +58886,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 356,
+          "line": 349,
           "column": 15,
           "symbol": "IoPortSelect",
           "defaultMessage": "Submit",
@@ -58979,7 +58979,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 356,
+              "line": 349,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -95371,7 +95371,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 318,
+          "line": 316,
           "column": 11,
           "symbol": "IoPortSelect",
           "defaultMessage": "Select flow port",
@@ -95395,7 +95395,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 318,
+              "line": 316,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -95469,7 +95469,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 249,
+          "line": 256,
           "column": 11,
           "symbol": "IoPortSelector",
           "defaultMessage": "View flow port",
@@ -95484,7 +95484,7 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 249,
+              "line": 256,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -105825,7 +105825,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 151,
+          "line": 157,
           "column": 9,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Reference unit",
@@ -105834,7 +105834,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 118,
+          "line": 123,
           "column": 9,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Reference unit",
@@ -105843,7 +105843,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 110,
+          "line": 116,
           "column": 9,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Reference unit",
@@ -105909,19 +105909,19 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 151,
+              "line": 157,
               "column": 9,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 118,
+              "line": 123,
               "column": 9,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 110,
+              "line": 116,
               "column": 9,
               "kind": "FormattedMessage"
             },
@@ -162465,7 +162465,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 316,
+          "line": 310,
           "column": 19,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": null,
@@ -162474,9 +162474,87 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 690,
+          "line": 687,
           "column": 21,
           "symbol": "ProcessExchangeEdit",
+          "defaultMessage": null,
+          "defaultMessageExpression": null
+        }
+      ],
+      "defaultMessages": []
+    },
+    {
+      "id": "pages.process.exchange.amountFormat",
+      "category": "active-static",
+      "dynamicFamilies": [],
+      "moduleOwnership": {
+        "en-US": ["pages_process"],
+        "zh-CN": ["pages_process"],
+        "de-DE": ["pages_process"],
+        "fr-FR": ["pages_process"]
+      },
+      "translations": {
+        "en-US": {
+          "value": "Enter an amount such as 1234.56 using a decimal point and no thousands separators.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/en-US/pages_process.ts",
+            "line": 976,
+            "column": 3,
+            "module": "pages_process"
+          }
+        },
+        "zh-CN": {
+          "value": "请按 1234.56 的格式填写，使用小数点并省略千分位分隔符。",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/zh-CN/pages_process.ts",
+            "line": 973,
+            "column": 3,
+            "module": "pages_process"
+          }
+        },
+        "de-DE": {
+          "value": "Geben Sie die Menge mit Dezimalpunkt und ohne Tausendertrennzeichen ein, z. B. 1234.56.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/de-DE/pages_process.ts",
+            "line": 976,
+            "column": 3,
+            "module": "pages_process"
+          }
+        },
+        "fr-FR": {
+          "value": "Saisissez une quantité comme 1234.56, avec un point décimal et sans séparateur de milliers.",
+          "argumentSignature": [],
+          "placeholders": [],
+          "source": {
+            "path": "src/locales/fr-FR/pages_process.ts",
+            "line": 975,
+            "column": 3,
+            "module": "pages_process"
+          }
+        }
+      },
+      "references": [
+        {
+          "kind": "FormattedMessage",
+          "path": "src/pages/Processes/Components/Exchange/amountFieldProps.tsx",
+          "line": 22,
+          "column": 18,
+          "symbol": "getAmountFieldProps",
+          "defaultMessage": null,
+          "defaultMessageExpression": null
+        },
+        {
+          "kind": "FormattedMessage",
+          "path": "src/pages/Processes/Components/Exchange/column.tsx",
+          "line": 16,
+          "column": 21,
+          "symbol": "renderExchangeAmount",
           "defaultMessage": null,
           "defaultMessageExpression": null
         }
@@ -162543,7 +162621,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 144,
+          "line": 150,
           "column": 9,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Data derivation type / status",
@@ -162558,7 +162636,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 144,
+              "line": 150,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -162626,7 +162704,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 123,
+          "line": 124,
           "column": 11,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Create Exchange",
@@ -162641,7 +162719,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 123,
+              "line": 124,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -162709,7 +162787,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 452,
+          "line": 453,
           "column": 11,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Edit Exchange",
@@ -162724,7 +162802,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 452,
+              "line": 453,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -162949,7 +163027,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 204,
+          "line": 205,
           "column": 23,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Input",
@@ -162958,7 +163036,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 557,
+          "line": 559,
           "column": 25,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Input",
@@ -163000,13 +163078,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 204,
+              "line": 205,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 557,
+              "line": 559,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -163092,7 +163170,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 81,
+          "line": 91,
           "column": 9,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Mean amount",
@@ -163107,7 +163185,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 81,
+              "line": 91,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -163175,7 +163253,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 210,
+          "line": 211,
           "column": 23,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Output",
@@ -163184,7 +163262,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 566,
+          "line": 568,
           "column": 25,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Output",
@@ -163226,13 +163304,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 210,
+              "line": 211,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 566,
+              "line": 568,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -163345,7 +163423,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 156,
+          "line": 162,
           "column": 9,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Quantitative reference",
@@ -163378,7 +163456,7 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 156,
+              "line": 162,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -163446,7 +163524,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 94,
+          "line": 102,
           "column": 9,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Resulting amount",
@@ -163461,7 +163539,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 94,
+              "line": 102,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -163529,7 +163607,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 171,
+          "line": 177,
           "column": 9,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Review type",
@@ -163544,7 +163622,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 171,
+              "line": 177,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -163612,7 +163690,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 181,
+          "line": 187,
           "column": 15,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Reviewed",
@@ -163627,7 +163705,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 181,
+              "line": 187,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -163695,7 +163773,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 186,
+          "line": 192,
           "column": 15,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Unreviewed",
@@ -163710,7 +163788,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 186,
+              "line": 192,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -215131,7 +215209,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 446,
+          "line": 431,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Allocation",
@@ -215140,7 +215218,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 834,
+          "line": 822,
           "column": 17,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Allocation",
@@ -215164,13 +215242,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 446,
+              "line": 431,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 834,
+              "line": 822,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -215262,7 +215340,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 468,
+          "line": 453,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Data derivation type / status",
@@ -215271,7 +215349,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 865,
+          "line": 853,
           "column": 19,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Data derivation type / status",
@@ -215307,13 +215385,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 468,
+              "line": 453,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 865,
+              "line": 853,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -215387,7 +215465,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 457,
+          "line": 442,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Data source type",
@@ -215396,7 +215474,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 851,
+          "line": 839,
           "column": 19,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Data source type",
@@ -215420,13 +215498,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 457,
+              "line": 442,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 851,
+              "line": 839,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -215518,7 +215596,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 181,
+          "line": 182,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Exchange direction",
@@ -215527,7 +215605,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 529,
+          "line": 531,
           "column": 19,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Exchange direction",
@@ -215563,13 +215641,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 181,
+              "line": 182,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 529,
+              "line": 531,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -215643,7 +215721,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 261,
+          "line": 262,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Function type",
@@ -215652,7 +215730,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 626,
+          "line": 628,
           "column": 19,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Function type",
@@ -215676,13 +215754,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 261,
+              "line": 262,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 626,
+              "line": 628,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -215774,7 +215852,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 599,
+          "line": 584,
           "column": 21,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Functional unit, Production period, or Other parameter",
@@ -215783,7 +215861,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 607,
+          "line": 592,
           "column": 23,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Functional unit, Production period, or Other parameter",
@@ -215792,7 +215870,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 1012,
+          "line": 1000,
           "column": 23,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Functional unit, Production period, or Other parameter",
@@ -215801,7 +215879,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 1021,
+          "line": 1009,
           "column": 25,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Functional unit, Production period, or Other parameter",
@@ -215837,25 +215915,25 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 599,
+              "line": 584,
               "column": 21,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 607,
+              "line": 592,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 1012,
+              "line": 1000,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 1021,
+              "line": 1009,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -215947,7 +216025,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 561,
+          "line": 546,
           "column": 15,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Comment",
@@ -215956,7 +216034,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 569,
+          "line": 554,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Comment",
@@ -215965,7 +216043,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 967,
+          "line": 955,
           "column": 19,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Comment",
@@ -215974,7 +216052,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 976,
+          "line": 964,
           "column": 21,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Comment",
@@ -216010,25 +216088,25 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 561,
+              "line": 546,
               "column": 15,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 569,
+              "line": 554,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 967,
+              "line": 955,
               "column": 19,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 976,
+              "line": 964,
               "column": 21,
               "kind": "FormattedMessage"
             },
@@ -216161,7 +216239,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 250,
+          "line": 251,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Location",
@@ -216170,7 +216248,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 612,
+          "line": 614,
           "column": 19,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Location",
@@ -216194,13 +216272,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 250,
+              "line": 251,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 612,
+              "line": 614,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -216292,7 +216370,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 283,
+          "line": 284,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Mean amount",
@@ -216301,7 +216379,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 654,
+          "line": 656,
           "column": 19,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Mean amount",
@@ -216328,13 +216406,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 283,
+              "line": 284,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 654,
+              "line": 656,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -216447,7 +216525,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 579,
+          "line": 564,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Quantitative reference",
@@ -216456,7 +216534,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 987,
+          "line": 975,
           "column": 17,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Quantitative reference",
@@ -216510,13 +216588,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 579,
+              "line": 564,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 987,
+              "line": 975,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -216718,7 +216796,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 496,
+          "line": 481,
           "column": 21,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Data source(s)",
@@ -216727,7 +216805,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 515,
+          "line": 500,
           "column": 37,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Data source(s)",
@@ -216736,7 +216814,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 547,
+          "line": 532,
           "column": 29,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Data source(s)",
@@ -216745,7 +216823,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 895,
+          "line": 883,
           "column": 23,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Data source(s)",
@@ -216754,7 +216832,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 914,
+          "line": 902,
           "column": 39,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Data source(s)",
@@ -216763,7 +216841,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 946,
+          "line": 934,
           "column": 31,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Data source(s)",
@@ -216796,37 +216874,37 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 496,
+              "line": 481,
               "column": 21,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 515,
+              "line": 500,
               "column": 37,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 547,
+              "line": 532,
               "column": 29,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 895,
+              "line": 883,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 914,
+              "line": 902,
               "column": 39,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 946,
+              "line": 934,
               "column": 31,
               "kind": "FormattedMessage"
             },
@@ -216924,7 +217002,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 227,
+          "line": 228,
           "column": 19,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Flow",
@@ -216933,7 +217011,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 586,
+          "line": 588,
           "column": 21,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Flow",
@@ -216969,13 +217047,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 227,
+              "line": 228,
               "column": 19,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 586,
+              "line": 588,
               "column": 21,
               "kind": "FormattedMessage"
             },
@@ -217076,7 +217154,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 587,
+          "line": 572,
           "column": 19,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Reference flow(s)",
@@ -217085,7 +217163,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 997,
+          "line": 985,
           "column": 21,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Reference flow(s)",
@@ -217127,13 +217205,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 587,
+              "line": 572,
               "column": 19,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 997,
+              "line": 985,
               "column": 21,
               "kind": "FormattedMessage"
             },
@@ -217207,7 +217285,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 272,
+          "line": 273,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Variable",
@@ -217216,7 +217294,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 640,
+          "line": 642,
           "column": 19,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Variable",
@@ -217240,13 +217318,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 272,
+              "line": 273,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 640,
+              "line": 642,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -217338,7 +217416,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 307,
+          "line": 301,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Resulting amount",
@@ -217347,7 +217425,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 681,
+          "line": 676,
           "column": 19,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Resulting amount",
@@ -217374,13 +217452,13 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 307,
+              "line": 301,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 681,
+              "line": 676,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -217448,7 +217526,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 548,
+          "line": 550,
           "column": 21,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Select a direction",
@@ -217463,7 +217541,7 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 548,
+              "line": 550,
               "column": 21,
               "kind": "FormattedMessage"
             }
@@ -230206,7 +230284,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 359,
+          "line": 344,
           "column": 23,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Log-normal",
@@ -230215,7 +230293,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 737,
+          "line": 725,
           "column": 25,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Log-normal",
@@ -230239,13 +230317,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 359,
+              "line": 344,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 737,
+              "line": 725,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -230319,7 +230397,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 368,
+          "line": 353,
           "column": 23,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Normal",
@@ -230328,7 +230406,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 746,
+          "line": 734,
           "column": 25,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Normal",
@@ -230352,13 +230430,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 368,
+              "line": 353,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 746,
+              "line": 734,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -230432,7 +230510,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 377,
+          "line": 362,
           "column": 23,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Triangular",
@@ -230441,7 +230519,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 755,
+          "line": 743,
           "column": 25,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Triangular",
@@ -230465,13 +230543,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 377,
+              "line": 362,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 755,
+              "line": 743,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -230545,7 +230623,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 350,
+          "line": 335,
           "column": 23,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Undefined",
@@ -230554,7 +230632,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 728,
+          "line": 716,
           "column": 25,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Undefined",
@@ -230578,13 +230656,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 350,
+              "line": 335,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 728,
+              "line": 716,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -230658,7 +230736,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 386,
+          "line": 371,
           "column": 23,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Uniform",
@@ -230667,7 +230745,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 764,
+          "line": 752,
           "column": 25,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Uniform",
@@ -230691,13 +230769,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 386,
+              "line": 371,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 764,
+              "line": 752,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -264485,7 +264563,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 88,
+          "line": 94,
           "column": 5,
           "symbol": "tableAlertOptionRender",
           "defaultMessage": "Clear selection",
@@ -264602,7 +264680,7 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 88,
+              "line": 94,
               "column": 5,
               "kind": "FormattedMessage"
             },
@@ -274739,7 +274817,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 61,
+          "line": 71,
           "column": 9,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Classification",
@@ -274808,7 +274886,7 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 61,
+              "line": 71,
               "column": 9,
               "kind": "FormattedMessage"
             },
@@ -275239,7 +275317,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 93,
+          "line": 99,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Index",
@@ -275248,7 +275326,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 65,
+          "line": 70,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Index",
@@ -275266,7 +275344,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 15,
+          "line": 25,
           "column": 14,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Index",
@@ -275497,13 +275575,13 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 93,
+              "line": 99,
               "column": 14,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 65,
+              "line": 70,
               "column": 14,
               "kind": "FormattedMessage"
             },
@@ -275515,7 +275593,7 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 15,
+              "line": 25,
               "column": 14,
               "kind": "FormattedMessage"
             },
@@ -276346,7 +276424,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 213,
+          "line": 219,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Actions",
@@ -276355,7 +276433,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 180,
+          "line": 185,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Actions",
@@ -276568,13 +276646,13 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 213,
+              "line": 219,
               "column": 14,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 180,
+              "line": 185,
               "column": 14,
               "kind": "FormattedMessage"
             },
@@ -277094,7 +277172,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 123,
+          "line": 129,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Version",
@@ -277103,7 +277181,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 91,
+          "line": 96,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Version",
@@ -277121,7 +277199,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 73,
+          "line": 83,
           "column": 14,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Version",
@@ -277307,13 +277385,13 @@
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 123,
+              "line": 129,
               "column": 14,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 91,
+              "line": 96,
               "column": 14,
               "kind": "FormattedMessage"
             },
@@ -277325,7 +277403,7 @@
             },
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 73,
+              "line": 83,
               "column": 14,
               "kind": "FormattedMessage"
             },
@@ -296996,7 +297074,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 184,
+          "line": 190,
           "column": 9,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Data derivation type / status",
@@ -297005,7 +297083,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 151,
+          "line": 156,
           "column": 9,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Data derivation type / status",
@@ -297029,13 +297107,13 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 184,
+              "line": 190,
               "column": 9,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 151,
+              "line": 156,
               "column": 9,
               "kind": "FormattedMessage"
             },
@@ -297227,7 +297305,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 411,
+          "line": 396,
           "column": 21,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Maximum amount",
@@ -297236,7 +297314,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 795,
+          "line": 783,
           "column": 23,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Maximum amount",
@@ -297260,13 +297338,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 411,
+              "line": 396,
               "column": 21,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 795,
+              "line": 783,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -297340,7 +297418,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 129,
+          "line": 135,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Mean amount",
@@ -297349,7 +297427,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 97,
+          "line": 102,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Mean amount",
@@ -297382,13 +297460,13 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 129,
+              "line": 135,
               "column": 14,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 97,
+              "line": 102,
               "column": 14,
               "kind": "FormattedMessage"
             },
@@ -297468,7 +297546,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 400,
+          "line": 385,
           "column": 21,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Minimum amount",
@@ -297477,7 +297555,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 781,
+          "line": 769,
           "column": 23,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Minimum amount",
@@ -297501,13 +297579,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 400,
+              "line": 385,
               "column": 21,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 781,
+              "line": 769,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -297581,7 +297659,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 195,
+          "line": 201,
           "column": 9,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Quantitative reference",
@@ -297590,7 +297668,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 162,
+          "line": 167,
           "column": 9,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Quantitative reference",
@@ -297614,13 +297692,13 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 195,
+              "line": 201,
               "column": 9,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 162,
+              "line": 167,
               "column": 9,
               "kind": "FormattedMessage"
             },
@@ -297694,7 +297772,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 99,
+          "line": 105,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Flow",
@@ -297703,7 +297781,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 71,
+          "line": 76,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Flow",
@@ -297712,7 +297790,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 38,
+          "line": 48,
           "column": 14,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Flow",
@@ -297736,19 +297814,19 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 99,
+              "line": 105,
               "column": 14,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 71,
+              "line": 76,
               "column": 14,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 38,
+              "line": 48,
               "column": 14,
               "kind": "FormattedMessage"
             },
@@ -297822,7 +297900,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 430,
+          "line": 415,
           "column": 21,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Relative StdDev in %",
@@ -297831,7 +297909,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 817,
+          "line": 805,
           "column": 23,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Relative StdDev in %",
@@ -297855,13 +297933,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 430,
+              "line": 415,
               "column": 21,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 817,
+              "line": 805,
               "column": 23,
               "kind": "FormattedMessage"
             },
@@ -297935,7 +298013,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 139,
+          "line": 145,
           "column": 9,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Resulting amount",
@@ -297944,7 +298022,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 107,
+          "line": 112,
           "column": 9,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Resulting amount",
@@ -297977,13 +298055,13 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 139,
+              "line": 145,
               "column": 9,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 107,
+              "line": 112,
               "column": 9,
               "kind": "FormattedMessage"
             },
@@ -298063,7 +298141,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-          "line": 114,
+          "line": 120,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Flow type",
@@ -298072,7 +298150,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-          "line": 82,
+          "line": 87,
           "column": 14,
           "symbol": "processExchangeColumns",
           "defaultMessage": "Flow type",
@@ -298081,7 +298159,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/column.tsx",
-          "line": 50,
+          "line": 60,
           "column": 14,
           "symbol": "getExchangeColumns",
           "defaultMessage": "Flow type",
@@ -298096,19 +298174,19 @@
           "locations": [
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortSelect.tsx",
-              "line": 114,
+              "line": 120,
               "column": 14,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/LifeCycleModels/Components/toolbar/Exchange/ioPortView.tsx",
-              "line": 82,
+              "line": 87,
               "column": 14,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/column.tsx",
-              "line": 50,
+              "line": 60,
               "column": 14,
               "kind": "FormattedMessage"
             }
@@ -298176,7 +298254,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/create.tsx",
-          "line": 338,
+          "line": 323,
           "column": 17,
           "symbol": "ProcessExchangeCreate",
           "defaultMessage": "Uncertainty distribution type",
@@ -298185,7 +298263,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-          "line": 716,
+          "line": 704,
           "column": 19,
           "symbol": "ProcessExchangeEdit",
           "defaultMessage": "Uncertainty distribution type",
@@ -298209,13 +298287,13 @@
           "locations": [
             {
               "path": "src/pages/Processes/Components/Exchange/create.tsx",
-              "line": 338,
+              "line": 323,
               "column": 17,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/pages/Processes/Components/Exchange/edit.tsx",
-              "line": 716,
+              "line": 704,
               "column": 19,
               "kind": "FormattedMessage"
             },

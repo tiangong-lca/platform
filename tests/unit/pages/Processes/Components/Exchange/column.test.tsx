@@ -8,6 +8,7 @@ jest.mock('@umijs/max', () => ({
 
 jest.mock('antd', () => ({
   __esModule: true,
+  Typography: { Text: 'span' },
   Tooltip: ({ title, children }: any) => (
     <span data-testid='tooltip'>
       {title || ''}
@@ -103,6 +104,17 @@ describe('getExchangeColumns', () => {
     expect(mockGetLangText).toHaveBeenCalledWith(row.refUnitRes?.name);
     expect(toText(refRender)).toContain('lang:Flow name');
   });
+
+  it.each(['meanAmount', 'resultingAmount'])(
+    'keeps an invalid %s visible with format guidance',
+    (field) => {
+      const column = getExchangeColumns('en').find(({ dataIndex }) => dataIndex === field);
+      const cell = column.render({}, { [field]: '717,389.3835' });
+      expect(toText(cell)).toBe('717,389.3835');
+      expect(toText(cell.props.title)).toBe('pages.process.exchange.amountFormat');
+      expect(column.render({}, { [field]: '-' }).props.value).toBe('-');
+    },
+  );
 
   it('should render numeric and review columns with formatted components', () => {
     const columns = getExchangeColumns('en');

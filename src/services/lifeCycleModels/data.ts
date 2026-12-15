@@ -64,6 +64,7 @@ export type LifeCycleModelFormState = LifeCycleModelFormData & {
 export type LifeCycleModelPortGroup = 'groupInput' | 'groupOutput';
 
 export type LifeCycleModelPortData = {
+  exchangeInternalId?: string;
   textLang?: LangTextValue;
   flowId?: string;
   flowVersion?: string;
@@ -284,7 +285,7 @@ export type LifeCycleModelTargetAmount = {
 };
 
 export type LifeCycleModelSelectedPortPayload = {
-  selectedRowData: ProcessExchangeData[];
+  selectedRowData: (ProcessExchangeData & { portId?: string })[];
 };
 
 export type LifeCycleModelThemeToken = {

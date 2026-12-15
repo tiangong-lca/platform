@@ -1,8 +1,8 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-14"
-lastReviewedCommit: "b10e71ddb540c6721bb8a47470db6e70e78bfdaf"
-lastReviewedNote: "Platform #1665. Reviewed Process save and LCIA test coverage under the existing data and testing rules. Routing is unchanged."
+lastReviewedAt: "2026-12-15"
+lastReviewedCommit: "cd4fd4504afaa7f2af1c96730b0fdd22c4fc31e7"
+lastReviewedNote: "Platform #1667 and #1668. Reviewed coverage of editor, model port types and regression tests. The routing rules still apply."
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.
