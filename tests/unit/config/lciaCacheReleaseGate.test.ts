@@ -10,6 +10,37 @@ const job = (workflow: string, name: string, nextName?: string) => {
 };
 
 describe('Publication workflow gates', () => {
+  it('retains complete frozen locale history for the exact manual Main checkout', () => {
+    const workflow = read('.github/workflows/ci.yml');
+    const checkout = workflow.match(
+      /- name: Checkout repository\n([\s\S]*?)(?=\n      - name:)/u,
+    )?.[1];
+    expect(checkout).toBeDefined();
+    expect(checkout).toContain('ref: ${{ github.sha }}');
+    expect(checkout).toContain('fetch-depth: 0');
+    expect(checkout).toContain('persist-credentials: false');
+    expect(workflow.indexOf('fetch-depth: 0')).toBeLessThan(
+      workflow.indexOf('run: pnpm i18n:locale:all:check'),
+    );
+  });
+
+  it('keeps the manual publisher TianGong-only with the maintained isolated CLI toolset', () => {
+    const workflow = read('.github/workflows/ci.yml');
+    expect(workflow).toContain("if: github.ref == 'refs/heads/main'");
+    expect(workflow).toContain('EDGEONE_PROJECT_NAME: tiangong-lca-platform');
+    expect(workflow).toContain('APP_BRAND: tiangong');
+    for (const tool of [
+      'edgeone@${EDGEONE_CLI_VERSION}',
+      'vitest@${EDGEONE_VITEST_VERSION}',
+      'vite-node@${EDGEONE_VITE_NODE_VERSION}',
+    ]) {
+      expect(workflow.split(`--package "${tool}"`)).toHaveLength(3);
+    }
+    expect(workflow).toContain('edgeone pages generate-routes');
+    expect(workflow).toContain('edgeone pages deploy "$EDGEONE_OUTPUT_DIR"');
+    expect(workflow).not.toMatch(/tag_name:|atlas-web|electron-builder|npm publish/u);
+  });
+
   it('verifies the reviewed bundle before the manual web build and deploy', () => {
     const workflow = read('.github/workflows/ci.yml');
     const verifyAt = workflow.indexOf('run: pnpm lcia-cache:verify');

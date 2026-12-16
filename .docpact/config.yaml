@@ -1,8 +1,8 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-14"
-lastReviewedCommit: "b10e71ddb540c6721bb8a47470db6e70e78bfdaf"
-lastReviewedNote: "Platform #1665. Reviewed Process save and LCIA test coverage under the existing data and testing rules. Routing is unchanged."
+lastReviewedAt: "2026-12-16"
+lastReviewedCommit: "ac244b46ca64e3c793012806dc848a689c13e55d"
+lastReviewedNote: "Manual TianGong web hotfix. Reviewed complete exact-source checkout for the frozen locale baseline, unchanged locale/cache/reference gates, explicit TianGong branding and the existing isolated EdgeOne CLI toolset. Formal releases, Atlas and desktop publishing remain unchanged."
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.
