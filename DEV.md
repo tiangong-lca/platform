@@ -46,9 +46,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-14
-lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
-lastReviewedNote: 'Platform #1665. Reviewed the pinned toolchain, focused validation and managed push procedure for the Process quantity fix.'
+lastReviewedAt: '2026-12-16'
+lastReviewedCommit: 'ac244b46ca64e3c793012806dc848a689c13e55d'
+lastReviewedNote: 'Manual TianGong web hotfix. Reviewed complete exact-source checkout for the frozen locale baseline and maintained isolated EdgeOne toolset. Existing quality gates, Main hotfix qualification, branch policy and publication scope remain unchanged.'
 ---
 
 # Development Bootstrap

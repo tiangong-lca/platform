@@ -44,9 +44,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-14
-lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
-lastReviewedNote: 'Platform #1665. The additional Process and LCIA cases leave the testing baseline and work queue unchanged.'
+lastReviewedAt: '2026-12-16'
+lastReviewedCommit: 'ac244b46ca64e3c793012806dc848a689c13e55d'
+lastReviewedNote: 'Manual TianGong web hotfix. Reviewed complete exact-source checkout for the frozen locale baseline, unchanged locale/cache/reference gates, explicit TianGong branding and the existing isolated EdgeOne CLI toolset. Formal releases, Atlas and desktop publishing remain unchanged.'
 ---
 
 # Testing Execution State
