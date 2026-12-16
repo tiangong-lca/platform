@@ -46,9 +46,9 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-14
-lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
-lastReviewedNote: 'Platform #1665. The new boundary cases use the current unit and service testing strategy.'
+lastReviewedAt: '2026-12-16'
+lastReviewedCommit: 'ac244b46ca64e3c793012806dc848a689c13e55d'
+lastReviewedNote: 'Manual TianGong web hotfix. Reviewed complete exact-source checkout for the frozen locale baseline, unchanged locale/cache/reference gates, explicit TianGong branding and the existing isolated EdgeOne CLI toolset. Formal releases, Atlas and desktop publishing remain unchanged.'
 ---
 
 # Testing Strategy

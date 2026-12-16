@@ -46,9 +46,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-14
-lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
-lastReviewedNote: 'Platform #1665. The serializer fix uses the existing full gate and checked push. Release proof requirements stay unchanged.'
+lastReviewedAt: '2026-12-16'
+lastReviewedCommit: 'ac244b46ca64e3c793012806dc848a689c13e55d'
+lastReviewedNote: 'Manual TianGong web hotfix. Reviewed complete exact-source checkout for the frozen locale baseline, unchanged locale/cache/reference gates, explicit TianGong branding and the existing isolated EdgeOne CLI toolset. Formal releases, Atlas and desktop publishing remain unchanged.'
 ---
 
 # Pre-Push Gate Policy
@@ -122,6 +122,8 @@ It does not own:
 | canonical post-merge `main` pushes | read `package.json.version`; require the exact main merge, promotion merge, dev Release PR, main/dev bases, candidate tree, version, successful aggregate job, run attempt, unexpired artifact, and payload all to match; normal pushes fail fast and require a new dev candidate when proof is absent or invalid, then create or verify the matching `v*` tag and continue publication without rerunning candidate acceptance |
 | unchanged-version `main` workflow hotfix pushes | skip release when the matching `v*` tag already points to an older `main` commit |
 | manual release tags or `workflow_dispatch` recovery on `main` commits | remain supported for recovery/backfill releases and always run the full reusable Release Gate before deploy/release |
+
+The independent `ci.yml` manual TianGong web deployment checks out the exact Main event SHA with full history because locale correction checks resolve a frozen historical baseline. It retains the LCIA, all-locale and reference-resource gates, fixes `APP_BRAND=tiangong`, and uses the same pinned isolated EdgeOne CLI, Vitest and Vite Node toolset for route generation and deployment. It does not create a tag or run Atlas and desktop publication.
 
 ## Dual-brand web publication
 
