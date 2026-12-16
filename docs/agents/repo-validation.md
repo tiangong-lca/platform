@@ -47,9 +47,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-12-14
-lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
-lastReviewedNote: 'Platform #1665. Reviewed the focused serializer, Process and Flow API, scalar storage, and LCIA checks. The validation workflow remains unchanged.'
+lastReviewedAt: '2026-12-16'
+lastReviewedCommit: 'ac244b46ca64e3c793012806dc848a689c13e55d'
+lastReviewedNote: 'Manual TianGong web hotfix. Reviewed complete exact-source checkout for the frozen locale baseline, unchanged locale/cache/reference gates, explicit TianGong branding and the existing isolated EdgeOne CLI toolset. Formal releases, Atlas and desktop publishing remain unchanged.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
