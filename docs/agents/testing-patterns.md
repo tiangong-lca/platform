@@ -45,9 +45,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
-lastReviewedNote: 'Platform #1637: reviewed Vitest 4 testing patterns (vi.fn/vi.mock, Testing Library, Radix pointer/ARIA helpers, Playwright semantic locators) replacing legacy Jest and AntD test patterns.'
+lastReviewedAt: '2026-12-17'
+lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
+lastReviewedNote: 'Platform #1637: reviewed Vitest 4 testing patterns (vi.fn/vi.mock, Testing Library, Radix pointer/ARIA helpers, Playwright semantic locators) replacing legacy Jest and AntD test patterns. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
 ---
 
 # Testing Patterns Reference

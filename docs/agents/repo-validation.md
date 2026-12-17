@@ -51,9 +51,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-12-13
-lastReviewedCommit: 6d358b4a8e86529084eb7adc0b74f7057b156634
-lastReviewedNote: 'Platform #1637: updated validation guide for the Vite 8 + React 19 + Tailwind v4 + shadcn/ui + @xyflow/react + Recharts + Vitest 4 SPA rewrite, strict 100% V8 coverage enforcement, Vite entry provenance in build.yml, and Playwright semantic E2E verification. Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637. Platform #1637 follow-up reviewed independent browser regressions, saved source identity and scope-closure proof.'
+lastReviewedAt: '2026-12-17'
+lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
+lastReviewedNote: 'Platform #1637: updated validation guide for the Vite 8 + React 19 + Tailwind v4 + shadcn/ui + @xyflow/react + Recharts + Vitest 4 SPA rewrite, strict 100% V8 coverage enforcement, Vite entry provenance in build.yml, and Playwright semantic E2E verification. Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637. Platform #1637 follow-up reviewed independent browser regressions, saved source identity and scope-closure proof. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml

@@ -58,10 +58,6 @@ vi.mock('@/services/general/util', () => ({
     return data;
   }),
   removeEmptyObjects: vi.fn((obj) => obj),
-  toAmountNumber: vi.fn((val) => {
-    const num = parseFloat(val);
-    return isNaN(num) ? 0 : num;
-  }),
 }));
 
 // Mock tidas-sdk module
@@ -835,36 +831,42 @@ describe('Process Utility Functions', () => {
       ).toEqual([{ '@xml:lang': 'en', '#text': '100 reference flow' }]);
     });
 
-    it('should use resultingAmount if not zero, otherwise use meanAmount', () => {
-      const dataWithZeroResulting = {
-        ...mockProcessData,
-        exchanges: {
-          exchange: [
-            {
-              '@dataSetInternalID': '1',
-              meanAmount: '10',
-              resultingAmount: '0',
-              exchangeDirection: 'Input',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-1' },
-            },
-            {
-              '@dataSetInternalID': '2',
-              meanAmount: '5',
-              resultingAmount: '8',
-              exchangeDirection: 'Input',
-              referenceToFlowDataSet: { '@refObjectId': 'flow-2' },
-            },
-          ],
-        },
-      };
+    it.each([
+      { result: 0, variable: 'factor', expected: '0' },
+      { result: '0.00', variable: 'factor', expected: '0.00' },
+      { result: '1e-400', variable: 'factor', expected: '1e-400' },
+      { result: '0', variable: undefined, expected: '0' },
+      { result: '8', variable: undefined, expected: '8' },
+      { result: 'invalid', variable: undefined, expected: 'invalid' },
+      { result: undefined, variable: undefined, expected: '10' },
+      { result: 'undefined', variable: undefined, expected: '10' },
+      { result: null, variable: '  ', expected: '10' },
+      { result: '', variable: null, expected: '10' },
+      { result: '  ', variable: undefined, expected: '10' },
+      { result: undefined, variable: 'factor', expected: undefined },
+      { result: '', variable: 'factor', expected: undefined },
+      { result: undefined, variable: 7, expected: undefined },
+    ])(
+      'serializes result $result with variable $variable according to amount presence',
+      ({ result, variable, expected }) => {
+        const item = {
+          ...mockProcessData.exchanges.exchange[0],
+          meanAmount: '10',
+          resultingAmount: result,
+          referenceToVariable: variable,
+        };
+        const ordered = genProcessJsonOrdered('test-id', {
+          ...mockProcessData,
+          exchanges: { exchange: [item] },
+        });
+        const saved = ordered.processDataSet.exchanges.exchange[0];
 
-      const result = genProcessJsonOrdered('test-id', dataWithZeroResulting);
-
-      // When resultingAmount is 0, should use meanAmount
-      expect(result.processDataSet.exchanges.exchange[0].resultingAmount).toBe('10');
-      // When resultingAmount is non-zero, should use resultingAmount
-      expect(result.processDataSet.exchanges.exchange[1].resultingAmount).toBe('8');
-    });
+        expect(saved.meanAmount).toBe('10');
+        expect(saved.resultingAmount).toBe(expected);
+        expect(saved.referenceToVariable).toBe(variable);
+        expect(item.resultingAmount).toBe(result);
+      },
+    );
 
     it('should handle NULL location', () => {
       const dataWithNullLocation = {
@@ -1405,6 +1407,32 @@ describe('Process Utility Functions', () => {
         ).toBeUndefined();
       },
     );
+
+    it('preserves a variable-dependent zero and an unresolved conflict across open and save', () => {
+      const raw = {
+        ...mockRawData,
+        exchanges: {
+          exchange: [
+            { ...mockRawData.exchanges.exchange[0], meanAmount: '5', resultingAmount: '0' },
+            {
+              ...mockRawData.exchanges.exchange[1],
+              meanAmount: '1',
+              resultingAmount: '-0.0',
+              referenceToVariable: 'factor',
+            },
+          ],
+        },
+      };
+
+      const form = genProcessFromData(raw);
+      const saved = genProcessJsonOrdered('test-id', form).processDataSet.exchanges.exchange;
+      expect(saved[0]).toMatchObject({ meanAmount: '5', resultingAmount: '0' });
+      expect(saved[1]).toMatchObject({
+        meanAmount: '1',
+        resultingAmount: '-0.0',
+        referenceToVariable: 'factor',
+      });
+    });
 
     it('roundtrips only the schema-defined process common:other extension container', () => {
       const commonOther = {

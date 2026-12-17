@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-13
-lastReviewedCommit: 6d358b4a8e86529084eb7adc0b74f7057b156634
-lastReviewedNote: 'Platform #1637: updated Stable Path Map for the UX/HCI visual redesign (4-tier full-page Model/Process routes, docked collapsible ModelInspectorPanel, ReviewDetailSheet split screen, active-locale MultiLangField, @container FormGrid/ViewFieldGrid, React Flow v13 color-scheme isolation, and Dialog/Alert/Badge/Label design-system primitives). Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637. Platform #1637 follow-up reviewed multi-source edits, variables and publication safeguards.'
+lastReviewedAt: '2026-12-17'
+lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
+lastReviewedNote: 'Platform #1637: updated Stable Path Map for the UX/HCI visual redesign (4-tier full-page Model/Process routes, docked collapsible ModelInspectorPanel, ReviewDetailSheet split screen, active-locale MultiLangField, @container FormGrid/ViewFieldGrid, React Flow v13 color-scheme isolation, and Dialog/Alert/Badge/Label design-system primitives). Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637. Platform #1637 follow-up reviewed multi-source edits, variables and publication safeguards. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -107,6 +107,7 @@ Rules:
 - Account Basic Information reads current profile metadata through `supabase.auth.getUser()` and writes `display_name` plus the optional, trimmed, 200-character `organization` string through `supabase.auth.updateUser()`. The page may refresh the session after a successful write, but organization remains descriptive profile data and must never control frontend access or backend authorization
 - Account Connected Applications lists and revokes Supabase OAuth grants only. It contains no API-key history, password reauthentication form, Cognito provisioning action, or Cognito password/email synchronization helper; Supabase Auth is the sole account identity and credential owner
 - Process and Flow ordered-dataset serializers normalize TIDAS year values to bounded integers and percentage values to canonical strings. Their create, update, and create-version service paths reject non-empty affected scalars that cannot be represented canonically before invoking persistence; unrelated invalid-draft behavior remains unchanged
+- Process saves preserve explicit exchange results as strings, including zero. Only a missing result on an exchange without a variable may fall back to its mean. A variable-dependent exchange needs its own result. Existing amount conflicts remain visible to validation and LCIA.
 - the startup system-status service treats `APP_RUNTIME_CONFIG_ENABLED` as a build-time emergency bypass: loading remains enabled by default, and only an explicit case-insensitive `false` returns the normal status without starting the Supabase RPC or its timeout
 - UI copy changes must update every supported locale and the deterministic canonical-message audit; one message key owns one concept and one UI role
 - a new locale may land reviewed leaf modules before activation, but it must not gain a top-level `src/locales/<locale>.ts` entry until manifest parity and the locale-specific review gate are complete

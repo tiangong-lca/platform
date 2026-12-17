@@ -45,9 +45,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
-lastReviewedNote: 'Platform #1637: reviewed prepush:gate and checked-push receipt inputs updated for Vite 8 and Vitest 4 (vite.config.mts, vitest.config.mts, vitest.data-workflows.config.mts) with 100% V8 coverage enforcement and Atlas Vite entry provenance in build.yml.'
+lastReviewedAt: '2026-12-17'
+lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
+lastReviewedNote: 'Platform #1637: reviewed prepush:gate and checked-push receipt inputs updated for Vite 8 and Vitest 4 (vite.config.mts, vitest.config.mts, vitest.data-workflows.config.mts) with 100% V8 coverage enforcement and Atlas Vite entry provenance in build.yml. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
 ---
 
 # Pre-Push Gate Policy
@@ -121,6 +121,8 @@ It does not own:
 | canonical post-merge `main` pushes | read `package.json.version`; require the exact main merge, promotion merge, dev Release PR, main/dev bases, candidate tree, version, successful aggregate job, run attempt, unexpired artifact, and payload all to match; normal pushes fail fast and require a new dev candidate when proof is absent or invalid, then create or verify the matching `v*` tag and continue publication without rerunning candidate acceptance |
 | unchanged-version `main` workflow hotfix pushes | skip release when the matching `v*` tag already points to an older `main` commit |
 | manual release tags or `workflow_dispatch` recovery on `main` commits | remain supported for recovery/backfill releases and always run the full reusable Release Gate before deploy/release |
+
+The independent `ci.yml` manual TianGong web deployment checks out the exact Main event SHA with full history because locale correction checks resolve a frozen historical baseline. It retains the LCIA, all-locale and reference-resource gates, fixes `APP_BRAND=tiangong`, and uses the same pinned isolated EdgeOne CLI, Vitest and Vite Node toolset for route generation and deployment. It does not create a tag or run Atlas and desktop publication.
 
 ## Dual-brand web publication
 

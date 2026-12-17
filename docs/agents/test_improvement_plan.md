@@ -45,9 +45,9 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: 05f8ce7032e30d3b7fe1de09b437d62be87f5a36
-lastReviewedNote: 'Platform #1637: reviewed migration from Jest 30 to Vitest 4 + @vitest/coverage-v8 maintaining strict 100% statements/branches/functions/lines across all tracked src/ files with zero UI exclusions.'
+lastReviewedAt: '2026-12-17'
+lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
+lastReviewedNote: 'Platform #1637: reviewed migration from Jest 30 to Vitest 4 + @vitest/coverage-v8 maintaining strict 100% statements/branches/functions/lines across all tracked src/ files with zero UI exclusions. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
 ---
 
 # Testing Strategy
