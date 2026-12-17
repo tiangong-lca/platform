@@ -58,3 +58,24 @@ it('ignores late success and failure without terminating a newer pending request
   await act(async () => latest.resolve({ data: ['new'] }));
   expect(result.current.rows).toEqual(['new']);
 });
+
+it.each([
+  undefined,
+  null,
+  {},
+  { data: null, error: { code: 'session_expired' } },
+  { data: ['stale'], total: 42, error: { code: 'offline' } },
+  { data: {}, success: true },
+])('does not present an incomplete page as an empty success (%o)', async (response) => {
+  const query = vi
+    .fn()
+    .mockResolvedValueOnce(response)
+    .mockResolvedValueOnce({ data: [], error: null });
+  const { result } = renderHook(() => useDatasetPage(query));
+  await waitFor(() => expect(result.current.failed).toBe(true));
+  expect(result.current.rows).toHaveLength(0);
+  expect(result.current.total).toBe(0);
+  act(() => result.current.reload());
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(result.current.failed).toBe(false);
+});

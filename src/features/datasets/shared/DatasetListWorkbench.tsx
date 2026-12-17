@@ -14,7 +14,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocation } from 'react-router';
 import { toast } from 'sonner';
@@ -222,12 +222,21 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   const [contributeTarget, setContributeTarget] = useState<TRow | null>(null);
   const [versionsTarget, setVersionsTarget] = useState<{ id: string; title: string } | null>(null);
 
+  const previewButton = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!viewTarget) {
+      previewButton.current?.focus({ preventScroll: true });
+      previewButton.current = null;
+    }
+  }, [viewTarget]);
+
   const triggerView = useCallback(
-    (target: { id: string; version: string }) => {
+    (target: { id: string; version: string }, button: HTMLButtonElement | null = null) => {
       if (onOpenView) {
         onOpenView(target);
         return;
       }
+      previewButton.current = button;
       setViewTarget(target);
     },
     [onOpenView],
@@ -460,7 +469,9 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                 <Button
                   variant='ghost'
                   size='icon-sm'
-                  onClick={() => triggerView({ id: record.id, version: record.version })}
+                  onClick={(event) =>
+                    triggerView({ id: record.id, version: record.version }, event.currentTarget)
+                  }
                   aria-label={viewLabel}
                 >
                   <Eye className='size-4' />
@@ -580,7 +591,9 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                 type='button'
                 className='group/name block min-h-11 w-full min-w-0 text-left focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
                 aria-label={`${intl.formatMessage({ id: 'pages.button.view', defaultMessage: 'View' })} · ${name} · ${item.version}`}
-                onClick={() => triggerView({ id: item.id, version: item.version })}
+                onClick={(event) =>
+                  triggerView({ id: item.id, version: item.version }, event.currentTarget)
+                }
               >
                 <TruncatedCell
                   as='span'

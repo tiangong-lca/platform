@@ -1026,7 +1026,13 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
                 </span>
               )
             }
-            renderViewSheet={({ target }) => target && <span>preview {target.id}</span>}
+            renderViewSheet={({ target, onClose }) =>
+              target && (
+                <button type='button' onClick={onClose}>
+                  preview {target.id}
+                </button>
+              )
+            }
           />,
         ),
       );
@@ -1043,7 +1049,8 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
         'All workflow statuses',
       );
       await user.click(await screen.findByRole('button', { name: 'View · Alpha · 01.00.000' }));
-      expect(screen.getByText('preview alpha')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'preview alpha' }));
+      expect(screen.getByRole('button', { name: 'View · Alpha · 01.00.000' })).toHaveFocus();
       await user.click(screen.getAllByRole('button', { name: 'More actions' })[1]);
       await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
       expect(screen.getByText('edit beta')).toBeInTheDocument();

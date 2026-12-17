@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 export interface DatasetPage<T> {
   data?: T[];
+  error?: unknown;
   total?: number;
   success?: boolean;
 }
@@ -17,7 +18,9 @@ export function useDatasetPage<T>(fetchPage: () => Promise<DatasetPage<T>>, enab
     const run = async () => {
       try {
         const result = await fetchPage();
-        if (current) setResponse(result);
+        if (!current) return;
+        // Several search RPCs return a raw error or no result when the session expires.
+        setResponse(Array.isArray(result?.data) && !result.error ? result : { success: false });
       } catch {
         if (current) setResponse({ success: false });
       }

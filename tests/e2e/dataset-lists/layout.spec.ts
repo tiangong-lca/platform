@@ -856,6 +856,7 @@ test('compact catalog keeps filtering, keyboard preview and editing reachable', 
   await preview.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(preview).toBeFocused();
   const filters = root.getByRole('button', { name: /^筛选/ });
   await filters.click();
   await root.getByRole('combobox', { name: '数据集类型' }).click();
