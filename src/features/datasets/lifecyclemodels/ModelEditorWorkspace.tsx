@@ -1258,6 +1258,8 @@ export function ModelEditorWorkspace({
     defaultMessage: 'Delete element',
   });
 
+  const canvasReadOnly = saving || submittingReview || Boolean(inspectProcess);
+  const openProcessPicker = () => setAddProcessOpen(true);
   const editorActions = (
     <div
       data-slot='model-editor-actions'
@@ -1268,13 +1270,11 @@ export function ModelEditorWorkspace({
         variant='secondary'
         size='sm'
         className='shrink-0 whitespace-nowrap'
-        disabled={saving || submittingReview || Boolean(inspectProcess)}
-        onClick={() => setAddProcessOpen(true)}
+        disabled={canvasReadOnly}
+        onClick={openProcessPicker}
       >
         <Plus className='size-3.5' />
-        <span className='sr-only sm:not-sr-only'>
-          <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
-        </span>
+        <FormattedMessage id='pages.button.model.add' defaultMessage='Add node' />
       </Button>
       <Button
         type='button'
@@ -1454,133 +1454,152 @@ export function ModelEditorWorkspace({
         ) : !ready ? (
           <Skeleton className='h-full min-h-[320px] w-full' />
         ) : (
-          <FlowCanvas
-            readOnly={saving || submittingReview || Boolean(inspectProcess)}
-            nodes={displayNodes}
-            edges={edges}
-            onNodesChange={handleNodesChange}
-            onEdgesChange={handleEdgesChange}
-            onConnect={handleConnect}
-            onAutoLayout={handleAutoLayout}
-            onUndo={handleUndo}
-            onRedo={handleRedo}
-            canUndo={history.canUndo}
-            canRedo={history.canRedo}
-            toolbarExtra={
-              <>
-                <ActionTooltip label={duplicateLabel}>
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='icon-sm'
-                    disabled={saving || submittingReview || selectedNodes.length === 0}
-                    onClick={handleDuplicate}
-                    aria-label={duplicateLabel}
-                  >
-                    <Copy className='size-4' />
-                  </Button>
-                </ActionTooltip>
-                <ActionTooltip label={deleteElemLabel}>
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='icon-sm'
-                    disabled={selectedNodes.length === 0 && selectedEdges.length === 0}
-                    onClick={handleDeleteSelection}
-                    aria-label={deleteElemLabel}
-                  >
-                    <Trash2 className='text-destructive size-4' />
-                  </Button>
-                </ActionTooltip>
-                {activeNode && (
-                  <>
+          <>
+            <FlowCanvas
+              readOnly={canvasReadOnly}
+              nodes={displayNodes}
+              edges={edges}
+              onNodesChange={handleNodesChange}
+              onEdgesChange={handleEdgesChange}
+              onConnect={handleConnect}
+              onAutoLayout={handleAutoLayout}
+              onUndo={handleUndo}
+              onRedo={handleRedo}
+              canUndo={history.canUndo}
+              canRedo={history.canRedo}
+              toolbarExtra={
+                <>
+                  <ActionTooltip label={duplicateLabel}>
                     <Button
                       type='button'
                       variant='ghost'
-                      size='sm'
-                      className='h-7 px-2 text-xs lg:hidden'
-                      onClick={handleSetActiveNodeReference}
+                      size='icon-sm'
+                      disabled={saving || submittingReview || selectedNodes.length === 0}
+                      onClick={handleDuplicate}
+                      aria-label={duplicateLabel}
                     >
-                      <Star className='size-3.5' />
-                      <FormattedMessage
-                        id='pages.button.model.setReference'
-                        defaultMessage='Set as reference'
-                      />
+                      <Copy className='size-4' />
                     </Button>
+                  </ActionTooltip>
+                  <ActionTooltip label={deleteElemLabel}>
                     <Button
                       type='button'
                       variant='ghost'
-                      size='sm'
-                      className='h-7 px-2 text-xs lg:hidden'
-                      onClick={() => setPortDialogDir('Input')}
+                      size='icon-sm'
+                      disabled={selectedNodes.length === 0 && selectedEdges.length === 0}
+                      onClick={handleDeleteSelection}
+                      aria-label={deleteElemLabel}
                     >
-                      <Route className='size-3.5' />
-                      <FormattedMessage id='pages.button.input' defaultMessage='Input' />
+                      <Trash2 className='text-destructive size-4' />
                     </Button>
-                    <Button
-                      type='button'
-                      variant='ghost'
-                      size='sm'
-                      className='h-7 px-2 text-xs lg:hidden'
-                      onClick={() => setPortDialogDir('Output')}
-                    >
-                      <Route className='size-3.5' />
-                      <FormattedMessage id='pages.button.output' defaultMessage='Output' />
-                    </Button>
-                    {activeNode.data.ports[0] && (
+                  </ActionTooltip>
+                  {activeNode && (
+                    <>
                       <Button
                         type='button'
                         variant='ghost'
                         size='sm'
                         className='h-7 px-2 text-xs lg:hidden'
-                        onClick={handleOpenActiveConnectable}
+                        onClick={handleSetActiveNodeReference}
                       >
-                        <Link2 className='size-3.5' />
+                        <Star className='size-3.5' />
                         <FormattedMessage
-                          id='component.connectableProcesses.title'
-                          defaultMessage='Connectable Processes'
+                          id='pages.button.model.setReference'
+                          defaultMessage='Set as reference'
                         />
                       </Button>
-                    )}
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='h-7 px-2 text-xs lg:hidden'
+                        onClick={() => setPortDialogDir('Input')}
+                      >
+                        <Route className='size-3.5' />
+                        <FormattedMessage id='pages.button.input' defaultMessage='Input' />
+                      </Button>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='h-7 px-2 text-xs lg:hidden'
+                        onClick={() => setPortDialogDir('Output')}
+                      >
+                        <Route className='size-3.5' />
+                        <FormattedMessage id='pages.button.output' defaultMessage='Output' />
+                      </Button>
+                      {activeNode.data.ports[0] && (
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          size='sm'
+                          className='h-7 px-2 text-xs lg:hidden'
+                          onClick={handleOpenActiveConnectable}
+                        >
+                          <Link2 className='size-3.5' />
+                          <FormattedMessage
+                            id='component.connectableProcesses.title'
+                            defaultMessage='Connectable Processes'
+                          />
+                        </Button>
+                      )}
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='h-7 px-2 text-xs lg:hidden'
+                        onClick={handleInspectActiveProcess}
+                      >
+                        <Eye className='size-3.5' />
+                        <FormattedMessage
+                          id='pages.button.model.process'
+                          defaultMessage='Process information'
+                        />
+                      </Button>
+                    </>
+                  )}
+                  {activeEdge && (
                     <Button
                       type='button'
                       variant='ghost'
                       size='sm'
                       className='h-7 px-2 text-xs lg:hidden'
-                      onClick={handleInspectActiveProcess}
+                      onClick={handleInspectActiveEdge}
                     >
                       <Eye className='size-3.5' />
                       <FormattedMessage
-                        id='pages.button.model.process'
-                        defaultMessage='Process information'
+                        id='pages.button.model.exchange'
+                        defaultMessage='Exchange relation'
                       />
                     </Button>
-                  </>
-                )}
-                {activeEdge && (
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='sm'
-                    className='h-7 px-2 text-xs lg:hidden'
-                    onClick={handleInspectActiveEdge}
-                  >
-                    <Eye className='size-3.5' />
-                    <FormattedMessage
-                      id='pages.button.model.exchange'
-                      defaultMessage='Exchange relation'
-                    />
-                  </Button>
-                )}
-              </>
-            }
-          />
+                  )}
+                </>
+              }
+            />
+            {state?.action === 'create' && nodes.length === 0 && !canvasReadOnly && (
+              <div className='pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 text-center'>
+                <Button type='button' onClick={openProcessPicker} className='pointer-events-auto'>
+                  <Plus />
+                  <FormattedMessage
+                    id='pages.model.empty.add'
+                    defaultMessage='Add the first process'
+                  />
+                </Button>
+                <p className='text-muted-foreground mx-auto mt-3 max-w-xs text-sm leading-relaxed'>
+                  <FormattedMessage
+                    id='pages.model.empty.hint'
+                    defaultMessage='Choose processes, then connect their inputs and outputs.'
+                  />
+                </p>
+              </div>
+            )}
+          </>
         )}
       </div>
       {ready && inspectorOpen && (
         <ModelInspectorPanel
           lang={lang}
-          readOnly={saving || submittingReview || Boolean(inspectProcess)}
+          readOnly={canvasReadOnly}
           nodesCount={nodes.length}
           edgesCount={edges.length}
           refNode={refNode}

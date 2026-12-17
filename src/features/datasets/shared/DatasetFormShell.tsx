@@ -351,8 +351,8 @@ export function DatasetFormShell({
           data-slot='dataset-form-page'
           className='-mx-4 -my-4 flex min-h-[calc(100vh-3.5rem)] flex-col sm:-mx-5 lg:-mx-6'
         >
-          <div className='border-border bg-background/95 sticky top-14 z-30 flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3 backdrop-blur-xs'>
-            <div className='flex min-w-0 items-center gap-3'>
+          <div className='border-border bg-background/95 sticky top-14 z-30 flex items-center justify-between gap-3 border-b px-4 py-3 sm:flex-wrap sm:px-6 backdrop-blur-xs'>
+            <div className='flex min-w-0 items-center gap-3 max-sm:flex-1'>
               <Button
                 variant='ghost'
                 size='sm'
@@ -360,7 +360,9 @@ export function DatasetFormShell({
                 onClick={requestClose}
               >
                 <ArrowLeft className='size-4' />
-                <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
+                <span className='max-sm:sr-only'>
+                  <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
+                </span>
               </Button>
               <div className='border-border min-w-0 border-l pl-3'>
                 <h1 className='truncate text-lg font-semibold'>{title}</h1>
@@ -378,7 +380,7 @@ export function DatasetFormShell({
                 id: 'pages.form.sectionNavigation',
                 defaultMessage: 'Form sections',
               })}
-              className='border-border bg-muted/20 flex shrink-0 gap-1 overflow-x-auto border-b px-4 py-2 lg:w-60 lg:flex-col lg:overflow-visible lg:border-r lg:border-b-0 lg:p-4'
+              className='border-border bg-muted/20 flex shrink-0 gap-1 overflow-x-auto scroll-px-4 border-b px-4 py-2 max-lg:mask-r-from-[calc(100%-1rem)] max-lg:pr-7 lg:w-60 lg:flex-col lg:overflow-visible lg:border-r lg:border-b-0 lg:p-4'
             >
               {tabs.map((tab) => {
                 const isActive = tab.id === activeTab;
@@ -468,7 +470,7 @@ export function DatasetFormShell({
               loadFailure
             ) : (
               <Tabs value={activeTab} onValueChange={onTabChange} className='flex flex-col gap-4'>
-                <TabsList className='border-border flex h-auto w-full flex-wrap justify-start gap-x-1 gap-y-0.5 rounded-none border-b bg-transparent p-0'>
+                <TabsList className='border-border flex h-auto w-full flex-wrap justify-start gap-x-1 gap-y-0.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:mask-r-from-[calc(100%-1rem)] max-sm:pr-6 max-sm:[&>button]:min-h-9 rounded-none border-b bg-transparent p-0'>
                   {tabs.map((tab) => (
                     <TabsTrigger
                       key={tab.id}
@@ -630,7 +632,7 @@ export function DatasetViewShell({
     </div>
   ) : (
     <Tabs value={activeTab} onValueChange={onTabChange} className='flex flex-col gap-4'>
-      <TabsList className='border-border flex h-auto w-full flex-wrap justify-start gap-x-1 gap-y-0.5 rounded-none border-b bg-transparent p-0'>
+      <TabsList className='border-border flex h-auto w-full flex-wrap justify-start gap-x-1 gap-y-0.5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:mask-r-from-[calc(100%-1rem)] max-sm:pr-6 max-sm:[&>button]:min-h-9 rounded-none border-b bg-transparent p-0'>
         {tabs.map((tab) => (
           <TabsTrigger
             key={tab.id}

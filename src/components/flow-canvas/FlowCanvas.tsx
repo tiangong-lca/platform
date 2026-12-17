@@ -114,7 +114,7 @@ function FlowCanvasInner({
       >
         <Background bgColor='var(--background)' gap={20} size={1} />
         <Controls showInteractive={!readOnly} showFitView={false} />
-        <MiniMap pannable zoomable style={{ width: 148, height: 96 }} />
+        {nodes.length > 0 && <MiniMap pannable zoomable style={{ width: 148, height: 96 }} />}
 
         <Panel position='top-left'>
           <div className='bg-card/95 border-border flex flex-wrap items-center gap-1 rounded-lg border p-1 shadow-xs backdrop-blur-xs'>

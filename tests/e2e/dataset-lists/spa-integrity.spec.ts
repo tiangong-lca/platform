@@ -291,3 +291,50 @@ test('edit recovery is optional, revision-bound and confined to this signed-in d
   await expect(dialog).toHaveCount(0);
   expect(writes).toEqual([]);
 });
+
+test('mobile language tools preserve content and leave a full touch target', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/mydata/processes/new');
+  const field = page.locator('main [data-slot=multi-lang-field]').first();
+  const input = field.locator('textarea');
+  await input.fill('水泥');
+  const action = (name: string | RegExp) => field.getByRole('button', { name, exact: true });
+  await action(/^en$/i).click();
+  await input.fill('Cement');
+  await action(/^zh$/i).click();
+  await expect(input).toHaveValue('水泥');
+  await action('添加').click();
+  const sizes = await field
+    .getByRole('button')
+    .evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().height));
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(36);
+  await action('展开全部').click();
+  await expect(input).toHaveCount(3);
+  await expect(field.locator('[data-content-language=en] textarea')).toHaveValue('Cement');
+  await action('精简视图').click();
+  await action('删除').click();
+  await action(/^zh$/i).click();
+  await expect(input).toHaveValue('水泥');
+  await action(/^en$/i).click();
+  await expect(input).toHaveValue('Cement');
+});
+
+test('new model shows a first process action and cancellation preserves the empty canvas', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/mydata/models/new');
+  const first = page.getByRole('button', { name: '添加第一个过程' });
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.react-flow__minimap')).toHaveCount(0);
+  const header = page.locator('[data-slot=model-editor-header]');
+  const id = (await header.innerText()).match(/[0-9a-f-]{36}/)![0];
+  for (const action of [first, header.getByRole('button', { name: '添加节点' })]) {
+    await action.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(first).toBeVisible();
+    await expect(header).toContainText(id);
+  }
+});

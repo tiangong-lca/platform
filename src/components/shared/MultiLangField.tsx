@@ -140,15 +140,15 @@ export function MultiLangField({
 
   return (
     <div data-slot='multi-lang-field' className={cn('flex flex-col gap-1.5', className)}>
-      <div className='flex min-h-6 flex-wrap items-center justify-between gap-2'>
+      <div className='flex min-h-6 flex-wrap items-center justify-between gap-2 max-sm:flex-col max-sm:items-start max-sm:gap-1'>
         <Label htmlFor={activeInputId}>
           {label}
           {required && <span className='text-destructive ml-0.5'>*</span>}
         </Label>
 
-        <div className='flex flex-wrap items-center gap-1'>
+        <div className='flex max-w-full flex-wrap items-center gap-1'>
           {!showAll && (
-            <div className='bg-muted/70 inline-flex items-center gap-0.5 rounded-md p-0.5'>
+            <div className='bg-muted/70 inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-md p-0.5'>
               {entries.map((entry) => {
                 const code = entry['@xml:lang'];
                 const isActive = code === activeLang;
@@ -160,9 +160,9 @@ export function MultiLangField({
                     onClick={() => setSelectedLang(code)}
                     aria-pressed={isActive}
                     className={cn(
-                      'inline-flex h-5 items-center gap-1 rounded-sm px-1.5 font-mono text-[0.6875rem] uppercase transition-colors',
+                      'inline-flex h-5 items-center justify-center gap-1 focus-visible:ring-2 focus-visible:ring-ring max-sm:h-9 max-sm:min-w-10 max-sm:text-xs rounded-sm px-1.5 font-mono text-[0.6875rem] uppercase transition-colors',
                       isActive
-                        ? 'bg-background text-foreground font-semibold shadow-2xs'
+                        ? 'bg-background text-foreground font-semibold shadow-2xs max-sm:bg-primary-subtle max-sm:text-primary'
                         : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
@@ -185,7 +185,7 @@ export function MultiLangField({
               <Button
                 variant='ghost'
                 size='xs'
-                className='size-6 px-0'
+                className='size-6 px-0 max-sm:size-9'
                 onClick={() => removeEntry(activeIndex)}
                 aria-label={deleteLabel}
               >
@@ -198,7 +198,7 @@ export function MultiLangField({
             <Button
               variant='ghost'
               size='xs'
-              className='h-6 px-1.5 text-xs'
+              className='h-6 px-1.5 text-xs max-sm:h-9'
               onClick={() => addEntry(nextAvailable.value)}
             >
               <Plus className='size-3.5' />
@@ -210,7 +210,7 @@ export function MultiLangField({
             <Button
               variant={showAll ? 'secondary' : 'ghost'}
               size='xs'
-              className='size-6 px-0'
+              className='size-6 px-0 max-sm:size-9'
               onClick={() => setShowAll((prev) => !prev)}
               aria-label={toggleAllLabel}
               aria-pressed={showAll}
@@ -233,7 +233,7 @@ export function MultiLangField({
               <div
                 key={`${langCode}-${index}`}
                 data-content-language={langCode}
-                className='flex items-start gap-2'
+                className='flex items-start gap-2 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:[&_textarea]:col-span-full'
               >
                 <Select
                   disabled={disabled}
@@ -272,6 +272,7 @@ export function MultiLangField({
                     <Button
                       variant='ghost'
                       size='icon-sm'
+                      className='max-sm:col-start-2 max-sm:row-start-1 max-sm:size-9'
                       onClick={() => removeEntry(index)}
                       aria-label={deleteLabel}
                     >

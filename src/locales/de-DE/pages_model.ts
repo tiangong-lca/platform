@@ -1,4 +1,6 @@
 export default {
+  'pages.model.empty.hint': 'Wählen Sie Prozesse aus und verbinden Sie ihre Ein- und Ausgänge.',
+  'pages.model.empty.add': 'Ersten Prozess hinzufügen',
   'pages.lifecyclemodel.review.changedDuringCheck': 'Das Modell wurde während der Validierung geändert. Speichern Sie Ihre Änderungen und reichen Sie es erneut ein.',
   'pages.lifecyclemodel.review.bundleConflict': 'Das gespeicherte Modell wurde in einer anderen Sitzung geändert. Laden Sie das Modell neu, prüfen Sie es und reichen Sie es erneut ein.',
   'pages.lifecyclemodel.review.membershipInvalid': 'Ein mit diesem Modell verknüpfter Ergebnisprozess fehlt oder gehört nicht zu dieser Modellversion. Speichern Sie das Modell erneut und versuchen Sie es wieder.',

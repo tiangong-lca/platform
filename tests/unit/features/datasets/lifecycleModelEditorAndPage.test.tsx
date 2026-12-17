@@ -837,8 +837,13 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     const id = screen.getByTestId('mock-metadata-sheet').getAttribute('data-model-id');
     await userEvent.click(screen.getByText('Mutate Metadata'));
     await userEvent.click(screen.getByText('Close Metadata'));
-    await userEvent.click(screen.getByRole('button', { name: 'Add node' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add the first process' }));
     await userEvent.click(screen.getByText('Pick Mock Process'));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Add the first process' }),
+      ).not.toBeInTheDocument(),
+    );
     for (const locale of ['zh-CN', 'de-DE', 'fr-FR', 'en-US']) {
       await userEvent.click(screen.getByText(locale));
       expect(screen.getByTestId('node-count')).toHaveTextContent('1');
