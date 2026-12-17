@@ -675,6 +675,7 @@ export function LcaTaskCenterDrawer() {
                                   id: 'pages.process.lca.taskCenter.view',
                                   defaultMessage: 'View',
                                 })}
+                                aria-expanded={expanded}
                                 onClick={() => toggleExpanded(itemKey)}
                               >
                                 <Eye className='size-4' />
@@ -747,6 +748,7 @@ export function LcaTaskCenterDrawer() {
                                   id: 'pages.process.lca.taskCenter.diagnostics',
                                   defaultMessage: 'Diagnostics',
                                 })}
+                                aria-expanded={showDiagnostics}
                                 onClick={() => setDiagnosticsKey(showDiagnostics ? null : key)}
                               >
                                 <Info className='text-muted-foreground size-3.5' />
@@ -774,6 +776,7 @@ export function LcaTaskCenterDrawer() {
                                 id: 'pages.process.lca.taskCenter.view',
                                 defaultMessage: 'View',
                               })}
+                              aria-expanded={expanded}
                               onClick={() => toggleExpanded(key)}
                             >
                               <Eye className='size-4' />
@@ -838,7 +841,9 @@ export function LcaTaskCenterDrawer() {
                                   </p>
                                 )}
                                 {item.task.state === 'failed' && item.task.error && (
-                                  <p className='text-destructive'>{item.task.error}</p>
+                                  <p className='text-destructive wrap-anywhere'>
+                                    {item.task.error}
+                                  </p>
                                 )}
                               </>
                             ) : (

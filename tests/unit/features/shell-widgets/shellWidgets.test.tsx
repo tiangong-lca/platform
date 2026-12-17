@@ -453,9 +453,12 @@ describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitC
     // Expand all task detail panels & collapse first one
     const viewButtons = screen.getAllByLabelText('View');
     for (const btn of viewButtons) {
+      expect(btn).toHaveAttribute('aria-expanded', 'false');
       await user.click(btn);
+      expect(btn).toHaveAttribute('aria-expanded', 'true');
     }
     await user.click(viewButtons[0]);
+    expect(viewButtons[0]).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByText('Task details are currently unavailable.')).toBeInTheDocument();
     expect(screen.getByText('solver crash')).toBeInTheDocument();
     expect(screen.getByText(/Export package is too large/i)).toBeInTheDocument();
@@ -464,7 +467,9 @@ describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitC
     const diagButtons = screen.getAllByLabelText('Diagnostics');
     await user.click(diagButtons[0]);
     expect(screen.getByText(/"wj-1"/)).toBeInTheDocument();
+    expect(diagButtons[0]).toHaveAttribute('aria-expanded', 'true');
     await user.click(diagButtons[0]);
+    expect(diagButtons[0]).toHaveAttribute('aria-expanded', 'false');
 
     // Download export (success, Error reject, fallback error)
     await user.click(screen.getByLabelText('Download'));

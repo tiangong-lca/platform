@@ -3,7 +3,7 @@
   "locale": "fr-FR",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "d4db3edbbaa43fada884911ea8af49c5afbba79f4f8839bcc801d7c7d379c978",
+    "auditedInputDigest": "a4b3b8d0a9f5f46345985355227be6865170aef99d9bc972dc358a8d0f53364e",
     "validatedMessageCount": 3805,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1801,
     "highRiskMessageDigest": "cc5a8ba772f3db7c6269f420211c555420076145bbd137b8a6a203502a12db3b",
     "catalogDigest": "ebf701c00803e0a398b1cd7079e71eab4e27795e532a19310160ca64be073542",
-    "dossierDigest": "1832560cfe99db68fc8fcdd05c955b2577cadc094bb95a517f3837fbef6734a7",
+    "dossierDigest": "0eda6eed7df138f5b2a486096977cbd1fb176280a4891e5ca479a0dd8a073019",
     "typedContentDossierDigest": "381b7b7af87d349151ab51d77de2402d93629029efa5ff964e45d5e00cddf454",
-    "routeEvidenceDigest": "bec2848bbaa31ef3791a67f8c7f1583e15995d0c2778f1c45261bbd1754b69ba",
+    "routeEvidenceDigest": "fe57b3d734d6db06c59c0e943d64c7ea88e66e300e62bc3359061a6fdba70320",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "006c49cb4614c728fa63a53fba0e0d1ddfd8616ccd8b4cb2331304566583501c",
         "highRiskMessageCount": 1801,
         "highRiskMessageDigest": "cc5a8ba772f3db7c6269f420211c555420076145bbd137b8a6a203502a12db3b",
-        "dossierDigest": "1832560cfe99db68fc8fcdd05c955b2577cadc094bb95a517f3837fbef6734a7",
+        "dossierDigest": "0eda6eed7df138f5b2a486096977cbd1fb176280a4891e5ca479a0dd8a073019",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "7e73db6806709ffaa9258cd10e49cab94860ae2765fbce95006eaa89f76e10a1"
+  "validationDigest": "19e2685f5a73dc352b10705701562ac16528402a520cc8bcfa397db0161c88a5"
 }

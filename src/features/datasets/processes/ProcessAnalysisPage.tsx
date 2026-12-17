@@ -90,6 +90,7 @@ import { getLang, getLangText } from '@/services/general/util';
 import {
   getLcaContributionPathResult,
   isLcaFunctionInvokeError,
+  requestOpenLcaTaskCenter,
   pollLcaJobUntilTerminal,
   queryLcaResults,
   submitLcaContributionPath,
@@ -169,17 +170,23 @@ export function ProcessAnalysisPage() {
     if (isLcaFunctionInvokeError(error)) {
       switch (error.code) {
         case 'SNAPSHOT_BUILD_FAILED':
-          return intl.formatMessage({
-            id: 'pages.process.lca.analysis.error.snapshotFailed',
-            defaultMessage:
-              'The calculation snapshot failed to build. Check the task center for details before retrying.',
-          });
+          return {
+            pending: false,
+            message: intl.formatMessage({
+              id: 'pages.process.lca.analysis.error.snapshotFailed',
+              defaultMessage:
+                'The calculation snapshot failed to build. Check the task center for details before retrying.',
+            }),
+          };
         case 'all_unit_result_queued':
-          return intl.formatMessage({
-            id: 'pages.process.lca.analysis.error.solveQueued',
-            defaultMessage:
-              'The calculation is queued. Check the task center and rerun the analysis when it finishes.',
-          });
+          return {
+            pending: true,
+            message: intl.formatMessage({
+              id: 'pages.process.lca.analysis.error.solveQueued',
+              defaultMessage:
+                'The calculation is queued. Check the task center and rerun the analysis when it finishes.',
+            }),
+          };
         case 'process_version_not_in_snapshot':
           return intl.formatMessage({
             id: 'pages.process.lca.analysis.error.versionMissing',
@@ -187,11 +194,14 @@ export function ProcessAnalysisPage() {
               'The snapshot lacks the selected process version. Choose another version or data scope.',
           });
         case 'snapshot_build_queued':
-          return intl.formatMessage({
-            id: 'pages.process.lca.analysis.error.snapshotBuilding',
-            defaultMessage:
-              'Snapshot build is still running. Wait for it to finish, then rerun the analysis.',
-          });
+          return {
+            pending: true,
+            message: intl.formatMessage({
+              id: 'pages.process.lca.analysis.error.snapshotBuilding',
+              defaultMessage:
+                'Snapshot build is still running. Wait for it to finish, then rerun the analysis.',
+            }),
+          };
         case 'no_ready_snapshot':
         case 'snapshot_not_ready':
           return intl.formatMessage({
@@ -249,7 +259,10 @@ export function ProcessAnalysisPage() {
 
   // Results
   const [running, setRunning] = useState(false);
-  const [runError, setRunError] = useState<string | null>(null);
+  const [runError, setRunError] = useState<string | { message: string; pending: boolean } | null>(
+    null,
+  );
+  const taskNotice = typeof runError === 'object' ? runError : null;
   const [profileRows, setProfileRows] = useState<LCIAResultTable[] | null>(null);
   const [profileEvidence, setProfileEvidence] = useState<unknown>(undefined);
   const resultSummary = useRef<HTMLDivElement>(null);
@@ -771,8 +784,9 @@ export function ProcessAnalysisPage() {
 
       if (!isCurrent()) return;
       if (submitted.mode === 'snapshot_building') {
-        setRunError(
-          intl.formatMessage(
+        setRunError({
+          pending: true,
+          message: intl.formatMessage(
             {
               id: 'pages.process.lca.analysis.error.snapshotBuildingWithJob',
               defaultMessage:
@@ -780,7 +794,7 @@ export function ProcessAnalysisPage() {
             },
             { jobId: submitted.build_job_id },
           ),
-        );
+        });
         return;
       }
 
@@ -1272,8 +1286,23 @@ export function ProcessAnalysisPage() {
       </Card>
 
       {runError && (
-        <Alert ref={runFeedback} variant='destructive' className='scroll-mt-20'>
-          <AlertDescription className='wrap-anywhere'>{runError}</AlertDescription>
+        <Alert
+          ref={runFeedback}
+          variant={taskNotice?.pending ? 'default' : 'destructive'}
+          className='scroll-mt-20'
+          role={taskNotice?.pending ? 'status' : 'alert'}
+        >
+          <AlertDescription className='flex flex-wrap items-center justify-between gap-2 wrap-anywhere'>
+            <span>{typeof runError === 'string' ? runError : runError.message}</span>
+            {taskNotice && (
+              <Button type='button' variant='outline' size='sm' onClick={requestOpenLcaTaskCenter}>
+                {intl.formatMessage({
+                  id: 'pages.process.lca.taskCenter.title',
+                  defaultMessage: 'Task Center',
+                })}
+              </Button>
+            )}
+          </AlertDescription>
         </Alert>
       )}
 

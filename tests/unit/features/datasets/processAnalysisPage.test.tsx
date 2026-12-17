@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import * as exactQueries from '@/features/datasets/processes/queryExactImpactValues';
 import { ProcessAnalysisPage } from '@/features/datasets/processes/ProcessAnalysisPage';
-import { LcaFunctionInvokeError } from '@/services/lca';
+import { LcaFunctionInvokeError, subscribeLcaTaskCenterOpenRequests } from '@/services/lca';
 
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -560,7 +560,20 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await screen.findByRole('checkbox', { name: /Select Electricity/ });
     await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    const pending = code.endsWith('_queued');
+    expect(await screen.findByRole(pending ? 'status' : 'alert')).toHaveTextContent(message);
+    const taskCenter = screen.queryByRole('button', { name: 'Task Center' });
+    const canInspect = pending || code === 'SNAPSHOT_BUILD_FAILED';
+    expect(Boolean(taskCenter)).toBe(canInspect);
+    const opened = vi.fn();
+    const stop = subscribeLcaTaskCenterOpenRequests(opened);
+    try {
+      if (taskCenter) await user.click(taskCenter);
+    } finally {
+      stop();
+    }
+    expect(opened).toHaveBeenCalledTimes(Number(canInspect));
+    expect(mocks.queryLcaResults).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/private backend detail/)).not.toBeInTheDocument();
     expect(screen.queryByTestId('analysis-query-evidence')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Run analysis/i })).toBeEnabled();
