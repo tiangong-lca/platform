@@ -3,8 +3,8 @@
   "locale": "zh-CN",
   "source": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "sourceManifestDigest": "86457b04df0eba14396149ebbb996eb38f971a5a326d2cc4c7fa6a3f0075b616",
-    "contextDigest": "68d67015f6bb2241cfccfa1f3ab596626bef0dfff3b1a70c2b6ae836c392f18e"
+    "sourceManifestDigest": "c58323a07dae7455452be01fb1229b78ce1606ef560d92c6c5275eca3fcc5dfb",
+    "contextDigest": "f5ce33ea498134a7f29cf355294c96fdbaeace8d36e032f2f4759bb72d92024c"
   },
   "catalog": {
     "messageCount": 3799,
@@ -42,8 +42,8 @@
   },
   "structuralValidation": {
     "path": "docs/plans/i18n-zh-CN/structural-validation.json",
-    "digest": "08b0dc0fc1b67e754d9eed4f46a345c241852c06916e79e3120548adf317e188",
-    "validationDigest": "b9e42506c52cfc2384114edda4b2233b392f7eeb6aac45c5d992551cfeb085a0",
+    "digest": "7bebd4f5780b39183cb8f75c1b04bc7fdf8dd7d07dc29a98b716d0ec50a84f26",
+    "validationDigest": "d679218d070976bd60cf6dabecb1e11094db0ddbdd5d36750bac49d6a924c015",
     "laneCount": 1,
     "validatedMessageCount": 3799,
     "validatedModuleCount": 32,
@@ -53,5 +53,5 @@
     "blockedItems": 0,
     "semanticReviewPerformed": false
   },
-  "qualityDigest": "1261ab7b89939f01afe61029db663bff63841f67b6d710ce0c5f06d35fbe26fe"
+  "qualityDigest": "b65dcff842b158a079ac1635e2cc92adcdeb58d1435f67c88fa18544c8999274"
 }

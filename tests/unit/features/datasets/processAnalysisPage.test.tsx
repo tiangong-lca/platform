@@ -570,6 +570,13 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     wrap();
     await screen.findByText('137 matches');
     expect(screen.getByText('4 selected across pages')).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: 'Select Kiln (01.00.000 · 2-abcdefgh)' }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole('checkbox', { name: 'Select Kiln (01.00.000 · ifferent)' }),
+    ).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Select Kiln (02.00.000)' })).toBeChecked();
     await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
     const first = await screen.findByRole('button', {

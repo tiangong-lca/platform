@@ -3,7 +3,7 @@
   "locale": "en-US",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "8c71c3f7f18611892f60a33f4a397791c13ea4ad74ef43d4293a361c3934d428",
+    "auditedInputDigest": "c6d35634e2af825caed285426074765523a849c5ff3284ccca83808284ebe8ca",
     "validatedMessageCount": 3799,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1796,
     "highRiskMessageDigest": "66cfa54a9828c7a506e0d40d49c92fb6e2ed582c80b207aee1c3aa2a7eb00fce",
     "catalogDigest": "22268e7d08950fb0579a07fc98889d620dd665cb40d8ebb16668df26ae027ed5",
-    "dossierDigest": "626efd0939c4afa2a79aff224a4fb280de8aa1357e19858261f6294ac645e6f6",
+    "dossierDigest": "f27f35bfba5240cf1c90084a5e9b831021b5935d7d66304347ab76be0e7738ce",
     "typedContentDossierDigest": "93ff72bef2323e7a766f111c3945669da9e0f3fc6c961dfebe977787d5d8b158",
-    "routeEvidenceDigest": "7f53892f14f9b5ce795251b7b692a9427eba21b9169e7c8be3bc7010872c9adc",
+    "routeEvidenceDigest": "09f83f69119d9a59b0201de715bb8ecbfdd11767b0ea288d2652420c0ec45dca",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "205088cba6b43cbc9383fa8e73043065298667d3878700ab76bb74d1dde91f40",
         "highRiskMessageCount": 1796,
         "highRiskMessageDigest": "66cfa54a9828c7a506e0d40d49c92fb6e2ed582c80b207aee1c3aa2a7eb00fce",
-        "dossierDigest": "626efd0939c4afa2a79aff224a4fb280de8aa1357e19858261f6294ac645e6f6",
+        "dossierDigest": "f27f35bfba5240cf1c90084a5e9b831021b5935d7d66304347ab76be0e7738ce",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "567b08d28d1e99f71246015f2f1878c77455b12beae9721ddc0604631a57a745"
+  "validationDigest": "227b2304fce86dddee74baba086f2ad9b0a5467f686ea4c8751df3e794ebf696"
 }

@@ -663,6 +663,16 @@ test('all analysis modes keep compact controls and metadata across desktop and n
         '数据集类型',
         '版本',
       ]);
+      if (width === 390) {
+        const name = table.locator('tbody tr').first().locator('td').nth(2);
+        const version = name.getByText('01.00.000', { exact: true });
+        await expect(version).toBeVisible();
+        const box = await version.boundingBox();
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+        const prev = await toolbar.getByRole('button', { name: '上一页' }).boundingBox();
+        const next = await toolbar.getByRole('button', { name: '下一页' }).boundingBox();
+        expect(prev!.y).toBe(next!.y);
+      }
       await expect(toolbar.locator('[data-slot=taxonomy-trigger]')).toBeVisible();
       if (width >= 1366) await assertToolbarSingleRow(root, toolbarSelector);
       await expect

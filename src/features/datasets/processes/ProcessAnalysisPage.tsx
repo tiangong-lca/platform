@@ -100,6 +100,7 @@ import { getTeams } from '@/services/teams/api';
 import { LcaCalculationEvidenceBanner, LcaProfileSummaryCard } from './ProcessLciaResultsTab';
 import {
   buildLcaImpactCompareModel,
+  buildProcessVersionLabel,
   buildLcaProfileModel,
   toRechartsSankeyData,
   type LcaImpactCompareModel,
@@ -229,6 +230,7 @@ export function ProcessAnalysisPage() {
     () => exactAnalysisProcessOptions(knownProcessRows),
     [knownProcessRows],
   );
+  const versionLabel = useMemo(() => buildProcessVersionLabel(knownOptions), [knownOptions]);
   const candidateKey = JSON.stringify([lang, dataScope, searchKeyword, classification.ids]);
   const candidateKeyRef = useRef(candidateKey);
   candidateKeyRef.current = candidateKey;
@@ -999,33 +1001,35 @@ export function ProcessAnalysisPage() {
                   defaultMessage: 'Clear selection',
                 })}
               </Button>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                {intl.formatMessage({
-                  id: 'pages.process.lca.page.processes.action.previousPage',
-                  defaultMessage: 'Previous page',
-                })}
-              </Button>
-              <span className='text-muted-foreground font-mono text-xs'>
-                {page} / {totalPages}
-              </span>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              >
-                {intl.formatMessage({
-                  id: 'pages.process.lca.page.processes.action.nextPage',
-                  defaultMessage: 'Next page',
-                })}
-              </Button>
+              <div className='flex max-w-full flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between max-sm:gap-1 max-sm:[&>button]:px-2'>
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.page.processes.action.previousPage',
+                    defaultMessage: 'Previous page',
+                  })}
+                </Button>
+                <span className='text-muted-foreground font-mono text-xs'>
+                  {page} / {totalPages}
+                </span>
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.page.processes.action.nextPage',
+                    defaultMessage: 'Next page',
+                  })}
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -1120,7 +1124,7 @@ export function ProcessAnalysisPage() {
                           aria-label={`${intl.formatMessage({
                             id: 'pages.button.select',
                             defaultMessage: 'Select',
-                          })} ${opt.name} (${opt.version})`}
+                          })} ${opt.name} (${versionLabel(opt)})`}
                           checked={selectedProcessIds.includes(opt.selectionKey)}
                           onCheckedChange={(checked) =>
                             toggleProcessSelection(opt.selectionKey, Boolean(checked))
@@ -1132,6 +1136,9 @@ export function ProcessAnalysisPage() {
                       </TableCell>
                       <TableCell className='max-w-0'>
                         <TruncatedCell text={opt.name} className='text-sm font-medium' />
+                        <span className='text-muted-foreground block w-fit max-w-44 font-mono text-xs whitespace-normal wrap-anywhere sm:hidden'>
+                          {versionLabel(opt)}
+                        </span>
                       </TableCell>
                       <TableCell className='max-w-0'>
                         <TruncatedCell
@@ -1160,8 +1167,8 @@ export function ProcessAnalysisPage() {
                           className='text-foreground/85 text-sm'
                         />
                       </TableCell>
-                      <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
-                        {opt.version}
+                      <TableCell className='font-mono text-[0.8125rem] whitespace-normal wrap-anywhere'>
+                        {versionLabel(opt)}
                       </TableCell>
                     </TableRow>
                   ))}
