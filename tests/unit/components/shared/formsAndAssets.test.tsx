@@ -63,6 +63,37 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     expect(screen.getByLabelText('Translation').id).not.toBe(primary.id);
   });
 
+  it('edits single objects, stripped translations and repeated language entries without losing siblings', async () => {
+    const user = userEvent.setup();
+    const single = { '@xml:lang': 'de', '#text': 'Kalk' };
+    expect(normalizeMultiLangEntries(single)).toEqual([single]);
+    expect(normalizeMultiLangEntries([null, {}])).toEqual([{ '@xml:lang': '', '#text': '' }]);
+    expect(
+      normalizeMultiLangEntries([{ '@xml:lang': 'en', '#text': 0 as unknown as string }])[0][
+        '#text'
+      ],
+    ).toBe('0');
+    const onChange = vi.fn();
+    wrap(
+      <MultiLangField
+        label='Legacy'
+        value={[{ '@xml:lang': 'zh' }, { '@xml:lang': 'zh', '#text': 'Second' }, {}]}
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByRole('textbox')).toHaveValue('');
+    await user.click(screen.getAllByRole('button', { name: 'zh' })[1]);
+    expect(screen.getByRole('textbox')).toHaveValue('Second');
+    await user.type(screen.getByRole('textbox'), '!');
+    expect(onChange.mock.lastCall![0].map((x: { '#text': string }) => x['#text'])).toEqual([
+      '',
+      'Second!',
+      '',
+    ]);
+    await user.click(screen.getByRole('button', { name: 'All languages' }));
+    await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+  });
+
   it('manages multi-language authoring entries and read-only display', async () => {
     const user = userEvent.setup();
     expect(normalizeMultiLangEntries(undefined, 'en-US')).toEqual([

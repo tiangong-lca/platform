@@ -31,9 +31,24 @@ export interface MultiLangEntry {
   '#text': string;
 }
 
+type LanguageInput = Partial<MultiLangEntry> | null;
+type LanguageValue = LanguageInput | LanguageInput[] | undefined;
+
+// Empty translations can arrive with just a language code after ILCD cleanup.
+function languageRows(value: LanguageValue) {
+  const list = Array.isArray(value) ? value : value ? [value] : [];
+  return list
+    .filter((entry): entry is Partial<MultiLangEntry> => Boolean(entry))
+    .map((entry) => ({
+      ...entry,
+      '@xml:lang': String(entry['@xml:lang'] ?? ''),
+      '#text': String(entry['#text'] ?? ''),
+    }));
+}
+
 export interface MultiLangFieldProps {
   label: string;
-  value?: MultiLangEntry[];
+  value?: LanguageValue;
   onChange: (next: MultiLangEntry[]) => void;
   multiline?: boolean;
   required?: boolean;
@@ -43,11 +58,8 @@ export interface MultiLangFieldProps {
   className?: string;
 }
 
-export function normalizeMultiLangEntries(
-  value: MultiLangEntry[] | undefined,
-  locale?: string,
-): MultiLangEntry[] {
-  const source = Array.isArray(value) ? value : [];
+export function normalizeMultiLangEntries(value: LanguageValue, locale?: string): MultiLangEntry[] {
+  const source = languageRows(value);
   if (source.length > 0) return source;
   const seeded = addDefaultLanguageEntries([], getDefaultLanguagesForLocale(locale));
   return seeded.map((entry) => ({
@@ -74,18 +86,19 @@ export function MultiLangField({
   const usedLanguages = new Set(entries.map((entry) => entry['@xml:lang']));
   const nextAvailable = options.find((opt) => !usedLanguages.has(opt.value));
 
-  const preferredLang = getLang(locale);
-  const defaultLang = entries.some((entry) => entry['@xml:lang'] === preferredLang)
-    ? preferredLang
-    : entries[0]['@xml:lang'];
-
-  const [selectedLang, setSelectedLang] = useState(defaultLang);
+  // Track the language across async reorderings. An index also distinguishes duplicate legacy entries.
+  const [selection, setSelection] = useState<{ lang: string; index: number }>({
+    lang: getLang(locale),
+    index: 0,
+  });
   const [showAll, setShowAll] = useState(false);
-
-  const activeIndex = Math.max(
-    0,
-    entries.findIndex((entry) => entry['@xml:lang'] === selectedLang),
-  );
+  const activeIndex =
+    entries[selection.index]?.['@xml:lang'] === selection.lang
+      ? selection.index
+      : Math.max(
+          0,
+          entries.findIndex((entry) => entry['@xml:lang'] === selection.lang),
+        );
   const activeEntry = entries[activeIndex];
   const activeLang = activeEntry['@xml:lang'];
   const uniqueId = useId();
@@ -99,15 +112,15 @@ export function MultiLangField({
 
   const addEntry = (langCode: string) => {
     onChange([...entries, { '@xml:lang': langCode, '#text': '' }]);
-    setSelectedLang(langCode);
+    setSelection({ lang: langCode, index: entries.length });
   };
 
   const removeEntry = (index: number) => {
     const next = entries.filter((_, idx) => idx !== index);
     onChange(next);
-    if (next.length > 0 && !next.some((entry) => entry['@xml:lang'] === selectedLang)) {
-      setSelectedLang(next[0]['@xml:lang']);
-    }
+    const position =
+      index === activeIndex ? 0 : index < activeIndex ? activeIndex - 1 : activeIndex;
+    setSelection({ lang: next[position]['@xml:lang'], index: position });
   };
 
   const deleteLabel = intl.formatMessage({
@@ -149,15 +162,15 @@ export function MultiLangField({
         <div className='flex max-w-full flex-wrap items-center gap-1'>
           {!showAll && (
             <div className='bg-muted/70 inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-md p-0.5'>
-              {entries.map((entry) => {
+              {entries.map((entry, index) => {
                 const code = entry['@xml:lang'];
-                const isActive = code === activeLang;
+                const isActive = index === activeIndex;
                 const populated = entry['#text'].trim().length > 0;
                 return (
                   <button
-                    key={code}
+                    key={`${code}-${index}`}
                     type='button'
-                    onClick={() => setSelectedLang(code)}
+                    onClick={() => setSelection({ lang: code, index })}
                     aria-pressed={isActive}
                     className={cn(
                       'inline-flex h-5 items-center justify-center gap-1 focus-visible:ring-2 focus-visible:ring-ring max-sm:h-9 max-sm:min-w-10 max-sm:text-xs rounded-sm px-1.5 font-mono text-[0.6875rem] uppercase transition-colors',
@@ -166,7 +179,7 @@ export function MultiLangField({
                         : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    <span>{code}</span>
+                    <span>{code || '—'}</span>
                     <span
                       aria-hidden='true'
                       className={cn(
@@ -240,7 +253,7 @@ export function MultiLangField({
                   value={langCode}
                   onValueChange={(nextLang) => {
                     updateEntry(index, { '@xml:lang': nextLang });
-                    if (index === activeIndex) setSelectedLang(nextLang);
+                    if (index === activeIndex) setSelection({ lang: nextLang, index });
                   }}
                 >
                   <SelectTrigger
@@ -291,22 +304,20 @@ export function MultiLangField({
   );
 }
 
-export function hasMultiLangContent(value?: MultiLangEntry[] | MultiLangEntry | null): boolean {
-  const list = Array.isArray(value) ? value : value ? [value] : [];
-  return list.some((entry) => Boolean(entry?.['#text']?.trim()));
+export function hasMultiLangContent(value?: LanguageValue): boolean {
+  return languageRows(value).some((entry) => Boolean(entry['#text'].trim()));
 }
 
 export function MultiLangDisplay({
   value,
   emptyText = '-',
 }: {
-  value?: MultiLangEntry[] | MultiLangEntry | null;
+  value?: LanguageValue;
   emptyText?: string;
 }) {
   const { locale } = useAppLocale();
   const preferredLang = getLang(locale);
-  const list = Array.isArray(value) ? value : value ? [value] : [];
-  const populated = list.filter((entry) => entry?.['#text']?.trim());
+  const populated = languageRows(value).filter((entry) => entry['#text'].trim());
   if (populated.length === 0) {
     return <span className='text-muted-foreground text-sm'>{emptyText}</span>;
   }
