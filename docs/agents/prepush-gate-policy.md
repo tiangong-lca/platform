@@ -46,8 +46,8 @@ checkPaths:
   - scripts/reference-data/**
   - .github/workflows/**
 lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
-lastReviewedNote: 'Platform #1637: reviewed prepush:gate and checked-push receipt inputs updated for Vite 8 and Vitest 4 (vite.config.mts, vitest.config.mts, vitest.data-workflows.config.mts) with 100% V8 coverage enforcement and Atlas Vite entry provenance in build.yml. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
+lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
+lastReviewedNote: 'Platform #1637. The responsive UI tests use existing suites. Local verification does not publish a ref or replace a checked push.'
 ---
 
 # Pre-Push Gate Policy

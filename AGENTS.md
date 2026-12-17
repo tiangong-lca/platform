@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
-lastReviewedNote: 'Platform #1637: updated repo contract for the pure SPA rewrite to Vite 8 + React 19 + Tailwind CSS v4 + shadcn/ui (Radix UI) + @xyflow/react + Recharts + Vitest 4, retiring Umi/AntD/X6/Jest while deferring NationalCarbonDashboard and Electron desktop packaging. Platform #1637 follow-up reviewed the browser-only check and exact-candidate adapter commands. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
+lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
+lastReviewedNote: 'Platform #1637. Checked isolated SPA development against Dev exchange semantics. The React, Radix and Vitest toolchain and delivery rules are unchanged.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

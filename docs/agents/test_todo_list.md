@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
-lastReviewedNote: 'Platform #1637: reviewed complete SPA unit, component, service, data-workflow, script/config/i18n contract, and Chromium Playwright verification under Vitest 4 with 100% source coverage. Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
+lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
+lastReviewedNote: 'Platform #1637. Added browser cases in the dataset suite for zero results, filters, language controls and model cancellation. The coverage policy is unchanged.'
 ---
 
 # Testing Execution State

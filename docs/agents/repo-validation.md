@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
-lastReviewedNote: 'Platform #1637: updated validation guide for the Vite 8 + React 19 + Tailwind v4 + shadcn/ui + @xyflow/react + Recharts + Vitest 4 SPA rewrite, strict 100% V8 coverage enforcement, Vite entry provenance in build.yml, and Playwright semantic E2E verification. Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637. Platform #1637 follow-up reviewed independent browser regressions, saved source identity and scope-closure proof. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
+lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
+lastReviewedNote: 'Platform #1637. Documented the explicit zero round trip, mobile actions and comparison regression cases.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -97,6 +97,8 @@ pnpm prepush:gate
 - Run the dataset list suite below for exact query, selection, version history, error recovery, draft recovery, focus, pagination, zoom and wide preview behavior. The paired analysis case checks both request identity and displayed totals. Preserve numerical checks for zero, missing and stale values.
 - Run the semantic suite with the repository qualification controller for the committed candidate. Local development results on a loopback build are diagnostic evidence only. Browser-specific skips must match the maintained inventory.
 - When `TIANGONG_TEST_LOG_DIR` is set, Vitest writes `vitest.json` there in addition to the console report. The pre-push gate uses the mapped branch report and requires every tracked metric at 100%.
+
+In `process-sources-variables.spec.ts`, check that a variable-dependent exchange with mean 5 and result 0 keeps zero in the editor, saved request and reopened record. In `layout.spec.ts`, exercise the phone name button by keyboard, reset filters and open Edit from the row menu. In `spa-integrity.spec.ts`, verify cross-page totals, stale-result removal, multilingual input and cancellation from both process entry points on an empty model.
 
 The standalone dataset suite also covers editing and reopening a Process with multiple sources, variable definitions, team edits across locale changes, paged team searches, exact Model saves, owner notification and Contact publication. Use the intercepted qualification backend on each brand. The Contact case must observe no writes on cancellation and no publication with a non-public source. The model case must preserve existing results and the revision guard across a geometry-only save.
 

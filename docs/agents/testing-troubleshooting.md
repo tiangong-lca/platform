@@ -43,8 +43,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
-lastReviewedNote: 'Platform #1637: reviewed Vitest 4 coverage-v8 branch alignment, // @vitest-environment node for Node/tsx contract tests, and Vite 127.0.0.1 loopback binding for Playwright webServer. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
+lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
+lastReviewedNote: 'Platform #1637. Checked narrow catalog selectors, locale correction evidence and loopback browser diagnostics. The recovery commands are unchanged.'
 ---
 
 # Testing Troubleshooting

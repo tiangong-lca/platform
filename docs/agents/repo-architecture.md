@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
-lastReviewedNote: 'Platform #1637: updated Stable Path Map for the UX/HCI visual redesign (4-tier full-page Model/Process routes, docked collapsible ModelInspectorPanel, ReviewDetailSheet split screen, active-locale MultiLangField, @container FormGrid/ViewFieldGrid, React Flow v13 color-scheme isolation, and Dialog/Alert/Badge/Label design-system primitives). Rechecked the exact published Process reader, result preview regressions and the SPA-specific qualification observer for #1637. Platform #1637 follow-up reviewed multi-source edits, variables and publication safeguards. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
+lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
+lastReviewedNote: 'Platform #1637. Recorded responsive catalog behavior, versioned comparison labels and home page data sources.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -81,6 +81,12 @@ The [browser support contract](browser-support-contract.md) owns the rolling eng
 `src/app/navigation.ts` and `src/app/layout/AppShell.tsx` own the scope header, object sidebar, help menu and account tools. On desktop the brand area reserves at least the expanded sidebar width. The sidebar releases space when collapsed while keeping accessible object names. Changing scopes resets the supporting-data group. On mobile, the menu contains permitted scopes and objects and closes on leaf navigation. Account tools derive management and review links from the signed-in user's system-team roles.
 
 `scripts/branding/vite-plugin.mjs` and `scripts/branding/assets.cjs` supply the branded manifest and HTML shells. Formal publication binds each brand's exact entry to the qualified commit in `build.yml`. The existing web routing, OAuth bridge, noindex and release proof requirements remain in force. Electron packaging and the national carbon dashboard are outside the initial SPA delivery.
+
+On phones the logo retains the full application name as its accessible label. The catalog omits the row index and shows the version and available location below the name. The name opens the exact revision, and the row menu retains the same edit restrictions as the desktop toolbar. Search, filters, column preferences and horizontal table scrolling remain independent.
+
+The TianGong welcome page links to open processes and new models. Ranked team totals come from `qry_team_list.total_count`. Failed requests and inconsistent counts have an unavailable state. The four undated reference figures are collapsed by default. ATLAS keeps its workspace actions and one guide entry.
+
+Process comparison uses the query total and the cross-page selection separately. Results pair the name and version with a short ID for collisions, expanding a colliding suffix to the full ID. Ranking and the original signed values are shared by the desktop chart, narrow layout and result table.
 
 ## Runtime Model
 

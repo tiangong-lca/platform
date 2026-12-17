@@ -46,8 +46,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
-lastReviewedNote: 'Platform #1637: reviewed Vitest 4 testing patterns (vi.fn/vi.mock, Testing Library, Radix pointer/ARIA helpers, Playwright semantic locators) replacing legacy Jest and AntD test patterns. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
+lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
+lastReviewedNote: 'Platform #1637. Documented mobile catalog and process comparison assertions and the distinction between query totals and cached options.'
 ---
 
 # Testing Patterns Reference
@@ -151,6 +151,8 @@ Special cases:
 1. render the component with realistic props
 2. keep providers minimal but sufficient
 3. assert the contract the parent relies on
+
+For responsive catalogs, use the accessible name and version on phones and the dedicated view button on desktop. Test keyboard activation and restore the wide layout after a media query change. In comparison tests, choose rows on separate pages, assert that the query total stays fixed and verify the selected count independently. Include a pair with identical names and versions and check which complete ID is copied after ranking.
 
 ## Localization Pattern
 
