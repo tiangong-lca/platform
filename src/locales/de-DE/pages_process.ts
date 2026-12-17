@@ -209,7 +209,7 @@ export default {
   'pages.process.lca.page.processes.title': 'Analyseeingaben',
   'pages.process.lca.page.processes.searchLabel': 'Prozesssuche',
   'pages.process.lca.page.processes.searchPlaceholder': 'Prozesse im ausgewählten Datenbereich suchen',
-  'pages.process.lca.page.processes.count': '{count} Treffer',
+  'pages.process.lca.page.processes.count': '{count, plural, other {# Treffer}}',
   'pages.process.lca.page.processes.range': 'Anzeige {start}–{end}, Seite {current} von {totalPages}.',
   'pages.process.lca.page.processes.action.previousPage': 'Vorherige Seite',
   'pages.process.lca.page.processes.action.nextPage': 'Nächste Seite',

@@ -209,7 +209,7 @@ export default {
   'pages.process.lca.page.processes.title': '分析输入',
   'pages.process.lca.page.processes.searchLabel': '过程搜索',
   'pages.process.lca.page.processes.searchPlaceholder': '在所选数据范围内搜索过程',
-  'pages.process.lca.page.processes.count': '共 {count} 条',
+  'pages.process.lca.page.processes.count': '{count, plural, other {共 # 条}}',
   'pages.process.lca.page.processes.range': '当前显示第 {current} / {totalPages} 页，第 {start}-{end} 条。',
   'pages.process.lca.page.processes.action.previousPage': '上一页',
   'pages.process.lca.page.processes.action.nextPage': '下一页',
