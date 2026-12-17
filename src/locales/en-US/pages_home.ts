@@ -1,6 +1,8 @@
 export default {
+  'pages.welcome.overview.metrics.reference': 'Reference figures (not live, date unknown)',
+  'pages.welcome.overview.metrics.unavailable': 'Temporarily unavailable',
   'pages.name': 'TianGong LCA Data Platform',
-  'pages.welcome': "World's Largest Open LCA Data Platform",
+  'pages.welcome': 'Open data for life cycle assessment and product carbon footprints',
   'pages.card.title.1': 'Traceable & Credible',
   'pages.card.description.1': 'Advanced technologies and strict quality control ensure that the data sources are clear and the modeling process is transparent and traceable, thus providing users with reliable life cycle data.',
   'pages.card.title.2': 'Completeness & Representativeness',
@@ -13,7 +15,7 @@ export default {
   'pages.welcome.overview.metrics.products': 'Products',
   'pages.welcome.overview.metrics.globalContributors': 'Global Contributors',
   'pages.welcome.overview.metrics.dataTeams': 'Data Teams',
-  'pages.welcome.overview.intro': 'TianGong LCA Data Platform is an open platform for lifecycle assessment and product carbon management. Based on the TianGong LCA Data System (TIDAS), it is founded on three key principles: standardization, interoperability, and extensibility. Our mission is to achieve four core objectives in carbon data management: regulatory compliance, global interoperability, verifiable results, and robust data security.',
+  'pages.welcome.overview.intro': 'Find processes, build models and compare the environmental impacts of products. TianGong LCA Data Platform uses the TianGong LCA Data System (TIDAS).',
   'pages.welcome.overview.actions.dataEcosystem': 'TianGong Data Ecosystem',
   'pages.welcome.overview.dataEcosystemSubtitle': 'A global network of lifecycle data partners.',
   'pages.welcome.overview.dataEcosystem.empty': 'No data teams are available yet.',

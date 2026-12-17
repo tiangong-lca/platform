@@ -1,6 +1,8 @@
 export default {
+  'pages.welcome.overview.metrics.reference': '参考统计（非实时，统计日期未标明）',
+  'pages.welcome.overview.metrics.unavailable': '暂不可用',
   'pages.name': '天工生命周期数据平台',
-  'pages.welcome': '全球最大的开放生命周期数据平台',
+  'pages.welcome': '用于生命周期评价和产品碳足迹核算的开放数据',
   'pages.card.title.1': '可追溯 & 可信赖',
   'pages.card.description.1': '先进的技术和严格的质量控制，确保数据来源清晰、建模过程透明可追溯，为用户提供可信赖的生命周期数据。',
   'pages.card.title.2': '完整性 & 代表性',
@@ -13,7 +15,7 @@ export default {
   'pages.welcome.overview.metrics.products': '产品',
   'pages.welcome.overview.metrics.globalContributors': '全球贡献者',
   'pages.welcome.overview.metrics.dataTeams': '数据团队',
-  'pages.welcome.overview.intro': '天工LCA数据平台，一个支持全流程生命周期分析与产品碳管理的开放平台。基于开源TIDAS核心构建，融合了标准化、互操作性与可扩展性三大特性，旨在实现碳数据管理的四个核心目标：合规透明、国际互通、结果可信、数据安全。',
+  'pages.welcome.overview.intro': '查找过程、构建模型，比较产品的环境影响。',
   'pages.welcome.overview.actions.dataEcosystem': '天工数据生态',
   'pages.welcome.overview.dataEcosystemSubtitle': '由全球合作伙伴共建的行业数据网络',
   'pages.welcome.overview.dataEcosystem.empty': '暂无可用的数据团队。',

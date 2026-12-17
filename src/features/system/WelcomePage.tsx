@@ -2,10 +2,8 @@ import {
   ArrowRight,
   Blocks,
   BookOpen,
-  Building2,
   Database,
   FolderOpen,
-  Globe,
   RefreshCw,
   Route,
   Share2,
@@ -85,7 +83,7 @@ export function WelcomePage() {
     return resolveRouteViewState('welcome-view', params.get('view')) === 'carbon-footprint-guide';
   }, [location.search]);
 
-  const [teamsCount, setTeamsCount] = useState(0);
+  const [teamsCount, setTeamsCount] = useState<number | null>();
   const [teams, setTeams] = useState<any[] | null>(null);
   const [teamsLoading, setTeamsLoading] = useState(false);
   const [teamsError, setTeamsError] = useState(false);
@@ -97,19 +95,19 @@ export function WelcomePage() {
   const [videoReloadKey, setVideoReloadKey] = useState(0);
 
   useEffect(() => {
-    if (isGuideView) return;
+    if (isGuideView || isWorkspaceBrand) return;
     let active = true;
     void getTeams()
       .then((res) => {
-        if (active) setTeamsCount(res?.data?.length ?? 0);
+        if (active) setTeamsCount(res.success ? (res.total ?? null) : null);
       })
       .catch(() => {
-        if (active) setTeamsCount(0);
+        if (active) setTeamsCount(null);
       });
     return () => {
       active = false;
     };
-  }, [isGuideView]);
+  }, [isGuideView, isWorkspaceBrand]);
 
   const loadTeams = useCallback(async () => {
     setTeamsLoading(true);
@@ -117,6 +115,7 @@ export function WelcomePage() {
     try {
       const res = await getTeams();
       if (!res?.success) throw new Error('teams unavailable');
+      setTeamsCount(res.total ?? null);
       const rows = [...(res.data ?? [])];
       await Promise.all(
         rows.map(async (team) => {
@@ -594,9 +593,6 @@ export function WelcomePage() {
               <Button size='sm' variant='outline' onClick={() => setDataModalOpen(true)}>
                 {dataEcosystemLabel}
               </Button>
-              <Button size='sm' variant='outline' onClick={openGuide}>
-                {guideEntryLabel}
-              </Button>
             </div>
           </section>
 
@@ -663,84 +659,11 @@ export function WelcomePage() {
     <>
       <div className='mx-auto flex max-w-6xl flex-col gap-8'>
         <title>{appTitle}</title>
-        <section className='grid gap-3 sm:grid-cols-2 lg:grid-cols-5'>
-          {[
-            {
-              key: 'processes',
-              icon: <Share2 className='text-primary size-4' />,
-              label: intl.formatMessage({
-                id: 'pages.welcome.overview.metrics.unitProcessesAndInventories',
-                defaultMessage: 'Unit Processes & Inventories',
-              }),
-              value: '16,694',
-            },
-            {
-              key: 'domains',
-              icon: <Building2 className='text-primary size-4' />,
-              label: intl.formatMessage({
-                id: 'pages.welcome.overview.metrics.domainsAndSectors',
-                defaultMessage: 'Domains / Sectors',
-              }),
-              value: '834',
-            },
-            {
-              key: 'products',
-              icon: <Route className='text-primary size-4' />,
-              label: intl.formatMessage({
-                id: 'pages.welcome.overview.metrics.products',
-                defaultMessage: 'Products',
-              }),
-              value: '5,619',
-            },
-            {
-              key: 'contributors',
-              icon: <Globe className='text-primary size-4' />,
-              label: intl.formatMessage({
-                id: 'pages.welcome.overview.metrics.globalContributors',
-                defaultMessage: 'Global Contributors',
-              }),
-              value: '311',
-            },
-            {
-              key: 'teams',
-              icon: <Users className='text-primary size-4' />,
-              label: intl.formatMessage({
-                id: 'pages.welcome.overview.metrics.dataTeams',
-                defaultMessage: 'Data Teams',
-              }),
-              value: String(teamsCount),
-              onClick: () => setDataModalOpen(true),
-            },
-          ].map((metric) => (
-            <Card key={metric.key} className='h-full py-4'>
-              <CardContent className='flex h-full flex-col justify-between gap-3'>
-                <div className='flex items-start gap-2 text-xs leading-snug font-medium'>
-                  <span className='mt-0.5 shrink-0'>{metric.icon}</span>
-                  {metric.onClick ? (
-                    <button
-                      type='button'
-                      onClick={metric.onClick}
-                      className='text-primary hover:underline'
-                    >
-                      {metric.label}
-                    </button>
-                  ) : (
-                    <span className='text-muted-foreground'>{metric.label}</span>
-                  )}
-                </div>
-                <span className='text-xl font-semibold tabular-nums'>{metric.value}</span>
-              </CardContent>
-            </Card>
-          ))}
-        </section>
-
-        <section className='border-border bg-card rounded-xl border p-6 sm:p-8'>
+        <section className='border-border border-b pb-6 pt-3 sm:pt-6'>
           <Badge variant='outline' className='mb-3'>
             TIDAS / ILCD
           </Badge>
-          <h1 className='font-heading text-3xl font-semibold tracking-tight sm:text-4xl'>
-            {appTitle}
-          </h1>
+          <h1 className='font-heading text-2xl font-semibold sm:text-4xl'>{appTitle}</h1>
           <p className='text-muted-foreground mt-3 max-w-3xl text-base leading-relaxed'>
             {resolveBrandMessage(
               locale,
@@ -748,25 +671,118 @@ export function WelcomePage() {
               intl.formatMessage({
                 id: 'pages.welcome.overview.intro',
                 defaultMessage:
-                  'TianGong LCA Data Platform is an open platform for lifecycle assessment and product carbon management. Based on the TianGong LCA Data System (TIDAS), it is founded on three key principles: standardization, interoperability, and extensibility. Our mission is to achieve four core objectives in carbon data management: regulatory compliance, global interoperability, verifiable results, and robust data security.',
+                  'Find processes, build models and compare the environmental impacts of products. TianGong LCA Data Platform uses the TianGong LCA Data System (TIDAS).',
               }),
             )}
           </p>
-          <div className='mt-6 flex flex-wrap gap-3'>
-            <Button onClick={() => setTidasModalOpen(true)}>{tidasTitle}</Button>
-            <Button variant='outline' onClick={() => setDataModalOpen(true)}>
-              {dataEcosystemLabel}
+          <div className='mt-5 flex flex-wrap gap-3'>
+            <Button asChild>
+              <Link to='/tgdata/processes'>
+                <Database />
+                <FormattedMessage
+                  id='pages.welcome.carbonFootprintGuide.actions.browsePublicData'
+                  defaultMessage='Browse Open Data'
+                />
+              </Link>
             </Button>
-            <Button variant='outline' onClick={openGuide}>
-              {guideEntryLabel}
-            </Button>
-            <Button variant='ghost' asChild>
-              <Link to='/tgdata/models'>
-                <Blocks className='size-4' />
-                <FormattedMessage id='menu.tgdata' defaultMessage='Open Data' />
+            <Button variant='outline' asChild>
+              <Link to='/mydata/models/new'>
+                <Blocks />
+                <FormattedMessage
+                  id='pages.lifeCycleModel.drawer.title.create'
+                  defaultMessage='Create Model'
+                />
               </Link>
             </Button>
           </div>
+          <div className='mt-4 flex flex-wrap items-center gap-x-5 gap-y-1'>
+            <Button variant='link' className='px-0' onClick={openGuide}>
+              {guideEntryLabel}
+            </Button>
+            <Button variant='link' className='px-0' onClick={() => setTidasModalOpen(true)}>
+              {tidasTitle}
+            </Button>
+            <Button variant='link' className='px-0' onClick={() => setDataModalOpen(true)}>
+              {dataEcosystemLabel}
+            </Button>
+            <Link className='text-primary text-sm font-medium hover:underline' to='/tgdata/models'>
+              <FormattedMessage id='menu.tgdata.models' defaultMessage='Models' />
+            </Link>
+          </div>
+        </section>
+        <section className='flex flex-wrap items-baseline justify-between gap-3 text-sm'>
+          <button
+            className='inline-flex items-center gap-2 hover:underline'
+            type='button'
+            onClick={() => setDataModalOpen(true)}
+          >
+            <Users className='text-primary size-4' />
+            <FormattedMessage
+              id='pages.welcome.overview.metrics.dataTeams'
+              defaultMessage='Data Teams'
+            />
+            <span aria-live='polite' className='font-semibold tabular-nums'>
+              {teamsCount === undefined
+                ? '…'
+                : (teamsCount ?? (
+                    <FormattedMessage
+                      id='pages.welcome.overview.metrics.unavailable'
+                      defaultMessage='Temporarily unavailable'
+                    />
+                  ))}
+            </span>
+          </button>
+          <details className='group text-muted-foreground open:w-full'>
+            <summary className='cursor-pointer hover:text-foreground'>
+              <FormattedMessage
+                id='pages.welcome.overview.metrics.reference'
+                defaultMessage='Reference figures (not live, date unknown)'
+              />
+            </summary>
+            <dl className='mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4'>
+              {[
+                {
+                  key: 'processes',
+                  label: intl.formatMessage({
+                    id: 'pages.welcome.overview.metrics.unitProcessesAndInventories',
+                    defaultMessage: 'Unit Processes & Inventories',
+                  }),
+                  value: '16,694',
+                },
+                {
+                  key: 'domains',
+                  label: intl.formatMessage({
+                    id: 'pages.welcome.overview.metrics.domainsAndSectors',
+                    defaultMessage: 'Domains / Sectors',
+                  }),
+                  value: '834',
+                },
+                {
+                  key: 'products',
+                  label: intl.formatMessage({
+                    id: 'pages.welcome.overview.metrics.products',
+                    defaultMessage: 'Products',
+                  }),
+                  value: '5,619',
+                },
+                {
+                  key: 'contributors',
+                  label: intl.formatMessage({
+                    id: 'pages.welcome.overview.metrics.globalContributors',
+                    defaultMessage: 'Global Contributors',
+                  }),
+                  value: '311',
+                },
+              ].map((metric) => (
+                <div key={metric.key}>
+                  <dt>{metric.label}</dt>
+                  <dd className='text-foreground mt-1 text-lg font-semibold tabular-nums'>
+                    {metric.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </details>
         </section>
 
         <section className='grid gap-4 sm:grid-cols-2'>

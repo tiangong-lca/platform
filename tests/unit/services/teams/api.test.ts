@@ -137,7 +137,7 @@ describe('teams api task-4 boundaries', () => {
 
   it('loads ranked teams ordered by rank', async () => {
     const queryBuilder = createQueryBuilder({
-      data: [{ id: 'team-1', rank: 1 }],
+      data: [{ id: 'team-1', rank: 1, total_count: '137' }],
     });
     supabase.from.mockReturnValueOnce(queryBuilder);
 
@@ -148,9 +148,22 @@ describe('teams api task-4 boundaries', () => {
     expect(queryBuilder.order).toHaveBeenCalledWith('rank', { ascending: true });
     expect(result).toEqual({
       data: [{ id: 'team-1', rank: 1 }],
+      total: 137,
       success: true,
     });
   });
+
+  it.each([undefined, 'invalid', 0])(
+    'does not infer a global team count from invalid metadata (%s)',
+    async (total_count) => {
+      supabase.rpc.mockResolvedValueOnce({ data: [{ id: 'one', total_count }], error: null });
+      await expect(getTeams()).resolves.toMatchObject({
+        success: true,
+        total: null,
+        data: [{ id: 'one' }],
+      });
+    },
+  );
 
   it('reports a ranked-team query error instead of treating it as an empty success', async () => {
     const queryBuilder = createQueryBuilder({
@@ -161,6 +174,7 @@ describe('teams api task-4 boundaries', () => {
 
     await expect(getTeams()).resolves.toEqual({
       data: [],
+      total: null,
       success: false,
     });
   });
@@ -717,6 +731,7 @@ describe('teams api task-4 boundaries', () => {
     expect(builder.order).toHaveBeenCalledWith('rank', { ascending: true });
     expect(result).toEqual({
       data: [],
+      total: 0,
       success: true,
     });
   });
@@ -1050,7 +1065,7 @@ describe('teams api task-4 boundaries', () => {
     );
     const unrankedResult = await getUnrankedTeams({});
 
-    expect(rankedResult).toEqual({ data: [], success: true });
+    expect(rankedResult).toEqual({ data: [], total: 0, success: true });
     expect(keywordResult).toEqual({ data: [], success: true, total: 0 });
     expect(manageBuilder.range).toHaveBeenCalledWith(0, 9);
     expect(manageResult).toEqual({
@@ -1175,9 +1190,10 @@ describe('teams api task-4 boundaries', () => {
           ownerEmail: 'owner@example.com',
         },
       ],
+      total: 1,
       success: true,
     });
-    await expect(getTeams()).resolves.toEqual({ data: [], success: true });
+    await expect(getTeams()).resolves.toEqual({ data: [], total: 0, success: true });
     await expect(getTeamsByKeyword('none')).resolves.toEqual({ data: [], success: true, total: 0 });
   });
 

@@ -435,10 +435,10 @@ describe('AppShell, Router, and System pages', () => {
         </AppIntlProvider>
       </ThemeProvider>,
     );
-    await user.click(screen.getAllByRole('button')[1]);
+    await user.click(screen.getByRole('button', { name: 'TIDAS-Architektur' }));
     expect(await screen.findByTestId('welcome-tidas-image-language')).toBeInTheDocument();
     await user.keyboard('{Escape}');
-    await user.click(screen.getAllByRole('button')[2]);
+    await user.click(screen.getByRole('button', { name: 'TianGong-Datenökosystem' }));
     expect(await screen.findByText('Eco Team')).toBeInTheDocument();
     deDarkTeams.unmount();
 
@@ -452,11 +452,10 @@ describe('AppShell, Router, and System pages', () => {
         </AppIntlProvider>
       </ThemeProvider>,
     );
-    await user.click(screen.getAllByRole('button')[2]);
+    await user.click(screen.getByRole('button', { name: 'TianGong-Datenökosystem' }));
     expect(await screen.findByRole('status')).toBeInTheDocument();
     deEmpty.unmount();
 
-    shellMocks.getTeams.mockRejectedValueOnce(new Error('count err'));
     shellMocks.brandProfile.id = 'atlas';
     shellMocks.brandProfile.presentation = {
       login: 'split',
@@ -489,7 +488,7 @@ describe('AppShell, Router, and System pages', () => {
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: /Contributors/i }));
     await user.keyboard('{Escape}');
-    await user.click(screen.getAllByRole('button', { name: /LCA Data Quick Start/i })[0]);
+    await user.click(screen.getByRole('button', { name: /LCA Data Quick Start/i }));
     expect(await screen.findByTestId('welcome-guide-workflow-grid')).toBeInTheDocument();
     atlasWelcome.unmount();
 

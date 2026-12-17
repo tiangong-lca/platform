@@ -1,6 +1,8 @@
 export default {
+  'pages.welcome.overview.metrics.reference': 'Richtwerte (nicht live, Stand unbekannt)',
+  'pages.welcome.overview.metrics.unavailable': 'Derzeit nicht verfügbar',
   'pages.name': 'TianGong LCA-Datenplattform',
-  'pages.welcome': 'Die weltweit größte offene LCA-Datenplattform',
+  'pages.welcome': 'Offene Daten für Ökobilanzen und den CO₂-Fußabdruck von Produkten',
   'pages.card.title.1': 'Nachvollziehbar und glaubwürdig',
   'pages.card.description.1': 'Fortschrittliche Technologien und eine strenge Qualitätskontrolle sorgen für klar ausgewiesene Datenquellen sowie eine transparente und nachvollziehbare Modellierung. So stehen verlässliche Lebenszyklusdaten zur Verfügung.',
   'pages.card.title.2': 'Vollständigkeit und Repräsentativität',
@@ -13,7 +15,7 @@ export default {
   'pages.welcome.overview.metrics.products': 'Produkte',
   'pages.welcome.overview.metrics.globalContributors': 'Mitwirkende weltweit',
   'pages.welcome.overview.metrics.dataTeams': 'Datenteams',
-  'pages.welcome.overview.intro': 'TianGong LCA Data Platform ist eine offene Plattform für Ökobilanzen und das Management von Produkt-CO₂-Bilanzen. Sie basiert auf dem TianGong LCA Data System (TIDAS) und folgt drei Grundprinzipien: Standardisierung, Interoperabilität und Erweiterbarkeit. Sie verfolgt vier Kernziele im Management von Kohlenstoffdaten: Regelkonformität, globale Interoperabilität, überprüfbare Ergebnisse und robuste Datensicherheit.',
+  'pages.welcome.overview.intro': 'Finden Sie Prozesse, erstellen Sie Modelle und vergleichen Sie die Umweltauswirkungen von Produkten. TianGong LCA Data Platform nutzt das TianGong LCA Data System (TIDAS).',
   'pages.welcome.overview.actions.dataEcosystem': 'TianGong-Datenökosystem',
   'pages.welcome.overview.dataEcosystemSubtitle': 'Ein weltweites Netzwerk von Partnern für Lebenszyklusdaten.',
   'pages.welcome.overview.dataEcosystem.empty': 'Derzeit sind keine Datenteams verfügbar.',

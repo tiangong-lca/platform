@@ -39,3 +39,38 @@ it('announces pending data partners and their empty outcome inside the welcome d
   });
   expect(within(dialog).getByRole('status')).toHaveTextContent('No data teams are available yet.');
 });
+
+it.each([
+  [{ success: true, total: 137, data: [{ id: 'team' }] }, '137'],
+  [{ success: true, total: 0, data: [] }, '0'],
+  [{ success: false, data: [] }, 'Temporarily unavailable'],
+  [{ success: true, total: null, data: [{}] }, 'Temporarily unavailable'],
+  [new Error('offline'), 'Temporarily unavailable'],
+] as const)(
+  'shows an accurate team count or an unavailable state for %o',
+  async (result, expected) => {
+    if (result instanceof Error) mocks.getTeams.mockRejectedValueOnce(result);
+    else mocks.getTeams.mockResolvedValueOnce(result);
+    render(
+      <MemoryRouter>
+        <ThemeProvider initialDarkMode={false}>
+          <AppIntlProvider initialLocale='en-US'>
+            <WelcomePage />
+          </AppIntlProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Data Teams/ })).toHaveTextContent(expected),
+    );
+    expect(screen.getByText('16,694').closest('details')).not.toHaveAttribute('open');
+    expect(screen.getByRole('link', { name: 'Browse Open Data' })).toHaveAttribute(
+      'href',
+      '/tgdata/processes',
+    );
+    expect(screen.getByRole('link', { name: 'Create Model' })).toHaveAttribute(
+      'href',
+      '/mydata/models/new',
+    );
+  },
+);

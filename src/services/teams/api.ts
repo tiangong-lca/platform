@@ -132,15 +132,15 @@ export async function getTeams() {
     p_page_size: 100,
   });
   if (error) {
-    return Promise.resolve({
-      data: [],
-      success: false,
-    });
+    return { data: [], success: false, total: null };
   }
-  return Promise.resolve({
-    data: mapTeamListRows((data ?? []) as TeamListRpcRow[]),
+  const rows = (data ?? []) as TeamListRpcRow[];
+  const count = rows.length === 0 ? 0 : Number(rows[0].total_count);
+  return {
+    data: mapTeamListRows(rows),
     success: true,
-  });
+    total: Number.isSafeInteger(count) && count >= rows.length ? count : null,
+  };
 }
 
 export async function getTeamsByKeyword(

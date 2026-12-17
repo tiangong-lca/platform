@@ -1,6 +1,8 @@
 export default {
+  'pages.welcome.overview.metrics.reference': 'Chiffres indicatifs (date inconnue, sans mise à jour en direct)',
+  'pages.welcome.overview.metrics.unavailable': 'Indisponible pour le moment',
   'pages.name': 'TianGong LCA Data Platform',
-  'pages.welcome': 'La plus grande plateforme ouverte de données d’ACV au monde',
+  'pages.welcome': 'Données ouvertes pour l’ACV et l’empreinte carbone des produits',
   'pages.card.title.1': 'Traçabilité et fiabilité',
   'pages.card.description.1': 'Des technologies avancées et un contrôle qualité rigoureux garantissent la clarté des sources de données ainsi que la transparence et la traçabilité du processus de modélisation, afin de fournir aux utilisateurs des données de cycle de vie fiables.',
   'pages.card.title.2': 'Exhaustivité et représentativité',
@@ -13,7 +15,7 @@ export default {
   'pages.welcome.overview.metrics.products': 'Produits',
   'pages.welcome.overview.metrics.globalContributors': 'Contributeurs du monde entier',
   'pages.welcome.overview.metrics.dataTeams': 'Équipes de données',
-  'pages.welcome.overview.intro': 'TianGong LCA Data Platform est une plateforme ouverte d’analyse du cycle de vie et de gestion de l’empreinte carbone des produits. Fondée sur TianGong LCA Data System (TIDAS), elle s’appuie sur trois principes : normalisation, interopérabilité et extensibilité. Elle vise quatre objectifs essentiels pour la gestion des données carbone : conformité réglementaire, interopérabilité internationale, résultats vérifiables et sécurité des données.',
+  'pages.welcome.overview.intro': 'Recherchez des processus, créez des modèles et comparez les impacts environnementaux des produits. TianGong LCA Data Platform utilise le TianGong LCA Data System (TIDAS).',
   'pages.welcome.overview.actions.dataEcosystem': 'Écosystème de données TianGong',
   'pages.welcome.overview.dataEcosystemSubtitle': 'Un réseau mondial de partenaires spécialisés dans les données de cycle de vie.',
   'pages.welcome.overview.dataEcosystem.empty': 'Aucune équipe de données n’est disponible pour le moment.',
