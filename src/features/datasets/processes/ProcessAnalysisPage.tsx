@@ -155,6 +155,13 @@ function HorizontalImpactBarChart({
 export function ProcessAnalysisPage() {
   const intl = useIntl();
   function formatError(error: unknown, fallback: string) {
+    if (error instanceof ExactImpactQueryError && error.code === 'UNPUBLISHED') {
+      return intl.formatMessage({
+        id: 'pages.process.lca.analysis.error.unpublishedSelection',
+        defaultMessage:
+          'The current publication lacks results for one or more selected versions. Change the selection and try again.',
+      });
+    }
     if (error instanceof ExactImpactQueryError && error.code === 'PUBLICATION') {
       return intl.formatMessage({
         id: 'pages.publishedResults.error',

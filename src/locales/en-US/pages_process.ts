@@ -1,4 +1,5 @@
 export default {
+  'pages.process.lca.analysis.error.unpublishedSelection': 'The current publication lacks results for one or more selected versions. Change the selection and try again.',
   'pages.process.lca.analysis.error.snapshotFailed': 'The calculation snapshot failed to build. Check the task center for details before retrying.',
   'pages.process.lca.analysis.error.solveQueued': 'The calculation is queued. Check the task center and rerun the analysis when it finishes.',
   'pages.process.lca.analysis.error.versionMissing': 'The snapshot lacks the selected process version. Choose another version or data scope.',

@@ -1,4 +1,5 @@
 export default {
+  'pages.process.lca.analysis.error.unpublishedSelection': 'Für mindestens eine ausgewählte Version fehlen Ergebnisse in der aktuellen Veröffentlichung. Ändern Sie die Auswahl und versuchen Sie es erneut.',
   'pages.process.lca.analysis.error.snapshotFailed': 'Der Berechnungsstand konnte nicht erstellt werden. Prüfen Sie vor einem neuen Versuch die Details im Aufgabencenter.',
   'pages.process.lca.analysis.error.solveQueued': 'Die Berechnung ist in der Warteschlange. Prüfen Sie den Fortschritt im Aufgabencenter und starten Sie die Analyse nach Abschluss erneut.',
   'pages.process.lca.analysis.error.versionMissing': 'Die gewählte Prozessversion fehlt im Datenstand. Wählen Sie eine andere Version oder einen anderen Datenbereich.',

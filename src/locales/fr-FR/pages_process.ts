@@ -1,4 +1,5 @@
 export default {
+  'pages.process.lca.analysis.error.unpublishedSelection': 'La publication actuelle ne contient pas de résultats pour toutes les versions sélectionnées. Modifiez la sélection et réessayez.',
   'pages.process.lca.analysis.error.snapshotFailed': 'La création de l’instantané de calcul a échoué. Consultez le centre des tâches avant de réessayer.',
   'pages.process.lca.analysis.error.solveQueued': 'Le calcul est en attente. Consultez le centre des tâches et relancez l’analyse une fois le calcul terminé.',
   'pages.process.lca.analysis.error.versionMissing': 'La version du processus est absente de l’instantané. Choisissez une autre version ou un autre périmètre.',

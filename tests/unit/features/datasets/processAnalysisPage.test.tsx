@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   getTeams: vi.fn(),
   loadClassificationTaxonomy: vi.fn(),
   queryPublishedLciaResults: vi.fn(),
+  queryExactPublishedLciaResults: vi.fn(),
   queryLcaResults: vi.fn(),
   submitLcaContributionPath: vi.fn(),
   pollLcaJobUntilTerminal: vi.fn(),
@@ -77,6 +78,7 @@ vi.mock('@/services/teams/api', () => ({
 
 vi.mock('@/services/dataProducts', () => ({
   queryPublishedLciaResults: (...a: unknown[]) => mocks.queryPublishedLciaResults(...a),
+  queryExactPublishedLciaResults: (...a: unknown[]) => mocks.queryExactPublishedLciaResults(...a),
 }));
 
 vi.mock('@/services/lca', async (orig) => {
@@ -417,11 +419,37 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
 
     // Published compare success & error
     await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
-    mocks.queryPublishedLciaResults
-      .mockResolvedValueOnce({ data: { values: { p1: 5, p2: 0 } }, error: null })
+    const published = {
+      mode: 'processes_one_impact_exact',
+      impact_id: 'imp-1',
+      package: { id: 'pkg', snapshotId: 'snap' },
+      publication: { id: 'pub' },
+      rowCount: 2,
+      values: sampleProcesses.map(({ id, version }, i) => ({
+        id,
+        version,
+        status: 'available',
+        unit: 'kg CO2 eq',
+        value: i ? 0 : 5,
+      })),
+    };
+    mocks.queryExactPublishedLciaResults
+      .mockResolvedValueOnce({ data: published, error: null })
+      .mockResolvedValueOnce({
+        data: {
+          ...published,
+          values: published.values.map((row) => ({ ...row, status: 'missing', value: null })),
+        },
+        error: null,
+      })
       .mockResolvedValueOnce({ data: null, error: { message: 'pub compare err' } });
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
     await waitFor(() => expect(screen.getByTestId('mock-bar-chart')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The current publication lacks results',
+    );
+    expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Published results could not be loaded. Please retry.',
@@ -439,7 +467,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
 
     // Grouped error via LcaFunctionInvokeError (with empty message -> fallback)
     await user.click(screen.getByRole('button', { name: /Select all visible/i }));
-    mocks.queryPublishedLciaResults.mockRejectedValueOnce(new LcaFunctionInvokeError(''));
+    mocks.queryExactPublishedLciaResults.mockRejectedValueOnce(new LcaFunctionInvokeError(''));
     await user.click(screen.getByRole('button', { name: /Run grouped analysis/i }));
     await waitFor(() =>
       expect(screen.getByText(/Failed to run grouped analysis/i)).toBeInTheDocument(),

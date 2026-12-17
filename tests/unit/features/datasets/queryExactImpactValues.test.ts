@@ -4,7 +4,7 @@ vi.mock('@/services/lca', () => ({
   queryLcaResults: (...args: unknown[]) => mocks.query(...args),
 }));
 vi.mock('@/services/dataProducts', () => ({
-  queryPublishedLciaResults: (...args: unknown[]) => mocks.published(...args),
+  queryExactPublishedLciaResults: (...args: unknown[]) => mocks.published(...args),
 }));
 import {
   queryExactImpactValues,
@@ -38,20 +38,29 @@ function deferred<T>() {
   });
   return { promise, resolve };
 }
+const exactPublished = (processes = input.processes) => ({
+  mode: 'processes_one_impact_exact',
+  impact_id: 'impact',
+  rowCount: processes.length,
+  package: { id: 'package', snapshotId: 'published-snapshot' },
+  publication: { id: 'publication', publishedAt: '2026-12-12' },
+  values: processes
+    .map(({ processId: id, version }, i) => ({
+      id,
+      version,
+      status: 'available',
+      unit: 'kg',
+      value: i === 0 ? 0 : -7,
+    }))
+    .reverse(),
+});
 describe('exact comparison and grouped values', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.query.mockImplementation(async ({ process_id }: any) =>
       response(process_id, process_id === 'p1' ? 0 : -7),
     );
-    mocks.published.mockResolvedValue({
-      error: null,
-      data: {
-        values: { p1: 0, p2: -7 },
-        package: { snapshotId: 'published-snapshot', packageId: 'package' },
-        publication: { publishedAt: '2026-12-12' },
-      },
-    });
+    mocks.published.mockResolvedValue({ error: null, data: exactPublished() });
   });
   it('requests each exact version, pins the first snapshot and preserves zero and negative values', async () => {
     const result = await queryExactImpactValues(input);
@@ -274,7 +283,6 @@ describe('exact comparison and grouped values', () => {
     const result = await queryExactImpactValues({ ...input, dataScope: 'open_data' });
     expect(result.values).toEqual({ p1: 0, p2: -7 });
     expect(mocks.published).toHaveBeenCalledWith({
-      mode: 'processes_one_impact',
       impactCategoryId: 'impact',
       processes: [
         { id: 'p1', version: '01.00.001' },
@@ -288,6 +296,14 @@ describe('exact comparison and grouped values', () => {
       { values: { p1: 1 } },
       { values: { p1: 1, p2: null } },
       { values: { p1: 1, p2: '2' } },
+      {
+        ...exactPublished(),
+        values: exactPublished().values.map((row) => ({ ...row, version: '09.99.999' })),
+      },
+      {
+        ...exactPublished(),
+        values: exactPublished().values.map((row) => ({ ...row, value: null })),
+      },
     ]) {
       mocks.published.mockResolvedValueOnce({ data, error: null });
       await expect(
@@ -326,12 +342,54 @@ describe('exact comparison and grouped values', () => {
       queryExactImpactValues({ ...input, dataScope: 'open_data' }),
     ).rejects.toMatchObject({ code: 'IMPACT' });
     mocks.published.mockResolvedValueOnce({
-      data: { impact_id: 'impact', values: { p1: 0, p2: 2 } },
+      data: exactPublished(),
       error: null,
     });
     expect((await queryExactImpactValues({ ...input, dataScope: 'open_data' })).values).toEqual({
       p1: 0,
-      p2: 2,
+      p2: -7,
     });
+  });
+  it('rejects absent revisions and inconsistent units, but preserves registered zero when v1 has no unit', async () => {
+    const data = exactPublished();
+    mocks.published.mockResolvedValueOnce({
+      data: {
+        ...data,
+        values: data.values.map((row) => ({ ...row, status: 'missing', value: null })),
+      },
+    });
+    await expect(
+      queryExactImpactValues({ ...input, dataScope: 'open_data' }),
+    ).rejects.toMatchObject({ code: 'UNPUBLISHED' });
+    mocks.published.mockResolvedValueOnce({
+      data: { ...data, values: data.values.map((row) => ({ ...row, unit: 'g' })) },
+    });
+    await expect(
+      queryExactImpactValues({ ...input, dataScope: 'open_data' }),
+    ).rejects.toMatchObject({ code: 'UNIT' });
+    mocks.published.mockResolvedValueOnce({
+      data: { ...data, values: data.values.map((row) => ({ ...row, unit: 'unknown' })) },
+    });
+    expect((await queryExactImpactValues({ ...input, dataScope: 'open_data' })).values).toEqual({
+      p1: 0,
+      p2: -7,
+    });
+  });
+  it('binds batches to one publication and refuses a change midway', async () => {
+    const processes = Array.from({ length: 101 }, (_, i) => ({
+      processId: 'x' + i,
+      version: '01.00.000',
+    }));
+    const query = { ...input, dataScope: 'open_data' as const, processes };
+    const first = exactPublished(processes.slice(0, 100)),
+      last = exactPublished(processes.slice(100));
+    mocks.published.mockResolvedValueOnce({ data: first }).mockResolvedValueOnce({ data: last });
+    const r = await queryExactImpactValues(query);
+    expect(Object.keys(r.values)).toHaveLength(101);
+    expect(mocks.published.mock.calls.map(([x]) => x.processes.length)).toEqual([100, 1]);
+    mocks.published
+      .mockResolvedValueOnce({ data: first })
+      .mockResolvedValueOnce({ data: { ...last, publication: { id: 'new' } } });
+    await expect(queryExactImpactValues(query)).rejects.toMatchObject({ code: 'PUBLICATION' });
   });
 });

@@ -1,4 +1,5 @@
 export default {
+  'pages.process.lca.analysis.error.unpublishedSelection': '当前发布包缺少部分所选版本的结果。请调整选择后重试。',
   'pages.process.lca.analysis.error.snapshotFailed': '计算快照构建失败。请先在任务中心查看失败原因，再重试。',
   'pages.process.lca.analysis.error.solveQueued': '计算已排队。请在任务中心查看进度，完成后再运行分析。',
   'pages.process.lca.analysis.error.versionMissing': '当前快照不含所选过程版本。请选择其他版本或切换数据范围。',
