@@ -401,7 +401,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
       ),
     );
     await waitFor(() => expect(screen.getByText('View Unit group')).toBeInTheDocument());
-    await user.click(screen.getByRole('tab', { name: 'Units' }));
+    await user.click(await screen.findByRole('tab', { name: 'Units' }));
     expect(screen.getAllByText('kg').length).toBeGreaterThan(0);
     await user.keyboard('{Escape}');
     mocks.getUnitGroupDetail.mockResolvedValueOnce({ success: true, data: { json: {} } });
@@ -411,7 +411,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
       ),
     );
     await waitFor(() => expect(screen.getByText('View Unit group')).toBeInTheDocument());
-    await user.click(screen.getByRole('tab', { name: 'Units' }));
+    await user.click(await screen.findByRole('tab', { name: 'Units' }));
     unmountUgView();
 
     const onSelect = vi.fn();
@@ -572,7 +572,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
       ),
     );
     await waitFor(() => expect(screen.getByText('View Flow property')).toBeInTheDocument());
-    await user.click(screen.getByRole('tab', { name: 'Modelling and validation' }));
+    await user.click(await screen.findByRole('tab', { name: 'Modelling and validation' }));
     await user.keyboard('{Escape}');
     mocks.getFlowpropertyDetail.mockResolvedValueOnce({ success: true, data: { json: {} } });
     rerenderFpView(
