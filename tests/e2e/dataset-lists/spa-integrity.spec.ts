@@ -48,9 +48,15 @@ test('comparison uses both pages and never relabels a previous result', async ({
   await expect(table.getByRole('checkbox').first()).toBeChecked();
   await page.getByRole('button', { name: '清空选择' }).click();
   await table.getByRole('checkbox').nth(1).click();
+  await expect(page.getByText('共 137 条', { exact: true })).toBeVisible();
+  await expect(page.getByText('跨页已选 1 条', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '下一页' }).click();
   await expect(table.locator('tbody tr').first()).toContainText('051');
+  await expect(page.getByText('共 137 条', { exact: true })).toBeVisible();
+  await expect(page.getByText('跨页已选 1 条', { exact: true })).toBeVisible();
   await table.getByRole('checkbox').first().click();
+  await expect(table.locator('tbody tr').first()).toHaveAttribute('data-state', 'selected');
+  await expect(page.getByText('跨页已选 2 条', { exact: true })).toBeVisible();
   const panel = page.getByRole('tabpanel');
   const indicator = panel.getByRole('combobox').first();
   await expect(indicator).toContainText('CTUh');
@@ -58,6 +64,19 @@ test('comparison uses both pages and never relabels a previous result', async ({
   await expect(panel.getByText('绝对值总量')).toBeVisible();
   expect(queries).toEqual([datasetRow('process', 1).id, datasetRow('process', 50).id]);
   await expect(panel).toContainText(/12\s*CTUh/);
+  const summary = panel.locator('[data-slot=compare-summary]');
+  await expect(summary).toBeInViewport({ ratio: 1 });
+  await expect(summary).toContainText('01.00.000');
+  await expect(page.getByText('fixed-snapshot', { exact: false })).toBeHidden();
+  await page.getByText('计算依据', { exact: true }).click();
+  await expect(page.getByTestId('analysis-query-evidence')).toContainText('fixed-snapshot');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await panel.getByRole('button', { name: '查看结果' }).click();
+  const bars = panel.locator('[data-slot=mobile-impact-bars]');
+  await expect(bars.locator('li')).toHaveCount(2);
+  await expect(bars.getByText(/002 · 01.00.000/)).toBeVisible();
+  await expect(bars.getByText(/051 · 01.00.000/)).toBeVisible();
+  await expect.poll(() => bars.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await indicator.click();
   await page
     .getByRole('option')

@@ -10,6 +10,8 @@ import { LcaFunctionInvokeError } from '@/services/lca';
 
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
+  copied: vi.fn(),
+  copyError: vi.fn(),
   listProcessesForLcaAnalysis: vi.fn(),
   loadImpactOptions: vi.fn(),
   getLcaMethodMetaMap: vi.fn(),
@@ -21,6 +23,8 @@ const mocks = vi.hoisted(() => ({
   pollLcaJobUntilTerminal: vi.fn(),
   getLcaContributionPathResult: vi.fn(),
 }));
+
+vi.mock('sonner', () => ({ toast: { success: mocks.copied, error: mocks.copyError } }));
 
 vi.mock('react-router', async (orig) => {
   const actual = await orig<typeof import('react-router')>();
@@ -547,6 +551,52 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await user.click(screen.getByRole('button', { name: /Refresh options/i }));
     await waitFor(() => expect(mocks.listProcessesForLcaAnalysis).toHaveBeenCalledTimes(4));
   });
+  it('disambiguates colliding process names and versions after ranking, including negative values', async () => {
+    const user = userEvent.setup();
+    const ids = ['1-abcdefgh', '2-abcdefgh', '3-different', '4-abcd'];
+    mocks.listProcessesForLcaAnalysis.mockResolvedValue({
+      total: 137,
+      success: true,
+      data: ids.map((id, i) => ({
+        ...sampleProcesses[0],
+        id,
+        name: 'Kiln',
+        version: i === 3 ? '02.00.000' : '01.00.000',
+      })),
+    });
+    mocks.queryLcaResults.mockImplementation(async ({ process_id }) =>
+      exactImpactResponse(process_id, ids.indexOf(process_id) === 1 ? -9 : 1),
+    );
+    wrap();
+    await screen.findByText('137 matches');
+    expect(screen.getByText('4 selected across pages')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    const first = await screen.findByRole('button', {
+      name: 'Copy ID · Kiln · 01.00.000 · 2-abcdefgh',
+    });
+    const summary = document.querySelector('[data-slot=compare-summary]');
+    expect(summary).toHaveFocus();
+    expect(summary).toHaveTextContent('Kiln · 01.00.000 · 2-abcdefgh');
+    expect(
+      screen.getByRole('button', { name: 'Copy ID · Kiln · 01.00.000 · ifferent' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy ID · Kiln · 02.00.000' })).toBeInTheDocument();
+    await user.click(first);
+    expect(await navigator.clipboard.readText()).toBe('2-abcdefgh');
+    expect(mocks.copied).toHaveBeenCalled();
+    const write = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockRejectedValueOnce(new Error('denied'));
+    await user.click(first);
+    expect(mocks.copyError).toHaveBeenCalled();
+    write.mockRestore();
+    await user.click(screen.getByRole('button', { name: 'View results' }));
+    expect(summary).toHaveFocus();
+    await user.click(screen.getByText('Calculation details'));
+    expect(screen.getByTestId('analysis-query-evidence')).toHaveTextContent('snapshot');
+  });
+
   it('keeps exact selected processes across pages and sends strict solver requests', async () => {
     const user = userEvent.setup();
     mocks.listProcessesForLcaAnalysis.mockImplementation(({ current }: { current: number }) =>

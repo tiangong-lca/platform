@@ -686,6 +686,7 @@ export interface LcaProfileModel {
 }
 
 export interface LcaImpactCompareItem {
+  displayName: string;
   processId: string;
   processName: string;
   version: string;
@@ -794,6 +795,15 @@ export function buildLcaImpactCompareModel(
   processes: LcaProcessOption[],
   valuesByProcessId: Record<string, unknown>,
 ): LcaImpactCompareModel {
+  // Versions identify most names. Expand a colliding short ID rather than hiding the difference.
+  const counts = new Map<string, number>();
+  const suffixes = new Map<string, number>();
+  const label = (process: LcaProcessOption) => `${process.name} · ${process.version}`;
+  const short = (process: LcaProcessOption) => `${label(process)} · ${process.processId.slice(-8)}`;
+  for (const process of processes) {
+    counts.set(label(process), (counts.get(label(process)) ?? 0) + 1);
+    suffixes.set(short(process), (suffixes.get(short(process)) ?? 0) + 1);
+  }
   const baseItems = processes
     .map((process) => {
       const value = normalizeNumber(valuesByProcessId[process.processId]);
@@ -801,6 +811,12 @@ export function buildLcaImpactCompareModel(
       return {
         processId: process.processId,
         processName: process.name,
+        displayName:
+          counts.get(label(process)) === 1
+            ? label(process)
+            : suffixes.get(short(process)) === 1
+              ? short(process)
+              : `${label(process)} · ${process.processId}`,
         version: process.version,
         value,
         absoluteValue,

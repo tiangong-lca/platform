@@ -67,9 +67,9 @@ describe('canonical ICU messages', () => {
   );
 
   it.each([
-    [0, '0 process rows are currently available for analysis.'],
-    [1, '1 process row is currently available for analysis.'],
-    [2, '2 process rows are currently available for analysis.'],
+    [0, '0 matches'],
+    [1, '1 match'],
+    [2, '2 matches'],
   ])('pluralizes the English process-row count for %i', (count, expected) => {
     expect(
       formatMessage(enProcessMessages, 'pages.process.lca.page.processes.count', 'en-US', {
@@ -88,12 +88,12 @@ describe('canonical ICU messages', () => {
     ).toContain('1 repeated node instance, 2 cycle-cut links, and 0 self-loop links.');
   });
 
-  it('renders Chinese selection counts in a complete sentence', () => {
+  it('does not confuse loaded rows with the selection count', () => {
     expect(
       formatMessage(zhProcessMessages, 'pages.process.lca.page.compare.selectionHint', 'zh-CN', {
         selectedCount: 2,
         totalCount: 3,
       }),
-    ).toBe('已从 3 个可用过程选项中选择 2 个过程。');
+    ).toBe('跨页已选 2 条');
   });
 });
