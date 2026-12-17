@@ -343,6 +343,16 @@ describe('Phase 6B DatasetDisplayControls, DatasetDisplaySettingsPage & Displaye
     await user.click(screen.getByLabelText(/Refresh/i));
     expect((await screen.findAllByText('Failed to load')).length).toBeGreaterThanOrEqual(1);
 
+    expect(screen.getByRole('alert')).toHaveTextContent('Published results could not be loaded.');
+    expect(screen.getByText('Electricity mix')).toBeInTheDocument();
+    mocks.getPublishedClimateResults.mockResolvedValueOnce(
+      new Map([['p-1:01.00.000', { status: 'exact', value: 0 }]]),
+    );
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('0', { selector: 'td span' })).toBeVisible();
+    expect(screen.queryByText('Failed to load')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
     // Search + Kind filter + Classification + Pagination + non-process only list
     fireEvent.change(screen.getByLabelText(/Search/i), { target: { value: 'water' } });
     await user.click(screen.getByRole('button', { name: /^Search$/i }));

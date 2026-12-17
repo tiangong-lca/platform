@@ -6,6 +6,7 @@ import { DataTable } from '@/components/shared/DataTable';
 import { normalizeDataListColumns } from '@/components/shared/dataListColumns';
 import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import {
   DatasetClassificationPicker,
   DatasetKindFilter,
@@ -208,6 +209,19 @@ export function DisplayedDatasetsPage() {
         </h1>
       </div>
 
+      {climateState.status === 'error' && (
+        <Alert variant='warning'>
+          <AlertTitle className='flex flex-wrap items-center justify-between gap-2'>
+            <FormattedMessage
+              id='pages.publishedResults.error'
+              defaultMessage='Published results could not be loaded. Please retry.'
+            />
+            <Button variant='outline' size='sm' onClick={() => void loadRows()}>
+              <FormattedMessage id='pages.publishedResults.retry' defaultMessage='Retry' />
+            </Button>
+          </AlertTitle>
+        </Alert>
+      )}
       {listFailed && (
         <Alert variant='destructive'>
           <AlertTitle>
