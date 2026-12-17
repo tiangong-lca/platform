@@ -343,6 +343,25 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     fireEvent.change(screen.getByLabelText(/Top-K children/i), { target: { value: 'bad' } });
     fireEvent.change(screen.getByLabelText(/Cutoff share/i), { target: { value: 'bad' } });
     fireEvent.change(screen.getByLabelText(/Max nodes/i), { target: { value: 'bad' } });
+    const submit = screen.getByRole('button', { name: /Run contribution path analysis/i });
+    const field = (label: RegExp, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    for (const [label, value] of [
+      [/Max depth/i, '4'],
+      [/Top-K children/i, '5'],
+      [/Max nodes/i, '80'],
+      [/Cutoff share/i, ''],
+      [/Cutoff share/i, '-1'],
+      [/Cutoff share/i, '1.1'],
+      [/Cutoff share/i, '0'],
+    ] as const) {
+      await user.click(submit);
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'The cutoff share must be between 0 and 1',
+      );
+      expect(mocks.submitLcaContributionPath).not.toHaveBeenCalled();
+      field(label, value);
+    }
 
     mocks.submitLcaContributionPath.mockResolvedValueOnce({
       mode: 'cache_hit',
@@ -361,6 +380,9 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await user.click(screen.getByRole('button', { name: /Run contribution path analysis/i }));
     await waitFor(() => expect(screen.getByTestId('recharts-sankey-chart')).toBeInTheDocument());
     expect(screen.getByTestId('mock-sankey')).toHaveAttribute('data-links', '1');
+    expect(mocks.submitLcaContributionPath).toHaveBeenCalledWith(
+      expect.objectContaining({ options: expect.objectContaining({ cutoff_share: 0 }) }),
+    );
   });
 
   it('handles open_data published mode, empty/validation states, polling states, and errors', async () => {
@@ -388,7 +410,10 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await waitFor(() => expect(mocks.queryPublishedLciaResults).toHaveBeenCalledTimes(2));
 
     await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
-    await waitFor(() => expect(screen.getByText('pub profile err')).toBeInTheDocument());
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Published results could not be loaded. Please retry.',
+    );
+    expect(screen.queryByText('pub profile err')).not.toBeInTheDocument();
 
     // Published compare success & error
     await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
@@ -398,7 +423,10 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
     await waitFor(() => expect(screen.getByTestId('mock-bar-chart')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
-    await waitFor(() => expect(screen.getByText('pub compare err')).toBeInTheDocument());
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Published results could not be loaded. Please retry.',
+    );
+    expect(screen.queryByText('pub compare err')).not.toBeInTheDocument();
 
     // Clear selection -> compare & grouped validation errors
     await user.click(screen.getByRole('button', { name: /Clear selection/i }));
@@ -495,6 +523,47 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await waitFor(() =>
       expect(screen.getByText(/Failed to run contribution path analysis/i)).toBeInTheDocument(),
     );
+  });
+
+  it('distinguishes loading and errors from an empty candidate page', async () => {
+    let fail!: (value: unknown) => void;
+    mocks.listProcessesForLcaAnalysis.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          fail = resolve;
+        }),
+    );
+    wrap();
+    expect(await screen.findByText('Loading processes…')).toBeVisible();
+    expect(screen.queryByText('0 matches')).not.toBeInTheDocument();
+    expect(screen.queryByText(/No processes are available/)).not.toBeInTheDocument();
+    fail({ success: false, data: [], total: 0 });
+    expect(await screen.findByText(/Failed to load processes/)).toBeVisible();
+    expect(screen.queryByText(/No processes are available/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Loading processes…')).not.toBeInTheDocument();
+  });
+  it.each([
+    ['SNAPSHOT_BUILD_FAILED', 'The calculation snapshot failed to build'],
+    ['all_unit_result_queued', 'The calculation is queued'],
+    ['process_version_not_in_snapshot', 'The snapshot lacks the selected process version'],
+    ['snapshot_build_queued', 'Snapshot build is still running'],
+    ['snapshot_not_ready', 'No snapshot is ready'],
+    ['no_ready_snapshot', 'No snapshot is ready'],
+    ['snapshot_stale_rebuild_required', 'is stale'],
+    ['snapshot_index_fetch_failed', 'Failed to run impact analysis'],
+  ])('reports %s without exposing raw backend details', async (code, message) => {
+    const user = userEvent.setup();
+    mocks.queryLcaResults.mockRejectedValueOnce(
+      new LcaFunctionInvokeError('private backend detail', { status: 409, body: { error: code } }),
+    );
+    wrap();
+    await screen.findByRole('checkbox', { name: /Select Electricity/ });
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
+    await user.click(screen.getByRole('button', { name: /Run analysis/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.queryByText(/private backend detail/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('analysis-query-evidence')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Run analysis/i })).toBeEnabled();
   });
 
   it('handles empty process list, failed loads, and missing impact category validations', async () => {
@@ -604,6 +673,43 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     expect(screen.getByTestId('analysis-query-evidence')).toHaveTextContent('snapshot');
   });
 
+  it('distinguishes same-version options and avoids attributing an all-zero total to a process', async () => {
+    const user = userEvent.setup();
+    mocks.listProcessesForLcaAnalysis.mockResolvedValue({
+      success: true,
+      total: 2,
+      data: sampleProcesses.map((item, i) => ({
+        ...item,
+        id: 'kiln-' + i,
+        name: 'Kiln',
+        version: '01.00.000',
+      })),
+    });
+    mocks.queryLcaResults.mockImplementation(async ({ process_id }) =>
+      exactImpactResponse(process_id, 0),
+    );
+    wrap();
+    await screen.findByRole('checkbox', { name: /kiln-0/ });
+    await user.click(screen.getByRole('combobox', { name: 'Process' }));
+    expect(await screen.findByRole('option', { name: /kiln-1/ })).toBeVisible();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
+    const run = screen.getByRole('button', { name: /Run analysis/i });
+    await user.click(run);
+    await screen.findByTestId('mock-bar-chart');
+    expect(screen.getByText('Top contributor').nextElementSibling).toHaveTextContent('—');
+    mocks.queryLcaResults.mockImplementationOnce(async ({ process_id }) => {
+      const result = exactImpactResponse(process_id, 1);
+      result.data.values[0].unit = 'incompatible';
+      return result;
+    });
+    await user.click(run);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The impact units are missing or inconsistent',
+    );
+    expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
+  });
+
   it('keeps exact selected processes across pages and sends strict solver requests', async () => {
     const user = userEvent.setup();
     mocks.listProcessesForLcaAnalysis.mockImplementation(({ current }: { current: number }) =>
@@ -680,7 +786,10 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     });
     mocks.queryLcaResults.mockResolvedValue({ data: { values: [] }, meta: {} });
     wrap();
-    await screen.findByRole('checkbox', { name: /02.00.000/ });
+    const second = await screen.findByRole('checkbox', { name: /02.00.000/ });
+    expect(second).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /01.00.000/ })).toBeChecked();
+    await user.click(second);
     await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
     expect(screen.getByText(/Select only one version/)).toBeInTheDocument();

@@ -2,6 +2,7 @@ import { queryPublishedLciaResults } from '@/services/dataProducts';
 import { queryLcaResults, type LcaQueryResponse } from '@/services/lca';
 import {
   LCA_SCOPE,
+  UNKNOWN_LCIA_UNIT,
   type LcaAnalysisDataScope,
   type LcaProcessOption,
 } from '@/pages/Processes/Components/lcaAnalysisShared';
@@ -32,6 +33,11 @@ function requireText(value: unknown): string {
   return value.trim();
 }
 
+function knownUnit(value: unknown) {
+  const unit = typeof value === 'string' ? value.trim() : '';
+  return unit === '-' || unit === UNKNOWN_LCIA_UNIT ? '' : unit;
+}
+
 function requireValue(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value))
     throw new ExactImpactQueryError('VALUE');
@@ -60,7 +66,7 @@ export async function queryExactImpactValues({
     requireText(process.version);
   }
   requireText(impactId);
-  let unit = expectedUnit?.trim() ?? '';
+  let unit = knownUnit(expectedUnit);
   if (shouldUsePublishedLciaResults(dataScope)) {
     if (!unit) throw new ExactImpactQueryError('UNIT');
     const response = await queryPublishedLciaResults({
@@ -69,7 +75,7 @@ export async function queryExactImpactValues({
       processes: processes.map((process) => ({ id: process.processId, version: process.version })),
     });
     current();
-    if (response.error) throw new Error(response.error.message);
+    if (response.error) throw new ExactImpactQueryError('PUBLICATION');
     if (response.data?.impact_id !== undefined && response.data.impact_id !== impactId)
       throw new ExactImpactQueryError('IMPACT');
     const raw = publishedValuesByProcessId(response.data);
@@ -121,8 +127,8 @@ export async function queryExactImpactValues({
     );
     if (matches.length !== 1) throw new ExactImpactQueryError('IMPACT');
     const impact = matches[0]!;
-    const actualUnit = requireText(impact.unit);
-    if (unit && actualUnit !== unit) throw new ExactImpactQueryError('UNIT');
+    const actualUnit = knownUnit(impact.unit);
+    if (!actualUnit || (unit && actualUnit !== unit)) throw new ExactImpactQueryError('UNIT');
     const version = impact.impact_version === undefined ? '' : requireText(impact.impact_version);
     if (impactVersion !== undefined && version !== impactVersion)
       throw new ExactImpactQueryError('IMPACT_VERSION');

@@ -1,4 +1,10 @@
 export default {
+  'pages.process.lca.analysis.error.snapshotFailed': 'Der Berechnungsstand konnte nicht erstellt werden. Prüfen Sie vor einem neuen Versuch die Details im Aufgabencenter.',
+  'pages.process.lca.analysis.error.solveQueued': 'Die Berechnung ist in der Warteschlange. Prüfen Sie den Fortschritt im Aufgabencenter und starten Sie die Analyse nach Abschluss erneut.',
+  'pages.process.lca.analysis.error.versionMissing': 'Die gewählte Prozessversion fehlt im Datenstand. Wählen Sie eine andere Version oder einen anderen Datenbereich.',
+  'pages.process.lca.analysis.error.unitMismatch': 'Die Wirkungseinheiten fehlen oder stimmen nicht überein. Prüfen Sie die Wirkungskategorie und die Prozessversionen.',
+  'pages.process.lca.analysis.error.pathOptions': 'Geben Sie ganze Zahlen für Tiefe (1–8), Unterknoten (1–20) und Knotenlimit (10–2000) ein. Der Abschneideanteil muss zwischen 0 und 1 liegen.',
+  'pages.process.lca.page.processes.loading': 'Prozesse werden geladen…',
   'pages.process.lca.page.compare.jump': 'Ergebnisse anzeigen',
   'pages.process.lca.page.evidence': 'Berechnungsdetails',
   'pages.process.sources.add': 'Quelle hinzufügen',

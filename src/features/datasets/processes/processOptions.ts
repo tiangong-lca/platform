@@ -856,7 +856,7 @@ export function buildLcaImpactCompareModel(
 
   return {
     items,
-    topItem: items[0],
+    topItem: maxAbsoluteValue > 0 ? items[0] : undefined,
     topPositiveItem: items.find((item) => item.direction === 'positive'),
     topNegativeItem: items.find((item) => item.direction === 'negative'),
     totalAbsoluteValue,

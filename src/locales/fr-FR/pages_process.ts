@@ -1,4 +1,10 @@
 export default {
+  'pages.process.lca.analysis.error.snapshotFailed': 'La création de l’instantané de calcul a échoué. Consultez le centre des tâches avant de réessayer.',
+  'pages.process.lca.analysis.error.solveQueued': 'Le calcul est en attente. Consultez le centre des tâches et relancez l’analyse une fois le calcul terminé.',
+  'pages.process.lca.analysis.error.versionMissing': 'La version du processus est absente de l’instantané. Choisissez une autre version ou un autre périmètre.',
+  'pages.process.lca.analysis.error.unitMismatch': 'Les unités d’impact manquent ou diffèrent. Vérifiez la catégorie d’impact et les versions des processus.',
+  'pages.process.lca.analysis.error.pathOptions': 'Saisissez des entiers pour la profondeur (1–8), les enfants (1–20) et la limite de nœuds (10–2000). Le seuil doit être compris entre 0 et 1.',
+  'pages.process.lca.page.processes.loading': 'Chargement des processus…',
   'pages.process.lca.page.compare.jump': 'Voir les résultats',
   'pages.process.lca.page.evidence': 'Détails du calcul',
   'pages.process.sources.add': 'Ajouter une source',

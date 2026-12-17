@@ -194,6 +194,16 @@ describe('exact comparison and grouped values', () => {
     });
     expect((await queryExactImpactValues({ ...input, expectedUnit: undefined })).unit).toBe('kg');
   });
+  it.each(['-', 'unknown'])('never compares placeholder units (%s)', async (placeholder) => {
+    await expect(
+      queryExactImpactValues({ ...input, expectedUnit: placeholder, dataScope: 'open_data' }),
+    ).rejects.toMatchObject({ code: 'UNIT' });
+    expect((await queryExactImpactValues({ ...input, expectedUnit: placeholder })).unit).toBe('kg');
+    const unknown = response();
+    unknown.data.values[0].unit = placeholder;
+    mocks.query.mockResolvedValueOnce(unknown);
+    await expect(queryExactImpactValues(input)).rejects.toMatchObject({ code: 'UNIT' });
+  });
   it('rejects blank unit and malformed impact version', async () => {
     const item: any = response();
     item.data.values[0].unit = '';
@@ -290,9 +300,9 @@ describe('exact comparison and grouped values', () => {
       error: { message: 'publication changed' },
       data: null,
     });
-    await expect(queryExactImpactValues({ ...input, dataScope: 'open_data' })).rejects.toThrow(
-      'publication changed',
-    );
+    await expect(
+      queryExactImpactValues({ ...input, dataScope: 'open_data' }),
+    ).rejects.toMatchObject({ code: 'PUBLICATION' });
     await expect(
       queryExactImpactValues({ ...input, dataScope: 'open_data', expectedUnit: '' }),
     ).rejects.toMatchObject({ code: 'UNIT' });

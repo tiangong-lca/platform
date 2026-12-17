@@ -1,4 +1,10 @@
 export default {
+  'pages.process.lca.analysis.error.snapshotFailed': 'The calculation snapshot failed to build. Check the task center for details before retrying.',
+  'pages.process.lca.analysis.error.solveQueued': 'The calculation is queued. Check the task center and rerun the analysis when it finishes.',
+  'pages.process.lca.analysis.error.versionMissing': 'The snapshot lacks the selected process version. Choose another version or data scope.',
+  'pages.process.lca.analysis.error.unitMismatch': 'The impact units are missing or inconsistent. Check the impact category and process versions.',
+  'pages.process.lca.analysis.error.pathOptions': 'Use whole numbers for depth (1–8), children (1–20) and nodes (10–2000). The cutoff share must be between 0 and 1.',
+  'pages.process.lca.page.processes.loading': 'Loading processes…',
   'pages.process.lca.page.compare.jump': 'View results',
   'pages.process.lca.page.evidence': 'Calculation details',
   'pages.process.sources.add': 'Add source',

@@ -56,6 +56,7 @@ import {
 } from '@/features/datasets/shared/datasetOptions';
 import { PROCESS_TYPE_OF_DATASET_OPTIONS } from './processOptions';
 import {
+  buildLcaProcessOptions,
   buildLcaProcessSelectionKey,
   buildMergedLcaRows,
   formatPercent,
@@ -106,16 +107,10 @@ import {
   type LcaImpactCompareModel,
 } from './processOptions';
 
-import { queryExactImpactValues } from './queryExactImpactValues';
+import { ExactImpactQueryError, queryExactImpactValues } from './queryExactImpactValues';
 
 const POSITIVE_BAR_COLOR = 'var(--primary)';
 const NEGATIVE_BAR_COLOR = 'var(--destructive)';
-
-function formatError(error: unknown, fallback: string): string {
-  if (isLcaFunctionInvokeError(error)) return error.message || fallback;
-  if (error instanceof Error && error.message) return error.message;
-  return fallback;
-}
 
 function truncateLabel(text: string, maxLen = 28): string {
   return text.length > maxLen ? `${text.slice(0, maxLen - 1)}…` : text;
@@ -158,6 +153,62 @@ function HorizontalImpactBarChart({
 
 export function ProcessAnalysisPage() {
   const intl = useIntl();
+  function formatError(error: unknown, fallback: string) {
+    if (error instanceof ExactImpactQueryError && error.code === 'PUBLICATION') {
+      return intl.formatMessage({
+        id: 'pages.publishedResults.error',
+        defaultMessage: 'Published results could not be loaded. Please retry.',
+      });
+    }
+    if (error instanceof ExactImpactQueryError && error.code === 'UNIT')
+      return intl.formatMessage({
+        id: 'pages.process.lca.analysis.error.unitMismatch',
+        defaultMessage:
+          'The impact units are missing or inconsistent. Check the impact category and process versions.',
+      });
+    if (isLcaFunctionInvokeError(error)) {
+      switch (error.code) {
+        case 'SNAPSHOT_BUILD_FAILED':
+          return intl.formatMessage({
+            id: 'pages.process.lca.analysis.error.snapshotFailed',
+            defaultMessage:
+              'The calculation snapshot failed to build. Check the task center for details before retrying.',
+          });
+        case 'all_unit_result_queued':
+          return intl.formatMessage({
+            id: 'pages.process.lca.analysis.error.solveQueued',
+            defaultMessage:
+              'The calculation is queued. Check the task center and rerun the analysis when it finishes.',
+          });
+        case 'process_version_not_in_snapshot':
+          return intl.formatMessage({
+            id: 'pages.process.lca.analysis.error.versionMissing',
+            defaultMessage:
+              'The snapshot lacks the selected process version. Choose another version or data scope.',
+          });
+        case 'snapshot_build_queued':
+          return intl.formatMessage({
+            id: 'pages.process.lca.analysis.error.snapshotBuilding',
+            defaultMessage:
+              'Snapshot build is still running. Wait for it to finish, then rerun the analysis.',
+          });
+        case 'no_ready_snapshot':
+        case 'snapshot_not_ready':
+          return intl.formatMessage({
+            id: 'pages.process.lca.analysis.error.noReadySnapshot',
+            defaultMessage: 'No snapshot is ready for the selected data scope.',
+          });
+        case 'snapshot_stale_rebuild_required':
+          return intl.formatMessage({
+            id: 'pages.process.lca.analysis.error.snapshotStale',
+            defaultMessage:
+              'The snapshot for the selected data scope is stale. Rebuild it before rerunning the analysis.',
+          });
+      }
+    }
+    return fallback;
+  }
+
   const lang = getLang(intl.locale);
   const navigate = useNavigate();
 
@@ -177,7 +228,7 @@ export function ProcessAnalysisPage() {
   const initializedQueryRef = useRef(false);
   const [processRows, setProcessRows] = useState<ProcessTable[]>([]);
   const [processTotal, setProcessTotal] = useState(0);
-  const [loadingProcesses, setLoadingProcesses] = useState(false);
+  const [loadingProcesses, setLoadingProcesses] = useState(true);
   const [processLoadError, setProcessLoadError] = useState<string | null>(null);
 
   const [impactOptions, setImpactOptions] = useState<ImpactOption[]>([]);
@@ -202,6 +253,10 @@ export function ProcessAnalysisPage() {
   const [profileRows, setProfileRows] = useState<LCIAResultTable[] | null>(null);
   const [profileEvidence, setProfileEvidence] = useState<unknown>(undefined);
   const resultSummary = useRef<HTMLDivElement>(null);
+  const runFeedback = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (runError) runFeedback.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [runError]);
   const [compareModel, setCompareModel] = useState<LcaImpactCompareModel | null>(null);
   const [groupedModel, setGroupedModel] = useState<LcaGroupedResultModel | null>(null);
   const [pathModel, setPathModel] = useState<LcaContributionPathModel | null>(null);
@@ -378,7 +433,8 @@ export function ProcessAnalysisPage() {
       setKnownProcessRows((known) => mergeAnalysisProcessRows(known, res.data));
       if (!initializedQueryRef.current && res.data.length > 0) {
         initializedQueryRef.current = true;
-        const initial = exactAnalysisProcessOptions(res.data);
+        // Keep all versions in the picker, but start with at most one per process.
+        const initial = buildLcaProcessOptions(res.data);
         setSingleProcessId(initial[0].selectionKey);
         setSelectedProcessIds(initial.slice(0, 5).map((option) => option.selectionKey));
       }
@@ -441,7 +497,7 @@ export function ProcessAnalysisPage() {
           processVersion: selected.version,
         });
         if (!isCurrent()) return;
-        if (res.error) throw new Error(res.error.message);
+        if (res.error) throw new ExactImpactQueryError('PUBLICATION');
         const values = Array.isArray(res.data?.values)
           ? (res.data.values as SolverLcaImpactValueRow[])
           : [];
@@ -671,6 +727,33 @@ export function ProcessAnalysisPage() {
       return;
     }
 
+    const options = {
+      max_depth: Number(maxDepth),
+      top_k_children: Number(topKChildren),
+      cutoff_share: Number(cutoffShare),
+      max_nodes: Number(maxNodes),
+    };
+    const bounded = (n: number, min: number, max: number) =>
+      Number.isInteger(n) && n >= min && n <= max;
+    if (
+      !bounded(options.max_depth, 1, 8) ||
+      !bounded(options.top_k_children, 1, 20) ||
+      !bounded(options.max_nodes, 10, 2000) ||
+      !cutoffShare.trim() ||
+      !Number.isFinite(options.cutoff_share) ||
+      options.cutoff_share < 0 ||
+      options.cutoff_share > 1
+    ) {
+      setRunError(
+        intl.formatMessage({
+          id: 'pages.process.lca.analysis.error.pathOptions',
+          defaultMessage:
+            'Use whole numbers for depth (1\u20138), children (1\u201320) and nodes (10\u20132000). The cutoff share must be between 0 and 1.',
+        }),
+      );
+      return;
+    }
+
     const isCurrent = beginRun();
     setQueryMeta(null);
     setRunning(true);
@@ -683,12 +766,7 @@ export function ProcessAnalysisPage() {
         process_version: selected.version,
         impact_id: toLcaRequestImpactId(impactId, dataScope),
         amount: parsedAmount,
-        options: {
-          max_depth: Math.max(1, Number(maxDepth) || 4),
-          top_k_children: Math.max(1, Number(topKChildren) || 5),
-          cutoff_share: Math.max(0, Number(cutoffShare) || 0.01),
-          max_nodes: Math.max(1, Number(maxNodes) || 80),
-        },
+        options,
       });
 
       if (!isCurrent()) return;
@@ -894,16 +972,20 @@ export function ProcessAnalysisPage() {
             aria-live='polite'
             className='flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums'
           >
-            <span>
-              {intl.formatMessage(
-                {
-                  id: 'pages.process.lca.page.processes.count',
-                  defaultMessage: '{count, plural, one {# match} other {# matches}}',
-                },
-                { count: processTotal },
-              )}
-            </span>
-            <span aria-hidden='true'>·</span>
+            {!loadingProcesses && !processLoadError && (
+              <>
+                <span>
+                  {intl.formatMessage(
+                    {
+                      id: 'pages.process.lca.page.processes.count',
+                      defaultMessage: '{count, plural, one {# match} other {# matches}}',
+                    },
+                    { count: processTotal },
+                  )}
+                </span>
+                <span aria-hidden='true'>·</span>
+              </>
+            )}
             <span className='text-primary font-medium'>
               {intl.formatMessage(
                 {
@@ -979,6 +1061,7 @@ export function ProcessAnalysisPage() {
                 type='button'
                 variant='outline'
                 size='sm'
+                disabled={loadingProcesses || processOptions.length === 0}
                 onClick={() =>
                   setSelectedProcessIds((known) => [
                     ...new Set([...known, ...processOptions.map((o) => o.selectionKey)]),
@@ -1006,7 +1089,7 @@ export function ProcessAnalysisPage() {
                   type='button'
                   variant='outline'
                   size='sm'
-                  disabled={page <= 1}
+                  disabled={loadingProcesses || page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
                   {intl.formatMessage({
@@ -1021,7 +1104,7 @@ export function ProcessAnalysisPage() {
                   type='button'
                   variant='outline'
                   size='sm'
-                  disabled={page >= totalPages}
+                  disabled={loadingProcesses || page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 >
                   {intl.formatMessage({
@@ -1033,13 +1116,22 @@ export function ProcessAnalysisPage() {
             </div>
           </div>
 
-          {processLoadError && (
+          {loadingProcesses ? (
+            <p
+              role='status'
+              className='text-muted-foreground flex items-center justify-center gap-2 py-5 text-sm'
+            >
+              <RefreshCw className='size-4 motion-safe:animate-spin' aria-hidden='true' />
+              {intl.formatMessage({
+                id: 'pages.process.lca.page.processes.loading',
+                defaultMessage: 'Loading processes…',
+              })}
+            </p>
+          ) : processLoadError ? (
             <Alert variant='destructive'>
               <AlertDescription className='text-xs'>{processLoadError}</AlertDescription>
             </Alert>
-          )}
-
-          {processOptions.length === 0 ? (
+          ) : processOptions.length === 0 ? (
             <p className='text-muted-foreground py-3 text-center text-xs'>
               {intl.formatMessage({
                 id: 'pages.process.lca.page.processes.empty',
@@ -1180,8 +1272,8 @@ export function ProcessAnalysisPage() {
       </Card>
 
       {runError && (
-        <Alert variant='destructive'>
-          <AlertDescription className='text-xs'>{runError}</AlertDescription>
+        <Alert ref={runFeedback} variant='destructive' className='scroll-mt-20'>
+          <AlertDescription className='wrap-anywhere'>{runError}</AlertDescription>
         </Alert>
       )}
 
@@ -1292,7 +1384,7 @@ export function ProcessAnalysisPage() {
                   <SelectContent>
                     {knownOptions.map((opt) => (
                       <SelectItem key={opt.selectionKey} value={opt.selectionKey}>
-                        {opt.label}
+                        {opt.name} ({versionLabel(opt)})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1442,7 +1534,7 @@ export function ProcessAnalysisPage() {
                       })}
                     </dt>
                     <dd className='mt-1 text-sm font-medium wrap-anywhere'>
-                      {compareModel.topItem!.displayName}
+                      {compareModel.topItem?.displayName ?? '—'}
                     </dd>
                   </div>
                 </dl>
@@ -1775,7 +1867,7 @@ export function ProcessAnalysisPage() {
                     <SelectContent>
                       {knownOptions.map((opt) => (
                         <SelectItem key={opt.selectionKey} value={opt.selectionKey}>
-                          {opt.label}
+                          {opt.name} ({versionLabel(opt)})
                         </SelectItem>
                       ))}
                     </SelectContent>

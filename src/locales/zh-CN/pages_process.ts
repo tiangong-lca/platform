@@ -1,4 +1,10 @@
 export default {
+  'pages.process.lca.analysis.error.snapshotFailed': '计算快照构建失败。请先在任务中心查看失败原因，再重试。',
+  'pages.process.lca.analysis.error.solveQueued': '计算已排队。请在任务中心查看进度，完成后再运行分析。',
+  'pages.process.lca.analysis.error.versionMissing': '当前快照不含所选过程版本。请选择其他版本或切换数据范围。',
+  'pages.process.lca.analysis.error.unitMismatch': '影响值单位缺失或不一致，请核对影响类别和过程版本。',
+  'pages.process.lca.analysis.error.pathOptions': '深度须为 1–8 的整数，子节点数为 1–20 的整数，节点上限为 10–2000 的整数。截断占比须在 0 和 1 之间。',
+  'pages.process.lca.page.processes.loading': '正在加载过程…',
   'pages.process.lca.page.compare.jump': '查看结果',
   'pages.process.lca.page.evidence': '计算依据',
   'pages.process.sources.add': '添加来源',
