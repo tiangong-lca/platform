@@ -1,6 +1,6 @@
 import { test, expect } from '../i18n/fixtures';
 import { signInViaUi } from '../i18n/auth';
-import { selectAppLocaleThroughUi } from '../i18n/contracts';
+import { APP_LOCALES, getLocaleMessage, selectAppLocaleThroughUi } from '../i18n/contracts';
 import { resolveBrandProfile } from '../../../config/brandProfile';
 
 const brand = process.env.E2E_BRAND;
@@ -91,5 +91,38 @@ test('brand workspace preserves navigation and shared dataset surfaces', async (
     await page.locator('button[data-testid="atlas-workspace-action"]').click();
     await expect(page.getByTestId('atlas-workspace')).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath(`${brand}-guide.png`), fullPage: true });
+  }
+});
+
+test('welcome exposes tasks before reference statistics in every locale', async ({ page }) => {
+  await signInViaUi(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const locale of APP_LOCALES) {
+    await selectAppLocaleThroughUi(page, locale);
+    await expect(
+      page.getByRole('button', {
+        name: getLocaleMessage(locale, 'pages.welcome.carbonFootprintGuide.entryLabel'),
+        exact: true,
+      }),
+    ).toHaveCount(1);
+    if (!atlas) {
+      for (const path of ['/tgdata/processes', '/mydata/models/new']) {
+        await expect(page.locator('main a[href="#' + path + '"]')).toBeInViewport({ ratio: 1 });
+      }
+      const disclosure = page
+        .locator('main summary')
+        .filter({ hasText: getLocaleMessage(locale, 'pages.welcome.overview.metrics.reference') });
+      const metric = page.getByText(
+        getLocaleMessage(locale, 'pages.welcome.overview.metrics.unitProcessesAndInventories'),
+        { exact: true },
+      );
+      await expect(metric).toBeHidden();
+      await disclosure.click();
+      await expect(metric).toBeVisible();
+      await disclosure.click();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
   }
 });

@@ -317,7 +317,7 @@ export function DataTable<TData>({
               {searchAddonStart}
               <div className='flex min-w-0 flex-1 items-center sm:min-w-[min(100%,13rem)]'>
                 <div className='relative min-w-0 flex-1'>
-                  <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
+                  <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 max-sm:hidden' />
                   <Input
                     value={draftSearch}
                     onChange={(event) => setDraftSearch(event.target.value)}
@@ -331,7 +331,7 @@ export function DataTable<TData>({
                         defaultMessage: 'Full-text search: Enter one or more keywords.',
                       })
                     }
-                    className='rounded-r-none border-r-0 pr-8 pl-8'
+                    className='rounded-r-none border-r-0 pr-8 pl-8 max-sm:pl-2'
                     aria-label={searchLabel}
                   />
                   {draftSearch && (
