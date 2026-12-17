@@ -1,10 +1,9 @@
 import { Calculator, ChevronDown, ChevronRight, Download, RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 
 import AlignedNumber from '@/components/AlignedNumber';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -25,9 +24,9 @@ import {
   type LcaAnalysisDataScope,
   type SolverLcaImpactValueRow,
 } from '@/pages/Processes/Components/lcaAnalysisShared';
-import { CANONICAL_CONTENT_LANGUAGE } from '@/services/general/contentLanguageRegistry';
 import { shouldUsePublishedLciaResults } from '@/pages/Processes/Components/publishedLciaResults';
-import { queryPublishedLciaResults } from '@/services/dataProducts';
+import { queryPublishedProfile } from './publishedProfile';
+import { ExactImpactQueryError } from './queryExactImpactValues';
 import { isLcaFunctionInvokeError, queryLcaResults } from '@/services/lca';
 import type {
   LCIAResultTable,
@@ -121,139 +120,129 @@ export function LcaCalculationEvidenceBanner({
 
   if (!resolved) return null;
 
-  const counts = resolved.matrix?.counts;
-  const incompleteCount = counts
-    ? counts.unmatched + counts.invalid + counts.unsupported_direction
-    : 0;
-  const variant = resolved.status === 'complete' ? 'default' : 'destructive';
+  const controls = (
+    <div className='space-y-2 text-xs'>
+      <div className='flex flex-wrap items-center gap-2'>
+        <Button
+          type='button'
+          variant='outline'
+          size='xs'
+          aria-expanded={expanded}
+          onClick={() => setExpanded((prev) => !prev)}
+        >
+          {expanded ? (
+            <ChevronDown className='mr-1 h-3 w-3' />
+          ) : (
+            <ChevronRight className='mr-1 h-3 w-3' />
+          )}
+          {intl.formatMessage({
+            id: 'pages.process.lca.evidence.review',
+            defaultMessage: 'Review evidence',
+          })}
+        </Button>
+        <Button
+          type='button'
+          variant='outline'
+          size='xs'
+          onClick={() =>
+            downloadTextFile(
+              'lcia-calculation-evidence.json',
+              `${JSON.stringify(resolved.payload, null, 2)}\n`,
+              'application/json',
+            )
+          }
+        >
+          <Download className='mr-1 h-3 w-3' />
+          {intl.formatMessage({
+            id: 'pages.process.lca.evidence.download.json',
+            defaultMessage: 'Download evidence JSON',
+          })}
+        </Button>
+        {resolved.matrix?.uncharacterized_exchanges &&
+          resolved.matrix.uncharacterized_exchanges.length > 0 && (
+            <Button
+              type='button'
+              variant='outline'
+              size='xs'
+              onClick={() =>
+                downloadTextFile(
+                  'lcia-uncharacterized.jsonl',
+                  `${resolved.matrix!.uncharacterized_exchanges!.map((g) => JSON.stringify(g)).join('\n')}\n`,
+                  'application/x-ndjson',
+                )
+              }
+            >
+              {intl.formatMessage(
+                {
+                  id: 'pages.process.lca.evidence.download.gaps',
+                  defaultMessage:
+                    'Download {count, plural, one {# gap record} other {# gap records}}',
+                },
+                { count: resolved.matrix.uncharacterized_exchanges.length },
+              )}
+            </Button>
+          )}
+      </div>
 
+      {expanded && resolved.matrix && (
+        <div className='mt-2 max-h-56 overflow-auto rounded border bg-background'>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.evidence.method',
+                    defaultMessage: 'Method',
+                  })}
+                </TableHead>
+                <TableHead>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.evidence.matched',
+                    defaultMessage: 'Matched pairs',
+                  })}
+                </TableHead>
+                <TableHead>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.evidence.missing',
+                    defaultMessage: 'Missing pairs',
+                  })}
+                </TableHead>
+                <TableHead>
+                  {intl.formatMessage({
+                    id: 'pages.process.lca.evidence.invalid.short',
+                    defaultMessage: 'Invalid',
+                  })}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {resolved.matrix.by_method.map((row) => (
+                <TableRow key={`${row.method_id}:${row.method_version}`}>
+                  <TableCell className='font-mono text-xs'>
+                    {row.method_id} ({row.method_version})
+                  </TableCell>
+                  <TableCell className='text-xs'>{row.counts.matched}</TableCell>
+                  <TableCell className='text-xs'>{row.counts.unmatched}</TableCell>
+                  <TableCell className='text-xs'>
+                    {row.counts.invalid + row.counts.unsupported_direction}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
+  );
+  if (resolved.status === 'incomplete_coverage') return controls;
   return (
-    <Alert variant={variant}>
-      <AlertTitle className='flex flex-wrap items-center gap-2 text-xs font-semibold'>
-        <span>{intl.formatMessage(EVIDENCE_TITLE_KEYS[resolved.status])}</span>
-        {incompleteCount > 0 && (
-          <Badge variant='outline' className='text-[0.6875rem]'>
-            {intl.formatMessage(
-              {
-                id: 'pages.process.lca.evidence.gaps',
-                defaultMessage: '{count, plural, one {# gap} other {# gaps}}',
-              },
-              { count: incompleteCount },
-            )}
-          </Badge>
-        )}
+    <Alert variant={resolved.status === 'complete' ? 'default' : 'destructive'}>
+      <AlertTitle className='text-xs font-semibold'>
+        {intl.formatMessage(EVIDENCE_TITLE_KEYS[resolved.status])}
       </AlertTitle>
       <AlertDescription className='mt-1 space-y-2 text-xs'>
         <p>{intl.formatMessage(EVIDENCE_DETAIL_KEYS[resolved.status])}</p>
-        <div className='flex flex-wrap items-center gap-2'>
-          <Button
-            type='button'
-            variant='outline'
-            size='xs'
-            onClick={() => setExpanded((prev) => !prev)}
-          >
-            {expanded ? (
-              <ChevronDown className='mr-1 h-3 w-3' />
-            ) : (
-              <ChevronRight className='mr-1 h-3 w-3' />
-            )}
-            {intl.formatMessage({
-              id: 'pages.process.lca.evidence.review',
-              defaultMessage: 'Review evidence',
-            })}
-          </Button>
-          <Button
-            type='button'
-            variant='outline'
-            size='xs'
-            onClick={() =>
-              downloadTextFile(
-                'lcia-calculation-evidence.json',
-                `${JSON.stringify(resolved.payload, null, 2)}\n`,
-                'application/json',
-              )
-            }
-          >
-            <Download className='mr-1 h-3 w-3' />
-            {intl.formatMessage({
-              id: 'pages.process.lca.evidence.download.json',
-              defaultMessage: 'Download evidence JSON',
-            })}
-          </Button>
-          {resolved.matrix?.uncharacterized_exchanges &&
-            resolved.matrix.uncharacterized_exchanges.length > 0 && (
-              <Button
-                type='button'
-                variant='outline'
-                size='xs'
-                onClick={() =>
-                  downloadTextFile(
-                    'lcia-uncharacterized.jsonl',
-                    `${resolved.matrix!.uncharacterized_exchanges!.map((g) => JSON.stringify(g)).join('\n')}\n`,
-                    'application/x-ndjson',
-                  )
-                }
-              >
-                {intl.formatMessage(
-                  {
-                    id: 'pages.process.lca.evidence.download.gaps',
-                    defaultMessage:
-                      'Download {count, plural, one {# gap record} other {# gap records}}',
-                  },
-                  { count: resolved.matrix.uncharacterized_exchanges.length },
-                )}
-              </Button>
-            )}
-        </div>
-
-        {expanded && resolved.matrix && (
-          <div className='mt-2 max-h-56 overflow-auto rounded border bg-background'>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    {intl.formatMessage({
-                      id: 'pages.process.lca.evidence.method',
-                      defaultMessage: 'Method',
-                    })}
-                  </TableHead>
-                  <TableHead>
-                    {intl.formatMessage({
-                      id: 'pages.process.lca.evidence.matched',
-                      defaultMessage: 'Matched pairs',
-                    })}
-                  </TableHead>
-                  <TableHead>
-                    {intl.formatMessage({
-                      id: 'pages.process.lca.evidence.missing',
-                      defaultMessage: 'Missing pairs',
-                    })}
-                  </TableHead>
-                  <TableHead>
-                    {intl.formatMessage({
-                      id: 'pages.process.lca.evidence.invalid.short',
-                      defaultMessage: 'Invalid',
-                    })}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {resolved.matrix.by_method.map((row) => (
-                  <TableRow key={`${row.method_id}:${row.method_version}`}>
-                    <TableCell className='font-mono text-xs'>
-                      {row.method_id} ({row.method_version})
-                    </TableCell>
-                    <TableCell className='text-xs'>{row.counts.matched}</TableCell>
-                    <TableCell className='text-xs'>{row.counts.unmatched}</TableCell>
-                    <TableCell className='text-xs'>
-                      {row.counts.invalid + row.counts.unsupported_direction}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+        {controls}
       </AlertDescription>
     </Alert>
   );
@@ -332,7 +321,7 @@ export function LcaProfileSummaryCard({
           </div>
         </div>
 
-        {model.topItems.length === 0 ? (
+        {model.totalCount === 0 ? (
           <p className='text-muted-foreground text-xs'>
             {intl.formatMessage({
               id: 'pages.process.view.lciaresults.profile.empty',
@@ -360,6 +349,87 @@ export function LcaProfileSummaryCard({
   );
 }
 
+export function LciaResultsTable({ rows, lang }: { rows: LCIAResultTable[]; lang: string }) {
+  const intl = useIntl();
+  return (
+    <div className='overflow-x-auto rounded-md border' data-slot='lcia-results'>
+      {rows.some(
+        (row) => !row.referenceToLCIAMethodDataSet['@version'] || !row.referenceQuantityDesc,
+      ) && (
+        <p className='text-muted-foreground border-b px-3 py-2 text-xs'>
+          {intl.formatMessage({
+            id: 'pages.process.view.lciaresults.profile.missingMetadata',
+            defaultMessage: 'A dash means the result does not specify the method version or unit.',
+          })}
+        </p>
+      )}
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>
+              {intl.formatMessage({
+                id: 'pages.process.view.lciaresults.shortDescription',
+                defaultMessage: 'LCIA',
+              })}
+            </TableHead>
+            <TableHead>
+              {intl.formatMessage({
+                id: 'pages.process.view.lciaresults.referenceToLCIAMethodDataSetVersion',
+                defaultMessage: 'Version',
+              })}
+            </TableHead>
+            <TableHead className='text-right'>
+              {intl.formatMessage({
+                id: 'pages.process.view.lciaresults.meanAmount',
+                defaultMessage: 'Mean amount',
+              })}
+            </TableHead>
+            <TableHead>
+              {intl.formatMessage({
+                id: 'pages.process.view.lciaresults.unit',
+                defaultMessage: 'Unit',
+              })}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={4} className='text-muted-foreground h-16 text-center text-sm'>
+                {intl.formatMessage({
+                  id: 'pages.table.empty',
+                  defaultMessage: 'No records found',
+                })}
+              </TableCell>
+            </TableRow>
+          ) : (
+            rows.map((row, idx) => (
+              <TableRow
+                key={`${row.referenceToLCIAMethodDataSet?.['@refObjectId'] ?? row.key}-${idx}`}
+                data-row-key={`${row.referenceToLCIAMethodDataSet?.['@refObjectId'] || row.key}@${row.referenceToLCIAMethodDataSet?.['@version'] || ''}`}
+              >
+                <TableCell className='min-w-40 text-xs font-medium whitespace-normal wrap-anywhere'>
+                  {resolveLangText(
+                    row.referenceToLCIAMethodDataSet?.['common:shortDescription'],
+                    lang,
+                  ) || row.key}
+                </TableCell>
+                <TableCell className='font-mono text-xs'>
+                  {row.referenceToLCIAMethodDataSet?.['@version'] || '-'}
+                </TableCell>
+                <TableCell className='text-right font-mono text-xs'>{row.meanAmount}</TableCell>
+                <TableCell className='text-muted-foreground text-xs'>
+                  {resolveLangText(row.referenceQuantityDesc, lang) || '-'}
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
 export interface ProcessLciaResultsTabProps {
   lciaResults: LCIAResultTable[];
   lciaOther?: unknown;
@@ -382,7 +452,10 @@ export function ProcessLciaResultsTab({
   recalculating = false,
 }: ProcessLciaResultsTabProps) {
   const intl = useIntl();
-  const [rows, setRows] = useState<LCIAResultTable[]>(lciaResults);
+  const [savedRows, setSavedRows] = useState(lciaResults);
+  const [remoteRows, setRemoteRows] = useState<LCIAResultTable[] | null>(null);
+  const rows = remoteRows ?? savedRows;
+  const request = useRef(0);
   const [loading, setLoading] = useState(false);
   const [queryError, setQueryError] = useState<string | null>(null);
   const [solverEvidence, setSolverEvidence] = useState<unknown>(undefined);
@@ -392,52 +465,30 @@ export function ProcessLciaResultsTab({
   const canQueryRemote = Boolean(processId && processVersion && dataScope);
 
   useEffect(() => {
+    setRemoteRows(null);
+    setSolverEvidence(undefined);
+    setQueryError(null);
+    setLoading(false);
+    setSavedRows(lciaResults);
     let active = true;
     const cloned = lciaResults.map((row) => ({ ...row }));
     void getReferenceQuantityFromMethod(cloned).then(() => {
-      if (active) setRows(cloned);
+      if (active) setSavedRows(cloned);
     });
     return () => {
       active = false;
+      request.current += 1;
     };
-  }, [lciaResults]);
+  }, [lciaResults, processId, processVersion, dataScope]);
 
   const refreshRemoteResults = useCallback(async () => {
+    const current = ++request.current;
     setLoading(true);
     setQueryError(null);
     try {
       if (usePublished) {
-        const res = await queryPublishedLciaResults({
-          mode: 'process_all_impacts',
-          processId: processId!,
-          processVersion: processVersion!,
-        });
-        const values = Array.isArray(res.data?.values)
-          ? (res.data.values as SolverLcaImpactValueRow[])
-          : [];
-        if (res.error) {
-          setQueryError(res.error.message);
-          return;
-        }
-        setRows(
-          values.map((value): LCIAResultTable => ({
-            key: `${value.impact_id}@${value.impact_version ?? ''}`,
-            referenceToLCIAMethodDataSet: {
-              '@refObjectId': value.impact_id,
-              '@type': 'lCIA method data set',
-              '@uri': '',
-              '@version': value.impact_version ?? '',
-              'common:shortDescription': [
-                {
-                  '@xml:lang': CANONICAL_CONTENT_LANGUAGE,
-                  '#text': value.impact_name || value.impact_id,
-                },
-              ],
-            },
-            meanAmount: value.value,
-            referenceQuantityDesc: value.unit,
-          })),
-        );
+        const profile = await queryPublishedProfile(processId!, processVersion!);
+        if (current === request.current) setRemoteRows(profile.rows);
       } else {
         const res = await queryLcaResults({
           scope: LCA_SCOPE,
@@ -450,10 +501,26 @@ export function ProcessLciaResultsTab({
         const payload = res.data as { values?: SolverLcaImpactValueRow[] } | undefined;
         const values = Array.isArray(payload?.values) ? payload.values : [];
         const metaMap = await getLcaMethodMetaMap(values.map((v) => v.impact_id));
-        setRows(buildMergedLcaRows(lciaResults, values, metaMap));
-        setSolverEvidence(res.meta?.calculation_evidence);
+        if (current !== request.current) return;
+        setRemoteRows(buildMergedLcaRows(lciaResults, values, metaMap));
+        setSolverEvidence(res.meta?.calculation_evidence ?? null);
       }
     } catch (error) {
+      if (current !== request.current) return;
+      if (usePublished) {
+        setQueryError(
+          error instanceof ExactImpactQueryError && error.code === 'UNPUBLISHED'
+            ? intl.formatMessage({
+                id: 'pages.process.published.climate.missing',
+                defaultMessage: 'No result for this version in the current publication',
+              })
+            : intl.formatMessage({
+                id: 'pages.publishedResults.error',
+                defaultMessage: 'Published results could not be loaded. Please retry.',
+              }),
+        );
+        return;
+      }
       const msg = isLcaFunctionInvokeError(error)
         ? error.message
         : error instanceof Error
@@ -461,9 +528,9 @@ export function ProcessLciaResultsTab({
           : String(error);
       setQueryError(msg);
     } finally {
-      setLoading(false);
+      if (current === request.current) setLoading(false);
     }
-  }, [dataScope, lciaResults, processId, processVersion, usePublished]);
+  }, [dataScope, intl, lciaResults, processId, processVersion, usePublished]);
 
   return (
     <div className='space-y-4'>
@@ -514,80 +581,16 @@ export function ProcessLciaResultsTab({
         </Alert>
       )}
 
-      <LcaCalculationEvidenceBanner
-        calculationEvidence={solverEvidence}
-        staticEvidence={solverEvidence === undefined ? staticEvidence : null}
-      />
-
-      <LcaProfileSummaryCard rows={rows} lang={lang} />
-
-      <div className='overflow-x-auto rounded-md border'>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>
-                {intl.formatMessage({
-                  id: 'pages.process.view.lciaresults.shortDescription',
-                  defaultMessage: 'LCIA',
-                })}
-              </TableHead>
-              <TableHead>
-                {intl.formatMessage({
-                  id: 'pages.process.view.lciaresults.referenceToLCIAMethodDataSetVersion',
-                  defaultMessage: 'Version',
-                })}
-              </TableHead>
-              <TableHead className='text-right'>
-                {intl.formatMessage({
-                  id: 'pages.process.view.lciaresults.meanAmount',
-                  defaultMessage: 'Mean amount',
-                })}
-              </TableHead>
-              <TableHead>
-                {intl.formatMessage({
-                  id: 'pages.process.view.lciaresults.unit',
-                  defaultMessage: 'Unit',
-                })}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={4} className='text-muted-foreground h-16 text-center text-sm'>
-                  {intl.formatMessage({
-                    id: 'pages.table.empty',
-                    defaultMessage: 'No records found',
-                  })}
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((row, idx) => (
-                <TableRow
-                  key={`${row.referenceToLCIAMethodDataSet?.['@refObjectId'] ?? row.key}-${idx}`}
-                  data-row-key={`${row.referenceToLCIAMethodDataSet?.['@refObjectId'] || row.key}@${row.referenceToLCIAMethodDataSet?.['@version'] || ''}`}
-                >
-                  <TableCell className='text-xs font-medium'>
-                    {resolveLangText(
-                      row.referenceToLCIAMethodDataSet?.['common:shortDescription'],
-                      lang,
-                    ) || row.key}
-                  </TableCell>
-                  <TableCell className='font-mono text-xs'>
-                    {row.referenceToLCIAMethodDataSet?.['@version'] || '-'}
-                  </TableCell>
-                  <TableCell className='text-right font-mono text-xs'>
-                    <AlignedNumber value={row.meanAmount} />
-                  </TableCell>
-                  <TableCell className='text-muted-foreground text-xs'>
-                    {resolveLangText(row.referenceQuantityDesc, lang) || '-'}
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      {!queryError && !loading && (
+        <>
+          <LcaCalculationEvidenceBanner
+            calculationEvidence={solverEvidence}
+            staticEvidence={remoteRows === null ? staticEvidence : null}
+          />
+          <LcaProfileSummaryCard rows={rows} lang={lang} />
+          <LciaResultsTable rows={rows} lang={lang} />
+        </>
+      )}
     </div>
   );
 }

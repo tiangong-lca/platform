@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -889,7 +889,8 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
         <LcaCalculationEvidenceBanner staticEvidence={staticReport} />
       </AppIntlProvider>,
     );
-    expect(screen.getByText(/missing characterization factors/i)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText(/missing characterization factors/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Review evidence/i }));
     expect(screen.getByText('m1 (01.00.000)')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Download evidence JSON/i }));
@@ -909,10 +910,38 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
       </AppIntlProvider>,
     );
     expect(screen.getByText(/coverage is complete/i)).toBeInTheDocument();
+    mocks.resolveServiceLciaStatus.mockReturnValue({ status: 'method_source_drift', matrix: null });
+    rerender(
+      <AppIntlProvider>
+        <LcaCalculationEvidenceBanner calculationEvidence={{ ok: false }} />
+      </AppIntlProvider>,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(/method source could not be verified/i);
 
     URL.createObjectURL = origCreateObjectURL;
     URL.revokeObjectURL = origRevokeObjectURL;
     clickSpy.mockRestore();
+  });
+
+  it('ignores a saved method lookup that resolves after switching versions', async () => {
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    mocks.getReferenceQuantityFromMethod.mockReturnValueOnce(pending);
+    const { rerender } = wrap(
+      <ProcessLciaResultsTab lciaResults={[]} lang='en' processVersion='01.00.000' />,
+    );
+    rerender(
+      <AppIntlProvider>
+        <ProcessLciaResultsTab lciaResults={[]} lang='en' processVersion='02.00.000' />
+      </AppIntlProvider>,
+    );
+    await act(async () => {
+      finish();
+      await pending;
+    });
+    expect(screen.getByText(/No LCIA results available/i)).toBeInTheDocument();
   });
 
   it('renders profile summary card and refreshes published & solver LCIA results', async () => {
@@ -926,7 +955,11 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
     mocks.queryPublishedLciaResults
       .mockResolvedValueOnce({
         data: {
-          values: [{ impact_id: 'imp-1', impact_name: 'GWP100', unit: 'kg CO2 eq', value: 42 }],
+          process: { processId: 'p1', processVersion: '01.00.000' },
+          rowCount: 1,
+          values: [
+            { impact_id: 'imp-1', impact_name: 'GWP100', unit: 'kg CO2 eq', value: 42.123456789 },
+          ],
         },
         error: null,
       })
@@ -962,14 +995,21 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
     expect(onRecalc).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole('button', { name: /Refresh latest calculated results/i }));
-    await waitFor(() => expect(mocks.queryPublishedLciaResults).toHaveBeenCalledTimes(1));
+    expect(await screen.findByRole('row', { name: /GWP100/ })).toHaveTextContent('42.123456789');
 
     await user.click(screen.getByRole('button', { name: /Refresh latest calculated results/i }));
-    await waitFor(() => expect(screen.getByText(/pub unavailable/i)).toBeInTheDocument());
+    expect(await screen.findByText(/Published results could not be loaded/)).toBeInTheDocument();
+    expect(screen.queryByText(/pub unavailable/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('GWP100')).not.toBeInTheDocument();
 
-    // Published response without array values
-    mocks.queryPublishedLciaResults.mockResolvedValueOnce({ data: {}, error: null });
+    mocks.queryPublishedLciaResults.mockResolvedValueOnce({
+      data: { process: { processId: 'p1', processVersion: '01.00.000' }, rowCount: 0, values: [] },
+      error: null,
+    });
     await user.click(screen.getByRole('button', { name: /Refresh latest calculated results/i }));
+    expect(
+      await screen.findByText(/No result for this version in the current publication/),
+    ).toBeInTheDocument();
 
     // Solver query path: success, LcaFunctionInvokeError, Error, string throw
     mocks.resolveServiceLciaStatus.mockReturnValue({
@@ -1020,6 +1060,48 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
     await user.click(reloadBtn);
     await waitFor(() => expect(screen.getByText(/raw string err/i)).toBeInTheDocument());
   });
+  it.each(['published', 'solver', 'failure'])(
+    'discards late %s results after changing versions',
+    async (kind) => {
+      let finish!: (value: unknown) => void;
+      const pending = new Promise((resolve) => {
+        finish = resolve;
+      });
+      const query = kind === 'solver' ? mocks.queryLcaResults : mocks.queryPublishedLciaResults;
+      query.mockReturnValueOnce(pending);
+      const renderVersion = (version: string) => (
+        <ProcessLciaResultsTab
+          lciaResults={[]}
+          lang='en'
+          processId='process'
+          processVersion={version}
+          dataScope={kind === 'solver' ? 'public_plus_owner_draft' : 'open_data'}
+        />
+      );
+      const { rerender } = wrap(renderVersion('01.00.000'));
+      await userEvent.click(
+        screen.getByRole('button', { name: /Refresh latest calculated results/i }),
+      );
+      rerender(<AppIntlProvider>{renderVersion('02.00.000')}</AppIntlProvider>);
+      await act(async () => {
+        finish({
+          error: kind === 'failure' ? {} : null,
+          data: {
+            process: { processId: 'process', processVersion: '01.00.000' },
+            rowCount: 1,
+            values: [{ impact_id: 'm', impact_name: 'Stale method', unit: 'kg', value: 23 }],
+          },
+        });
+        await pending;
+      });
+      expect(screen.queryByText(/Stale method/)).not.toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Refresh latest calculated results/i }),
+      ).toBeEnabled();
+    },
+  );
+
   it('keeps every published method revision and its frozen metadata independent of the live catalog', async () => {
     mocks.getLcaMethodMetaMap.mockResolvedValue(
       new Map([
@@ -1036,6 +1118,8 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
     mocks.queryPublishedLciaResults.mockResolvedValue({
       error: null,
       data: {
+        process: { processId: 'process', processVersion: '01.00.000' },
+        rowCount: 4,
         values: [
           {
             impact_id: 'method',

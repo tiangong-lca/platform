@@ -411,6 +411,7 @@ export default {
   'pages.process.view.lciaresults.profile.topPositive': 'Größte positive Kategorie',
   'pages.process.view.lciaresults.profile.topNegative': 'Größte negative Kategorie',
   'pages.process.view.lciaresults.profile.topList': 'Größte Kategorien nach normierter Größenordnung',
+  'pages.process.view.lciaresults.profile.missingMetadata': 'Ein Strich bedeutet, dass im Ergebnis die Methodenversion oder die Einheit fehlt.',
   'pages.process.view.lciaresults.profile.empty': 'Für die Profilanalyse sind keine LCIA-Ergebnisse verfügbar.',
   'pages.process.view.lciaresults.solver.details': 'Details des berechneten Ergebnisses',
   'pages.process.view.lciaresults.solver.error': 'Ergebnisabfrage fehlgeschlagen: {message}',

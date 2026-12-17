@@ -411,6 +411,7 @@ export default {
   'pages.process.view.lciaresults.profile.topPositive': 'Largest positive category',
   'pages.process.view.lciaresults.profile.topNegative': 'Largest negative category',
   'pages.process.view.lciaresults.profile.topList': 'Top categories by normalized magnitude',
+  'pages.process.view.lciaresults.profile.missingMetadata': 'A dash means the result does not specify the method version or unit.',
   'pages.process.view.lciaresults.profile.empty': 'No LCIA results available for profile analysis.',
   'pages.process.view.lciaresults.solver.details': 'Calculated result details',
   'pages.process.view.lciaresults.solver.error': 'Result query failed: {message}',

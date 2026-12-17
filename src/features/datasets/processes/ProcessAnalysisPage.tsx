@@ -81,11 +81,8 @@ import {
   type LcaGroupedResultBy,
   type LcaGroupedResultModel,
 } from '@/pages/Processes/Components/lcaGroupedResults';
-import {
-  publishedLciaQueryMeta,
-  shouldUsePublishedLciaResults,
-} from '@/pages/Processes/Components/publishedLciaResults';
-import { queryPublishedLciaResults } from '@/services/dataProducts';
+import { shouldUsePublishedLciaResults } from '@/pages/Processes/Components/publishedLciaResults';
+import { queryPublishedProfile } from './publishedProfile';
 import { getLang, getLangText } from '@/services/general/util';
 import {
   getLcaContributionPathResult,
@@ -99,7 +96,11 @@ import type { LCIAResultTable } from '@/services/lciaMethods/data';
 import { listProcessesForLcaAnalysis } from '@/services/processes/api';
 import type { ProcessTable } from '@/services/processes/data';
 import { getTeams } from '@/services/teams/api';
-import { LcaCalculationEvidenceBanner, LcaProfileSummaryCard } from './ProcessLciaResultsTab';
+import {
+  LcaCalculationEvidenceBanner,
+  LcaProfileSummaryCard,
+  LciaResultsTable,
+} from './ProcessLciaResultsTab';
 import {
   buildLcaImpactCompareModel,
   buildProcessVersionLabel,
@@ -495,6 +496,9 @@ export function ProcessAnalysisPage() {
   };
 
   const runProfile = async () => {
+    setProfileRows(null);
+    setProfileEvidence(undefined);
+    setQueryMeta(null);
     const selected = processOptionMap.get(singleProcessId);
     if (!selected) {
       setRunError(
@@ -506,26 +510,14 @@ export function ProcessAnalysisPage() {
       return;
     }
     const isCurrent = beginRun();
-    setQueryMeta(null);
     setRunning(true);
     setRunError(null);
     try {
       if (shouldUsePublishedLciaResults(dataScope)) {
-        const res = await queryPublishedLciaResults({
-          mode: 'process_all_impacts',
-          processId: selected.processId,
-          processVersion: selected.version,
-        });
+        const profile = await queryPublishedProfile(selected.processId, selected.version);
         if (!isCurrent()) return;
-        if (res.error) throw new ExactImpactQueryError('PUBLICATION');
-        const values = Array.isArray(res.data?.values)
-          ? (res.data.values as SolverLcaImpactValueRow[])
-          : [];
-        const metaMap = await getLcaMethodMetaMap(values.map((v) => v.impact_id));
-        if (!isCurrent()) return;
-        setProfileRows(buildMergedLcaRows([], values, metaMap));
-        setProfileEvidence(undefined);
-        setQueryMeta(publishedLciaQueryMeta(res.data));
+        setProfileRows(profile.rows);
+        setQueryMeta(profile.meta);
       } else {
         const res = await queryLcaResults({
           scope: LCA_SCOPE,
@@ -536,7 +528,14 @@ export function ProcessAnalysisPage() {
           allow_fallback: false,
         });
         const payload = res.data as { values?: SolverLcaImpactValueRow[] } | undefined;
-        const values = Array.isArray(payload?.values) ? payload.values : [];
+        const values = payload?.values;
+        if (
+          !Array.isArray(values) ||
+          !values.length ||
+          values.some((v) => !Number.isFinite(v?.value))
+        ) {
+          throw new ExactImpactQueryError('VALUE');
+        }
         const metaMap = await getLcaMethodMetaMap(values.map((v) => v.impact_id));
         if (!isCurrent()) return;
         setProfileRows(buildMergedLcaRows([], values, metaMap));
@@ -1469,6 +1468,7 @@ export function ProcessAnalysisPage() {
                   </CardContent>
                 </Card>
               )}
+              <LciaResultsTable rows={profileRows} lang={lang} />
             </div>
           )}
         </TabsContent>

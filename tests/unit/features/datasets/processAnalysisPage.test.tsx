@@ -315,6 +315,15 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
     await waitFor(() => expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument());
 
+    expect(screen.getByRole('row', { name: /Carbon Credit/ })).toHaveTextContent('-5');
+    mocks.queryLcaResults.mockResolvedValueOnce({
+      data: { values: [{ impact_id: 'imp-1', value: null }] },
+    });
+    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
+    expect(await screen.findByText('Failed to load the LCIA profile.')).toBeInTheDocument();
+    expect(screen.queryByText('Carbon Credit')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('analysis-query-evidence')).not.toBeInTheDocument();
+
     // 2. Compare tab (solver missing values fallback + solver success without unit)
     await user.click(screen.getByRole('tab', { name: /Impact comparison/i }));
     await user.click(screen.getByRole('combobox', { name: 'Impact category' }));
@@ -327,7 +336,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     );
     expect(screen.queryByTestId('mock-bar-chart')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
-    await waitFor(() => expect(mocks.queryLcaResults).toHaveBeenCalledTimes(5));
+    await waitFor(() => expect(mocks.queryLcaResults).toHaveBeenCalledTimes(6));
     expect(await screen.findByTestId('mock-bar-chart')).toBeInTheDocument();
 
     // 3. Grouped tab binds the same exact result across every selected process.
@@ -397,24 +406,53 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await user.click(screen.getByRole('combobox', { name: 'Data scope' }));
     await user.click(await screen.findByRole('option', { name: /Open data/i }));
 
-    // Published profile: non-array values, success, & error
+    const process = { processId: 'p1', processVersion: '01.00.000' };
+    const zero = { impact_id: 'imp-1', impact_name: 'Frozen GWP', unit: 'unknown', value: 0 };
+    const valid = {
+      process,
+      publication: { id: 'pub' },
+      package: { id: 'pkg', snapshotId: 'snap' },
+      rowCount: 1,
+      values: [zero],
+    };
     mocks.queryPublishedLciaResults
-      .mockResolvedValueOnce({ data: {}, error: null })
+      .mockResolvedValueOnce({ data: valid, error: null })
+      .mockResolvedValueOnce({ data: { ...valid, rowCount: 0, values: [] }, error: null })
       .mockResolvedValueOnce({
-        data: { values: [{ impact_id: 'imp-1', impact_name: 'GWP', unit: 'kg', value: 12 }] },
+        data: { ...valid, process: { ...process, processVersion: '02.00.000' } },
+        error: null,
+      })
+      .mockResolvedValueOnce({ data: { ...valid, values: null }, error: null })
+      .mockResolvedValueOnce({ data: { ...valid, rowCount: 2 }, error: null })
+      .mockResolvedValueOnce({
+        data: { ...valid, values: [{ ...zero, value: null }] },
         error: null,
       })
       .mockResolvedValueOnce({ data: null, error: { message: 'pub profile err' } });
 
-    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
-    await waitFor(() => expect(mocks.queryPublishedLciaResults).toHaveBeenCalledTimes(1));
-    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
-    await waitFor(() => expect(mocks.queryPublishedLciaResults).toHaveBeenCalledTimes(2));
+    const loadProfile = screen.getByRole('button', { name: /Load LCIA profile/i });
+    await user.click(loadProfile);
+    expect(await screen.findByRole('row', { name: /Frozen GWP/ })).toHaveTextContent('0');
+    expect(screen.getByText(/does not specify the method version or unit/)).toBeInTheDocument();
+    expect(screen.queryByText(/No LCIA results available/)).not.toBeInTheDocument();
+    expect(screen.queryByText('unknown')).not.toBeInTheDocument();
+    expect(screen.getByTestId('analysis-query-evidence')).toHaveTextContent('snap');
+    expect(mocks.getLcaMethodMetaMap).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
+    await user.click(loadProfile);
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Published results could not be loaded. Please retry.',
+      'The current publication lacks results',
     );
+    expect(screen.queryByText('Frozen GWP')).not.toBeInTheDocument();
+    expect(screen.queryByText('Impact categories')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('analysis-query-evidence')).not.toBeInTheDocument();
+
+    for (let i = 0; i < 5; i++) {
+      await user.click(loadProfile);
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Published results could not be loaded. Please retry.',
+      );
+    }
     expect(screen.queryByText('pub profile err')).not.toBeInTheDocument();
 
     // Published compare success & error
@@ -965,7 +1003,7 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     ['profile', 'solver', 'failure'],
     ['profile', 'published', 'success'],
     ['profile', 'metadata', 'success'],
-    ['profile', 'published-metadata', 'success'],
+    ['profile', 'published', 'failure'],
     ['compare', 'query', 'failure'],
     ['grouped', 'query', 'success'],
     ['grouped', 'query', 'failure'],
@@ -983,8 +1021,10 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
         resolve = yes;
         reject = no;
       });
-      mocks.queryLcaResults.mockResolvedValue({ data: { values: [] }, meta: {} });
-      mocks.queryPublishedLciaResults.mockResolvedValue({ data: { values: [] } });
+      mocks.queryLcaResults.mockResolvedValue({
+        data: { values: [{ impact_id: 'imp', value: 0 }] },
+        meta: {},
+      });
       mocks.submitLcaContributionPath.mockResolvedValue({ mode: 'queued', job_id: 'job1' });
       mocks.pollLcaJobUntilTerminal.mockResolvedValue({
         status: 'completed',
@@ -1041,7 +1081,15 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
                   : stage === 'poll'
                     ? { status: 'completed', result: { result_id: 'r1' } }
                     : { data: sampleContributionPayload }
-                : { data: { values: [] }, meta: {} },
+                : stage === 'published'
+                  ? {
+                      data: {
+                        process: { processId: 'p1', processVersion: '01.00.000' },
+                        rowCount: 1,
+                        values: [{ impact_id: 'imp', value: 0 }],
+                      },
+                    }
+                  : { data: { values: [] }, meta: {} },
           );
       });
       expect(screen.queryByTestId('analysis-query-evidence')).not.toBeInTheDocument();

@@ -411,6 +411,7 @@ export default {
   'pages.process.view.lciaresults.profile.topPositive': 'Catégorie positive la plus élevée',
   'pages.process.view.lciaresults.profile.topNegative': 'Catégorie négative la plus élevée',
   'pages.process.view.lciaresults.profile.topList': 'Catégories principales par magnitude normalisée',
+  'pages.process.view.lciaresults.profile.missingMetadata': 'Un tiret indique que le résultat ne précise pas la version de la méthode ou l’unité.',
   'pages.process.view.lciaresults.profile.empty': 'Aucun résultat d’ÉICV disponible pour l’analyse de profil.',
   'pages.process.view.lciaresults.solver.details': 'Détails du résultat calculé',
   'pages.process.view.lciaresults.solver.error': 'Échec de la requête de résultat : {message}',

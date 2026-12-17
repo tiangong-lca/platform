@@ -493,6 +493,7 @@ export default {
   'pages.process.view.lciaresults.profile.topPositive': '最大正向类别',
   'pages.process.view.lciaresults.profile.topNegative': '最大负向类别',
   'pages.process.view.lciaresults.profile.topList': '按归一化强度排序的主要类别',
+  'pages.process.view.lciaresults.profile.missingMetadata': '短横线表示原始结果未提供方法版本或单位。',
   'pages.process.view.lciaresults.profile.empty': '暂无可用于概览分析的 LCIA 结果。',
   'pages.process.view.lciaresults.solver.details': '计算结果详情',
   'pages.process.view.lciaresults.solver.error': '结果查询失败：{message}',
