@@ -264,6 +264,13 @@ for (const mode of ['control', 'refresh', 'variables'] as const) {
     }
     const editor = await openExchange(drawer);
     await inspectSources(editor, mode === 'refresh');
+    if (mode === 'variables') {
+      await editor.locator('#exchange-mean-amount').fill('5');
+      await editor.locator('#exchange-variable').fill('factor_edited');
+      await editor.locator('#exchange-resulting-amount').fill('0');
+      await expect(editor.locator('#exchange-mean-amount')).toHaveValue('5');
+      await expect(editor.locator('#exchange-resulting-amount')).toHaveValue('0');
+    }
     await editor.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(editor).toBeHidden();
     await drawer.getByRole('tab', { name: 'Modelling and validation', exact: true }).click();
@@ -291,6 +298,16 @@ for (const mode of ['control', 'refresh', 'variables'] as const) {
     const reopened = await open();
     const reopenedExchange = await openExchange(reopened);
     await inspectSources(reopenedExchange, false);
+    if (mode === 'variables') {
+      expect(list(saved.exchanges.exchange)[0]).toMatchObject({
+        referenceToVariable: 'factor_edited',
+        meanAmount: '5',
+        resultingAmount: '0',
+      });
+      await expect(reopenedExchange.locator('#exchange-variable')).toHaveValue('factor_edited');
+      await expect(reopenedExchange.locator('#exchange-mean-amount')).toHaveValue('5');
+      await expect(reopenedExchange.locator('#exchange-resulting-amount')).toHaveValue('0');
+    }
     await reopenedExchange.getByRole('button', { name: 'Cancel', exact: true }).click();
     await reopened.getByRole('tab', { name: 'Modelling and validation', exact: true }).click();
     await inspectSources(reopened, false);
