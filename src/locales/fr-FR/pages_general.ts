@@ -1,4 +1,7 @@
 export default {
+  'pages.table.collectionActions': 'Actions',
+  'pages.table.resetFilters': 'Effacer les filtres',
+  'pages.table.refine': 'Filtres',
   'pages.form.draftLeaveTitle': 'Quitter avec des modifications non enregistrées ?',
   'pages.form.draftScope': 'Le brouillon reste dans cet onglet pendant 30 minutes maximum. Il est supprimé si vous actualisez la page, fermez l’onglet ou vous déconnectez.',
   'pages.form.draftRetainLeave': 'Conserver le brouillon et quitter',

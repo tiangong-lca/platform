@@ -4,6 +4,8 @@ import {
   Copy,
   Download,
   Eye,
+  ListFilter,
+  ChevronDown,
   History,
   MoreHorizontal,
   Maximize2,
@@ -28,9 +30,10 @@ import {
   adjustCatalogColumns,
   useCatalogPreferences,
 } from '@/components/shared/CatalogPreferences';
+import { TruncatedCell } from '@/components/shared/TruncatedCell';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { DataTable, type DataTableSortState } from '@/components/shared/DataTable';
-import { normalizeDataListColumns } from '@/components/shared/dataListColumns';
+import { getDataListColumnId, normalizeDataListColumns } from '@/components/shared/dataListColumns';
 import {
   TaxonomyCascader,
   type TaxonomyNode,
@@ -95,6 +98,8 @@ export interface DatasetWorkbenchRow {
   version: string;
   name?: string;
   shortName?: string;
+  location?: string;
+  locationOfSupply?: string;
   modifiedAt?: Date | string;
   stateCode?: number;
   teamId?: string;
@@ -131,6 +136,7 @@ export interface DatasetListWorkbenchProps<TRow extends DatasetWorkbenchRow> {
   deleteDataset: (id: string, version: string) => Promise<{ error?: { message?: string } | null }>;
   extraFilter?: ReactNode;
   extraFilterKey?: string;
+  onResetExtraFilter?: () => void;
   headerActions?: ReactNode;
   onOpenView?: (target: { id: string; version: string }) => void;
   onOpenForm?: (state: DatasetFormOpenState) => void;
@@ -168,6 +174,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   deleteDataset,
   extraFilter,
   extraFilterKey = '',
+  onResetExtraFilter,
   headerActions,
   onOpenView,
   onOpenForm,
@@ -193,6 +200,15 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
   const [sort, setSort] = useState<DataTableSortState>({});
+  const [narrowScreen] = useState(() => window.matchMedia('(max-width: 47.999rem)'));
+  const [narrow, setNarrow] = useState(narrowScreen.matches);
+  const [showFilters, setShowFilters] = useState(false);
+  const [showActions, setShowActions] = useState(false);
+  useEffect(() => {
+    const sync = () => setNarrow(narrowScreen.matches);
+    narrowScreen.addEventListener('change', sync);
+    return () => narrowScreen.removeEventListener('change', sync);
+  }, [narrowScreen]);
   const [workflowStatus, setWorkflowStatus] = useState<string>('all');
   const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
   const [classificationSel, setClassificationSel] = useState<TaxonomySelection>({
@@ -276,6 +292,17 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   }, [classificationSel.ids]);
 
   const parsedStateCode = workflowStatus === 'all' ? undefined : Number(workflowStatus);
+
+  const filterCount =
+    Number(classificationFilters.length > 0) +
+    Number(workflowStatus !== 'all') +
+    Number(Boolean(extraFilterKey) && extraFilterKey !== 'all');
+  const resetFilters = () => {
+    setWorkflowStatus('all');
+    setClassificationSel({ ids: [], values: [], labels: [] });
+    onResetExtraFilter?.();
+    setPage(1);
+  };
 
   const fetchPage = useCallback(async () => {
     const res = await fetchRows({
@@ -412,7 +439,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     const actionsCol: ColumnDef<TRow, unknown> = {
       id: 'actions',
       meta: {
-        widthRem: dataSource === 'my' ? 8 : 6,
+        widthRem: narrow ? 3.5 : dataSource === 'my' ? 8 : 6,
         headerClassName: 'text-right',
       },
       header: () => <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />,
@@ -428,17 +455,19 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         });
         return (
           <div className='flex items-center justify-end gap-0.5 whitespace-nowrap'>
-            <ActionTooltip label={viewLabel}>
-              <Button
-                variant='ghost'
-                size='icon-sm'
-                onClick={() => triggerView({ id: record.id, version: record.version })}
-                aria-label={viewLabel}
-              >
-                <Eye className='size-4' />
-              </Button>
-            </ActionTooltip>
-            {dataSource === 'my' && (
+            {!narrow && (
+              <ActionTooltip label={viewLabel}>
+                <Button
+                  variant='ghost'
+                  size='icon-sm'
+                  onClick={() => triggerView({ id: record.id, version: record.version })}
+                  aria-label={viewLabel}
+                >
+                  <Eye className='size-4' />
+                </Button>
+              </ActionTooltip>
+            )}
+            {!narrow && dataSource === 'my' && (
               <ActionTooltip label={editLabel}>
                 <Button
                   variant='ghost'
@@ -462,6 +491,17 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                 </DropdownMenuTrigger>
               </ActionTooltip>
               <DropdownMenuContent align='end' className='w-48'>
+                {narrow && dataSource === 'my' && (
+                  <DropdownMenuItem
+                    disabled={underReview}
+                    onSelect={() =>
+                      triggerForm({ action: 'edit', id: record.id, version: record.version })
+                    }
+                  >
+                    <Pencil className='size-4' />
+                    {editLabel}
+                  </DropdownMenuItem>
+                )}
                 {dataSource === 'my' && (
                   <>
                     <DropdownMenuItem
@@ -518,12 +558,45 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         );
       },
     };
-    return normalizeDataListColumns([...columns, actionsCol], {
+    const normalized = normalizeDataListColumns([...columns, actionsCol], {
       page,
       pageSize,
       defaultDataType: domainTitle,
     });
-  }, [columns, dataSource, domainTitle, intl, page, pageSize, triggerForm, triggerView]);
+    if (!narrow) return normalized;
+    return normalized
+      .filter((column) => getDataListColumnId(column) !== 'index')
+      .map((column) => {
+        if (!['name', 'shortName', 'baseName'].includes(getDataListColumnId(column))) return column;
+        return {
+          ...column,
+          meta: { ...column.meta, minWidthRem: 13 },
+          cell: ({ row }) => {
+            const item = row.original;
+            const name = item.name || item.shortName || item.id;
+            const area = item.location || item.locationOfSupply;
+            return (
+              <button
+                type='button'
+                className='group/name block min-h-11 w-full min-w-0 text-left focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
+                aria-label={`${intl.formatMessage({ id: 'pages.button.view', defaultMessage: 'View' })} · ${name} · ${item.version}`}
+                onClick={() => triggerView({ id: item.id, version: item.version })}
+              >
+                <TruncatedCell
+                  as='span'
+                  className='font-medium text-foreground group-hover/name:underline'
+                  text={name}
+                />
+                <span className='mt-0.5 block truncate text-xs text-muted-foreground'>
+                  <span className='font-mono'>{item.version}</span>
+                  {area && area !== '-' && ` · ${area}`}
+                </span>
+              </button>
+            );
+          },
+        } satisfies ColumnDef<TRow, unknown>;
+      });
+  }, [columns, dataSource, domainTitle, intl, page, pageSize, triggerForm, triggerView, narrow]);
 
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   useEffect(() => {
@@ -569,13 +642,23 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
             defaultMessage: 'Full-text search: Enter one or more keywords.',
           });
 
+  const secondaryActions = (
+    <>
+      {headerActions}
+      {dataSource === 'my' && (
+        <DatasetImportDialog
+          onImport={(items) => triggerForm({ action: 'create', importData: items })}
+        />
+      )}
+    </>
+  );
   return (
     <div
       className='flex h-[calc(100dvh-5.5rem)] min-h-[30rem] flex-col gap-3'
       data-testid={`dataset-page-${tableName}`}
     >
       <div className='flex flex-wrap items-center justify-between gap-2'>
-        <div className='flex flex-wrap items-center gap-2'>
+        <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
           <h1 className='font-heading text-xl font-semibold tracking-tight'>{domainTitle}</h1>
           <Badge variant='secondary'>
             {teamDisplayName || (
@@ -602,20 +685,34 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
               {fullscreen ? <Minimize2 /> : <Maximize2 />}
             </Button>
           )}
-          {headerActions}
+          {narrow && dataSource === 'my' && (
+            <Button
+              variant='outline'
+              size='icon'
+              aria-label={intl.formatMessage({
+                id: 'pages.table.collectionActions',
+                defaultMessage: 'Dataset actions',
+              })}
+              aria-expanded={showActions}
+              onClick={() => setShowActions(!showActions)}
+            >
+              <MoreHorizontal />
+            </Button>
+          )}
+          {!narrow && secondaryActions}
           {dataSource === 'my' && (
-            <>
-              <DatasetImportDialog
-                onImport={(items) => triggerForm({ action: 'create', importData: items })}
-              />
-              <Button onClick={() => triggerForm({ action: 'create' })}>
-                <Plus className='size-4' />
-                <FormattedMessage id='pages.button.create' defaultMessage='Create' />
-              </Button>
-            </>
+            <Button onClick={() => triggerForm({ action: 'create' })}>
+              <Plus className='size-4' />
+              <FormattedMessage id='pages.button.create' defaultMessage='Create' />
+            </Button>
           )}
         </div>
       </div>
+      {narrow && dataSource === 'my' && (
+        <div hidden={!showActions} className='flex flex-wrap items-center gap-2'>
+          {secondaryActions}
+        </div>
+      )}
 
       <div className='flex min-h-0 flex-1 gap-4'>
         <div className='bg-card border-border flex min-w-0 min-h-0 flex-1 flex-col rounded-xl border p-3 shadow-xs sm:p-4'>
@@ -655,7 +752,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                 onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}
               >
                 <SelectTrigger
-                  className='h-9 w-auto min-w-[7rem] max-w-[10rem] shrink-0 2xl:max-w-[14rem]'
+                  className='h-9 w-auto min-w-[6rem] max-w-[7rem] md:min-w-[7rem] md:max-w-[10rem] shrink-0 2xl:max-w-[14rem]'
                   aria-label={intl.formatMessage({
                     id: 'pages.search.mode',
                     defaultMessage: 'Search mode',
@@ -687,51 +784,80 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
             onRowClick={(row) => triggerView({ id: row.id, version: row.version })}
             getRowId={(row) => `${row.id}:${row.version}`}
             toolbarStart={
-              <div className='flex min-w-0 max-w-full flex-wrap items-center gap-2'>
-                <TaxonomyCascader
-                  clearRequiresConfirmation
-                  options={taxonomyOptions}
-                  value={classificationSel}
-                  onChange={(next) => {
-                    setClassificationSel(next);
-                    setPage(1);
-                  }}
-                  placeholder={intl.formatMessage({
-                    id: 'pages.table.title.classification',
-                    defaultMessage: 'Classification',
-                  })}
-                  className='w-32 2xl:w-44'
-                />
-
-                {extraFilter}
-
-                {dataSource === 'my' && (
-                  <Select
-                    value={workflowStatus}
-                    onValueChange={(val) => {
-                      setWorkflowStatus(val);
+              <>
+                {narrow && (
+                  <Button
+                    variant='outline'
+                    size='sm'
+                    aria-expanded={showFilters}
+                    onClick={() => setShowFilters(!showFilters)}
+                  >
+                    <ListFilter />
+                    <FormattedMessage id='pages.table.refine' defaultMessage='Filters' />
+                    {filterCount > 0 && (
+                      <span className='font-mono text-primary'>{filterCount}</span>
+                    )}
+                    <ChevronDown className='size-3.5' />
+                  </Button>
+                )}
+                <div
+                  data-slot='catalog-filters'
+                  hidden={narrow && !showFilters}
+                  className='flex min-w-0 max-w-full flex-wrap items-center gap-2 max-md:order-last max-md:w-full'
+                >
+                  <TaxonomyCascader
+                    clearRequiresConfirmation
+                    options={taxonomyOptions}
+                    value={classificationSel}
+                    onChange={(next) => {
+                      setClassificationSel(next);
                       setPage(1);
                     }}
-                  >
-                    <SelectTrigger
-                      className='h-9 w-auto min-w-[8.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[16rem]'
-                      aria-label={intl.formatMessage({
-                        id: 'pages.table.filter.all.workflowStatus',
-                        defaultMessage: 'All workflow statuses',
-                      })}
+                    placeholder={intl.formatMessage({
+                      id: 'pages.table.title.classification',
+                      defaultMessage: 'Classification',
+                    })}
+                    className='w-32 2xl:w-44'
+                  />
+
+                  {extraFilter}
+
+                  {dataSource === 'my' && (
+                    <Select
+                      value={workflowStatus}
+                      onValueChange={(val) => {
+                        setWorkflowStatus(val);
+                        setPage(1);
+                      }}
                     >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {WORKFLOW_STATUS_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
+                      <SelectTrigger
+                        className='h-9 w-auto min-w-[8.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[16rem]'
+                        aria-label={intl.formatMessage({
+                          id: 'pages.table.filter.all.workflowStatus',
+                          defaultMessage: 'All workflow statuses',
+                        })}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {WORKFLOW_STATUS_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                  {narrow && filterCount > 0 && (
+                    <Button size='sm' variant='ghost' onClick={resetFilters}>
+                      <FormattedMessage
+                        id='pages.table.resetFilters'
+                        defaultMessage='Clear filters'
+                      />
+                    </Button>
+                  )}
+                </div>
+              </>
             }
           />
         </div>

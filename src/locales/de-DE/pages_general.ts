@@ -1,4 +1,7 @@
 export default {
+  'pages.table.collectionActions': 'Datenaktionen',
+  'pages.table.resetFilters': 'Filter löschen',
+  'pages.table.refine': 'Filter',
   'pages.form.draftLeaveTitle': 'Mit ungespeicherten Änderungen verlassen?',
   'pages.form.draftScope': 'Der Entwurf bleibt bis zu 30 Minuten in diesem Tab verfügbar. Beim Neuladen, Schließen des Tabs oder Abmelden wird er gelöscht.',
   'pages.form.draftRetainLeave': 'Entwurf behalten und verlassen',

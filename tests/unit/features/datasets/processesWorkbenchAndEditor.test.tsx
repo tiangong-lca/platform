@@ -1083,6 +1083,27 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     );
   });
 
+  it('resets the domain filter on a narrow catalog', async () => {
+    const user = userEvent.setup();
+    const original = window.matchMedia;
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      ...original(query),
+      matches: query === '(max-width: 47.999rem)',
+    }));
+    try {
+      wrap(<ProcessesPage />, '/mydata/processes');
+      await user.click(screen.getByRole('button', { name: 'Filters' }));
+      const filter = screen.getByLabelText('Dataset type');
+      await user.click(filter);
+      await user.click(await screen.findByRole('option', { name: 'LCI result' }));
+      expect(screen.getByRole('button', { name: /Filters.*1/ })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+      expect(filter).toHaveTextContent('All dataset types');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('renders ProcessesPage with filters, Run LCA dialog, and LCA Analysis navigation', async () => {
     const user = userEvent.setup();
     mocks.getProcessTableAll.mockResolvedValue({

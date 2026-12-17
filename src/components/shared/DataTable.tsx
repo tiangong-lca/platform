@@ -315,7 +315,7 @@ export function DataTable<TData>({
           {onSearch && (
             <div className='flex w-full min-w-0 max-w-full flex-wrap items-center gap-1.5 sm:w-auto sm:min-w-[21rem] sm:flex-1 sm:flex-nowrap'>
               {searchAddonStart}
-              <div className='flex min-w-[min(100%,13rem)] flex-1 items-center'>
+              <div className='flex min-w-0 flex-1 items-center sm:min-w-[min(100%,13rem)]'>
                 <div className='relative min-w-0 flex-1'>
                   <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
                   <Input

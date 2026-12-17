@@ -1,4 +1,7 @@
 export default {
+  'pages.table.collectionActions': 'Dataset actions',
+  'pages.table.resetFilters': 'Clear filters',
+  'pages.table.refine': 'Filters',
   'pages.form.draftLeaveTitle': 'Leave with unsaved changes?',
   'pages.form.draftScope': 'The draft is kept in this tab for up to 30 minutes. Reloading, closing the tab, or signing out removes it.',
   'pages.form.draftRetainLeave': 'Keep draft and leave',

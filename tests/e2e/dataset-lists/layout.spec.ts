@@ -96,8 +96,9 @@ test('all seven catalog tables fill the viewport and retain controls across scre
         '开放数据 /',
       );
       const headers = await root.locator('thead th').allTextContents();
-      expect(headers.slice(0, 6)).toEqual([
-        '序号',
+      const mobile = size.width < 768;
+      expect(headers.slice(0, mobile ? 5 : 6)).toEqual([
+        ...(mobile ? [] : ['序号']),
         '名称',
         '地理位置',
         '参考年份',
@@ -826,4 +827,36 @@ test('classification confirmation stages a searched leaf and cancels the first o
   expect(queries[queries.length - 1]?.body.p_filter_condition?.classification ?? []).toHaveLength(
     0,
   );
+});
+
+test('compact catalog keeps filtering, keyboard preview and editing reachable', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/mydata/processes');
+  const root = page.getByTestId('dataset-page-processes');
+  const row = root.locator('tbody tr[data-row-key]').first();
+  const preview = row.getByRole('button', { name: /查看 · .*01\.00\.000/ });
+  await expect(preview).toBeInViewport({ ratio: 1 });
+  expect((await preview.boundingBox())!.y).toBeLessThan(300);
+  await preview.focus();
+  await preview.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  const filters = root.getByRole('button', { name: /^筛选/ });
+  await filters.click();
+  await root.getByRole('combobox', { name: '数据集类型' }).click();
+  await page.getByRole('option', { name: 'LCI结果' }).click();
+  await filters.click();
+  await expect(filters).toContainText('1');
+  await filters.click();
+  await root.getByRole('button', { name: '清除筛选' }).click();
+  await expect(filters).not.toContainText('1');
+  await filters.click();
+  await row.getByRole('button', { name: '更多操作' }).click();
+  await page.getByRole('menuitem', { name: '编辑', exact: true }).click();
+  await expect(page.locator('[data-slot=dataset-form-page]')).toBeVisible();
 });

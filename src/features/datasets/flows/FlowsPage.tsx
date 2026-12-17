@@ -188,6 +188,7 @@ export function FlowsPage() {
         getFlowDetail(id, version).then((r) => r?.data?.json)
       }
       deleteDataset={deleteFlows}
+      onResetExtraFilter={() => setFlowTypeFilter('all')}
       extraFilterKey={flowTypeFilter}
       extraFilter={
         <Select value={flowTypeFilter} onValueChange={setFlowTypeFilter}>

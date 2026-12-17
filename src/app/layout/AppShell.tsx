@@ -367,7 +367,10 @@ export function AppShell() {
               height={28}
               className='h-7 w-7 shrink-0 object-contain'
             />
-            <span className='font-heading truncate text-base font-semibold tracking-tight'>
+            <span
+              aria-hidden='true'
+              className='font-heading hidden truncate text-base font-semibold sm:block'
+            >
               {appTitle}
             </span>
           </Link>
@@ -573,7 +576,7 @@ export function AppShell() {
         {activeScope && (
           <aside
             className={cn(
-              'bg-sidebar border-sidebar-border hidden shrink-0 flex-col justify-between border-r p-3 transition-[width] duration-150 lg:sticky lg:top-14 lg:flex lg:h-[calc(100dvh-3.5rem)]',
+              'bg-sidebar border-sidebar-border hidden shrink-0 flex-col justify-between border-r p-3 lg:sticky lg:top-14 lg:flex lg:h-[calc(100dvh-3.5rem)]',
               sidebarCollapsed ? 'w-16' : 'w-60',
             )}
           >

@@ -1,4 +1,7 @@
 export default {
+  'pages.table.collectionActions': '数据操作',
+  'pages.table.resetFilters': '清除筛选',
+  'pages.table.refine': '筛选',
   'pages.form.draftLeaveTitle': '离开前如何处理未保存的修改？',
   'pages.form.draftScope': '草稿在当前标签页中最多保留 30 分钟。刷新页面、关闭标签页或退出登录后即删除。',
   'pages.form.draftRetainLeave': '保留草稿并离开',

@@ -9,11 +9,11 @@ import { cn } from '@/lib/cn';
 
 export const DATA_LIST_COLUMN_WIDTHS = {
   selection: 2.5,
-  index: 3.5,
-  location: 7.5,
-  referenceYear: 7,
-  dataType: 13.5,
-  version: 7.5,
+  index: 3.25,
+  location: 6.25,
+  referenceYear: 6.25,
+  dataType: 11.5,
+  version: 7,
   dateTime: 8,
   business: 9.5,
   actions: 8,

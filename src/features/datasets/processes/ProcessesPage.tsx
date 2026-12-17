@@ -313,6 +313,7 @@ export function ProcessesPage() {
         loadDetailForContribute={getProcessDetail}
         deleteDataset={deleteProcess}
         extraFilter={extraFilter}
+        onResetExtraFilter={() => setTypeOfDataSet('all')}
         extraFilterKey={typeOfDataSet}
         headerActions={headerActions}
         onOpenForm={(next) => {

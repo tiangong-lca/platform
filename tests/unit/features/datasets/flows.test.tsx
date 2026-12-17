@@ -247,6 +247,27 @@ describe('Flows Domain', () => {
     mocks.deleteFlows.mockResolvedValue({ error: null });
   });
 
+  it('resets the domain filter on a narrow catalog', async () => {
+    const user = userEvent.setup();
+    const original = window.matchMedia;
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      ...original(query),
+      matches: query === '(max-width: 47.999rem)',
+    }));
+    try {
+      render(wrap(<FlowsPage />, '/mydata/flows'));
+      await user.click(screen.getByRole('button', { name: 'Filters' }));
+      const filter = screen.getByLabelText('Flow type');
+      await user.click(filter);
+      await user.click(await screen.findByRole('option', { name: 'Elementary flow' }));
+      expect(screen.getByRole('button', { name: /Filters.*1/ })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+      expect(filter).toHaveTextContent('All flow types');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('filters, searches, and contributes from the Flows catalog', async () => {
     const user = userEvent.setup();
     render(wrap(<FlowsPage />, '/mydata/flows'));

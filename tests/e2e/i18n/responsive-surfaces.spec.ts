@@ -706,7 +706,7 @@ test('process table keeps registry-derived long labels accessible through its in
               );
             }
             const longCell = tableRoot
-              .locator('tbody tr td:nth-child(2) [data-slot="truncated-cell"]')
+              .locator('tbody tr [data-slot="truncated-cell"]')
               .filter({ hasText: expectedLongText });
             await expect(longCell).toHaveCount(1);
             await expect(longCell).toBeVisible();

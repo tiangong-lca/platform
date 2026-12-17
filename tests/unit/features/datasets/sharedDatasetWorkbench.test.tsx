@@ -978,6 +978,83 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     expect(onClosePicker).toHaveBeenCalled();
   });
 
+  it('keeps name, version, view and edit available on a phone, then restores desktop actions', async () => {
+    const user = userEvent.setup();
+    const original = window.matchMedia;
+    let matches = true;
+    let resize!: () => void;
+    vi.stubGlobal('matchMedia', (query: string) =>
+      query === '(max-width: 47.999rem)'
+        ? {
+            get matches() {
+              return matches;
+            },
+            addEventListener: (_: string, cb: () => void) => {
+              resize = cb;
+            },
+            removeEventListener: vi.fn(),
+          }
+        : original(query),
+    );
+    const fetchRows = vi.fn().mockResolvedValue({
+      data: [
+        { id: 'alpha', name: 'Alpha', version: '01.00.000', location: 'CN' },
+        { id: 'beta', shortName: 'Beta', version: '02.00.001', locationOfSupply: '-' },
+        { id: 'gamma', version: '03.00.000' },
+      ],
+      total: 3,
+      success: true,
+    });
+    try {
+      render(
+        wrap(
+          <DatasetListWorkbench
+            tableName='contacts'
+            rootRefType='contact data set'
+            classificationCategory='Contact'
+            allVersionsColumnsSql='id'
+            domainTitle='Contacts'
+            domainSubtitle='Tip'
+            columns={[{ accessorKey: 'name', header: 'Name' }]}
+            fetchRows={fetchRows}
+            loadDetailForContribute={vi.fn()}
+            deleteDataset={vi.fn()}
+            renderFormSheet={({ state }) =>
+              state && (
+                <span>
+                  {state.action} {state.id}
+                </span>
+              )
+            }
+            renderViewSheet={({ target }) => target && <span>preview {target.id}</span>}
+          />,
+        ),
+      );
+      const first = await screen.findByRole('button', { name: 'View · Alpha · 01.00.000' });
+      expect(first).toHaveTextContent('01.00.000 · CN');
+      expect(screen.getByRole('button', { name: /View · Beta/ })).not.toHaveTextContent(' · -');
+      expect(screen.getByRole('button', { name: /View · gamma/ })).toHaveTextContent('03.00.000');
+      await user.click(screen.getByRole('button', { name: 'Dataset actions' }));
+      await user.click(screen.getByRole('button', { name: 'Filters' }));
+      await user.click(screen.getByLabelText('All workflow statuses'));
+      await user.click(screen.getByRole('option', { name: 'Working draft' }));
+      await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+      expect(screen.getByLabelText('All workflow statuses')).toHaveTextContent(
+        'All workflow statuses',
+      );
+      await user.click(await screen.findByRole('button', { name: 'View · Alpha · 01.00.000' }));
+      expect(screen.getByText('preview alpha')).toBeInTheDocument();
+      await user.click(screen.getAllByRole('button', { name: 'More actions' })[1]);
+      await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
+      expect(screen.getByText('edit beta')).toBeInTheDocument();
+      matches = false;
+      act(() => resize());
+      expect(screen.getAllByRole('button', { name: 'View' })).toHaveLength(3);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('keeps a wide catalog interactive and offers full screen and compact rows', async () => {
     const user = userEvent.setup();
     const original = window.matchMedia;
