@@ -78,8 +78,8 @@
     "hardcodingAllowlistDigest": "2452b6d6812264a16b6685e23d902a6de3bd100a0f2aa38fce7e59360174fde2"
   },
   "evidence": {
-    "contextDigest": "2316d21fde0fd509564aa2f2eb7786ab12971e88de1de42a81e6ecf80ffbe7a1",
-    "qualityDigest": "a14a3c10714d85ab0035f55b904b6cb32cb8ca97aa4001ba59cbff02dbe9bef8",
+    "contextDigest": "5cbb24554ae9039e13dc91e3d05561e41b2ada3009373763bff6af5fbe5e815e",
+    "qualityDigest": "3e10dad49d9ccc48390b98a5067dd99ecc568983cea5a909abf796c7e4d2e6e1",
     "correctionLedgerDigest": "6d98f50cae554453c917452fbf97689da4a2e778101cf8ea9c63d617a5b348ce",
     "routeViewCoverageDigest": "011b76dab180717673671dd3951f422039757212400e2bad6c8bdd341b44a045",
     "fallbackContractDigest": "94c88648a2bc4fa2b3e3dd2b1db476db5a182e8a5dd9dce2140f6faf2cceabe5",
@@ -125,5 +125,5 @@
       "ownerIssue": "#867"
     }
   ],
-  "activationDigest": "c1334244da4bd4636728f6ceabebddb6d482353c9ec71e0480822cee5239878f"
+  "activationDigest": "2a29c6aee6036d695794d7b0eb3bd3fbf4b173a7064871b6123b51f4429a2d52"
 }

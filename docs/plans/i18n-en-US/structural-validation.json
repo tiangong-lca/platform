@@ -44,7 +44,7 @@
     "catalogDigest": "22268e7d08950fb0579a07fc98889d620dd665cb40d8ebb16668df26ae027ed5",
     "dossierDigest": "f27f35bfba5240cf1c90084a5e9b831021b5935d7d66304347ab76be0e7738ce",
     "typedContentDossierDigest": "93ff72bef2323e7a766f111c3945669da9e0f3fc6c961dfebe977787d5d8b158",
-    "routeEvidenceDigest": "09f83f69119d9a59b0201de715bb8ecbfdd11767b0ea288d2652420c0ec45dca",
+    "routeEvidenceDigest": "9939b2d88387d3d9f9d02ff7f102ca9fef61c862dfe800aac5d95468ebd6def3",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "227b2304fce86dddee74baba086f2ad9b0a5467f686ea4c8751df3e794ebf696"
+  "validationDigest": "77d4055f57c8cfcdd657d0e0dd27ff1b871897a96600c446156195169ee541c0"
 }
