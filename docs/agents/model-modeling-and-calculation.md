@@ -17,9 +17,9 @@ checkPaths:
   - src/services/lifeCycleModels/**
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
-lastReviewedAt: 2026-12-13
-lastReviewedCommit: 6d358b4a8e86529084eb7adc0b74f7057b156634
-lastReviewedNote: 'Platform #1637: reviewed LifeCycleModels graph editor migrated from @antv/x6 to @xyflow/react v13 + Dagre in src/components/flow-canvas/** and src/features/datasets/lifecyclemodels/** with lossless json_tg.xflow compatibility and product-demand parity. Platform #1637 follow-up reviewed the distinction between editing the graph layout and editing scientific inputs.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Checked resize, manual zoom and explicit fit in the shared canvas. Graph persistence and calculation contracts are unchanged.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

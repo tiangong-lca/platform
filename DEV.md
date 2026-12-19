@@ -50,9 +50,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '16edfd663cfeaefe07dd7f01b29b0901913ec699'
-lastReviewedNote: 'Platform #1637: updated local bootstrap, dual-brand Tailwind v4 token preview/build notes, Vite 8 dev/build workflow, and Vitest 4 test commands after the SPA rewrite. Platform #1637 reviewed the Dev changes from #1665 and #1676. Preserve explicit exchange results, the manual web publisher history and the SPA runtime and tests.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Verified separate TianGong and ATLAS builds and the closed qualification test boundary. Bootstrap and runtime requirements are unchanged.'
 ---
 
 # Development Bootstrap

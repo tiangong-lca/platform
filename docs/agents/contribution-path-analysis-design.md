@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
-lastReviewedNote: 'Platform #1637: reviewed Process contribution-path analysis parity in src/features/datasets/processes/ProcessAnalysisPage.tsx using Recharts; domain analysis semantics and service boundaries remain unchanged.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Reviewed signed direct-contributor labels and the shared bar scale. Sankey data, cutoff rules and job contracts are unchanged.'
 ---
 
 # Contribution Path Analysis Design

@@ -3,6 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { flowIdentity } from '@/features/datasets/flows/flowIdentity';
+import type { FlowTable } from '@/services/flows/data';
+
 const mocks = vi.hoisted(() => ({
   getFlowTableAll: vi.fn(),
   getFlowTablePgroongaSearch: vi.fn(),
@@ -530,6 +533,43 @@ describe('Flows Domain', () => {
     );
     await waitFor(() => expect(screen.getByText('View Flow')).toBeInTheDocument());
     await user.click(screen.getByRole('tab', { name: 'Flow property' }));
+  });
+
+  it('uses the searchable UUID only when name, version and category collide', () => {
+    const rows = ['a', 'b', 'c'].map(
+      (tag) =>
+        ({
+          id: 'prefix-' + tag + '-suffix',
+          version: '01.00.000',
+          name: 'Carbon-14',
+          flowType: 'Elementary flow',
+          classification: 'Emission > Water',
+        }) as FlowTable,
+    );
+    expect(rows.map((row) => flowIdentity(row, rows))).toEqual([
+      'Emission › Water · prefix-a-suffix',
+      'Emission › Water · prefix-b-suffix',
+      'Emission › Water · prefix-c-suffix',
+    ]);
+    expect(flowIdentity({ ...rows[0], flowType: 'Product flow' }, rows)).toBe('');
+    expect(flowIdentity({ ...rows[0], classification: '-' }, rows)).toBe('');
+    expect(flowIdentity({ ...rows[0], version: '02.00.000' }, rows)).toBe('Emission › Water');
+  });
+  it('distinguishes same-name elementary flows by emission context in the picker', async () => {
+    const rows = ['To air > Urban air', 'To water > Fresh water'].map((classification, idx) => ({
+      id: 'same-prefix-' + idx + '-same-suffix',
+      name: 'Carbon-14',
+      version: '03.00.004',
+      flowType: 'Elementary flow',
+      classification: 'Emissions > ' + classification,
+    }));
+    mocks.getFlowTableAll.mockResolvedValueOnce({ data: rows, total: 2, success: true });
+    render(wrap(<FlowPickerDialog open onClose={vi.fn()} onSelect={vi.fn()} />));
+    await screen.findByText('To air › Urban air');
+    expect(screen.getByText('To water › Fresh water')).toBeInTheDocument();
+    const choices = screen.getAllByRole('checkbox');
+    expect(choices[0]).toHaveAccessibleDescription('To air › Urban air');
+    expect(choices[1]).toHaveAccessibleDescription('To water › Fresh water');
   });
 
   it('selects an exact Flow through each picker search mode', async () => {

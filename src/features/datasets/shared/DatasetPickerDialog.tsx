@@ -46,6 +46,7 @@ export interface DatasetPickerDialogProps<TRow extends { id: string; version: st
   onClose: () => void;
   title: ReactNode;
   columns: ColumnDef<TRow, unknown>[];
+  rowContext?: (item: TRow, rows: TRow[]) => string;
   defaultDataType?: ReactNode;
   fetchRows: (
     params: DatasetPickerQueryParams,
@@ -66,6 +67,7 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
   onClose,
   title,
   columns,
+  rowContext,
   defaultDataType,
   fetchRows,
   onConfirm,
@@ -131,8 +133,23 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
   };
 
   const normalizedColumns = useMemo(
-    () => normalizeDataListColumns(columns, { page, pageSize, defaultDataType }),
-    [columns, defaultDataType, page, pageSize],
+    () =>
+      normalizeDataListColumns(columns, {
+        page,
+        pageSize,
+        defaultDataType,
+        context: rowContext && ((item) => rowContext(item, rows)),
+        omitEmptyFlowColumns:
+          !!rowContext &&
+          rows.length > 0 &&
+          rows.every(
+            (item) =>
+              !('locationOfSupply' in item) ||
+              !item.locationOfSupply ||
+              item.locationOfSupply === '-',
+          ),
+      }),
+    [columns, defaultDataType, page, pageSize, rowContext, rows],
   );
 
   return (
@@ -216,6 +233,7 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
             failed={failed}
             pageSizeOptions={[20, 50, 100]}
             selectable='single'
+            describeRow={rowContext && ((row) => rowContext(row, rows))}
             selectedRowKeys={selectedKeys}
             onSelectionChange={(keys, picked) => {
               setSelectedKeys(keys);

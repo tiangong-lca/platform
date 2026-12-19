@@ -68,6 +68,7 @@ export interface DataTableProps<TData> {
   selectable?: 'single' | 'multiple';
   selectedRowKeys?: string[];
   onSelectionChange?: (keys: string[], rows: TData[]) => void;
+  describeRow?: (row: TData) => string;
   getRowId?: (row: TData, index: number) => string;
   emptyText?: string;
   pageSizeOptions?: readonly number[];
@@ -214,6 +215,7 @@ export function DataTable<TData>({
   selectable,
   selectedRowKeys = [],
   onSelectionChange,
+  describeRow,
   getRowId = (_row, index) => String(index),
   emptyText,
   pageSizeOptions = DEFAULT_PAGE_SIZES,
@@ -542,6 +544,7 @@ export function DataTable<TData>({
                       {selectable && (
                         <TableCell>
                           <Checkbox
+                            aria-description={describeRow?.(row.original)}
                             checked={isSelected}
                             onCheckedChange={() => toggleRow(row.id)}
                             aria-label={intl.formatMessage(

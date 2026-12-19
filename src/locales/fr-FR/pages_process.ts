@@ -1,4 +1,13 @@
 export default {
+  'pages.process.lca.compare.zero': 'La valeur est nulle pour tous les procédés sélectionnés.',
+  'pages.process.published.na': 'Sans objet',
+  'pages.process.published.unavailable': 'Non publié',
+  'pages.process.lca.removeMissing': 'Retirer les éléments indisponibles',
+  'pages.process.lcia.noUnit': 'Unité absente',
+  'pages.process.lcia.copyAmount': 'Copier la valeur exacte {value}',
+  'pages.process.view.lciaresults.profile.independent': 'Chaque catégorie a sa propre base de mesure. Comparez les procédés dans une même catégorie.',
+  'pages.process.view.lciaresults.profile.incomplete': 'Certaines versions de méthode ou unités sont absentes. Vérifiez les valeurs avant toute comparaison.',
+  'pages.process.lca.page.compare.offPage': '{count} hors de cette page',
   'pages.process.lca.analysis.error.unpublishedSelection': 'La publication actuelle ne contient pas de résultats pour toutes les versions sélectionnées. Modifiez la sélection et réessayez.',
   'pages.process.lca.analysis.error.snapshotFailed': 'La création de l’instantané de calcul a échoué. Consultez le centre des tâches avant de réessayer.',
   'pages.process.lca.analysis.error.solveQueued': 'Le calcul est en attente. Consultez le centre des tâches et relancez l’analyse une fois le calcul terminé.',

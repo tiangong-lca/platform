@@ -1,4 +1,5 @@
-import { Calculator, ChevronDown, ChevronRight, Download, RefreshCw } from 'lucide-react';
+import { toast } from 'sonner';
+import { Copy, Calculator, ChevronDown, ChevronRight, Download, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 
@@ -6,7 +7,6 @@ import AlignedNumber from '@/components/AlignedNumber';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import {
   Table,
   TableBody,
@@ -20,7 +20,6 @@ import {
   getLcaMethodMetaMap,
   LCA_SCOPE,
   resolveLangText,
-  toProgressPercent,
   type LcaAnalysisDataScope,
   type SolverLcaImpactValueRow,
 } from '@/pages/Processes/Components/lcaAnalysisShared';
@@ -259,6 +258,12 @@ export function LcaProfileSummaryCard({
 }) {
   const intl = useIntl();
   const model = useMemo(() => buildLcaProfileModel(rows, lang, limit), [lang, limit, rows]);
+  const incomplete = rows.some(
+    (row) =>
+      !row.referenceToLCIAMethodDataSet['@version'] ||
+      !row.referenceQuantityDesc ||
+      row.referenceQuantityDesc === '-',
+  );
 
   return (
     <Card>
@@ -269,17 +274,23 @@ export function LcaProfileSummaryCard({
             defaultMessage: 'LCIA Profile',
           })}
         </CardTitle>
-        <CardDescription className='text-xs'>
-          {intl.formatMessage({
-            id: 'pages.process.view.lciaresults.profile.subtitle',
-            defaultMessage:
-              'Bars are normalized by the largest absolute impact value. Exact raw values remain in the table below.',
-          })}
+        <CardDescription className='text-sm'>
+          {incomplete
+            ? intl.formatMessage({
+                id: 'pages.process.view.lciaresults.profile.incomplete',
+                defaultMessage:
+                  'Some method versions or units are unavailable. Check individual values before comparing.',
+              })
+            : intl.formatMessage({
+                id: 'pages.process.view.lciaresults.profile.independent',
+                defaultMessage:
+                  'Each category has its own measurement basis. Compare processes within one impact category.',
+              })}
         </CardDescription>
       </CardHeader>
       <CardContent className='space-y-4'>
-        <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
-          <div className='rounded border p-2.5'>
+        <div className='flex flex-wrap gap-x-10 gap-y-2 tabular-nums'>
+          <div className='space-y-1'>
             <div className='text-muted-foreground text-xs'>
               {intl.formatMessage({
                 id: 'pages.process.view.lciaresults.profile.categoryCount',
@@ -288,7 +299,7 @@ export function LcaProfileSummaryCard({
             </div>
             <div className='mt-1 text-lg font-semibold'>{model.totalCount}</div>
           </div>
-          <div className='rounded border p-2.5'>
+          <div className='space-y-1'>
             <div className='text-muted-foreground text-xs'>
               {intl.formatMessage({
                 id: 'pages.process.view.lciaresults.profile.nonZeroCount',
@@ -297,52 +308,14 @@ export function LcaProfileSummaryCard({
             </div>
             <div className='mt-1 text-lg font-semibold'>{model.nonZeroCount}</div>
           </div>
-          <div className='rounded border p-2.5'>
-            <div className='text-muted-foreground text-xs'>
-              {intl.formatMessage({
-                id: 'pages.process.view.lciaresults.profile.topPositive',
-                defaultMessage: 'Largest positive category',
-              })}
-            </div>
-            <div className='mt-1 truncate text-xs font-medium'>
-              {model.topPositiveItem?.title ?? '-'}
-            </div>
-          </div>
-          <div className='rounded border p-2.5'>
-            <div className='text-muted-foreground text-xs'>
-              {intl.formatMessage({
-                id: 'pages.process.view.lciaresults.profile.topNegative',
-                defaultMessage: 'Largest negative category',
-              })}
-            </div>
-            <div className='mt-1 truncate text-xs font-medium'>
-              {model.topNegativeItem?.title ?? '-'}
-            </div>
-          </div>
         </div>
-
-        {model.totalCount === 0 ? (
+        {model.totalCount === 0 && (
           <p className='text-muted-foreground text-xs'>
             {intl.formatMessage({
               id: 'pages.process.view.lciaresults.profile.empty',
               defaultMessage: 'No LCIA results available for profile analysis.',
             })}
           </p>
-        ) : (
-          <div className='space-y-2'>
-            {model.topItems.map((item) => (
-              <div key={item.key} className='space-y-1'>
-                <div className='flex items-center justify-between gap-2 text-xs'>
-                  <span className='truncate font-medium'>{item.title}</span>
-                  <span className='shrink-0 font-mono'>
-                    <AlignedNumber value={item.value} />{' '}
-                    <span className='text-muted-foreground'>{item.unit}</span>
-                  </span>
-                </div>
-                <Progress value={toProgressPercent(item.normalizedValue)} className='h-1.5' />
-              </div>
-            ))}
-          </div>
         )}
       </CardContent>
     </Card>
@@ -351,8 +324,18 @@ export function LcaProfileSummaryCard({
 
 export function LciaResultsTable({ rows, lang }: { rows: LCIAResultTable[]; lang: string }) {
   const intl = useIntl();
+  const copy = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(intl.formatMessage({ id: 'pages.detail.copied', defaultMessage: 'Copied' }));
+    } catch {
+      toast.error(
+        intl.formatMessage({ id: 'pages.action.error', defaultMessage: 'Action failed' }),
+      );
+    }
+  };
   return (
-    <div className='overflow-x-auto rounded-md border' data-slot='lcia-results'>
+    <div className='rounded-md border' data-slot='lcia-results'>
       {rows.some(
         (row) => !row.referenceToLCIAMethodDataSet['@version'] || !row.referenceQuantityDesc,
       ) && (
@@ -363,8 +346,8 @@ export function LciaResultsTable({ rows, lang }: { rows: LCIAResultTable[]; lang
           })}
         </p>
       )}
-      <Table>
-        <TableHeader>
+      <Table className='max-sm:block max-sm:[&_tbody]:block max-sm:[&_tr]:grid max-sm:[&_tr]:grid-cols-[auto_minmax(0,1fr)]'>
+        <TableHeader className='max-sm:sr-only'>
           <TableRow>
             <TableHead>
               {intl.formatMessage({
@@ -408,18 +391,71 @@ export function LciaResultsTable({ rows, lang }: { rows: LCIAResultTable[]; lang
                 key={`${row.referenceToLCIAMethodDataSet?.['@refObjectId'] ?? row.key}-${idx}`}
                 data-row-key={`${row.referenceToLCIAMethodDataSet?.['@refObjectId'] || row.key}@${row.referenceToLCIAMethodDataSet?.['@version'] || ''}`}
               >
-                <TableCell className='min-w-40 text-xs font-medium whitespace-normal wrap-anywhere'>
-                  {resolveLangText(
-                    row.referenceToLCIAMethodDataSet?.['common:shortDescription'],
-                    lang,
-                  ) || row.key}
+                <TableCell className='min-w-0 text-sm font-medium whitespace-normal wrap-anywhere max-sm:col-span-2 max-sm:pb-0'>
+                  <div className='flex items-start gap-1'>
+                    <span className='min-w-0'>
+                      {resolveLangText(
+                        row.referenceToLCIAMethodDataSet['common:shortDescription'],
+                        lang,
+                      ) || row.key}
+                    </span>
+                    <button
+                      type='button'
+                      className='inline-flex shrink-0 size-7 max-sm:size-9 items-center justify-center align-middle text-muted-foreground hover:text-link focus-visible:ring-2 focus-visible:ring-ring'
+                      aria-label={intl.formatMessage({
+                        id: 'pages.detail.copyId',
+                        defaultMessage: 'Copy ID',
+                      })}
+                      onClick={() =>
+                        void copy(row.referenceToLCIAMethodDataSet['@refObjectId'] || row.key)
+                      }
+                    >
+                      <Copy className='size-3.5' />
+                    </button>
+                  </div>
                 </TableCell>
-                <TableCell className='font-mono text-xs'>
-                  {row.referenceToLCIAMethodDataSet?.['@version'] || '-'}
+                <TableCell className='font-mono text-xs max-sm:col-span-2 max-sm:py-0 text-muted-foreground'>
+                  <span className='sm:hidden'>
+                    {intl.formatMessage({
+                      id: 'pages.table.title.version',
+                      defaultMessage: 'Version',
+                    })}{' '}
+                  </span>
+                  {row.referenceToLCIAMethodDataSet['@version'] || '-'}
                 </TableCell>
-                <TableCell className='text-right font-mono text-xs'>{row.meanAmount}</TableCell>
-                <TableCell className='text-muted-foreground text-xs'>
-                  {resolveLangText(row.referenceQuantityDesc, lang) || '-'}
+                <TableCell className='min-w-0 text-right font-mono text-sm max-sm:text-left max-sm:pr-0'>
+                  {row.meanAmount === null ||
+                  row.meanAmount === undefined ||
+                  String(row.meanAmount).trim() === '' ||
+                  !Number.isFinite(Number(row.meanAmount)) ? (
+                    '—'
+                  ) : (
+                    <button
+                      type='button'
+                      className='inline-flex items-center gap-1 hover:text-link focus-visible:ring-2 focus-visible:ring-ring min-h-8'
+                      onClick={() => void copy(String(row.meanAmount))}
+                      aria-label={intl.formatMessage(
+                        {
+                          id: 'pages.process.lcia.copyAmount',
+                          defaultMessage: 'Copy exact value {value}',
+                        },
+                        { value: String(row.meanAmount) },
+                      )}
+                    >
+                      <span className='sm:hidden whitespace-nowrap'>
+                        <AlignedNumber value={row.meanAmount} />
+                      </span>
+                      <span className='hidden sm:inline'>{row.meanAmount}</span>
+                      <Copy className='size-3.5 shrink-0 text-muted-foreground' />
+                    </button>
+                  )}
+                </TableCell>
+                <TableCell className='text-muted-foreground text-xs whitespace-normal wrap-anywhere max-sm:pl-1 max-sm:self-center'>
+                  {resolveLangText(row.referenceQuantityDesc, lang) ||
+                    intl.formatMessage({
+                      id: 'pages.process.lcia.noUnit',
+                      defaultMessage: 'Unit unavailable',
+                    })}
                 </TableCell>
               </TableRow>
             ))

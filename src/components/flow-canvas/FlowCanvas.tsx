@@ -13,7 +13,7 @@ import {
   type OnNodesChange,
 } from '@xyflow/react';
 import { LayoutGrid, Maximize2, Redo2, Undo2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 
 import { useOptionalThemeMode } from '@/app/providers/ThemeProvider';
@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
 
+const FIT = { padding: { top: 64, right: 16, bottom: 56, left: 16 }, maxZoom: 1 };
 const NODE_TYPES = {
   processNode: ProcessFlowNode,
 };
@@ -74,6 +75,27 @@ function FlowCanvasInner({
   const intl = useIntl();
   const themeMode = useOptionalThemeMode();
   const { fitView } = useReactFlow();
+  const container = useRef<HTMLDivElement>(null);
+  const autoFit = useRef(true);
+  const manualView = () => {
+    autoFit.current = false;
+  };
+
+  useEffect(() => {
+    const canvas = container.current!;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (autoFit.current && canvas.clientWidth && canvas.clientHeight) void fitView(FIT);
+      });
+    });
+    observer.observe(canvas);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [fitView]);
   const undoLabel = intl.formatMessage({ id: 'pages.button.model.undo', defaultMessage: 'Undo' });
   const redoLabel = intl.formatMessage({ id: 'pages.button.model.redo', defaultMessage: 'Redo' });
   const autoLayoutLabel = intl.formatMessage({
@@ -87,6 +109,7 @@ function FlowCanvasInner({
 
   return (
     <div
+      ref={container}
       data-slot='flow-canvas'
       className={cn(
         'border-border bg-background relative h-full min-h-[320px] w-full overflow-hidden rounded-lg border',
@@ -109,12 +132,23 @@ function FlowCanvasInner({
         nodesConnectable={!readOnly}
         elementsSelectable
         fitView
-        fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
+        minZoom={0.02}
+        fitViewOptions={FIT}
+        onMoveStart={(event) => {
+          if (event) manualView();
+        }}
         proOptions={{ hideAttribution: true }}
       >
         <Background bgColor='var(--background)' gap={20} size={1} />
-        <Controls showInteractive={!readOnly} showFitView={false} />
-        {nodes.length > 0 && <MiniMap pannable zoomable style={{ width: 148, height: 96 }} />}
+        <Controls
+          onZoomIn={manualView}
+          onZoomOut={manualView}
+          showInteractive={!readOnly}
+          showFitView={false}
+        />
+        {nodes.length > 0 && (
+          <MiniMap className='max-sm:hidden' pannable zoomable style={{ width: 148, height: 96 }} />
+        )}
 
         <Panel position='top-left'>
           <div className='bg-card/95 border-border flex flex-wrap items-center gap-1 rounded-lg border p-1 shadow-xs backdrop-blur-xs'>
@@ -160,7 +194,10 @@ function FlowCanvasInner({
               <Button
                 variant='ghost'
                 size='icon-sm'
-                onClick={() => void fitView({ padding: 0.15 })}
+                onClick={() => {
+                  autoFit.current = true;
+                  void fitView(FIT);
+                }}
                 aria-label={fitViewLabel}
               >
                 <Maximize2 className='size-4' />

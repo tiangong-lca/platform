@@ -166,7 +166,12 @@ export function DisplayedDatasetsPage() {
         ),
         cell: ({ row }) => {
           const record = row.original;
-          if (record.datasetKind !== 'process') return '—';
+          if (record.datasetKind !== 'process')
+            return (
+              <span className='text-xs text-muted-foreground'>
+                <FormattedMessage id='pages.process.published.na' defaultMessage='Not applicable' />
+              </span>
+            );
           if (climateState.status === 'loading') {
             return <Loader2 className='text-muted-foreground size-4 animate-spin' />;
           }
@@ -190,7 +195,10 @@ export function DisplayedDatasetsPage() {
                   defaultMessage: 'No result for this version in the current publication',
                 })}
               >
-                —
+                <FormattedMessage
+                  id='pages.process.published.unavailable'
+                  defaultMessage='Not published'
+                />
               </span>
             );
           }

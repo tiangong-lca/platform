@@ -74,6 +74,20 @@ test('comparison uses both pages and never relabels a previous result', async ({
   await panel.getByRole('button', { name: '查看结果' }).click();
   const bars = panel.locator('[data-slot=mobile-impact-bars]');
   await expect(bars.locator('li')).toHaveCount(2);
+  const tracks = await bars
+    .locator('li > [aria-hidden=true]')
+    .evaluateAll((elements) => elements.map((track) => track.getBoundingClientRect().width));
+  expect(tracks).toHaveLength(2);
+  expect(tracks[0]).toBeGreaterThan(240);
+  expect(tracks[0]).toEqual(tracks[1]);
+  await expect
+    .poll(() =>
+      panel
+        .locator('[data-slot=table-container]')
+        .last()
+        .evaluate((el) => el.scrollWidth - el.clientWidth),
+    )
+    .toBeLessThanOrEqual(1);
   await expect(bars.getByText(/002 · 01.00.000/)).toBeVisible();
   await expect(bars.getByText(/051 · 01.00.000/)).toBeVisible();
   await expect.poll(() => bars.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
@@ -298,12 +312,17 @@ test('mobile language tools preserve content and leave a full touch target', asy
   const field = page.locator('main [data-slot=multi-lang-field]').first();
   const input = field.locator('textarea');
   await input.fill('水泥');
+  const menu = async (name: RegExp) => {
+    await field.locator('[data-language-options]').click();
+    await page.getByRole('menuitem', { name }).click();
+    await expect(page.getByRole('menu', { includeHidden: true })).toHaveCount(0);
+  };
   const action = (name: string | RegExp) => field.getByRole('button', { name, exact: true });
-  await action(/^en$/i).click();
+  await menu(/^en/i);
   await input.fill('Cement');
-  await action(/^zh$/i).click();
+  await menu(/^zh/i);
   await expect(input).toHaveValue('水泥');
-  await action('添加').click();
+  await menu(/添加/);
   const sizes = await field
     .getByRole('button')
     .evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().height));
@@ -312,10 +331,10 @@ test('mobile language tools preserve content and leave a full touch target', asy
   await expect(input).toHaveCount(3);
   await expect(field.locator('[data-content-language=en] textarea')).toHaveValue('Cement');
   await action('精简视图').click();
-  await action('删除').click();
-  await action(/^zh$/i).click();
+  await menu(/删除/);
+  await menu(/^zh/i);
   await expect(input).toHaveValue('水泥');
-  await action(/^en$/i).click();
+  await menu(/^en/i);
   await expect(input).toHaveValue('Cement');
 });
 

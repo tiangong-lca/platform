@@ -1830,7 +1830,45 @@
         "tests/unit/utils/canonicalIcuMessages.test.ts"
       ],
       "correctionDigest": "15c0a39883dc561a8651acfea2ba19a09f7c6b5b6d2a6d84be362a3d95e5b8a3"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "pages.process.view.processInformation.dataSetValidUntil",
+      "before": "数据集有效期至:",
+      "after": "数据集有效期至",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637",
+        "Remove the trailing ASCII colon to match the adjacent Chinese field labels."
+      ],
+      "affectedClosure": [
+        "pages.process.view.processInformation.dataSetValidUntil",
+        "src/features/datasets/processes/ProcessFormSheet.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
+      ],
+      "correctionDigest": "d5d5362e3f1c63e3f34d3a92f753358bbf54832fdf51f486aa33ef0920cee5ca"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "pages.lifeCycleModel.information.dataSetValidUntil",
+      "before": "数据集有效期至:",
+      "after": "数据集有效期至",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637",
+        "Remove the trailing ASCII colon to match the adjacent Chinese field labels."
+      ],
+      "affectedClosure": [
+        "pages.lifeCycleModel.information.dataSetValidUntil",
+        "src/features/datasets/lifecyclemodels/ModelMetadataSheet.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
+      ],
+      "correctionDigest": "902cd470e7a993b1890a9344c93aa6fe998f91a2ab209fb210bcc58ec365a786"
     }
   ],
-  "correctionLedgerDigest": "6d98f50cae554453c917452fbf97689da4a2e778101cf8ea9c63d617a5b348ce"
+  "correctionLedgerDigest": "e9f973615fa75a3ce0012173a644ec20c53ea07aea1db96d64da9ad18cf903b9"
 }

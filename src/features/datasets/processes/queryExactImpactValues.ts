@@ -16,7 +16,10 @@ import {
 } from '@/pages/Processes/Components/publishedLciaResults';
 
 export class ExactImpactQueryError extends Error {
-  constructor(readonly code: string) {
+  constructor(
+    readonly code: string,
+    readonly missing: string[] = [],
+  ) {
     // The page supplies its existing localized failure message.
     super('');
     this.name = 'ExactImpactQueryError';
@@ -76,6 +79,7 @@ export async function queryExactImpactValues({
     // page of the exact reader to the same publication, package and snapshot.
     const values: Record<string, number> = {};
     let identity: string | undefined;
+    const missing: string[] = [];
     let meta: ReturnType<typeof publishedLciaQueryMeta>;
     for (let offset = 0; offset < processes.length; offset += 100) {
       const batch = processes
@@ -110,7 +114,10 @@ export async function queryExactImpactValues({
         rowCount: data.rowCount,
       });
       for (const row of rows.values()) {
-        if (row.status === 'missing') throw new ExactImpactQueryError('UNPUBLISHED');
+        if (row.status === 'missing') {
+          missing.push(publishedProcessKey(row));
+          continue;
+        }
         // Early v1 packages record "unknown". Keep the selected method's
         // display unit for these, but reject a different declared unit.
         const returned = knownUnit(row.unit);
@@ -118,6 +125,7 @@ export async function queryExactImpactValues({
         values[row.id] = requireValue(row.value);
       }
     }
+    if (missing.length) throw new ExactImpactQueryError('UNPUBLISHED', missing);
     return { values, unit, meta: meta! };
   }
 

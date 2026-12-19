@@ -21,7 +21,8 @@ export async function queryPublishedProfile(processId: string, processVersion: s
     throw new ExactImpactQueryError('PUBLICATION');
   }
   // An exact version absent from the publication returns HTTP 200 and no rows.
-  if (!data.rowCount) throw new ExactImpactQueryError('UNPUBLISHED');
+  if (!data.rowCount)
+    throw new ExactImpactQueryError('UNPUBLISHED', [`${processId}:${processVersion}`]);
 
   // A publication freezes the labels, versions and units it actually contains.
   const rows = data.values.map((value): LCIAResultTable => {

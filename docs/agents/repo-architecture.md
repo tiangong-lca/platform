@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
-lastReviewedNote: 'Platform #1637. Recorded responsive catalog behavior, versioned comparison labels and home page data sources.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Recorded scope-bound selection, signed impact presentation, catalog context and responsive forms.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -82,11 +82,15 @@ The [browser support contract](browser-support-contract.md) owns the rolling eng
 
 `scripts/branding/vite-plugin.mjs` and `scripts/branding/assets.cjs` supply the branded manifest and HTML shells. Formal publication binds each brand's exact entry to the qualified commit in `build.yml`. The existing web routing, OAuth bridge, noindex and release proof requirements remain in force. Electron packaging and the national carbon dashboard are outside the initial SPA delivery.
 
-On phones the logo retains the full application name as its accessible label. The catalog omits the row index and shows the version and available location below the name. The name opens the exact revision, and the row menu retains the same edit restrictions as the desktop toolbar. Search, filters, column preferences and horizontal table scrolling remain independent.
+On phones the logo retains the full application name as its accessible label. The catalog omits the row index and shows the version and available location below the name. The name opens the exact revision, and the row menu retains the same edit restrictions as the desktop toolbar. Optional columns collapse as the container shrinks without changing stored preferences. Elementary Flow names include classification context and the full identifier where the same name, version and category collide. The Flow picker offers the same context to assistive technology.
 
-The TianGong welcome page links to open processes and new models. Ranked team totals come from `qry_team_list.total_count`. Failed requests and inconsistent counts have an unavailable state. The four undated reference figures are collapsed by default. ATLAS keeps its workspace actions and one guide entry.
+The TianGong welcome page links to open processes and new models. Ranked team totals come from `qry_team_list.total_count`. Failed requests and inconsistent counts have an unavailable state. The four undated reference figures are collapsed by default. ATLAS offers workspace navigation, open processes, new models and one guide entry.
 
-Process comparison uses the query total and the cross-page selection separately. Results pair the name and version with a short ID for collisions, expanding a colliding suffix to the full ID. Ranking and the original signed values are shared by the desktop chart, narrow layout and result table.
+Process comparison tracks the query total separately from selected ID and version pairs. Search, language, classification and page changes retain the selection until the user clears it or changes data scope. A partial publication identifies missing versions and lets the user remove just those entries. Results pair the name and version with a short ID for collisions, expanding a colliding suffix to the full ID. Ranking and the original signed values are shared by the desktop chart, narrow layout and result table.
+
+LCIA summaries count finite nonzero values at source precision. A profile with multiple impact categories presents counts and individual results. Comparisons use a common absolute scale within a single impact category. Grouping uses the original location and classification codes across pages and UI languages. Group bars represent summed absolute contributions and display that total alongside the signed net result. Missing metadata remains explicit. Users can copy the original amount even when the display uses scientific notation.
+
+Full-page dataset forms scroll between the header and the action bar. Compact content language controls group switching, adding and removing translations in a menu. The full editor retains individual language fields. Model canvases fit on resize until a user changes the view manually. Explicit fit restores automatic framing.
 
 ## Runtime Model
 

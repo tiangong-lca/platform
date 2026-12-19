@@ -732,8 +732,8 @@ export interface RechartsSankeyData {
 }
 
 function toImpactDirection(value: number): 'positive' | 'negative' | 'neutral' {
-  if (value > VALUE_EPSILON) return 'positive';
-  if (value < -VALUE_EPSILON) return 'negative';
+  if (value > 0) return 'positive';
+  if (value < 0) return 'negative';
   return 'neutral';
 }
 
@@ -775,10 +775,10 @@ export function buildLcaProfileModel(
   const maxAbsoluteValue = baseItems[0]?.absoluteValue ?? 0;
   const items = baseItems.map((item) => ({
     ...item,
-    normalizedValue: maxAbsoluteValue > VALUE_EPSILON ? item.absoluteValue / maxAbsoluteValue : 0,
+    normalizedValue: maxAbsoluteValue > 0 ? item.absoluteValue / maxAbsoluteValue : 0,
   }));
 
-  const nonZeroItems = items.filter((item) => item.absoluteValue > VALUE_EPSILON);
+  const nonZeroItems = items.filter((item) => item.absoluteValue > 0);
 
   return {
     items,
@@ -843,12 +843,12 @@ export function buildLcaImpactCompareModel(
 
   let runningShare = 0;
   const items = baseItems.map((item, index) => {
-    const share = totalAbsoluteValue > VALUE_EPSILON ? item.absoluteValue / totalAbsoluteValue : 0;
+    const share = totalAbsoluteValue > 0 ? item.absoluteValue / totalAbsoluteValue : 0;
     runningShare += share;
     return {
       ...item,
       rank: index + 1,
-      normalizedValue: maxAbsoluteValue > VALUE_EPSILON ? item.absoluteValue / maxAbsoluteValue : 0,
+      normalizedValue: maxAbsoluteValue > 0 ? item.absoluteValue / maxAbsoluteValue : 0,
       share,
       cumulativeShare: Math.min(1, runningShare),
     };

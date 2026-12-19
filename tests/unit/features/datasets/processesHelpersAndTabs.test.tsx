@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import {
   LcaCalculationEvidenceBanner,
+  LciaResultsTable,
   LcaProfileSummaryCard,
   ProcessLciaResultsTab,
 } from '@/features/datasets/processes/ProcessLciaResultsTab';
@@ -170,6 +171,17 @@ const sampleLciaRow = (
 });
 
 describe('processOptions pure models', () => {
+  it('counts finite nonzero values independently of any display or solver tolerance', () => {
+    const rows = [0, -0, 4.683e-14, -7.5667e-14, 1e-12, -1e-12, '', 'unknown'].map((v, i) =>
+      sampleLciaRow(String(i), 'impact', v),
+    );
+    const result = buildLcaProfileModel(rows, 'en');
+    expect(result.nonZeroCount).toBe(4);
+    expect(result.topPositiveItem?.value).toBe(1e-12);
+    expect(result.topNegativeItem?.value).toBe(-1e-12);
+    expect(result.topItems[0].normalizedValue).toBe(1);
+  });
+
   it('builds LCIA profile model across positive, negative, neutral, tie-break, and empty rows', () => {
     const empty = buildLcaProfileModel([], 'en');
     expect(empty.totalCount).toBe(0);
@@ -944,6 +956,31 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
     expect(screen.getByText(/No LCIA results available/i)).toBeInTheDocument();
   });
 
+  it('copies the unrounded measurement and the exact method identifier and handles missing numbers', async () => {
+    const user = userEvent.setup();
+    const write = vi.spyOn(navigator.clipboard, 'writeText');
+    const raw = '-7.566725768241495e-14';
+    const missing = sampleLciaRow('fallback', 'No measurement', '');
+    missing.referenceToLCIAMethodDataSet['@refObjectId'] = '';
+    const rows = [
+      sampleLciaRow('exact-id', 'Climate', raw),
+      missing,
+      sampleLciaRow('other', 'Invalid', 'NaN'),
+    ];
+    wrap(<LciaResultsTable rows={rows} lang='en' />);
+    expect(screen.getAllByRole('button', { name: /Copy exact value/ })).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: /Copy exact value/ }));
+    expect(write).toHaveBeenCalledWith(raw);
+    const copies = screen.getAllByRole('button', { name: /Copy ID/i });
+    await user.click(copies[0]);
+    expect(write).toHaveBeenLastCalledWith('exact-id');
+    expect(mocks.toastSuccess).toHaveBeenCalled();
+    write.mockRejectedValueOnce(new Error('Denied'));
+    await user.click(copies[1]);
+    expect(write).toHaveBeenLastCalledWith('fallback');
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
+    write.mockRestore();
+  });
   it('renders profile summary card and refreshes published & solver LCIA results', async () => {
     const user = userEvent.setup();
     const onRecalc = vi.fn().mockResolvedValue(undefined);

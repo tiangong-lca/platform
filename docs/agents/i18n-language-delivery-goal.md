@@ -56,9 +56,9 @@ checkPaths:
   - .github/workflows/i18n-semantic-e2e.yml
   - .github/workflows/build.yml
   - package.json
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
-lastReviewedNote: 'Platform #1637: reviewed four-locale (zh-CN, en-US, de-DE, fr-FR) delivery under AppIntlProvider + import.meta.glob, route-view-coverage.json targeting src/app/router.tsx (58 routes / 61 assertions with NationalCarbonDashboard deferred), strict i18n:audit / i18n:locale:all:check closure, and Chromium Playwright proof.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Reviewed four active catalogs, Chinese correction records, language authoring controls and generated evidence. Locale activation rules are unchanged.'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md

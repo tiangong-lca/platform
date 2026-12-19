@@ -97,14 +97,24 @@ test('all seven catalog tables fill the viewport and retain controls across scre
       );
       const headers = await root.locator('thead th').allTextContents();
       const mobile = size.width < 768;
-      expect(headers.slice(0, mobile ? 5 : 6)).toEqual([
-        ...(mobile ? [] : ['序号']),
-        '名称',
-        '地理位置',
-        '参考年份',
-        '数据集类型',
-        '版本',
-      ]);
+      const base = ['序号', '名称', '地理位置', '参考年份', '数据集类型', '版本'];
+      if (mobile) {
+        expect(headers).toEqual(['名称', '操作']);
+        const first = root.locator('tbody tr[data-row-key]').first();
+        await expect(first.locator('button').first()).toContainText('01.00.000');
+      } else if (size.width === 1920) {
+        expect(headers.slice(0, base.length)).toEqual(base);
+      } else {
+        expect(headers).toContain('名称');
+        expect(headers).toContain('版本');
+        expect(headers.filter((h) => base.includes(h))).toEqual(
+          base.filter((h) => headers.includes(h)),
+        );
+      }
+      const tableBody = root.locator('[data-slot="table-container"]');
+      await expect
+        .poll(() => tableBody.evaluate((el) => el.scrollWidth - el.clientWidth))
+        .toBeLessThanOrEqual(1);
       expect(headers).not.toContain('分类');
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
@@ -647,7 +657,7 @@ test('all analysis modes keep compact controls and metadata across desktop and n
         exact: true,
       })
       .click();
-    for (const width of [1920, 1366, 390]) {
+    for (const width of [1920, 1366, 1280, 1152, 1024, 390]) {
       await page.setViewportSize({ width, height: 1080 });
       const table = page.locator('main table').first();
       const toolbarSelector = '[data-slot=analysis-toolbar]';
@@ -663,7 +673,14 @@ test('all analysis modes keep compact controls and metadata across desktop and n
         '数据集类型',
         '版本',
       ]);
-      if (width === 390) {
+      const nameContent = table
+        .locator('tbody tr')
+        .first()
+        .locator('td')
+        .nth(2)
+        .locator('[data-slot=truncated-cell]');
+      await expect.poll(() => nameContent.evaluate((el) => el.clientWidth)).toBeGreaterThan(200);
+      if (width < 1280) {
         const name = table.locator('tbody tr').first().locator('td').nth(2);
         const version = name.getByText('01.00.000', { exact: true });
         await expect(version).toBeVisible();
@@ -758,6 +775,9 @@ test('metadata stays compact while names and contextual search receive the extra
     await expect(tip).toContainText(LONG_PROCESS_NAME);
     await page.mouse.move(4, 4, { steps: 8 });
     await expect(tip).toHaveCount(0);
+    // Restore the optional columns before exercising their ellipsis and tooltip.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(row.locator('td')).toHaveCount(8);
     for (const index of [4, 6]) {
       const cell = row.locator('td').nth(index).locator('[data-slot=truncated-cell]');
       const clipped = await cell.evaluate((el) => el.scrollWidth > el.clientWidth + 1);

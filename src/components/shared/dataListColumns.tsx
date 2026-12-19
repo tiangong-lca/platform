@@ -98,7 +98,9 @@ function readRowField(row: unknown, aliases: readonly string[]): string | number
   return undefined;
 }
 
-export interface NormalizeDataListColumnsOptions {
+export interface NormalizeDataListColumnsOptions<TData = unknown> {
+  context?: (item: TData) => string;
+  omitEmptyFlowColumns?: boolean;
   page?: number;
   pageSize?: number;
   defaultDataType?: ReactNode;
@@ -111,12 +113,19 @@ export interface NormalizeDataListColumnsOptions {
  */
 export function normalizeDataListColumns<TData>(
   columns: readonly ColumnDef<TData, unknown>[],
-  options: NormalizeDataListColumnsOptions = {},
+  options: NormalizeDataListColumnsOptions<TData> = {},
 ): ColumnDef<TData, unknown>[] {
   const { page = 1, pageSize = 20, defaultDataType } = options;
   const remaining = columns.filter((column) => getDataListColumnId(column) !== 'classification');
 
-  const orderedBase: ColumnDef<TData, unknown>[] = BASE_COLUMN_SPECS.map((spec) => {
+  const specs = options.omitEmptyFlowColumns
+    ? BASE_COLUMN_SPECS.filter(({ field }) => field !== 'location' && field !== 'referenceYear')
+    : BASE_COLUMN_SPECS;
+  if (options.omitEmptyFlowColumns) {
+    const index = remaining.findIndex((col) => getDataListColumnId(col) === 'locationOfSupply');
+    if (index >= 0) remaining.splice(index, 1);
+  }
+  const orderedBase: ColumnDef<TData, unknown>[] = specs.map((spec) => {
     const matchIndex = remaining.findIndex((column) =>
       spec.aliases.includes(getDataListColumnId(column)),
     );
@@ -154,13 +163,25 @@ export function normalizeDataListColumns<TData>(
         } satisfies DataTableColumnMeta,
         cell:
           existing?.cell ??
-          (({ row }) => (
-            <TruncatedCell
-              text={String(readRowField(row.original, spec.aliases) ?? '')}
-              fallback='-'
-              className='text-sm font-medium'
-            />
-          )),
+          (({ row }) => {
+            const caption = options.context?.(row.original);
+            return (
+              <>
+                <TruncatedCell
+                  text={String(readRowField(row.original, spec.aliases) ?? '')}
+                  description={String(readRowField(row.original, ['synonyms']) ?? '')}
+                  fallback='-'
+                  lines={caption ? 2 : 1}
+                  className='text-sm font-medium'
+                />
+                {caption && (
+                  <span className='text-muted-foreground mt-0.5 block text-xs whitespace-normal wrap-anywhere'>
+                    {caption}
+                  </span>
+                )}
+              </>
+            );
+          }),
       };
     }
 

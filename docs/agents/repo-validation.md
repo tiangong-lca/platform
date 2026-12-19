@@ -51,9 +51,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
-lastReviewedNote: 'Platform #1637. Documented the explicit zero round trip, mobile actions and comparison regression cases.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Updated the closed browser test command and the coverage of narrow layouts, focus and versioned inputs.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -296,10 +296,12 @@ Classification full-name changes require real Cascader/Tooltip component proof f
 `playwright.dataset-lists.config.ts` selects the separate `tests/e2e/dataset-lists/**` Chromium suite against a loopback qualification frontend with synthetic requests intercepted at the reserved `semantic-harness.invalid` backend origin. With that frontend already running, use:
 
 ```bash
-E2E_QUALIFICATION=true E2E_EXTERNAL_SERVER=true E2E_BASE_URL=http://127.0.0.1:8000 pnpm exec playwright test --config playwright.dataset-lists.config.ts --project chromium
+E2E_QUALIFICATION=true E2E_ALLOW_PRODUCTION_DATA=false E2E_EXTERNAL_SERVER=true E2E_BASE_URL=http://127.0.0.1:8000 pnpm exec playwright test --config playwright.dataset-lists.config.ts --project chromium
 ```
 
 The configured suite exercises all seven Open Data catalogs, desktop/narrow layouts, six-column order, default paging, internal body scrolling, toolbar containment, combined classification/full-text/reference query bodies, mixed display filters, AllVersions/fullscreen/zoom geometry and nested Flow selectors. Its screenshots and run output live under ignored `.local/dataset-list-unification/`; fixture credentials and synthetic records never reach a live backend. It is focused frontend/layout evidence, not deployed filter/ACL proof, canonical semantic localization evidence, authenticated production persistence proof or release qualification. Record actual commands and results in the delivery Issue/PR; this guide does not claim those checks have run. Existing full-gate and production-authorization boundaries remain unchanged.
+
+For responsive SPA checks, keep the exact process and version selected when filtering or paging. Verify missing rows separately from zero, equal bar tracks with long units and readable scientific exponents. At phone widths, verify name, version and actions together. Traverse the authoring form in both directions, including the language menu, and verify the focused input lies above the save bar. A reduced viewport cannot establish physical keyboard behavior.
 
 For Review or All Teams presentation changes, select `management-layout.spec.ts` in that suite. Its closed fixtures cover administrator and reviewer queues, the member workload drawer, system team management and the join-team modal at 1440, 1024 and 390 px, plus the modal at 844 × 390. Check usable search width, contained filters/actions, no repeated list title, internal table scrolling, submitted-search/filter arguments, Root/Reference selection and expansion, and the workload drawer's no-search contract. Team ordering uses an actual pointer drag followed by synthetic rank-save payload and readback assertions. Pair browser geometry with the existing Review, AllTeams and ManageSystem unit/integration suites for permissions, query failures and review actions. Open the avatar-owned modal through its real entry point at each viewport, because ProLayout remounts that owner when switching desktop/mobile navigation.
 

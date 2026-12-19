@@ -1,4 +1,7 @@
 export default {
+  'pages.search.compactKeywords': 'Name oder Stichwort',
+  'pages.lang.empty': 'Leer',
+  'pages.lang.options': 'Sprachoptionen für {label}, {language}',
   'pages.table.collectionActions': 'Datenaktionen',
   'pages.table.resetFilters': 'Filter löschen',
   'pages.table.refine': 'Filter',
@@ -15,7 +18,7 @@ export default {
   'pages.table.fullscreen': 'Vollbild',
   'pages.table.fullscreenFailed': 'Der Vollbildmodus ist in diesem Browser nicht verfügbar.',
   'pages.table.displayOptions': 'Tabelleneinstellungen',
-  'pages.table.widthHint': 'Spalten auswählen und Breite anpassen. Der Name füllt den übrigen Platz aus.',
+  'pages.table.widthHint': 'Wählen Sie Spalten und Breiten. Auf schmalen Bildschirmen haben Namen, Versionen und angepasste Spalten Vorrang.',
   'pages.table.columnWidth': 'Spaltenbreite',
   'pages.validationIssues.navigation.sectionOnly': 'Der Abschnitt ist geöffnet. Folgen Sie dem Pfad im Prüfbericht zum betreffenden Feld.',
   'pages.form.loadFailed': 'Der Datensatz konnte nicht geladen werden. Versuchen Sie es erneut, bevor Sie ihn bearbeiten oder speichern.',

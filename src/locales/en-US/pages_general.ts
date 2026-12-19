@@ -1,4 +1,7 @@
 export default {
+  'pages.search.compactKeywords': 'Search keywords',
+  'pages.lang.empty': 'Empty',
+  'pages.lang.options': 'Language options for {label}, {language}',
   'pages.table.collectionActions': 'Dataset actions',
   'pages.table.resetFilters': 'Clear filters',
   'pages.table.refine': 'Filters',
@@ -15,7 +18,7 @@ export default {
   'pages.table.fullscreen': 'Fullscreen',
   'pages.table.fullscreenFailed': 'Fullscreen is unavailable in this browser.',
   'pages.table.displayOptions': 'Table settings',
-  'pages.table.widthHint': 'Choose columns and adjust their width. The name fills the remaining space.',
+  'pages.table.widthHint': 'Choose columns and widths. On smaller screens, names, versions and resized columns take priority.',
   'pages.table.columnWidth': 'Column width',
   'pages.validationIssues.navigation.sectionOnly': 'The section is open. Locate the field using the path shown in the validation report.',
   'pages.form.loadFailed': 'Unable to load this dataset. Retry before editing or saving.',

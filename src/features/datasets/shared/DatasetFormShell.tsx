@@ -151,7 +151,7 @@ export function DatasetFormShell({
   };
 
   const footerBar = (
-    <div className='border-border bg-background/95 flex flex-wrap items-center justify-between gap-2 border-t px-6 py-3 backdrop-blur-xs'>
+    <div className='border-border bg-background flex flex-wrap items-center justify-between gap-2 border-t px-6 py-3'>
       <div className='flex flex-wrap items-center gap-2'>
         {dirty && (
           <Badge variant='secondary' className='gap-1.5 text-xs'>
@@ -349,9 +349,9 @@ export function DatasetFormShell({
       <>
         <div
           data-slot='dataset-form-page'
-          className='-mx-4 -my-4 flex min-h-[calc(100vh-3.5rem)] flex-col sm:-mx-5 lg:-mx-6'
+          className='-mx-4 -my-4 flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col sm:-mx-5 lg:-mx-6'
         >
-          <div className='border-border bg-background/95 sticky top-14 z-30 flex items-center justify-between gap-3 border-b px-4 py-3 sm:flex-wrap sm:px-6 backdrop-blur-xs'>
+          <div className='border-border bg-background shrink-0 flex items-center justify-between gap-3 border-b px-4 py-3 sm:flex-wrap sm:px-6'>
             <div className='flex min-w-0 items-center gap-3 max-sm:flex-1'>
               <Button
                 variant='ghost'
@@ -374,13 +374,13 @@ export function DatasetFormShell({
             {headerActions && <div className='flex items-center gap-2'>{headerActions}</div>}
           </div>
 
-          <div className='flex flex-1 flex-col lg:flex-row'>
+          <div className='flex min-h-0 flex-1 flex-col xl:flex-row'>
             <nav
               aria-label={intl.formatMessage({
                 id: 'pages.form.sectionNavigation',
                 defaultMessage: 'Form sections',
               })}
-              className='border-border bg-muted/20 flex shrink-0 gap-1 overflow-x-auto scroll-px-4 border-b px-4 py-2 max-lg:mask-r-from-[calc(100%-1rem)] max-lg:pr-7 lg:w-60 lg:flex-col lg:overflow-visible lg:border-r lg:border-b-0 lg:p-4'
+              className='border-border bg-muted/20 flex shrink-0 gap-1 overflow-x-auto scroll-px-4 border-b px-4 py-2 max-xl:mask-r-from-[calc(100%-1rem)] max-xl:pr-7 xl:w-56 xl:flex-col xl:overflow-y-auto xl:border-r xl:border-b-0 xl:p-4'
             >
               {tabs.map((tab) => {
                 const isActive = tab.id === activeTab;
@@ -391,9 +391,9 @@ export function DatasetFormShell({
                     onClick={() => onTabChange(tab.id)}
                     aria-current={isActive ? 'step' : undefined}
                     className={cn(
-                      'flex shrink-0 items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm leading-snug whitespace-nowrap transition-colors lg:whitespace-normal',
+                      'flex shrink-0 items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm leading-snug whitespace-nowrap transition-colors xl:whitespace-normal',
                       isActive
-                        ? 'bg-primary-subtle text-primary font-medium'
+                        ? 'bg-primary-subtle text-link font-medium'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     )}
                   >
@@ -415,7 +415,11 @@ export function DatasetFormShell({
               })}
             </nav>
 
-            <div className='min-w-0 flex-1 px-6 py-5'>
+            <div
+              key={activeSpec?.id}
+              data-slot='dataset-form-scroll'
+              className='min-h-0 min-w-0 flex-1 overflow-y-auto scroll-py-3 px-4 py-5 sm:px-6'
+            >
               <div className='mx-auto max-w-5xl'>
                 {loading ? (
                   bodySkeleton
@@ -428,7 +432,7 @@ export function DatasetFormShell({
             </div>
           </div>
 
-          <div className='sticky bottom-0 z-20'>{footerBar}</div>
+          <div className='shrink-0'>{footerBar}</div>
         </div>
         {discardDialog}
         {recoveryDialog}

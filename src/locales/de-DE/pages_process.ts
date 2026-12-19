@@ -1,4 +1,13 @@
 export default {
+  'pages.process.lca.compare.zero': 'Alle ausgewählten Prozesse haben den Wert null.',
+  'pages.process.published.na': 'Nicht zutreffend',
+  'pages.process.published.unavailable': 'Nicht veröffentlicht',
+  'pages.process.lca.removeMissing': 'Nicht verfügbare Auswahl entfernen',
+  'pages.process.lcia.noUnit': 'Einheit fehlt',
+  'pages.process.lcia.copyAmount': 'Exakten Wert {value} kopieren',
+  'pages.process.view.lciaresults.profile.independent': 'Die Bezugsgrößen unterscheiden sich. Vergleichen Sie Prozesse innerhalb einer Wirkungskategorie.',
+  'pages.process.view.lciaresults.profile.incomplete': 'Einige Methodenversionen oder Einheiten fehlen. Prüfen Sie die Einzelwerte vor dem Vergleich.',
+  'pages.process.lca.page.compare.offPage': '{count} auf anderen Seiten oder ausgefiltert',
   'pages.process.lca.analysis.error.unpublishedSelection': 'Für mindestens eine ausgewählte Version fehlen Ergebnisse in der aktuellen Veröffentlichung. Ändern Sie die Auswahl und versuchen Sie es erneut.',
   'pages.process.lca.analysis.error.snapshotFailed': 'Der Berechnungsstand konnte nicht erstellt werden. Prüfen Sie vor einem neuen Versuch die Details im Aufgabencenter.',
   'pages.process.lca.analysis.error.solveQueued': 'Die Berechnung ist in der Warteschlange. Prüfen Sie den Fortschritt im Aufgabencenter und starten Sie die Analyse nach Abschluss erneut.',

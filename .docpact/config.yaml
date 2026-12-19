@@ -1,8 +1,8 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-17"
-lastReviewedCommit: "044b746db0bdf4cf44898b6f0da2885b277ae43c"
-lastReviewedNote: "Platform #1637. Rechecked the SPA component, locale, test and validation routes. Ownership and rule triggers remain unchanged."
+lastReviewedAt: "2026-12-20"
+lastReviewedCommit: "db4aa10481869e4c5ea0137cb6eae947138738c5"
+lastReviewedNote: "Platform #1637. Checked SPA routes for shared controls, analysis, locale assets and regression tests. Rule ownership is unchanged."
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

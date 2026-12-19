@@ -1,4 +1,7 @@
 export default {
+  'pages.search.compactKeywords': '名称或关键词',
+  'pages.lang.empty': '未填写',
+  'pages.lang.options': '{label}的语言选项，当前为 {language}',
   'pages.table.collectionActions': '数据操作',
   'pages.table.resetFilters': '清除筛选',
   'pages.table.refine': '筛选',
@@ -15,7 +18,7 @@ export default {
   'pages.table.fullscreen': '全屏',
   'pages.table.fullscreenFailed': '当前浏览器无法使用全屏模式。',
   'pages.table.displayOptions': '表格设置',
-  'pages.table.widthHint': '选择要显示的列并调整宽度。名称列自动填满剩余空间。',
+  'pages.table.widthHint': '勾选要保留的列。空间不足时，优先显示名称、版本和已调宽的列。',
   'pages.table.columnWidth': '列宽',
   'pages.validationIssues.navigation.sectionOnly': '已打开对应分区，请根据校验报告中的路径找到该字段。',
   'pages.form.loadFailed': '数据集加载失败。请重试，加载成功后方可编辑或保存。',

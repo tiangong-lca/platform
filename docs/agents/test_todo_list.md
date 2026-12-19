@@ -43,9 +43,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
-lastReviewedNote: 'Platform #1637. Added browser cases in the dataset suite for zero results, filters, language controls and model cancellation. The coverage policy is unchanged.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Checked covered catalog, form, comparison and canvas cases. Physical mobile keyboard behavior still needs a device check.'
 ---
 
 # Testing Execution State

@@ -63,3 +63,27 @@ it('persists only layout preferences and recovers from malformed storage', async
   mount();
   expect(screen.getByRole('status')).toHaveTextContent('locationOfSupply');
 });
+
+it('retains identity and actions ahead of optional columns at intermediate widths', () => {
+  const columns = ['index', 'name', 'referenceYear', 'locationOfSupply', 'version', 'actions'].map(
+    (id) => ({ id, meta: { widthRem: 8 } }),
+  );
+  const prefs = { compact: false, hidden: [], widths: {} };
+  expect(adjustCatalogColumns(columns, prefs, 32).map((col) => col.id)).toEqual([
+    'name',
+    'locationOfSupply',
+    'version',
+    'actions',
+  ]);
+  expect(adjustCatalogColumns(columns, prefs, 24).map((col) => col.id)).toEqual([
+    'name',
+    'version',
+    'actions',
+  ]);
+  expect(
+    adjustCatalogColumns(columns, { ...prefs, widths: { referenceYear: 10 } }, 34).map(
+      (col) => col.id,
+    ),
+  ).toEqual(['name', 'referenceYear', 'version', 'actions']);
+  expect(adjustCatalogColumns(columns, prefs, 48)).toHaveLength(6);
+});

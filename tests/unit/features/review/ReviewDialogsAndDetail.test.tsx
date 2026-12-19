@@ -1026,10 +1026,13 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
     expect(
       screen.getAllByText(/Complete and publish your reviewer profile/i).length,
     ).toBeGreaterThan(0);
-    // Add shortName and name entries via MultiLangField Add buttons
-    const addButtons = screen.getAllByRole('button', { name: /Add/i });
-    await user.click(addButtons[0]);
-    await user.click(addButtons[1]);
+    // Add the missing translations using the field-specific menus.
+    for (const menu of screen
+      .getAllByRole('button', { name: /Language options for/ })
+      .slice(0, 2)) {
+      await user.click(menu);
+      await user.click(screen.getByRole('menuitem', { name: /Add/i }));
+    }
     await user.click(screen.getByRole('button', { name: /Validate and publish/i }));
     const pubDialog = await screen.findByRole('dialog');
     await user.click(within(pubDialog).getByRole('button', { name: 'Cancel' }));

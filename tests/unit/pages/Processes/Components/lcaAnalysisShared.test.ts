@@ -111,11 +111,15 @@ describe('lcaAnalysisShared', () => {
     expect(normalizeNumber('3.5')).toBe(3.5);
     expect(normalizeNumber('NaN')).toBe(0);
     expect(normalizeNumber(undefined)).toBe(0);
+    expect(formatPercent(0.00000001)).toBe('<0.1%');
+    expect(formatPercent(0)).toBe('0.0%');
     expect(formatPercent(0.125)).toBe('12.5%');
     expect(formatSourceLabel('all_unit')).toBe('all unit');
     expect(toProgressPercent(Number.NaN)).toBe(0);
     expect(toProgressPercent(0)).toBe(0);
-    expect(toProgressPercent(0.004)).toBe(1);
+    expect(toProgressPercent(0.004)).toBe(0.4);
+    expect(toProgressPercent(1e-14)).toBe(1e-12);
+    expect(toProgressPercent(1.1)).toBe(100);
     expect(toProgressStatus('negative')).toBe('exception');
     expect(toProgressStatus('positive')).toBe('normal');
   });

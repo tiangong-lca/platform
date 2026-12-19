@@ -45,9 +45,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
-lastReviewedNote: 'Platform #1637. The responsive UI tests use existing suites. Local verification does not publish a ref or replace a checked push.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Reviewed local source coverage and browser checks for both brands. No change to gate requirements or release evidence.'
 ---
 
 # Pre-Push Gate Policy

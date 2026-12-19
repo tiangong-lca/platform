@@ -4,16 +4,7 @@ import { useIntl } from 'react-intl';
 import { toast } from 'sonner';
 import { formatLocaleDateTime } from '@/utils/localeFormatting';
 import { useNavigate } from 'react-router';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Sankey,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { ResponsiveContainer, Sankey, Tooltip } from 'recharts';
 
 import AlignedNumber from '@/components/AlignedNumber';
 import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
@@ -63,6 +54,7 @@ import {
   getLcaMethodMetaMap,
   LCA_SCOPE,
   loadImpactOptions,
+  toProgressPercent,
   toLcaRequestImpactId,
   type ImpactOption,
   type LcaAnalysisDataScope,
@@ -104,64 +96,111 @@ import {
 import {
   buildLcaImpactCompareModel,
   buildProcessVersionLabel,
-  buildLcaProfileModel,
   toRechartsSankeyData,
   type LcaImpactCompareModel,
 } from './processOptions';
 
 import { ExactImpactQueryError, queryExactImpactValues } from './queryExactImpactValues';
 
+const RESULT_TABLE_CLASS =
+  'max-sm:block max-sm:[&_tbody]:block max-sm:[&_tr]:grid max-sm:[&_tr]:grid-cols-[auto_minmax(0,1fr)] max-sm:[&_tr]:py-2 max-sm:[&_td:nth-child(2)]:whitespace-normal max-sm:[&_td:nth-child(2)]:wrap-anywhere';
+const RESULT_VALUE_CLASS =
+  'text-right font-mono text-xs max-sm:col-span-2 max-sm:flex max-sm:justify-between max-sm:gap-2 max-sm:py-1 max-sm:before:content-[attr(data-label)] max-sm:before:font-sans max-sm:before:text-muted-foreground';
 const POSITIVE_BAR_COLOR = 'var(--primary)';
 const NEGATIVE_BAR_COLOR = 'var(--destructive)';
-
-function truncateLabel(text: string, maxLen = 28): string {
-  return text.length > maxLen ? `${text.slice(0, maxLen - 1)}…` : text;
-}
 
 function HorizontalImpactBarChart({
   data,
   unit,
+  kind,
+  groupedLabels,
 }: {
-  data: Array<{ name: string; value: number; direction: 'positive' | 'negative' | 'neutral' }>;
+  data: Array<{ key: string; name: string; value: number; magnitude: number }>;
   unit?: string;
+  kind: 'compare' | 'grouped' | 'path';
+  groupedLabels?: { netValue: string; absoluteValue: string };
 }) {
-  const chartData = data.map((item) => ({
-    ...item,
-    shortName: truncateLabel(item.name),
-    fill: item.direction === 'negative' ? NEGATIVE_BAR_COLOR : POSITIVE_BAR_COLOR,
-  }));
-  const height = Math.max(144, chartData.length * 40 + 40);
-
+  const max = data.reduce((largest, item) => Math.max(largest, item.magnitude), 0);
   return (
-    <div style={{ width: '100%', height }} data-testid='recharts-bar-chart'>
-      <ResponsiveContainer width='100%' height='100%'>
-        <BarChart
-          data={chartData}
-          layout='vertical'
-          margin={{ top: 8, right: 24, bottom: 8, left: 16 }}
-        >
-          <CartesianGrid strokeDasharray='3 3' opacity={0.35} />
-          <XAxis type='number' tick={{ fontSize: 11 }} />
-          <YAxis type='category' dataKey='shortName' width={160} tick={{ fontSize: 11 }} />
-          <Tooltip
-            formatter={(val: unknown) => [[String(val ?? 0), unit].filter(Boolean).join(' '), '']}
-          />
-          <Bar dataKey='value' maxBarSize={26} fill={POSITIVE_BAR_COLOR} radius={[2, 2, 2, 2]} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+    <ol data-slot='mobile-impact-bars' data-testid={`${kind}-impact-bars`} className='space-y-4'>
+      {data.map((item, index) => (
+        <li key={item.key} className='space-y-2 text-sm'>
+          <div className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'>
+            <span className='min-w-0 wrap-anywhere font-medium'>
+              #{index + 1}　{item.name}
+            </span>
+            <div className='flex flex-wrap gap-x-4 gap-y-1 tabular-nums wrap-anywhere'>
+              {groupedLabels && (
+                <span title={String(item.magnitude)}>
+                  {groupedLabels.absoluteValue} <AlignedNumber value={item.magnitude} /> {unit}
+                </span>
+              )}
+              <span title={String(item.value)}>
+                {groupedLabels && groupedLabels.netValue + ' '}
+                <span className='font-mono'>
+                  <AlignedNumber value={item.value} /> {unit}
+                </span>
+              </span>
+            </div>
+          </div>
+          <span aria-hidden='true' className='bg-muted block h-2 overflow-hidden rounded-sm'>
+            <span
+              className='block h-full'
+              style={{
+                width: `${toProgressPercent(max ? item.magnitude / max : 0)}%`,
+                backgroundColor:
+                  item.value < 0
+                    ? NEGATIVE_BAR_COLOR
+                    : item.value > 0
+                      ? POSITIVE_BAR_COLOR
+                      : 'var(--muted-foreground)',
+              }}
+            />
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
 export function ProcessAnalysisPage() {
   const intl = useIntl();
+  const resultLabels = {
+    value: intl.formatMessage({
+      id: 'pages.process.lca.analysis.table.value',
+      defaultMessage: 'Impact value',
+    }),
+    share: intl.formatMessage({
+      id: 'pages.process.lca.analysis.table.share',
+      defaultMessage: 'Absolute share',
+    }),
+    cumulativeShare: intl.formatMessage({
+      id: 'pages.process.lca.analysis.table.cumulativeShare',
+      defaultMessage: 'Cumulative share',
+    }),
+    processCount: intl.formatMessage({
+      id: 'pages.process.lca.page.grouped.table.processCount',
+      defaultMessage: 'Processes',
+    }),
+    netValue: intl.formatMessage({
+      id: 'pages.process.lca.page.grouped.table.netValue',
+      defaultMessage: 'Net impact value',
+    }),
+    absoluteValue: intl.formatMessage({
+      id: 'pages.process.lca.page.grouped.table.absoluteValue',
+      defaultMessage: 'Absolute magnitude',
+    }),
+  };
   function formatError(error: unknown, fallback: string) {
     if (error instanceof ExactImpactQueryError && error.code === 'UNPUBLISHED') {
-      return intl.formatMessage({
-        id: 'pages.process.lca.analysis.error.unpublishedSelection',
-        defaultMessage:
-          'The current publication lacks results for one or more selected versions. Change the selection and try again.',
-      });
+      return {
+        missing: error.missing,
+        message: intl.formatMessage({
+          id: 'pages.process.lca.analysis.error.unpublishedSelection',
+          defaultMessage:
+            'The current publication lacks results for one or more selected versions. Change the selection and try again.',
+        }),
+      };
     }
     if (error instanceof ExactImpactQueryError && error.code === 'PUBLICATION') {
       return intl.formatMessage({
@@ -243,7 +282,7 @@ export function ProcessAnalysisPage() {
   const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
   const [knownProcessRows, setKnownProcessRows] = useState<ProcessTable[]>([]);
   const processRequestRef = useRef(0);
-  const initializedQueryRef = useRef(false);
+  const initializedScopeRef = useRef(false);
   const [processRows, setProcessRows] = useState<ProcessTable[]>([]);
   const [processTotal, setProcessTotal] = useState(0);
   const [loadingProcesses, setLoadingProcesses] = useState(true);
@@ -267,10 +306,12 @@ export function ProcessAnalysisPage() {
 
   // Results
   const [running, setRunning] = useState(false);
-  const [runError, setRunError] = useState<string | { message: string; pending: boolean } | null>(
-    null,
-  );
-  const taskNotice = typeof runError === 'object' ? runError : null;
+  const [runError, setRunError] = useState<
+    string | { message: string; pending: boolean } | { message: string; missing: string[] } | null
+  >(null);
+  const detail = typeof runError === 'object' ? runError : null;
+  const taskNotice = detail && 'pending' in detail ? detail : null;
+  const missing = detail && 'missing' in detail ? detail.missing : [];
   const [profileRows, setProfileRows] = useState<LCIAResultTable[] | null>(null);
   const [profileEvidence, setProfileEvidence] = useState<unknown>(undefined);
   const resultSummary = useRef<HTMLDivElement>(null);
@@ -306,6 +347,11 @@ export function ProcessAnalysisPage() {
     () => exactAnalysisProcessOptions(knownProcessRows),
     [knownProcessRows],
   );
+  const offPage = selectedProcessIds.filter(
+    (key) => !processOptions.some((item) => item.selectionKey === key),
+  );
+  // Searching narrows the single-process picker without replacing a chosen reference.
+  const pickerOptions = searchKeyword || classification.ids.length ? processOptions : knownOptions;
   const versionLabel = useMemo(() => buildProcessVersionLabel(knownOptions), [knownOptions]);
   const candidateKey = JSON.stringify([lang, dataScope, searchKeyword, classification.ids]);
   const candidateKeyRef = useRef(candidateKey);
@@ -344,8 +390,8 @@ export function ProcessAnalysisPage() {
     setProcessRows([]);
     setSingleProcessId('');
     setSelectedProcessIds([]);
-    initializedQueryRef.current = false;
-  }, [candidateKey]);
+    initializedScopeRef.current = false;
+  }, [dataScope]);
   useEffect(() => {
     setProfileRows(null);
     setProfileEvidence(undefined);
@@ -372,6 +418,8 @@ export function ProcessAnalysisPage() {
     () => new Map(knownOptions.map((opt) => [opt.selectionKey, opt])),
     [knownOptions],
   );
+  const selectedSingle = processOptionMap.get(singleProcessId);
+  const singleLabel = selectedSingle && `${selectedSingle.name} (${versionLabel(selectedSingle)})`;
   const processRowMap = useMemo(
     () =>
       new Map(
@@ -452,8 +500,8 @@ export function ProcessAnalysisPage() {
       setProcessRows(res.data);
       setProcessTotal(res.total ?? res.data.length);
       setKnownProcessRows((known) => mergeAnalysisProcessRows(known, res.data));
-      if (!initializedQueryRef.current && res.data.length > 0) {
-        initializedQueryRef.current = true;
+      if (!initializedScopeRef.current && res.data.length > 0) {
+        initializedScopeRef.current = true;
         // Keep all versions in the picker, but start with at most one per process.
         const initial = buildLcaProcessOptions(res.data);
         setSingleProcessId(initial[0].selectionKey);
@@ -688,6 +736,7 @@ export function ProcessAnalysisPage() {
       setGroupedModel(
         buildGroupedResultModel(chosenRows, values, {
           groupBy,
+          lang,
           teamNameMap,
           unknownGroupLabel: intl.formatMessage({
             id: 'pages.process.lca.page.grouped.groupLabel.unknown',
@@ -871,10 +920,6 @@ export function ProcessAnalysisPage() {
     }
   };
 
-  const profileModel = useMemo(
-    () => (profileRows ? buildLcaProfileModel(profileRows, lang, 10) : null),
-    [lang, profileRows],
-  );
   const pathSankeyRaw = useMemo(
     () => (pathModel ? buildLcaContributionPathSankeyData(pathModel) : null),
     [pathModel],
@@ -899,14 +944,14 @@ export function ProcessAnalysisPage() {
                 defaultMessage: 'Back to processes',
               })}
             </Button>
-            <h1 className='text-lg font-semibold tracking-tight'>
+            <h1 className='text-lg font-semibold'>
               {intl.formatMessage({
                 id: 'pages.process.lca.page.title',
                 defaultMessage: 'LCA Analysis',
               })}
             </h1>
           </div>
-          <p className='text-muted-foreground max-w-2xl text-sm'>
+          <p className='text-muted-foreground max-w-2xl text-sm leading-relaxed'>
             {intl.formatMessage({
               id: 'pages.process.lca.page.description',
               defaultMessage:
@@ -1006,7 +1051,7 @@ export function ProcessAnalysisPage() {
                 <span aria-hidden='true'>·</span>
               </>
             )}
-            <span className='text-primary font-medium'>
+            <span className='text-link font-medium'>
               {intl.formatMessage(
                 {
                   id: 'pages.process.lca.page.compare.selectionHint',
@@ -1015,12 +1060,23 @@ export function ProcessAnalysisPage() {
                 { selectedCount: selectedProcessIds.length },
               )}
             </span>
+            {!loadingProcesses && offPage.length > 0 && (
+              <span>
+                {intl.formatMessage(
+                  {
+                    id: 'pages.process.lca.page.compare.offPage',
+                    defaultMessage: '{count} outside this page',
+                  },
+                  { count: offPage.length },
+                )}
+              </span>
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent className='space-y-3'>
           <div
             data-slot='analysis-toolbar'
-            className='flex flex-wrap items-center justify-between gap-2'
+            className='flex flex-wrap items-center justify-between gap-2 [&_button]:min-h-9'
           >
             <Input
               className='min-w-[min(100%,12rem)] flex-1'
@@ -1097,7 +1153,10 @@ export function ProcessAnalysisPage() {
                 type='button'
                 variant='outline'
                 size='sm'
-                onClick={() => setSelectedProcessIds([])}
+                onClick={() => {
+                  initializedScopeRef.current = true;
+                  setSelectedProcessIds([]);
+                }}
               >
                 {intl.formatMessage({
                   id: 'pages.process.lca.analysis.action.clearSelection',
@@ -1159,8 +1218,8 @@ export function ProcessAnalysisPage() {
               })}
             </p>
           ) : (
-            <div className='max-h-60 overflow-auto rounded-md border'>
-              <Table className='min-w-[60rem] table-fixed'>
+            <div className='rounded-md border [&>[data-slot=table-container]]:max-h-64'>
+              <Table className='table-fixed max-xl:[&_col:not(:first-child)]:hidden max-xl:[&_tr>*:not(:first-child):not(:nth-child(3))]:hidden [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-muted [&_tr[data-state=selected]>td:first-child]:shadow-[inset_3px_0_0_var(--primary)]'>
                 <colgroup>
                   <col style={{ width: '2.5rem' }} />
                   <col style={{ width: '4.5rem' }} />
@@ -1247,9 +1306,15 @@ export function ProcessAnalysisPage() {
                         {(page - 1) * pageSize + idx + 1}
                       </TableCell>
                       <TableCell className='max-w-0'>
-                        <TruncatedCell text={opt.name} className='text-sm font-medium' />
-                        <span className='text-muted-foreground block w-fit max-w-44 font-mono text-xs whitespace-normal wrap-anywhere sm:hidden'>
-                          {versionLabel(opt)}
+                        <TruncatedCell
+                          text={opt.name}
+                          className='text-sm font-medium max-xl:whitespace-normal max-xl:wrap-anywhere max-xl:overflow-visible'
+                        />
+                        <span className='text-muted-foreground mt-1 block font-mono text-xs whitespace-normal wrap-anywhere xl:hidden'>
+                          <span>{versionLabel(opt)}</span>
+                          {[opt.location, opt.referenceYear].map((value) =>
+                            value && value !== '-' ? ' · ' + value : null,
+                          )}
                         </span>
                       </TableCell>
                       <TableCell className='max-w-0'>
@@ -1300,6 +1365,40 @@ export function ProcessAnalysisPage() {
         >
           <AlertDescription className='flex flex-wrap items-center justify-between gap-2 wrap-anywhere'>
             <span>{typeof runError === 'string' ? runError : runError.message}</span>
+            {missing.length > 0 && (
+              <div className='w-full space-y-2'>
+                <ul className='max-h-44 space-y-1 overflow-y-auto'>
+                  {missing.map((key) => {
+                    const item = processOptionMap.get(key);
+                    return (
+                      <li key={key} className='text-sm'>
+                        {item && (
+                          <span>
+                            {item.name} · {item.version}{' '}
+                          </span>
+                        )}
+                        <code className='text-xs'>{item?.processId ?? key}</code>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {(activeTab === 'compare' || activeTab === 'grouped') && (
+                  <Button
+                    variant='outline'
+                    size='sm'
+                    type='button'
+                    onClick={() =>
+                      setSelectedProcessIds((keys) => keys.filter((key) => !missing.includes(key)))
+                    }
+                  >
+                    {intl.formatMessage({
+                      id: 'pages.process.lca.removeMissing',
+                      defaultMessage: 'Remove unavailable selections',
+                    })}
+                  </Button>
+                )}
+              </div>
+            )}
             {taskNotice && (
               <Button type='button' variant='outline' size='sm' onClick={requestOpenLcaTaskCenter}>
                 {intl.formatMessage({
@@ -1414,10 +1513,10 @@ export function ProcessAnalysisPage() {
                       defaultMessage: 'Process',
                     })}
                   >
-                    <SelectValue />
+                    <SelectValue>{singleLabel}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {knownOptions.map((opt) => (
+                    {pickerOptions.map((opt) => (
                       <SelectItem key={opt.selectionKey} value={opt.selectionKey}>
                         {opt.name} ({versionLabel(opt)})
                       </SelectItem>
@@ -1436,38 +1535,18 @@ export function ProcessAnalysisPage() {
           </Card>
 
           {!profileRows ? (
-            <p className='text-muted-foreground rounded-md border border-dashed p-6 text-center text-xs'>
-              {intl.formatMessage({
-                id: 'pages.process.lca.page.profile.empty',
-                defaultMessage: 'Select one process, then load its LCIA profile.',
-              })}
-            </p>
+            runError || running || selectedSingle ? null : (
+              <p className='text-muted-foreground rounded-md border border-dashed p-6 text-center text-xs'>
+                {intl.formatMessage({
+                  id: 'pages.process.lca.page.profile.empty',
+                  defaultMessage: 'Select one process, then load its LCIA profile.',
+                })}
+              </p>
+            )
           ) : (
             <div className='space-y-4'>
               <LcaCalculationEvidenceBanner calculationEvidence={profileEvidence} />
               <LcaProfileSummaryCard rows={profileRows} lang={lang} />
-              {profileModel && profileModel.topItems.length > 0 && (
-                <Card>
-                  <CardHeader className='pb-2'>
-                    <CardTitle className='text-sm'>
-                      {intl.formatMessage({
-                        id: 'pages.process.lca.page.profile.chart.title',
-                        defaultMessage: 'Normalized profile chart',
-                      })}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <HorizontalImpactBarChart
-                      data={profileModel.topItems.map((item) => ({
-                        name: item.title,
-                        value: Number((item.normalizedValue * 100).toFixed(2)),
-                        direction: item.direction,
-                      }))}
-                      unit='%'
-                    />
-                  </CardContent>
-                </Card>
-              )}
               <LciaResultsTable rows={profileRows} lang={lang} />
             </div>
           )}
@@ -1521,13 +1600,15 @@ export function ProcessAnalysisPage() {
           </Card>
 
           {!compareModel ? (
-            <p className='text-muted-foreground rounded-md border border-dashed p-6 text-center text-xs'>
-              {intl.formatMessage({
-                id: 'pages.process.lca.analysis.empty.results',
-                defaultMessage:
-                  'Select one impact category and at least one process, then run the analysis.',
-              })}
-            </p>
+            runError || running || (selectedProcessIds.length && impactId) ? null : (
+              <p className='text-muted-foreground rounded-md border border-dashed p-6 text-center text-xs'>
+                {intl.formatMessage({
+                  id: 'pages.process.lca.analysis.empty.results',
+                  defaultMessage:
+                    'Select one impact category and at least one process, then run the analysis.',
+                })}
+              </p>
+            )
           ) : (
             <div className='space-y-4'>
               <div
@@ -1557,7 +1638,7 @@ export function ProcessAnalysisPage() {
                         defaultMessage: 'Absolute total',
                       })}
                     </dt>
-                    <dd className='mt-1 flex flex-wrap items-baseline gap-1 font-mono text-xl font-semibold text-primary'>
+                    <dd className='mt-1 flex flex-wrap items-baseline gap-1 font-mono text-xl font-semibold text-link'>
                       <AlignedNumber value={compareModel.totalAbsoluteValue} />{' '}
                       <span className='text-sm'>{queryMeta?.impactUnit}</span>
                     </dd>
@@ -1586,51 +1667,35 @@ export function ProcessAnalysisPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className='hidden sm:block'>
+                  {compareModel.totalAbsoluteValue === 0 ? (
+                    <p
+                      className='text-sm text-muted-foreground'
+                      role='status'
+                      data-testid='compare-zero'
+                    >
+                      {intl.formatMessage({
+                        id: 'pages.process.lca.compare.zero',
+                        defaultMessage: 'All selected processes have a value of zero.',
+                      })}
+                    </p>
+                  ) : (
                     <HorizontalImpactBarChart
+                      kind='compare'
                       data={compareModel.items.map((item) => ({
-                        name: `#${item.rank} · ${item.version}`,
+                        key: item.processId,
+                        name: item.displayName,
                         value: item.value,
-                        direction: item.direction,
+                        magnitude: item.absoluteValue,
                       }))}
                       unit={queryMeta?.impactUnit}
                     />
-                  </div>
-                  <ol data-slot='mobile-impact-bars' className='space-y-4 sm:hidden'>
-                    {compareModel.items.map((item) => (
-                      <li key={item.processId} className='space-y-1.5 text-sm'>
-                        <span className='block wrap-anywhere'>
-                          #{item.rank}　{item.displayName}
-                        </span>
-                        <span className='flex items-center gap-3'>
-                          <span
-                            aria-hidden='true'
-                            className='bg-muted h-2 min-w-0 flex-1 overflow-hidden rounded-sm'
-                          >
-                            <span
-                              className='block h-full'
-                              style={{
-                                width: `${item.normalizedValue * 100}%`,
-                                backgroundColor:
-                                  item.direction === 'negative'
-                                    ? NEGATIVE_BAR_COLOR
-                                    : POSITIVE_BAR_COLOR,
-                              }}
-                            />
-                          </span>
-                          <span className='font-mono text-xs'>
-                            <AlignedNumber value={item.value} /> {queryMeta?.impactUnit}
-                          </span>
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
+                  )}
                 </CardContent>
               </Card>
 
               <div className='overflow-x-auto rounded-md border'>
-                <Table>
-                  <TableHeader>
+                <Table className={RESULT_TABLE_CLASS}>
+                  <TableHeader className='max-sm:sr-only'>
                     <TableRow>
                       <TableHead>#</TableHead>
                       <TableHead>
@@ -1639,24 +1704,9 @@ export function ProcessAnalysisPage() {
                           defaultMessage: 'Name',
                         })}
                       </TableHead>
-                      <TableHead className='text-right'>
-                        {intl.formatMessage({
-                          id: 'pages.process.lca.analysis.table.value',
-                          defaultMessage: 'Impact value',
-                        })}
-                      </TableHead>
-                      <TableHead className='text-right'>
-                        {intl.formatMessage({
-                          id: 'pages.process.lca.analysis.table.share',
-                          defaultMessage: 'Absolute share',
-                        })}
-                      </TableHead>
-                      <TableHead className='text-right'>
-                        {intl.formatMessage({
-                          id: 'pages.process.lca.analysis.table.cumulativeShare',
-                          defaultMessage: 'Cumulative share',
-                        })}
-                      </TableHead>
+                      <TableHead className='text-right'>{resultLabels.value}</TableHead>
+                      <TableHead className='text-right'>{resultLabels.share}</TableHead>
+                      <TableHead className='text-right'>{resultLabels.cumulativeShare}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -1678,13 +1728,16 @@ export function ProcessAnalysisPage() {
                             </Button>
                           </div>
                         </TableCell>
-                        <TableCell className='text-right font-mono text-xs'>
+                        <TableCell data-label={resultLabels.value} className={RESULT_VALUE_CLASS}>
                           <AlignedNumber value={item.value} />
                         </TableCell>
-                        <TableCell className='text-right font-mono text-xs'>
+                        <TableCell data-label={resultLabels.share} className={RESULT_VALUE_CLASS}>
                           {formatPercent(item.share)}
                         </TableCell>
-                        <TableCell className='text-right font-mono text-xs'>
+                        <TableCell
+                          data-label={resultLabels.cumulativeShare}
+                          className={RESULT_VALUE_CLASS}
+                        >
                           {formatPercent(item.cumulativeShare)}
                         </TableCell>
                       </TableRow>
@@ -1783,13 +1836,15 @@ export function ProcessAnalysisPage() {
           </Card>
 
           {!groupedModel ? (
-            <p className='text-muted-foreground rounded-md border border-dashed p-6 text-center text-xs'>
-              {intl.formatMessage({
-                id: 'pages.process.lca.page.grouped.empty.results',
-                defaultMessage:
-                  'Select one impact category, one grouping rule, and at least one process, then run grouped analysis.',
-              })}
-            </p>
+            runError || running || (selectedProcessIds.length && impactId) ? null : (
+              <p className='text-muted-foreground rounded-md border border-dashed p-6 text-center text-xs'>
+                {intl.formatMessage({
+                  id: 'pages.process.lca.page.grouped.empty.results',
+                  defaultMessage:
+                    'Select one impact category, one grouping rule, and at least one process, then run grouped analysis.',
+                })}
+              </p>
+            )
           ) : (
             <div className='space-y-4'>
               <Card>
@@ -1810,10 +1865,13 @@ export function ProcessAnalysisPage() {
                 </CardHeader>
                 <CardContent>
                   <HorizontalImpactBarChart
+                    kind='grouped'
+                    groupedLabels={resultLabels}
                     data={groupedModel.items.map((item) => ({
+                      key: item.groupKey,
+                      magnitude: item.absoluteValue,
                       name: item.groupLabel,
                       value: item.value,
-                      direction: item.direction,
                     }))}
                     unit={queryMeta?.impactUnit}
                   />
@@ -1821,8 +1879,8 @@ export function ProcessAnalysisPage() {
               </Card>
 
               <div className='overflow-x-auto rounded-md border'>
-                <Table>
-                  <TableHeader>
+                <Table className={RESULT_TABLE_CLASS}>
+                  <TableHeader className='max-sm:sr-only'>
                     <TableRow>
                       <TableHead>
                         {intl.formatMessage({
@@ -1836,24 +1894,9 @@ export function ProcessAnalysisPage() {
                           defaultMessage: 'Group',
                         })}
                       </TableHead>
-                      <TableHead className='text-right'>
-                        {intl.formatMessage({
-                          id: 'pages.process.lca.page.grouped.table.processCount',
-                          defaultMessage: 'Processes',
-                        })}
-                      </TableHead>
-                      <TableHead className='text-right'>
-                        {intl.formatMessage({
-                          id: 'pages.process.lca.page.grouped.table.netValue',
-                          defaultMessage: 'Net impact value',
-                        })}
-                      </TableHead>
-                      <TableHead className='text-right'>
-                        {intl.formatMessage({
-                          id: 'pages.process.lca.page.grouped.table.absoluteValue',
-                          defaultMessage: 'Absolute magnitude',
-                        })}
-                      </TableHead>
+                      <TableHead className='text-right'>{resultLabels.processCount}</TableHead>
+                      <TableHead className='text-right'>{resultLabels.netValue}</TableHead>
+                      <TableHead className='text-right'>{resultLabels.absoluteValue}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -1861,13 +1904,22 @@ export function ProcessAnalysisPage() {
                       <TableRow key={item.groupKey}>
                         <TableCell className='font-mono text-xs'>{item.rank}</TableCell>
                         <TableCell className='text-xs font-medium'>{item.groupLabel}</TableCell>
-                        <TableCell className='text-right font-mono text-xs'>
+                        <TableCell
+                          data-label={resultLabels.processCount}
+                          className={RESULT_VALUE_CLASS}
+                        >
                           {item.processCount}
                         </TableCell>
-                        <TableCell className='text-right font-mono text-xs'>
+                        <TableCell
+                          data-label={resultLabels.netValue}
+                          className={RESULT_VALUE_CLASS}
+                        >
                           <AlignedNumber value={item.value} />
                         </TableCell>
-                        <TableCell className='text-right font-mono text-xs'>
+                        <TableCell
+                          data-label={resultLabels.absoluteValue}
+                          className={RESULT_VALUE_CLASS}
+                        >
                           <AlignedNumber value={item.absoluteValue} />
                         </TableCell>
                       </TableRow>
@@ -1898,10 +1950,10 @@ export function ProcessAnalysisPage() {
                         defaultMessage: 'Process',
                       })}
                     >
-                      <SelectValue />
+                      <SelectValue>{singleLabel}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {knownOptions.map((opt) => (
+                      {pickerOptions.map((opt) => (
                         <SelectItem key={opt.selectionKey} value={opt.selectionKey}>
                           {opt.name} ({versionLabel(opt)})
                         </SelectItem>
@@ -2145,10 +2197,12 @@ export function ProcessAnalysisPage() {
                   </CardHeader>
                   <CardContent>
                     <HorizontalImpactBarChart
+                      kind='path'
                       data={pathModel.topContributors.map((c) => ({
+                        key: c.key,
+                        magnitude: Math.abs(c.directImpact),
                         name: c.label,
                         value: c.directImpact,
-                        direction: c.direction,
                       }))}
                       unit={pathModel.summary.unit}
                     />

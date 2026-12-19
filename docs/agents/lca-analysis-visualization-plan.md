@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
-lastReviewedNote: 'Platform #1637: reviewed LCA analysis charts migrated to pure-React Recharts in src/features/datasets/processes/ProcessAnalysisPage.tsx; visualization semantics and error-state separation remain unchanged.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Clarified when impacts can share an axis and how missing evidence and tiny values are displayed.'
 ---
 
 # LCA Analysis And Visualization Plan
@@ -70,10 +70,12 @@ The repo already exposes solver-backed LCIA results, but it still needs a stable
 
 | Use case | Preferred chart | Notes |
 | --- | --- | --- |
-| one-process impact profile | `Bar` | normalized `Radar` is optional and only valid when normalization is explicit |
+| one-process impact profile | counts and per-category values | require a documented common normalization basis before ranking unlike categories |
 | one-impact hotspot ranking | `Bar` plus optional Pareto-style cumulative view | ranking clarity matters more than novelty |
-| selected-process comparison | grouped `Bar` or `Column`; optional `Bullet` summary | keep raw values in the table |
+| selected-process comparison | labeled horizontal bars | use equal track widths within one impact category and preserve signed values |
 | path analysis | defer Sankey until a path-specific data contract exists | do not fake exact path widths |
+
+A nonzero measurement stays nonzero regardless of its display precision. Missing publication rows must be identified by process and version before presenting a comparison. With all values equal to zero, show a zero summary. Grouped analysis separates the net result from the sum of absolute contributions.
 
 ## Front-End Information Architecture
 

@@ -159,7 +159,9 @@ export function LoginPage() {
             alt={title}
             width={36}
             height={36}
-            className='size-9 object-contain'
+            className={
+              isSplitBrand ? 'hidden size-9 object-contain lg:block' : 'size-9 object-contain'
+            }
           />
           <div>
             <CardTitle className='text-lg'>{title}</CardTitle>
@@ -383,11 +385,11 @@ export function LoginPage() {
 
   if (isSplitBrand && splitCopy) {
     return (
-      <div className='grid min-h-screen lg:grid-cols-12'>
+      <div className='flex min-h-dvh flex-col lg:grid lg:grid-cols-12'>
         <title>{title}</title>
         <section
           data-testid='atlas-introduction'
-          className='relative flex flex-col justify-between bg-[#061629] px-8 py-10 text-[#f7f5ef] lg:col-span-5 lg:px-12'
+          className='relative flex flex-col justify-between bg-[#061629] px-5 py-3 text-[#f7f5ef] lg:col-span-5 lg:px-12 lg:py-10'
         >
           <div className='flex items-center gap-3'>
             <img
@@ -402,10 +404,8 @@ export function LoginPage() {
             </span>
           </div>
 
-          <div className='my-12 space-y-6'>
-            <p className='text-xs font-medium tracking-[0.16em] text-[#e8bc47] uppercase'>
-              {splitCopy.eyebrow}
-            </p>
+          <div className='my-12 hidden space-y-6 lg:block'>
+            <p className='text-xs font-medium text-[#e8bc47]'>{splitCopy.eyebrow}</p>
             <h1 className='atlas-display-heading text-4xl leading-tight font-normal whitespace-pre-line lg:text-5xl'>
               {splitCopy.headline}
             </h1>
@@ -414,14 +414,14 @@ export function LoginPage() {
             </p>
           </div>
 
-          <div className='border-t border-[#354454] pt-4 text-xs tracking-wider text-[#b7c3cb] uppercase'>
+          <div className='hidden border-t border-[#354454] pt-4 lg:block text-xs tracking-wider text-[#b7c3cb] uppercase'>
             {brandProfile.displayName}
             {' · '}
             <span>TIDAS / ILCD</span>
           </div>
         </section>
 
-        <section className='bg-background relative flex flex-col items-center justify-center px-6 py-12 lg:col-span-7'>
+        <section className='bg-background relative flex flex-col items-center justify-center flex-1 px-4 py-14 sm:px-6 lg:col-span-7'>
           <AuthTopActions className='absolute top-4 right-4' />
           {authCard}
           <AuthFooter />
@@ -431,7 +431,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className='bg-background relative flex min-h-screen flex-col items-center justify-center bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--primary)_9%,transparent),transparent_60%)] px-4 py-12'>
+    <div className='bg-background relative flex min-h-screen flex-col items-center justify-center px-4 py-12'>
       <title>{title}</title>
       <AuthTopActions className='absolute top-4 right-4' />
       {authCard}

@@ -358,7 +358,7 @@ export function WelcomePage() {
                 data-testid='welcome-guide-workflow-step'
                 className='bg-muted/40 flex gap-3 rounded-lg border p-3 text-xs'
               >
-                <span className='bg-primary/10 text-primary flex size-7 shrink-0 items-center justify-center rounded-full font-semibold'>
+                <span className='bg-primary/10 text-link flex size-7 shrink-0 items-center justify-center rounded-full font-semibold'>
                   {idx + 1}
                 </span>
                 <div className='min-w-0'>
@@ -512,7 +512,7 @@ export function WelcomePage() {
               href={localeDefinition.assets.welcomeTidas.documentationUrl}
               target='_blank'
               rel='noopener noreferrer'
-              className='text-primary font-medium hover:underline'
+              className='text-link font-medium hover:underline'
             >
               {intl.formatMessage(
                 {
@@ -577,9 +577,7 @@ export function WelcomePage() {
         <div data-testid='atlas-workspace' className='mx-auto flex max-w-6xl flex-col gap-8'>
           <title>{appTitle}</title>
           <section className='border-foreground border-b-2 pb-6'>
-            <p className='text-primary text-xs font-semibold tracking-[0.16em] uppercase'>
-              {copy.eyebrow}
-            </p>
+            <p className='text-link text-sm font-medium'>{copy.eyebrow}</p>
             <h1 className='atlas-display-heading mt-3 text-3xl font-normal sm:text-4xl'>
               {copy.workspaceTitle}
             </h1>
@@ -587,26 +585,53 @@ export function WelcomePage() {
               {copy.workspaceDescription}
             </p>
             <div className='mt-5 flex flex-wrap gap-2'>
-              <Button size='sm' onClick={() => setTidasModalOpen(true)}>
+              <Button asChild className='w-fit'>
+                <Link data-testid='atlas-workspace-action' to='/mydata/processes'>
+                  <FormattedMessage id='menu.mydata' defaultMessage='My Data' />
+                  <ArrowRight className='size-3.5' />
+                </Link>
+              </Button>
+              <Button variant='outline' asChild className='w-fit'>
+                <Link data-testid='atlas-workspace-action' to='/mydata/models'>
+                  <FormattedMessage id='menu.tgdata.models' defaultMessage='Models' />
+                  <ArrowRight className='size-3.5' />
+                </Link>
+              </Button>
+            </div>
+            <div className='flex flex-wrap items-center gap-x-4'>
+              <Button
+                variant='link'
+                className='px-0 text-link'
+                size='sm'
+                onClick={() => setTidasModalOpen(true)}
+              >
                 {tidasTitle}
               </Button>
-              <Button size='sm' variant='outline' onClick={() => setDataModalOpen(true)}>
+              <Button
+                size='sm'
+                variant='link'
+                className='px-0 text-link'
+                onClick={() => setDataModalOpen(true)}
+              >
                 {dataEcosystemLabel}
               </Button>
             </div>
           </section>
 
-          <section className='grid gap-5 md:grid-cols-3'>
+          <section className='grid gap-4 md:grid-cols-3'>
             <Card className='justify-between'>
               <CardHeader>
-                <Database className='text-primary mb-2 size-5' />
+                <Database className='text-link mb-2 size-5' />
                 <CardTitle>{copy.dataTitle}</CardTitle>
                 <CardDescription>{copy.dataDescription}</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant='outline' size='sm' asChild className='w-fit'>
-                  <Link data-testid='atlas-workspace-action' to='/mydata/processes'>
-                    <FormattedMessage id='menu.mydata' defaultMessage='My Data' />
+                <Button asChild variant='outline' size='sm' className='w-fit'>
+                  <Link to='/tgdata/processes'>
+                    <FormattedMessage
+                      id='pages.welcome.carbonFootprintGuide.actions.browsePublicData'
+                      defaultMessage='Browse Open Data'
+                    />
                     <ArrowRight className='size-3.5' />
                   </Link>
                 </Button>
@@ -615,14 +640,17 @@ export function WelcomePage() {
 
             <Card className='justify-between'>
               <CardHeader>
-                <Blocks className='text-primary mb-2 size-5' />
+                <Blocks className='text-link mb-2 size-5' />
                 <CardTitle>{copy.modelTitle}</CardTitle>
                 <CardDescription>{copy.modelDescription}</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant='outline' size='sm' asChild className='w-fit'>
-                  <Link data-testid='atlas-workspace-action' to='/mydata/models'>
-                    <FormattedMessage id='menu.tgdata.models' defaultMessage='Models' />
+                <Button asChild variant='outline' size='sm' className='w-fit'>
+                  <Link to='/mydata/models/new'>
+                    <FormattedMessage
+                      id='pages.lifeCycleModel.drawer.title.create'
+                      defaultMessage='Create Model'
+                    />
                     <ArrowRight className='size-3.5' />
                   </Link>
                 </Button>
@@ -631,7 +659,7 @@ export function WelcomePage() {
 
             <Card className='justify-between'>
               <CardHeader>
-                <BookOpen className='text-primary mb-2 size-5' />
+                <BookOpen className='text-link mb-2 size-5' />
                 <CardTitle>{copy.guideTitle}</CardTitle>
                 <CardDescription>{copy.guideDescription}</CardDescription>
               </CardHeader>
@@ -695,7 +723,7 @@ export function WelcomePage() {
               </Link>
             </Button>
           </div>
-          <div className='mt-4 flex flex-wrap items-center gap-x-5 gap-y-1'>
+          <div className='mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 [&_button]:h-8 [&_button]:text-link'>
             <Button variant='link' className='px-0' onClick={openGuide}>
               {guideEntryLabel}
             </Button>
@@ -705,7 +733,7 @@ export function WelcomePage() {
             <Button variant='link' className='px-0' onClick={() => setDataModalOpen(true)}>
               {dataEcosystemLabel}
             </Button>
-            <Link className='text-primary text-sm font-medium hover:underline' to='/tgdata/models'>
+            <Link className='text-link text-sm font-medium hover:underline' to='/tgdata/models'>
               <FormattedMessage id='menu.tgdata.models' defaultMessage='Models' />
             </Link>
           </div>
@@ -716,7 +744,7 @@ export function WelcomePage() {
             type='button'
             onClick={() => setDataModalOpen(true)}
           >
-            <Users className='text-primary size-4' />
+            <Users className='text-link size-4' />
             <FormattedMessage
               id='pages.welcome.overview.metrics.dataTeams'
               defaultMessage='Data Teams'
@@ -788,7 +816,7 @@ export function WelcomePage() {
         <section className='grid gap-4 sm:grid-cols-2'>
           <Card>
             <CardHeader>
-              <Blocks className='text-primary mb-1 size-5' />
+              <Blocks className='text-link mb-1 size-5' />
               <CardTitle>
                 <FormattedMessage
                   id='pages.welcome.overview.sections.modelingTraceability.title'
@@ -806,7 +834,7 @@ export function WelcomePage() {
 
           <Card>
             <CardHeader>
-              <Share2 className='text-primary mb-1 size-5' />
+              <Share2 className='text-link mb-1 size-5' />
               <CardTitle>
                 <FormattedMessage
                   id='pages.welcome.overview.sections.internationalMethodology.title'
@@ -824,7 +852,7 @@ export function WelcomePage() {
 
           <Card>
             <CardHeader>
-              <Route className='text-primary mb-1 size-5' />
+              <Route className='text-link mb-1 size-5' />
               <CardTitle>
                 <FormattedMessage
                   id='pages.welcome.overview.sections.ecosystemInteroperability.title'
@@ -842,17 +870,17 @@ export function WelcomePage() {
 
           <Card>
             <CardHeader>
-              <ShieldCheck className='text-primary mb-1 size-5' />
+              <ShieldCheck className='text-link mb-1 size-5' />
               <CardTitle>
                 <FormattedMessage
                   id='pages.welcome.overview.sections.architectureExtensibility.title'
-                  defaultMessage='Intelligence & Security'
+                  defaultMessage='Review and validation'
                 />
               </CardTitle>
               <CardDescription>
                 <FormattedMessage
                   id='pages.welcome.overview.sections.architectureExtensibility.description'
-                  defaultMessage='The platform embeds AI algorithms to assist in data modeling and validation. Its modular architecture also supports the integration of cutting-edge technologies like blockchain and privacy-enhancing computation (PEC) to ensure the integrity and confidentiality of enterprise data.'
+                  defaultMessage='Check dataset fields before submission and track review feedback in the workspace.'
                 />
               </CardDescription>
             </CardHeader>

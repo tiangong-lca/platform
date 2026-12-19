@@ -127,6 +127,7 @@ export interface DatasetListWorkbenchProps<TRow extends DatasetWorkbenchRow> {
   domainTitle: ReactNode;
   domainSubtitle?: ReactNode;
   columns: ColumnDef<TRow, unknown>[];
+  rowContext?: (item: TRow, rows: TRow[]) => string;
   tableClassName?: string;
   sortableColumns?: readonly string[];
   fetchRows: (
@@ -167,6 +168,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   domainTitle,
   domainSubtitle,
   columns,
+  rowContext,
   tableClassName,
   sortableColumns = ['modifiedAt', 'version'],
   fetchRows,
@@ -445,6 +447,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   );
 
   const tableColumns = useMemo<ColumnDef<TRow, unknown>[]>(() => {
+    const context = rowContext && ((item: TRow) => rowContext(item, rows));
     const actionsCol: ColumnDef<TRow, unknown> = {
       id: 'actions',
       meta: {
@@ -472,6 +475,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                   onClick={(event) =>
                     triggerView({ id: record.id, version: record.version }, event.currentTarget)
                   }
+                  aria-description={context?.(record)}
                   aria-label={viewLabel}
                 >
                   <Eye className='size-4' />
@@ -573,34 +577,49 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
       page,
       pageSize,
       defaultDataType: domainTitle,
+      context,
+      omitEmptyFlowColumns:
+        !!context &&
+        rows.length > 0 &&
+        rows.every((item) => !item.locationOfSupply || ['-', '—'].includes(item.locationOfSupply)),
     });
     if (!narrow) return normalized;
     return normalized
-      .filter((column) => getDataListColumnId(column) !== 'index')
+      .filter((column) =>
+        ['name', 'shortName', 'baseName', 'actions'].includes(getDataListColumnId(column)),
+      )
       .map((column) => {
         if (!['name', 'shortName', 'baseName'].includes(getDataListColumnId(column))) return column;
         return {
           ...column,
-          meta: { ...column.meta, minWidthRem: 13 },
+          meta: { ...column.meta, minWidthRem: 9 },
           cell: ({ row }) => {
             const item = row.original;
             const name = item.name || item.shortName || item.id;
             const area = item.location || item.locationOfSupply;
+            const detail = context?.(item);
             return (
               <button
                 type='button'
                 className='group/name block min-h-11 w-full min-w-0 text-left focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
                 aria-label={`${intl.formatMessage({ id: 'pages.button.view', defaultMessage: 'View' })} · ${name} · ${item.version}`}
+                aria-description={detail}
                 onClick={(event) =>
                   triggerView({ id: item.id, version: item.version }, event.currentTarget)
                 }
               >
                 <TruncatedCell
                   as='span'
-                  className='font-medium text-foreground group-hover/name:underline'
+                  lines={2}
+                  className='font-medium text-foreground whitespace-normal group-hover/name:underline'
                   text={name}
                 />
-                <span className='mt-0.5 block truncate text-xs text-muted-foreground'>
+                {detail && (
+                  <span className='text-muted-foreground block text-xs whitespace-normal wrap-anywhere'>
+                    {detail}
+                  </span>
+                )}
+                <span className='mt-0.5 block whitespace-normal wrap-anywhere text-xs text-muted-foreground'>
                   <span className='font-mono'>{item.version}</span>
                   {area && area !== '-' && ` · ${area}`}
                 </span>
@@ -609,7 +628,19 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
           },
         } satisfies ColumnDef<TRow, unknown>;
       });
-  }, [columns, dataSource, domainTitle, intl, page, pageSize, triggerForm, triggerView, narrow]);
+  }, [
+    columns,
+    dataSource,
+    domainTitle,
+    intl,
+    page,
+    pageSize,
+    triggerForm,
+    triggerView,
+    narrow,
+    rows,
+    rowContext,
+  ]);
 
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   useEffect(() => {
@@ -631,9 +662,20 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     }
   };
   const preferences = useCatalogPreferences(tableName);
+  const tableHost = useRef<HTMLDivElement>(null);
+  const [availableRem, setAvailableRem] = useState(Infinity);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      setAvailableRem(
+        entry.contentRect.width / parseFloat(getComputedStyle(document.documentElement).fontSize),
+      );
+    });
+    observer.observe(tableHost.current!);
+    return () => observer.disconnect();
+  }, []);
   const visibleColumns = useMemo(
-    () => adjustCatalogColumns(tableColumns, preferences.prefs),
-    [tableColumns, preferences.prefs],
+    () => adjustCatalogColumns(tableColumns, preferences.prefs, availableRem),
+    [tableColumns, preferences.prefs, availableRem],
   );
   const scopeMeta = SCOPE_TITLE_META[dataSource];
   const teamDisplayName = team ? getLangText(team.json?.title, lang) : '';
@@ -651,8 +693,8 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
             defaultMessage: 'Reference Lookup: Enter a complete dataset UUID.',
           })
         : intl.formatMessage({
-            id: 'pages.search.keyWord',
-            defaultMessage: 'Full-text search: Enter one or more keywords.',
+            id: 'pages.search.compactKeywords',
+            defaultMessage: 'Search keywords',
           });
 
   const secondaryActions = (
@@ -728,7 +770,10 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
       )}
 
       <div className='flex min-h-0 flex-1 gap-4'>
-        <div className='bg-card border-border flex min-w-0 min-h-0 flex-1 flex-col rounded-xl border p-3 shadow-xs sm:p-4'>
+        <div
+          ref={tableHost}
+          className='bg-card border-border flex min-w-0 min-h-0 flex-1 flex-col rounded-xl border p-3 shadow-xs sm:p-4'
+        >
           <DataTable
             columns={visibleColumns}
             className='min-h-0 flex-1 [&>[data-slot=table-frame]]:flex-1'

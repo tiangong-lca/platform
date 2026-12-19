@@ -82,7 +82,8 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
       />,
     );
     expect(screen.getByRole('textbox')).toHaveValue('');
-    await user.click(screen.getAllByRole('button', { name: 'zh' })[1]);
+    await user.click(screen.getByRole('button', { name: /Language options/ }));
+    await user.click(screen.getAllByRole('menuitem', { name: /^zh/i })[1]);
     expect(screen.getByRole('textbox')).toHaveValue('Second');
     await user.type(screen.getByRole('textbox'), '!');
     expect(onChange.mock.lastCall![0].map((x: { '#text': string }) => x['#text'])).toEqual([
@@ -94,6 +95,18 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
   });
 
+  it('preserves untagged content when adding a language from the expanded view', async () => {
+    const user = userEvent.setup(),
+      change = vi.fn();
+    wrap(<MultiLangField label='Legacy' onChange={change} value={[{ '#text': 'Stored' }]} />);
+    expect(screen.getByRole('button', { name: /Language options/ })).toHaveTextContent('—');
+    await user.click(screen.getByRole('button', { name: 'All languages' }));
+    await user.click(screen.getByRole('button', { name: 'Add' }));
+    expect(change).toHaveBeenCalledWith([
+      { '@xml:lang': '', '#text': 'Stored' },
+      { '@xml:lang': expect.any(String), '#text': '' },
+    ]);
+  });
   it('manages multi-language authoring entries and read-only display', async () => {
     const user = userEvent.setup();
     expect(normalizeMultiLangEntries(undefined, 'en-US')).toEqual([
@@ -121,14 +134,18 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
       { '@xml:lang': 'zh', '#text': '钢' },
     ]);
 
-    // Switch pill to zh and remove zh in compact mode
-    await user.click(screen.getByRole('button', { name: 'zh' }));
+    const menu = async (name: RegExp) => {
+      await user.click(screen.getByRole('button', { name: /Language options for Base name/ }));
+      await user.click(screen.getByRole('menuitem', { name }));
+    };
+    // Switch language and remove the active translation in compact mode
+    await menu(/^zh/i);
     expect(screen.getByDisplayValue('钢')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    await menu(/Delete/);
     expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Steel' }]);
 
     // Add next language (de)
-    await user.click(screen.getByRole('button', { name: /Add/i }));
+    await menu(/Add/i);
     expect(onChange).toHaveBeenLastCalledWith([
       { '@xml:lang': 'en', '#text': 'Steel' },
       { '@xml:lang': 'zh', '#text': '钢' },
@@ -136,7 +153,7 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     ]);
 
     // Expand all languages with en active + delete non-active language & change non-active language select + long single-line auto-textarea
-    await user.click(screen.getByRole('button', { name: 'en' }));
+    await menu(/^en/i);
     await user.click(screen.getByRole('button', { name: /All languages/i }));
     await user.click(screen.getByRole('combobox', { name: 'Base name Select a language 2' }));
     await user.click(screen.getByRole('option', { name: /Deutsch/i }));

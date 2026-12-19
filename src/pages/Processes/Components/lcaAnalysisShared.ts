@@ -150,6 +150,7 @@ export function buildLcaProcessOptions(
 }
 
 export function formatPercent(value: number): string {
+  if (value > 0 && value < 0.0005) return '<0.1%';
   return `${(value * 100).toFixed(1)}%`;
 }
 
@@ -158,10 +159,10 @@ export function formatSourceLabel(source: string): string {
 }
 
 export function toProgressPercent(normalizedValue: number): number {
-  if (!Number.isFinite(normalizedValue) || normalizedValue <= VALUE_EPSILON) {
+  if (!Number.isFinite(normalizedValue) || normalizedValue <= 0) {
     return 0;
   }
-  return Math.max(Math.round(normalizedValue * 100), 1);
+  return Math.min(normalizedValue * 100, 100);
 }
 
 export function toProgressStatus(

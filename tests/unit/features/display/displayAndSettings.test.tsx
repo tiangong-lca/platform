@@ -337,6 +337,7 @@ describe('Phase 6B DatasetDisplayControls, DatasetDisplaySettingsPage & Displaye
       ]),
     );
     expect(await screen.findByText('42.5')).toBeInTheDocument();
+    expect(screen.getByText('Not published')).toBeVisible();
 
     // Climate fetch error
     mocks.getPublishedClimateResults.mockRejectedValueOnce(new Error('climate err'));

@@ -64,8 +64,9 @@ export function useCatalogPreferences(table: string) {
 export function adjustCatalogColumns<T>(
   columns: ColumnDef<T, unknown>[],
   prefs: CatalogPreferences,
+  availableRem = Infinity,
 ) {
-  return columns.flatMap((column) => {
+  const visible = columns.flatMap((column) => {
     const id = getDataListColumnId(column);
     const option = options.find(({ aliases }) => aliases.includes(id));
     if (!option) return [column];
@@ -74,6 +75,37 @@ export function adjustCatalogColumns<T>(
     if (!widthRem) return [column];
     return [{ ...column, meta: { ...column.meta, widthRem } satisfies DataTableColumnMeta }];
   });
+  const size = (column: ColumnDef<T, unknown>) => {
+    const meta = column.meta as DataTableColumnMeta;
+    return meta?.widthRem ?? meta?.minWidthRem ?? DATA_LIST_COLUMN_WIDTHS.business;
+  };
+  let required = visible.reduce((total, col) => total + size(col), 0);
+  // Collapse optional columns before the sticky actions obscure the adjacent cell.
+  const preferred = new Set(
+    options.filter(({ field }) => prefs.widths[field]).flatMap(({ aliases }) => aliases),
+  );
+  const collapseOrder = [
+    'index',
+    'referenceYear',
+    'location',
+    'locationOfSupply',
+    'CASNumber',
+    'typeOfDataSet',
+    'flowType',
+    'dataType',
+    'modifiedAt',
+  ];
+  for (const key of collapseOrder.sort(
+    (a, b) => Number(preferred.has(a)) - Number(preferred.has(b)),
+  )) {
+    if (required <= availableRem) break;
+    const idx = visible.findIndex((col) => getDataListColumnId(col) === key);
+    if (idx >= 0) {
+      required -= size(visible[idx]);
+      visible.splice(idx, 1);
+    }
+  }
+  return visible;
 }
 
 export function CatalogDisplayOptions({ prefs, update }: ReturnType<typeof useCatalogPreferences>) {
@@ -110,7 +142,7 @@ export function CatalogDisplayOptions({ prefs, update }: ReturnType<typeof useCa
           <p className='text-muted-foreground text-xs'>
             <FormattedMessage
               id='pages.table.widthHint'
-              defaultMessage='Choose columns and adjust their width. The name fills the remaining space.'
+              defaultMessage='Choose columns and widths. On smaller screens, names, versions and resized columns take priority.'
             />
           </p>
           {options.map(({ field, widthRem, header }) => {

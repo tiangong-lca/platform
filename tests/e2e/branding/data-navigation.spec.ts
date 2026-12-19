@@ -172,10 +172,12 @@ for (const width of [1440, 1024]) {
     for (const route of ['/welcome', '/account']) {
       await page.goto(`/#${route}`);
       await expectRoute(page, route);
+      await expect(page.locator('main h1')).toBeVisible();
       await expectHeaderWithoutSidebar(page);
       await header.locator('.tg-global-header-avatar-trigger').click();
       await expect(page.getByRole('menu')).toBeVisible();
       await page.keyboard.press('Escape');
+      await expect(page.getByRole('menu', { includeHidden: true })).toHaveCount(0);
       await noPageOverflow(page);
     }
   });

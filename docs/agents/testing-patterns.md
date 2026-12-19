@@ -45,9 +45,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
-lastReviewedNote: 'Platform #1637. Documented mobile catalog and process comparison assertions and the distinction between query totals and cached options.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Checked responsive geometry, cross-page identity and clipboard assertions using current test fixtures.'
 ---
 
 # Testing Patterns Reference

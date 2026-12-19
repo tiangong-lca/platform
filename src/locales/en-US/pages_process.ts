@@ -1,4 +1,13 @@
 export default {
+  'pages.process.lca.compare.zero': 'All selected processes have a value of zero.',
+  'pages.process.published.na': 'Not applicable',
+  'pages.process.published.unavailable': 'Not published',
+  'pages.process.lca.removeMissing': 'Remove unavailable selections',
+  'pages.process.lcia.noUnit': 'Unit unavailable',
+  'pages.process.lcia.copyAmount': 'Copy exact value {value}',
+  'pages.process.view.lciaresults.profile.independent': 'Each category has its own measurement basis. Compare processes within one impact category.',
+  'pages.process.view.lciaresults.profile.incomplete': 'Some method versions or units are unavailable. Check individual values before comparing.',
+  'pages.process.lca.page.compare.offPage': '{count} outside this page',
   'pages.process.lca.analysis.error.unpublishedSelection': 'The current publication lacks results for one or more selected versions. Change the selection and try again.',
   'pages.process.lca.analysis.error.snapshotFailed': 'The calculation snapshot failed to build. Check the task center for details before retrying.',
   'pages.process.lca.analysis.error.solveQueued': 'The calculation is queued. Check the task center and rerun the analysis when it finishes.',

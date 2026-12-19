@@ -112,7 +112,7 @@ function SidebarLinks({
             className={cn(
               'relative flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
               isActive
-                ? 'bg-primary-subtle text-primary before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full'
+                ? 'bg-primary-subtle text-link before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full'
                 : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
               collapsed && 'justify-center px-2',
             )}
@@ -175,7 +175,7 @@ function SidebarLinks({
                   className={cn(
                     'relative flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                     isActive
-                      ? 'bg-primary-subtle text-primary before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full'
+                      ? 'bg-primary-subtle text-link before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full'
                       : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                     collapsed && 'justify-center px-2',
                   )}
@@ -205,7 +205,7 @@ function topNavLinkClass(isActive: boolean, isAtlas: boolean): string {
     isActive
       ? isAtlas
         ? 'border-[#e8bc47] text-white'
-        : 'border-primary text-primary'
+        : 'border-primary text-link'
       : isAtlas
         ? 'text-white/75 hover:text-white'
         : 'text-muted-foreground hover:text-foreground',
@@ -298,7 +298,7 @@ export function AppShell() {
                       className={cn(
                         'rounded-md px-2.5 py-2 text-sm font-medium',
                         activeScope === scope.key
-                          ? 'bg-primary-subtle text-primary'
+                          ? 'bg-primary-subtle text-link'
                           : 'hover:bg-muted',
                       )}
                     >
@@ -313,7 +313,7 @@ export function AppShell() {
                         className={cn(
                           'flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium',
                           location.pathname === '/data-processing'
-                            ? 'bg-primary-subtle text-primary'
+                            ? 'bg-primary-subtle text-link'
                             : 'hover:bg-muted',
                         )}
                       >
@@ -329,7 +329,7 @@ export function AppShell() {
                         className={cn(
                           'flex items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium',
                           location.pathname === '/dataset-display-settings'
-                            ? 'bg-primary-subtle text-primary'
+                            ? 'bg-primary-subtle text-link'
                             : 'hover:bg-muted',
                         )}
                       >

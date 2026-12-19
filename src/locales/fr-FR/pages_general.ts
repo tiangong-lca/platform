@@ -1,4 +1,7 @@
 export default {
+  'pages.search.compactKeywords': 'Nom ou mot-clé',
+  'pages.lang.empty': 'Vide',
+  'pages.lang.options': 'Options linguistiques pour {label}, {language}',
   'pages.table.collectionActions': 'Actions',
   'pages.table.resetFilters': 'Effacer les filtres',
   'pages.table.refine': 'Filtres',
@@ -15,7 +18,7 @@ export default {
   'pages.table.fullscreen': 'Plein écran',
   'pages.table.fullscreenFailed': 'Le mode plein écran n’est pas disponible dans ce navigateur.',
   'pages.table.displayOptions': 'Paramètres du tableau',
-  'pages.table.widthHint': 'Choisissez les colonnes et réglez leur largeur. Le nom occupe l’espace restant.',
+  'pages.table.widthHint': 'Choisissez les colonnes et leur largeur. Sur les petits écrans, les noms, les versions et les colonnes redimensionnées sont prioritaires.',
   'pages.table.columnWidth': 'Largeur de colonne',
   'pages.validationIssues.navigation.sectionOnly': 'La section est ouverte. Utilisez le chemin indiqué dans le rapport de validation pour trouver le champ.',
   'pages.form.loadFailed': 'Impossible de charger ce jeu de données. Réessayez avant de le modifier ou de l’enregistrer.',

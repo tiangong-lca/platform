@@ -53,9 +53,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: '2026-12-17'
-lastReviewedCommit: '044b746db0bdf4cf44898b6f0da2885b277ae43c'
-lastReviewedNote: 'Platform #1637. Checked isolated SPA development against Dev exchange semantics. The React, Radix and Vitest toolchain and delivery rules are unchanged.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Checked the dual-brand SPA, development builds and local validation against the existing toolchain and delivery rules.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

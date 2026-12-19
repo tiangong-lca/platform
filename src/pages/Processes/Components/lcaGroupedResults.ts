@@ -1,4 +1,4 @@
-import { normalizeNumber, VALUE_EPSILON } from './lcaAnalysisShared';
+import { normalizeNumber } from './lcaAnalysisShared';
 
 export type LcaGroupedResultBy = 'location' | 'classification' | 'typeOfDataSet' | 'team';
 
@@ -7,6 +7,9 @@ export type LcaGroupedProcessRow = {
   name: string;
   version: string;
   classification?: string;
+  lang?: string;
+  classificationCode?: string;
+  locationCode?: string;
   location?: string;
   teamId?: string;
   typeOfDataSet?: string;
@@ -52,16 +55,17 @@ type GroupDescriptor = {
 
 type BuildGroupedResultModelOptions = {
   groupBy: LcaGroupedResultBy;
+  lang?: string;
   teamNameMap?: Map<string, string>;
   unknownGroupLabel?: string;
   noTeamLabel?: string;
 };
 
 function toDirection(value: number): LcaGroupedResultItem['direction'] {
-  if (value > VALUE_EPSILON) {
+  if (value > 0) {
     return 'positive';
   }
-  if (value < -VALUE_EPSILON) {
+  if (value < 0) {
     return 'negative';
   }
   return 'neutral';
@@ -95,7 +99,7 @@ function resolveGroupDescriptor(
   if (options.groupBy === 'location') {
     const location = normalizeGroupValue(process.location);
     return {
-      key: location || '__unknown_location__',
+      key: normalizeGroupValue(process.locationCode) || location || '__unknown_location__',
       label: location || unknownGroupLabel,
     };
   }
@@ -103,7 +107,10 @@ function resolveGroupDescriptor(
   if (options.groupBy === 'classification') {
     const classification = normalizeGroupValue(process.classification);
     return {
-      key: classification || '__unknown_classification__',
+      key:
+        normalizeGroupValue(process.classificationCode) ||
+        classification ||
+        '__unknown_classification__',
       label: classification || unknownGroupLabel,
     };
   }
@@ -145,6 +152,7 @@ export function buildGroupedResultModel(
     const current = grouped.get(descriptor.key);
 
     if (current) {
+      if (options.lang && process.lang === options.lang) current.groupLabel = descriptor.label;
       current.value += value;
       current.absoluteValue += absoluteValue;
       current.members.push(member);
@@ -194,10 +202,9 @@ export function buildGroupedResultModel(
       groupLabel: item.groupLabel,
       value: item.value,
       absoluteValue: item.absoluteValue,
-      normalizedValue: maxAbsoluteValue > VALUE_EPSILON ? item.absoluteValue / maxAbsoluteValue : 0,
-      share: totalAbsoluteValue > VALUE_EPSILON ? item.absoluteValue / totalAbsoluteValue : 0,
-      cumulativeShare:
-        totalAbsoluteValue > VALUE_EPSILON ? cumulativeAbsoluteValue / totalAbsoluteValue : 0,
+      normalizedValue: maxAbsoluteValue > 0 ? item.absoluteValue / maxAbsoluteValue : 0,
+      share: totalAbsoluteValue > 0 ? item.absoluteValue / totalAbsoluteValue : 0,
+      cumulativeShare: totalAbsoluteValue > 0 ? cumulativeAbsoluteValue / totalAbsoluteValue : 0,
       processCount: item.members.length,
       rank: index + 1,
       direction: toDirection(item.value),

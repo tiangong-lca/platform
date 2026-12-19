@@ -22,6 +22,7 @@ import {
   getFlowTablePgroongaSearch,
   getFlowTableUuidMentionSearch,
 } from '@/services/flows/api';
+import { flowIdentity } from './flowIdentity';
 import type { FlowTable } from '@/services/flows/data';
 import { genFlowNameJson } from '@/services/flows/util';
 
@@ -37,13 +38,6 @@ export function FlowPickerDialog({ open, onClose, onSelect }: FlowPickerDialogPr
     () => [
       {
         accessorKey: 'name',
-        cell: ({ row }) => (
-          <TruncatedCell
-            text={row.original.name}
-            description={row.original.synonyms}
-            className='font-medium'
-          />
-        ),
       },
       {
         accessorKey: 'locationOfSupply',
@@ -131,6 +125,7 @@ export function FlowPickerDialog({ open, onClose, onSelect }: FlowPickerDialogPr
       title={<FormattedMessage id='pages.flow.drawer.title.select' defaultMessage='Select Flow' />}
       defaultDataType={<FormattedMessage id='menu.tgdata.flows' defaultMessage='Flows' />}
       columns={columns}
+      rowContext={flowIdentity}
       fetchRows={fetchRows}
       onConfirm={(row) => void handleConfirm(row)}
     />

@@ -1,4 +1,4 @@
-import { Languages, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Check, Languages, Plus, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -9,6 +9,13 @@ import {
 } from '@/components/LangTextItem/defaults';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -153,7 +160,7 @@ export function MultiLangField({
 
   return (
     <div data-slot='multi-lang-field' className={cn('flex flex-col gap-1.5', className)}>
-      <div className='flex min-h-6 flex-wrap items-center justify-between gap-2 max-sm:flex-col max-sm:items-start max-sm:gap-1'>
+      <div className='flex min-h-6 flex-wrap items-center justify-between gap-2'>
         <Label htmlFor={activeInputId}>
           {label}
           {required && <span className='text-destructive ml-0.5'>*</span>}
@@ -161,57 +168,81 @@ export function MultiLangField({
 
         <div className='flex max-w-full flex-wrap items-center gap-1'>
           {!showAll && (
-            <div className='bg-muted/70 inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-md p-0.5'>
-              {entries.map((entry, index) => {
-                const code = entry['@xml:lang'];
-                const isActive = index === activeIndex;
-                const populated = entry['#text'].trim().length > 0;
-                return (
-                  <button
-                    key={`${code}-${index}`}
-                    type='button'
-                    onClick={() => setSelection({ lang: code, index })}
-                    aria-pressed={isActive}
-                    className={cn(
-                      'inline-flex h-5 items-center justify-center gap-1 focus-visible:ring-2 focus-visible:ring-ring max-sm:h-9 max-sm:min-w-10 max-sm:text-xs rounded-sm px-1.5 font-mono text-[0.6875rem] uppercase transition-colors',
-                      isActive
-                        ? 'bg-background text-foreground font-semibold shadow-2xs max-sm:bg-primary-subtle max-sm:text-primary'
-                        : 'text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    <span>{code || '—'}</span>
-                    <span
-                      aria-hidden='true'
-                      className={cn(
-                        'size-1.5 rounded-full',
-                        populated ? 'bg-primary' : 'bg-muted-foreground/35',
-                      )}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {!showAll && canRemoveActive && (
-            <ActionTooltip label={deleteLabel}>
-              <Button
-                variant='ghost'
-                size='xs'
-                className='size-6 px-0 max-sm:size-9'
-                onClick={() => removeEntry(activeIndex)}
-                aria-label={deleteLabel}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant='ghost'
+                  size='xs'
+                  className='h-7 gap-1 px-2 max-sm:h-9'
+                  data-language-options=''
+                  aria-label={intl.formatMessage(
+                    {
+                      id: 'pages.lang.options',
+                      defaultMessage: 'Language options for {label}, {language}',
+                    },
+                    { label, language: activeLang },
+                  )}
+                >
+                  <span className='font-mono text-xs uppercase'>{activeLang || '—'}</span>
+                  <span className='text-muted-foreground text-xs tabular-nums'>
+                    {entries.filter((entry) => entry['#text'].trim()).length}/{entries.length}
+                  </span>
+                  <ChevronDown className='size-3.5' />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align='end'
+                className='max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto'
               >
-                <Trash2 className='text-muted-foreground size-3.5' />
-              </Button>
-            </ActionTooltip>
+                {entries.map((entry, index) => {
+                  const code = entry['@xml:lang'];
+                  return (
+                    <DropdownMenuItem
+                      key={index}
+                      onSelect={() => setSelection({ lang: code, index })}
+                      className='min-h-9'
+                    >
+                      <span className='w-6 font-mono uppercase'>{code || '—'}</span>
+                      <span className='flex-1'>
+                        {options.find((option) => option.value === code)?.label}
+                      </span>
+                      {!entry['#text'].trim() && (
+                        <span className='text-muted-foreground text-xs'>
+                          <FormattedMessage id='pages.lang.empty' defaultMessage='Empty' />
+                        </span>
+                      )}
+                      {index === activeIndex && <Check className='size-4 text-link' />}
+                    </DropdownMenuItem>
+                  );
+                })}
+                {!disabled && nextAvailable && <DropdownMenuSeparator />}
+                {!disabled && nextAvailable && (
+                  <DropdownMenuItem
+                    className='min-h-9'
+                    onSelect={() => addEntry(nextAvailable.value)}
+                  >
+                    <Plus className='size-4' />
+                    <FormattedMessage id='pages.button.add' defaultMessage='Add' />{' '}
+                    {nextAvailable.label}
+                  </DropdownMenuItem>
+                )}
+                {canRemoveActive && (
+                  <DropdownMenuItem
+                    className='min-h-9 text-destructive'
+                    onSelect={() => removeEntry(activeIndex)}
+                  >
+                    <Trash2 className='size-4' />
+                    {deleteLabel} {activeLang}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
-
-          {!disabled && nextAvailable && (
+          {showAll && !disabled && nextAvailable && (
             <Button
               variant='ghost'
               size='xs'
-              className='h-6 px-1.5 text-xs max-sm:h-9'
+              className='h-7 max-sm:h-9'
               onClick={() => addEntry(nextAvailable.value)}
             >
               <Plus className='size-3.5' />
@@ -223,7 +254,7 @@ export function MultiLangField({
             <Button
               variant={showAll ? 'secondary' : 'ghost'}
               size='xs'
-              className='size-6 px-0 max-sm:size-9'
+              className='size-7 px-0 max-sm:size-9'
               onClick={() => setShowAll((prev) => !prev)}
               aria-label={toggleAllLabel}
               aria-pressed={showAll}

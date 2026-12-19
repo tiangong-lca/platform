@@ -15,11 +15,7 @@ import {
   DatasetListWorkbench,
   type DatasetWorkbenchFetchParams,
 } from '@/features/datasets/shared/DatasetListWorkbench';
-import {
-  dispatchDatasetSearch,
-  formatCellText,
-  formatDateCell,
-} from '@/features/datasets/shared/datasetFormUtils';
+import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
 import {
   ALL_VERSIONS_COLUMNS_SQL,
   FLOW_TYPE_OPTIONS,
@@ -33,6 +29,7 @@ import {
   getFlowTablePgroongaSearch,
   getFlowTableUuidMentionSearch,
 } from '@/services/flows/api';
+import { flowIdentity } from './flowIdentity';
 import type { FlowTable } from '@/services/flows/data';
 import { getOpenDataCatalogArgs } from '@/services/openDataCatalog/types';
 
@@ -47,13 +44,6 @@ export function FlowsPage() {
     () => [
       {
         accessorKey: 'name',
-        cell: ({ row }) => (
-          <TruncatedCell
-            text={formatCellText(row.original.name)}
-            description={row.original.synonyms}
-            className='font-medium'
-          />
-        ),
       },
       {
         accessorKey: 'locationOfSupply',
@@ -183,6 +173,7 @@ export function FlowsPage() {
       allVersionsColumnsSql={ALL_VERSIONS_COLUMNS_SQL.flows}
       domainTitle={<FormattedMessage id='menu.tgdata.flows' defaultMessage='Flows' />}
       columns={columns}
+      rowContext={flowIdentity}
       fetchRows={fetchRows}
       loadDetailForContribute={(id, version) =>
         getFlowDetail(id, version).then((r) => r?.data?.json)

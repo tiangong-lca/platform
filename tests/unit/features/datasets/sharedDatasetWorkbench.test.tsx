@@ -981,6 +981,18 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
   it('keeps name, version, view and edit available on a phone, then restores desktop actions', async () => {
     const user = userEvent.setup();
     const original = window.matchMedia;
+    const widths = new Map<Element, (width: number) => void>();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private callback: (entries: unknown[]) => void) {}
+        observe(el: Element) {
+          widths.set(el, (width) => this.callback([{ contentRect: { width } }]));
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
     let matches = true;
     let resize!: () => void;
     vi.stubGlobal('matchMedia', (query: string) =>
@@ -1056,6 +1068,19 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
       expect(screen.getByText('edit beta')).toBeInTheDocument();
       matches = false;
       act(() => resize());
+      const host = document.querySelector('[data-slot=data-table]')!.parentElement!;
+      const measure = widths.get(host)!;
+      const font = document.documentElement.style.fontSize;
+      document.documentElement.style.fontSize = '16px';
+      try {
+        const wide = screen.getAllByRole('columnheader').length;
+        act(() => measure(545));
+        expect(screen.getAllByRole('columnheader').length).toBeLessThan(wide);
+        act(() => measure(1420));
+        expect(screen.getAllByRole('columnheader')).toHaveLength(wide);
+      } finally {
+        document.documentElement.style.fontSize = font;
+      }
       expect(screen.getAllByRole('button', { name: 'View' })).toHaveLength(3);
     } finally {
       vi.unstubAllGlobals();

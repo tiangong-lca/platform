@@ -21,9 +21,9 @@ checkPaths:
   - src/services/lciaMethods/**
   - src/components/LcaTaskCenter/**
   - src/pages/Processes/Analysis/**
-lastReviewedAt: 2026-12-13
-lastReviewedCommit: 6d358b4a8e86529084eb7adc0b74f7057b156634
-lastReviewedNote: 'Platform #1637: reviewed calculation utility boundaries and decoupled LCA/model/process service modules consumed by the rewritten SPA; calculation formulas and allocation semantics remain unchanged. Platform #1637 follow-up reviewed guarded graph persistence and independent layout updates.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
+lastReviewedNote: 'Platform #1637. Reviewed the distinction between display counts and solver tolerances. Calculation inputs, thresholds and result transport are unchanged.'
 ---
 
 # Lifecycle Model Calculation Reference

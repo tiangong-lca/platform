@@ -519,4 +519,51 @@ describe('FlowCanvas, lossless xflowCodec, Dagre layout, and history stack', () 
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zoom To Fit' })).toBeInTheDocument();
   });
+
+  it('fits after a visible resize and keeps manual framing until Zoom To Fit', async () => {
+    const resized = new Map<Element, () => void>();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private callback: () => void) {}
+        observe(el: Element) {
+          resized.set(el, this.callback);
+        }
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal('requestAnimationFrame', (cb: () => void) => {
+      cb();
+      return 1;
+    });
+    try {
+      const ui = render(
+        <AppIntlProvider initialLocale='en-US'>
+          <FlowCanvas nodes={[]} edges={[]} readOnly />
+        </AppIntlProvider>,
+      );
+      const host = ui.container.querySelector('[data-slot=flow-canvas]')!;
+      const resize = resized.get(host)!;
+      rfMocks.fitView.mockClear();
+      resize();
+      Object.defineProperty(host, 'clientWidth', { value: 390 });
+      resize();
+      expect(rfMocks.fitView).not.toHaveBeenCalled();
+      Object.defineProperty(host, 'clientHeight', { value: 620 });
+      const props = rfMocks.lastReactFlowProps!;
+      props.onMoveStart(null);
+      resize();
+      expect(rfMocks.fitView).toHaveBeenCalledWith(props.fitViewOptions);
+      expect(props.fitViewOptions.padding).toMatchObject({ left: 16, right: 16 });
+      props.onMoveStart(new Event('pointerdown'));
+      resize();
+      expect(rfMocks.fitView).toHaveBeenCalledTimes(1);
+      act(() => screen.getByRole('button', { name: 'Zoom To Fit' }).click());
+      resize();
+      expect(rfMocks.fitView).toHaveBeenCalledTimes(3);
+      ui.unmount();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
