@@ -343,23 +343,25 @@ export function TeamViewSheet({
         ) : (
           <div className='mt-4 flex flex-col gap-5'>
             <section className='rounded-lg border p-4'>
-              <h3 className='mb-2 text-sm font-semibold'>
+              <h3 className='mb-2 text-base font-semibold'>
                 <FormattedMessage id='pages.team.info.title' defaultMessage='Team Name' />
               </h3>
               <dl className='flex flex-col gap-1.5 text-sm'>
                 {titleItems.map((entry, idx) => (
                   <div key={`${entry['@xml:lang']}-${idx}`} className='flex gap-3'>
-                    <dt className='text-muted-foreground w-28 shrink-0'>
+                    <dt className='text-muted-foreground w-28 shrink-0 text-xs font-normal'>
                       {getLanguageDisplayName(entry['@xml:lang'], intl.locale)}
                     </dt>
-                    <dd>{entry['#text'] || '-'}</dd>
+                    <dd className='min-w-0 leading-relaxed wrap-anywhere'>
+                      {entry['#text'] || '-'}
+                    </dd>
                   </div>
                 ))}
               </dl>
             </section>
 
             <section className='rounded-lg border p-4'>
-              <h3 className='mb-2 text-sm font-semibold'>
+              <h3 className='mb-2 text-base font-semibold'>
                 <FormattedMessage
                   id='pages.team.info.description'
                   defaultMessage='Team Description'
@@ -368,17 +370,19 @@ export function TeamViewSheet({
               <dl className='flex flex-col gap-1.5 text-sm'>
                 {descItems.map((entry, idx) => (
                   <div key={`${entry['@xml:lang']}-${idx}`} className='flex gap-3'>
-                    <dt className='text-muted-foreground w-28 shrink-0'>
+                    <dt className='text-muted-foreground w-28 shrink-0 text-xs font-normal'>
                       {getLanguageDisplayName(entry['@xml:lang'], intl.locale)}
                     </dt>
-                    <dd>{entry['#text'] || '-'}</dd>
+                    <dd className='min-w-0 leading-relaxed wrap-anywhere'>
+                      {entry['#text'] || '-'}
+                    </dd>
                   </div>
                 ))}
               </dl>
             </section>
 
             <section className='rounded-lg border p-4'>
-              <h3 className='mb-2 text-sm font-semibold'>
+              <h3 className='mb-2 text-base font-semibold'>
                 <FormattedMessage
                   id='pages.team.info.public'
                   defaultMessage='Public team information'
@@ -401,7 +405,7 @@ export function TeamViewSheet({
 
             <section className='grid gap-4 rounded-lg border p-4 sm:grid-cols-2'>
               <div>
-                <div className='text-muted-foreground mb-2 text-xs font-medium'>
+                <div className='field-label mb-2'>
                   <FormattedMessage id='pages.team.info.lightLogo' defaultMessage='Light Logo' />
                 </div>
                 {lightLogoUrl ? (
@@ -420,7 +424,7 @@ export function TeamViewSheet({
                 )}
               </div>
               <div>
-                <div className='text-muted-foreground mb-2 text-xs font-medium'>
+                <div className='field-label mb-2'>
                   <FormattedMessage id='pages.team.info.darkLogo' defaultMessage='Dark Logo' />
                 </div>
                 {darkLogoUrl ? (

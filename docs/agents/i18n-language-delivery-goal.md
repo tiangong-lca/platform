@@ -57,8 +57,8 @@ checkPaths:
   - .github/workflows/build.yml
   - package.json
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Reviewed four active catalogs, Chinese correction records, language authoring controls and generated evidence. Locale activation rules are unchanged.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Rechecked registry-derived process names, localized search prompts and action access across languages.'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md

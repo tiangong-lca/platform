@@ -134,7 +134,7 @@ export function CalculationExportsPanel({
 
   return (
     <div className='flex w-full flex-col gap-3'>
-      <div className='text-sm font-semibold'>
+      <div className='text-base font-semibold'>
         {intl.formatMessage({
           id: 'pages.dataProcessing.exports.title',
           defaultMessage: 'On-demand exports',

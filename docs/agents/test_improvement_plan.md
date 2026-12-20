@@ -46,8 +46,8 @@ checkPaths:
   - pnpm-workspace.yaml
   - Dockerfile.app
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Checked exact selections, tiny numbers, viewport sizing and keyboard regression coverage. The improvement policy is unchanged.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Reviewed the browser regression for actual field sizes, weights and visibility on mobile and desktop.'
 ---
 
 # Testing Strategy

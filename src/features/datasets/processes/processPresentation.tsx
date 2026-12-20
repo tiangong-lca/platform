@@ -101,12 +101,12 @@ export function ProcessMultilingualValue({
           <div
             key={`${entry['@xml:lang']}-${index}`}
             data-content-language={entry['@xml:lang']}
-            className='flex items-baseline gap-2'
+            className='flex min-w-0 items-baseline gap-2'
           >
             <span className='text-muted-foreground shrink-0 text-xs'>
               {getContentLanguageDefinition(entry['@xml:lang'])?.nativeLabel ?? entry['@xml:lang']}
             </span>
-            <span className='whitespace-pre-wrap break-words'>{entry['#text']}</span>
+            <span className='min-w-0 whitespace-pre-wrap wrap-anywhere'>{entry['#text']}</span>
           </div>
         ))
       )}

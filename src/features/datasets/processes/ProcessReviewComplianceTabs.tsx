@@ -119,7 +119,7 @@ export function ValidationReviewFormSection({
   return (
     <div className='space-y-4'>
       <div className='flex items-center justify-between'>
-        <h3 className='text-foreground text-sm font-semibold'>
+        <h3 className='text-foreground text-base font-semibold'>
           {intl.formatMessage({
             id: 'pages.process.modellingAndValidation.validation.review',
             defaultMessage: 'Review',
@@ -206,7 +206,7 @@ export function ValidationReviewFormSection({
 
               <div className='space-y-2 rounded border p-3'>
                 <div className='flex items-center justify-between'>
-                  <span className='text-xs font-medium'>
+                  <span className='field-label'>
                     {intl.formatMessage({
                       id: 'pages.process.modellingAndValidation.validation.review.scope',
                       defaultMessage: 'Scope',
@@ -301,7 +301,7 @@ export function ValidationReviewFormSection({
 
               <div className='space-y-2 rounded border p-3'>
                 <div className='flex items-center justify-between'>
-                  <span className='text-xs font-medium'>
+                  <span className='field-label'>
                     {intl.formatMessage({
                       id: 'pages.process.modellingAndValidation.validation.review.dataQualityIndicators',
                       defaultMessage: 'Data quality indicators',
@@ -607,7 +607,7 @@ export function ValidationReviewViewSection({
                     defaultMessage: 'Scope',
                   })}
                   value={
-                    <ul className='list-disc space-y-1 pl-4 text-xs'>
+                    <ul className='list-disc space-y-1 pl-4 text-sm'>
                       {scopes.map((scope, sIdx) => {
                         const methodObj = Array.isArray(scope['common:method'])
                           ? scope['common:method'][0]
@@ -630,7 +630,7 @@ export function ValidationReviewViewSection({
                     defaultMessage: 'Data quality indicators',
                   })}
                   value={
-                    <ul className='list-disc space-y-1 pl-4 text-xs'>
+                    <ul className='list-disc space-y-1 pl-4 text-sm'>
                       {dqis.map((dqi, dIdx) => (
                         <li key={`vd-${dIdx}`}>
                           {getOptionLabel(DQI_NAME_OPTIONS, dqi['@name'], intl)}:{' '}
@@ -714,7 +714,7 @@ export function ProcessComplianceFormSection({
   return (
     <div className='space-y-4'>
       <div className='flex items-center justify-between'>
-        <h3 className='text-foreground text-sm font-semibold'>
+        <h3 className='text-foreground text-base font-semibold'>
           {intl.formatMessage({
             id: 'pages.process.complianceDeclarations',
             defaultMessage: 'Compliance declarations',

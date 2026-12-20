@@ -27,9 +27,9 @@ checkPaths:
   - src/services/processes/api.ts
   - .github/workflows/ci.yml
   - .github/workflows/build.yml
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
-lastReviewedNote: 'Platform #1637: reviewed LCIA cache bundle verification, LcaReleaseReadPanel, PublishedResultsPage, and DataProcessing calculation bundle integrity checks in src/features/{data-processing,display}/**; trust boundaries remain unchanged.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Checked the calculation evidence captions and LCIA field hierarchy. Result identity and evidence verification are unchanged.'
 ---
 
 # LCIA Method Bundle and Calculation Evidence Contract

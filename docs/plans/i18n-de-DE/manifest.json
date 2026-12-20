@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "de8fbda6794df44a4925f8a76b8f94e5a4f8423e155afdf4ebc2f94751e87602",
+    "auditedInputDigest": "c40614fe0253a37b313a27155c423e08865641222bd60c98a531d9360de9c91b",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -7794,7 +7794,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 394,
+          "line": 398,
           "column": 19,
           "symbol": "TeamViewSheet",
           "defaultMessage": "Not Public Display",
@@ -7809,7 +7809,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 394,
+              "line": 398,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -7877,7 +7877,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 389,
+          "line": 393,
           "column": 19,
           "symbol": "TeamViewSheet",
           "defaultMessage": "Public Display",
@@ -7892,7 +7892,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 389,
+              "line": 393,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -8078,7 +8078,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 599,
+          "line": 603,
           "column": 13,
           "symbol": "TeamEditSheet",
           "defaultMessage": "Edit Team",
@@ -8093,7 +8093,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 599,
+              "line": 603,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -8303,7 +8303,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 644,
+          "line": 648,
           "column": 24,
           "symbol": "TeamEditSheet",
           "defaultMessage": "Dark Logo",
@@ -8318,7 +8318,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 644,
+              "line": 648,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -8386,7 +8386,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 624,
+          "line": 628,
           "column": 22,
           "symbol": "TeamEditSheet",
           "defaultMessage": "Team Description",
@@ -8401,7 +8401,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 624,
+              "line": 628,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -8469,7 +8469,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 532,
+          "line": 536,
           "column": 11,
           "symbol": "handleSave",
           "defaultMessage": "Please input team description!",
@@ -8484,7 +8484,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 532,
+              "line": 536,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -8552,7 +8552,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 636,
+          "line": 640,
           "column": 24,
           "symbol": "TeamEditSheet",
           "defaultMessage": "Light Logo",
@@ -8567,7 +8567,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 636,
+              "line": 640,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -8694,7 +8694,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 614,
+          "line": 618,
           "column": 22,
           "symbol": "TeamEditSheet",
           "defaultMessage": "Team Name",
@@ -8709,7 +8709,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 614,
+              "line": 618,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -8777,7 +8777,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 523,
+          "line": 527,
           "column": 11,
           "symbol": "handleSave",
           "defaultMessage": "Please input team name!",
@@ -8792,7 +8792,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 523,
+              "line": 527,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -8860,7 +8860,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 582,
+          "line": 586,
           "column": 13,
           "symbol": "handleSave",
           "defaultMessage": "Failed to update team information.",
@@ -8875,7 +8875,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 582,
+              "line": 586,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -8943,7 +8943,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 573,
+          "line": 577,
           "column": 13,
           "symbol": "handleSave",
           "defaultMessage": "Team updated successfully!",
@@ -8958,7 +8958,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 573,
+              "line": 577,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -9203,7 +9203,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 807,
+          "line": 811,
           "column": 13,
           "symbol": "SelectTeamsSheet",
           "defaultMessage": "Cancel",
@@ -9218,7 +9218,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 807,
+              "line": 811,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -9286,7 +9286,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 810,
+          "line": 814,
           "column": 13,
           "symbol": "SelectTeamsSheet",
           "defaultMessage": "Add selected teams",
@@ -9301,7 +9301,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 810,
+              "line": 814,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -9369,7 +9369,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 738,
+          "line": 742,
           "column": 9,
           "symbol": "handleConfirm",
           "defaultMessage": "An error occurred during operation",
@@ -9384,7 +9384,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 738,
+              "line": 742,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -9452,7 +9452,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 721,
+          "line": 725,
           "column": 11,
           "symbol": "handleConfirm",
           "defaultMessage": "Failed to add team",
@@ -9467,7 +9467,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 721,
+              "line": 725,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -9535,7 +9535,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 709,
+          "line": 713,
           "column": 9,
           "symbol": "handleConfirm",
           "defaultMessage": "Please select at least one team",
@@ -9550,7 +9550,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 709,
+              "line": 713,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -9618,7 +9618,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 728,
+          "line": 732,
           "column": 11,
           "symbol": "handleConfirm",
           "defaultMessage": "Team added successfully",
@@ -9633,7 +9633,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 728,
+              "line": 732,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -9760,7 +9760,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 781,
+          "line": 785,
           "column": 13,
           "symbol": "SelectTeamsSheet",
           "defaultMessage": "Select Team",
@@ -9775,7 +9775,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 781,
+              "line": 785,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -9911,7 +9911,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 770,
+          "line": 774,
           "column": 9,
           "symbol": "columns",
           "defaultMessage": "Contact",
@@ -9932,7 +9932,7 @@
             },
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 770,
+              "line": 774,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -10092,7 +10092,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 759,
+          "line": 763,
           "column": 9,
           "symbol": "columns",
           "defaultMessage": "Description",
@@ -10113,7 +10113,7 @@
             },
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 759,
+              "line": 763,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -10572,7 +10572,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 752,
+          "line": 756,
           "column": 9,
           "symbol": "columns",
           "defaultMessage": "Team Name",
@@ -10593,7 +10593,7 @@
             },
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 752,
+              "line": 756,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -47300,7 +47300,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 340,
+          "line": 343,
           "column": 9,
           "symbol": "copyProcessId",
           "defaultMessage": "Action failed",
@@ -47309,7 +47309,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 333,
+          "line": 331,
           "column": 9,
           "symbol": "copy",
           "defaultMessage": "Action failed",
@@ -47438,13 +47438,13 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 340,
+              "line": 343,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 333,
+              "line": 331,
               "column": 9,
               "kind": "formatMessage"
             },
@@ -48140,7 +48140,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2849,
+          "line": 2843,
           "column": 18,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Cancel",
@@ -48302,7 +48302,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 658,
+          "line": 662,
           "column": 13,
           "symbol": "TeamEditSheet",
           "defaultMessage": "Cancel",
@@ -48311,7 +48311,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 935,
+          "line": 939,
           "column": 15,
           "symbol": "AddMemberDialog",
           "defaultMessage": "Cancel",
@@ -48332,7 +48332,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2849,
+              "line": 2843,
               "column": 18,
               "kind": "messageHelper"
             },
@@ -48428,13 +48428,13 @@
             },
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 658,
+              "line": 662,
               "column": 13,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 935,
+              "line": 939,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -49366,7 +49366,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 938,
+          "line": 942,
           "column": 15,
           "symbol": "AddMemberDialog",
           "defaultMessage": "Confirm",
@@ -49429,7 +49429,7 @@
             },
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 938,
+              "line": 942,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -53886,7 +53886,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 661,
+          "line": 665,
           "column": 13,
           "symbol": "TeamEditSheet",
           "defaultMessage": "Save",
@@ -53931,7 +53931,7 @@
             },
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 661,
+              "line": 665,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -54330,7 +54330,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1295,
+          "line": 1298,
           "column": 42,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Select",
@@ -54429,7 +54429,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1295,
+              "line": 1298,
               "column": 42,
               "kind": "formatMessage"
             },
@@ -61368,7 +61368,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1846,
+          "line": 1843,
           "column": 31,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Use this check to start calculation",
@@ -61383,7 +61383,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1846,
+              "line": 1843,
               "column": 31,
               "kind": "messageHelper"
             }
@@ -61451,7 +61451,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1818,
+          "line": 1815,
           "column": 30,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Check data completeness",
@@ -61466,7 +61466,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1818,
+              "line": 1815,
               "column": 30,
               "kind": "messageHelper"
             }
@@ -61534,7 +61534,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1850,
+          "line": 1847,
           "column": 31,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Generate result set",
@@ -61549,7 +61549,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1850,
+              "line": 1847,
               "column": 31,
               "kind": "messageHelper"
             }
@@ -61783,7 +61783,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1931,
+          "line": 1928,
           "column": 59,
           "symbol": "previewPackageLabel",
           "defaultMessage": "Preview result set",
@@ -61798,7 +61798,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1931,
+              "line": 1928,
               "column": 59,
               "kind": "messageHelper"
             }
@@ -61866,7 +61866,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2650,
+          "line": 2644,
           "column": 26,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Publish result set",
@@ -61881,7 +61881,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2650,
+              "line": 2644,
               "column": 26,
               "kind": "messageHelper"
             }
@@ -62032,7 +62032,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2737,
+          "line": 2731,
           "column": 54,
           "symbol": "unpublishLabel",
           "defaultMessage": "Unpublish publication",
@@ -62047,7 +62047,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2737,
+              "line": 2731,
               "column": 54,
               "kind": "messageHelper"
             }
@@ -62281,8 +62281,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 920,
-          "column": 20,
+          "line": 911,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "Verified artifacts",
           "defaultMessageExpression": null
@@ -62296,8 +62296,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 920,
-              "column": 20,
+              "line": 911,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -62447,7 +62447,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 937,
+          "line": 923,
           "column": 23,
           "symbol": "content",
           "defaultMessage": "Incomplete / blocked",
@@ -62462,7 +62462,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 937,
+              "line": 923,
               "column": 23,
               "kind": "messageHelper"
             }
@@ -62530,7 +62530,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 936,
+          "line": 922,
           "column": 23,
           "symbol": "content",
           "defaultMessage": "Complete",
@@ -62545,7 +62545,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 936,
+              "line": 922,
               "column": 23,
               "kind": "messageHelper"
             }
@@ -62613,8 +62613,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 960,
-          "column": 20,
+          "line": 939,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "Bundle hash",
           "defaultMessageExpression": null
@@ -62628,8 +62628,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 960,
-              "column": 20,
+              "line": 939,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -62696,8 +62696,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 932,
-          "column": 20,
+          "line": 919,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "Coverage",
           "defaultMessageExpression": null
@@ -62711,8 +62711,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 932,
-              "column": 20,
+              "line": 919,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -63298,8 +63298,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 912,
-          "column": 20,
+          "line": 905,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "Factor hash",
           "defaultMessageExpression": null
@@ -63313,8 +63313,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 912,
-              "column": 20,
+              "line": 905,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -63479,8 +63479,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 948,
-          "column": 20,
+          "line": 931,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "LCIA methods",
           "defaultMessageExpression": null
@@ -63494,8 +63494,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 948,
-              "column": 20,
+              "line": 931,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -63787,8 +63787,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 904,
-          "column": 20,
+          "line": 899,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "Method identity hash",
           "defaultMessageExpression": null
@@ -63802,8 +63802,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 904,
-              "column": 20,
+              "line": 899,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -63953,8 +63953,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 942,
-          "column": 20,
+          "line": 927,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "Processes",
           "defaultMessageExpression": null
@@ -63968,8 +63968,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 942,
-              "column": 20,
+              "line": 927,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -64303,7 +64303,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2130,
+          "line": 2128,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Retry",
@@ -64330,7 +64330,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2130,
+              "line": 2128,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -64398,8 +64398,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 926,
-          "column": 20,
+          "line": 915,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "Contract",
           "defaultMessageExpression": null
@@ -64413,8 +64413,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 926,
-              "column": 20,
+              "line": 915,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -64481,8 +64481,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 892,
-          "column": 20,
+          "line": 891,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "Selection hash",
           "defaultMessageExpression": null
@@ -64496,8 +64496,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 892,
-              "column": 20,
+              "line": 891,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -64564,8 +64564,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 954,
-          "column": 20,
+          "line": 935,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "Snapshot",
           "defaultMessageExpression": null
@@ -64579,8 +64579,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 954,
-              "column": 20,
+              "line": 935,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -64647,8 +64647,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 898,
-          "column": 20,
+          "line": 895,
+          "column": 22,
           "symbol": "content",
           "defaultMessage": "Snapshot hash",
           "defaultMessageExpression": null
@@ -64662,8 +64662,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 898,
-              "column": 20,
+              "line": 895,
+              "column": 22,
               "kind": "messageHelper"
             }
           ]
@@ -65824,7 +65824,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1588,
+          "line": 1587,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Certificate",
@@ -65845,7 +65845,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1588,
+              "line": 1587,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -65922,7 +65922,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1594,
+          "line": 1593,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Scan completeness",
@@ -65943,7 +65943,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1594,
+              "line": 1593,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -66841,7 +66841,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1646,
+          "line": 1643,
           "column": 43,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Error code",
@@ -66856,7 +66856,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1646,
+              "line": 1643,
               "column": 43,
               "kind": "messageHelper"
             }
@@ -66933,7 +66933,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1656,
+          "line": 1653,
           "column": 32,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Data completeness check was cancelled. Run a new check to continue.",
@@ -66954,7 +66954,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1656,
+              "line": 1653,
               "column": 32,
               "kind": "messageHelper"
             }
@@ -67031,7 +67031,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1632,
+          "line": 1629,
           "column": 32,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Data completeness check failed to run",
@@ -67052,7 +67052,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1632,
+              "line": 1629,
               "column": 32,
               "kind": "messageHelper"
             }
@@ -67129,7 +67129,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1640,
+          "line": 1637,
           "column": 35,
           "symbol": "DataProcessingPage",
           "defaultMessage": "The check did not complete. Retry it; if it fails again, contact an administrator with the identifiers below.",
@@ -67150,7 +67150,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1640,
+              "line": 1637,
               "column": 35,
               "kind": "messageHelper"
             }
@@ -67227,7 +67227,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1666,
+          "line": 1663,
           "column": 32,
           "symbol": "DataProcessingPage",
           "defaultMessage": "The check is still running. Closure issues will be available after it completes.",
@@ -67248,7 +67248,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1666,
+              "line": 1663,
               "column": 32,
               "kind": "messageHelper"
             }
@@ -67325,7 +67325,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1549,
+          "line": 1550,
           "column": 45,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Check history",
@@ -67346,7 +67346,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1549,
+              "line": 1550,
               "column": 45,
               "kind": "messageHelper"
             }
@@ -67414,7 +67414,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1677,
+          "line": 1674,
           "column": 32,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Closure issues",
@@ -67429,7 +67429,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1677,
+              "line": 1674,
               "column": 32,
               "kind": "messageHelper"
             }
@@ -67506,8 +67506,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1603,
-          "column": 34,
+          "line": 1601,
+          "column": 36,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Issues",
           "defaultMessageExpression": null
@@ -67527,8 +67527,8 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1603,
-              "column": 34,
+              "line": 1601,
+              "column": 36,
               "kind": "messageHelper"
             }
           ]
@@ -67595,7 +67595,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1688,
+          "line": 1685,
           "column": 36,
           "symbol": "DataProcessingPage",
           "defaultMessage": "No closure issues found.",
@@ -67610,7 +67610,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1688,
+              "line": 1685,
               "column": 36,
               "kind": "messageHelper"
             }
@@ -67678,7 +67678,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1784,
+          "line": 1781,
           "column": 36,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Load more issues",
@@ -67693,7 +67693,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1784,
+              "line": 1781,
               "column": 36,
               "kind": "messageHelper"
             }
@@ -67761,7 +67761,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1570,
+          "line": 1571,
           "column": 32,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Check data completeness before generation.",
@@ -67776,7 +67776,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1570,
+              "line": 1571,
               "column": 32,
               "kind": "messageHelper"
             }
@@ -67903,7 +67903,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1621,
+          "line": 1618,
           "column": 32,
           "symbol": "DataProcessingPage",
           "defaultMessage": "The current selection differs from this check. Run a new check before generating.",
@@ -67918,7 +67918,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1621,
+              "line": 1618,
               "column": 32,
               "kind": "messageHelper"
             }
@@ -67996,7 +67996,7 @@
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
           "line": 1580,
-          "column": 34,
+          "column": 36,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Check status",
           "defaultMessageExpression": null
@@ -68017,7 +68017,7 @@
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
               "line": 1580,
-              "column": 34,
+              "column": 36,
               "kind": "messageHelper"
             }
           ]
@@ -68176,7 +68176,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1649,
+          "line": 1646,
           "column": 43,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Worker job ID",
@@ -68197,7 +68197,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1649,
+              "line": 1646,
               "column": 43,
               "kind": "messageHelper"
             }
@@ -69036,7 +69036,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1899,
+          "line": 1896,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Status",
@@ -69045,7 +69045,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2693,
+          "line": 2687,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Status",
@@ -69060,13 +69060,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1899,
+              "line": 1896,
               "column": 34,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2693,
+              "line": 2687,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -70918,7 +70918,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2608,
+          "line": 2602,
           "column": 44,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Select an impact category",
@@ -70939,7 +70939,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2608,
+              "line": 2602,
               "column": 44,
               "kind": "messageHelper"
             }
@@ -71120,7 +71120,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2029,
+          "line": 2026,
           "column": 30,
           "symbol": "DataProcessingPage",
           "defaultMessage": "No preview-ready result set yet. Refresh tasks or wait for the worker to complete.",
@@ -71135,7 +71135,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2029,
+              "line": 2026,
               "column": 30,
               "kind": "messageHelper"
             }
@@ -71203,7 +71203,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2013,
+          "line": 2010,
           "column": 44,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Select a preview-ready result set",
@@ -71212,7 +71212,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2574,
+          "line": 2568,
           "column": 44,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Select a preview-ready result set",
@@ -71227,13 +71227,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2013,
+              "line": 2010,
               "column": 44,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2574,
+              "line": 2568,
               "column": 44,
               "kind": "messageHelper"
             }
@@ -71360,7 +71360,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2592,
+          "line": 2586,
           "column": 28,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Publish default impact category",
@@ -71369,7 +71369,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2602,
+          "line": 2596,
           "column": 41,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Publish default impact category",
@@ -71378,7 +71378,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2696,
+          "line": 2690,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Publish default impact category",
@@ -71393,19 +71393,19 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2592,
+              "line": 2586,
               "column": 28,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2602,
+              "line": 2596,
               "column": 41,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2696,
+              "line": 2690,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -71473,7 +71473,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2560,
+          "line": 2554,
           "column": 28,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Publish result set",
@@ -71482,7 +71482,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2568,
+          "line": 2562,
           "column": 41,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Publish result set",
@@ -71497,13 +71497,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2560,
+              "line": 2554,
               "column": 28,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2568,
+              "line": 2562,
               "column": 41,
               "kind": "messageHelper"
             }
@@ -71571,7 +71571,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2626,
+          "line": 2620,
           "column": 28,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Publish reason",
@@ -71580,7 +71580,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2630,
+          "line": 2624,
           "column": 39,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Publish reason",
@@ -71595,13 +71595,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2626,
+              "line": 2620,
               "column": 28,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2630,
+              "line": 2624,
               "column": 39,
               "kind": "messageHelper"
             }
@@ -71787,7 +71787,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1908,
+          "line": 1905,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Action",
@@ -71796,7 +71796,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2708,
+          "line": 2702,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Action",
@@ -71820,13 +71820,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1908,
+              "line": 1905,
               "column": 34,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2708,
+              "line": 2702,
               "column": 34,
               "kind": "messageHelper"
             },
@@ -71959,7 +71959,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1888,
+          "line": 1885,
           "column": 26,
           "symbol": "DataProcessingPage",
           "defaultMessage": "No result generation tasks",
@@ -71974,7 +71974,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1888,
+              "line": 1885,
               "column": 26,
               "kind": "messageHelper"
             }
@@ -72160,7 +72160,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1873,
+          "line": 1870,
           "column": 24,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Result set generation runs asynchronously. Refresh tasks to update progress, then preview or publish the result set after completion.",
@@ -72175,7 +72175,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1873,
+              "line": 1870,
               "column": 24,
               "kind": "messageHelper"
             }
@@ -72243,7 +72243,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1902,
+          "line": 1899,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Inputs",
@@ -72252,7 +72252,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2705,
+          "line": 2699,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Inputs",
@@ -72267,13 +72267,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1902,
+              "line": 1899,
               "column": 34,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2705,
+              "line": 2699,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -72341,7 +72341,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1920,
+          "line": 1917,
           "column": 33,
           "symbol": "resultSetLabel",
           "defaultMessage": "Result set generation",
@@ -72356,7 +72356,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1920,
+              "line": 1917,
               "column": 33,
               "kind": "messageHelper"
             }
@@ -72424,7 +72424,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1868,
+          "line": 1865,
           "column": 24,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Refresh jobs",
@@ -72439,7 +72439,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1868,
+              "line": 1865,
               "column": 24,
               "kind": "messageHelper"
             }
@@ -72507,7 +72507,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1896,
+          "line": 1893,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Result set",
@@ -72516,7 +72516,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2690,
+          "line": 2684,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Result set",
@@ -72531,13 +72531,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1896,
+              "line": 1893,
               "column": 34,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2690,
+              "line": 2684,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -72605,7 +72605,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1859,
+          "line": 1856,
           "column": 24,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Result generation tasks",
@@ -72620,7 +72620,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1859,
+              "line": 1856,
               "column": 24,
               "kind": "messageHelper"
             }
@@ -72688,7 +72688,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1905,
+          "line": 1902,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Updated at",
@@ -72703,7 +72703,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1905,
+              "line": 1902,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -72830,7 +72830,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1926,
+          "line": 1923,
           "column": 37,
           "symbol": "phaseLabel",
           "defaultMessage": "Waiting for worker processing",
@@ -72845,7 +72845,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1926,
+              "line": 1923,
               "column": 37,
               "kind": "messageHelper"
             }
@@ -72972,7 +72972,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2398,
+          "line": 2394,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Artifact verification",
@@ -72987,7 +72987,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2398,
+              "line": 2394,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -73409,7 +73409,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2382,
+          "line": 2378,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Impact category count",
@@ -73424,7 +73424,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2382,
+              "line": 2378,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -73610,7 +73610,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2290,
+          "line": 2288,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Input scope",
@@ -73625,7 +73625,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2290,
+              "line": 2288,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -73702,7 +73702,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2076,
+          "line": 2073,
           "column": 30,
           "symbol": "DataProcessingPage",
           "defaultMessage": "LCIA method",
@@ -73711,7 +73711,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2093,
+          "line": 2091,
           "column": 43,
           "symbol": "DataProcessingPage",
           "defaultMessage": "LCIA method",
@@ -73732,13 +73732,13 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2076,
+              "line": 2073,
               "column": 30,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2093,
+              "line": 2091,
               "column": 43,
               "kind": "messageHelper"
             }
@@ -73924,7 +73924,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2359,
+          "line": 2357,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Result set ID",
@@ -73939,7 +73939,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2359,
+              "line": 2357,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -74007,7 +74007,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2367,
+          "line": 2365,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Result set version",
@@ -74022,7 +74022,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2367,
+              "line": 2365,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -74090,7 +74090,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2320,
+          "line": 2318,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Predicate version",
@@ -74105,7 +74105,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2320,
+              "line": 2318,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -74232,7 +74232,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2295,
+          "line": 2293,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Process count",
@@ -74247,7 +74247,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2295,
+              "line": 2293,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -74433,7 +74433,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2142,
+          "line": 2140,
           "column": 36,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Process",
@@ -74448,7 +74448,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2142,
+              "line": 2140,
               "column": 36,
               "kind": "messageHelper"
             }
@@ -74575,7 +74575,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2145,
+          "line": 2143,
           "column": 36,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Version",
@@ -74590,7 +74590,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2145,
+              "line": 2143,
               "column": 36,
               "kind": "messageHelper"
             }
@@ -74658,7 +74658,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2454,
+          "line": 2448,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Query artifact",
@@ -74673,7 +74673,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2454,
+              "line": 2448,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -74741,7 +74741,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2465,
+          "line": 2459,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Result artifact",
@@ -74756,7 +74756,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2465,
+              "line": 2459,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -74824,7 +74824,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2061,
+          "line": 2058,
           "column": 28,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Result details",
@@ -74839,7 +74839,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2061,
+              "line": 2058,
               "column": 28,
               "kind": "messageHelper"
             }
@@ -74907,7 +74907,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2118,
+          "line": 2116,
           "column": 35,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Calculation results are not available for this preview.",
@@ -74922,7 +74922,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2118,
+              "line": 2116,
               "column": 35,
               "kind": "messageHelper"
             }
@@ -74990,7 +74990,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2304,
+          "line": 2302,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Selection mode",
@@ -75005,7 +75005,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2304,
+              "line": 2302,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -75073,7 +75073,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2441,
+          "line": 2435,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Snapshot coverage",
@@ -75088,7 +75088,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2441,
+              "line": 2435,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -75156,7 +75156,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2412,
+          "line": 2406,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Snapshot ID",
@@ -75171,7 +75171,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2412,
+              "line": 2406,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -75239,7 +75239,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2428,
+          "line": 2422,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Snapshot matrix",
@@ -75254,7 +75254,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2428,
+              "line": 2422,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -75381,7 +75381,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2336,
+          "line": 2334,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "State codes",
@@ -75396,7 +75396,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2336,
+              "line": 2334,
               "column": 38,
               "kind": "messageHelper"
             }
@@ -75464,8 +75464,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2376,
-          "column": 38,
+          "line": 2373,
+          "column": 40,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Status",
           "defaultMessageExpression": null
@@ -75479,8 +75479,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2376,
-              "column": 38,
+              "line": 2373,
+              "column": 40,
               "kind": "messageHelper"
             }
           ]
@@ -75547,8 +75547,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2406,
-          "column": 38,
+          "line": 2401,
+          "column": 40,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Storage",
           "defaultMessageExpression": null
@@ -75562,8 +75562,8 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2406,
-              "column": 38,
+              "line": 2401,
+              "column": 40,
               "kind": "messageHelper"
             }
           ]
@@ -75630,7 +75630,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2351,
+          "line": 2349,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Result set overview",
@@ -75645,7 +75645,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2351,
+              "line": 2349,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -75885,7 +75885,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2205,
+          "line": 2203,
           "column": 45,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Unavailable",
@@ -75900,7 +75900,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2205,
+              "line": 2203,
               "column": 45,
               "kind": "messageHelper"
             }
@@ -75968,7 +75968,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2114,
+          "line": 2112,
           "column": 35,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Some preview data could not be loaded",
@@ -75983,7 +75983,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2114,
+              "line": 2112,
               "column": 35,
               "kind": "messageHelper"
             }
@@ -76051,7 +76051,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2769,
+          "line": 2763,
           "column": 44,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Current",
@@ -76066,7 +76066,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2769,
+              "line": 2763,
               "column": 44,
               "kind": "messageHelper"
             }
@@ -76134,7 +76134,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2682,
+          "line": 2676,
           "column": 26,
           "symbol": "DataProcessingPage",
           "defaultMessage": "No publications yet",
@@ -76149,7 +76149,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2682,
+              "line": 2676,
               "column": 26,
               "kind": "messageHelper"
             }
@@ -76217,7 +76217,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2550,
+          "line": 2544,
           "column": 24,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Legacy LCIA publication",
@@ -76232,7 +76232,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2550,
+              "line": 2544,
               "column": 24,
               "kind": "messageHelper"
             }
@@ -76300,7 +76300,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2702,
+          "line": 2696,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Published at",
@@ -76315,7 +76315,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2702,
+              "line": 2696,
               "column": 34,
               "kind": "messageHelper"
             }
@@ -76383,7 +76383,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2668,
+          "line": 2662,
           "column": 24,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Refresh publications",
@@ -76398,7 +76398,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2668,
+              "line": 2662,
               "column": 24,
               "kind": "messageHelper"
             }
@@ -76466,7 +76466,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2659,
+          "line": 2653,
           "column": 24,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Publication management",
@@ -76481,7 +76481,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2659,
+              "line": 2653,
               "column": 24,
               "kind": "messageHelper"
             }
@@ -76549,7 +76549,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 927,
+          "line": 925,
           "column": 18,
           "symbol": "LcaReleaseReadPanel",
           "defaultMessage": "Artifact set hash",
@@ -76564,7 +76564,7 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 927,
+              "line": 925,
               "column": 18,
               "kind": "messageHelper"
             }
@@ -76632,7 +76632,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 907,
+          "line": 905,
           "column": 29,
           "symbol": "LcaReleaseReadPanel",
           "defaultMessage": "Blockers",
@@ -76647,7 +76647,7 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 907,
+              "line": 905,
               "column": 29,
               "kind": "messageHelper"
             }
@@ -76715,7 +76715,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 1012,
+          "line": 1010,
           "column": 20,
           "symbol": "LcaReleaseReadPanel",
           "defaultMessage": "Download ZIP",
@@ -76730,7 +76730,7 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 1012,
+              "line": 1010,
               "column": 20,
               "kind": "messageHelper"
             }
@@ -76964,7 +76964,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 921,
+          "line": 919,
           "column": 18,
           "symbol": "LcaReleaseReadPanel",
           "defaultMessage": "Release manifest hash",
@@ -76979,7 +76979,7 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 921,
+              "line": 919,
               "column": 18,
               "kind": "messageHelper"
             }
@@ -77047,7 +77047,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 900,
+          "line": 898,
           "column": 19,
           "symbol": "LcaReleaseReadPanel",
           "defaultMessage": "Pending",
@@ -77062,7 +77062,7 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 900,
+              "line": 898,
               "column": 19,
               "kind": "messageHelper"
             }
@@ -77213,7 +77213,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 895,
+          "line": 893,
           "column": 16,
           "symbol": "LcaReleaseReadPanel",
           "defaultMessage": "Readback",
@@ -77228,7 +77228,7 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 895,
+              "line": 893,
               "column": 16,
               "kind": "messageHelper"
             }
@@ -77462,7 +77462,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 915,
+          "line": 913,
           "column": 18,
           "symbol": "LcaReleaseReadPanel",
           "defaultMessage": "Release run ID",
@@ -77477,7 +77477,7 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 915,
+              "line": 913,
               "column": 18,
               "kind": "messageHelper"
             }
@@ -77545,8 +77545,8 @@
         {
           "kind": "messageHelper",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 889,
-          "column": 16,
+          "line": 888,
+          "column": 43,
           "symbol": "LcaReleaseReadPanel",
           "defaultMessage": "Status",
           "defaultMessageExpression": null
@@ -77560,8 +77560,8 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 889,
-              "column": 16,
+              "line": 888,
+              "column": 43,
               "kind": "messageHelper"
             }
           ]
@@ -77711,7 +77711,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 899,
+          "line": 897,
           "column": 19,
           "symbol": "LcaReleaseReadPanel",
           "defaultMessage": "Verified",
@@ -77726,7 +77726,7 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 899,
+              "line": 897,
               "column": 19,
               "kind": "messageHelper"
             }
@@ -79205,7 +79205,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2822,
+          "line": 2816,
           "column": 16,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Create result set",
@@ -79214,7 +79214,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2852,
+          "line": 2846,
           "column": 18,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Create result set",
@@ -79247,13 +79247,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2822,
+              "line": 2816,
               "column": 16,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2852,
+              "line": 2846,
               "column": 18,
               "kind": "messageHelper"
             },
@@ -79569,7 +79569,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2828,
+          "line": 2822,
           "column": 18,
           "symbol": "DataProcessingPage",
           "defaultMessage": "New result set name",
@@ -79578,7 +79578,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2832,
+          "line": 2826,
           "column": 29,
           "symbol": "DataProcessingPage",
           "defaultMessage": "New result set name",
@@ -79593,13 +79593,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2828,
+              "line": 2822,
               "column": 18,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2832,
+              "line": 2826,
               "column": 29,
               "kind": "messageHelper"
             }
@@ -80577,7 +80577,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1606,
+          "line": 1603,
           "column": 34,
           "symbol": "DataProcessingPage",
           "defaultMessage": "{count} blocking issues",
@@ -80592,7 +80592,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1606,
+              "line": 1603,
               "column": 34,
               "kind": "formatMessage"
             }
@@ -80660,7 +80660,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2149,
+          "line": 2147,
           "column": 36,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Result details",
@@ -80675,7 +80675,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2149,
+              "line": 2147,
               "column": 36,
               "kind": "messageHelper"
             }
@@ -81173,7 +81173,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1707,
+          "line": 1704,
           "column": 43,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Review calculation matrix stability",
@@ -81188,7 +81188,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1707,
+              "line": 1704,
               "column": 43,
               "kind": "messageHelper"
             }
@@ -81256,7 +81256,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1719,
+          "line": 1716,
           "column": 40,
           "symbol": "DataProcessingPage",
           "defaultMessage": "The preflight detected a medium matrix singularity risk. Review process connections and the issue report; follow the check status before starting calculation.",
@@ -81271,7 +81271,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1719,
+              "line": 1716,
               "column": 40,
               "kind": "messageHelper"
             }
@@ -81431,7 +81431,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2224,
+          "line": 2222,
           "column": 44,
           "symbol": "DataProcessingPage",
           "defaultMessage": "View results",
@@ -81452,7 +81452,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2224,
+              "line": 2222,
               "column": 44,
               "kind": "messageHelper"
             }
@@ -81701,7 +81701,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1841,
+          "line": 1838,
           "column": 29,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Start a new calculation with this check",
@@ -81716,7 +81716,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1841,
+              "line": 1838,
               "column": 29,
               "kind": "messageHelper"
             }
@@ -82811,7 +82811,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 979,
+          "line": 957,
           "column": 15,
           "symbol": "CalculationBundlePanel",
           "defaultMessage": "Process results",
@@ -82820,7 +82820,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2490,
+          "line": 2484,
           "column": 30,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Process results",
@@ -82835,13 +82835,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 979,
+              "line": 957,
               "column": 15,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2490,
+              "line": 2484,
               "column": 30,
               "kind": "messageHelper"
             }
@@ -84234,7 +84234,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1745,
+          "line": 1742,
           "column": 40,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Technical evidence",
@@ -84243,7 +84243,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2263,
+          "line": 2261,
           "column": 28,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Technical evidence",
@@ -84270,13 +84270,13 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1745,
+              "line": 1742,
               "column": 40,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2263,
+              "line": 2261,
               "column": 28,
               "kind": "messageHelper"
             }
@@ -84344,7 +84344,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2070,
+          "line": 2067,
           "column": 28,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Export all results",
@@ -84359,7 +84359,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2070,
+              "line": 2067,
               "column": 28,
               "kind": "messageHelper"
             }
@@ -84685,7 +84685,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-          "line": 978,
+          "line": 956,
           "column": 15,
           "symbol": "CalculationBundlePanel",
           "defaultMessage": "Exports",
@@ -84715,7 +84715,7 @@
             },
             {
               "path": "src/features/data-processing/CalculationBundlePanel.tsx",
-              "line": 978,
+              "line": 956,
               "column": 15,
               "kind": "messageHelper"
             },
@@ -84872,7 +84872,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2047,
+          "line": 2044,
           "column": 26,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Load calculation version",
@@ -84887,7 +84887,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2047,
+              "line": 2044,
               "column": 26,
               "kind": "messageHelper"
             }
@@ -85385,7 +85385,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2529,
+          "line": 2523,
           "column": 22,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Open a completed calculation in Results before exporting.",
@@ -85400,7 +85400,7 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2529,
+              "line": 2523,
               "column": 22,
               "kind": "messageHelper"
             }
@@ -85634,7 +85634,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 1999,
+          "line": 1996,
           "column": 28,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Calculation version",
@@ -85643,7 +85643,7 @@
         {
           "kind": "messageHelper",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2007,
+          "line": 2004,
           "column": 41,
           "symbol": "DataProcessingPage",
           "defaultMessage": "Calculation version",
@@ -85658,13 +85658,13 @@
           "locations": [
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 1999,
+              "line": 1996,
               "column": 28,
               "kind": "messageHelper"
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2007,
+              "line": 2004,
               "column": 41,
               "kind": "messageHelper"
             }
@@ -87537,7 +87537,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 337,
+          "line": 340,
           "column": 21,
           "symbol": "copyProcessId",
           "defaultMessage": "Copied",
@@ -87546,7 +87546,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 330,
+          "line": 328,
           "column": 21,
           "symbol": "copy",
           "defaultMessage": "Copied",
@@ -87570,13 +87570,13 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 337,
+              "line": 340,
               "column": 21,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 330,
+              "line": 328,
               "column": 21,
               "kind": "formatMessage"
             },
@@ -87650,7 +87650,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1723,
+          "line": 1726,
           "column": 46,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Copy ID",
@@ -87659,7 +87659,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 405,
+          "line": 403,
           "column": 35,
           "symbol": "LciaResultsTable",
           "defaultMessage": "Copy ID",
@@ -87683,13 +87683,13 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1723,
+              "line": 1726,
               "column": 46,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 405,
+              "line": 403,
               "column": 35,
               "kind": "formatMessage"
             },
@@ -152613,7 +152613,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1161,
+          "line": 1164,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Clear selection",
@@ -152628,7 +152628,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1161,
+              "line": 1164,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -152696,7 +152696,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1586,
+          "line": 1589,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Run analysis",
@@ -152711,7 +152711,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1586,
+              "line": 1589,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -152779,7 +152779,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1147,
+          "line": 1150,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Select all visible",
@@ -152794,7 +152794,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1147,
+              "line": 1150,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -153039,7 +153039,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1605,
+          "line": 1608,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Select one impact category and at least one process, then run the analysis.",
@@ -153054,7 +153054,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1605,
+              "line": 1608,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -153181,7 +153181,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 254,
+          "line": 257,
           "column": 18,
           "symbol": "formatError",
           "defaultMessage": "No snapshot is ready for the selected data scope.",
@@ -153196,7 +153196,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 254,
+              "line": 257,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -153264,7 +153264,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 816,
+          "line": 819,
           "column": 9,
           "symbol": "runContributionPath",
           "defaultMessage": "Use whole numbers for depth (1–8), children (1–20) and nodes (10–2000). The cutoff share must be between 0 and 1.",
@@ -153279,7 +153279,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 816,
+              "line": 819,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -153347,7 +153347,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 246,
+          "line": 249,
           "column": 22,
           "symbol": "formatError",
           "defaultMessage": "Snapshot build is still running. Wait for it to finish, then rerun the analysis.",
@@ -153362,7 +153362,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 246,
+              "line": 249,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -153430,7 +153430,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 844,
+          "line": 847,
           "column": 20,
           "symbol": "runContributionPath",
           "defaultMessage": "Snapshot build job {jobId} is still running. Wait for it to finish, then rerun the analysis.",
@@ -153445,7 +153445,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 844,
+              "line": 847,
               "column": 20,
               "kind": "formatMessage"
             }
@@ -153513,7 +153513,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 222,
+          "line": 225,
           "column": 22,
           "symbol": "formatError",
           "defaultMessage": "The calculation snapshot failed to build. Check the task center for details before retrying.",
@@ -153528,7 +153528,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 222,
+              "line": 225,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -153596,7 +153596,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 259,
+          "line": 262,
           "column": 18,
           "symbol": "formatError",
           "defaultMessage": "The snapshot for the selected data scope is stale. Rebuild it before rerunning the analysis.",
@@ -153611,7 +153611,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 259,
+              "line": 262,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -153679,7 +153679,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 231,
+          "line": 234,
           "column": 22,
           "symbol": "formatError",
           "defaultMessage": "The calculation is queued. Check the task center and rerun the analysis when it finishes.",
@@ -153694,7 +153694,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 231,
+              "line": 234,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -153762,7 +153762,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 212,
+          "line": 215,
           "column": 14,
           "symbol": "formatError",
           "defaultMessage": "The impact units are missing or inconsistent. Check the impact category and process versions.",
@@ -153777,7 +153777,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 212,
+              "line": 215,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -153845,7 +153845,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 198,
+          "line": 201,
           "column": 18,
           "symbol": "formatError",
           "defaultMessage": "The current publication lacks results for one or more selected versions. Change the selection and try again.",
@@ -153860,7 +153860,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 198,
+              "line": 201,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -153928,7 +153928,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 238,
+          "line": 241,
           "column": 18,
           "symbol": "formatError",
           "defaultMessage": "The snapshot lacks the selected process version. Choose another version or data scope.",
@@ -153943,7 +153943,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 238,
+              "line": 241,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -154011,7 +154011,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1561,
+          "line": 1564,
           "column": 20,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Impact category",
@@ -154020,7 +154020,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1568,
+          "line": 1571,
           "column": 33,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Impact category",
@@ -154029,7 +154029,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1758,
+          "line": 1761,
           "column": 20,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Impact category",
@@ -154038,7 +154038,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1765,
+          "line": 1768,
           "column": 33,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Impact category",
@@ -154047,7 +154047,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1966,
+          "line": 1969,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Impact category",
@@ -154056,7 +154056,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1973,
+          "line": 1976,
           "column": 35,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Impact category",
@@ -154071,37 +154071,37 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1561,
+              "line": 1564,
               "column": 20,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1568,
+              "line": 1571,
               "column": 33,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1758,
+              "line": 1761,
               "column": 20,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1765,
+              "line": 1768,
               "column": 33,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1966,
+              "line": 1969,
               "column": 22,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1973,
+              "line": 1976,
               "column": 35,
               "kind": "formatMessage"
             }
@@ -154228,7 +154228,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 671,
+          "line": 674,
           "column": 11,
           "symbol": "runCompare",
           "defaultMessage": "Failed to run impact analysis.",
@@ -154243,7 +154243,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 671,
+              "line": 674,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -154311,7 +154311,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1452,
+          "line": 1455,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Computed at",
@@ -154326,7 +154326,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1452,
+              "line": 1455,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -154394,7 +154394,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1445,
+          "line": 1448,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Result source",
@@ -154409,7 +154409,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1445,
+              "line": 1448,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -154843,7 +154843,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1627,
+          "line": 1630,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Compared processes",
@@ -154858,7 +154858,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1627,
+              "line": 1630,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -154926,7 +154926,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1648,
+          "line": 1651,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Top contributor",
@@ -154941,7 +154941,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1648,
+              "line": 1651,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -155009,7 +155009,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1636,
+          "line": 1639,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Absolute total",
@@ -155024,7 +155024,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1636,
+              "line": 1639,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -155092,7 +155092,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 177,
+          "line": 180,
           "column": 22,
           "symbol": "resultLabels",
           "defaultMessage": "Cumulative share",
@@ -155107,7 +155107,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 177,
+              "line": 180,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -155234,7 +155234,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 173,
+          "line": 176,
           "column": 12,
           "symbol": "resultLabels",
           "defaultMessage": "Absolute share",
@@ -155249,7 +155249,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 173,
+              "line": 176,
               "column": 12,
               "kind": "formatMessage"
             }
@@ -155317,7 +155317,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 169,
+          "line": 172,
           "column": 12,
           "symbol": "resultLabels",
           "defaultMessage": "Impact value",
@@ -155332,7 +155332,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 169,
+              "line": 172,
               "column": 12,
               "kind": "formatMessage"
             }
@@ -155459,7 +155459,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 640,
+          "line": 643,
           "column": 9,
           "symbol": "runCompare",
           "defaultMessage": "Select only one version of each process for this analysis.",
@@ -155468,7 +155468,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 711,
+          "line": 714,
           "column": 9,
           "symbol": "runGrouped",
           "defaultMessage": "Select only one version of each process for this analysis.",
@@ -155483,13 +155483,13 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 640,
+              "line": 643,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 711,
+              "line": 714,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -155557,7 +155557,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 619,
+          "line": 622,
           "column": 9,
           "symbol": "runCompare",
           "defaultMessage": "Please select an impact category.",
@@ -155566,7 +155566,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 687,
+          "line": 690,
           "column": 9,
           "symbol": "runGrouped",
           "defaultMessage": "Please select an impact category.",
@@ -155575,7 +155575,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 781,
+          "line": 784,
           "column": 9,
           "symbol": "runContributionPath",
           "defaultMessage": "Please select an impact category.",
@@ -155590,19 +155590,19 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 619,
+              "line": 622,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 687,
+              "line": 690,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 781,
+              "line": 784,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -155670,7 +155670,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 631,
+          "line": 634,
           "column": 9,
           "symbol": "runCompare",
           "defaultMessage": "Please select at least one process.",
@@ -155679,7 +155679,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 702,
+          "line": 705,
           "column": 9,
           "symbol": "runGrouped",
           "defaultMessage": "Please select at least one process.",
@@ -155694,13 +155694,13 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 631,
+              "line": 634,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 702,
+              "line": 705,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -155768,7 +155768,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1676,
+          "line": 1679,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "All selected processes have a value of zero.",
@@ -155783,7 +155783,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1676,
+              "line": 1679,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -156028,7 +156028,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 553,
+          "line": 556,
           "column": 9,
           "symbol": "runProfile",
           "defaultMessage": "Please select a process",
@@ -156037,7 +156037,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 772,
+          "line": 775,
           "column": 9,
           "symbol": "runContributionPath",
           "defaultMessage": "Please select a process",
@@ -156052,13 +156052,13 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 553,
+              "line": 556,
               "column": 9,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 772,
+              "line": 775,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -160812,7 +160812,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 583,
+          "line": 581,
           "column": 14,
           "symbol": "ProcessLciaResultsTab",
           "defaultMessage": "Run Calculation",
@@ -160833,7 +160833,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 583,
+              "line": 581,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -161484,7 +161484,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 942,
+          "line": 945,
           "column": 16,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Back to processes",
@@ -161499,7 +161499,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 942,
+              "line": 945,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -161567,7 +161567,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1019,
+          "line": 1022,
           "column": 14,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Refresh options",
@@ -161582,7 +161582,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1019,
+              "line": 1022,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -161650,7 +161650,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1663,
+          "line": 1666,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Impact comparison chart",
@@ -161665,7 +161665,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1663,
+              "line": 1666,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -161792,7 +161792,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1593,
+          "line": 1596,
           "column": 20,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "View results",
@@ -161807,7 +161807,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1593,
+              "line": 1596,
               "column": 20,
               "kind": "formatMessage"
             }
@@ -161875,7 +161875,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1065,
+          "line": 1068,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "{count} outside this page",
@@ -161890,7 +161890,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1065,
+              "line": 1068,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -162017,7 +162017,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1055,
+          "line": 1058,
           "column": 16,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "{selectedCount} selected across pages",
@@ -162032,7 +162032,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1055,
+              "line": 1058,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -162159,7 +162159,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 977,
+          "line": 980,
           "column": 27,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Data scope",
@@ -162174,7 +162174,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 977,
+              "line": 980,
               "column": 27,
               "kind": "formatMessage"
             }
@@ -162242,7 +162242,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1004,
+          "line": 1007,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "All data",
@@ -162266,7 +162266,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1004,
+              "line": 1007,
               "column": 18,
               "kind": "formatMessage"
             },
@@ -162340,7 +162340,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 992,
+          "line": 995,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Current user data",
@@ -162355,7 +162355,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 992,
+              "line": 995,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -162423,7 +162423,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 998,
+          "line": 1001,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Open data",
@@ -162438,7 +162438,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 998,
+              "line": 1001,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -162506,7 +162506,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 986,
+          "line": 989,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Public data + my drafts",
@@ -162521,7 +162521,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 986,
+              "line": 989,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -162589,7 +162589,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 955,
+          "line": 958,
           "column": 14,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Compare processes, group results or trace contributions for the selected impact category.",
@@ -162604,7 +162604,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 955,
+              "line": 958,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -162672,7 +162672,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1419,
+          "line": 1422,
           "column": 16,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Calculation details",
@@ -162687,7 +162687,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1419,
+              "line": 1422,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -162755,7 +162755,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1830,
+          "line": 1833,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Run grouped analysis",
@@ -162770,7 +162770,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1830,
+              "line": 1833,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -162838,7 +162838,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1853,
+          "line": 1856,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Grouped ranking chart",
@@ -162853,7 +162853,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1853,
+              "line": 1856,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -162921,7 +162921,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1841,
+          "line": 1844,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Select one impact category, one grouping rule, and at least one process, then run grouped analysis.",
@@ -162936,7 +162936,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1841,
+              "line": 1844,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -163004,7 +163004,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1783,
+          "line": 1786,
           "column": 20,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Group by",
@@ -163013,7 +163013,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1793,
+          "line": 1796,
           "column": 33,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Group by",
@@ -163028,13 +163028,13 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1783,
+              "line": 1786,
               "column": 20,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1793,
+              "line": 1796,
               "column": 33,
               "kind": "formatMessage"
             }
@@ -163102,7 +163102,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1808,
+          "line": 1811,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Classification",
@@ -163117,7 +163117,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1808,
+              "line": 1811,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -163185,7 +163185,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1802,
+          "line": 1805,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Location",
@@ -163200,7 +163200,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1802,
+              "line": 1805,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -163268,7 +163268,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1820,
+          "line": 1823,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Team",
@@ -163283,7 +163283,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1820,
+              "line": 1823,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -163351,7 +163351,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1814,
+          "line": 1817,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Dataset type",
@@ -163366,7 +163366,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1814,
+              "line": 1817,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -163434,7 +163434,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 745,
+          "line": 748,
           "column": 24,
           "symbol": "runGrouped",
           "defaultMessage": "No team",
@@ -163449,7 +163449,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 745,
+              "line": 748,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -163517,7 +163517,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 741,
+          "line": 744,
           "column": 30,
           "symbol": "runGrouped",
           "defaultMessage": "Unknown",
@@ -163532,7 +163532,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 741,
+              "line": 744,
               "column": 30,
               "kind": "formatMessage"
             }
@@ -163600,7 +163600,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 756,
+          "line": 759,
           "column": 11,
           "symbol": "runGrouped",
           "defaultMessage": "Failed to run grouped analysis.",
@@ -163615,7 +163615,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 756,
+              "line": 759,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -163872,7 +163872,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1859,
+          "line": 1862,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Bars rank groups by aggregated absolute impact. Colors reflect the net signed direction, while the table below keeps exact net and absolute values.",
@@ -163887,7 +163887,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1859,
+              "line": 1862,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -164191,7 +164191,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 189,
+          "line": 192,
           "column": 20,
           "symbol": "resultLabels",
           "defaultMessage": "Absolute magnitude",
@@ -164206,7 +164206,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 189,
+              "line": 192,
               "column": 20,
               "kind": "formatMessage"
             }
@@ -164274,7 +164274,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1892,
+          "line": 1895,
           "column": 26,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Group",
@@ -164289,7 +164289,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1892,
+              "line": 1895,
               "column": 26,
               "kind": "formatMessage"
             }
@@ -164428,7 +164428,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 185,
+          "line": 188,
           "column": 15,
           "symbol": "resultLabels",
           "defaultMessage": "Net impact value",
@@ -164443,7 +164443,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 185,
+              "line": 188,
               "column": 15,
               "kind": "formatMessage"
             }
@@ -164511,7 +164511,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 181,
+          "line": 184,
           "column": 19,
           "symbol": "resultLabels",
           "defaultMessage": "Processes",
@@ -164526,7 +164526,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 181,
+              "line": 184,
               "column": 19,
               "kind": "formatMessage"
             }
@@ -164594,7 +164594,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1886,
+          "line": 1889,
           "column": 26,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Rank",
@@ -164609,7 +164609,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1886,
+              "line": 1889,
               "column": 26,
               "kind": "formatMessage"
             }
@@ -165220,7 +165220,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2065,
+          "line": 2068,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Run contribution path analysis",
@@ -165235,7 +165235,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2065,
+              "line": 2068,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -165362,7 +165362,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2192,
+          "line": 2195,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Top direct contributors",
@@ -165377,7 +165377,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2192,
+              "line": 2195,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -165504,7 +165504,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2077,
+          "line": 2080,
           "column": 16,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Select one process and one impact category, then run contribution path analysis.",
@@ -165519,7 +165519,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2077,
+              "line": 2080,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -165587,7 +165587,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1991,
+          "line": 1994,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Demand amount",
@@ -165602,7 +165602,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1991,
+              "line": 1994,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -165670,7 +165670,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2033,
+          "line": 2036,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Cutoff share",
@@ -165685,7 +165685,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2033,
+              "line": 2036,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -165753,7 +165753,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2007,
+          "line": 2010,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Max depth",
@@ -165768,7 +165768,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2007,
+              "line": 2010,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -165836,7 +165836,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2046,
+          "line": 2049,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Max nodes",
@@ -165851,7 +165851,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2046,
+              "line": 2049,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -165919,7 +165919,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1941,
+          "line": 1944,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Root process",
@@ -165934,7 +165934,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1941,
+              "line": 1944,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -166002,7 +166002,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2020,
+          "line": 2023,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Top-K children",
@@ -166017,7 +166017,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2020,
+              "line": 2023,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -166085,7 +166085,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 887,
+          "line": 890,
           "column": 11,
           "symbol": "runContributionPath",
           "defaultMessage": "Unexpected contribution path payload returned from the analysis API.",
@@ -166100,7 +166100,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 887,
+              "line": 890,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -166168,7 +166168,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 862,
+          "line": 865,
           "column": 13,
           "symbol": "runContributionPath",
           "defaultMessage": "Contribution path analysis failed.",
@@ -166183,7 +166183,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 862,
+              "line": 865,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -166251,7 +166251,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 874,
+          "line": 877,
           "column": 11,
           "symbol": "runContributionPath",
           "defaultMessage": "Contribution path analysis finished without a result.",
@@ -166266,7 +166266,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 874,
+              "line": 877,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -166334,7 +166334,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 912,
+          "line": 915,
           "column": 11,
           "symbol": "runContributionPath",
           "defaultMessage": "Failed to run contribution path analysis.",
@@ -166349,7 +166349,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 912,
+              "line": 915,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -166417,7 +166417,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2177,
+          "line": 2180,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "No traversed links are available for Sankey visualization.",
@@ -166432,7 +166432,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2177,
+              "line": 2180,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -166575,7 +166575,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2153,
+          "line": 2156,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "This Sankey diagram summarizes explored path links by absolute direct impact. Revisited processes are split by depth so all traversed links remain visible. Use the tables below for exact values and link diagnostics.",
@@ -166590,7 +166590,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2153,
+              "line": 2156,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -166658,7 +166658,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2147,
+          "line": 2150,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Contribution-path Sankey diagram",
@@ -166673,7 +166673,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2147,
+              "line": 2150,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -166918,7 +166918,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2218,
+          "line": 2221,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Explored branches",
@@ -166933,7 +166933,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2218,
+              "line": 2221,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -167308,7 +167308,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2105,
+          "line": 2108,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Coverage",
@@ -167323,7 +167323,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2105,
+              "line": 2108,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -167391,7 +167391,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2118,
+          "line": 2121,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Expanded nodes",
@@ -167406,7 +167406,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2118,
+              "line": 2121,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -167474,7 +167474,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2089,
+          "line": 2092,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Total impact",
@@ -167489,7 +167489,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2089,
+              "line": 2092,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -167557,7 +167557,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2131,
+          "line": 2134,
           "column": 24,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Truncated nodes",
@@ -167572,7 +167572,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2131,
+              "line": 2134,
               "column": 24,
               "kind": "formatMessage"
             }
@@ -167876,7 +167876,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2230,
+          "line": 2233,
           "column": 30,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Path",
@@ -167891,7 +167891,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2230,
+              "line": 2233,
               "column": 30,
               "kind": "formatMessage"
             }
@@ -167959,7 +167959,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2236,
+          "line": 2239,
           "column": 30,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Path score",
@@ -167974,7 +167974,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2236,
+              "line": 2239,
               "column": 30,
               "kind": "formatMessage"
             }
@@ -168101,7 +168101,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 2242,
+          "line": 2245,
           "column": 30,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Terminal reason",
@@ -168116,7 +168116,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 2242,
+              "line": 2245,
               "column": 30,
               "kind": "formatMessage"
             }
@@ -168538,7 +168538,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 790,
+          "line": 793,
           "column": 9,
           "symbol": "runContributionPath",
           "defaultMessage": "Please enter a non-zero amount.",
@@ -168553,7 +168553,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 790,
+              "line": 793,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -168621,7 +168621,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1189,
+          "line": 1192,
           "column": 20,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Next page",
@@ -168636,7 +168636,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1189,
+              "line": 1192,
               "column": 20,
               "kind": "formatMessage"
             }
@@ -168704,7 +168704,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1174,
+          "line": 1177,
           "column": 20,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Previous page",
@@ -168719,7 +168719,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1174,
+              "line": 1177,
               "column": 20,
               "kind": "formatMessage"
             }
@@ -168787,7 +168787,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1043,
+          "line": 1046,
           "column": 20,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "{count, plural, one {# match} other {# matches}}",
@@ -168802,7 +168802,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1043,
+              "line": 1046,
               "column": 20,
               "kind": "formatMessage"
             }
@@ -168870,7 +168870,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1215,
+          "line": 1218,
           "column": 16,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "No processes are available for the selected data scope.",
@@ -168885,7 +168885,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1215,
+              "line": 1218,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -168953,7 +168953,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 493,
+          "line": 496,
           "column": 11,
           "symbol": "loadProcesses",
           "defaultMessage": "Failed to load processes for analysis.",
@@ -168962,7 +168962,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 515,
+          "line": 518,
           "column": 9,
           "symbol": "loadProcesses",
           "defaultMessage": "Failed to load processes for analysis.",
@@ -168977,13 +168977,13 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 493,
+              "line": 496,
               "column": 11,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 515,
+              "line": 518,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -169051,7 +169051,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1204,
+          "line": 1207,
           "column": 16,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Loading processes…",
@@ -169066,7 +169066,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1204,
+              "line": 1207,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -169213,7 +169213,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1083,
+          "line": 1086,
           "column": 27,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Process search",
@@ -169228,7 +169228,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1083,
+              "line": 1086,
               "column": 27,
               "kind": "formatMessage"
             }
@@ -169296,7 +169296,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1087,
+          "line": 1090,
           "column": 28,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Search processes in the selected data scope",
@@ -169311,7 +169311,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1087,
+              "line": 1090,
               "column": 28,
               "kind": "formatMessage"
             }
@@ -169379,7 +169379,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1031,
+          "line": 1034,
           "column": 14,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Analysis inputs",
@@ -169394,7 +169394,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1031,
+              "line": 1034,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -169462,7 +169462,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1529,
+          "line": 1532,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Load LCIA profile",
@@ -169477,7 +169477,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1529,
+              "line": 1532,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -169604,7 +169604,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1540,
+          "line": 1543,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Select one process, then load its LCIA profile.",
@@ -169619,7 +169619,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1540,
+              "line": 1543,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -169687,7 +169687,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1504,
+          "line": 1507,
           "column": 20,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Process",
@@ -169702,7 +169702,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1504,
+              "line": 1507,
               "column": 20,
               "kind": "formatMessage"
             }
@@ -169770,7 +169770,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 603,
+          "line": 606,
           "column": 11,
           "symbol": "runProfile",
           "defaultMessage": "Failed to load the LCIA profile.",
@@ -169785,7 +169785,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 603,
+              "line": 606,
               "column": 11,
               "kind": "formatMessage"
             }
@@ -169912,7 +169912,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1479,
+          "line": 1482,
           "column": 14,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Impact comparison",
@@ -169927,7 +169927,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1479,
+              "line": 1482,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -169995,7 +169995,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1485,
+          "line": 1488,
           "column": 14,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Grouped results",
@@ -170010,7 +170010,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1485,
+              "line": 1488,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -170137,7 +170137,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1491,
+          "line": 1494,
           "column": 14,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Contribution path",
@@ -170152,7 +170152,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1491,
+              "line": 1494,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -170220,7 +170220,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1473,
+          "line": 1476,
           "column": 14,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Process profile",
@@ -170235,7 +170235,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1473,
+              "line": 1476,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -170303,7 +170303,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 948,
+          "line": 951,
           "column": 16,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "LCA Analysis",
@@ -170327,7 +170327,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 948,
+              "line": 951,
               "column": 16,
               "kind": "formatMessage"
             },
@@ -170460,7 +170460,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1394,
+          "line": 1397,
           "column": 22,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Remove unavailable selections",
@@ -170475,7 +170475,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1394,
+              "line": 1397,
               "column": 22,
               "kind": "formatMessage"
             }
@@ -171819,7 +171819,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1438,
+          "line": 1441,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Result ID",
@@ -171834,7 +171834,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1438,
+              "line": 1441,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -172044,7 +172044,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1431,
+          "line": 1434,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Snapshot ID",
@@ -172059,7 +172059,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1431,
+              "line": 1434,
               "column": 18,
               "kind": "formatMessage"
             }
@@ -175677,7 +175677,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1404,
+          "line": 1407,
           "column": 18,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Task Center",
@@ -175701,7 +175701,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1404,
+              "line": 1407,
               "column": 18,
               "kind": "formatMessage"
             },
@@ -176500,7 +176500,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 437,
+          "line": 435,
           "column": 35,
           "symbol": "LciaResultsTable",
           "defaultMessage": "Copy exact value {value}",
@@ -176515,7 +176515,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 437,
+              "line": 435,
               "column": 35,
               "kind": "formatMessage"
             }
@@ -176583,7 +176583,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 455,
+          "line": 453,
           "column": 21,
           "symbol": "LciaResultsTable",
           "defaultMessage": "Unit unavailable",
@@ -176598,7 +176598,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 455,
+              "line": 453,
               "column": 21,
               "kind": "formatMessage"
             }
@@ -176761,7 +176761,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1253,
+          "line": 1256,
           "column": 26,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Location",
@@ -176800,7 +176800,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1253,
+              "line": 1256,
               "column": 26,
               "kind": "formatMessage"
             }
@@ -180891,7 +180891,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 549,
+          "line": 547,
           "column": 15,
           "symbol": "refreshRemoteResults",
           "defaultMessage": "No result for this version in the current publication",
@@ -180915,7 +180915,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 549,
+              "line": 547,
               "column": 15,
               "kind": "formatMessage"
             },
@@ -181392,7 +181392,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1261,
+          "line": 1264,
           "column": 26,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Reference year",
@@ -181431,7 +181431,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1261,
+              "line": 1264,
               "column": 26,
               "kind": "formatMessage"
             }
@@ -201609,7 +201609,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 365,
+          "line": 363,
           "column": 16,
           "symbol": "LciaResultsTable",
           "defaultMessage": "Mean amount",
@@ -201624,7 +201624,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 365,
+              "line": 363,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -201692,7 +201692,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 295,
+          "line": 293,
           "column": 16,
           "symbol": "LcaProfileSummaryCard",
           "defaultMessage": "Impact categories",
@@ -201707,7 +201707,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 295,
+              "line": 293,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -201775,7 +201775,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 314,
+          "line": 312,
           "column": 14,
           "symbol": "LcaProfileSummaryCard",
           "defaultMessage": "No LCIA results available for profile analysis.",
@@ -201790,7 +201790,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 314,
+              "line": 312,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -201858,7 +201858,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 279,
+          "line": 277,
           "column": 15,
           "symbol": "LcaProfileSummaryCard",
           "defaultMessage": "Some method versions or units are unavailable. Check individual values before comparing.",
@@ -201873,7 +201873,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 279,
+              "line": 277,
               "column": 15,
               "kind": "formatMessage"
             }
@@ -201941,7 +201941,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 284,
+          "line": 282,
           "column": 15,
           "symbol": "LcaProfileSummaryCard",
           "defaultMessage": "Each category has its own measurement basis. Compare processes within one impact category.",
@@ -201956,7 +201956,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 284,
+              "line": 282,
               "column": 15,
               "kind": "formatMessage"
             }
@@ -202024,7 +202024,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 343,
+          "line": 341,
           "column": 12,
           "symbol": "LciaResultsTable",
           "defaultMessage": "A dash means the result does not specify the method version or unit.",
@@ -202039,7 +202039,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 343,
+              "line": 341,
               "column": 12,
               "kind": "formatMessage"
             }
@@ -202107,7 +202107,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 304,
+          "line": 302,
           "column": 16,
           "symbol": "LcaProfileSummaryCard",
           "defaultMessage": "Non-zero categories",
@@ -202122,7 +202122,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 304,
+              "line": 302,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -202249,7 +202249,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 272,
+          "line": 270,
           "column": 12,
           "symbol": "LcaProfileSummaryCard",
           "defaultMessage": "LCIA Profile",
@@ -202264,7 +202264,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 272,
+              "line": 270,
               "column": 12,
               "kind": "formatMessage"
             }
@@ -202804,7 +202804,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 359,
+          "line": 357,
           "column": 16,
           "symbol": "LciaResultsTable",
           "defaultMessage": "Version",
@@ -202819,7 +202819,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 359,
+              "line": 357,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -202887,7 +202887,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 353,
+          "line": 351,
           "column": 16,
           "symbol": "LciaResultsTable",
           "defaultMessage": "LCIA",
@@ -202902,7 +202902,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 353,
+              "line": 351,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -203088,7 +203088,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 609,
+          "line": 607,
           "column": 14,
           "symbol": "ProcessLciaResultsTab",
           "defaultMessage": "Result query failed: {message}",
@@ -203103,7 +203103,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 609,
+              "line": 607,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -203171,7 +203171,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 598,
+          "line": 596,
           "column": 14,
           "symbol": "ProcessLciaResultsTab",
           "defaultMessage": "Refresh latest calculated results",
@@ -203186,7 +203186,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 598,
+              "line": 596,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -203313,7 +203313,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 371,
+          "line": 369,
           "column": 16,
           "symbol": "LciaResultsTable",
           "defaultMessage": "Unit",
@@ -203328,7 +203328,7 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 371,
+              "line": 369,
               "column": 16,
               "kind": "formatMessage"
             }
@@ -214828,7 +214828,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 206,
+          "line": 209,
           "column": 14,
           "symbol": "formatError",
           "defaultMessage": "Published results could not be loaded. Please retry.",
@@ -214837,7 +214837,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 553,
+          "line": 551,
           "column": 15,
           "symbol": "refreshRemoteResults",
           "defaultMessage": "Published results could not be loaded. Please retry.",
@@ -214861,13 +214861,13 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 206,
+              "line": 209,
               "column": 14,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 553,
+              "line": 551,
               "column": 15,
               "kind": "formatMessage"
             },
@@ -215236,7 +215236,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 1034,
+          "line": 1032,
           "column": 14,
           "symbol": "PublishedResultsPage",
           "defaultMessage": "This result link is incomplete or invalid.",
@@ -215251,7 +215251,7 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 1034,
+              "line": 1032,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -216582,7 +216582,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/display/PublishedResultsPage.tsx",
-          "line": 1049,
+          "line": 1047,
           "column": 14,
           "symbol": "PublishedResultsPage",
           "defaultMessage": "Published results",
@@ -216597,7 +216597,7 @@
           "locations": [
             {
               "path": "src/features/display/PublishedResultsPage.tsx",
-              "line": 1049,
+              "line": 1047,
               "column": 14,
               "kind": "formatMessage"
             }
@@ -249422,7 +249422,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/data-processing/DataProcessingPage.tsx",
-          "line": 2160,
+          "line": 2158,
           "column": 38,
           "symbol": "DataProcessingPage",
           "defaultMessage": "No records found",
@@ -249503,7 +249503,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 382,
+          "line": 380,
           "column": 18,
           "symbol": "LciaResultsTable",
           "defaultMessage": "No records found",
@@ -249704,7 +249704,7 @@
             },
             {
               "path": "src/features/data-processing/DataProcessingPage.tsx",
-              "line": 2160,
+              "line": 2158,
               "column": 38,
               "kind": "formatMessage"
             },
@@ -249758,7 +249758,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 382,
+              "line": 380,
               "column": 18,
               "kind": "formatMessage"
             },
@@ -249958,7 +249958,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1269,
+          "line": 1272,
           "column": 26,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Type of data set",
@@ -249997,7 +249997,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1269,
+              "line": 1272,
               "column": 26,
               "kind": "formatMessage"
             }
@@ -251074,7 +251074,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1120,
+          "line": 1123,
           "column": 31,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Results per page",
@@ -251101,7 +251101,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1120,
+              "line": 1123,
               "column": 31,
               "kind": "formatMessage"
             }
@@ -251767,7 +251767,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1106,
+          "line": 1109,
           "column": 30,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Classification",
@@ -251812,7 +251812,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1106,
+              "line": 1109,
               "column": 30,
               "kind": "formatMessage"
             },
@@ -252114,7 +252114,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1237,
+          "line": 1240,
           "column": 26,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Index",
@@ -252168,7 +252168,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1237,
+              "line": 1240,
               "column": 26,
               "kind": "formatMessage"
             },
@@ -252586,7 +252586,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1245,
+          "line": 1248,
           "column": 26,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Name",
@@ -252595,7 +252595,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1702,
+          "line": 1705,
           "column": 26,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Name",
@@ -252643,13 +252643,13 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1245,
+              "line": 1248,
               "column": 26,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1702,
+              "line": 1705,
               "column": 26,
               "kind": "formatMessage"
             },
@@ -253108,7 +253108,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1277,
+          "line": 1280,
           "column": 26,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Version",
@@ -253126,7 +253126,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-          "line": 419,
+          "line": 417,
           "column": 22,
           "symbol": "LciaResultsTable",
           "defaultMessage": "Version",
@@ -253270,7 +253270,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1277,
+              "line": 1280,
               "column": 26,
               "kind": "formatMessage"
             },
@@ -253282,7 +253282,7 @@
             },
             {
               "path": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
-              "line": 419,
+              "line": 417,
               "column": 22,
               "kind": "formatMessage"
             },
@@ -253783,7 +253783,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 424,
+          "line": 428,
           "column": 19,
           "symbol": "TeamViewSheet",
           "defaultMessage": "Dark Logo",
@@ -253792,7 +253792,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 429,
+          "line": 433,
           "column": 26,
           "symbol": "TeamViewSheet",
           "defaultMessage": "Dark Logo",
@@ -253816,13 +253816,13 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 424,
+              "line": 428,
               "column": 19,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 429,
+              "line": 433,
               "column": 26,
               "kind": "formatMessage"
             },
@@ -253979,7 +253979,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 363,
+          "line": 365,
           "column": 17,
           "symbol": "TeamViewSheet",
           "defaultMessage": "Team Description",
@@ -254003,7 +254003,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 363,
+              "line": 365,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -254160,7 +254160,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 405,
+          "line": 409,
           "column": 19,
           "symbol": "TeamViewSheet",
           "defaultMessage": "Light Logo",
@@ -254169,7 +254169,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 410,
+          "line": 414,
           "column": 26,
           "symbol": "TeamViewSheet",
           "defaultMessage": "Light Logo",
@@ -254193,13 +254193,13 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 405,
+              "line": 409,
               "column": 19,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 410,
+              "line": 414,
               "column": 26,
               "kind": "formatMessage"
             },
@@ -254439,7 +254439,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 382,
+          "line": 386,
           "column": 17,
           "symbol": "TeamViewSheet",
           "defaultMessage": "Public team information",
@@ -254463,7 +254463,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 382,
+              "line": 386,
               "column": 17,
               "kind": "FormattedMessage"
             },
@@ -262575,7 +262575,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1511,
+          "line": 1514,
           "column": 33,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Process",
@@ -262584,7 +262584,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-          "line": 1948,
+          "line": 1951,
           "column": 35,
           "symbol": "ProcessAnalysisPage",
           "defaultMessage": "Process",
@@ -262608,13 +262608,13 @@
           "locations": [
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1511,
+              "line": 1514,
               "column": 33,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/processes/ProcessAnalysisPage.tsx",
-              "line": 1948,
+              "line": 1951,
               "column": 35,
               "kind": "formatMessage"
             },
@@ -273887,7 +273887,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 891,
+          "line": 895,
           "column": 17,
           "symbol": "handleSubmit",
           "defaultMessage": "Failed to add member!",
@@ -273902,7 +273902,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 891,
+              "line": 895,
               "column": 17,
               "kind": "formatMessage"
             }
@@ -274088,7 +274088,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 887,
+          "line": 891,
           "column": 17,
           "symbol": "handleSubmit",
           "defaultMessage": "User is not registered!",
@@ -274103,7 +274103,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 887,
+              "line": 891,
               "column": 17,
               "kind": "formatMessage"
             }
@@ -274230,7 +274230,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 900,
+          "line": 904,
           "column": 9,
           "symbol": "handleSubmit",
           "defaultMessage": "Member added successfully!",
@@ -274245,7 +274245,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 900,
+              "line": 904,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -274313,7 +274313,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 917,
+          "line": 921,
           "column": 13,
           "symbol": "AddMemberDialog",
           "defaultMessage": "Add Team Member",
@@ -274328,7 +274328,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 917,
+              "line": 921,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -274699,7 +274699,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 923,
+          "line": 927,
           "column": 15,
           "symbol": "AddMemberDialog",
           "defaultMessage": "Email",
@@ -274729,7 +274729,7 @@
             },
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 923,
+              "line": 927,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -274803,7 +274803,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 860,
+          "line": 864,
           "column": 9,
           "symbol": "handleSubmit",
           "defaultMessage": "Please enter a valid email address!",
@@ -274818,7 +274818,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 860,
+              "line": 864,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -274886,7 +274886,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/teams/TeamDialogs.tsx",
-          "line": 851,
+          "line": 855,
           "column": 9,
           "symbol": "handleSubmit",
           "defaultMessage": "Please enter an email address!",
@@ -274901,7 +274901,7 @@
           "locations": [
             {
               "path": "src/features/teams/TeamDialogs.tsx",
-              "line": 851,
+              "line": 855,
               "column": 9,
               "kind": "formatMessage"
             }
@@ -279588,7 +279588,7 @@
       "count": 1,
       "file": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
       "expression": "EVIDENCE_DETAIL_KEYS[resolved.status]",
-      "locations": ["243:13"],
+      "locations": ["241:13"],
       "category": "active-dynamic",
       "family": "lcaEvidenceBanner",
       "reviewStatus": "reviewed"
@@ -279598,7 +279598,7 @@
       "count": 1,
       "file": "src/features/datasets/processes/ProcessLciaResultsTab.tsx",
       "expression": "EVIDENCE_TITLE_KEYS[resolved.status]",
-      "locations": ["240:10"],
+      "locations": ["239:20"],
       "category": "active-dynamic",
       "family": "lcaEvidenceBanner",
       "reviewStatus": "reviewed"
@@ -279808,7 +279808,7 @@
       "count": 1,
       "file": "src/features/teams/TeamDialogs.tsx",
       "expression": "descriptor",
-      "locations": ["879:23"],
+      "locations": ["883:23"],
       "category": "active-dynamic",
       "family": "teamMemberErrors",
       "reviewStatus": "reviewed"

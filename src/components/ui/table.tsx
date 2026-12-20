@@ -79,7 +79,7 @@ export function TableHead({ className, ...props }: ComponentProps<'th'>) {
     <th
       data-slot='table-head'
       className={cn(
-        'text-foreground/75 h-10 px-2.5 text-left align-middle text-[0.8125rem] font-medium whitespace-nowrap xl:px-3',
+        'text-foreground h-10 px-2.5 text-left align-middle text-sm leading-5 font-semibold whitespace-nowrap xl:px-3',
         className,
       )}
       {...props}

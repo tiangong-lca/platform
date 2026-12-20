@@ -390,21 +390,21 @@ export function ClosureTaskDetail({
         </Alert>
       )}
 
-      <dl className='grid gap-2 rounded-lg border p-3 text-xs'>
+      <dl className='grid gap-4 rounded-lg border p-3 text-sm'>
         <div className='flex flex-wrap gap-2'>
-          <dt className='text-muted-foreground w-36 shrink-0'>{messages.status}</dt>
+          <dt className='w-36 shrink-0'>{messages.status}</dt>
           <dd className='font-medium'>{closureCheck.runStatus}</dd>
         </div>
         <div className='flex flex-wrap gap-2'>
-          <dt className='text-muted-foreground w-36 shrink-0'>{messages.certificate}</dt>
+          <dt className='w-36 shrink-0'>{messages.certificate}</dt>
           <dd>{closureCheck.certificateValidity}</dd>
         </div>
         <div className='flex flex-wrap gap-2'>
-          <dt className='text-muted-foreground w-36 shrink-0'>{messages.completeness}</dt>
+          <dt className='w-36 shrink-0'>{messages.completeness}</dt>
           <dd>{closureCheck.scanCompleteness}</dd>
         </div>
         <div className='flex flex-wrap items-center gap-2'>
-          <dt className='text-muted-foreground w-36 shrink-0'>{messages.issues}</dt>
+          <dt className='w-36 shrink-0'>{messages.issues}</dt>
           <dd className='flex flex-wrap gap-1'>
             {(closureCheck.blockerCodes ?? []).length === 0
               ? '0 blockers'
@@ -417,7 +417,7 @@ export function ClosureTaskDetail({
         </div>
         {closureCheck.workerJob?.phase && (
           <div className='flex flex-wrap gap-2'>
-            <dt className='text-muted-foreground w-36 shrink-0'>{messages.phase}</dt>
+            <dt className='w-36 shrink-0'>{messages.phase}</dt>
             <dd>
               {closureCheck.workerJob.phase}
               {progressPercent === undefined ? '' : ` · ${progressPercent}%`}
@@ -425,12 +425,12 @@ export function ClosureTaskDetail({
           </div>
         )}
         <div className='flex flex-wrap gap-2'>
-          <dt className='text-muted-foreground w-36 shrink-0'>{messages.closureCheckId}</dt>
+          <dt className='w-36 shrink-0'>{messages.closureCheckId}</dt>
           <dd className='font-mono break-all'>{closureCheck.closureCheckId}</dd>
         </div>
         {closureCheck.workerJob?.jobId && (
           <div className='flex flex-wrap gap-2'>
-            <dt className='text-muted-foreground w-36 shrink-0'>{messages.workerJobId}</dt>
+            <dt className='w-36 shrink-0'>{messages.workerJobId}</dt>
             <dd className='font-mono break-all'>{closureCheck.workerJob.jobId}</dd>
           </div>
         )}

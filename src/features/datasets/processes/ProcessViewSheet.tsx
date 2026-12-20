@@ -266,7 +266,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.id',
                   defaultMessage: 'ID',
                 }),
-                value: <span className='font-mono text-xs'>{id || '-'}</span>,
+                value: <span className='font-mono text-xs wrap-anywhere'>{id || '-'}</span>,
                 alwaysShow: true,
               },
               {

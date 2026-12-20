@@ -126,7 +126,7 @@ export function CatalogDisplayOptions({ prefs, update }: ReturnType<typeof useCa
         className='w-[min(22rem,calc(100vw-2rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-4'
       >
         <div className='mb-3 flex items-center justify-between gap-3'>
-          <h2 className='font-medium'>{title}</h2>
+          <h2 className='text-base font-semibold'>{title}</h2>
           <Button type='button' size='xs' variant='ghost' onClick={() => update(defaults)}>
             <FormattedMessage id='pages.button.reset' defaultMessage='Reset' />
           </Button>

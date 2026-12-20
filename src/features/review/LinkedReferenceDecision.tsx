@@ -305,7 +305,7 @@ export function LinkedReferenceSelectionSection({
   const someSelected = selectedIds.length > 0 && !allSelected;
   return (
     <section className='space-y-3'>
-      <label className='flex items-center gap-2 text-sm font-medium' htmlFor={`${id}-all`}>
+      <label className='flex items-center gap-2 text-sm font-semibold' htmlFor={`${id}-all`}>
         <Checkbox
           id={`${id}-all`}
           disabled={disabled}

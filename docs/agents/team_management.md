@@ -19,9 +19,9 @@ checkPaths:
   - src/pages/Teams/**
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-12-13
-lastReviewedCommit: 6d358b4a8e86529084eb7adc0b74f7057b156634
-lastReviewedNote: 'Platform #1637: reviewed Teams, ManageSystem, and member/role workflows rewritten in src/features/{teams,manage-system}/**; role permissions and Supabase service contracts remain unchanged. Platform #1637 follow-up reviewed team edit identity, filtered pagination and ranking.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Checked language labels, team sections and review surfaces. No membership or permission changes.'
 ---
 
 # Team Management Reference

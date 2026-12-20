@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-20"
-lastReviewedCommit: "db4aa10481869e4c5ea0137cb6eae947138738c5"
-lastReviewedNote: "Platform #1637. Checked SPA routes for shared controls, analysis, locale assets and regression tests. Rule ownership is unchanged."
+lastReviewedCommit: "10dbdaec24f03c1e9eaf10fc682640e01ca55817"
+lastReviewedNote: "Platform #1637. Checked routing for the shared type hierarchy, catalog views and semantic browser tests. Ownership is unchanged."
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

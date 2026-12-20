@@ -479,7 +479,7 @@ export function DatasetFormShell({
                     <TabsTrigger
                       key={tab.id}
                       value={tab.id}
-                      className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none gap-1.5 rounded-none border-b-2 border-transparent px-3 py-1.5 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
+                      className='data-[state=active]:border-primary data-[state=active]:text-link flex-none gap-1.5 rounded-none border-b-2 border-transparent px-3 py-1.5 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
                     >
                       {tab.label}
                       {tab.badge}
@@ -641,7 +641,7 @@ export function DatasetViewShell({
           <TabsTrigger
             key={tab.id}
             value={tab.id}
-            className='data-[state=active]:border-primary data-[state=active]:text-primary flex-none rounded-none border-b-2 border-transparent px-3 py-1.5 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
+            className='data-[state=active]:border-primary data-[state=active]:text-link flex-none rounded-none border-b-2 border-transparent px-3 py-1.5 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
           >
             {tab.label}
           </TabsTrigger>
@@ -748,7 +748,7 @@ export function FormSectionCard({
         <CardTitle className='text-base font-semibold'>{title}</CardTitle>
         {actions}
       </CardHeader>
-      <CardContent className='flex flex-col gap-3.5'>{children}</CardContent>
+      <CardContent className='flex flex-col gap-4'>{children}</CardContent>
     </Card>
   );
 }
@@ -792,18 +792,18 @@ export function ViewFieldGrid({
   return (
     <div className={cn('@container/detail flex flex-col gap-3', className)}>
       {visibleItems.length > 0 && (
-        <dl className='grid grid-cols-1 gap-x-6 gap-y-3 @md/detail:grid-cols-2 @3xl/detail:grid-cols-3'>
+        <dl className='grid grid-cols-1 gap-x-6 gap-y-4 @md/detail:grid-cols-2 @3xl/detail:grid-cols-3'>
           {visibleItems.map((item) => (
             <div
               key={item.key}
               className={cn(
-                'flex min-w-0 flex-col gap-0.5',
+                'flex min-w-0 flex-col gap-1.5',
                 item.span === 'full' && '@md/detail:col-span-2 @3xl/detail:col-span-3',
                 item.span === 'md' && '@3xl/detail:col-span-2',
               )}
             >
-              <dt className='text-muted-foreground text-xs font-medium'>{item.label}</dt>
-              <dd className='text-foreground text-sm break-words'>
+              <dt>{item.label}</dt>
+              <dd className='text-foreground text-sm leading-relaxed wrap-anywhere'>
                 {item.empty ? <span className='text-muted-foreground'>-</span> : item.value}
               </dd>
             </div>
@@ -846,9 +846,11 @@ export function ViewFieldGrid({
 
 export function ViewFieldRow({ label, value }: { label: ReactNode; value?: ReactNode }) {
   return (
-    <div className='border-border/60 grid gap-1 border-b py-2 text-sm last:border-b-0 sm:grid-cols-3'>
-      <dt className='text-muted-foreground font-medium'>{label}</dt>
-      <dd className='text-foreground sm:col-span-2'>{value ?? '-'}</dd>
+    <div className='border-border/60 grid gap-x-4 gap-y-1.5 border-b py-3 text-sm last:border-b-0 sm:grid-cols-3'>
+      <dt>{label}</dt>
+      <dd className='text-foreground min-w-0 leading-relaxed wrap-anywhere sm:col-span-2'>
+        {value ?? '-'}
+      </dd>
     </div>
   );
 }

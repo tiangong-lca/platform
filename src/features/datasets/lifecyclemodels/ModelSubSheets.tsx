@@ -1501,7 +1501,7 @@ export function ModelInspectorPanel({
       className='border-border bg-card hidden w-72 shrink-0 flex-col overflow-y-auto overscroll-contain border-l lg:flex'
     >
       <div className='border-border border-b px-4 py-3'>
-        <h2 className='text-xs font-semibold tracking-tight'>
+        <h2 className='text-base font-semibold'>
           <FormattedMessage id='pages.model.inspector' defaultMessage='Inspector' />
         </h2>
       </div>
@@ -1605,7 +1605,7 @@ export function ModelInspectorPanel({
         ) : selectedEdge ? (
           <div className='flex flex-col gap-3'>
             <div className='flex flex-col gap-1'>
-              <span className='text-muted-foreground text-xs'>
+              <span className='field-label'>
                 <FormattedMessage
                   id='pages.button.model.connection'
                   defaultMessage='Connection relation'
@@ -1633,28 +1633,28 @@ export function ModelInspectorPanel({
           <div className='flex flex-col gap-4'>
             <dl className='grid grid-cols-2 gap-3 rounded-lg border p-3'>
               <div>
-                <dt className='text-muted-foreground text-xs'>
+                <dt>
                   <FormattedMessage id='menu.tgdata.processes' defaultMessage='Processes' />
                 </dt>
-                <dd className='mt-0.5 text-lg font-semibold tabular-nums'>{nodesCount}</dd>
+                <dd className='mt-1.5 text-lg font-semibold tabular-nums'>{nodesCount}</dd>
               </div>
               <div>
-                <dt className='text-muted-foreground text-xs'>
+                <dt>
                   <FormattedMessage
                     id='pages.button.model.connection'
                     defaultMessage='Connection relation'
                   />
                 </dt>
-                <dd className='mt-0.5 text-lg font-semibold tabular-nums'>{edgesCount}</dd>
+                <dd className='mt-1.5 text-lg font-semibold tabular-nums'>{edgesCount}</dd>
               </div>
               <div className='col-span-2 border-t pt-2'>
-                <dt className='text-muted-foreground text-xs'>
+                <dt>
                   <FormattedMessage
                     id='pages.button.model.referenceNode'
                     defaultMessage='Reference node'
                   />
                 </dt>
-                <dd className='mt-0.5 line-clamp-2 text-xs font-medium'>{refLabel}</dd>
+                <dd className='mt-1.5 line-clamp-2 text-sm'>{refLabel}</dd>
               </div>
             </dl>
             <p className='text-muted-foreground text-xs leading-relaxed'>

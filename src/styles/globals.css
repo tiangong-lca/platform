@@ -289,6 +289,17 @@ textarea {
   * {
     @apply border-border outline-ring/50;
   }
+  /* Use the same hierarchy for definition lists and field captions outside a list. */
+  dt,
+  .field-label {
+    @apply text-foreground text-sm leading-5 font-semibold wrap-anywhere;
+  }
+
+  /* Keep line breaks before opening and after closing punctuation in Chinese. */
+  html:lang(zh) {
+    line-break: strict;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }

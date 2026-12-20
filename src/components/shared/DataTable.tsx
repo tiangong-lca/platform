@@ -458,7 +458,7 @@ export function DataTable<TData>({
                           <button
                             type='button'
                             onClick={() => handleSortClick(colId, onSortChange)}
-                            className='hover:text-foreground inline-flex max-w-full min-w-0 items-center gap-1 font-medium'
+                            className='hover:text-foreground inline-flex max-w-full min-w-0 items-center gap-1'
                           >
                             {isFixedLayout ? (
                               <TruncatedCell as='span' className='min-w-0 flex-1'>

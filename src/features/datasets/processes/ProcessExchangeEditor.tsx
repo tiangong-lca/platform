@@ -484,7 +484,7 @@ export function ProcessExchangeEditor({
                       </TableCell>
                     )}
                     <TableCell className='font-mono text-xs'>{rowId}</TableCell>
-                    <TableCell className='max-w-[240px] truncate text-xs font-medium'>
+                    <TableCell className='max-w-[240px] truncate text-sm font-medium'>
                       {getFlowLabel(row, lang)}
                     </TableCell>
                     <TableCell className='font-mono text-xs'>
@@ -731,7 +731,7 @@ export function ProcessExchangeEditor({
               </div>
 
               <div className='flex items-center justify-between rounded-md border p-3'>
-                <Label htmlFor='exchange-qref' className='font-medium'>
+                <Label htmlFor='exchange-qref'>
                   {intl.formatMessage({
                     id: 'pages.process.view.exchange.quantitativeReference',
                     defaultMessage: 'Quantitative reference',
@@ -760,7 +760,7 @@ export function ProcessExchangeEditor({
               {/* Allocations */}
               <div className='space-y-2 rounded-md border p-3'>
                 <div className='flex items-center justify-between'>
-                  <span className='text-xs font-medium'>
+                  <span className='field-label'>
                     {intl.formatMessage({
                       id: 'pages.process.view.exchange.allocation',
                       defaultMessage: 'Allocation',
@@ -1087,7 +1087,7 @@ export function ProcessExchangeViewTable({
                   <TableCell className='font-mono text-xs'>
                     {row['@dataSetInternalID'] ?? index}
                   </TableCell>
-                  <TableCell className='max-w-[240px] truncate text-xs font-medium'>
+                  <TableCell className='max-w-[240px] truncate text-sm font-medium'>
                     {getFlowLabel(row, lang)}
                   </TableCell>
                   <TableCell className='font-mono text-xs'>

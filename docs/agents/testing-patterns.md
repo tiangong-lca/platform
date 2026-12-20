@@ -46,8 +46,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Checked responsive geometry, cross-page identity and clipboard assertions using current test fixtures.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Updated narrow catalog checks for complete accessible names, versions, focus and visible actions.'
 ---
 
 # Testing Patterns Reference
@@ -152,7 +152,7 @@ Special cases:
 2. keep providers minimal but sufficient
 3. assert the contract the parent relies on
 
-For responsive catalogs, use the accessible name and version on phones and the dedicated view button on desktop. Test keyboard activation and restore the wide layout after a media query change. In comparison tests, choose rows on separate pages, assert that the query total stays fixed and verify the selected count independently. Include a pair with identical names and versions and check which complete ID is copied after ranking.
+For responsive catalogs, select search by its localized accessible name and verify the compact hint separately. On phones verify the two-line name, full accessible text, version, keyboard focus and visible action menu within the available width. Use the dedicated view button on desktop. Test keyboard activation and restore the wide layout after a media query change. In comparison tests, choose rows on separate pages, assert that the query total stays fixed and verify the selected count independently. Include a pair with identical names and versions and check which complete ID is copied after ranking.
 
 ## Localization Pattern
 

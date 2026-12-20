@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Checked the dual-brand SPA, development builds and local validation against the existing toolchain and delivery rules.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Reviewed the shared SPA primitives and dual-brand presentation checks. The delivery and dependency rules are unchanged.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

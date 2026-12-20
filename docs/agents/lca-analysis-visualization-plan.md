@@ -21,8 +21,8 @@ checkPaths:
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Clarified when impacts can share an axis and how missing evidence and tiny values are displayed.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Checked the distinction between grouped impact labels, their values and the underlying table. Chart scales are unchanged.'
 ---
 
 # LCA Analysis And Visualization Plan

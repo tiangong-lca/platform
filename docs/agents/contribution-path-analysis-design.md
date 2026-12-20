@@ -21,8 +21,8 @@ checkPaths:
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Reviewed signed direct-contributor labels and the shared bar scale. Sankey data, cutoff rules and job contracts are unchanged.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Reviewed the summary headings and consistent numeric type size. Path ranking and computation are unchanged.'
 ---
 
 # Contribution Path Analysis Design

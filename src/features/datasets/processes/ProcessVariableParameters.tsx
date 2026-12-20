@@ -145,7 +145,7 @@ export function ProcessVariableParametersForm({
         return (
           <div key={index} data-variable-index={index} className='rounded-md border p-3'>
             <div className='mb-3 flex items-center justify-between gap-2'>
-              <h3 className='text-sm font-medium'>
+              <h3 className='text-base font-semibold'>
                 {intl.formatMessage(variableMessage)} {index + 1}
               </h3>
               <Button

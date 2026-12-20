@@ -3,7 +3,7 @@
   "locale": "fr-FR",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "de8fbda6794df44a4925f8a76b8f94e5a4f8423e155afdf4ebc2f94751e87602",
+    "auditedInputDigest": "c40614fe0253a37b313a27155c423e08865641222bd60c98a531d9360de9c91b",
     "validatedMessageCount": 3819,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1808,
     "highRiskMessageDigest": "34d672c13678b653fab4a30ceb9f044641485b94ce9818974a259fa17439d330",
     "catalogDigest": "4b181950c97f605c16beb0e5e2a7a8759f74b572e89c8ad1b3f48ad7ecdcc618",
-    "dossierDigest": "ebf749151565b867fd6216ec80f292c78d951efca897ad7302b0a93e21b7f0c6",
+    "dossierDigest": "64c77733cc625a3345624507b2df014f07c1fb265f06da69c1312544ed9df518",
     "typedContentDossierDigest": "381b7b7af87d349151ab51d77de2402d93629029efa5ff964e45d5e00cddf454",
-    "routeEvidenceDigest": "9bfcde14cd32017e2591d46df8e4cd443a3b97d13e47f6fb4860cda859acfe92",
+    "routeEvidenceDigest": "4e9386542ec08acef471d2e4a1205f5abc54bd381a962cbe9bbdb46e38f33300",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "4ecb7d332e21b46191d2df406527a2cd3fc380290b704195f9fa4e3f5d58bc40",
         "highRiskMessageCount": 1808,
         "highRiskMessageDigest": "34d672c13678b653fab4a30ceb9f044641485b94ce9818974a259fa17439d330",
-        "dossierDigest": "ebf749151565b867fd6216ec80f292c78d951efca897ad7302b0a93e21b7f0c6",
+        "dossierDigest": "64c77733cc625a3345624507b2df014f07c1fb265f06da69c1312544ed9df518",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "2d91e7a1374c7d42d4519926f043d7e3c64f2c189e4eee27772803565b8a0a8e"
+  "validationDigest": "e8923bc327874b1a78dfd3bd734771b33c35e3f5a843a21cb729033ffd277bfd"
 }

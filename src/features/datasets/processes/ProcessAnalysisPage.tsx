@@ -105,7 +105,7 @@ import { ExactImpactQueryError, queryExactImpactValues } from './queryExactImpac
 const RESULT_TABLE_CLASS =
   'max-sm:block max-sm:[&_tbody]:block max-sm:[&_tr]:grid max-sm:[&_tr]:grid-cols-[auto_minmax(0,1fr)] max-sm:[&_tr]:py-2 max-sm:[&_td:nth-child(2)]:whitespace-normal max-sm:[&_td:nth-child(2)]:wrap-anywhere';
 const RESULT_VALUE_CLASS =
-  'text-right font-mono text-xs max-sm:col-span-2 max-sm:flex max-sm:justify-between max-sm:gap-2 max-sm:py-1 max-sm:before:content-[attr(data-label)] max-sm:before:font-sans max-sm:before:text-muted-foreground';
+  'text-right font-mono text-sm max-sm:col-span-2 max-sm:flex max-sm:justify-between max-sm:gap-2 max-sm:py-1 max-sm:before:content-[attr(data-label)] max-sm:before:font-sans max-sm:before:text-foreground max-sm:before:font-semibold';
 const POSITIVE_BAR_COLOR = 'var(--primary)';
 const NEGATIVE_BAR_COLOR = 'var(--destructive)';
 
@@ -126,17 +126,20 @@ function HorizontalImpactBarChart({
       {data.map((item, index) => (
         <li key={item.key} className='space-y-2 text-sm'>
           <div className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1'>
-            <span className='min-w-0 wrap-anywhere font-medium'>
+            <span className='min-w-0 wrap-anywhere font-semibold'>
               #{index + 1}　{item.name}
             </span>
             <div className='flex flex-wrap gap-x-4 gap-y-1 tabular-nums wrap-anywhere'>
               {groupedLabels && (
                 <span title={String(item.magnitude)}>
-                  {groupedLabels.absoluteValue} <AlignedNumber value={item.magnitude} /> {unit}
+                  <span className='field-label'>{groupedLabels.absoluteValue}</span>{' '}
+                  <span className='font-mono'>
+                    <AlignedNumber value={item.magnitude} /> {unit}
+                  </span>
                 </span>
               )}
               <span title={String(item.value)}>
-                {groupedLabels && groupedLabels.netValue + ' '}
+                {groupedLabels && <span className='field-label'>{groupedLabels.netValue} </span>}
                 <span className='font-mono'>
                   <AlignedNumber value={item.value} /> {unit}
                 </span>
@@ -1415,7 +1418,7 @@ export function ProcessAnalysisPage() {
         <div data-testid='analysis-query-evidence' className='space-y-2'>
           <LcaCalculationEvidenceBanner calculationEvidence={queryMeta.calculationEvidence} />
           <details className='border-border bg-muted/25 rounded-lg border px-4 py-2 text-sm'>
-            <summary className='cursor-pointer font-medium'>
+            <summary className='cursor-pointer text-sm font-semibold'>
               {intl.formatMessage({
                 id: 'pages.process.lca.page.evidence',
                 defaultMessage: 'Calculation details',
@@ -1618,12 +1621,12 @@ export function ProcessAnalysisPage() {
                 role='status'
                 className='bg-card scroll-mt-20 rounded-xl border px-4 py-3 focus-visible:outline-2 focus-visible:outline-ring'
               >
-                <div className='mb-2 text-sm font-medium wrap-anywhere'>
+                <div className='mb-2 text-base font-semibold wrap-anywhere'>
                   {queryMeta?.impactLabel}
                 </div>
                 <dl className='grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-8'>
                   <div className='sm:order-last'>
-                    <dt className='text-muted-foreground text-xs'>
+                    <dt>
                       {intl.formatMessage({
                         id: 'pages.process.lca.analysis.summary.processCount',
                         defaultMessage: 'Compared processes',
@@ -1632,7 +1635,7 @@ export function ProcessAnalysisPage() {
                     <dd className='mt-1 font-mono text-base'>{compareModel.items.length}</dd>
                   </div>
                   <div>
-                    <dt className='text-muted-foreground text-xs'>
+                    <dt>
                       {intl.formatMessage({
                         id: 'pages.process.lca.analysis.summary.totalAbsolute',
                         defaultMessage: 'Absolute total',
@@ -1644,13 +1647,13 @@ export function ProcessAnalysisPage() {
                     </dd>
                   </div>
                   <div className='col-span-2 min-w-0 sm:col-span-1'>
-                    <dt className='text-muted-foreground text-xs'>
+                    <dt>
                       {intl.formatMessage({
                         id: 'pages.process.lca.analysis.summary.topContributor',
                         defaultMessage: 'Top contributor',
                       })}
                     </dt>
-                    <dd className='mt-1 text-sm font-medium wrap-anywhere'>
+                    <dd className='mt-1.5 text-sm leading-relaxed wrap-anywhere'>
                       {compareModel.topItem?.displayName ?? '—'}
                     </dd>
                   </div>
@@ -1659,7 +1662,7 @@ export function ProcessAnalysisPage() {
 
               <Card>
                 <CardHeader className='pb-2'>
-                  <CardTitle className='text-sm'>
+                  <CardTitle>
                     {intl.formatMessage({
                       id: 'pages.process.lca.page.compare.chart.title',
                       defaultMessage: 'Impact comparison chart',
@@ -1849,7 +1852,7 @@ export function ProcessAnalysisPage() {
             <div className='space-y-4'>
               <Card>
                 <CardHeader className='pb-2'>
-                  <CardTitle className='text-sm'>
+                  <CardTitle>
                     {intl.formatMessage({
                       id: 'pages.process.lca.page.grouped.chart.title',
                       defaultMessage: 'Grouped ranking chart',
@@ -1903,7 +1906,7 @@ export function ProcessAnalysisPage() {
                     {groupedModel.items.map((item) => (
                       <TableRow key={item.groupKey}>
                         <TableCell className='font-mono text-xs'>{item.rank}</TableCell>
-                        <TableCell className='text-xs font-medium'>{item.groupLabel}</TableCell>
+                        <TableCell className='text-sm font-medium'>{item.groupLabel}</TableCell>
                         <TableCell
                           data-label={resultLabels.processCount}
                           className={RESULT_VALUE_CLASS}
@@ -2085,13 +2088,13 @@ export function ProcessAnalysisPage() {
               <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
                 <Card>
                   <CardContent>
-                    <div className='text-muted-foreground text-xs'>
+                    <div className='field-label'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.page.path.summary.totalImpact',
                         defaultMessage: 'Total impact',
                       })}
                     </div>
-                    <div className='mt-1 font-mono text-sm font-semibold'>
+                    <div className='mt-1 font-mono text-lg font-semibold wrap-anywhere'>
                       <AlignedNumber value={pathModel.summary.totalImpact} />{' '}
                       <span className='text-muted-foreground text-xs'>
                         {pathModel.summary.unit}
@@ -2101,20 +2104,20 @@ export function ProcessAnalysisPage() {
                 </Card>
                 <Card>
                   <CardContent>
-                    <div className='text-muted-foreground text-xs'>
+                    <div className='field-label'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.page.path.summary.coverage',
                         defaultMessage: 'Coverage',
                       })}
                     </div>
-                    <div className='mt-1 font-mono text-sm font-semibold'>
+                    <div className='mt-1 font-mono text-lg font-semibold wrap-anywhere'>
                       {formatPercent(pathModel.summary.coverageRatio)}
                     </div>
                   </CardContent>
                 </Card>
                 <Card>
                   <CardContent>
-                    <div className='text-muted-foreground text-xs'>
+                    <div className='field-label'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.page.path.summary.expandedNodes',
                         defaultMessage: 'Expanded nodes',
@@ -2127,7 +2130,7 @@ export function ProcessAnalysisPage() {
                 </Card>
                 <Card>
                   <CardContent>
-                    <div className='text-muted-foreground text-xs'>
+                    <div className='field-label'>
                       {intl.formatMessage({
                         id: 'pages.process.lca.page.path.summary.truncatedNodes',
                         defaultMessage: 'Truncated nodes',
@@ -2143,7 +2146,7 @@ export function ProcessAnalysisPage() {
               {/* Pure React Recharts Sankey Diagram */}
               <Card>
                 <CardHeader className='pb-2'>
-                  <CardTitle className='text-sm'>
+                  <CardTitle>
                     {intl.formatMessage({
                       id: 'pages.process.lca.page.path.sankey.title',
                       defaultMessage: 'Contribution-path Sankey diagram',
@@ -2188,7 +2191,7 @@ export function ProcessAnalysisPage() {
               {pathModel.topContributors.length > 0 && (
                 <Card>
                   <CardHeader className='pb-2'>
-                    <CardTitle className='text-sm'>
+                    <CardTitle>
                       {intl.formatMessage({
                         id: 'pages.process.lca.page.path.chart.title',
                         defaultMessage: 'Top direct contributors',
@@ -2214,7 +2217,7 @@ export function ProcessAnalysisPage() {
               {pathModel.branches.length > 0 && (
                 <Card>
                   <CardHeader className='pb-2'>
-                    <CardTitle className='text-sm'>
+                    <CardTitle>
                       {intl.formatMessage({
                         id: 'pages.process.lca.page.path.section.branches',
                         defaultMessage: 'Explored branches',

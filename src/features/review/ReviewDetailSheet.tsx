@@ -874,9 +874,9 @@ export function ReviewerProfileCard({
             </Alert>
           )}
           {status?.contact && (
-            <dl className='grid gap-2 text-sm sm:grid-cols-2'>
+            <dl className='grid gap-4 [&_dd]:mt-1.5 text-sm sm:grid-cols-2'>
               <div>
-                <dt className='text-muted-foreground text-xs'>
+                <dt>
                   {intl.formatMessage({
                     id: 'pages.review.reviewerProfile.contactName',
                     defaultMessage: 'Contact name',
@@ -885,7 +885,7 @@ export function ReviewerProfileCard({
                 <dd>{contactName}</dd>
               </div>
               <div>
-                <dt className='text-muted-foreground text-xs'>
+                <dt>
                   {intl.formatMessage({
                     id: 'pages.review.reviewerProfile.contactId',
                     defaultMessage: 'Contact ID',
@@ -894,7 +894,7 @@ export function ReviewerProfileCard({
                 <dd className='font-mono text-xs'>{status.contact['@refObjectId']}</dd>
               </div>
               <div>
-                <dt className='text-muted-foreground text-xs'>
+                <dt>
                   {intl.formatMessage({
                     id: 'pages.review.reviewerProfile.version',
                     defaultMessage: 'Current version',
@@ -903,7 +903,7 @@ export function ReviewerProfileCard({
                 <dd>{status.contact['@version']}</dd>
               </div>
               <div>
-                <dt className='text-muted-foreground text-xs'>
+                <dt>
                   {intl.formatMessage({
                     id: 'pages.review.reviewerProfile.state',
                     defaultMessage: 'Status',

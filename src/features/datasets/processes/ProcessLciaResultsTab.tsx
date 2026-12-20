@@ -236,9 +236,7 @@ export function LcaCalculationEvidenceBanner({
   if (resolved.status === 'incomplete_coverage') return controls;
   return (
     <Alert variant={resolved.status === 'complete' ? 'default' : 'destructive'}>
-      <AlertTitle className='text-xs font-semibold'>
-        {intl.formatMessage(EVIDENCE_TITLE_KEYS[resolved.status])}
-      </AlertTitle>
+      <AlertTitle>{intl.formatMessage(EVIDENCE_TITLE_KEYS[resolved.status])}</AlertTitle>
       <AlertDescription className='mt-1 space-y-2 text-xs'>
         <p>{intl.formatMessage(EVIDENCE_DETAIL_KEYS[resolved.status])}</p>
         {controls}
@@ -268,7 +266,7 @@ export function LcaProfileSummaryCard({
   return (
     <Card>
       <CardHeader className='pb-3'>
-        <CardTitle className='text-sm'>
+        <CardTitle>
           {intl.formatMessage({
             id: 'pages.process.view.lciaresults.profile.title',
             defaultMessage: 'LCIA Profile',
@@ -291,7 +289,7 @@ export function LcaProfileSummaryCard({
       <CardContent className='space-y-4'>
         <div className='flex flex-wrap gap-x-10 gap-y-2 tabular-nums'>
           <div className='space-y-1'>
-            <div className='text-muted-foreground text-xs'>
+            <div className='field-label'>
               {intl.formatMessage({
                 id: 'pages.process.view.lciaresults.profile.categoryCount',
                 defaultMessage: 'Impact categories',
@@ -300,7 +298,7 @@ export function LcaProfileSummaryCard({
             <div className='mt-1 text-lg font-semibold'>{model.totalCount}</div>
           </div>
           <div className='space-y-1'>
-            <div className='text-muted-foreground text-xs'>
+            <div className='field-label'>
               {intl.formatMessage({
                 id: 'pages.process.view.lciaresults.profile.nonZeroCount',
                 defaultMessage: 'Non-zero categories',
@@ -415,7 +413,7 @@ export function LciaResultsTable({ rows, lang }: { rows: LCIAResultTable[]; lang
                   </div>
                 </TableCell>
                 <TableCell className='font-mono text-xs max-sm:col-span-2 max-sm:py-0 text-muted-foreground'>
-                  <span className='sm:hidden'>
+                  <span className='field-label font-sans sm:hidden'>
                     {intl.formatMessage({
                       id: 'pages.table.title.version',
                       defaultMessage: 'Version',

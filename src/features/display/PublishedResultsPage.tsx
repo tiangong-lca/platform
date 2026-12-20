@@ -329,10 +329,10 @@ export function FinalResultDetails({
                 </Button>
               </PopoverTrigger>
               <PopoverContent align='end' className='w-96 max-w-[calc(100vw-2rem)] text-xs'>
-                <div className='mb-2 font-semibold'>{infoLabel}</div>
-                <dl className='flex flex-col gap-1.5'>
+                <div className='mb-2 text-base font-semibold'>{infoLabel}</div>
+                <dl className='flex flex-col gap-4 text-sm [&_dd]:mt-1.5'>
                   <div>
-                    <dt className='text-muted-foreground'>
+                    <dt>
                       {t({
                         id: 'pages.publishedResults.release',
                         defaultMessage: 'Published release',
@@ -341,7 +341,7 @@ export function FinalResultDetails({
                     <dd className='font-medium'>{overview.releaseVersion}</dd>
                   </div>
                   <div>
-                    <dt className='text-muted-foreground'>
+                    <dt>
                       {t({
                         id: 'pages.publishedResults.resultIdentity',
                         defaultMessage: 'Result dataset',
@@ -350,7 +350,7 @@ export function FinalResultDetails({
                     <dd className='font-mono break-all'>{`${result.uuid} · ${result.version}`}</dd>
                   </div>
                   <div>
-                    <dt className='text-muted-foreground'>
+                    <dt>
                       {t({
                         id: 'pages.publishedResults.relation',
                         defaultMessage: 'Result relationship',
@@ -370,7 +370,7 @@ export function FinalResultDetails({
                   </div>
                   {basis && (
                     <div>
-                      <dt className='text-muted-foreground'>
+                      <dt>
                         {t({
                           id: 'pages.publishedResults.basis',
                           defaultMessage: 'Reference quantity',
@@ -879,22 +879,20 @@ export function LcaReleaseReadPanel({
       <CardContent className='flex flex-col gap-4'>
         <div className='grid gap-3 rounded-lg border p-3 sm:grid-cols-3'>
           <div>
-            <div className='text-muted-foreground text-xs'>
+            <div className='field-label'>
               {tr('pages.dataProcessing.release.version', 'Release version')}
             </div>
-            <div className='font-semibold'>{release.releaseVersion}</div>
+            <div className='mt-1.5 text-sm wrap-anywhere'>{release.releaseVersion}</div>
           </div>
           <div>
-            <div className='text-muted-foreground text-xs'>
-              {tr('pages.dataProcessing.release.status', 'Status')}
-            </div>
-            <div className='font-semibold'>{release.status}</div>
+            <div className='field-label'>{tr('pages.dataProcessing.release.status', 'Status')}</div>
+            <div className='mt-1.5 text-sm wrap-anywhere'>{release.status}</div>
           </div>
           <div>
-            <div className='text-muted-foreground text-xs'>
+            <div className='field-label'>
               {tr('pages.dataProcessing.release.readback', 'Readback')}
             </div>
-            <div className='font-semibold'>
+            <div className='mt-1.5 text-sm wrap-anywhere'>
               {release.readbackVerifiedAt
                 ? tr('pages.dataProcessing.release.verified', 'Verified')
                 : tr('pages.dataProcessing.release.pending', 'Pending')}
@@ -909,21 +907,21 @@ export function LcaReleaseReadPanel({
         )}
 
         {!compact && (
-          <dl className='grid gap-2 rounded-lg border p-3 text-xs'>
+          <dl className='grid gap-4 rounded-lg border p-3 text-sm'>
             <div className='flex flex-wrap gap-2'>
-              <dt className='text-muted-foreground w-40 shrink-0'>
+              <dt className='w-40 shrink-0'>
                 {tr('pages.dataProcessing.release.runId', 'Release run ID')}
               </dt>
               <dd className='font-mono break-all'>{release.releaseRunId}</dd>
             </div>
             <div className='flex flex-wrap gap-2'>
-              <dt className='text-muted-foreground w-40 shrink-0'>
+              <dt className='w-40 shrink-0'>
                 {tr('pages.dataProcessing.release.manifestHash', 'Release manifest hash')}
               </dt>
               <dd className='font-mono break-all'>{release.releaseManifestHash ?? '-'}</dd>
             </div>
             <div className='flex flex-wrap gap-2'>
-              <dt className='text-muted-foreground w-40 shrink-0'>
+              <dt className='w-40 shrink-0'>
                 {tr('pages.dataProcessing.release.artifactSetHash', 'Artifact set hash')}
               </dt>
               <dd className='font-mono break-all'>{release.artifactSetHash}</dd>
@@ -941,7 +939,7 @@ export function LcaReleaseReadPanel({
               ] as const
             ).map(([label, dataset]) => (
               <div key={label} className='rounded-lg border p-3 text-xs'>
-                <div className='text-muted-foreground'>{label}</div>
+                <div className='field-label'>{label}</div>
                 {dataset ? (
                   <>
                     <div className='mt-1 font-mono font-medium break-all'>{dataset.uuid}</div>

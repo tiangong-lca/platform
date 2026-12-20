@@ -555,9 +555,9 @@ export function CalculationBundlePanel({
             </Select>
           )}
           {reference && (
-            <dl className='grid gap-2 text-xs sm:grid-cols-2'>
+            <dl className='grid gap-4 [&_dd]:mt-1.5 text-sm sm:grid-cols-2'>
               <div>
-                <dt className='text-muted-foreground'>
+                <dt>
                   {t('pages.dataProcessing.resultView.reference', 'Dataset reference quantity')}
                 </dt>
                 <dd className='font-semibold'>
@@ -565,7 +565,7 @@ export function CalculationBundlePanel({
                 </dd>
               </div>
               <div>
-                <dt className='text-muted-foreground'>
+                <dt>
                   {t('pages.process.view.exchange.referenceToReferenceFlow', 'Reference flow(s)')}
                 </dt>
                 <dd>{flowLabel(reference.flow)}</dd>
@@ -878,7 +878,7 @@ export function CalculationBundlePanel({
             type='button'
             aria-expanded={evidenceOpen}
             onClick={() => setEvidenceOpen((prev) => !prev)}
-            className='flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium'
+            className='flex w-full items-center justify-between px-4 py-2.5 text-sm font-semibold'
           >
             <span>{t('pages.dataProcessing.workspace.evidence', 'Technical evidence')}</span>
             <ChevronDown
@@ -886,51 +886,37 @@ export function CalculationBundlePanel({
             />
           </button>
           {evidenceOpen && (
-            <dl className='grid gap-2 border-t p-4 text-xs sm:grid-cols-2'>
+            <dl className='grid gap-4 [&_dd]:mt-1.5 border-t p-4 text-sm sm:grid-cols-2'>
               <div>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.selectionHash', 'Selection hash')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.selectionHash', 'Selection hash')}</dt>
                 <dd className='font-mono break-all'>{manifest.scope.selectionManifestHash}</dd>
               </div>
               <div>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.snapshotHash', 'Snapshot hash')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.snapshotHash', 'Snapshot hash')}</dt>
                 <dd className='font-mono break-all'>{manifest.snapshot.sha256}</dd>
               </div>
               <div>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.methodSetHash', 'Method identity hash')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.methodSetHash', 'Method identity hash')}</dt>
                 <dd className='font-mono break-all'>
                   {hashValue(manifest.methodSet.methodIdentityManifestSha256)}
                 </dd>
               </div>
               <div>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.factorHash', 'Factor hash')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.factorHash', 'Factor hash')}</dt>
                 <dd className='font-mono break-all'>
                   {hashValue(manifest.methodSet.factorManifestSha256)}
                 </dd>
               </div>
               <div>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.artifactCount', 'Verified artifacts')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.artifactCount', 'Verified artifacts')}</dt>
                 <dd>{bundleData.artifactCount}</dd>
               </div>
               <div>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.schema', 'Contract')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.schema', 'Contract')}</dt>
                 <dd>{manifest.schemaVersion}</dd>
               </div>
               <div>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.coverage', 'Coverage')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.coverage', 'Coverage')}</dt>
                 <dd>
                   {coverage?.complete === true
                     ? t('pages.dataProcessing.bundle.complete', 'Complete')
@@ -938,27 +924,19 @@ export function CalculationBundlePanel({
                 </dd>
               </div>
               <div>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.processCount', 'Processes')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.processCount', 'Processes')}</dt>
                 <dd>{manifest.scope.processCount}</dd>
               </div>
               <div>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.impactCount', 'LCIA methods')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.impactCount', 'LCIA methods')}</dt>
                 <dd>{manifest.snapshot.impactCount}</dd>
               </div>
               <div>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.snapshot', 'Snapshot')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.snapshot', 'Snapshot')}</dt>
                 <dd className='font-mono break-all'>{manifest.snapshot.id}</dd>
               </div>
               <div className='sm:col-span-2'>
-                <dt className='text-muted-foreground'>
-                  {t('pages.dataProcessing.bundle.contentHash', 'Bundle hash')}
-                </dt>
+                <dt>{t('pages.dataProcessing.bundle.contentHash', 'Bundle hash')}</dt>
                 <dd className='font-mono break-all'>{manifest.bundleContentHash}</dd>
               </div>
             </dl>

@@ -393,7 +393,7 @@ export function SelectReviewerSheet({
             <>
               {tabType === 'assigned' && currentReviewers.length > 0 && (
                 <div className='flex flex-col gap-2'>
-                  <h3 className='text-sm font-semibold'>
+                  <h3 className='text-base font-semibold'>
                     {intl.formatMessage({
                       id: 'pages.review.assignment.current',
                       defaultMessage: 'Current reviewers',
@@ -1419,7 +1419,7 @@ export function ReviewQualityDiagnosticDialog({
                       ] as Array<[string, string, number | undefined]>
                     ).map(([key, label, value]) => (
                       <div key={key} className='bg-muted/30 rounded-lg border p-3'>
-                        <div className='text-muted-foreground text-xs'>{label}</div>
+                        <div className='field-label'>{label}</div>
                         <div className='mt-1 text-lg font-semibold tabular-nums'>
                           {value ?? '—'}
                         </div>
@@ -1451,7 +1451,7 @@ export function ReviewQualityDiagnosticDialog({
                               [section.key]: !expanded,
                             }))
                           }
-                          className='flex w-full items-center justify-between px-3 py-2 text-sm font-medium'
+                          className='flex w-full items-center justify-between px-3 py-2 text-sm font-semibold'
                         >
                           <span className='flex items-center gap-2'>
                             <span>{sectionLabel(section.key)}</span>

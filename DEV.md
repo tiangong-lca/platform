@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Verified separate TianGong and ATLAS builds and the closed qualification test boundary. Bootstrap and runtime requirements are unchanged.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Verified the existing dual-brand builds and local semantic harness for the typography check.'
 ---
 
 # Development Bootstrap

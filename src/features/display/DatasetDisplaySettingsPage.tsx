@@ -226,7 +226,7 @@ export function DatasetDisplaySettingsPage() {
   return (
     <div className='flex h-[calc(100dvh-5.5rem)] min-h-[30rem] flex-col gap-3'>
       <div>
-        <h1 className='font-heading text-2xl font-semibold tracking-tight'>
+        <h1 className='font-heading text-lg font-semibold'>
           <FormattedMessage id='pages.datasetDisplay.settings' defaultMessage='Display settings' />
         </h1>
       </div>

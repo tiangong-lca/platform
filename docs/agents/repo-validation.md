@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Updated the closed browser test command and the coverage of narrow layouts, focus and versioned inputs.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Added the field hierarchy check and the current mobile catalog acceptance criteria.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -300,6 +300,8 @@ E2E_QUALIFICATION=true E2E_ALLOW_PRODUCTION_DATA=false E2E_EXTERNAL_SERVER=true 
 ```
 
 The configured suite exercises all seven Open Data catalogs, desktop/narrow layouts, six-column order, default paging, internal body scrolling, toolbar containment, combined classification/full-text/reference query bodies, mixed display filters, AllVersions/fullscreen/zoom geometry and nested Flow selectors. Its screenshots and run output live under ignored `.local/dataset-list-unification/`; fixture credentials and synthetic records never reach a live backend. It is focused frontend/layout evidence, not deployed filter/ACL proof, canonical semantic localization evidence, authenticated production persistence proof or release qualification. Record actual commands and results in the delivery Issue/PR; this guide does not claim those checks have run. Existing full-gate and production-authorization boundaries remain unchanged.
+
+Run the brand presentation spec against both qualification builds for field hierarchy changes. In light and dark themes, check the rendered sizes and weights of the catalog header, detail term, value and edit label at the default root size. At 375 px, keep the full name accessible and the version and actions visible in the same row. The desktop still uses an ellipsis and tooltip.
 
 For responsive SPA checks, keep the exact process and version selected when filtering or paging. Verify missing rows separately from zero, equal bar tracks with long units and readable scientific exponents. At phone widths, verify name, version and actions together. Traverse the authoring form in both directions, including the language menu, and verify the focused input lies above the save bar. A reduced viewport cannot establish physical keyboard behavior.
 

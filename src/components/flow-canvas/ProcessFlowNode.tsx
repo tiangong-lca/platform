@@ -53,7 +53,7 @@ export function ProcessFlowNode({ data, selected }: NodeProps<FlowProcessNode>) 
             <span
               data-responsive-label-kind='node-title'
               aria-label={title}
-              className='line-clamp-2 text-xs leading-snug font-semibold'
+              className='line-clamp-2 text-sm leading-snug font-semibold'
               title={title}
             >
               {title}

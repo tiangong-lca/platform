@@ -363,15 +363,15 @@ export function MultiLangDisplay({
       {ordered.map((entry, idx) => (
         <div
           key={`${entry['@xml:lang']}-${idx}`}
-          className='flex items-baseline gap-1.5 text-sm leading-snug'
+          className='flex items-baseline gap-2 text-sm leading-relaxed wrap-anywhere'
         >
           <Badge
             variant='outline'
-            className='shrink-0 px-1 py-0 font-mono text-[0.6875rem] uppercase'
+            className='shrink-0 px-1 py-0 font-mono text-xs font-normal uppercase'
           >
             {entry['@xml:lang']}
           </Badge>
-          <span className={cn(idx > 0 && 'text-muted-foreground')}>{entry['#text']}</span>
+          <span className='min-w-0'>{entry['#text']}</span>
         </div>
       ))}
     </div>

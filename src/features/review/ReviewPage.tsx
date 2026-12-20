@@ -92,7 +92,7 @@ export function ReviewPage() {
 
   return (
     <div className='mx-auto flex max-w-7xl flex-col gap-6'>
-      <h1 className='font-heading text-2xl font-semibold tracking-tight'>
+      <h1 className='font-heading text-lg font-semibold'>
         {intl.formatMessage({ id: 'pages.review.title', defaultMessage: 'Review Management' })}
       </h1>
 

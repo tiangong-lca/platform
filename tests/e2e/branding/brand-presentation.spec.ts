@@ -1,6 +1,7 @@
 import { test, expect } from '../i18n/fixtures';
 import { signInViaUi } from '../i18n/auth';
 import { APP_LOCALES, getLocaleMessage, selectAppLocaleThroughUi } from '../i18n/contracts';
+import { installDatasetListFixture } from '../dataset-lists/fixture';
 import { resolveBrandProfile } from '../../../config/brandProfile';
 
 const brand = process.env.E2E_BRAND;
@@ -124,5 +125,59 @@ test('welcome exposes tasks before reference statistics in every locale', async 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
+  }
+});
+
+test('field names, column headers and form labels keep their hierarchy in both themes', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.setViewportSize({ width: 1366, height: 900 });
+  for (const theme of ['light', 'dark']) {
+    await page.goto('/#/tgdata/processes');
+    const row = page.locator('main tbody tr[data-row-key]').first();
+    await expect(row).toBeVisible();
+    const html = page.locator('html');
+    if ((await html.getAttribute('data-theme')) !== theme)
+      await page.getByTestId('app-shell-theme-toggle').click();
+    await expect(html).toHaveAttribute('data-theme', theme);
+    const header = page.locator('main th').filter({ hasText: '名称' }).first();
+    await expect(header).toHaveCSS('font-size', '14px');
+    await expect(header).toHaveCSS('font-weight', '600');
+    await row.getByRole('button', { name: '查看', exact: true }).click();
+    const detail = page.locator('[data-slot=sheet-content]');
+    const term = detail.locator('dt').first();
+    const value = detail.locator('dd').first();
+    await expect(term).toHaveText('基本名称');
+    await expect(detail.locator('[data-slot=sheet-title]')).toHaveCSS('font-size', '18px');
+    await expect(detail.locator('[data-slot=card-title]').first()).toHaveCSS('font-size', '16px');
+    await expect(term).toHaveCSS('font-weight', '600');
+    await expect(value).toHaveCSS('font-weight', '400');
+    await expect(value).toHaveCSS('font-size', '14px');
+    const foreground = await value.evaluate((el) => getComputedStyle(el).color);
+    for (const width of [1366, 375]) {
+      await page.setViewportSize({ width, height: 812 });
+      await expect(term).toHaveCSS('color', foreground);
+      await expect(term).toHaveCSS('font-size', '14px');
+      await expect(detail.locator('[data-content-language] span').first()).toHaveCSS(
+        'font-size',
+        '12px',
+      );
+      expect(
+        await term.evaluate(
+          (el) =>
+            el.nextElementSibling!.getBoundingClientRect().top - el.getBoundingClientRect().bottom,
+        ),
+      ).toBeCloseTo(6, 0);
+      expect(await detail.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    }
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await page.goto('/#/mydata/processes/new');
+    const label = page.locator('main [data-slot=multi-lang-field] label').first();
+    await expect(label).toHaveCSS('font-size', '14px');
+    await expect(label).toHaveCSS('font-weight', '600');
+    await expect(label).toHaveCSS('color', foreground);
   }
 });

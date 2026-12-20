@@ -50,7 +50,7 @@ export function DropdownMenuLabel({
   return (
     <DropdownMenuPrimitive.Label
       data-slot='dropdown-menu-label'
-      className={cn('text-muted-foreground px-2.5 py-1.5 text-xs font-medium', className)}
+      className={cn('text-foreground px-2.5 py-1.5 text-sm font-semibold', className)}
       {...props}
     />
   );

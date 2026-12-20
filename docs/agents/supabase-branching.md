@@ -25,8 +25,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Verified source location and classification codes already delivered by the list and search queries. Frontend grouping adds no client, request or environment changes.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Verified the shared development data target and isolated test backend. No change to clients, permissions or backend operations.'
 ---
 
 # Supabase Environment And Database Workflow

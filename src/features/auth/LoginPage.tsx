@@ -414,7 +414,7 @@ export function LoginPage() {
             </p>
           </div>
 
-          <div className='hidden border-t border-[#354454] pt-4 lg:block text-xs tracking-wider text-[#b7c3cb] uppercase'>
+          <div className='hidden border-t border-[#354454] pt-4 lg:block text-xs text-[#b7c3cb]'>
             {brandProfile.displayName}
             {' · '}
             <span>TIDAS / ILCD</span>

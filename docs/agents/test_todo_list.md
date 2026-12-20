@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Checked covered catalog, form, comparison and canvas cases. Physical mobile keyboard behavior still needs a device check.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Checked both brand themes in the catalog, editor and reviewer queue. Direct reviewer profile evidence remains limited by test membership.'
 ---
 
 # Testing Execution State

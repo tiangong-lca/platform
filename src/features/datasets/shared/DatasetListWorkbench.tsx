@@ -714,7 +714,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     >
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
-          <h1 className='font-heading text-xl font-semibold tracking-tight'>{domainTitle}</h1>
+          <h1 className='font-heading text-lg font-semibold'>{domainTitle}</h1>
           <Badge variant='secondary'>
             {teamDisplayName || (
               <FormattedMessage id={scopeMeta.id} defaultMessage={scopeMeta.defaultMessage} />

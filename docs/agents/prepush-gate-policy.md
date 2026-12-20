@@ -46,8 +46,8 @@ checkPaths:
   - scripts/reference-data/**
   - .github/workflows/**
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Reviewed local source coverage and browser checks for both brands. No change to gate requirements or release evidence.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Checked the existing push gate and semantic test routes. No changes to admission, coverage or release proof.'
 ---
 
 # Pre-Push Gate Policy

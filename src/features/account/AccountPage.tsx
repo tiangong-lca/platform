@@ -585,7 +585,7 @@ export function AccountPage() {
   return (
     <div className='mx-auto flex max-w-5xl flex-col gap-6'>
       <div>
-        <h1 className='font-heading text-2xl font-semibold tracking-tight'>
+        <h1 className='font-heading text-lg font-semibold'>
           <FormattedMessage id='menu.account.profile' defaultMessage='Account Profile' />
         </h1>
       </div>
@@ -880,13 +880,13 @@ export function AccountPage() {
                 <div className='grid gap-6 md:grid-cols-[1fr_280px]'>
                   <form onSubmit={(e) => void handleChangeEmail(e)} className='flex flex-col gap-4'>
                     <div className='bg-muted/40 rounded-md border px-3 py-2 text-sm'>
-                      <div className='text-muted-foreground text-xs'>
+                      <div className='field-label'>
                         <FormattedMessage
                           id='pages.account.email.currentEmail'
                           defaultMessage='Current Email'
                         />
                       </div>
-                      <div className='mt-0.5 flex items-center gap-1.5 font-medium'>
+                      <div className='mt-1.5 flex items-center gap-1.5 wrap-anywhere'>
                         <Mail className='size-3.5' />
                         <span>{profile?.email ?? ''}</span>
                       </div>

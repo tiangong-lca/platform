@@ -1323,7 +1323,7 @@ export function DataProcessingPage() {
   return (
     <div className='mx-auto flex max-w-7xl flex-col gap-6'>
       <div>
-        <h1 className='font-heading text-2xl font-semibold tracking-tight'>
+        <h1 className='font-heading text-lg font-semibold'>
           {t('pages.dataProcessing.title', 'Data Processing')}
         </h1>
       </div>
@@ -1525,16 +1525,16 @@ export function DataProcessingPage() {
 
                     <Card>
                       <CardHeader>
-                        <CardTitle className='text-sm'>
+                        <CardTitle>
                           {t('pages.dataProcessing.closure.title', 'Data completeness preflight')}
                         </CardTitle>
                       </CardHeader>
                       <CardContent className='flex flex-col gap-3'>
                         {deepLink.resultSetId && closureTaskOptions.length > 0 && (
                           <div className='flex flex-wrap items-center gap-2'>
-                            <span className='text-xs font-medium'>
+                            <Label htmlFor='closure-history'>
                               {t('pages.dataProcessing.closure.history', 'Check history')}
-                            </span>
+                            </Label>
                             <Select
                               value={closureCheck?.closureCheckId ?? selectedClosureCheckId}
                               onValueChange={(id) =>
@@ -1545,6 +1545,7 @@ export function DataProcessingPage() {
                               }
                             >
                               <SelectTrigger
+                                id='closure-history'
                                 className='w-72'
                                 aria-label={t(
                                   'pages.dataProcessing.closure.history',
@@ -1574,23 +1575,21 @@ export function DataProcessingPage() {
                             </AlertTitle>
                           </Alert>
                         ) : (
-                          <dl className='grid gap-2 rounded-lg border p-3 text-xs sm:grid-cols-2'>
+                          <dl className='grid gap-4 [&_dd]:mt-1.5 rounded-lg border p-3 text-sm sm:grid-cols-2'>
                             <div>
-                              <dt className='text-muted-foreground'>
-                                {t('pages.dataProcessing.closure.status', 'Check status')}
-                              </dt>
+                              <dt>{t('pages.dataProcessing.closure.status', 'Check status')}</dt>
                               <dd className='font-medium'>
                                 {closureDisplayStatus(closureCheck.runStatus, t)}
                               </dd>
                             </div>
                             <div>
-                              <dt className='text-muted-foreground'>
+                              <dt>
                                 {t('pages.dataProcessing.closure.certificate', 'Certificate')}
                               </dt>
                               <dd>{closureDisplayStatus(closureCheck.certificateValidity, t)}</dd>
                             </div>
                             <div>
-                              <dt className='text-muted-foreground'>
+                              <dt>
                                 {t(
                                   'pages.dataProcessing.closure.completeness',
                                   'Scan completeness',
@@ -1599,9 +1598,7 @@ export function DataProcessingPage() {
                               <dd>{closureDisplayStatus(closureCheck.scanCompleteness, t)}</dd>
                             </div>
                             <div>
-                              <dt className='text-muted-foreground'>
-                                {t('pages.dataProcessing.closure.issues', 'Issues')}
-                              </dt>
+                              <dt>{t('pages.dataProcessing.closure.issues', 'Issues')}</dt>
                               <dd>
                                 {intl.formatMessage(
                                   {
@@ -2072,9 +2069,9 @@ export function DataProcessingPage() {
                       </CardHeader>
                       <CardContent className='flex flex-col gap-4'>
                         <div className='flex flex-wrap items-center gap-2'>
-                          <span className='text-xs font-medium'>
+                          <Label htmlFor='preview-method'>
                             {t('pages.dataProcessing.preview.lciaMethod', 'LCIA method')}
-                          </span>
+                          </Label>
                           <Select
                             value={previewImpactCategoryId ?? ''}
                             disabled={previewImpactOptions.length === 0}
@@ -2089,6 +2086,7 @@ export function DataProcessingPage() {
                             }}
                           >
                             <SelectTrigger
+                              id='preview-method'
                               className='w-80'
                               aria-label={t(
                                 'pages.dataProcessing.preview.lciaMethod',
@@ -2257,7 +2255,7 @@ export function DataProcessingPage() {
                         type='button'
                         aria-expanded={previewEvidenceOpen}
                         onClick={() => setPreviewEvidenceOpen((prev) => !prev)}
-                        className='flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium'
+                        className='flex w-full items-center justify-between px-4 py-2.5 text-sm font-semibold'
                       >
                         <span>
                           {t('pages.dataProcessing.workspace.evidence', 'Technical evidence')}
@@ -2286,12 +2284,12 @@ export function DataProcessingPage() {
 
                           <div className='grid gap-4 md:grid-cols-3'>
                             <div className='rounded-lg border p-3'>
-                              <div className='mb-2 font-semibold'>
+                              <div className='mb-2 text-base font-semibold'>
                                 {t('pages.dataProcessing.preview.inputScopeTitle', 'Input scope')}
                               </div>
-                              <dl className='flex flex-col gap-1'>
+                              <dl className='flex flex-col gap-4 text-sm [&_dd]:mt-1.5'>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t(
                                       'pages.dataProcessing.preview.processCount',
                                       'Process count',
@@ -2300,7 +2298,7 @@ export function DataProcessingPage() {
                                   <dd>{previewProcessCount}</dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t(
                                       'pages.dataProcessing.preview.selectionMode',
                                       'Selection mode',
@@ -2316,7 +2314,7 @@ export function DataProcessingPage() {
                                   </dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t(
                                       'pages.dataProcessing.preview.predicateVersion',
                                       'Predicate version',
@@ -2332,7 +2330,7 @@ export function DataProcessingPage() {
                                   </dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t('pages.dataProcessing.preview.stateCodes', 'State codes')}
                                   </dt>
                                   <dd className='flex flex-wrap gap-1'>
@@ -2347,15 +2345,15 @@ export function DataProcessingPage() {
                             </div>
 
                             <div className='rounded-lg border p-3'>
-                              <div className='mb-2 font-semibold'>
+                              <div className='mb-2 text-base font-semibold'>
                                 {t(
                                   'pages.dataProcessing.preview.summaryTitle',
                                   'Result set overview',
                                 )}
                               </div>
-                              <dl className='flex flex-col gap-1'>
+                              <dl className='flex flex-col gap-4 text-sm [&_dd]:mt-1.5'>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t('pages.dataProcessing.preview.packageId', 'Result set ID')}
                                   </dt>
                                   <dd className='font-mono break-all'>
@@ -2363,7 +2361,7 @@ export function DataProcessingPage() {
                                   </dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t(
                                       'pages.dataProcessing.preview.packageVersion',
                                       'Result set version',
@@ -2372,13 +2370,11 @@ export function DataProcessingPage() {
                                   <dd>{stringifyCommandData(previewSummary.packageVersion)}</dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
-                                    {t('pages.dataProcessing.preview.status', 'Status')}
-                                  </dt>
+                                  <dt>{t('pages.dataProcessing.preview.status', 'Status')}</dt>
                                   <dd>{stringifyCommandData(previewSummary.status)}</dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t(
                                       'pages.dataProcessing.preview.impactCategories',
                                       'Impact category count',
@@ -2394,21 +2390,19 @@ export function DataProcessingPage() {
                             </div>
 
                             <div className='rounded-lg border p-3'>
-                              <div className='mb-2 font-semibold'>
+                              <div className='mb-2 text-base font-semibold'>
                                 {t(
                                   'pages.dataProcessing.preview.artifactVerificationTitle',
                                   'Artifact verification',
                                 )}
                               </div>
-                              <dl className='flex flex-col gap-1'>
+                              <dl className='flex flex-col gap-4 text-sm [&_dd]:mt-1.5'>
                                 <div>
-                                  <dt className='text-muted-foreground'>
-                                    {t('pages.dataProcessing.preview.storage', 'Storage')}
-                                  </dt>
+                                  <dt>{t('pages.dataProcessing.preview.storage', 'Storage')}</dt>
                                   <dd>{previewArtifactStorage || '-'}</dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t('pages.dataProcessing.preview.snapshotId', 'Snapshot ID')}
                                   </dt>
                                   <dd className='font-mono break-all'>
@@ -2424,7 +2418,7 @@ export function DataProcessingPage() {
                                   </dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t(
                                       'pages.dataProcessing.preview.snapshotMatrix',
                                       'Snapshot matrix',
@@ -2437,7 +2431,7 @@ export function DataProcessingPage() {
                                   </dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t(
                                       'pages.dataProcessing.preview.snapshotCoverage',
                                       'Snapshot coverage',
@@ -2450,7 +2444,7 @@ export function DataProcessingPage() {
                                   </dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t(
                                       'pages.dataProcessing.preview.queryArtifact',
                                       'Query artifact',
@@ -2461,7 +2455,7 @@ export function DataProcessingPage() {
                                   </dd>
                                 </div>
                                 <div>
-                                  <dt className='text-muted-foreground'>
+                                  <dt>
                                     {t(
                                       'pages.dataProcessing.preview.resultArtifact',
                                       'Result artifact',

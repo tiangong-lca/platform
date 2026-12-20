@@ -18,8 +18,8 @@ checkPaths:
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Checked resize, manual zoom and explicit fit in the shared canvas. Graph persistence and calculation contracts are unchanged.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Reviewed node titles, inspector terms and model metadata. Node relationships and save behavior are unchanged.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

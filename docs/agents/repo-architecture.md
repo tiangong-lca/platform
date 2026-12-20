@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'db4aa10481869e4c5ea0137cb6eae947138738c5'
-lastReviewedNote: 'Platform #1637. Recorded scope-bound selection, signed impact presentation, catalog context and responsive forms.'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Recorded the hierarchy of workflow titles, sections, terms, values and language labels across the two themes.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -81,6 +81,8 @@ The [browser support contract](browser-support-contract.md) owns the rolling eng
 `src/app/navigation.ts` and `src/app/layout/AppShell.tsx` own the scope header, object sidebar, help menu and account tools. On desktop the brand area reserves at least the expanded sidebar width. The sidebar releases space when collapsed while keeping accessible object names. Changing scopes resets the supporting-data group. On mobile, the menu contains permitted scopes and objects and closes on leaf navigation. Account tools derive management and review links from the signed-in user's system-team roles.
 
 `scripts/branding/vite-plugin.mjs` and `scripts/branding/assets.cjs` supply the branded manifest and HTML shells. Formal publication binds each brand's exact entry to the qualified commit in `build.yml`. The existing web routing, OAuth bridge, noindex and release proof requirements remain in force. Electron packaging and the national carbon dashboard are outside the initial SPA delivery.
+
+The shared SPA uses an 18 px workflow title, 16 px section heading and 14 px field name at the default browser scale. Definition terms, form labels and table headers use the foreground color at weight 600. Captions outside definition lists use `.field-label`. Ordinary field values use 14 px at weight 400. Language markers, timestamps and compact identifiers can use 12 px. Brand display headings and highlighted result totals keep their distinct roles. Use relative sizes so zoom and the wide-screen scale continue to work.
 
 On phones the logo retains the full application name as its accessible label. The catalog omits the row index and shows the version and available location below the name. The name opens the exact revision, and the row menu retains the same edit restrictions as the desktop toolbar. Optional columns collapse as the container shrinks without changing stored preferences. Elementary Flow names include classification context and the full identifier where the same name, version and category collide. The Flow picker offers the same context to assistive technology.
 

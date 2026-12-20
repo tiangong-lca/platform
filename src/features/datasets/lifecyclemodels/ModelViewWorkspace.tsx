@@ -467,7 +467,7 @@ export function ModelViewWorkspace({
                 </Button>
               </ActionTooltip>
               <div className='border-border min-w-0 flex-1 border-l pl-2.5'>
-                <h1 className='flex min-w-0 items-center gap-2 text-base font-semibold'>
+                <h1 className='flex min-w-0 items-center gap-2 text-lg font-semibold'>
                   <span className='max-w-full shrink-0 truncate'>
                     <FormattedMessage
                       id='pages.flow.model.drawer.title.view'
@@ -519,7 +519,7 @@ export function ModelViewWorkspace({
             className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-14 xl:flex-nowrap'
           >
             <div className='min-w-[min(100%,18rem)] flex-1 xl:min-w-0'>
-              <SheetTitle className='flex min-w-0 items-center gap-2 text-base'>
+              <SheetTitle className='flex min-w-0 items-center gap-2'>
                 <span className='max-w-full shrink-0 truncate'>
                   <FormattedMessage
                     id='pages.flow.model.drawer.title.view'

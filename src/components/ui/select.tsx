@@ -63,7 +63,7 @@ export function SelectLabel({
   return (
     <SelectPrimitive.Label
       data-slot='select-label'
-      className={cn('text-muted-foreground px-2 py-1 text-xs font-medium', className)}
+      className={cn('text-foreground px-2 py-1 text-sm font-semibold', className)}
       {...props}
     />
   );
