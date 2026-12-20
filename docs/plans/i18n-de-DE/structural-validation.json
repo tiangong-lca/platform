@@ -3,7 +3,7 @@
   "locale": "de-DE",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "28ec47a1295675a03b8aad560581ef0611f57aef466bbbcc03eb848f2d3de046",
+    "auditedInputDigest": "1d2990060f17e7c3eb76c2c24d0735d1a34bf619aa2873074ec26199f98f32d8",
     "validatedMessageCount": 3819,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1809,
     "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
     "catalogDigest": "a436b14a66a58341d1011b8cb15a115e8dc9dfc5a65949a6cae6f42a185789a9",
-    "dossierDigest": "df97fad9f0b0080bb2231602b86cee57f0aa08b13f5ee542437d00bc49f72501",
+    "dossierDigest": "944a0d01ccacdfe3fadbab6b72b6f4f3cffc683682381df37b051929b9ce8273",
     "typedContentDossierDigest": "3d7e2672b67b20ef5b25fd6d3bbc0bd1c5cfcf2c39d33a3fdec372de137582d3",
-    "routeEvidenceDigest": "b6a6a52829374583df2a36f1acbc8594588850f1b0a0aa31a7608e4a981b2658",
+    "routeEvidenceDigest": "09c2a10a3b7c150d24fd510abe9d4c9dee4ce0a9d6ca428812b23c8e462691e6",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "0f7e0e67957afe44801be5e55058df03687365fcbbdf1cefb98846ad058f620c",
         "highRiskMessageCount": 1809,
         "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
-        "dossierDigest": "df97fad9f0b0080bb2231602b86cee57f0aa08b13f5ee542437d00bc49f72501",
+        "dossierDigest": "944a0d01ccacdfe3fadbab6b72b6f4f3cffc683682381df37b051929b9ce8273",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "ffa10b187e19d925efa9eec1a557c4f5608663dc75bdd7c08b1aa80ffb5b8fda"
+  "validationDigest": "1293b5680d8b569b6a42bf14336015909d664e16d93452964bef5491f2becc34"
 }

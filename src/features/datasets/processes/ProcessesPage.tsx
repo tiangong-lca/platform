@@ -26,11 +26,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
+  CatalogUpdatedAtCell,
+  CatalogVersionCell,
   DatasetListWorkbench,
   type DatasetFormOpenState,
   type DatasetWorkbenchFetchParams,
 } from '@/features/datasets/shared/DatasetListWorkbench';
-import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
+import { dispatchDatasetSearch } from '@/features/datasets/shared/datasetFormUtils';
 import { getDefaultLcaDataScopeForPath } from '@/pages/Processes/Components/lcaAnalysisShared';
 import { getDataSource } from '@/services/general/util';
 import { DEFAULT_LCA_SCOPE } from '@/services/lca/scope';
@@ -131,11 +133,7 @@ export function ProcessesPage() {
         id: 'version',
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
-        cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
-            {row.original.version}
-          </Badge>
-        ),
+        cell: CatalogVersionCell,
       },
       {
         id: 'modifiedAt',
@@ -143,14 +141,7 @@ export function ProcessesPage() {
         header: () => (
           <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
         ),
-        cell: ({ row }) => (
-          <TruncatedCell
-            text={formatDateCell(row.original.modifiedAt)}
-            fallback='—'
-            as='span'
-            className='text-muted-foreground text-[0.8125rem] tabular-nums'
-          />
-        ),
+        cell: CatalogUpdatedAtCell,
       },
     ],
     [typeLabelMap],

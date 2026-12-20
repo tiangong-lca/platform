@@ -3,16 +3,13 @@ import { useCallback, useMemo } from 'react';
 import { FormattedMessage } from 'react-intl';
 
 import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
-import { Badge } from '@/components/ui/badge';
 import {
+  CatalogUpdatedAtCell,
+  CatalogVersionCell,
   DatasetListWorkbench,
   type DatasetWorkbenchFetchParams,
 } from '@/features/datasets/shared/DatasetListWorkbench';
-import {
-  dispatchDatasetSearch,
-  formatCellText,
-  formatDateCell,
-} from '@/features/datasets/shared/datasetFormUtils';
+import { dispatchDatasetSearch, formatCellText } from '@/features/datasets/shared/datasetFormUtils';
 import { ALL_VERSIONS_COLUMNS_SQL } from '@/features/datasets/shared/datasetOptions';
 import {
   deleteFlowproperties,
@@ -63,11 +60,7 @@ export function FlowpropertiesPage() {
         id: 'version',
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
-        cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
-            {row.original.version}
-          </Badge>
-        ),
+        cell: CatalogVersionCell,
       },
       {
         id: 'modifiedAt',
@@ -75,14 +68,7 @@ export function FlowpropertiesPage() {
         header: () => (
           <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
         ),
-        cell: ({ row }) => (
-          <TruncatedCell
-            text={formatDateCell(row.original.modifiedAt)}
-            fallback='—'
-            as='span'
-            className='text-muted-foreground text-[0.8125rem] tabular-nums'
-          />
-        ),
+        cell: CatalogUpdatedAtCell,
       },
     ],
     [],

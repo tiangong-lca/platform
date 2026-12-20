@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: f31d0de31fbd69dfe08f3e8677f22a58286852a4
-lastReviewedNote: 'Platform #1637. The catalog layout uses existing styles and requires no changes to local startup or build settings.'
+lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
+lastReviewedNote: 'Platform #1637. The catalog uses existing fonts. No setup or brand configuration change is needed.'
 ---
 
 # Development Bootstrap

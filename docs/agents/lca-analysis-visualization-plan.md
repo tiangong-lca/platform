@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Checked the distinction between grouped impact labels, their values and the underlying table. Chart scales are unchanged.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
+lastReviewedNote: 'Platform #1637. The catalog typography is scoped outside the analysis views. Chart and result requirements are unchanged.'
 ---
 
 # LCA Analysis And Visualization Plan

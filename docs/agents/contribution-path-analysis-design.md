@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Reviewed the summary headings and consistent numeric type size. Path ranking and computation are unchanged.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
+lastReviewedNote: 'Platform #1637. Catalog text styling leaves contribution path labels and ranking unchanged.'
 ---
 
 # Contribution Path Analysis Design

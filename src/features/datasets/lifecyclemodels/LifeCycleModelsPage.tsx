@@ -5,7 +5,6 @@ import { useLocation, useNavigate, useParams } from 'react-router';
 
 import { resolveActiveScope } from '@/app/navigation';
 import { TruncatedCell } from '@/components/shared/TruncatedCell';
-import { Badge } from '@/components/ui/badge';
 import {
   deleteLifeCycleModel,
   getLifeCycleModelDetail,
@@ -17,11 +16,13 @@ import {
 import type { LifeCycleModelTable } from '@/services/lifeCycleModels/data';
 import { getOpenDataCatalogArgs } from '@/services/openDataCatalog/types';
 import {
+  CatalogUpdatedAtCell,
+  CatalogVersionCell,
   DatasetListWorkbench,
   type DatasetFormOpenState,
   type DatasetWorkbenchFetchParams,
 } from '../shared/DatasetListWorkbench';
-import { dispatchDatasetSearch, formatDateCell } from '../shared/datasetFormUtils';
+import { dispatchDatasetSearch } from '../shared/datasetFormUtils';
 import { LIFECYCLE_MODEL_ALL_VERSIONS_COLUMNS_SQL } from './lifecycleModelGraphUtils';
 import { ModelEditorWorkspace } from './ModelEditorWorkspace';
 import { ModelViewWorkspace } from './ModelViewWorkspace';
@@ -45,25 +46,14 @@ export function LifeCycleModelsPage() {
       {
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
-        cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
-            {row.original.version}
-          </Badge>
-        ),
+        cell: CatalogVersionCell,
       },
       {
         accessorKey: 'modifiedAt',
         header: () => (
           <FormattedMessage id='pages.table.title.updatedAt' defaultMessage='Updated at' />
         ),
-        cell: ({ row }) => (
-          <TruncatedCell
-            text={formatDateCell(row.original.modifiedAt)}
-            fallback='—'
-            as='span'
-            className='text-muted-foreground text-[0.8125rem] tabular-nums'
-          />
-        ),
+        cell: CatalogUpdatedAtCell,
       },
     ],
     [],

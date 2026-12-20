@@ -3,7 +3,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
-import { Badge } from '@/components/ui/badge';
 import {
   Select,
   SelectContent,
@@ -12,10 +11,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
+  CatalogUpdatedAtCell,
+  CatalogVersionCell,
   DatasetListWorkbench,
   type DatasetWorkbenchFetchParams,
 } from '@/features/datasets/shared/DatasetListWorkbench';
-import { dispatchDatasetSearch, formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
+import { dispatchDatasetSearch } from '@/features/datasets/shared/datasetFormUtils';
 import {
   ALL_VERSIONS_COLUMNS_SQL,
   FLOW_TYPE_OPTIONS,
@@ -71,11 +72,7 @@ export function FlowsPage() {
         id: 'version',
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
-        cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
-            {row.original.version}
-          </Badge>
-        ),
+        cell: CatalogVersionCell,
       },
       {
         accessorKey: 'CASNumber',
@@ -86,7 +83,7 @@ export function FlowsPage() {
             text={formatMetadataValue(row.original.CASNumber)}
             fallback='—'
             as='span'
-            className='text-foreground/85 font-mono text-[0.8125rem]'
+            className='text-foreground/85 tabular-nums'
           />
         ),
       },
@@ -96,14 +93,7 @@ export function FlowsPage() {
         header: () => (
           <FormattedMessage id='pages.table.title.modifiedAt' defaultMessage='Updated at' />
         ),
-        cell: ({ row }) => (
-          <TruncatedCell
-            text={formatDateCell(row.original.modifiedAt)}
-            fallback='—'
-            as='span'
-            className='text-muted-foreground text-[0.8125rem] tabular-nums'
-          />
-        ),
+        cell: CatalogUpdatedAtCell,
       },
     ],
     [intl],

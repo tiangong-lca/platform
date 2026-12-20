@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: f31d0de31fbd69dfe08f3e8677f22a58286852a4
-lastReviewedNote: 'Platform #1637. The catalog layout change stays within the shared dataset workbench. Scope and ownership are unchanged.'
+lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
+lastReviewedNote: 'Platform #1637. Typography changes apply to the seven dataset catalogs. Form labels and unrelated tables keep their existing styles.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

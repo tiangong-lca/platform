@@ -17,9 +17,9 @@ checkPaths:
   - src/services/lifeCycleModels/**
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Reviewed node titles, inspector terms and model metadata. Node relationships and save behavior are unchanged.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
+lastReviewedNote: 'Platform #1637. 模型列表的名称、版本和更新时间调整仅涉及显示，模型引用和计算语义保持不变。'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

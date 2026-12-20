@@ -3,7 +3,7 @@
   "locale": "fr-FR",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "28ec47a1295675a03b8aad560581ef0611f57aef466bbbcc03eb848f2d3de046",
+    "auditedInputDigest": "1d2990060f17e7c3eb76c2c24d0735d1a34bf619aa2873074ec26199f98f32d8",
     "validatedMessageCount": 3819,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1809,
     "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
     "catalogDigest": "26108e4ac0120f27ca6530870cc2356d0016aaec02fa6cf2267d13c5c4dc5aa2",
-    "dossierDigest": "b2cf6c7e4c69587bbd2997be4cd957d654ffead3514bd8072fd4af5bac90c0ca",
+    "dossierDigest": "d011fadefe01cc273045f533093a9c78000001dde943f563678f0aba94ae893f",
     "typedContentDossierDigest": "381b7b7af87d349151ab51d77de2402d93629029efa5ff964e45d5e00cddf454",
-    "routeEvidenceDigest": "b6a6a52829374583df2a36f1acbc8594588850f1b0a0aa31a7608e4a981b2658",
+    "routeEvidenceDigest": "09c2a10a3b7c150d24fd510abe9d4c9dee4ce0a9d6ca428812b23c8e462691e6",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "0f7e0e67957afe44801be5e55058df03687365fcbbdf1cefb98846ad058f620c",
         "highRiskMessageCount": 1809,
         "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
-        "dossierDigest": "b2cf6c7e4c69587bbd2997be4cd957d654ffead3514bd8072fd4af5bac90c0ca",
+        "dossierDigest": "d011fadefe01cc273045f533093a9c78000001dde943f563678f0aba94ae893f",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "8d5655718f10cb369073abd64fdac2d29743f9caa4e4a968fb08614ee05c9ccc"
+  "validationDigest": "6226fb486720cf347b03e0fda706b564ec0fda96278d9fc4abc4fb2ff3c9f0eb"
 }

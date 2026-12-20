@@ -46,8 +46,8 @@ checkPaths:
   - scripts/reference-data/**
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: f31d0de31fbd69dfe08f3e8677f22a58286852a4
-lastReviewedNote: 'Platform #1637. The dataset layout uses the current build and browser checks. Gate requirements are unchanged.'
+lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
+lastReviewedNote: 'Platform #1637. The new catalog assertions run in the existing brand presentation suite with unchanged gate policy.'
 ---
 
 # Pre-Push Gate Policy

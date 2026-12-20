@@ -56,6 +56,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ActionTooltip } from '@/components/ui/tooltip';
+import { cn } from '@/lib/cn';
 import {
   getReferenceLookupUuid,
   showInvalidReferenceLookupUuidMessage,
@@ -103,6 +104,23 @@ export interface DatasetWorkbenchRow {
   modifiedAt?: Date | string;
   stateCode?: number;
   teamId?: string;
+}
+
+type CatalogCellProps = { row: { original: DatasetWorkbenchRow } };
+
+export function CatalogVersionCell({ row }: CatalogCellProps) {
+  return <TruncatedCell as='span' text={row.original.version} className='tabular-nums' />;
+}
+
+export function CatalogUpdatedAtCell({ row }: CatalogCellProps) {
+  return (
+    <TruncatedCell
+      as='span'
+      text={formatDateCell(row.original.modifiedAt)}
+      fallback='—'
+      className='text-foreground/70 tabular-nums'
+    />
+  );
 }
 
 export interface DatasetWorkbenchFetchParams {
@@ -611,7 +629,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                 <TruncatedCell
                   as='span'
                   lines={2}
-                  className='font-medium text-foreground whitespace-normal group-hover/name:underline'
+                  className='text-foreground whitespace-normal group-hover/name:underline'
                   text={name}
                 />
                 {detail && (
@@ -619,8 +637,8 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                     {detail}
                   </span>
                 )}
-                <span className='mt-0.5 block whitespace-normal wrap-anywhere text-xs text-muted-foreground'>
-                  <span className='font-mono'>{item.version}</span>
+                <span className='text-foreground/70 mt-0.5 block text-sm whitespace-normal tabular-nums wrap-anywhere'>
+                  <span>{item.version}</span>
                   {area && area !== '-' && ` · ${area}`}
                 </span>
               </button>
@@ -773,7 +791,11 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         <div ref={tableHost} className='flex min-h-0 min-w-0 flex-1 flex-col'>
           <DataTable
             columns={visibleColumns}
-            className='min-h-0 flex-1 [&>[data-slot=table-frame]]:flex-1'
+            className={cn(
+              'min-h-0 flex-1 [&>[data-slot=table-frame]]:flex-1',
+              '[&_th]:font-medium [&_tbody_[data-slot=truncated-cell]]:font-normal',
+              '[&_tbody_.text-muted-foreground]:text-foreground/70 [&>[data-slot=table-pagination]>span]:text-foreground/70',
+            )}
             toolbarEnd={<CatalogDisplayOptions {...preferences} />}
             tableLayout='fixed'
             tableClassName={

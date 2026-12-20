@@ -153,7 +153,19 @@ test('field names, column headers and form labels keep their hierarchy in both t
     await expect(html).toHaveAttribute('data-theme', theme);
     const header = page.locator('main th').filter({ hasText: '名称' }).first();
     await expect(header).toHaveCSS('font-size', '14px');
-    await expect(header).toHaveCSS('font-weight', '600');
+    await expect(header).toHaveCSS('font-weight', '500');
+    const name = row.locator('[data-slot="truncated-cell"]').first();
+    const version = row.getByText('01.00.000', { exact: true });
+    const updated = row.locator('td:nth-last-child(2) [data-slot="truncated-cell"]');
+    const family = await name.evaluate((el) => getComputedStyle(el).fontFamily);
+    for (const cell of [name, version, updated]) {
+      await expect(cell).toHaveCSS('font-size', '14px');
+      await expect(cell).toHaveCSS('font-weight', '400');
+      await expect(cell).toHaveCSS('font-family', family);
+    }
+    await expect(version).toHaveCSS('border-width', '0px');
+    await expect(version).toHaveCSS('font-variant-numeric', 'tabular-nums');
+    await expect(updated).toHaveCSS('font-variant-numeric', 'tabular-nums');
     await row.getByRole('button', { name: '查看', exact: true }).click();
     const detail = page.locator('[data-slot=sheet-content]');
     const term = detail.locator('dt').first();

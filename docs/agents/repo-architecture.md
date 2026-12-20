@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: f31d0de31fbd69dfe08f3e8677f22a58286852a4
-lastReviewedNote: 'Platform #1637. Documented how the shared catalog aligns its toolbar, table and pagination.'
+lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
+lastReviewedNote: 'Platform #1637. Recorded catalog header weight, body text and version presentation.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -84,7 +84,7 @@ The [browser support contract](browser-support-contract.md) owns the rolling eng
 
 The ordinary SPA links to the same-origin `/manifest.json` with `crossorigin="use-credentials"`. A Vite build targeting the development backend embeds the same brand manifest in the HTML for cookie-protected previews. This prevents a separate automatic request from clients that omit cookies. The startup URL and icon paths resolve against the current origin at runtime, excluding preview query parameters and fragments. The standalone JSON remains available under the original access rules. The local Vite server, qualification and release builds keep the external link.
 
-The shared SPA uses an 18 px workflow title, 16 px section heading and 14 px field name at the default browser scale. Definition terms, form labels and table headers use the foreground color at weight 600. Captions outside definition lists use `.field-label`. Ordinary field values use 14 px at weight 400. Language markers, timestamps and compact identifiers can use 12 px. Brand display headings and highlighted result totals keep their distinct roles. Use relative sizes so zoom and the wide-screen scale continue to work.
+The shared SPA uses an 18 px workflow title, 16 px section heading and 14 px field name at the default browser scale. Definition terms, form labels and default table headers use the foreground color at weight 600. The seven dataset catalogs use 14 px headers at weight 500 and 14 px regular text for names, versions and update dates. Versions and dates use the body font with tabular numerals. Versions appear without a badge. Captions outside definition lists use `.field-label`. Ordinary field values use 14 px at weight 400. Language markers, timestamps and compact identifiers can use 12 px. Brand display headings and highlighted result totals keep their distinct roles. Use relative sizes so zoom and the wide-screen scale continue to work.
 
 On phones the logo retains the full application name as its accessible label. The catalog omits the row index and shows the version and available location below the name. The name opens the exact revision, and the row menu retains the same edit restrictions as the desktop toolbar. Optional columns collapse as the container shrinks without changing stored preferences. Elementary Flow names include classification context and the full identifier where the same name, version and category collide. The Flow picker offers the same context to assistive technology.
 

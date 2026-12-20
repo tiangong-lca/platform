@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-20"
-lastReviewedCommit: "f31d0de31fbd69dfe08f3e8677f22a58286852a4"
-lastReviewedNote: "Platform #1637. Reviewed the existing runtime and locale artifact rules for the shared catalog layout."
+lastReviewedCommit: "d36185d5eb7d0da5160cd6a86db1c5b839d35402"
+lastReviewedNote: "Platform #1637. The catalog type changes and browser assertions use existing frontend and test rules."
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

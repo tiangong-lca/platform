@@ -46,8 +46,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: f31d0de31fbd69dfe08f3e8677f22a58286852a4
-lastReviewedNote: 'Platform #1637. Reviewed the alignment of the toolbar, table and pagination together in the rendered workbench.'
+lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
+lastReviewedNote: 'Platform #1637. The catalog assertions compare computed text styles in light and dark modes.'
 ---
 
 # Testing Patterns Reference
