@@ -14,7 +14,16 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocation } from 'react-router';
 import { toast } from 'sonner';
@@ -78,6 +87,7 @@ import { getTeamById } from '@/services/teams/api';
 import type { TeamTable } from '@/services/teams/data';
 import { submitTidasPackageExportTask } from '@/services/tidasPackage/taskCenter';
 
+import { CatalogReturnContext } from './CatalogReturn';
 import { CatalogPreview } from './CatalogPreview';
 import { DatasetImportDialog } from './DatasetImportDialog';
 import { formatDateCell } from './datasetFormUtils';
@@ -87,6 +97,7 @@ export type DatasetFormAction = 'create' | 'edit' | 'copy' | 'createVersion';
 
 export interface DatasetFormOpenState {
   action: DatasetFormAction;
+  initialTab?: string;
   id?: string;
   version?: string;
   newVersion?: string;
@@ -166,6 +177,7 @@ export interface DatasetListWorkbenchProps<TRow extends DatasetWorkbenchRow> {
   }) => ReactNode;
   renderViewSheet: (controls: {
     target: { id: string; version: string } | null;
+    onEdit?: (tab: string) => void;
     onClose: () => void;
   }) => ReactNode;
 }
@@ -215,11 +227,20 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     resolveRouteViewState('dataset-required', searchParams.get('required')) === 'required';
   const deepLinkMode = resolveRouteViewState('dataset-drawer-mode', searchParams.get('mode'));
 
-  const { draftMode, setDraftMode, submitted, submitSearch } = useSubmittedDatasetSearch();
+  const catalogReturn = useContext(CatalogReturnContext);
+  const [saved] = useState(() => {
+    const snapshot = catalogReturn?.read();
+    return snapshot?.tid === tid ? snapshot : undefined;
+  });
+  const { draftMode, setDraftMode, submitted, submitSearch } = useSubmittedDatasetSearch(
+    'normal',
+    '',
+    saved?.search,
+  );
   const [team, setTeam] = useState<TeamTable | null>(null);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(50);
-  const [sort, setSort] = useState<DataTableSortState>({});
+  const [page, setPage] = useState(saved?.page ?? 1);
+  const [pageSize, setPageSize] = useState(saved?.pageSize ?? 50);
+  const [sort, setSort] = useState<DataTableSortState>(saved?.sort ?? {});
   const [narrowScreen] = useState(() => window.matchMedia('(max-width: 47.999rem)'));
   const [narrow, setNarrow] = useState(narrowScreen.matches);
   const [showFilters, setShowFilters] = useState(false);
@@ -229,13 +250,15 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     narrowScreen.addEventListener('change', sync);
     return () => narrowScreen.removeEventListener('change', sync);
   }, [narrowScreen]);
-  const [workflowStatus, setWorkflowStatus] = useState<string>('all');
+  const [workflowStatus, setWorkflowStatus] = useState<string>(saved?.workflowStatus ?? 'all');
   const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
-  const [classificationSel, setClassificationSel] = useState<TaxonomySelection>({
-    ids: [],
-    values: [],
-    labels: [],
-  });
+  const [classificationSel, setClassificationSel] = useState<TaxonomySelection>(
+    saved?.classification ?? {
+      ids: [],
+      values: [],
+      labels: [],
+    },
+  );
   const [formState, setFormState] = useState<DatasetFormOpenState | null>(null);
   const [viewTarget, setViewTarget] = useState<{ id: string; version: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TRow | null>(null);
@@ -681,6 +704,46 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   };
   const preferences = useCatalogPreferences(tableName);
   const tableHost = useRef<HTMLDivElement>(null);
+  const restorePosition = useRef(saved);
+  useLayoutEffect(() => {
+    const previous = restorePosition.current;
+    if (!previous || loading || !rows.length) return;
+    const table = tableHost.current?.querySelector('[data-slot="table-container"]');
+    if (table) {
+      table.scrollTop = previous.scrollTop;
+      table.scrollLeft = previous.scrollLeft;
+    }
+    restorePosition.current = undefined;
+  }, [loading, rows]);
+  useLayoutEffect(() => {
+    const host = tableHost.current;
+    return () => {
+      const table = host?.querySelector('[data-slot="table-container"]');
+      catalogReturn?.remember({
+        tid,
+        page,
+        pageSize,
+        sort,
+        search: submitted,
+        workflowStatus,
+        classification: classificationSel,
+        extraFilterKey,
+        scrollTop: table?.scrollTop ?? 0,
+        scrollLeft: table?.scrollLeft ?? 0,
+      });
+    };
+  }, [
+    catalogReturn,
+    tid,
+    page,
+    pageSize,
+    sort,
+    submitted,
+    workflowStatus,
+    classificationSel,
+    extraFilterKey,
+  ]);
+
   const [availableRem, setAvailableRem] = useState(Infinity);
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
@@ -943,6 +1006,24 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
           {' '}
           {renderViewSheet({
             target: viewTarget,
+            onEdit:
+              viewTarget &&
+              dataSource === 'my' &&
+              rows.some(
+                (row) =>
+                  row.id === viewTarget.id &&
+                  row.version === viewTarget.version &&
+                  !isDataUnderReview(row.stateCode),
+              )
+                ? (tab) => {
+                    setViewTarget(null);
+                    triggerForm({
+                      action: 'edit',
+                      ...viewTarget,
+                      initialTab: tab,
+                    });
+                  }
+                : undefined,
             onClose: () => setViewTarget(null),
           })}
         </CatalogPreview>

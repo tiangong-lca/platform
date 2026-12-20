@@ -30,9 +30,10 @@ import { genUnitGroupFromData } from '@/services/unitgroups/util';
 export interface UnitgroupViewSheetProps {
   target: { id: string; version: string } | null;
   onClose: () => void;
+  onEdit?: (tab: string) => void;
 }
 
-export function UnitgroupViewSheet({ target, onClose }: UnitgroupViewSheetProps) {
+export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewSheetProps) {
   const { locale } = useAppLocale();
   const lang = getLang(locale);
   const [activeTab, setActiveTab] = useState('unitGroupInformation');
@@ -67,7 +68,9 @@ export function UnitgroupViewSheet({ target, onClose }: UnitgroupViewSheetProps)
 
   return (
     <DatasetViewShell
+      nameValue={dataInfo['common:name']}
       open={Boolean(target)}
+      onEdit={onEdit}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
@@ -100,17 +103,6 @@ export function UnitgroupViewSheet({ target, onClose }: UnitgroupViewSheetProps)
             >
               <ViewFieldGrid
                 items={[
-                  {
-                    key: 'id',
-                    label: <FormattedMessage id='pages.unitgroup.id' defaultMessage='ID' />,
-                    value: (
-                      <span className='font-mono text-xs'>
-                        {dataInfo['common:UUID'] || target?.id}
-                      </span>
-                    ),
-                    alwaysShow: true,
-                    span: 'md',
-                  },
                   {
                     key: 'classification',
                     label: (

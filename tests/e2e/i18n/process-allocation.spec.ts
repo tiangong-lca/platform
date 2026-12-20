@@ -215,10 +215,10 @@ test('Process allocation survives deletion, batch editing and save/reopen', asyn
     await batch.getByRole('combobox', { name: 'Target product' }).click();
     await page.getByRole('option', { name: 'Product B (#2)', exact: true }).click();
     await batch.getByLabel('Allocated fraction', { exact: true }).fill('100');
-    await batch.getByRole('button', { name: 'Save', exact: true }).click();
+    await batch.getByRole('button', { name: 'Apply to process', exact: true }).click();
     await expect(batch).toBeHidden();
   });
-  await drawer.getByRole('button', { name: 'Save', exact: true }).click();
+  await drawer.getByRole('button', { name: 'Save process', exact: true }).click();
   await expect.poll(() => writes.length).toBe(1);
   const saved = writes[0].jsonOrdered.processDataSet.exchanges.exchange;
   expect(saved.map((row: any) => row['@dataSetInternalID'])).toEqual(['1', '2', '3', '4']);

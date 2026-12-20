@@ -116,7 +116,7 @@ function SelectOptions({
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
         disabled={disabled}
       >
-        <SelectTrigger className='h-9'>
+        <SelectTrigger className='h-9' aria-label={label}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -559,8 +559,8 @@ export function ProcessExchangeEditor({
           if (!next) closeEditor();
         }}
       >
-        <DialogContent className='max-h-[90vh] max-w-2xl overflow-y-auto'>
-          <DialogHeader>
+        <DialogContent className='flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl'>
+          <DialogHeader className='shrink-0 border-b py-4 pr-14 pl-5'>
             <DialogTitle>
               {editingIndex === -1
                 ? intl.formatMessage({
@@ -575,7 +575,7 @@ export function ProcessExchangeEditor({
           </DialogHeader>
 
           {draft && (
-            <div className='space-y-4'>
+            <div className='min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4'>
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                 {renderDraftSelect(
                   intl.formatMessage({
@@ -822,7 +822,13 @@ export function ProcessExchangeEditor({
                           })
                         }
                       >
-                        <SelectTrigger className='h-9'>
+                        <SelectTrigger
+                          className='h-9'
+                          aria-label={intl.formatMessage({
+                            id: 'pages.process.allocation.target',
+                            defaultMessage: 'Target product',
+                          })}
+                        >
                           <SelectValue
                             placeholder={intl.formatMessage({
                               id: 'pages.process.allocation.target',
@@ -908,12 +914,15 @@ export function ProcessExchangeEditor({
             </div>
           )}
 
-          <DialogFooter>
+          <DialogFooter className='bg-background shrink-0 flex-row justify-end border-t px-5 py-3'>
             <Button type='button' variant='outline' onClick={closeEditor}>
               {intl.formatMessage({ id: 'pages.button.cancel', defaultMessage: 'Cancel' })}
             </Button>
             <Button type='button' onClick={saveDraft}>
-              {intl.formatMessage({ id: 'pages.button.save', defaultMessage: 'Save' })}
+              {intl.formatMessage({
+                id: 'pages.process.exchange.applyToProcess',
+                defaultMessage: 'Apply to process',
+              })}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -992,7 +1001,10 @@ export function ProcessExchangeEditor({
               {intl.formatMessage({ id: 'pages.button.cancel', defaultMessage: 'Cancel' })}
             </Button>
             <Button type='button' onClick={handleApplyBatch}>
-              {intl.formatMessage({ id: 'pages.button.save', defaultMessage: 'Save' })}
+              {intl.formatMessage({
+                id: 'pages.process.exchange.applyToProcess',
+                defaultMessage: 'Apply to process',
+              })}
             </Button>
           </DialogFooter>
         </DialogContent>

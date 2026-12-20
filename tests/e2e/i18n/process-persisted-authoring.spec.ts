@@ -127,7 +127,7 @@ test('one ledger-controlled Process UI save persists every authoring language', 
   });
   await editDrawer
     .getByRole('button', {
-      name: getLocaleMessage('de-DE', 'pages.button.save'),
+      name: getLocaleMessage('de-DE', 'pages.process.saveProcess'),
       exact: true,
     })
     .click();

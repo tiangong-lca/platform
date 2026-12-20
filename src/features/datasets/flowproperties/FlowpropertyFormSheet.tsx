@@ -153,7 +153,9 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
         if (!next) onClose();
       }}
       title={state ? titleByAction[state.action] : ''}
-      subtitle={`${ctrl.datasetId} · ${ctrl.currentVersion}`}
+      id={ctrl.datasetId}
+      version={ctrl.currentVersion}
+      nameValue={dataInfo['common:name']}
       activeTab={ctrl.activeTab}
       onTabChange={ctrl.setActiveTab}
       loading={ctrl.loading}

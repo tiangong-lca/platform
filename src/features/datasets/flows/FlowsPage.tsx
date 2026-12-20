@@ -200,7 +200,9 @@ export function FlowsPage() {
       renderFormSheet={({ state, onClose, onSaved }) => (
         <FlowFormSheet state={state} onClose={onClose} onSaved={onSaved} />
       )}
-      renderViewSheet={({ target, onClose }) => <FlowViewSheet target={target} onClose={onClose} />}
+      renderViewSheet={({ target, onClose, onEdit }) => (
+        <FlowViewSheet target={target} onClose={onClose} onEdit={onEdit} />
+      )}
     />
   );
 }

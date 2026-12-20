@@ -3,25 +3,25 @@
   "locale": "en-US",
   "source": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "sourceManifestDigest": "8b67acfb6d598161ef5cb07a65581c0311b3cd290758804ff87fee63c5432052",
-    "contextDigest": "68757a192acd760814780a60ca3c753b5c04e914b7bf13cda369ef367273d5f7"
+    "sourceManifestDigest": "43a3a5b905a8019b0448a86e60a34dd1d821edd9504348bb25911dd73974b459",
+    "contextDigest": "0b10104d2116fd856017ced6472bc367ae74ae468e83ee5f315c5b6ac4d01b83"
   },
   "catalog": {
-    "messageCount": 3819,
-    "catalogDigest": "69c1ef8d67cd35e027b5162467f8552e346962e0457c03d5d6609dc0bd54cbbf",
+    "messageCount": 3821,
+    "catalogDigest": "111ac20d4d7ec0b525a606a9f43908c7e4f30813dcba515ce6768109627a2f88",
     "emptyTranslationCount": 0,
     "acceptedSourceEmptyCount": 1,
     "acceptedSourceEmptyDigest": "182ce2fe247d78a1af1027643331be2239d4e4815d2a32f5795a8f6954367560",
     "cjkLeakCount": 0,
-    "suspiciousSourceEqualityCount": 3740,
-    "suspiciousSourceEqualityDigest": "a7e029894e55850940bb7108076a6c98899d037dc18e9331ed0b93031ceeb838",
+    "suspiciousSourceEqualityCount": 3742,
+    "suspiciousSourceEqualityDigest": "6bb709606382f4df96bf72a5fe94591469fc08b39f94d27edb84ad282c4f753e",
     "acceptedTechnicalSourceEqualityCount": 78,
     "acceptedTechnicalSourceEqualityDigest": "a34261c511878bfdb4ad304812873e29dc3d3f828d18d2918d4e4df67fd3c4b0",
     "acceptedDeclaredSourceEqualityCount": 0,
     "acceptedDeclaredSourceEqualityDigest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "forbiddenGlossaryMatchCount": 0,
     "forbiddenGlossaryMatchDigest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-    "suspiciousSourceEqualityRatio": 0.9793139565331238,
+    "suspiciousSourceEqualityRatio": 0.9793247840879351,
     "maxSuspiciousSourceEqualityRatio": 1
   },
   "automatedChecks": {
@@ -42,10 +42,10 @@
   },
   "structuralValidation": {
     "path": "docs/plans/i18n-en-US/structural-validation.json",
-    "digest": "5f6dc94438e6b03653b55b8281913b047d16c46a362e4f37e9cd8d271fd21285",
-    "validationDigest": "1b1e0c351f02daf4cf839b9aecba6cae92bf49ac9c6eec4873378b2d315b7541",
+    "digest": "d9cf98975ea06d44148d792d0be8f455debdf7f8150412a949b90e7149067882",
+    "validationDigest": "f34892345169631a0cf0a81b1a77f2108041949ee01563805b956837f74777dd",
     "laneCount": 1,
-    "validatedMessageCount": 3819,
+    "validatedMessageCount": 3821,
     "validatedModuleCount": 32,
     "highRiskMessageCount": 1809,
     "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
@@ -53,5 +53,5 @@
     "blockedItems": 0,
     "semanticReviewPerformed": false
   },
-  "qualityDigest": "20d527fb108b9c59c64532bf09be124bd678873e4a8b5b7ebb5e008fbc924890"
+  "qualityDigest": "57deac02e724cf73478f70fa9f54aa280b3ffb54ace4754d36b801ac7f5fc3cd"
 }

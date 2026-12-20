@@ -46,8 +46,8 @@ checkPaths:
   - pnpm-workspace.yaml
   - Dockerfile.app
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
-lastReviewedNote: 'Platform #1637. Reviewed shared version and date presentation across both brands and themes.'
+lastReviewedCommit: bb9121bbd4beabf74d2a2584978789f8e076e863
+lastReviewedNote: 'Platform #1637. Reviewed coverage for restoring a catalog and reopening a saved process in the synthetic harness.'
 ---
 
 # Testing Strategy

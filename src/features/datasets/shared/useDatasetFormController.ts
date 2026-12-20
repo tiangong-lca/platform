@@ -161,7 +161,7 @@ export function useDatasetFormController({
     setLoadError(false);
     setLoadedState(null);
     setEditSource(undefined);
-    setActiveTab(defaultTab);
+    setActiveTab(state.action === 'edit' && state.initialTab ? state.initialTab : defaultTab);
     setErrorTabs([]);
     setDirty(false);
 
@@ -553,7 +553,7 @@ export function useDatasetFormController({
     setFormData: changeFormData,
     datasetId,
     currentVersion,
-    loading,
+    loading: loading || Boolean(state && loadedState !== state && !loadError),
     ready,
     editSource,
     loadError,

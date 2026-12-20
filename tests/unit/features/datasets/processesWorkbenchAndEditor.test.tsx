@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useCatalogReturn, CatalogReturnContext } from '@/features/datasets/shared/CatalogReturn';
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import {
   ProcessExchangeEditor,
@@ -414,11 +415,11 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     await user.click(await screen.findByRole('option', { name: /Main Product/i }));
     fireEvent.change(screen.getByLabelText('Allocated fraction 1'), { target: { value: '50' } });
     await user.click(screen.getByRole('button', { name: 'Delete Allocation 2' }));
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Apply to process' }));
     expect(mocks.toastError).toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText('Allocated fraction 1'), { target: { value: '100' } });
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Apply to process' }));
     expect(onChange).toHaveBeenCalled();
 
     rerender(
@@ -434,7 +435,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     await user.click(screen.getByRole('button', { name: 'Edit 0' }));
     await user.click(screen.getByRole('button', { name: /Add product allocation/i }));
     fireEvent.change(screen.getByLabelText('Allocated fraction 1'), { target: { value: '100' } });
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Apply to process' }));
     await user.click(screen.getByRole('button', { name: 'Delete 0' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(mocks.toastError).toHaveBeenCalledTimes(2);
@@ -443,7 +444,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     await user.click(screen.getByRole('button', { name: /Create/i }));
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: /Create/i }));
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Apply to process' }));
     rerender(
       <MemoryRouter>
         <AppIntlProvider>
@@ -465,7 +466,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     await user.click(screen.getByRole('combobox', { name: 'Target product' }));
     await user.click(await screen.findByRole('option', { name: /Main Product/i }));
     fireEvent.change(screen.getByLabelText('Allocated fraction'), { target: { value: '40' } });
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Apply to process' }));
     expect(mocks.toastError).toHaveBeenCalledTimes(3);
 
     await user.click(screen.getByRole('button', { name: /Cancel/i }));
@@ -473,7 +474,7 @@ describe('ProcessExchangeEditor and ProcessExchangeViewTable', () => {
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: /Batch allocation/i }));
     fireEvent.change(screen.getByLabelText('Allocated fraction'), { target: { value: '100' } });
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Apply to process' }));
 
     rerender(
       <MemoryRouter>
@@ -731,14 +732,14 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await user.click(screen.getByRole('switch', { name: /Copyright/i }));
 
     // First save while exchanges still retain original allocation issue -> triggers allocationDraft=true + toastWarning!
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Save process' }));
     await waitFor(() => expect(mocks.updateProcess).toHaveBeenCalledTimes(1));
     expect(mocks.toastWarning).toHaveBeenCalled();
 
     // Visit Exchanges (trigger onChange via Create + Save), Validation, Compliance, LCIA tabs and recalculate
     await user.click(screen.getByRole('tab', { name: /Inputs and Outputs/i }));
     await user.click(screen.getByRole('button', { name: /Create/i }));
-    const saveBtns = screen.getAllByRole('button', { name: /^Save$/i });
+    const saveBtns = screen.getAllByRole('button', { name: 'Apply to process' });
     await user.click(saveBtns[saveBtns.length - 1]);
     await user.click(screen.getByRole('tab', { name: /^Validation$/i }));
     await user.click(screen.getByRole('button', { name: /Add/i }));
@@ -757,7 +758,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await waitFor(() => expect(mocks.runDatasetCheck).toHaveBeenCalled());
     await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
     expect(mocks.runDatasetSubmitForReview).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Save process' }));
     await waitFor(() => expect(mocks.updateProcess).toHaveBeenCalledTimes(2));
     await user.click(screen.getByRole('button', { name: /Submit for Review/i }));
     await waitFor(() => expect(mocks.runDatasetSubmitForReview).toHaveBeenCalled());
@@ -765,7 +766,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     // Re-save cleanly after Apply AI (both empty and valid payload -> allocationDraft=false branch)
     await user.click(screen.getByRole('button', { name: 'Apply Empty AI' }));
     await user.click(screen.getByRole('button', { name: 'Apply Mock AI' }));
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Save process' }));
     await waitFor(() => expect(mocks.updateProcess).toHaveBeenCalledTimes(3));
 
     // Trigger sheet Escape close
@@ -780,7 +781,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
         </AppIntlProvider>
       </MemoryRouter>,
     );
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Save process' }));
     await waitFor(() => expect(mocks.createProcess).toHaveBeenCalled());
 
     rerender(
@@ -800,7 +801,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
       </MemoryRouter>,
     );
     await waitFor(() => expect(mocks.getProcessDetail).toHaveBeenCalledTimes(2));
-    await user.click(screen.getByRole('button', { name: /^Save$/i }));
+    await user.click(screen.getByRole('button', { name: 'Save process' }));
     await waitFor(() => expect(mocks.createProcessVersion).toHaveBeenCalled());
   });
 
@@ -836,7 +837,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     );
     const formula = await screen.findAllByLabelText('Formula');
     fireEvent.change(formula[0], { target: { value: 'base * 3' } });
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save process' }));
     await waitFor(() => expect(mocks.updateProcess).toHaveBeenCalled());
     expect(
       mocks.updateProcess.mock.calls[0][2].processInformation.mathematicalRelations
@@ -868,7 +869,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     );
     await screen.findByRole('button', { name: 'Data Check' });
     expect(screen.queryByRole('button', { name: 'Submit for Review' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save process' })).toBeInTheDocument();
     view.unmount();
   });
 
@@ -938,7 +939,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
         { fallbackToLatest: false },
       );
       await user.click(screen.getByRole('button', { name: 'Retry' }));
-      await screen.findByText('Cement Clinker');
+      await screen.findByTitle('Cement Clinker; Dry kiln; Production mix');
     },
   );
 
@@ -964,8 +965,13 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
         data: { id, version, stateCode, json: sampleRawProcess },
         success: true,
       });
-      const { rerender } = wrap(<ProcessViewSheet id={id} version={version} onClose={vi.fn()} />);
+      const edit = vi.fn();
+      const { rerender } = wrap(
+        <ProcessViewSheet id={id} version={version} onEdit={edit} onClose={vi.fn()} />,
+      );
       await user.click(await screen.findByRole('tab', { name: 'Calculation results' }));
+      await user.click(screen.getByRole('button', { name: 'Edit' }));
+      expect(edit).toHaveBeenCalledWith('lciaResults');
       expect(screen.getByText(`${id}@${version}`)).toBeInTheDocument();
       expect(screen.queryByRole('tab', { name: 'LCIA Results' })).toBeNull();
       mocks.getProcessDetail.mockResolvedValueOnce({
@@ -985,7 +991,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
         </MemoryRouter>,
       );
       expect(screen.queryByText(`${id}@${version}`)).toBeNull();
-      await screen.findByText('Cement Clinker');
+      await screen.findByTitle('Cement Clinker; Dry kiln; Production mix');
       expect(screen.queryByRole('tab', { name: 'Calculation results' })).toBeNull();
     },
   );
@@ -1003,7 +1009,9 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
       />,
     );
 
-    await waitFor(() => expect(screen.getByText('Cement Clinker')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTitle('Cement Clinker; Dry kiln; Production mix')).toBeInTheDocument(),
+    );
 
     await user.click(screen.getByRole('tab', { name: /Modelling and validation/i }));
     expect(screen.getByText('Unit process, single operation')).toBeInTheDocument();
@@ -1199,21 +1207,25 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Open full page' })).toBeInTheDocument(),
     );
+    await user.click(await screen.findByRole('tab', { name: 'Inputs and Outputs' }));
     await user.click(screen.getByRole('button', { name: 'Open full page' }));
     expect(mocks.navigate).toHaveBeenCalledWith(
       '/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000',
+      { state: { initialTab: 'exchanges' } },
     );
 
     await user.click(screen.getAllByRole('button', { name: 'View' })[0]);
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Open full page' })).toBeInTheDocument(),
     );
+    await user.click(await screen.findByRole('tab', { name: 'Administrative information' }));
     await user.click(screen.getAllByRole('button', { name: 'Edit' }).at(-1)!);
     expect(mocks.navigate).toHaveBeenCalledWith(
       '/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000/edit',
       {
         state: {
           action: 'edit',
+          initialTab: 'administrativeInformation',
           id: '11111111-1111-4111-8111-111111111111',
           version: '01.00.000',
         },
@@ -1244,6 +1256,90 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await waitFor(() => expect(mocks.getProcessTableUuidMentionSearch).toHaveBeenCalled());
   });
 
+  it('restores a submitted search and position in the same catalog and drops them on account change', async () => {
+    const user = userEvent.setup();
+    const { result, rerender } = renderHook(
+      (account: string) => useCatalogReturn('mydata', 'processes', account),
+      { initialProps: 'one' },
+    );
+    const store = result.current;
+    const response = {
+      data: [
+        {
+          key: 'one',
+          id: '11111111-1111-4111-8111-111111111111',
+          version: '01.00.000',
+          name: 'Cement Clinker',
+          typeOfDataSet: 'LCI result',
+        },
+      ],
+      total: 99,
+      success: true,
+    };
+    mocks.getProcessTablePgroongaSearch.mockResolvedValue(response);
+    store.remember({
+      tid: '',
+      page: 2,
+      pageSize: 50,
+      sort: {},
+      workflowStatus: 'all',
+      extraFilterKey: 'LCI result',
+      classification: { ids: [], values: [], labels: [] },
+      search: { keyword: 'cement', mode: 'normal', revision: 1 },
+      scrollTop: 120,
+      scrollLeft: 6,
+    });
+    const catalog = wrap(
+      <CatalogReturnContext.Provider value={store}>
+        <ProcessesPage />
+      </CatalogReturnContext.Provider>,
+    );
+    await screen.findByText('Cement Clinker');
+    expect(screen.getByDisplayValue('cement')).toBeInTheDocument();
+    expect(mocks.getProcessTablePgroongaSearch).toHaveBeenCalled();
+    const scroller = document.querySelector<HTMLElement>('[data-slot="table-container"]')!;
+    expect(scroller.scrollTop).toBe(120);
+    scroller.scrollTop = 240;
+    catalog.unmount();
+    expect(store.read()).toMatchObject({
+      page: 2,
+      scrollTop: 240,
+      scrollLeft: 6,
+      extraFilterKey: 'LCI result',
+    });
+    store.remember({ ...store.read()!, tid: 'team A' });
+    const detail = wrap(
+      <CatalogReturnContext.Provider value={store}>
+        <Routes>
+          <Route path='/:scope/processes/:id/:version' element={<ProcessViewRoutePage />} />
+        </Routes>
+      </CatalogReturnContext.Provider>,
+      '/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000',
+    );
+    await user.click(screen.getByRole('button', { name: 'Back to list' }));
+    expect(mocks.navigate).toHaveBeenCalledWith('/mydata/processes?tid=team%20A');
+    detail.unmount();
+    rerender('two');
+    expect(result.current.read()).toBeUndefined();
+  });
+
+  it('opens an existing process on the requested tab without showing a generated identifier while loading', async () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    wrap(
+      <ProcessFormSheet
+        state={{ action: 'edit', id, version: '01.00.000', initialTab: 'exchanges' }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Copy ID' })).toBeNull();
+    expect(await screen.findByRole('tab', { name: 'Inputs and Outputs' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Copy ID' })).toHaveTextContent(id);
+  });
+
   it('covers ProcessViewRoutePage, ProcessEditorRoutePage, and non-mydata scope fallbacks', async () => {
     const user = userEvent.setup();
     mocks.getProcessTableAll.mockResolvedValue({ data: [], total: 0, success: true });
@@ -1263,13 +1359,16 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
         </AppIntlProvider>
       </MemoryRouter>,
     );
-    await waitFor(() => expect(screen.getByText('Cement Clinker')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTitle('Cement Clinker; Dry kiln; Production mix')).toBeInTheDocument(),
+    );
     await user.click(screen.getByRole('button', { name: 'Edit' }));
     expect(mocks.navigate).toHaveBeenCalledWith(
       '/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000/edit',
       {
         state: {
           action: 'edit',
+          initialTab: 'processInformation',
           id: '11111111-1111-4111-8111-111111111111',
           version: '01.00.000',
         },

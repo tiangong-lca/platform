@@ -133,7 +133,9 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
           />
         ) : undefined
       }
-      subtitle={`${ctrl.datasetId} · ${ctrl.currentVersion}`}
+      id={ctrl.datasetId}
+      version={ctrl.currentVersion}
+      nameValue={dataInfo['common:shortName']}
       activeTab={ctrl.activeTab}
       onTabChange={ctrl.setActiveTab}
       loading={ctrl.loading}

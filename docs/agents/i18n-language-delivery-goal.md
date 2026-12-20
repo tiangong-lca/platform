@@ -57,8 +57,8 @@ checkPaths:
   - .github/workflows/build.yml
   - package.json
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 0a9887c549d39d1e8817c4c3de5659e7e7f711f6
-lastReviewedNote: 'Platform #1637. Reviewed visible and accessible sidebar labels against the existing four-locale navigation inventory.'
+lastReviewedCommit: bb9121bbd4beabf74d2a2584978789f8e076e863
+lastReviewedNote: 'Platform #1637. Reviewed the four locale labels for applying an exchange and saving a process, plus localized license display.'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md

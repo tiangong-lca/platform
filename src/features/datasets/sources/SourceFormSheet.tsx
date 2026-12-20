@@ -129,7 +129,9 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
         if (!next) onClose();
       }}
       title={state ? titleByAction[state.action] : ''}
-      subtitle={`${ctrl.datasetId} · ${ctrl.currentVersion}`}
+      id={ctrl.datasetId}
+      version={ctrl.currentVersion}
+      nameValue={dataInfo['common:shortName']}
       activeTab={ctrl.activeTab}
       onTabChange={ctrl.setActiveTab}
       loading={ctrl.loading}

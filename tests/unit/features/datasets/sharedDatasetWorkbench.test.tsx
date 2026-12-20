@@ -812,7 +812,14 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     expect(isBlankDisplayValue(null)).toBe(true);
     expect(isBlankDisplayValue('—')).toBe(true);
     expect(isBlankDisplayValue(<span>x</span>)).toBe(false);
+    const copy = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockRejectedValueOnce(new Error('denied'));
     await user.click(screen.getByRole('button', { name: 'Copy ID' }));
+    expect(screen.getByRole('button', { name: 'Copy ID' })).toHaveTextContent('v-1');
+    await user.click(screen.getByRole('button', { name: 'Copy ID' }));
+    expect(copy).toHaveBeenCalledWith('v-1');
+    copy.mockRestore();
     await user.click(screen.getByRole('button', { name: 'Open full page' }));
     await user.click(screen.getByRole('button', { name: 'Edit' }));
     await user.click(screen.getByRole('button', { name: 'Export' }));
@@ -876,7 +883,7 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     );
     const beforeUnloadEvent = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(beforeUnloadEvent);
-    fireEvent.click(screen.getByRole('button', { name: 'Section 2' }));
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Section 2' }), { key: 'Enter' });
     expect(onFormTab).toHaveBeenCalledWith('t2');
     fireEvent.click(screen.getByRole('button', { name: /Back to list/i }));
     await user.click(screen.getByRole('button', { name: 'Discard' }));

@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
-lastReviewedNote: 'Platform #1637. Updated the checks for table text, tabular numerals and the unchanged form hierarchy.'
+lastReviewedCommit: bb9121bbd4beabf74d2a2584978789f8e076e863
+lastReviewedNote: 'Platform #1637. Added navigation, return position, editing permission and nested draft checks.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -300,6 +300,8 @@ E2E_QUALIFICATION=true E2E_ALLOW_PRODUCTION_DATA=false E2E_EXTERNAL_SERVER=true 
 ```
 
 The configured suite exercises all seven Open Data catalogs, desktop/narrow layouts, six-column order, default paging, internal body scrolling, toolbar containment, combined classification/full-text/reference query bodies, mixed display filters, AllVersions/fullscreen/zoom geometry and nested Flow selectors. Its screenshots and run output live under ignored `.local/dataset-list-unification/`; fixture credentials and synthetic records never reach a live backend. It is focused frontend/layout evidence, not deployed filter/ACL proof, canonical semantic localization evidence, authenticated production persistence proof or release qualification. Record actual commands and results in the delivery Issue/PR; this guide does not claim those checks have run. Existing full-gate and production-authorization boundaries remain unchanged.
+
+For detail navigation, use the synthetic process and flow cases in `layout.spec.ts`. Confirm the exact version, active section and table position survive the transition from a filtered second page through preview, full page and edit. On a phone verify personal Flow editing and read-only Open Data. In `process-exchange-amounts.spec.ts` check the dialog action stays visible on a short screen. Use `process-sources-variables.spec.ts` for the separate draft and save steps and verify the reopened values.
 
 Run the brand presentation spec against both qualification builds for field hierarchy changes. In light and dark themes, verify 14 px catalog headers at weight 500 and regular 14 px names, versions and dates at the default root size. Check that versions have no border and share the body font and tabular numerals with dates. Check detail terms, values and edit labels separately. At 375 px, keep the full name accessible and the version and actions visible in the same row. The desktop still uses an ellipsis and tooltip.
 

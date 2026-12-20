@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-20"
-lastReviewedCommit: "d36185d5eb7d0da5160cd6a86db1c5b839d35402"
-lastReviewedNote: "Platform #1637. The catalog type changes and browser assertions use existing frontend and test rules."
+lastReviewedCommit: "bb9121bbd4beabf74d2a2584978789f8e076e863"
+lastReviewedNote: 'Platform #1637. The shared dataset views, forms, list state and tests use the existing SPA routing rules.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

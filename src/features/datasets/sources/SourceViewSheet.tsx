@@ -23,9 +23,10 @@ import { genSourceFromData } from '@/services/sources/util';
 export interface SourceViewSheetProps {
   target: { id: string; version: string } | null;
   onClose: () => void;
+  onEdit?: (tab: string) => void;
 }
 
-export function SourceViewSheet({ target, onClose }: SourceViewSheetProps) {
+export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProps) {
   const intl = useIntl();
   const [activeTab, setActiveTab] = useState('sourceInformation');
   const [loading, setLoading] = useState(false);
@@ -60,7 +61,9 @@ export function SourceViewSheet({ target, onClose }: SourceViewSheetProps) {
 
   return (
     <DatasetViewShell
+      nameValue={dataInfo['common:shortName']}
       open={Boolean(target)}
+      onEdit={onEdit}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
@@ -91,22 +94,6 @@ export function SourceViewSheet({ target, onClose }: SourceViewSheetProps) {
             >
               <ViewFieldGrid
                 items={[
-                  {
-                    key: 'id',
-                    label: (
-                      <FormattedMessage
-                        id='pages.source.view.sourceInformation.id'
-                        defaultMessage='ID'
-                      />
-                    ),
-                    value: (
-                      <span className='font-mono text-xs'>
-                        {dataInfo['common:UUID'] || target?.id}
-                      </span>
-                    ),
-                    alwaysShow: true,
-                    span: 'md',
-                  },
                   {
                     key: 'publicationType',
                     label: (

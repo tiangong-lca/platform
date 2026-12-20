@@ -19,9 +19,10 @@ import { genFlowpropertyFromData } from '@/services/flowproperties/util';
 export interface FlowpropertyViewSheetProps {
   target: { id: string; version: string } | null;
   onClose: () => void;
+  onEdit?: (tab: string) => void;
 }
 
-export function FlowpropertyViewSheet({ target, onClose }: FlowpropertyViewSheetProps) {
+export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyViewSheetProps) {
   const [activeTab, setActiveTab] = useState('flowPropertiesInformation');
   const [loading, setLoading] = useState(false);
   const [detail, setDetail] = useState<Record<string, any> | null>(null);
@@ -57,7 +58,9 @@ export function FlowpropertyViewSheet({ target, onClose }: FlowpropertyViewSheet
 
   return (
     <DatasetViewShell
+      nameValue={dataInfo['common:name']}
       open={Boolean(target)}
+      onEdit={onEdit}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
@@ -93,22 +96,6 @@ export function FlowpropertyViewSheet({ target, onClose }: FlowpropertyViewSheet
             >
               <ViewFieldGrid
                 items={[
-                  {
-                    key: 'id',
-                    label: (
-                      <FormattedMessage
-                        id='pages.FlowProperties.view.flowPropertiesInformation.id'
-                        defaultMessage='ID'
-                      />
-                    ),
-                    value: (
-                      <span className='font-mono text-xs'>
-                        {dataInfo['common:UUID'] || target?.id}
-                      </span>
-                    ),
-                    alwaysShow: true,
-                    span: 'md',
-                  },
                   {
                     key: 'classification',
                     label: (

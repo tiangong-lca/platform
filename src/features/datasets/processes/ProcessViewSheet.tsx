@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/table';
 import { FinalSourceResults } from '@/features/display/PublishedResultsPage';
 import type { LcaAnalysisDataScope } from '@/pages/Processes/Components/lcaAnalysisShared';
-import { getLang, getLangText, jsonToList } from '@/services/general/util';
+import { getLang, getLangText, isDataUnderReview, jsonToList } from '@/services/general/util';
 import type { LCIAResultTable } from '@/services/lciaMethods/data';
 import { getProcessDetail } from '@/services/processes/api';
 import type {
@@ -21,7 +21,7 @@ import type {
   ProcessReviewItem,
   ProcessReviewLog,
 } from '@/services/processes/data';
-import { genProcessFromData } from '@/services/processes/util';
+import { genProcessName, genProcessFromData } from '@/services/processes/util';
 import { getReviewsByProcess } from '@/services/reviews/api';
 import { formatLocaleDateTime } from '@/utils/localeFormatting';
 import { ReferenceViewValue } from '../shared/AdminAndComplianceSections';
@@ -37,7 +37,8 @@ import {
   ProcessReferenceValue,
   useProcessReferences,
 } from './processPresentation';
-import { formClassToTaxonomySelection } from '../shared/datasetOptions';
+import { LICENSE_TYPE_OPTIONS } from './processOptions';
+import { formClassToTaxonomySelection, formatLocalizedOption } from '../shared/datasetOptions';
 import { ProcessExchangeViewTable } from './ProcessExchangeEditor';
 import { ProcessSourceReferencesView } from './ProcessSourceReferencesField';
 import { ProcessVariableParametersView } from './ProcessVariableParameters';
@@ -53,8 +54,9 @@ export interface ProcessViewSheetProps {
   version: string | null;
   dataScope?: LcaAnalysisDataScope;
   presentation?: 'sheet' | 'page';
-  onEdit?: () => void;
-  onOpenFullPage?: () => void;
+  initialTab?: string;
+  onEdit?: (tab: string) => void;
+  onOpenFullPage?: (tab: string) => void;
   onClose: () => void;
 }
 
@@ -63,6 +65,7 @@ export function ProcessViewSheet({
   version,
   dataScope,
   presentation = 'sheet',
+  initialTab = 'processInformation',
   onEdit,
   onOpenFullPage,
   onClose,
@@ -71,10 +74,11 @@ export function ProcessViewSheet({
   const lang = getLang(intl.locale);
   const { locations, taxonomyOptions, locationPending, classificationPending } =
     useProcessReferences(lang);
-  const [activeTab, setActiveTab] = useState('processInformation');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<Record<string, any> | null>(null);
   const [published, setPublished] = useState<{ id: string; version: string }>();
+  const [underReview, setUnderReview] = useState(false);
   const [readError, setReadError] = useState(false);
   const [readAttempt, setReadAttempt] = useState(0);
   const [reviewLogs, setReviewLogs] = useState<ProcessReviewLog[]>([]);
@@ -87,7 +91,7 @@ export function ProcessViewSheet({
       return;
     }
     let active = true;
-    setActiveTab('processInformation');
+    setActiveTab(initialTab);
     setLoading(true);
     setData(null);
     setReadError(false);
@@ -108,6 +112,7 @@ export function ProcessViewSheet({
           ) {
             setReadError(true);
           } else {
+            setUnderReview(isDataUnderReview(record.stateCode));
             setData(genProcessFromData(raw));
             if (
               record.id === id &&
@@ -134,7 +139,7 @@ export function ProcessViewSheet({
     return () => {
       active = false;
     };
-  }, [id, version, readAttempt]);
+  }, [id, version, readAttempt, initialTab]);
 
   const info = data?.processInformation ?? {};
   const dataInfo = info.dataSetInformation ?? {};
@@ -186,6 +191,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.functionalUnitFlowProperties',
                   defaultMessage: 'Quantitative product or process properties',
                 }),
+                isEmpty: getLangText(dataInfo.name?.functionalUnitFlowProperties, lang) === '-',
                 value: (
                   <ProcessMultilingualValue
                     value={dataInfo.name?.functionalUnitFlowProperties}
@@ -201,6 +207,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.synonyms',
                   defaultMessage: 'Synonyms',
                 }),
+                isEmpty: getLangText(dataInfo['common:synonyms'], lang) === '-',
                 value: (
                   <ProcessMultilingualValue
                     value={dataInfo['common:synonyms']}
@@ -261,20 +268,12 @@ export function ProcessViewSheet({
                 alwaysShow: true,
               },
               {
-                key: 'id',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.id',
-                  defaultMessage: 'ID',
-                }),
-                value: <span className='font-mono text-xs wrap-anywhere'>{id || '-'}</span>,
-                alwaysShow: true,
-              },
-              {
                 key: 'treatment',
                 label: intl.formatMessage({
                   id: 'pages.process.view.processInformation.treatmentStandardsRoutes',
                   defaultMessage: 'Treatment, standards, routes',
                 }),
+                isEmpty: getLangText(dataInfo.name?.treatmentStandardsRoutes, lang) === '-',
                 value: (
                   <ProcessMultilingualValue
                     value={dataInfo.name?.treatmentStandardsRoutes}
@@ -290,6 +289,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.mixAndLocationTypes',
                   defaultMessage: 'Mix and location types',
                 }),
+                isEmpty: getLangText(dataInfo.name?.mixAndLocationTypes, lang) === '-',
                 value: (
                   <ProcessMultilingualValue
                     value={dataInfo.name?.mixAndLocationTypes}
@@ -304,6 +304,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.generalComment',
                   defaultMessage: 'General comment on data set',
                 }),
+                isEmpty: getLangText(dataInfo['common:generalComment'], lang) === '-',
                 value: (
                   <ProcessMultilingualValue
                     value={dataInfo['common:generalComment']}
@@ -497,8 +498,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.administrativeInformation.licenseType',
                   defaultMessage: 'License type',
                 }),
-                value:
-                  typeof pub['common:licenseType'] === 'string' ? pub['common:licenseType'] : '-',
+                value: formatLocalizedOption(LICENSE_TYPE_OPTIONS, pub['common:licenseType'], intl),
               },
               {
                 key: 'owner',
@@ -541,41 +541,6 @@ export function ProcessViewSheet({
       }),
       content: <ProcessExchangeViewTable exchanges={exchanges} lang={lang} />,
     },
-    // Published records must use the Release reader exclusively. Never
-    // substitute a legacy package or start a calculation for that selection.
-    published && published.id === id && published.version === version
-      ? {
-          id: 'calculationResults',
-          label: intl.formatMessage({
-            id: 'pages.process.view.calculationResults',
-            defaultMessage: 'Calculation results',
-          }),
-          content: (
-            <FinalSourceResults
-              key={`${id}@${version}`}
-              id={id}
-              version={version}
-              name={dataInfo.name?.baseName}
-            />
-          ),
-        }
-      : {
-          id: 'lciaResults',
-          label: intl.formatMessage({
-            id: 'pages.process.view.lciaresults',
-            defaultMessage: 'LCIA Results',
-          }),
-          content: (
-            <ProcessLciaResultsTab
-              lciaResults={lciaResults}
-              lciaOther={data?.LCIAResults?.['common:other']}
-              lang={lang}
-              processId={id ?? undefined}
-              processVersion={version ?? undefined}
-              dataScope={dataScope}
-            />
-          ),
-        },
     {
       id: 'validation',
       label: intl.formatMessage({
@@ -653,10 +618,46 @@ export function ProcessViewSheet({
         />
       ),
     },
+    // Published records must use the Release reader exclusively. Never
+    // substitute a legacy package or start a calculation for that selection.
+    published && published.id === id && published.version === version
+      ? {
+          id: 'calculationResults',
+          label: intl.formatMessage({
+            id: 'pages.process.view.calculationResults',
+            defaultMessage: 'Calculation results',
+          }),
+          content: (
+            <FinalSourceResults
+              key={`${id}@${version}`}
+              id={id}
+              version={version}
+              name={dataInfo.name?.baseName}
+            />
+          ),
+        }
+      : {
+          id: 'lciaResults',
+          label: intl.formatMessage({
+            id: 'pages.process.view.lciaresults',
+            defaultMessage: 'LCIA Results',
+          }),
+          content: (
+            <ProcessLciaResultsTab
+              lciaResults={lciaResults}
+              lciaOther={data?.LCIAResults?.['common:other']}
+              lang={lang}
+              processId={id ?? undefined}
+              processVersion={version ?? undefined}
+              dataScope={dataScope}
+            />
+          ),
+        },
   ];
 
   return (
     <DatasetViewShell
+      nameValue={genProcessName(dataInfo.name, lang)}
       open={Boolean(id && version)}
       presentation={presentation}
       onOpenChange={(next) => {
@@ -713,8 +714,12 @@ export function ProcessViewSheet({
       activeTab={activeTab}
       onTabChange={setActiveTab}
       loading={loading}
-      onEdit={onEdit}
-      onOpenFullPage={onOpenFullPage}
+      onEdit={
+        onEdit && data && !loading && !underReview && !readError
+          ? () => onEdit(activeTab === 'calculationResults' ? 'lciaResults' : activeTab)
+          : undefined
+      }
+      onOpenFullPage={onOpenFullPage && (() => onOpenFullPage(activeTab))}
     />
   );
 }

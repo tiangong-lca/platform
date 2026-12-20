@@ -24,20 +24,23 @@ import {
 } from '@/features/datasets/shared/DatasetFormShell';
 import {
   FLOW_TYPE_OPTIONS,
+  formClassToTaxonomySelection,
+  loadClassificationTaxonomy,
   formatClassificationValues,
   formatLocalizedOption,
 } from '@/features/datasets/shared/datasetOptions';
 import { getFlowDetail } from '@/services/flows/api';
 import type { FlowPropertyData } from '@/services/flows/data';
-import { genFlowFromData } from '@/services/flows/util';
+import { genFlowName, genFlowFromData } from '@/services/flows/util';
 import { getLang, getLangText } from '@/services/general/util';
 
 export interface FlowViewSheetProps {
   target: { id: string; version: string } | null;
   onClose: () => void;
+  onEdit?: (tab: string) => void;
 }
 
-export function FlowViewSheet({ target, onClose }: FlowViewSheetProps) {
+export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
   const intl = useIntl();
   const { locale } = useAppLocale();
   const lang = getLang(locale);
@@ -69,18 +72,35 @@ export function FlowViewSheet({ target, onClose }: FlowViewSheetProps) {
   const geography = detail?.flowInformation?.geography ?? {};
   const technology = detail?.flowInformation?.technology ?? {};
   const flowType = detail?.modellingAndValidation?.LCIMethod?.typeOfDataSet;
-  const classValues =
-    flowType === 'Elementary flow'
-      ? dataInfo.classificationInformation?.['common:elementaryFlowCategorization']?.[
-          'common:category'
-        ]?.value
-      : dataInfo.classificationInformation?.['common:classification']?.['common:class']?.value;
+  const elementary = flowType === 'Elementary flow';
+  const [taxonomy, setTaxonomy] = useState<Awaited<ReturnType<typeof loadClassificationTaxonomy>>>(
+    [],
+  );
+  useEffect(() => {
+    if (!detail) return;
+    let active = true;
+    void loadClassificationTaxonomy('Flow', lang, elementary).then((nodes) => {
+      if (active) setTaxonomy(nodes);
+    });
+    return () => {
+      active = false;
+    };
+  }, [detail, lang, elementary]);
+  const rawClass = elementary
+    ? dataInfo.classificationInformation?.['common:elementaryFlowCategorization']?.[
+        'common:category'
+      ]
+    : dataInfo.classificationInformation?.['common:classification']?.['common:class'];
+  const classValues = formClassToTaxonomySelection(rawClass, taxonomy).labels;
   const rawProps = detail?.flowProperties?.flowProperty;
   const flowProps: FlowPropertyData[] = Array.isArray(rawProps) ? rawProps : [];
 
   return (
     <DatasetViewShell
+      nameValue={genFlowName(dataInfo.name, lang)}
+      sheetWidthClass='sm:max-w-4xl'
       open={Boolean(target)}
+      onEdit={onEdit}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
@@ -111,22 +131,6 @@ export function FlowViewSheet({ target, onClose }: FlowViewSheetProps) {
             >
               <ViewFieldGrid
                 items={[
-                  {
-                    key: 'id',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.id'
-                        defaultMessage='ID'
-                      />
-                    ),
-                    value: (
-                      <span className='font-mono text-xs'>
-                        {dataInfo['common:UUID'] || target?.id}
-                      </span>
-                    ),
-                    alwaysShow: true,
-                    span: 'md',
-                  },
                   {
                     key: 'flowType',
                     label: (

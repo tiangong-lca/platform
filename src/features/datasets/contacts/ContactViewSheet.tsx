@@ -18,9 +18,10 @@ import { genContactFromData } from '@/services/contacts/util';
 export interface ContactViewSheetProps {
   target: { id: string; version: string } | null;
   onClose: () => void;
+  onEdit?: (tab: string) => void;
 }
 
-export function ContactViewSheet({ target, onClose }: ContactViewSheetProps) {
+export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetProps) {
   const [activeTab, setActiveTab] = useState('contactInformation');
   const [loading, setLoading] = useState(false);
   const [detail, setDetail] = useState<Record<string, any> | null>(null);
@@ -52,7 +53,9 @@ export function ContactViewSheet({ target, onClose }: ContactViewSheetProps) {
 
   return (
     <DatasetViewShell
+      nameValue={dataInfo['common:shortName']}
       open={Boolean(target)}
+      onEdit={onEdit}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
@@ -85,17 +88,6 @@ export function ContactViewSheet({ target, onClose }: ContactViewSheetProps) {
             >
               <ViewFieldGrid
                 items={[
-                  {
-                    key: 'id',
-                    label: <FormattedMessage id='pages.contact.id' defaultMessage='ID' />,
-                    value: (
-                      <span className='font-mono text-xs'>
-                        {dataInfo['common:UUID'] || target?.id}
-                      </span>
-                    ),
-                    alwaysShow: true,
-                    span: 'md',
-                  },
                   {
                     key: 'classification',
                     label: (

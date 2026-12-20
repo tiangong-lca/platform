@@ -1,4 +1,6 @@
 export default {
+  'pages.process.exchange.applyToProcess': '应用到过程',
+  'pages.process.saveProcess': '保存过程',
   'pages.process.lca.compare.zero': '所选过程的影响值均为 0。',
   'pages.process.published.na': '不适用',
   'pages.process.published.unavailable': '未收录',

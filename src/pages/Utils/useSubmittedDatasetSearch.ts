@@ -10,11 +10,18 @@ export type SubmittedDatasetSearch = Readonly<{
 type SearchState = { draftMode: DatasetSearchMode; submitted: SubmittedDatasetSearch };
 
 /** Draft controls never change table requests. Independent scopes retain their applied searches. */
-export function useSubmittedDatasetSearch(initialMode: DatasetSearchMode = 'normal', scope = '') {
+export function useSubmittedDatasetSearch(
+  initialMode: DatasetSearchMode = 'normal',
+  scope = '',
+  initialSearch?: SubmittedDatasetSearch,
+) {
   const [states, setStates] = useState<Record<string, SearchState>>({});
   const emptyState = useMemo<SearchState>(
-    () => ({ draftMode: initialMode, submitted: { keyword: '', mode: initialMode, revision: 0 } }),
-    [initialMode],
+    () => ({
+      draftMode: initialSearch?.mode ?? initialMode,
+      submitted: initialSearch ?? { keyword: '', mode: initialMode, revision: 0 },
+    }),
+    [initialMode, initialSearch],
   );
   const current = states[scope] ?? emptyState;
   const submittedRef = useRef(current.submitted);

@@ -143,8 +143,8 @@ export function UnitgroupsPage() {
       renderFormSheet={({ state, onClose, onSaved }) => (
         <UnitgroupFormSheet state={state} onClose={onClose} onSaved={onSaved} />
       )}
-      renderViewSheet={({ target, onClose }) => (
-        <UnitgroupViewSheet target={target} onClose={onClose} />
+      renderViewSheet={({ target, onClose, onEdit }) => (
+        <UnitgroupViewSheet target={target} onClose={onClose} onEdit={onEdit} />
       )}
     />
   );

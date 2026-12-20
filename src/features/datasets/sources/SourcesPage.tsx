@@ -142,8 +142,8 @@ export function SourcesPage() {
       renderFormSheet={({ state, onClose, onSaved }) => (
         <SourceFormSheet state={state} onClose={onClose} onSaved={onSaved} />
       )}
-      renderViewSheet={({ target, onClose }) => (
-        <SourceViewSheet target={target} onClose={onClose} />
+      renderViewSheet={({ target, onClose, onEdit }) => (
+        <SourceViewSheet target={target} onClose={onClose} onEdit={onEdit} />
       )}
     />
   );

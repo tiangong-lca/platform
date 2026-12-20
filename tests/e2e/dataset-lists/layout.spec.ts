@@ -891,3 +891,91 @@ test('compact catalog keeps filtering, keyboard preview and editing reachable', 
   await page.getByRole('menuitem', { name: '编辑', exact: true }).click();
   await expect(page.locator('[data-slot=dataset-form-page]')).toBeVisible();
 });
+
+test('process preview keeps the selected section, list query, page and scroll position through editing', async ({
+  page,
+}) => {
+  const queries = await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.setViewportSize({ width: 1247, height: 760 });
+  await page.goto('/#/mydata/processes');
+  const root = page.getByTestId('dataset-page-processes');
+  const search = root.getByRole('textbox', { name: '搜索' });
+  const rows = root.locator('tbody tr[data-row-key]');
+  const table = root.locator('[data-slot="table-container"]').first();
+  await expect(rows).toHaveCount(50);
+  await search.fill('水泥');
+  await search.press('Enter');
+  await expect.poll(() => queries.at(-1)?.keyword).toBe('水泥');
+  await root
+    .getByRole('button', { name: getLocaleMessage('zh-CN', 'pages.table.pagination.next') })
+    .click();
+  await expect(rows.first()).toContainText(datasetRow('process', 50).name);
+  const row = rows.nth(17);
+  await row.scrollIntoViewIfNeeded();
+  const top = await table.evaluate((el) => el.scrollTop);
+  expect(top).toBeGreaterThan(0);
+  await row.getByRole('button', { name: '查看', exact: true }).click();
+  const preview = page.getByRole('dialog', { name: '查看过程' });
+  await preview.getByRole('tab', { name: '输入/输出' }).click();
+  await preview.getByRole('button', { name: '全屏打开' }).click();
+  const view = page.locator('[data-slot=dataset-view-page]');
+  await expect(view.getByRole('tab', { name: '输入/输出' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await view.getByRole('tab', { name: '管理信息' }).click();
+  await view.getByRole('button', { name: '编辑', exact: true }).click();
+  const edit = page.locator('[data-slot=dataset-form-page]');
+  await expect(edit.getByRole('tab', { name: '管理信息' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(edit.getByRole('button', { name: '复制 ID' })).toHaveText(
+    datasetRow('process', 67).id,
+  );
+  await expect(edit.getByRole('button', { name: '保存过程' })).toBeInViewport({ ratio: 1 });
+  await edit.getByRole('button', { name: '返回列表' }).click();
+  await expect(search).toHaveValue('水泥');
+  await expect(rows.first()).toContainText(datasetRow('process', 50).name);
+  await expect.poll(() => table.evaluate((el) => el.scrollTop)).toBeCloseTo(top, 0);
+  expect(queries.at(-1)).toMatchObject({ keyword: '水泥', current: 2 });
+});
+
+test('flow preview only offers editing on a personal record and keeps the section on a phone', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.setViewportSize({ width: 390, height: 812 });
+  for (const scope of ['tgdata', 'mydata']) {
+    await page.goto('/#/' + scope + '/flows');
+    const root = page.getByTestId('dataset-page-flows');
+    await root
+      .locator('tbody tr[data-row-key]')
+      .first()
+      .getByRole('button', { name: /查看/ })
+      .click();
+    const preview = page.getByRole('dialog', { name: '查看流' });
+    await preview.getByRole('tab', { name: '流属性' }).click();
+    const edit = preview.getByRole('button', { name: '编辑', exact: true });
+    if (scope === 'tgdata') {
+      await expect(edit).toHaveCount(0);
+      await preview.getByRole('button', { name: '关闭', exact: true }).click();
+      continue;
+    }
+    await edit.click();
+    const form = page.getByRole('dialog', { name: '编辑流' });
+    await expect(form.getByRole('tab', { name: '流属性' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(form.getByRole('tab', { name: '流属性' })).toBeInViewport({ ratio: 1 });
+    await expect(form.getByRole('button', { name: '保存', exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    expect(await form.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});

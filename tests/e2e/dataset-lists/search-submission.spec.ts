@@ -221,7 +221,7 @@ test('nested Flow picker retains submitted search and independent tab modes', as
   const processDrawer = page.locator('[data-slot="dataset-form-page"]');
   await expect(processDrawer).toBeVisible();
   await processDrawer
-    .getByRole('button', { name: message('pages.process.view.exchanges'), exact: true })
+    .getByRole('tab', { name: message('pages.process.view.exchanges'), exact: true })
     .click();
   await processDrawer
     .locator('[data-slot="process-exchange-editor"]')

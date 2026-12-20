@@ -271,11 +271,11 @@ for (const mode of ['control', 'refresh', 'variables'] as const) {
       await expect(editor.locator('#exchange-mean-amount')).toHaveValue('5');
       await expect(editor.locator('#exchange-resulting-amount')).toHaveValue('0');
     }
-    await editor.getByRole('button', { name: 'Save', exact: true }).click();
+    await editor.getByRole('button', { name: 'Apply to process', exact: true }).click();
     await expect(editor).toBeHidden();
     await drawer.getByRole('tab', { name: 'Modelling and validation', exact: true }).click();
     await inspectSources(drawer, mode === 'refresh');
-    await drawer.getByRole('button', { name: 'Save', exact: true }).click();
+    await drawer.getByRole('button', { name: 'Save process', exact: true }).click();
     await expect.poll(() => writes.length).toBe(1);
     await expect(drawer).toBeHidden();
     const saved = writes[0].jsonOrdered.processDataSet;

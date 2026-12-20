@@ -43,8 +43,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
-lastReviewedNote: 'Platform #1637. The existing isolated browser setup covers typography and narrow catalog layouts.'
+lastReviewedCommit: bb9121bbd4beabf74d2a2584978789f8e076e863
+lastReviewedNote: 'Platform #1637. The qualification build serves raw location and classification archives through the existing preview middleware.'
 ---
 
 # Testing Troubleshooting

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { Languages, ChevronUp } from 'lucide-react';
+import { useIntl } from 'react-intl';
 
 import { Button } from '@/components/ui/button';
 import type { TaxonomyNode } from '@/components/shared/TaxonomyCascader';
@@ -84,6 +85,7 @@ export function ProcessMultilingualValue({
   field: string;
   lang: string;
 }) {
+  const intl = useIntl();
   const [expanded, setExpanded] = useState(false);
   const entries = getLangList(value).filter(
     (entry: { '#text': string } | null) =>
@@ -91,37 +93,48 @@ export function ProcessMultilingualValue({
   );
   const preferred =
     entries.find((entry: { '@xml:lang': string }) => entry['@xml:lang'] === lang) ?? entries[0];
+  const toggleLabel = expanded
+    ? intl.formatMessage({ id: 'pages.lang.singleMode', defaultMessage: 'Compact view' })
+    : intl.formatMessage({ id: 'pages.lang.showAll', defaultMessage: 'All languages' });
   const visible = expanded ? entries : preferred ? [preferred] : [];
   return (
-    <div data-testid={`process-view-field-${field}`} className='flex flex-col gap-2'>
-      {visible.length === 0 ? (
-        <span>—</span>
-      ) : (
-        visible.map((entry: { '@xml:lang': string; '#text': string }, index: number) => (
-          <div
-            key={`${entry['@xml:lang']}-${index}`}
-            data-content-language={entry['@xml:lang']}
-            className='flex min-w-0 items-baseline gap-2'
-          >
-            <span className='text-muted-foreground shrink-0 text-xs'>
-              {getContentLanguageDefinition(entry['@xml:lang'])?.nativeLabel ?? entry['@xml:lang']}
-            </span>
-            <span className='min-w-0 whitespace-pre-wrap wrap-anywhere'>{entry['#text']}</span>
-          </div>
-        ))
-      )}
+    <div data-testid={`process-view-field-${field}`} className='flex items-start gap-2'>
+      <div className='flex min-w-0 flex-col gap-1'>
+        {visible.length === 0 ? (
+          <span>—</span>
+        ) : (
+          visible.map((entry: { '@xml:lang': string; '#text': string }, index: number) => (
+            <div
+              key={`${entry['@xml:lang']}-${index}`}
+              data-content-language={entry['@xml:lang']}
+              className='flex min-w-0 items-baseline gap-2'
+            >
+              <span className='text-muted-foreground shrink-0 text-xs'>
+                {getContentLanguageDefinition(entry['@xml:lang'])?.nativeLabel ??
+                  entry['@xml:lang']}
+              </span>
+              <span className='min-w-0 whitespace-pre-wrap wrap-anywhere'>{entry['#text']}</span>
+            </div>
+          ))
+        )}
+      </div>
       {entries.length > 1 && (
         <Button
           type='button'
           variant='ghost'
           size='xs'
-          className='self-start'
+          className='text-muted-foreground h-6 shrink-0 gap-1 px-1 font-normal'
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          aria-expanded={expanded}
           onClick={() => setExpanded((current) => !current)}
         >
           {expanded ? (
-            <FormattedMessage id='pages.lang.singleMode' defaultMessage='Compact view' />
+            <ChevronUp className='size-3.5' />
           ) : (
-            <FormattedMessage id='pages.lang.showAll' defaultMessage='All languages' />
+            <>
+              <Languages className='size-3.5' />+{entries.length - 1}
+            </>
           )}
         </Button>
       )}

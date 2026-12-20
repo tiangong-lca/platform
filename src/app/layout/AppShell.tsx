@@ -27,6 +27,7 @@ import {
 import { Suspense, useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
+import { CatalogReturnContext, useCatalogReturn } from '@/features/datasets/shared/CatalogReturn';
 
 import { getBrandTheme } from '@/../config/branding';
 import { brandProfile } from '@/../config/brandProfile';
@@ -237,6 +238,7 @@ export function AppShell() {
 
   const activeScope = extractActiveScope(location.pathname);
   const activeObject = extractActiveDatasetObject(location.pathname);
+  const catalogReturn = useCatalogReturn(activeScope, activeObject, currentUser?.userid);
   const visibleScopes = getVisibleScopes(location.search);
   const brandTheme = getBrandTheme(isDarkMode);
   const appTitle = brandProfile.presentation?.navigationTitle ?? getLocalizedAppTitle(locale);
@@ -618,7 +620,9 @@ export function AppShell() {
           <Suspense
             fallback={<div role='progressbar' className='bg-muted h-16 animate-pulse rounded-lg' />}
           >
-            <Outlet />
+            <CatalogReturnContext.Provider value={catalogReturn}>
+              <Outlet />
+            </CatalogReturnContext.Provider>
           </Suspense>
         </main>
       </div>

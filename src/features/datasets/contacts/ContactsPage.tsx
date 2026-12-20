@@ -135,8 +135,8 @@ export function ContactsPage() {
       renderFormSheet={({ state, onClose, onSaved }) => (
         <ContactFormSheet state={state} onClose={onClose} onSaved={onSaved} />
       )}
-      renderViewSheet={({ target, onClose }) => (
-        <ContactViewSheet target={target} onClose={onClose} />
+      renderViewSheet={({ target, onClose, onEdit }) => (
+        <ContactViewSheet target={target} onClose={onClose} onEdit={onEdit} />
       )}
     />
   );

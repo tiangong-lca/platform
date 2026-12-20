@@ -1,4 +1,6 @@
 export default {
+  'pages.process.exchange.applyToProcess': 'Auf Prozess anwenden',
+  'pages.process.saveProcess': 'Prozess speichern',
   'pages.process.lca.compare.zero': 'Alle ausgewählten Prozesse haben den Wert null.',
   'pages.process.published.na': 'Nicht zutreffend',
   'pages.process.published.unavailable': 'Nicht veröffentlicht',

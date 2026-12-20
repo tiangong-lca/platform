@@ -148,8 +148,8 @@ export function FlowpropertiesPage() {
       renderFormSheet={({ state, onClose, onSaved }) => (
         <FlowpropertyFormSheet state={state} onClose={onClose} onSaved={onSaved} />
       )}
-      renderViewSheet={({ target, onClose }) => (
-        <FlowpropertyViewSheet target={target} onClose={onClose} />
+      renderViewSheet={({ target, onClose, onEdit }) => (
+        <FlowpropertyViewSheet target={target} onClose={onClose} onEdit={onEdit} />
       )}
     />
   );

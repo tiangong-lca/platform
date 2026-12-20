@@ -369,16 +369,15 @@ test('editing an owned process from a node refreshes that exact reference and re
     }),
   });
   await expect(process).toBeVisible();
-  await expect(
-    process.getByText(`${fixture.source.id} (${version})`, { exact: true }),
-  ).toBeVisible();
+  await expect(process.getByRole('button', { name: 'Copy ID' })).toHaveText(fixture.source.id);
+  await expect(process.getByText(version, { exact: true }).first()).toBeVisible();
   await expect(process.getByRole('button', { name: 'Submit for Review', exact: true })).toHaveCount(
     0,
   );
   const name = process.locator('[data-slot="multi-lang-field"] textarea').first();
   await expect(name).not.toHaveValue('');
   await name.fill('Updated node process');
-  await process.getByRole('button', { name: 'Save', exact: true }).click();
+  await process.getByRole('button', { name: 'Save process', exact: true }).click();
   await expect.poll(() => writes.length).toBe(1);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(header).toContainText('Parent draft stays');

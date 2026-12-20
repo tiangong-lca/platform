@@ -49,7 +49,11 @@ import type {
   ProcessExchangeData,
   ProcessReviewItem,
 } from '@/services/processes/data';
-import { genProcessFromData, genProcessJsonOrdered } from '@/services/processes/util';
+import {
+  genProcessName,
+  genProcessFromData,
+  genProcessJsonOrdered,
+} from '@/services/processes/util';
 import { ContactPickerDialog } from '../contacts/ContactPickerDialog';
 import { AISuggestionDialog } from '../shared/AISuggestionDialog';
 import {
@@ -185,7 +189,7 @@ function ProcessSelect({
         value={value || '__empty__'}
         onValueChange={(next) => onChange(next === '__empty__' ? '' : next)}
       >
-        <SelectTrigger className='h-9'>
+        <SelectTrigger className='h-9' aria-label={label}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -1391,13 +1395,19 @@ export function ProcessFormSheet({
 
   return (
     <DatasetFormShell
+      saveLabel={intl.formatMessage({
+        id: 'pages.process.saveProcess',
+        defaultMessage: 'Save process',
+      })}
       open={Boolean(state)}
       presentation={presentation}
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
       title={state ? titleByAction[state.action] : ''}
-      subtitle={state ? `${ctrl.datasetId} (${ctrl.currentVersion})` : undefined}
+      id={ctrl.datasetId}
+      version={ctrl.currentVersion}
+      nameValue={genProcessName(dataInfo.name, lang)}
       tabs={tabs}
       activeTab={ctrl.activeTab}
       onTabChange={ctrl.setActiveTab}

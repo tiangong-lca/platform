@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
-lastReviewedNote: 'Platform #1637. Recorded catalog header weight, body text and version presentation.'
+lastReviewedCommit: bb9121bbd4beabf74d2a2584978789f8e076e863
+lastReviewedNote: 'Platform #1637. Documented the shared detail header, section handoff and in-memory catalog state.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -165,6 +165,10 @@ Review queues, Review member management, and All Teams also reuse this toolbar a
 Search expands into the space left by filters and actions. Names absorb the extra table width. `CatalogPreferences.tsx` stores only presentation options by catalog, including density and selected column widths and visibility. A clipped cell or a record with a description offers a tooltip. An unsuccessful list request clears obsolete results and offers a retry. Responses from a superseded query cannot end loading or overwrite the current page.
 
 Catalog and selector search uses `src/pages/Utils/useSubmittedDatasetSearch.ts` to separate draft controls from the submitted query. Typing, clearing the input, and toggling AI Recommendation or Reference Lookup only edit the draft. Search or Enter submits keyword and mode together, invalidates earlier requests immediately and starts from page one; paging, sorting, classification, and reload continue using the last submitted query. Each selector tab keeps its own draft and submitted query. An incomplete Reference Lookup UUID warns without replacing results or changing the accepted query, page, or request identity. Existing source/filter behavior and selection handling remain owned by the consuming list.
+
+Dataset previews and forms share the record name, version, copyable ID and section navigation. Personal catalog rows expose the preview edit action under the same review-state check as the list. Process routes carry the requested section in navigation state. Applying an exchange updates the draft. The separate process save persists it through the existing command.
+
+The application shell retains the submitted query, filters, paging, sort and table position in memory while a user moves between a catalog and its detail routes. Changing account, scope or dataset kind discards that snapshot. A different team filter cannot reuse it. Reloading the app starts a fresh list.
 
 Catalogs, dataset selectors, version histories and mixed display lists default to 50 rows with 20/50/100 choices. `AllVersionsSheet` uses server counts and explicit pages. The next-version hint is derived from the newest page even when the selected source is older. Inline analysis, exchange and calculation tables retain their separate domain controls.
 

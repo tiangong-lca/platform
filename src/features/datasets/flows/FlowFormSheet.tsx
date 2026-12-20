@@ -66,7 +66,7 @@ import {
 import { clearClassificationSelection } from '@/services/classifications/serialization';
 import { createFlows, createFlowsVersion, getFlowDetail, updateFlows } from '@/services/flows/api';
 import type { FlowPropertyData } from '@/services/flows/data';
-import { genFlowFromData, genFlowJsonOrdered } from '@/services/flows/util';
+import { genFlowName, genFlowFromData, genFlowJsonOrdered } from '@/services/flows/util';
 import { initVersion } from '@/services/general/data';
 import { formatDateTime, getLang, getLangList, getLangText } from '@/services/general/util';
 
@@ -263,7 +263,9 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
           if (!next) onClose();
         }}
         title={state ? titleByAction[state.action] : ''}
-        subtitle={`${ctrl.datasetId} · ${ctrl.currentVersion}`}
+        id={ctrl.datasetId}
+        version={ctrl.currentVersion}
+        nameValue={genFlowName(dataInfo.name, lang)}
         activeTab={ctrl.activeTab}
         onTabChange={ctrl.setActiveTab}
         loading={ctrl.loading}
@@ -714,7 +716,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                             defaultMessage='Quantitative reference'
                           />
                         </TableHead>
-                        <TableHead className='text-right'>
+                        <TableHead className='bg-background sticky right-0 text-right'>
                           <FormattedMessage
                             id='pages.table.title.option'
                             defaultMessage='Actions'
@@ -740,7 +742,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                                 {item['@dataSetInternalID']}
                               </Badge>
                             </TableCell>
-                            <TableCell className='font-medium'>
+                            <TableCell className='min-w-32 font-medium'>
                               {getLangText(
                                 item.referenceToFlowPropertyDataSet?.['common:shortDescription'],
                                 lang,
@@ -766,7 +768,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                                 })} ${item['@dataSetInternalID']}`}
                               />
                             </TableCell>
-                            <TableCell className='text-right'>
+                            <TableCell className='bg-background sticky right-0 text-right'>
                               <div className='flex items-center justify-end gap-1'>
                                 <Button
                                   variant='ghost'

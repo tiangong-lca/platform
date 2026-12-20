@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { BarChart3, Calculator } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -48,6 +48,7 @@ import {
 } from '@/services/processes/api';
 import type { ProcessTable } from '@/services/processes/data';
 import { ProcessFormSheet } from './ProcessFormSheet';
+import { CatalogReturnContext } from '../shared/CatalogReturn';
 import { ProcessViewSheet } from './ProcessViewSheet';
 import {
   PROCESS_ALL_VERSIONS_COLUMNS_SQL,
@@ -61,7 +62,12 @@ export function ProcessesPage() {
   const dataSource = getDataSource(location.pathname);
   const dataScope = getDefaultLcaDataScopeForPath(location.pathname);
 
-  const [typeOfDataSet, setTypeOfDataSet] = useState('all');
+  const catalogReturn = useContext(CatalogReturnContext);
+  const [typeOfDataSet, setTypeOfDataSet] = useState(() => {
+    const snapshot = catalogReturn?.read();
+    const tid = new URLSearchParams(location.search).get('tid') ?? '';
+    return snapshot?.tid === tid ? snapshot.extraFilterKey : 'all';
+  });
   const [solveDialogOpen, setSolveDialogOpen] = useState(false);
 
   const typeLabelMap = useMemo(() => {
@@ -320,32 +326,21 @@ export function ProcessesPage() {
         renderFormSheet={({ state, onClose, onSaved }) => (
           <ProcessFormSheet state={state} onClose={onClose} onSaved={onSaved} />
         )}
-        renderViewSheet={({ target, onClose }) => (
+        renderViewSheet={({ target, onClose, onEdit }) => (
           <ProcessViewSheet
             id={target?.id ?? null}
             version={target?.version ?? null}
             dataScope={dataScope}
             onOpenFullPage={
               target
-                ? () => {
+                ? (tab) => {
                     onClose();
-                    navigate(
-                      `/${scope}/processes/${encodeURIComponent(target.id)}/${encodeURIComponent(target.version)}`,
-                    );
+                    const path = `/${scope}/processes/${encodeURIComponent(target.id)}/${encodeURIComponent(target.version)}`;
+                    navigate(path, { state: { initialTab: tab } });
                   }
                 : undefined
             }
-            onEdit={
-              dataSource === 'my' && target
-                ? () => {
-                    onClose();
-                    navigate(
-                      `/${scope}/processes/${encodeURIComponent(target.id)}/${encodeURIComponent(target.version)}/edit`,
-                      { state: { action: 'edit', id: target.id, version: target.version } },
-                    );
-                  }
-                : undefined
-            }
+            onEdit={onEdit}
             onClose={onClose}
           />
         )}
@@ -400,29 +395,43 @@ export function ProcessesPage() {
   );
 }
 
+function useProcessListPath(scope: string) {
+  const tid = useContext(CatalogReturnContext)?.read()?.tid;
+  return '/' + scope + '/processes' + (tid ? '?tid=' + encodeURIComponent(tid) : '');
+}
+
 export function ProcessViewRoutePage() {
   const { id, version } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const scope = resolveActiveScope(location.pathname);
+  const listPath = useProcessListPath(scope);
   const dataScope = getDefaultLcaDataScopeForPath(location.pathname);
   const dataSource = getDataSource(location.pathname);
   return (
     <ProcessViewSheet
       presentation='page'
+      initialTab={location.state?.initialTab}
       id={id ?? null}
       version={version ?? null}
       dataScope={dataScope}
       onEdit={
         dataSource === 'my' && id && version
-          ? () =>
+          ? (tab) =>
               navigate(
                 `/${scope}/processes/${encodeURIComponent(id)}/${encodeURIComponent(version)}/edit`,
-                { state: { action: 'edit', id, version } },
+                {
+                  state: {
+                    action: 'edit',
+                    id,
+                    version,
+                    initialTab: tab,
+                  },
+                },
               )
           : undefined
       }
-      onClose={() => navigate(`/${scope}/processes`)}
+      onClose={() => navigate(listPath)}
     />
   );
 }
@@ -432,12 +441,13 @@ export function ProcessEditorRoutePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const scope = resolveActiveScope(location.pathname);
+  const listPath = useProcessListPath(scope);
   const routeState = (location.state as DatasetFormOpenState | null) ?? null;
   const formState = useMemo<DatasetFormOpenState>(
     () => routeState ?? (id && version ? { action: 'edit', id, version } : { action: 'create' }),
     [id, routeState, version],
   );
-  const goBack = () => navigate(`/${scope}/processes`);
+  const goBack = () => navigate(listPath);
   return (
     <ProcessFormSheet presentation='page' state={formState} onClose={goBack} onSaved={goBack} />
   );

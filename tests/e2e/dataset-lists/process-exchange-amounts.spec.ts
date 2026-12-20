@@ -35,6 +35,14 @@ test('exchange editor synchronizes static amounts and preserves variable amounts
     name: message('pages.process.exchange.drawer.title.create'),
     exact: true,
   });
+  await page.setViewportSize({ width: 1000, height: 640 });
+  const apply = editor.getByRole('button', {
+    name: message('pages.process.exchange.applyToProcess'),
+  });
+  await expect(apply).toBeInViewport({ ratio: 1 });
+  const selectors = editor.getByRole('combobox');
+  await expect(selectors.first()).toBeVisible();
+  for (const selector of await selectors.all()) await expect(selector).toHaveAccessibleName(/.+/);
   const mean = editor.getByLabel(message('pages.process.view.exchange.meanAmount'), {
     exact: true,
   });
@@ -45,6 +53,7 @@ test('exchange editor synchronizes static amounts and preserves variable amounts
     exact: true,
   });
   await mean.fill('0.306');
+  await expect(apply).toBeInViewport({ ratio: 1 });
   await expect(result).toHaveValue('0.306');
   await result.fill('0.307');
   await expect(mean).toHaveValue('0.307');
