@@ -43,8 +43,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Reviewed the earlier lexical search and responsive assertion failures with the new component contracts.'
+lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
+lastReviewedNote: 'Platform #1637. Reviewed slow-runner timeout propagation and the independent search-menu check. No global test setup changes.'
 ---
 
 # Testing Troubleshooting

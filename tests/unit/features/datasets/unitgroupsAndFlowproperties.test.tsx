@@ -262,7 +262,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
     mocks.deleteFlowproperties.mockResolvedValue({ error: null });
   });
 
-  it('exercises UnitgroupsPage, UnitgroupFormSheet (including units CRUD), UnitgroupViewSheet, and UnitgroupPickerDialog', async () => {
+  it('searches the unit group catalog and confirms contribution', async () => {
     const user = userEvent.setup();
     render(wrap(<UnitgroupsPage />, '/mydata/unitgroups'));
     await waitFor(() => expect(screen.getByText('Mass')).toBeInTheDocument());
@@ -280,17 +280,26 @@ describe('Unitgroups and Flowproperties Domains', () => {
     await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(searchInput);
-    await user.type(searchInput, UUID_1);
+    await user.click(searchInput);
+    await user.paste(UUID_1);
+    expect(searchInput).toHaveValue(UUID_1);
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getUnitGroupTableUuidMentionSearch).toHaveBeenCalled());
 
     await user.click(screen.getByRole('button', { name: 'More actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(mocks.getUnitGroupDetail).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByLabelText('Search mode'));
+    await user.keyboard('{Escape}');
+  });
 
+  it('creates a unit group and adds, edits and removes units', async () => {
+    const user = userEvent.setup();
     const onSaved = vi.fn();
     const onCloseForm = vi.fn();
-    const { rerender, unmount: unmountUgForm } = render(
+    render(
       wrap(
         <UnitgroupFormSheet
           state={{
@@ -347,7 +356,21 @@ describe('Unitgroups and Flowproperties Domains', () => {
     await waitFor(() => expect(mocks.createUnitGroup).toHaveBeenCalled());
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onCloseForm).toHaveBeenCalled();
+  });
 
+  it('edits, versions and copies a unit group', async () => {
+    const user = userEvent.setup();
+    const onSaved = vi.fn();
+    const onCloseForm = vi.fn();
+    const { rerender } = render(
+      wrap(
+        <UnitgroupFormSheet state={{ action: 'create' }} onClose={onCloseForm} onSaved={onSaved} />,
+      ),
+    );
+    await waitFor(() => expect(document.getElementById('unitgroup-name-0')).not.toBeNull());
+    fireEvent.change(document.getElementById('unitgroup-name-0')!, {
+      target: { value: 'Unsaved name' },
+    });
     rerender(
       wrap(
         <UnitgroupFormSheet
@@ -357,6 +380,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
         />,
       ),
     );
+    await waitFor(() => expect(document.getElementById('unitgroup-name-0')).toHaveValue('Mass'));
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Submit for Review' })).toBeEnabled(),
     );
@@ -392,10 +416,12 @@ describe('Unitgroups and Flowproperties Domains', () => {
       ),
     );
     await waitFor(() => expect(screen.getByText('Copy Unit group')).toBeInTheDocument());
-    unmountUgForm();
+  });
 
+  it('views the unit group and reloads a different revision', async () => {
+    const user = userEvent.setup();
     const onCloseView = vi.fn();
-    const { rerender: rerenderUgView, unmount: unmountUgView } = render(
+    const { rerender: rerenderUgView } = render(
       wrap(
         <UnitgroupViewSheet target={{ id: UUID_1, version: '01.01.000' }} onClose={onCloseView} />,
       ),
@@ -404,6 +430,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
     await user.click(await screen.findByRole('tab', { name: 'Units' }));
     expect(screen.getAllByText('kg').length).toBeGreaterThan(0);
     await user.keyboard('{Escape}');
+    expect(onCloseView).toHaveBeenCalled();
     mocks.getUnitGroupDetail.mockResolvedValueOnce({ success: true, data: { json: {} } });
     rerenderUgView(
       wrap(
@@ -412,31 +439,40 @@ describe('Unitgroups and Flowproperties Domains', () => {
     );
     await waitFor(() => expect(screen.getByText('View Unit group')).toBeInTheDocument());
     await user.click(await screen.findByRole('tab', { name: 'Units' }));
-    unmountUgView();
+  });
 
+  it('searches and selects an exact unit group from the picker', async () => {
+    const user = userEvent.setup();
     const onSelect = vi.fn();
     render(wrap(<UnitgroupPickerDialog open onClose={vi.fn()} onSelect={onSelect} />));
     await waitFor(() =>
       expect(screen.getByLabelText(`Select row ${UUID_1}:01.01.000`)).toBeInTheDocument(),
     );
-    const pSearch = screen.getAllByRole('textbox', { name: 'Search' }).at(-1)!;
+    const pSearch = screen.getByRole('textbox', { name: 'Search' });
     await user.type(pSearch, 'kw');
-    await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
-    await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'AI Recommendation' }));
-    await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
-    await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(pSearch);
-    await user.type(pSearch, UUID_1);
-    await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
+    await user.click(pSearch);
+    await user.paste(UUID_1);
+    expect(pSearch).toHaveValue(UUID_1);
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() => expect(mocks.getUnitGroupTableUuidMentionSearch).toHaveBeenCalled());
     await user.click(screen.getByLabelText(`Select row ${UUID_1}:01.01.000`));
     mocks.getUnitGroupDetail.mockResolvedValueOnce({ data: null });
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
-    await waitFor(() => expect(onSelect).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(onSelect).toHaveBeenCalledWith(
+        expect.objectContaining({ '@refObjectId': UUID_1, '@version': '01.01.000' }),
+      ),
+    );
   });
 
-  it('exercises FlowpropertiesPage, FlowpropertyFormSheet, FlowpropertyViewSheet, and FlowpropertyPickerDialog', async () => {
+  it('searches the flow property catalog and confirms contribution', async () => {
     const user = userEvent.setup();
     render(wrap(<FlowpropertiesPage />, '/mydata/flowproperties'));
     await waitFor(() => expect(screen.getByText('Mass Property')).toBeInTheDocument());
@@ -454,17 +490,26 @@ describe('Unitgroups and Flowproperties Domains', () => {
     await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(searchInput);
-    await user.type(searchInput, UUID_1);
+    await user.click(searchInput);
+    await user.paste(UUID_1);
+    expect(searchInput).toHaveValue(UUID_1);
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getFlowpropertyTableUuidMentionSearch).toHaveBeenCalled());
 
     await user.click(screen.getByRole('button', { name: 'More actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(mocks.getFlowpropertyDetail).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByLabelText('Search mode'));
+    await user.keyboard('{Escape}');
+  });
 
+  it('creates a flow property and updates unit and source references', async () => {
+    const user = userEvent.setup();
     const onSaved = vi.fn();
     const onCloseForm = vi.fn();
-    const { rerender, unmount: unmountFpForm } = render(
+    render(
       wrap(
         <FlowpropertyFormSheet
           state={{
@@ -508,7 +553,23 @@ describe('Unitgroups and Flowproperties Domains', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mocks.createFlowproperties).toHaveBeenCalled());
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
+  });
 
+  it('edits, versions and copies a flow property', async () => {
+    const user = userEvent.setup();
+    const onSaved = vi.fn();
+    const onCloseForm = vi.fn();
+    const { rerender } = render(
+      wrap(
+        <FlowpropertyFormSheet
+          state={{ action: 'create' }}
+          onClose={onCloseForm}
+          onSaved={onSaved}
+        />,
+      ),
+    );
+    await waitFor(() => expect(document.getElementById('fp-name-0')).not.toBeNull());
+    fireEvent.change(document.getElementById('fp-name-0')!, { target: { value: 'Unsaved name' } });
     rerender(
       wrap(
         <FlowpropertyFormSheet
@@ -518,6 +579,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
         />,
       ),
     );
+    await waitFor(() => expect(document.getElementById('fp-name-0')).toHaveValue('Mass Property'));
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Submit for Review' })).toBeEnabled(),
     );
@@ -560,10 +622,12 @@ describe('Unitgroups and Flowproperties Domains', () => {
       ),
     );
     await waitFor(() => expect(screen.getByText('Copy Flow property')).toBeInTheDocument());
-    unmountFpForm();
+  });
 
+  it('views the flow property and reloads a different revision', async () => {
+    const user = userEvent.setup();
     const onCloseView = vi.fn();
-    const { rerender: rerenderFpView, unmount: unmountFpView } = render(
+    const { rerender: rerenderFpView } = render(
       wrap(
         <FlowpropertyViewSheet
           target={{ id: UUID_1, version: '01.01.000' }}
@@ -574,6 +638,7 @@ describe('Unitgroups and Flowproperties Domains', () => {
     await waitFor(() => expect(screen.getByText('View Flow property')).toBeInTheDocument());
     await user.click(await screen.findByRole('tab', { name: 'Modelling and validation' }));
     await user.keyboard('{Escape}');
+    expect(onCloseView).toHaveBeenCalled();
     mocks.getFlowpropertyDetail.mockResolvedValueOnce({ success: true, data: { json: {} } });
     rerenderFpView(
       wrap(
@@ -584,27 +649,36 @@ describe('Unitgroups and Flowproperties Domains', () => {
       ),
     );
     await waitFor(() => expect(screen.getByText('View Flow property')).toBeInTheDocument());
-    unmountFpView();
+  });
 
+  it('searches and selects an exact flow property from the picker', async () => {
+    const user = userEvent.setup();
     const onSelect = vi.fn();
     render(wrap(<FlowpropertyPickerDialog open onClose={vi.fn()} onSelect={onSelect} />));
     await waitFor(() =>
       expect(screen.getByLabelText(`Select row ${UUID_1}:01.01.000`)).toBeInTheDocument(),
     );
-    const pSearch = screen.getAllByRole('textbox', { name: 'Search' }).at(-1)!;
+    const pSearch = screen.getByRole('textbox', { name: 'Search' });
     await user.type(pSearch, 'kw');
-    await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
-    await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'AI Recommendation' }));
-    await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
-    await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(pSearch);
-    await user.type(pSearch, UUID_1);
-    await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
+    await user.click(pSearch);
+    await user.paste(UUID_1);
+    expect(pSearch).toHaveValue(UUID_1);
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() => expect(mocks.getFlowpropertyTableUuidMentionSearch).toHaveBeenCalled());
     await user.click(screen.getByLabelText(`Select row ${UUID_1}:01.01.000`));
     mocks.getFlowpropertyDetail.mockResolvedValueOnce({ data: null });
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
-    await waitFor(() => expect(onSelect).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(onSelect).toHaveBeenCalledWith(
+        expect.objectContaining({ '@refObjectId': UUID_1, '@version': '01.01.000' }),
+      ),
+    );
   });
 });

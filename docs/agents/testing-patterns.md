@@ -46,8 +46,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Updated narrow catalog checks for complete accessible names, versions, focus and visible actions.'
+lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
+lastReviewedNote: 'Platform #1637. Recorded independent form and picker lifecycles, real pointer interactions and same-instance mode transitions.'
 ---
 
 # Testing Patterns Reference
@@ -151,6 +151,8 @@ Special cases:
 1. render the component with realistic props
 2. keep providers minimal but sufficient
 3. assert the contract the parent relies on
+
+Keep catalog, creation, edit, detail and picker tests independent so a slow picker cannot outlive the test that mounted its page. If a mode switch is the behavior under test, rerender that sheet in place and assert the new record replaces the unsaved text. For UUID lookups, use a real click and paste, then check the returned ID and version. After confirmation wait for the dialog to close before exercising another menu.
 
 For responsive catalogs, select search by its localized accessible name and verify the compact hint separately. On phones verify the two-line name, full accessible text, version, keyboard focus and visible action menu within the available width. Use the dedicated view button on desktop. Test keyboard activation and restore the wide layout after a media query change. In comparison tests, choose rows on separate pages, assert that the query total stays fixed and verify the selected count independently. Include a pair with identical names and versions and check which complete ID is copied after ranking.
 
