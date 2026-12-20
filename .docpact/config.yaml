@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-20"
-lastReviewedCommit: "0a9887c549d39d1e8817c4c3de5659e7e7f711f6"
-lastReviewedNote: "Platform #1637. The existing navigation and test rules cover the sidebar toggle and scope labels."
+lastReviewedCommit: "f31d0de31fbd69dfe08f3e8677f22a58286852a4"
+lastReviewedNote: "Platform #1637. Reviewed the existing runtime and locale artifact rules for the shared catalog layout."
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

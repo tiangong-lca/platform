@@ -46,8 +46,8 @@ checkPaths:
   - pnpm-workspace.yaml
   - Dockerfile.app
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 0a9887c549d39d1e8817c4c3de5659e7e7f711f6
-lastReviewedNote: 'Platform #1637. Sidebar interaction coverage follows the existing component and browser test strategy.'
+lastReviewedCommit: f31d0de31fbd69dfe08f3e8677f22a58286852a4
+lastReviewedNote: 'Platform #1637. The existing responsive catalog scenarios cover the affected breakpoints.'
 ---
 
 # Testing Strategy

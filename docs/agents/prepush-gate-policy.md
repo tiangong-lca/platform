@@ -46,8 +46,8 @@ checkPaths:
   - scripts/reference-data/**
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 0a9887c549d39d1e8817c4c3de5659e7e7f711f6
-lastReviewedNote: 'Platform #1637. The sidebar tests use the existing gates without changing thresholds or triggers.'
+lastReviewedCommit: f31d0de31fbd69dfe08f3e8677f22a58286852a4
+lastReviewedNote: 'Platform #1637. The dataset layout uses the current build and browser checks. Gate requirements are unchanged.'
 ---
 
 # Pre-Push Gate Policy

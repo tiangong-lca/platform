@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 0a9887c549d39d1e8817c4c3de5659e7e7f711f6
-lastReviewedNote: 'Platform #1637. Documented placement, persistence and selection behavior for the desktop sidebar.'
+lastReviewedCommit: f31d0de31fbd69dfe08f3e8677f22a58286852a4
+lastReviewedNote: 'Platform #1637. Documented how the shared catalog aligns its toolbar, table and pagination.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -154,7 +154,7 @@ Rules:
 
 ### Unified dataset lists and selection
 
-The seven dataset catalogs share `DatasetListWorkbench`, `DataTable` and `dataListColumns.tsx` across personal, team, commercial, open and example data. The default order is index, name, location, reference year, dataset type and version, followed by domain columns and actions. Classification is a filter. Missing metadata renders as a dash. The shared table keeps the header and pagination in view while rows scroll independently. On wide desktops an inline detail panel preserves the list selection and scroll position. Narrower screens use a sheet. Models have a dedicated workspace.
+The seven dataset catalogs share `DatasetListWorkbench`, `DataTable` and `dataListColumns.tsx` across personal, team, commercial, open and example data. The default order is index, name, location, reference year, dataset type and version, followed by domain columns and actions. Classification is a filter. Missing metadata renders as a dash. The toolbar, table and pagination share the same horizontal edges. Only the table has an enclosing border. The shared table keeps the header and pagination in view while rows scroll independently. On wide desktops an inline detail panel preserves the list selection and scroll position. Narrower screens use a sheet. Models have a dedicated workspace.
 
 The seven Open Data catalogs show all sources without a source toggle. Their requests explicitly opt into the catalog query path through `getOpenDataCatalogArgs`; the service retains fixed `all` source/publication values required by the current RPC/Hybrid protocol. This routing choice is independent of UI filter state. Callers that omit it, including reference selectors and analysis candidates, retain their existing authorization, version, count and search semantics.
 

@@ -3,7 +3,7 @@
   "locale": "zh-CN",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "49a5cf6d61543f6c812e1029107f502c29e9237429b1fafbcc91a6fe90a875c0",
+    "auditedInputDigest": "28ec47a1295675a03b8aad560581ef0611f57aef466bbbcc03eb848f2d3de046",
     "validatedMessageCount": 3819,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1809,
     "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
     "catalogDigest": "4dd49c9615fecae097a697f112d53af036d601fd7691717b375013bd6f95ff12",
-    "dossierDigest": "2f6118f402f1665e58e16b0b2436e3698ac8476e6631ba184c50beb7c074554b",
+    "dossierDigest": "dd465a4729dc66f205e9acb02fb47afff85c6d78bc045572efe80bd81d923448",
     "typedContentDossierDigest": "cea189a77b03f66042197c8383d684813c09e3a0356684d325e62eaf73af4c99",
-    "routeEvidenceDigest": "8122a82368769695c66b1066de8c41d67ff552c4a9f4f9cdcccf38b362e3f1dd",
+    "routeEvidenceDigest": "b6a6a52829374583df2a36f1acbc8594588850f1b0a0aa31a7608e4a981b2658",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "0f7e0e67957afe44801be5e55058df03687365fcbbdf1cefb98846ad058f620c",
         "highRiskMessageCount": 1809,
         "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
-        "dossierDigest": "2f6118f402f1665e58e16b0b2436e3698ac8476e6631ba184c50beb7c074554b",
+        "dossierDigest": "dd465a4729dc66f205e9acb02fb47afff85c6d78bc045572efe80bd81d923448",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "539871409cbe75061ed67e8162879c53883d6b5589c72cbe0e2929380f870b86"
+  "validationDigest": "e18dbd915ec4d66a462a08920f713cea0949d34faa01d6a7f59b06453e00937a"
 }

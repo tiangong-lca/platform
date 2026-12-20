@@ -770,10 +770,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
       )}
 
       <div className='flex min-h-0 flex-1 gap-4'>
-        <div
-          ref={tableHost}
-          className='bg-card border-border flex min-w-0 min-h-0 flex-1 flex-col rounded-xl border p-3 shadow-xs sm:p-4'
-        >
+        <div ref={tableHost} className='flex min-h-0 min-w-0 flex-1 flex-col'>
           <DataTable
             columns={visibleColumns}
             className='min-h-0 flex-1 [&>[data-slot=table-frame]]:flex-1'
