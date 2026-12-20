@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Added the field hierarchy check and the current mobile catalog acceptance criteria.'
+lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
+lastReviewedNote: 'Platform #1637. Recorded separate checks for preview manifest behavior, normal asset identity and authenticated reachability.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -328,6 +328,8 @@ The contract uses the real matrix calculation, provider projection, serializer, 
 Allocation-repair regressions cover both missing non-reference allocation and an undeclared legacy reference share. Matrix tests assert reason/location propagation and hand-calculated inventory after explicit repair; mutation-service tests assert failed recalculation never invokes the save function or RPC and leaves prior result metadata intact. Editor component tests render each repair instruction, preserve the result-not-updated notice, and exercise node location. These component tests do not constitute authenticated browser save/reopen qualification.
 
 ## Brand presentation proof
+
+For manifest changes, run `pnpm test:branding:assets` and build both brands. On a cookie-protected development preview, verify one manifest per page in WebKit, Chromium and Firefox. Compare the name, launch URL and each icon against the authenticated JSON and verify successful icon loads. Check that an anonymous caller is still denied and that opening a signed link never places its query in the manifest. Verify the normal build separately with its external manifest link.
 
 For changes to brand tokens, copy or layout presets, run focused brand-profile/default-settings/message tests, theme-sync tests and the affected Login/Welcome suites; run typecheck/lint and both brand builds. The `tests/e2e/branding/brand-presentation.spec.ts` browser smoke suite, selected with `playwright.branding.config.ts` outside the release qualification inventory, is explicitly selected with `E2E_BRAND` and only executes with `E2E_QUALIFICATION=true` against the existing semantic simulator. It exercises both brands separately, all four login locales, light/dark toggles, narrow-screen control access and overflow, then shared login, welcome, dataset navigation and the Atlas guide. Screenshots contain deterministic fixture UI only. Test login credentials are never sent to a real backend. Local smoke proof does not replace final release gates or hosted deployment evidence.
 

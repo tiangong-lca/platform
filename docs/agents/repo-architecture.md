@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Recorded the hierarchy of workflow titles, sections, terms, values and language labels across the two themes.'
+lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
+lastReviewedNote: 'Platform #1637. Documented the credentialed link and the development build manifest for cookie-protected previews.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -81,6 +81,8 @@ The [browser support contract](browser-support-contract.md) owns the rolling eng
 `src/app/navigation.ts` and `src/app/layout/AppShell.tsx` own the scope header, object sidebar, help menu and account tools. On desktop the brand area reserves at least the expanded sidebar width. The sidebar releases space when collapsed while keeping accessible object names. Changing scopes resets the supporting-data group. On mobile, the menu contains permitted scopes and objects and closes on leaf navigation. Account tools derive management and review links from the signed-in user's system-team roles.
 
 `scripts/branding/vite-plugin.mjs` and `scripts/branding/assets.cjs` supply the branded manifest and HTML shells. Formal publication binds each brand's exact entry to the qualified commit in `build.yml`. The existing web routing, OAuth bridge, noindex and release proof requirements remain in force. Electron packaging and the national carbon dashboard are outside the initial SPA delivery.
+
+The ordinary SPA links to the same-origin `/manifest.json` with `crossorigin="use-credentials"`. A Vite build targeting the development backend embeds the same brand manifest in the HTML for cookie-protected previews. This prevents a separate automatic request from clients that omit cookies. The startup URL and icon paths resolve against the current origin at runtime, excluding preview query parameters and fragments. The standalone JSON remains available under the original access rules. The local Vite server, qualification and release builds keep the external link.
 
 The shared SPA uses an 18 px workflow title, 16 px section heading and 14 px field name at the default browser scale. Definition terms, form labels and table headers use the foreground color at weight 600. Captions outside definition lists use `.field-label`. Ordinary field values use 14 px at weight 400. Language markers, timestamps and compact identifiers can use 12 px. Brand display headings and highlighted result totals keep their distinct roles. Use relative sizes so zoom and the wide-screen scale continue to work.
 

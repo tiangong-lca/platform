@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Verified the existing dual-brand builds and local semantic harness for the typography check.'
+lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
+lastReviewedNote: 'Platform #1637. Checked development-targeted static builds and normal manifest delivery. Local serve commands and authentication are unchanged.'
 ---
 
 # Development Bootstrap

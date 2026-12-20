@@ -104,7 +104,7 @@ function rawGzipAssetsVitePlugin(rootDir: string): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const rootDir = fileURLToPath(new URL('.', import.meta.url));
   const appEnv =
     process.env.E2E_QUALIFICATION === 'true'
@@ -120,7 +120,9 @@ export default defineConfig(({ mode }) => {
       rawGzipAssetsVitePlugin(rootDir),
       react(),
       tailwindcss(),
-      brandAssetsVitePlugin(rootDir, brand),
+      brandAssetsVitePlugin(rootDir, brand, {
+        inlineManifest: command === 'build' && appEnv === 'dev',
+      }),
     ],
     resolve: {
       alias: {

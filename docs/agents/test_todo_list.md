@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Checked both brand themes in the catalog, editor and reviewer queue. Direct reviewer profile evidence remains limited by test membership.'
+lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
+lastReviewedNote: 'Platform #1637. Retested the timed-out unit group scenario and the following pointer interaction in isolated and shuffled runs.'
 ---
 
 # Testing Execution State

@@ -22,9 +22,9 @@ checkPaths:
   - pnpm-workspace.yaml
   - tests/unit/config/protocolBabel.test.ts
   - docs/agents/browser-support-contract.md
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
-lastReviewedNote: 'Platform #1637: reviewed browser support targets forwarded from config/browserSupport.ts into vite.config.mts (build.target = esbuildTargets) after retiring Umi/Babel; support floors and standalone renderer qualification remain unchanged.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
+lastReviewedNote: 'Platform #1637. Checked preview manifest loading on the installed browser engines. The support floor and compilation targets remain unchanged.'
 related:
   - ../../AGENTS.md
   - repo-architecture.md

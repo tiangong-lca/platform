@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-20"
-lastReviewedCommit: "10dbdaec24f03c1e9eaf10fc682640e01ca55817"
-lastReviewedNote: "Platform #1637. Checked routing for the shared type hierarchy, catalog views and semantic browser tests. Ownership is unchanged."
+lastReviewedCommit: "b5fa3ff7571531e1991b98402f832cb349e23816"
+lastReviewedNote: "Platform #1637. Checked coverage for branding, Vite, the SPA shell and domain test changes. Routing is unchanged."
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

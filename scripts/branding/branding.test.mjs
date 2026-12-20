@@ -3,15 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
+import { JSDOM } from 'jsdom';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const {
-  renderShell,
-  createBrandAssets,
-  createBrandMiddleware,
-} = require('./assets.cjs');
+const { renderShell, createBrandAssets, createBrandMiddleware } = require('./assets.cjs');
 const { readProfile, createDesktopConfig } = require('./desktop.cjs');
 const { localPackagePlan } = require('./package-local.cjs');
 import { build as viteBuild } from 'vite';
@@ -19,6 +16,42 @@ import { brandAssetsVitePlugin } from './vite-plugin.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 for (const id of ['tiangong', 'atlas']) {
+  test(`${id} preview keeps manifest metadata without forwarding the entry URL`, () => {
+    const profile = readProfile(id);
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const standard = brandAssetsVitePlugin(root, profile).transformIndexHtml(html);
+    assert.match(
+      standard,
+      /<link rel="manifest" href="\/manifest.json" crossorigin="use-credentials"/,
+    );
+    const preview = brandAssetsVitePlugin(root, profile, {
+      inlineManifest: true,
+    }).transformIndexHtml(html);
+    const origin = 'https://preview.example.invalid';
+    const { window } = new JSDOM(preview, {
+      url: origin + '/index.html?preview=private#/user/login',
+      runScripts: 'outside-only',
+    });
+    try {
+      const { document } = window;
+      assert.equal(document.querySelector('link[rel=manifest]'), null);
+      window.eval(document.querySelector('head script:not([src])').textContent);
+      const links = document.querySelectorAll('link[rel=manifest]');
+      assert.equal(links.length, 1);
+      const href = links[0].href;
+      assert.match(href, /^data:application\/manifest\+json;charset=utf-8,/);
+      const manifest = JSON.parse(decodeURIComponent(href.slice(href.indexOf(',') + 1)));
+      const expected = JSON.parse(createBrandAssets(root, profile)['manifest.json']);
+      assert.deepEqual(manifest, {
+        ...expected,
+        start_url: origin + '/?utm_source=homescreen',
+        icons: expected.icons.map((icon) => ({ ...icon, src: origin + '/' + icon.src })),
+      });
+    } finally {
+      window.close();
+    }
+  });
+
   test(`${id} static assets preserve protocol, crawler and source files`, () => {
     const profile = readProfile(id);
     const original = fs.readFileSync(path.join(root, 'src/manifest.json'), 'utf8');
