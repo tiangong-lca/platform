@@ -120,9 +120,59 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
       { '@xml:lang': 'en', '#text': '1' },
       { '@xml:lang': 'zh', '#text': '工艺' },
     ]);
+    await user.tab();
+    expect(target).toHaveValue('工艺');
+    expect(target).not.toHaveAttribute('aria-describedby');
+    expect(screen.queryByTitle('English')).toBeNull();
+    await user.click(target);
+    expect(target).not.toHaveAttribute('aria-describedby');
     await user.clear(target);
     expect(target).toHaveAccessibleDescription('EN 1');
+    await user.tab();
+    expect(target).toHaveAccessibleDescription('EN 1');
   });
+
+  it.each([false, true])(
+    'keeps automatic help independent of manual comparisons (manual first: %s)',
+    async (manualFirst) => {
+      const user = userEvent.setup();
+      const selections = new Map();
+      function Field({ compare }: { compare: string[] }) {
+        const [value, setValue] = useState([
+          { '@xml:lang': 'en', '#text': 'Steel' },
+          { '@xml:lang': 'de', '#text': 'Stahl' },
+        ]);
+        return (
+          <AppIntlProvider initialLocale='en-US'>
+            <FormLanguageContext.Provider
+              value={{ tab: 'info', primary: 'zh', compare, selections }}
+            >
+              <MultiLangField label='Material' value={value} onChange={setValue} />
+            </FormLanguageContext.Provider>
+          </AppIntlProvider>
+        );
+      }
+      const view = render(<Field compare={manualFirst ? ['en'] : []} />);
+      const input = screen.getByRole('textbox', { name: 'Material' });
+      expect(input).toHaveAccessibleDescription('EN Steel');
+      await user.type(input, '钢');
+      expect(input).toHaveAccessibleDescription('EN Steel');
+      await user.tab();
+      expect(screen.queryAllByTitle('English')).toHaveLength(manualFirst ? 1 : 0);
+      view.rerender(<Field compare={['en', 'de']} />);
+      expect(screen.getAllByTitle('English')).toHaveLength(1);
+      expect(screen.getByTitle('German')).toHaveTextContent('DE');
+      view.rerender(<Field compare={['de']} />);
+      expect(input).toHaveAccessibleDescription('DE Stahl');
+      view.rerender(<Field compare={[]} />);
+      expect(input).not.toHaveAttribute('aria-describedby');
+      expect(input).toHaveValue('钢');
+      await user.clear(input);
+      await user.type(input, '  ');
+      await user.tab();
+      expect(input).toHaveAccessibleDescription('EN Steel');
+    },
+  );
   it('preserves labels for regional language variants', () => {
     wrap(
       <FormLanguageContext.Provider

@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 74966f510239f92b2d212cdd6c3688adadf30ee1
-lastReviewedNote: 'Platform #1637. Added checks for translation entry, source retention and focus.'
+lastReviewedCommit: 970e23752b7da6ba750ee0b21b031a87fff17d88
+lastReviewedNote: 'Platform #1637. Recorded checks for blur, clearing and comparison order, including pointer activation of the next field.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -303,7 +303,7 @@ The configured suite exercises all seven Open Data catalogs, desktop/narrow layo
 
 For detail navigation, use the synthetic process and flow cases in `layout.spec.ts`. Confirm the exact version, active section and table position survive the transition from a filtered second page through preview, full page and edit. On a phone verify personal Flow editing and read-only Open Data. In `process-exchange-amounts.spec.ts` check the dialog action stays visible on a short screen. Use `process-sources-variables.spec.ts` for the separate draft and save steps and verify the reopened values.
 
-For multilingual details, use `datasetReading.test.tsx` and `formsAndAssets.test.tsx` to check comparison order, fallback codes and empty translations. Verify that opening an absent language leaves the draft untouched and that typing keeps the source text and input focus. In `layout.spec.ts`, verify keyboard expansion, the full Process view, editing in the selected language, field overrides across mobile section changes, and the Model information sheet. The qualification case in `process-lifecycle.spec.ts` verifies all registered content languages after expansion.
+For multilingual details, use `datasetReading.test.tsx` and `formsAndAssets.test.tsx` to check comparison order, fallback codes and empty translations. Verify that opening an absent language leaves the draft untouched and that typing keeps the reference and input focus. A completed field hides its automatic reference on blur. Test clearing the translation, toggling comparison before and after typing, and clicking the next classification control once as the reference closes. In `layout.spec.ts`, verify keyboard expansion, the full Process view, editing in the selected language, field overrides across mobile section changes, and the Model information sheet. The qualification case in `process-lifecycle.spec.ts` verifies all registered content languages after expansion.
 
 Use `exchangeUnits.test.tsx` to verify reference versions at all three stages, missing references, partial batch failures and stale responses. Compare a populated input or output row with its detail dialog. Exercise changes to amounts and saving only with isolated qualification fixtures.
 

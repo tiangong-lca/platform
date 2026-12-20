@@ -1,5 +1,5 @@
 import { ChevronDown, Check, Languages, Plus, Trash2 } from 'lucide-react';
-import { createContext, useContext, useId, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
@@ -54,7 +54,7 @@ function languageRows(value: LanguageValue) {
     }));
 }
 
-type Selection = { lang: string; index: number; source?: string };
+type Selection = { lang: string; index: number; preferredSource?: string };
 export const FormLanguageContext = createContext<{
   primary: string;
   compare: string[];
@@ -131,14 +131,29 @@ export function MultiLangField({
     (entry) =>
       entry['#text'].trim() && entry['#text'].trim() !== '-' && entry['@xml:lang'] !== activeLang,
   );
-  const references =
+  // Manual comparisons are a form preference. Automatic help only lasts for
+  // the current edit of an empty translation, never for the whole record.
+  const comparisons =
     context?.compare.flatMap((code) => others.filter((entry) => entry['@xml:lang'] === code)) ?? [];
-  // Keep the source visible as the user starts typing, including during IME composition.
-  const source =
-    context && !references.length && (!activeEntry['#text'].trim() || selection.source)
-      ? (others.find((entry) => entry['@xml:lang'] === selection.source) ?? others[0])
+  const [translating, setTranslating] = useState<'typing' | 'releasing'>();
+  // Blur precedes a click. Keep the pressed control at the same position until
+  // release, even if removing the reference will move the following fields.
+  useEffect(() => {
+    if (translating !== 'releasing') return;
+    const controller = new AbortController();
+    const finish = () => setTranslating(undefined);
+    const options = { capture: true, signal: controller.signal };
+    window.addEventListener('mouseup', finish, options);
+    window.addEventListener('pointercancel', finish, options);
+    window.addEventListener('dragstart', finish, options);
+    window.addEventListener('blur', finish, { signal: controller.signal });
+    return () => controller.abort();
+  }, [translating]);
+  const automatic =
+    context && !comparisons.length && (!activeEntry['#text'].trim() || translating)
+      ? (others.find((entry) => entry['@xml:lang'] === selection.preferredSource) ?? others[0])
       : undefined;
-  if (source) references.push(source);
+  const references = automatic ? [automatic] : comparisons;
   const hasReference = !showAll && references.length > 0;
   const languageName = (code: string) =>
     /^[a-z]{2,3}$/i.test(code)
@@ -150,8 +165,7 @@ export function MultiLangField({
 
   const updateEntry = (index: number, patch: Partial<MultiLangEntry>) => {
     const next = entries.map((entry, idx) => (idx === index ? { ...entry, ...patch } : entry));
-    if (!showAll && source && !selection.source)
-      setSelection({ lang: activeLang, index, source: source['@xml:lang'] });
+    if (!showAll && automatic) setTranslating('typing');
     if (index === entries.length) next.push({ ...activeEntry, ...patch });
     onChange(next);
   };
@@ -162,7 +176,7 @@ export function MultiLangField({
       setSelection({
         lang: langCode,
         index: entries.length,
-        source: activeEntry['#text'].trim() ? activeLang : selection.source,
+        preferredSource: activeEntry['#text'].trim() ? activeLang : selection.preferredSource,
       });
       return;
     }
@@ -208,6 +222,10 @@ export function MultiLangField({
       disabled={disabled}
       value={entry['#text']}
       onChange={(event) => updateEntry(index, { '#text': event.target.value })}
+      onBlur={() => {
+        if (translating)
+          setTranslating(document.documentElement.matches(':active') ? 'releasing' : undefined);
+      }}
       aria-label={showAll ? `${label} (${entry['@xml:lang']})` : undefined}
       aria-invalid={Boolean(error)}
       className={cn(

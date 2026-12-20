@@ -1026,6 +1026,56 @@ test('editing language and field overrides survive navigation on a phone without
   await expect(page.getByTestId('dataset-page-processes')).toBeVisible();
 });
 
+test('automatic references close on blur and manual comparisons survive navigation', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.setViewportSize({ width: 1247, height: 900 });
+  const process = datasetRow('process', 1);
+  await page.goto('/#/mydata/processes/' + process.id + '/' + process.version + '/edit');
+  const form = page.locator('[data-slot=dataset-form-page]');
+  const input = form.getByRole('textbox', { name: /基本名称/ });
+  const nameField = form.locator('[data-slot=multi-lang-field]').filter({ hasText: '基本名称' });
+  const reference = nameField.locator('abbr');
+  const toggleEnglish = async () => {
+    await form.getByRole('button', { name: /^编辑语言/ }).click();
+    await page.getByRole('checkbox', { name: 'English', exact: true }).click();
+    await page.keyboard.press('Escape');
+  };
+  await expect(input).toHaveValue(process.name);
+  await expect(reference).toHaveCount(0);
+  await input.clear();
+  await expect(reference).toHaveText('EN');
+  await input.fill('钢材生产');
+  await expect(input).toBeFocused();
+  await expect(reference).toHaveText('EN');
+  await form.locator('[data-slot=taxonomy-trigger]').click();
+  await expect(page.locator('[data-slot=taxonomy-popup]')).toBeVisible();
+  await expect(reference).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await toggleEnglish();
+  await expect(reference).toHaveText('EN');
+  await form.getByRole('tab', { name: '管理信息' }).click();
+  await form.getByRole('tab', { name: '过程信息' }).click();
+  await expect(reference).toHaveText('EN');
+  await toggleEnglish();
+  await expect(reference).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 812 });
+  await input.clear();
+  await toggleEnglish();
+  await input.fill('钢材制造');
+  await input.press('Tab');
+  await expect(reference).toHaveText('EN');
+  await toggleEnglish();
+  await expect(reference).toHaveCount(0);
+  await expect(input).toHaveValue('钢材制造');
+  await input.clear();
+  await input.press('Tab');
+  await expect(reference).toHaveText('EN');
+});
+
 test('reading languages follow a process into full page without changing the UI locale', async ({
   page,
 }) => {

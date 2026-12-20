@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 74966f510239f92b2d212cdd6c3688adadf30ee1
-lastReviewedNote: 'Platform #1637. Reviewed the read-only reference text and translation entry changes against existing language and testing rules.'
+lastReviewedCommit: 970e23752b7da6ba750ee0b21b031a87fff17d88
+lastReviewedNote: 'Platform #1637. Reviewed temporary translation references and manual comparisons against the existing editor and testing rules.'
 ---
 
 # Testing Execution State
