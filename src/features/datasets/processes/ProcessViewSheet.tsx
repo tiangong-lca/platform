@@ -165,8 +165,8 @@ export function ProcessViewSheet({
           groups={[
             {
               title: intl.formatMessage({
-                id: 'pages.detail.basic',
-                defaultMessage: 'Basic information',
+                id: 'pages.detail.processName',
+                defaultMessage: 'Process name',
               }),
               items: [
                 {
@@ -179,45 +179,6 @@ export function ProcessViewSheet({
                   alwaysShow: true,
                   span: 'full',
                 },
-                {
-                  key: 'classification',
-                  label: intl.formatMessage({
-                    id: 'pages.contact.classification',
-                    defaultMessage: 'Classification',
-                  }),
-                  value: (
-                    <ProcessReferenceValue
-                      kind='classification'
-                      lang={lang}
-                      pending={classificationPending}
-                    >
-                      {formClassToTaxonomySelection(
-                        dataInfo.classificationInformation?.['common:classification']?.[
-                          'common:class'
-                        ],
-                        taxonomyOptions,
-                      ).labels.join(' > ') || '—'}
-                    </ProcessReferenceValue>
-                  ),
-                  span: 'full',
-                },
-                {
-                  key: 'synonyms',
-                  label: intl.formatMessage({
-                    id: 'pages.process.view.processInformation.synonyms',
-                    defaultMessage: 'Synonyms',
-                  }),
-                  translation: { value: dataInfo['common:synonyms'], field: 'synonyms' },
-                  span: 'full',
-                },
-              ],
-            },
-            {
-              title: intl.formatMessage({
-                id: 'pages.detail.characteristics',
-                defaultMessage: 'Process characteristics',
-              }),
-              items: [
                 {
                   key: 'treatment',
                   label: intl.formatMessage({
@@ -250,6 +211,46 @@ export function ProcessViewSheet({
                     value: dataInfo.name?.functionalUnitFlowProperties,
                     field: 'functionalUnitFlowProperties',
                   },
+                  span: 'full',
+                },
+              ],
+            },
+            {
+              title: intl.formatMessage({
+                id: 'pages.detail.classificationIdentity',
+                defaultMessage: 'Classification and identifiers',
+              }),
+              items: [
+                {
+                  key: 'classification',
+                  label: intl.formatMessage({
+                    id: 'pages.contact.classification',
+                    defaultMessage: 'Classification',
+                  }),
+                  value: (
+                    <ProcessReferenceValue
+                      kind='classification'
+                      lang={lang}
+                      pending={classificationPending}
+                    >
+                      {formClassToTaxonomySelection(
+                        dataInfo.classificationInformation?.['common:classification']?.[
+                          'common:class'
+                        ],
+                        taxonomyOptions,
+                      ).labels.join(' > ') || '—'}
+                    </ProcessReferenceValue>
+                  ),
+                  span: 'full',
+                },
+                {
+                  key: 'synonyms',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.synonyms',
+                    defaultMessage: 'Synonyms',
+                  }),
+                  translation: { value: dataInfo['common:synonyms'], field: 'synonyms' },
+                  span: 'wide',
                 },
                 {
                   key: 'identifierOfSubDataSet',
@@ -258,6 +259,7 @@ export function ProcessViewSheet({
                     defaultMessage: 'Identifier of sub-data set',
                   }),
                   value: dataInfo.identifierOfSubDataSet,
+                  span: 'third',
                 },
               ],
             },
@@ -275,6 +277,7 @@ export function ProcessViewSheet({
                   }),
                   value: String(info.time?.['common:referenceYear'] ?? '-'),
                   alwaysShow: true,
+                  span: 'year',
                 },
                 {
                   key: 'dataSetValidUntil',
@@ -283,6 +286,7 @@ export function ProcessViewSheet({
                     defaultMessage: 'Data set valid until:',
                   }),
                   value: String(info.time?.['common:dataSetValidUntil'] ?? '-'),
+                  span: 'year',
                 },
                 {
                   key: 'location',
@@ -302,6 +306,7 @@ export function ProcessViewSheet({
                     </ProcessReferenceValue>
                   ),
                   alwaysShow: true,
+                  span: 'location',
                 },
                 {
                   key: 'timeRepresentativenessDescription',
@@ -385,7 +390,6 @@ export function ProcessViewSheet({
                     <ReferenceViewValue value={info.technology?.referenceToTechnologyPictogramme} />
                   ),
                   isEmpty: !info.technology?.referenceToTechnologyPictogramme?.['@refObjectId'],
-                  span: 'full',
                 },
                 {
                   key: 'referenceToTechnologyFlowDiagrammOrPicture',
@@ -400,7 +404,6 @@ export function ProcessViewSheet({
                   ),
                   isEmpty:
                     !info.technology?.referenceToTechnologyFlowDiagrammOrPicture?.['@refObjectId'],
-                  span: 'full',
                 },
               ],
             },

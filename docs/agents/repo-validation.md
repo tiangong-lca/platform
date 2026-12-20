@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 8501ded7d51b4456b7736b6232060f255ff07a4f
-lastReviewedNote: 'Platform #1637. Covered host resizing, focus, section continuity and keyboard navigation during preview and editing.'
+lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
+lastReviewedNote: 'Platform #1637. Added layout checks for responsive field widths, reference text and language focus.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -92,6 +92,8 @@ pnpm prepush:gate
 ```
 
 ## SPA regression checks
+
+Use the process form test in `tests/e2e/dataset-lists/layout.spec.ts` to check name components, aligned input rows and the location field at desktop, intermediate and phone widths. Check optional translations and missing language focus in `tests/unit/components/shared/formsAndAssets.test.tsx`. For form layout changes, also compare labels that wrap and a row with reference text on just one side in a narrow sheet.
 
 The validation report tests in `tests/e2e/dataset-lists/layout.spec.ts` and `model-edit-parity.spec.ts` use the isolated backend for all seven dataset types. Verify that a Chinese interface can focus the invalid English translation without changing the draft, that a second jump scrolls a distant control into view, and that model errors stay separate from linked process errors. The unit suite covers other language codes, missing controls, table rows, input and output switching, blocked review and clearing the previous report.
 

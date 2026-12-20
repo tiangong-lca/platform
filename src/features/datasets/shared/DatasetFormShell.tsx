@@ -79,17 +79,19 @@ export interface DatasetTabSpec {
 
 export const FIELD_SPAN = {
   xs: 'col-span-12 @md/form:col-span-6 @xl/form:col-span-4',
-  sm: 'col-span-12 @md/form:col-span-6 @xl/form:col-span-4',
+  sm: 'col-span-12 @xl/form:col-span-4',
   md: 'col-span-12 @xl/form:col-span-6',
+  third: 'col-span-12 @2xl/form:col-span-4',
+  wide: 'col-span-12 @2xl/form:col-span-8',
+  year: 'col-span-12 @md/form:col-span-6 @3xl/form:col-span-3',
+  location: 'col-span-12 @3xl/form:col-span-6',
   full: 'col-span-12',
 } as const;
 
+const fieldGrid = 'dataset-field-grid @container/form grid grid-cols-12 gap-x-4 gap-y-3.5';
+
 export function FormGrid({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn('@container/form grid grid-cols-12 gap-x-4 gap-y-3.5', className)}>
-      {children}
-    </div>
-  );
+  return <div className={cn(fieldGrid, className)}>{children}</div>;
 }
 
 export function isBlankDisplayValue(value: ReactNode): boolean {
@@ -944,7 +946,9 @@ export function FormSectionCard({
         <CardTitle className='text-base font-semibold'>{title}</CardTitle>
         {actions}
       </CardHeader>
-      <CardContent className='flex flex-col gap-4'>{children}</CardContent>
+      <CardContent className='@container/section flex min-w-0 flex-col gap-4'>
+        {children}
+      </CardContent>
     </Card>
   );
 }
@@ -955,8 +959,12 @@ export interface ViewFieldItem {
   label: ReactNode;
   value?: ReactNode;
   isEmpty?: boolean;
-  span?: 'default' | 'md' | 'full';
+  span?: keyof typeof FIELD_SPAN;
   alwaysShow?: boolean;
+}
+
+export function ViewFieldList({ children }: { children: ReactNode }) {
+  return <dl className={fieldGrid}>{children}</dl>;
 }
 
 export function ViewFieldGroups({
@@ -983,7 +991,7 @@ export function ViewFieldGroups({
     });
     if (!visible.length) return null;
     const fields = (
-      <dl key={index} className='grid grid-cols-1 gap-x-6 gap-y-4 @md/detail:grid-cols-2'>
+      <ViewFieldList key={index}>
         {visible.map((item) => (
           <div
             key={item.key}
@@ -992,7 +1000,7 @@ export function ViewFieldGroups({
             }
             className={cn(
               'group/translation flex min-w-0 flex-col gap-1.5',
-              item.span === 'full' && '@md/detail:col-span-2',
+              FIELD_SPAN[item.span ?? 'md'],
             )}
           >
             {item.translation && !item.empty ? (
@@ -1007,7 +1015,7 @@ export function ViewFieldGroups({
             )}
           </div>
         ))}
-      </dl>
+      </ViewFieldList>
     );
     return title ? (
       <FormSectionCard key={title} title={title}>
@@ -1018,7 +1026,7 @@ export function ViewFieldGroups({
     );
   });
   return (
-    <div className={cn('@container/detail flex flex-col gap-4', className)}>
+    <div className={cn('flex min-w-0 flex-col gap-4', className)}>
       {sections}
       {emptyCount > 0 && (
         <div className='border-border/60 border-t pt-2'>
@@ -1067,9 +1075,17 @@ export function ViewFieldRow({
   label,
   value,
   translation,
-}: Pick<ViewFieldItem, 'label' | 'value' | 'translation'>) {
+  span,
+}: Pick<ViewFieldItem, 'label' | 'value' | 'translation'> & { span?: keyof typeof FIELD_SPAN }) {
   return (
-    <div className='group/translation border-border/60 grid gap-x-4 gap-y-1.5 border-b py-3 text-sm last:border-b-0 sm:grid-cols-3 sm:[&>dd]:col-span-2'>
+    <div
+      className={cn(
+        'group/translation min-w-0 text-sm',
+        span
+          ? ['flex flex-col gap-1.5', FIELD_SPAN[span]]
+          : 'border-border/60 grid gap-x-4 gap-y-1.5 border-b py-3 last:border-b-0 sm:grid-cols-3 sm:[&>dd]:col-span-2',
+      )}
+    >
       {translation ? (
         <DatasetText label={label} value={translation.value} />
       ) : (

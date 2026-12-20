@@ -7,11 +7,7 @@ import {
   AdminInfoViewSection,
   ReferenceViewValue,
 } from '@/features/datasets/shared/AdminAndComplianceSections';
-import {
-  DatasetViewShell,
-  FormSectionCard,
-  ViewFieldGrid,
-} from '@/features/datasets/shared/DatasetFormShell';
+import { DatasetViewShell, ViewFieldGroups } from '@/features/datasets/shared/DatasetFormShell';
 import {
   formatClassificationValues,
   formatLocalizedOption,
@@ -85,112 +81,120 @@ export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProp
             />
           ),
           content: (
-            <FormSectionCard
-              title={
-                <FormattedMessage
-                  id='pages.source.view.sourceInformation'
-                  defaultMessage='Source information'
-                />
-              }
-            >
-              <ViewFieldGrid
-                items={[
-                  {
-                    key: 'publicationType',
-                    label: (
-                      <FormattedMessage
-                        id='pages.source.view.sourceInformation.publicationType'
-                        defaultMessage='Publication type'
-                      />
-                    ),
-                    value: formatLocalizedOption(
-                      PUBLICATION_TYPE_OPTIONS,
-                      dataInfo.publicationType,
-                      intl,
-                    ),
-                  },
-                  {
-                    key: 'shortName',
-                    label: (
-                      <FormattedMessage
-                        id='pages.source.view.sourceInformation.shortName'
-                        defaultMessage='Short name of source'
-                      />
-                    ),
-                    translation: { value: dataInfo['common:shortName'] },
-                    alwaysShow: true,
-                    span: 'full',
-                  },
-                  {
-                    key: 'classification',
-                    label: (
-                      <FormattedMessage
-                        id='pages.source.view.sourceInformation.classification'
-                        defaultMessage='Classification'
-                      />
-                    ),
-                    value: formatClassificationValues(classValues),
-                    span: 'md',
-                  },
-                  {
-                    key: 'citation',
-                    label: (
-                      <FormattedMessage
-                        id='pages.source.view.sourceInformation.sourceCitation'
-                        defaultMessage='Source citation'
-                      />
-                    ),
-                    value: dataInfo.sourceCitation || '-',
-                    span: 'full',
-                  },
-                  {
-                    key: 'comment',
-                    label: (
-                      <FormattedMessage
-                        id='pages.source.view.sourceInformation.sourceDescriptionOrComment'
-                        defaultMessage='Source description or comment'
-                      />
-                    ),
-                    translation: { value: dataInfo.sourceDescriptionOrComment },
-                    span: 'full',
-                  },
-                  {
-                    key: 'digitalFile',
-                    label: (
-                      <FormattedMessage
-                        id='pages.source.view.sourceInformation.referenceToDigitalFile'
-                        defaultMessage='Link to digital file'
-                      />
-                    ),
-                    value: <FileAssetUploader value={digitalFiles} readOnly />,
-                    isEmpty: digitalFiles.length === 0,
-                    span: 'full',
-                  },
-                  {
-                    key: 'refContact',
-                    label: (
-                      <FormattedMessage
-                        id='pages.source.view.sourceInformation.referenceToContact'
-                        defaultMessage='Belongs to:'
-                      />
-                    ),
-                    value: <ReferenceViewValue value={dataInfo.referenceToContact} />,
-                    isEmpty: !dataInfo.referenceToContact?.['@refObjectId'],
-                  },
-                  {
-                    key: 'refLogo',
-                    label: (
-                      <FormattedMessage
-                        id='pages.source.view.sourceInformation.referenceToLogo'
-                        defaultMessage='Logo of organisation or source'
-                      />
-                    ),
-                    value: <ReferenceViewValue value={dataInfo.referenceToLogo} />,
-                    isEmpty: !dataInfo.referenceToLogo?.['@refObjectId'],
-                  },
-                ]}
-              />
-            </FormSectionCard>
+            <ViewFieldGroups
+              groups={[
+                {
+                  title: intl.formatMessage({
+                    id: 'pages.detail.basic',
+                    defaultMessage: 'Basic information',
+                  }),
+                  items: [
+                    {
+                      key: 'shortName',
+                      label: (
+                        <FormattedMessage
+                          id='pages.source.view.sourceInformation.shortName'
+                          defaultMessage='Short name of source'
+                        />
+                      ),
+                      translation: { value: dataInfo['common:shortName'] },
+                      alwaysShow: true,
+                      span: 'full',
+                    },
+                    {
+                      key: 'classification',
+                      label: (
+                        <FormattedMessage
+                          id='pages.source.view.sourceInformation.classification'
+                          defaultMessage='Classification'
+                        />
+                      ),
+                      value: formatClassificationValues(classValues),
+                      span: 'wide',
+                    },
+                    {
+                      key: 'publicationType',
+                      label: (
+                        <FormattedMessage
+                          id='pages.source.view.sourceInformation.publicationType'
+                          defaultMessage='Publication type'
+                        />
+                      ),
+                      value: formatLocalizedOption(
+                        PUBLICATION_TYPE_OPTIONS,
+                        dataInfo.publicationType,
+                        intl,
+                      ),
+                      span: 'third',
+                    },
+                    {
+                      key: 'citation',
+                      label: (
+                        <FormattedMessage
+                          id='pages.source.view.sourceInformation.sourceCitation'
+                          defaultMessage='Source citation'
+                        />
+                      ),
+                      value: dataInfo.sourceCitation || '-',
+                      span: 'full',
+                    },
+                    {
+                      key: 'comment',
+                      label: (
+                        <FormattedMessage
+                          id='pages.source.view.sourceInformation.sourceDescriptionOrComment'
+                          defaultMessage='Source description or comment'
+                        />
+                      ),
+                      translation: { value: dataInfo.sourceDescriptionOrComment },
+                      span: 'full',
+                    },
+                  ],
+                },
+                {
+                  title: intl.formatMessage({
+                    id: 'pages.detail.filesAndReferences',
+                    defaultMessage: 'Files and references',
+                  }),
+                  items: [
+                    {
+                      key: 'digitalFile',
+                      label: (
+                        <FormattedMessage
+                          id='pages.source.view.sourceInformation.referenceToDigitalFile'
+                          defaultMessage='Link to digital file'
+                        />
+                      ),
+                      value: <FileAssetUploader value={digitalFiles} readOnly />,
+                      isEmpty: digitalFiles.length === 0,
+                      span: 'full',
+                    },
+                    {
+                      key: 'refContact',
+                      label: (
+                        <FormattedMessage
+                          id='pages.source.view.sourceInformation.referenceToContact'
+                          defaultMessage='Belongs to:'
+                        />
+                      ),
+                      value: <ReferenceViewValue value={dataInfo.referenceToContact} />,
+                      isEmpty: !dataInfo.referenceToContact?.['@refObjectId'],
+                    },
+                    {
+                      key: 'refLogo',
+                      label: (
+                        <FormattedMessage
+                          id='pages.source.view.sourceInformation.referenceToLogo'
+                          defaultMessage='Logo of organisation or source'
+                        />
+                      ),
+                      value: <ReferenceViewValue value={dataInfo.referenceToLogo} />,
+                      isEmpty: !dataInfo.referenceToLogo?.['@refObjectId'],
+                    },
+                  ],
+                },
+              ]}
+            />
           ),
         },
         {

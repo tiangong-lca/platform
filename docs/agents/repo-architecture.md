@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 8501ded7d51b4456b7736b6232060f255ff07a4f
-lastReviewedNote: 'Platform #1637. Recorded the shared container width rule for horizontal and vertical dataset sections.'
+lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
+lastReviewedNote: 'Platform #1637. Documented the shared field layout, language hints and paired review and edit order.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -172,7 +172,11 @@ Dataset previews offer the languages found in populated text across the whole re
 
 The editor uses the registered authoring languages. The compact editor shows a read-only reference for an empty translation when text exists in another language. It stays visible during entry and closes when the user leaves a completed field. Clearing the field restores it. Manually selected comparison languages take priority and remain visible across sections whenever the field has those translations. The first input creates the translation in the draft. Choosing a language or changing sections leaves the data untouched. A field can override the form language for the current editing session. The application locale, reference taxonomy and calculation settings stay independent.
 
-Process information follows the same field groups in both modes. At 72rem of available content width, the shared section tabs switch to a 12rem vertical list. Below that width they run horizontally. The rule follows the section container as the platform sidebar opens or closes. The compact section menu reaches every tab. Input and output amounts use the reference unit resolved from the exact flow, flow property and unit group revisions. Missing references and substituted versions produce an unavailable unit. The lookup does not convert amounts or write to the draft.
+The seven dataset types share a responsive field grid in both modes. Process, flow and model name components stay together. The space available inside the form sets column widths. Adjacent controls align below the tallest label, with reference translations below the input. Process years share a row with location on wide forms. In narrower forms, location moves below the years before the years stack. Collapsed empty values in reading mode preserve the order of the remaining fields.
+
+Dataset editors mark a required field in the languages designated by the content language registry. Selecting a missing language hint focuses the corresponding input without creating a translation. An empty optional translation is identified when the required text is present.
+
+At 72rem of available content width, the shared section tabs switch to a 12rem vertical list. Below that width they run horizontally. The rule follows the section container as the platform sidebar opens or closes. The compact section menu reaches every tab. Input and output amounts use the reference unit resolved from the exact flow, flow property and unit group revisions. Missing references and substituted versions produce an unavailable unit. The lookup does not convert amounts or write to the draft.
 
 The application shell retains the submitted query, filters, paging, sort and table position in memory while a user moves between a catalog and its detail routes. Changing account, scope or dataset kind discards that snapshot. A different team filter cannot reuse it. Reloading the app starts a fresh list.
 

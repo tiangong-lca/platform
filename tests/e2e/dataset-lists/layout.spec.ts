@@ -994,6 +994,62 @@ test('process sections follow the available width across preview, view and edit'
   expect(await edit.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
 
+test('process form groups name parts and aligns translated, plain and location controls', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.setViewportSize({ width: 1500, height: 900 });
+  const row = datasetRow('process', 1);
+  await page.goto('/#/mydata/processes/' + row.id + '/' + row.version);
+  const view = page.locator('[data-slot=dataset-view-page]');
+  await expect(view.getByText('过程名称', { exact: true })).toBeVisible();
+  await view.getByRole('button', { name: '编辑', exact: true }).click();
+  const editor = page.locator('[data-slot=dataset-form-page]');
+  const field = (name: string) => editor.locator('[data-validation-field="' + name + '"]');
+  const box = async (name: string) =>
+    field(name)
+      .locator('textarea,input,[role=combobox]')
+      .first()
+      .evaluate((el) => {
+        const { x, y, width } = el.getBoundingClientRect();
+        return { x, y, width };
+      });
+  const nameParts = field('baseName').locator('..').locator('[data-validation-field]');
+  await expect(nameParts).toHaveCount(4);
+  expect(
+    await nameParts.evaluateAll((els) => els.map((el) => el.getAttribute('data-validation-field'))),
+  ).toEqual([
+    'baseName',
+    'treatmentStandardsRoutes',
+    'mixAndLocationTypes',
+    'functionalUnitFlowProperties',
+  ]);
+  const synonyms = await box('synonyms');
+  const identifier = await box('identifierOfSubDataSet');
+  expect(synonyms.y).toBe(identifier.y);
+  expect(synonyms.width).toBeGreaterThan(identifier.width);
+  const year = await box('referenceYear');
+  const until = await box('dataSetValidUntil');
+  const location = await box('location');
+  expect(year.y).toBe(until.y);
+  expect(year.y).toBe(location.y);
+  expect(location.width).toBeGreaterThan(year.width);
+  const treatment = field('treatmentStandardsRoutes');
+  await treatment.getByRole('button', { name: 'EN 必填' }).click();
+  await expect(treatment.getByRole('textbox')).toHaveAttribute('lang', 'en');
+  await expect(treatment.getByRole('textbox')).toBeFocused();
+  await expect(editor.getByText('有未保存的修改')).toHaveCount(0);
+  await page.setViewportSize({ width: 696, height: 900 });
+  expect((await box('referenceYear')).y).toBe((await box('dataSetValidUntil')).y);
+  expect((await box('location')).y).toBeGreaterThan((await box('referenceYear')).y);
+  await page.setViewportSize({ width: 390, height: 812 });
+  expect((await box('dataSetValidUntil')).y).toBeGreaterThan((await box('referenceYear')).y);
+  expect((await box('synonyms')).width).toBe((await box('identifierOfSubDataSet')).width);
+  expect(await editor.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
 test('flow preview only offers editing on a personal record and keeps the section on a phone', async ({
   page,
 }) => {

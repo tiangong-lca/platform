@@ -21,8 +21,8 @@ checkPaths:
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
-lastReviewedNote: 'Platform #1637. Model validation navigation preserves analysis views and calculation inputs.'
+lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
+lastReviewedNote: 'Platform #1637. Dataset field layout leaves analysis views and calculations unchanged.'
 ---
 
 # LCA Analysis And Visualization Plan

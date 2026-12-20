@@ -22,8 +22,8 @@ checkPaths:
   - src/components/LcaTaskCenter/**
   - src/pages/Processes/Analysis/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
-lastReviewedNote: 'Platform #1637. Exchange row highlighting uses existing identifiers and preserves calculation inputs.'
+lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
+lastReviewedNote: 'Platform #1637. New field groups preserve process values and the calculation inputs.'
 ---
 
 # Lifecycle Model Calculation Reference

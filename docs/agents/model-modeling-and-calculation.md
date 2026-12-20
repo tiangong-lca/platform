@@ -18,8 +18,8 @@ checkPaths:
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
-lastReviewedNote: 'Platform #1637. Validation keeps model nodes and linked process records distinct. Calculation and save semantics are unchanged.'
+lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
+lastReviewedNote: 'Platform #1637. Reviewed model metadata layout. Model graph editing and calculations are unchanged.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

@@ -98,16 +98,6 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
               <ViewFieldGrid
                 items={[
                   {
-                    key: 'classification',
-                    label: (
-                      <FormattedMessage
-                        id='pages.FlowProperties.view.flowPropertiesInformation.classification'
-                        defaultMessage='Classification'
-                      />
-                    ),
-                    value: formatClassificationValues(classValues),
-                  },
-                  {
                     key: 'name',
                     label: (
                       <FormattedMessage
@@ -117,7 +107,6 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
                     ),
                     translation: { value: dataInfo['common:name'] },
                     alwaysShow: true,
-                    span: 'full',
                   },
                   {
                     key: 'synonyms',
@@ -128,18 +117,16 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
                       />
                     ),
                     translation: { value: dataInfo['common:synonyms'] },
-                    span: 'full',
                   },
                   {
-                    key: 'comment',
+                    key: 'classification',
                     label: (
                       <FormattedMessage
-                        id='pages.FlowProperties.view.flowPropertiesInformation.generalComment'
-                        defaultMessage='General comment on data set'
+                        id='pages.FlowProperties.view.flowPropertiesInformation.classification'
+                        defaultMessage='Classification'
                       />
                     ),
-                    translation: { value: dataInfo['common:generalComment'] },
-                    span: 'full',
+                    value: formatClassificationValues(classValues),
                   },
                   {
                     key: 'refUnit',
@@ -152,6 +139,16 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
                     value: <ReferenceViewValue value={quantRef.referenceToReferenceUnitGroup} />,
                     isEmpty: !quantRef.referenceToReferenceUnitGroup?.['@refObjectId'],
                     alwaysShow: true,
+                  },
+                  {
+                    key: 'comment',
+                    label: (
+                      <FormattedMessage
+                        id='pages.FlowProperties.view.flowPropertiesInformation.generalComment'
+                        defaultMessage='General comment on data set'
+                      />
+                    ),
+                    translation: { value: dataInfo['common:generalComment'] },
                     span: 'full',
                   },
                 ]}

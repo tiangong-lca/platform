@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 8501ded7d51b4456b7736b6232060f255ff07a4f
-lastReviewedNote: 'Platform #1637. Reviewed responsive section navigation and existing SPA checks for dataset editors and previews.'
+lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
+lastReviewedNote: 'Platform #1637. Reviewed the dataset form layout and its responsive and multilingual regression coverage.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

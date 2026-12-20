@@ -165,266 +165,286 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
           ),
           hasError: ctrl.errorTabs.includes('contactInformation'),
           content: (
-            <FormSectionCard
-              title={
-                <FormattedMessage
-                  id='pages.contact.contactInformation'
-                  defaultMessage='Contact information'
-                />
-              }
-            >
-              <FormGrid>
-                <ValidationField name='shortName' className={FIELD_SPAN.full}>
-                  <MultiLangField
-                    required
-                    idPrefix='contact-short-name'
-                    label={intl.formatMessage({
-                      id: 'pages.contact.shortName',
-                      defaultMessage: 'Short name for contact',
-                    })}
-                    value={dataInfo['common:shortName']}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'common:shortName'],
-                        next,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField name='name' className={FIELD_SPAN.full}>
-                  <MultiLangField
-                    required
-                    idPrefix='contact-name'
-                    label={intl.formatMessage({
-                      id: 'pages.contact.name',
-                      defaultMessage: 'Name of contact',
-                    })}
-                    value={dataInfo['common:name']}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'common:name'],
-                        next,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField
-                  name='classification'
-                  className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
-                >
-                  <Label>
-                    <FormattedMessage
-                      id='pages.contact.classification'
-                      defaultMessage='Classification'
+            <div className='space-y-4'>
+              <FormSectionCard
+                title={
+                  <FormattedMessage id='pages.detail.basic' defaultMessage='Basic information' />
+                }
+              >
+                <FormGrid>
+                  <ValidationField name='shortName' className={FIELD_SPAN.third}>
+                    <MultiLangField
+                      required
+                      idPrefix='contact-short-name'
+                      label={intl.formatMessage({
+                        id: 'pages.contact.shortName',
+                        defaultMessage: 'Short name for contact',
+                      })}
+                      value={dataInfo['common:shortName']}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['contactInformation', 'dataSetInformation', 'common:shortName'],
+                          next,
+                        )
+                      }
                     />
-                  </Label>
-                  <TaxonomyCascader
-                    options={taxonomyOptions}
-                    value={classSelection}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        [
-                          'contactInformation',
-                          'dataSetInformation',
-                          'classificationInformation',
-                          'common:classification',
-                          'common:class',
-                        ],
-                        taxonomySelectionToFormClass(next),
-                      )
-                    }
+                  </ValidationField>
+                  <ValidationField name='name' className={FIELD_SPAN.wide}>
+                    <MultiLangField
+                      required
+                      idPrefix='contact-name'
+                      label={intl.formatMessage({
+                        id: 'pages.contact.name',
+                        defaultMessage: 'Name of contact',
+                      })}
+                      value={dataInfo['common:name']}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['contactInformation', 'dataSetInformation', 'common:name'],
+                          next,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField
+                    name='classification'
+                    className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}
+                  >
+                    <Label>
+                      <FormattedMessage
+                        id='pages.contact.classification'
+                        defaultMessage='Classification'
+                      />
+                    </Label>
+                    <TaxonomyCascader
+                      options={taxonomyOptions}
+                      value={classSelection}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          [
+                            'contactInformation',
+                            'dataSetInformation',
+                            'classificationInformation',
+                            'common:classification',
+                            'common:class',
+                          ],
+                          taxonomySelectionToFormClass(next),
+                        )
+                      }
+                    />
+                  </ValidationField>
+                </FormGrid>
+              </FormSectionCard>
+              <FormSectionCard
+                title={
+                  <FormattedMessage
+                    id='pages.detail.contactMethods'
+                    defaultMessage='Contact details'
                   />
-                </ValidationField>
-
-                <ValidationField name='email' className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
-                  <Label htmlFor='contact-email'>
-                    <FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />
-                  </Label>
-                  <Input
-                    id='contact-email'
-                    type='email'
-                    autoComplete='email'
-                    spellCheck={false}
-                    value={dataInfo.email ?? ''}
-                    onChange={(event) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'email'],
-                        event.target.value,
-                      )
-                    }
+                }
+              >
+                <FormGrid>
+                  <ValidationField
+                    name='email'
+                    className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
+                  >
+                    <Label htmlFor='contact-email'>
+                      <FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />
+                    </Label>
+                    <Input
+                      id='contact-email'
+                      type='email'
+                      autoComplete='email'
+                      spellCheck={false}
+                      value={dataInfo.email ?? ''}
+                      onChange={(event) =>
+                        ctrl.updateField(
+                          ['contactInformation', 'dataSetInformation', 'email'],
+                          event.target.value,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField name='centralContactPoint' className={FIELD_SPAN.md}>
+                    <MultiLangField
+                      idPrefix='contact-central-point'
+                      label={intl.formatMessage({
+                        id: 'pages.contact.centralContactPoint',
+                        defaultMessage: 'Central contact point',
+                      })}
+                      value={dataInfo.centralContactPoint}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['contactInformation', 'dataSetInformation', 'centralContactPoint'],
+                          next,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField
+                    name='telephone'
+                    className={`${FIELD_SPAN.xs} flex flex-col gap-1.5`}
+                  >
+                    <Label htmlFor='contact-telephone'>
+                      <FormattedMessage id='pages.contact.telephone' defaultMessage='Telephone' />
+                    </Label>
+                    <Input
+                      id='contact-telephone'
+                      type='tel'
+                      autoComplete='tel'
+                      value={dataInfo.telephone ?? ''}
+                      onChange={(event) =>
+                        ctrl.updateField(
+                          ['contactInformation', 'dataSetInformation', 'telephone'],
+                          event.target.value,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField
+                    name='telefax'
+                    className={`${FIELD_SPAN.xs} flex flex-col gap-1.5`}
+                  >
+                    <Label htmlFor='contact-telefax'>
+                      <FormattedMessage id='pages.contact.telefax' defaultMessage='Telefax' />
+                    </Label>
+                    <Input
+                      id='contact-telefax'
+                      type='tel'
+                      value={dataInfo.telefax ?? ''}
+                      onChange={(event) =>
+                        ctrl.updateField(
+                          ['contactInformation', 'dataSetInformation', 'telefax'],
+                          event.target.value,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField
+                    name='WWWAddress'
+                    className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
+                  >
+                    <Label htmlFor='contact-www'>
+                      <FormattedMessage
+                        id='pages.contact.WWWAddress'
+                        defaultMessage='WWW-Address'
+                      />
+                    </Label>
+                    <Input
+                      id='contact-www'
+                      type='url'
+                      spellCheck={false}
+                      value={dataInfo.WWWAddress ?? ''}
+                      onChange={(event) =>
+                        ctrl.updateField(
+                          ['contactInformation', 'dataSetInformation', 'WWWAddress'],
+                          event.target.value,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField name='contactAddress' className={FIELD_SPAN.full}>
+                    <MultiLangField
+                      multiline
+                      idPrefix='contact-address'
+                      label={intl.formatMessage({
+                        id: 'pages.contact.contactAddress',
+                        defaultMessage: 'Contact address',
+                      })}
+                      value={dataInfo.contactAddress}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['contactInformation', 'dataSetInformation', 'contactAddress'],
+                          next,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                </FormGrid>
+              </FormSectionCard>
+              <FormSectionCard
+                title={
+                  <FormattedMessage
+                    id='pages.detail.additional'
+                    defaultMessage='Additional information'
                   />
-                </ValidationField>
-
-                <ValidationField
-                  name='telephone'
-                  className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
-                >
-                  <Label htmlFor='contact-telephone'>
-                    <FormattedMessage id='pages.contact.telephone' defaultMessage='Telephone' />
-                  </Label>
-                  <Input
-                    id='contact-telephone'
-                    type='tel'
-                    autoComplete='tel'
-                    value={dataInfo.telephone ?? ''}
-                    onChange={(event) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'telephone'],
-                        event.target.value,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField
-                  name='telefax'
-                  className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
-                >
-                  <Label htmlFor='contact-telefax'>
-                    <FormattedMessage id='pages.contact.telefax' defaultMessage='Telefax' />
-                  </Label>
-                  <Input
-                    id='contact-telefax'
-                    type='tel'
-                    value={dataInfo.telefax ?? ''}
-                    onChange={(event) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'telefax'],
-                        event.target.value,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField
-                  name='WWWAddress'
-                  className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
-                >
-                  <Label htmlFor='contact-www'>
-                    <FormattedMessage id='pages.contact.WWWAddress' defaultMessage='WWW-Address' />
-                  </Label>
-                  <Input
-                    id='contact-www'
-                    type='url'
-                    spellCheck={false}
-                    value={dataInfo.WWWAddress ?? ''}
-                    onChange={(event) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'WWWAddress'],
-                        event.target.value,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField name='contactAddress' className={FIELD_SPAN.full}>
-                  <MultiLangField
-                    multiline
-                    idPrefix='contact-address'
-                    label={intl.formatMessage({
-                      id: 'pages.contact.contactAddress',
-                      defaultMessage: 'Contact address',
-                    })}
-                    value={dataInfo.contactAddress}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'contactAddress'],
-                        next,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField name='centralContactPoint' className={FIELD_SPAN.full}>
-                  <MultiLangField
-                    idPrefix='contact-central-point'
-                    label={intl.formatMessage({
-                      id: 'pages.contact.centralContactPoint',
-                      defaultMessage: 'Central contact point',
-                    })}
-                    value={dataInfo.centralContactPoint}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'centralContactPoint'],
-                        next,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField name='contactDescriptionOrComment' className={FIELD_SPAN.full}>
-                  <MultiLangField
-                    multiline
-                    idPrefix='contact-comment'
-                    label={intl.formatMessage({
-                      id: 'pages.contact.contactDescriptionOrComment',
-                      defaultMessage: 'Contact description or comment',
-                    })}
-                    value={dataInfo.contactDescriptionOrComment}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'contactDescriptionOrComment'],
-                        next,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField name='referenceToContact' className={FIELD_SPAN.md}>
-                  <ReferencePickerField
-                    label={intl.formatMessage({
-                      id: 'pages.contact.referenceToContact',
-                      defaultMessage: 'Belongs to:',
-                    })}
-                    value={dataInfo.referenceToContact}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'referenceToContact'],
-                        next ?? {},
-                      )
-                    }
-                    onUpdateLatest={() =>
-                      ctrl.updateReferenceToLatest(
-                        'contacts',
-                        ['contactInformation', 'dataSetInformation', 'referenceToContact'],
-                        dataInfo.referenceToContact,
-                      )
-                    }
-                    renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
-                      <ContactPickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
-                    )}
-                  />
-                </ValidationField>
-
-                <ValidationField name='referenceToLogo' className={FIELD_SPAN.md}>
-                  <ReferencePickerField
-                    label={intl.formatMessage({
-                      id: 'pages.contact.referenceToLogo',
-                      defaultMessage: 'Logo of organisation or source',
-                    })}
-                    value={dataInfo.referenceToLogo}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['contactInformation', 'dataSetInformation', 'referenceToLogo'],
-                        next ?? {},
-                      )
-                    }
-                    onUpdateLatest={() =>
-                      ctrl.updateReferenceToLatest(
-                        'sources',
-                        ['contactInformation', 'dataSetInformation', 'referenceToLogo'],
-                        dataInfo.referenceToLogo,
-                      )
-                    }
-                    renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
-                      <SourcePickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
-                    )}
-                  />
-                </ValidationField>
-              </FormGrid>
-            </FormSectionCard>
+                }
+              >
+                <FormGrid>
+                  <ValidationField name='contactDescriptionOrComment' className={FIELD_SPAN.full}>
+                    <MultiLangField
+                      multiline
+                      idPrefix='contact-comment'
+                      label={intl.formatMessage({
+                        id: 'pages.contact.contactDescriptionOrComment',
+                        defaultMessage: 'Contact description or comment',
+                      })}
+                      value={dataInfo.contactDescriptionOrComment}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          [
+                            'contactInformation',
+                            'dataSetInformation',
+                            'contactDescriptionOrComment',
+                          ],
+                          next,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField name='referenceToContact' className={FIELD_SPAN.md}>
+                    <ReferencePickerField
+                      label={intl.formatMessage({
+                        id: 'pages.contact.referenceToContact',
+                        defaultMessage: 'Belongs to:',
+                      })}
+                      value={dataInfo.referenceToContact}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['contactInformation', 'dataSetInformation', 'referenceToContact'],
+                          next ?? {},
+                        )
+                      }
+                      onUpdateLatest={() =>
+                        ctrl.updateReferenceToLatest(
+                          'contacts',
+                          ['contactInformation', 'dataSetInformation', 'referenceToContact'],
+                          dataInfo.referenceToContact,
+                        )
+                      }
+                      renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
+                        <ContactPickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
+                      )}
+                    />
+                  </ValidationField>
+                  <ValidationField name='referenceToLogo' className={FIELD_SPAN.md}>
+                    <ReferencePickerField
+                      label={intl.formatMessage({
+                        id: 'pages.contact.referenceToLogo',
+                        defaultMessage: 'Logo of organisation or source',
+                      })}
+                      value={dataInfo.referenceToLogo}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['contactInformation', 'dataSetInformation', 'referenceToLogo'],
+                          next ?? {},
+                        )
+                      }
+                      onUpdateLatest={() =>
+                        ctrl.updateReferenceToLatest(
+                          'sources',
+                          ['contactInformation', 'dataSetInformation', 'referenceToLogo'],
+                          dataInfo.referenceToLogo,
+                        )
+                      }
+                      renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
+                        <SourcePickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
+                      )}
+                    />
+                  </ValidationField>
+                </FormGrid>
+              </FormSectionCard>
+            </div>
           ),
         },
         {

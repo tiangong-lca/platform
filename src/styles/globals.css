@@ -285,6 +285,32 @@ textarea {
   }
 }
 
+/* Share the label, control/value and feedback tracks across adjacent fields.
+   A wrapped label must not shift just one input. References stay with the control. */
+@supports (grid-template-rows: subgrid) {
+  .dataset-field-grid {
+    row-gap: 0.375rem;
+  }
+
+  .dataset-field-grid > div,
+  .dataset-field-grid
+    > div
+    > :is([data-slot='multi-lang-field'], [data-slot='reference-picker-field']) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    align-items: start;
+    min-width: 0;
+  }
+
+  .dataset-field-grid
+    > div
+    > :is([data-slot='multi-lang-field'], [data-slot='reference-picker-field']) {
+    grid-row: span 2;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

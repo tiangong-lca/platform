@@ -1,6 +1,14 @@
 import { FieldFeedback } from './validationReport';
 import { ChevronDown, Check, Languages, Plus, Trash2 } from 'lucide-react';
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useState } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
@@ -30,6 +38,7 @@ import { ActionTooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
 import {
   CANONICAL_CONTENT_LANGUAGE,
+  REQUIRED_CONTENT_LANGUAGES,
   getAuthoringLanguageOptions,
   getLanguageDisplayName,
 } from '@/services/general/contentLanguageRegistry';
@@ -118,6 +127,7 @@ export function MultiLangField({
     setLocal(next);
   }
   const [showAll, setShowAll] = useState(false);
+  const compactInput = useRef<HTMLTextAreaElement>(null);
   const feedback = useContext(FieldFeedback);
   const target = feedback?.target;
   useLayoutEffect(() => {
@@ -138,6 +148,21 @@ export function MultiLangField({
   const activeIndex = missing ? entries.length : Math.max(0, found);
   const activeEntry = entries[activeIndex] ?? { '@xml:lang': selection.lang, '#text': '' };
   const activeLang = activeEntry['@xml:lang'];
+  const isRequired = (language: string) =>
+    required && (!context || REQUIRED_CONTENT_LANGUAGES.some((code) => code === language));
+  const missingLanguage =
+    required &&
+    context &&
+    REQUIRED_CONTENT_LANGUAGES.find(
+      (code) => !entries.some((entry) => entry['@xml:lang'] === code && entry['#text'].trim()),
+    );
+  const promptLanguage = missingLanguage && (showAll || missingLanguage !== activeLang);
+  const optionalTranslation =
+    required &&
+    !showAll &&
+    !isRequired(activeLang) &&
+    !missingLanguage &&
+    !activeEntry['#text'].trim();
   const others = entries.filter(
     (entry) =>
       entry['#text'].trim() && entry['#text'].trim() !== '-' && entry['@xml:lang'] !== activeLang,
@@ -216,10 +241,17 @@ export function MultiLangField({
   const renderControl = (entry: MultiLangEntry, index: number) => (
     <Textarea
       id={`${fieldId}-${index}`}
+      ref={showAll ? undefined : compactInput}
       lang={entry['@xml:lang']}
+      aria-required={isRequired(entry['@xml:lang'])}
       aria-describedby={
-        [hasReference && fieldId + '-reference', feedback?.id].filter(Boolean).join(' ') ||
-        undefined
+        [
+          (promptLanguage || optionalTranslation) && fieldId + '-requirement',
+          hasReference && fieldId + '-reference',
+          feedback?.id,
+        ]
+          .filter(Boolean)
+          .join(' ') || undefined
       }
       placeholder={
         hasReference
@@ -248,7 +280,7 @@ export function MultiLangField({
       className={cn(
         'min-w-0 max-h-56 flex-1 [field-sizing:content]',
         multiline ? 'min-h-20' : 'min-h-9 resize-none py-1.5 shadow-xs',
-        hasReference && 'rounded-t-none shadow-none',
+        hasReference && 'relative rounded-b-none shadow-none',
       )}
     />
   );
@@ -261,11 +293,42 @@ export function MultiLangField({
       data-slot='multi-lang-field'
       className={cn('group/language flex flex-col gap-1.5', className)}
     >
-      <div className='flex min-h-6 flex-wrap items-center justify-between gap-2'>
-        <Label htmlFor={activeInputId}>
-          {label}
-          {required && <span className='text-destructive ml-0.5'>*</span>}
-        </Label>
+      <div className='flex min-h-7 flex-wrap items-center justify-between gap-x-2 gap-y-1'>
+        <div className='flex min-w-0 flex-wrap items-center gap-x-2'>
+          <Label htmlFor={activeInputId}>
+            {label}
+            {!showAll && isRequired(activeLang) && (
+              <span className='text-destructive ml-0.5'>*</span>
+            )}
+          </Label>
+          {promptLanguage && (
+            <button
+              type='button'
+              id={fieldId + '-requirement'}
+              className='text-destructive rounded-sm text-xs underline decoration-dotted underline-offset-4 hover:decoration-solid'
+              disabled={disabled}
+              onClick={() => {
+                setShowAll(false);
+                setSelection({ lang: missingLanguage, index: 0 });
+                requestAnimationFrame(() => compactInput.current?.focus());
+              }}
+            >
+              <FormattedMessage
+                id='pages.detail.requiredLanguage'
+                defaultMessage='{language} required'
+                values={{ language: missingLanguage.toUpperCase() }}
+              />
+            </button>
+          )}
+          {optionalTranslation && (
+            <span id={fieldId + '-requirement'} className='text-muted-foreground text-xs'>
+              <FormattedMessage
+                id='pages.detail.optionalTranslation'
+                defaultMessage='Optional translation'
+              />
+            </span>
+          )}
+        </div>
 
         <div
           className={cn(
@@ -273,6 +336,7 @@ export function MultiLangField({
             context &&
               !showAll &&
               activeLang === context.primary &&
+              !promptLanguage &&
               !hasReference &&
               'transition-opacity sm:[@media(hover:hover)]:opacity-0 group-hover/language:opacity-100 group-focus-within/language:opacity-100',
           )}
@@ -375,10 +439,11 @@ export function MultiLangField({
 
       {!showAll ? (
         <div className='flex min-w-0 flex-col'>
+          {renderControl(activeEntry, activeIndex)}
           {hasReference && (
             <div
               id={fieldId + '-reference'}
-              className='border-input bg-muted/50 max-h-36 space-y-1 overflow-y-auto rounded-t-lg border border-b-0 px-3 py-1.5'
+              className='border-input bg-muted/50 max-h-36 space-y-1 overflow-y-auto rounded-b-lg border border-t-0 px-3 py-1.5'
             >
               {references.map((entry, index) => (
                 <div key={index} className='flex items-baseline gap-2'>
@@ -398,7 +463,6 @@ export function MultiLangField({
               ))}
             </div>
           )}
-          {renderControl(activeEntry, activeIndex)}
         </div>
       ) : (
         <div className='flex flex-col gap-2'>
@@ -428,6 +492,7 @@ export function MultiLangField({
                     })} ${index + 1}`}
                   >
                     <SelectValue />
+                    {isRequired(langCode) && <span className='text-destructive'>*</span>}
                   </SelectTrigger>
                   <SelectContent>
                     {options.map((opt) => (

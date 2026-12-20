@@ -139,6 +139,7 @@ export function ValidationField({
       aria-invalid={invalid || undefined}
       aria-describedby={invalid ? id : undefined}
       className={cn(
+        'min-w-0 [&>[data-slot=label]]:min-h-7 [&>[data-slot=reference-picker-field]>[data-slot=label]]:min-h-7',
         className,
         invalid &&
           '[&_[data-slot=taxonomy-trigger]]:border-destructive [&_[data-slot=reference-picker-field]>.border]:border-destructive [&_[data-slot=input]]:border-destructive [&_[data-slot=select-trigger]]:border-destructive [&_[role=combobox]]:border-destructive',

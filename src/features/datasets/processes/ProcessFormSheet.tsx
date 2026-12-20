@@ -428,12 +428,11 @@ export function ProcessFormSheet({
         <div className='space-y-4'>
           <FormSectionCard
             title={intl.formatMessage({
-              id: 'pages.detail.basic',
-              defaultMessage: 'Basic information',
+              id: 'pages.detail.processName',
+              defaultMessage: 'Process name',
             })}
           >
             <FormGrid>
-              {' '}
               <ValidationField name='baseName' className={FIELD_SPAN.full}>
                 {renderMultiLang(
                   intl.formatMessage({
@@ -445,7 +444,56 @@ export function ProcessFormSheet({
                   { required: true },
                 )}
               </ValidationField>
-              <ValidationField name='classification' className={`${FIELD_SPAN.full} space-y-1.5`}>
+              <ValidationField name='treatmentStandardsRoutes' className={FIELD_SPAN.md}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.treatmentStandardsRoutes',
+                    defaultMessage: 'Treatment, standards, routes',
+                  }),
+                  dataInfo.name?.treatmentStandardsRoutes,
+                  ['processInformation', 'dataSetInformation', 'name', 'treatmentStandardsRoutes'],
+                  { required: true },
+                )}
+              </ValidationField>
+              <ValidationField name='mixAndLocationTypes' className={FIELD_SPAN.md}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.mixAndLocationTypes',
+                    defaultMessage: 'Mix and location types',
+                  }),
+                  dataInfo.name?.mixAndLocationTypes,
+                  ['processInformation', 'dataSetInformation', 'name', 'mixAndLocationTypes'],
+                  { required: true },
+                )}
+              </ValidationField>
+              <ValidationField name='functionalUnitFlowProperties' className={FIELD_SPAN.full}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.functionalUnitFlowProperties',
+                    defaultMessage: 'Quantitative product or process properties',
+                  }),
+                  dataInfo.name?.functionalUnitFlowProperties,
+                  [
+                    'processInformation',
+                    'dataSetInformation',
+                    'name',
+                    'functionalUnitFlowProperties',
+                  ],
+                )}
+              </ValidationField>
+            </FormGrid>
+          </FormSectionCard>
+          <FormSectionCard
+            title={intl.formatMessage({
+              id: 'pages.detail.classificationIdentity',
+              defaultMessage: 'Classification and identifiers',
+            })}
+          >
+            <FormGrid>
+              <ValidationField
+                name='classification'
+                className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}
+              >
                 <Label>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.classification',
@@ -491,7 +539,7 @@ export function ProcessFormSheet({
               <ValidationField
                 name='synonyms'
                 data-testid='process-synonyms-card'
-                className={FIELD_SPAN.full}
+                className={FIELD_SPAN.wide}
               >
                 {renderMultiLang(
                   intl.formatMessage({
@@ -502,56 +550,9 @@ export function ProcessFormSheet({
                   ['processInformation', 'dataSetInformation', 'common:synonyms'],
                 )}
               </ValidationField>
-            </FormGrid>
-          </FormSectionCard>
-          <FormSectionCard
-            title={intl.formatMessage({
-              id: 'pages.detail.characteristics',
-              defaultMessage: 'Process characteristics',
-            })}
-          >
-            <FormGrid>
-              {' '}
-              <ValidationField name='treatmentStandardsRoutes' className={FIELD_SPAN.md}>
-                {renderMultiLang(
-                  intl.formatMessage({
-                    id: 'pages.process.view.processInformation.treatmentStandardsRoutes',
-                    defaultMessage: 'Treatment, standards, routes',
-                  }),
-                  dataInfo.name?.treatmentStandardsRoutes,
-                  ['processInformation', 'dataSetInformation', 'name', 'treatmentStandardsRoutes'],
-                  { required: true },
-                )}
-              </ValidationField>
-              <ValidationField name='mixAndLocationTypes' className={FIELD_SPAN.md}>
-                {renderMultiLang(
-                  intl.formatMessage({
-                    id: 'pages.process.view.processInformation.mixAndLocationTypes',
-                    defaultMessage: 'Mix and location types',
-                  }),
-                  dataInfo.name?.mixAndLocationTypes,
-                  ['processInformation', 'dataSetInformation', 'name', 'mixAndLocationTypes'],
-                  { required: true },
-                )}
-              </ValidationField>
-              <ValidationField name='functionalUnitFlowProperties' className={FIELD_SPAN.md}>
-                {renderMultiLang(
-                  intl.formatMessage({
-                    id: 'pages.process.view.processInformation.functionalUnitFlowProperties',
-                    defaultMessage: 'Quantitative product or process properties',
-                  }),
-                  dataInfo.name?.functionalUnitFlowProperties,
-                  [
-                    'processInformation',
-                    'dataSetInformation',
-                    'name',
-                    'functionalUnitFlowProperties',
-                  ],
-                )}
-              </ValidationField>
               <ValidationField
                 name='identifierOfSubDataSet'
-                className={`${FIELD_SPAN.md} space-y-1.5`}
+                className={`${FIELD_SPAN.third} flex flex-col gap-1.5`}
               >
                 <Label htmlFor='process-sub-id'>
                   {intl.formatMessage({
@@ -580,8 +581,10 @@ export function ProcessFormSheet({
             })}
           >
             <FormGrid>
-              {' '}
-              <ValidationField name='referenceYear' className={`${FIELD_SPAN.md} space-y-1.5`}>
+              <ValidationField
+                name='referenceYear'
+                className={`${FIELD_SPAN.year} flex flex-col gap-1.5`}
+              >
                 <Label htmlFor='process-ref-year'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.referenceYear',
@@ -600,7 +603,10 @@ export function ProcessFormSheet({
                   }
                 />
               </ValidationField>
-              <ValidationField name='dataSetValidUntil' className={`${FIELD_SPAN.md} space-y-1.5`}>
+              <ValidationField
+                name='dataSetValidUntil'
+                className={`${FIELD_SPAN.year} flex flex-col gap-1.5`}
+              >
                 <Label htmlFor='process-valid-until'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.dataSetValidUntil',
@@ -619,7 +625,10 @@ export function ProcessFormSheet({
                   }
                 />
               </ValidationField>
-              <ValidationField name='location' className={`${FIELD_SPAN.full} space-y-1.5`}>
+              <ValidationField
+                name='location'
+                className={`${FIELD_SPAN.location} flex flex-col gap-1.5`}
+              >
                 <Label htmlFor='process-location-select'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.location',
@@ -679,26 +688,22 @@ export function ProcessFormSheet({
                   { multiline: true },
                 )}
               </ValidationField>
-              <div className={FIELD_SPAN.full}>
-                {' '}
-                <ValidationField name='descriptionOfRestrictions'>
-                  {renderMultiLang(
-                    intl.formatMessage({
-                      id: 'pages.process.view.processInformation.descriptionOfRestrictions',
-                      defaultMessage: 'Geographical representativeness description',
-                    }),
-                    info.geography?.locationOfOperationSupplyOrProduction
-                      ?.descriptionOfRestrictions,
-                    [
-                      'processInformation',
-                      'geography',
-                      'locationOfOperationSupplyOrProduction',
-                      'descriptionOfRestrictions',
-                    ],
-                    { multiline: true },
-                  )}
-                </ValidationField>
-              </div>
+              <ValidationField name='descriptionOfRestrictions' className={FIELD_SPAN.full}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.descriptionOfRestrictions',
+                    defaultMessage: 'Geographical representativeness description',
+                  }),
+                  info.geography?.locationOfOperationSupplyOrProduction?.descriptionOfRestrictions,
+                  [
+                    'processInformation',
+                    'geography',
+                    'locationOfOperationSupplyOrProduction',
+                    'descriptionOfRestrictions',
+                  ],
+                  { multiline: true },
+                )}
+              </ValidationField>
             </FormGrid>
           </FormSectionCard>
           <FormSectionCard
@@ -708,69 +713,81 @@ export function ProcessFormSheet({
             })}
           >
             {' '}
-            <ValidationField name='generalComment' className={FIELD_SPAN.full}>
-              {renderMultiLang(
-                intl.formatMessage({
-                  id: 'pages.process.view.processInformation.generalComment',
-                  defaultMessage: 'General comment on data set',
-                }),
-                dataInfo['common:generalComment'],
-                ['processInformation', 'dataSetInformation', 'common:generalComment'],
-                { multiline: true, required: true },
-              )}
-            </ValidationField>
-            <ValidationField name='referenceToExternalDocumentation' className={FIELD_SPAN.full}>
-              {renderSourceRef(
-                intl.formatMessage({
-                  id: 'pages.process.view.processInformation.referenceToExternalDocumentation',
-                  defaultMessage: 'Data set LCA report, background info',
-                }),
-                ['processInformation', 'dataSetInformation', 'referenceToExternalDocumentation'],
-                dataInfo.referenceToExternalDocumentation,
-              )}
-            </ValidationField>
-            <ValidationField name='technologyDescriptionAndIncludedProcesses'>
-              {renderMultiLang(
-                intl.formatMessage({
-                  id: 'pages.process.view.processInformation.technologyDescriptionAndIncludedProcesses',
-                  defaultMessage: 'Technology description including background system',
-                }),
-                info.technology?.technologyDescriptionAndIncludedProcesses,
-                ['processInformation', 'technology', 'technologyDescriptionAndIncludedProcesses'],
-                { multiline: true, required: true },
-              )}
-            </ValidationField>
-            <ValidationField name='technologicalApplicability'>
-              {renderMultiLang(
-                intl.formatMessage({
-                  id: 'pages.process.view.processInformation.technologicalApplicability',
-                  defaultMessage: 'Technical purpose of product or process',
-                }),
-                info.technology?.technologicalApplicability,
-                ['processInformation', 'technology', 'technologicalApplicability'],
-                { multiline: true },
-              )}
-            </ValidationField>
-            <ValidationField name='referenceToTechnologyPictogramme'>
-              {renderSourceRef(
-                intl.formatMessage({
-                  id: 'pages.process.view.processInformation.referenceToTechnologyPictogramme',
-                  defaultMessage: 'Technology pictogram',
-                }),
-                ['processInformation', 'technology', 'referenceToTechnologyPictogramme'],
-                info.technology?.referenceToTechnologyPictogramme,
-              )}
-            </ValidationField>
-            <ValidationField name='referenceToTechnologyFlowDiagrammOrPicture'>
-              {renderSourceRef(
-                intl.formatMessage({
-                  id: 'pages.process.view.processInformation.referenceToTechnologyFlowDiagrammOrPicture',
-                  defaultMessage: 'Flow diagram(s) or picture(s)',
-                }),
-                ['processInformation', 'technology', 'referenceToTechnologyFlowDiagrammOrPicture'],
-                info.technology?.referenceToTechnologyFlowDiagrammOrPicture,
-              )}
-            </ValidationField>
+            <FormGrid>
+              <ValidationField name='generalComment' className={FIELD_SPAN.full}>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.generalComment',
+                    defaultMessage: 'General comment on data set',
+                  }),
+                  dataInfo['common:generalComment'],
+                  ['processInformation', 'dataSetInformation', 'common:generalComment'],
+                  { multiline: true, required: true },
+                )}
+              </ValidationField>
+              <ValidationField name='referenceToExternalDocumentation' className={FIELD_SPAN.full}>
+                {renderSourceRef(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.referenceToExternalDocumentation',
+                    defaultMessage: 'Data set LCA report, background info',
+                  }),
+                  ['processInformation', 'dataSetInformation', 'referenceToExternalDocumentation'],
+                  dataInfo.referenceToExternalDocumentation,
+                )}
+              </ValidationField>
+              <ValidationField
+                className={FIELD_SPAN.full}
+                name='technologyDescriptionAndIncludedProcesses'
+              >
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.technologyDescriptionAndIncludedProcesses',
+                    defaultMessage: 'Technology description including background system',
+                  }),
+                  info.technology?.technologyDescriptionAndIncludedProcesses,
+                  ['processInformation', 'technology', 'technologyDescriptionAndIncludedProcesses'],
+                  { multiline: true, required: true },
+                )}
+              </ValidationField>
+              <ValidationField className={FIELD_SPAN.full} name='technologicalApplicability'>
+                {renderMultiLang(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.technologicalApplicability',
+                    defaultMessage: 'Technical purpose of product or process',
+                  }),
+                  info.technology?.technologicalApplicability,
+                  ['processInformation', 'technology', 'technologicalApplicability'],
+                  { multiline: true },
+                )}
+              </ValidationField>
+              <ValidationField className={FIELD_SPAN.md} name='referenceToTechnologyPictogramme'>
+                {renderSourceRef(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.referenceToTechnologyPictogramme',
+                    defaultMessage: 'Technology pictogram',
+                  }),
+                  ['processInformation', 'technology', 'referenceToTechnologyPictogramme'],
+                  info.technology?.referenceToTechnologyPictogramme,
+                )}
+              </ValidationField>
+              <ValidationField
+                className={FIELD_SPAN.md}
+                name='referenceToTechnologyFlowDiagrammOrPicture'
+              >
+                {renderSourceRef(
+                  intl.formatMessage({
+                    id: 'pages.process.view.processInformation.referenceToTechnologyFlowDiagrammOrPicture',
+                    defaultMessage: 'Flow diagram(s) or picture(s)',
+                  }),
+                  [
+                    'processInformation',
+                    'technology',
+                    'referenceToTechnologyFlowDiagrammOrPicture',
+                  ],
+                  info.technology?.referenceToTechnologyFlowDiagrammOrPicture,
+                )}
+              </ValidationField>
+            </FormGrid>
           </FormSectionCard>
 
           <FormSectionCard
@@ -819,7 +836,7 @@ export function ProcessFormSheet({
               defaultMessage: 'LCI method and allocation',
             })}
           >
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-4 @xl/section:grid-cols-2'>
               <ValidationField name='typeOfDataSet'>
                 {renderSelect(
                   intl.formatMessage({
@@ -977,7 +994,7 @@ export function ProcessFormSheet({
                 }
               />
             </ValidationField>
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-4 @xl/section:grid-cols-2'>
               <ValidationField name='percentageSupplyOrProductionCovered' className='space-y-1.5'>
                 <Label htmlFor='process-supply-covered'>
                   {intl.formatMessage({
@@ -1268,7 +1285,7 @@ export function ProcessFormSheet({
               defaultMessage: 'Publication and ownership',
             })}
           >
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-4 @xl/section:grid-cols-2'>
               <ValidationField name='dataSetVersion' className='space-y-1.5'>
                 <Label htmlFor='process-version'>
                   {intl.formatMessage({
@@ -1312,7 +1329,7 @@ export function ProcessFormSheet({
               </ValidationField>
             </div>
 
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-4 @xl/section:grid-cols-2'>
               <ValidationField name='licenseType'>
                 {renderSelect(
                   intl.formatMessage({

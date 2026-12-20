@@ -1,16 +1,12 @@
 import type { ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import {
   AdminInfoViewSection,
   ReferenceViewValue,
 } from '@/features/datasets/shared/AdminAndComplianceSections';
-import {
-  DatasetViewShell,
-  FormSectionCard,
-  ViewFieldGrid,
-} from '@/features/datasets/shared/DatasetFormShell';
+import { DatasetViewShell, ViewFieldGroups } from '@/features/datasets/shared/DatasetFormShell';
 import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
 import { getContactDetail } from '@/services/contacts/api';
 import { genContactFromData } from '@/services/contacts/util';
@@ -22,6 +18,7 @@ export interface ContactViewSheetProps {
 }
 
 export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetProps) {
+  const intl = useIntl();
   const [activeTab, setActiveTab] = useState('contactInformation');
   const [loading, setLoading] = useState(false);
   const [detail, setDetail] = useState<Record<string, any> | null>(null);
@@ -79,133 +76,155 @@ export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetPr
             />
           ),
           content: (
-            <FormSectionCard
-              title={
-                <FormattedMessage
-                  id='pages.contact.contactInformation'
-                  defaultMessage='Contact information'
-                />
-              }
-            >
-              <ViewFieldGrid
-                items={[
-                  {
-                    key: 'classification',
-                    label: (
-                      <FormattedMessage
-                        id='pages.contact.classification'
-                        defaultMessage='Classification'
-                      />
-                    ),
-                    value: formatClassificationValues(classValues),
-                  },
-                  {
-                    key: 'shortName',
-                    label: (
-                      <FormattedMessage
-                        id='pages.contact.shortName'
-                        defaultMessage='Short name for contact'
-                      />
-                    ),
-                    translation: { value: dataInfo['common:shortName'] },
-                    alwaysShow: true,
-                    span: 'full',
-                  },
-                  {
-                    key: 'name',
-                    label: (
-                      <FormattedMessage id='pages.contact.name' defaultMessage='Name of contact' />
-                    ),
-                    translation: { value: dataInfo['common:name'] },
-                    alwaysShow: true,
-                    span: 'full',
-                  },
-                  {
-                    key: 'telephone',
-                    label: (
-                      <FormattedMessage id='pages.contact.telephone' defaultMessage='Telephone' />
-                    ),
-                    value: dataInfo.telephone || '-',
-                  },
-                  {
-                    key: 'telefax',
-                    label: <FormattedMessage id='pages.contact.telefax' defaultMessage='Telefax' />,
-                    value: dataInfo.telefax || '-',
-                  },
-                  {
-                    key: 'email',
-                    label: <FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />,
-                    value: dataInfo.email || '-',
-                  },
-                  {
-                    key: 'www',
-                    label: (
-                      <FormattedMessage
-                        id='pages.contact.WWWAddress'
-                        defaultMessage='WWW-Address'
-                      />
-                    ),
-                    value: dataInfo.WWWAddress || '-',
-                    span: 'md',
-                  },
-                  {
-                    key: 'address',
-                    label: (
-                      <FormattedMessage
-                        id='pages.contact.contactAddress'
-                        defaultMessage='Contact address'
-                      />
-                    ),
-                    translation: { value: dataInfo.contactAddress },
-                    span: 'full',
-                  },
-                  {
-                    key: 'centralContactPoint',
-                    label: (
-                      <FormattedMessage
-                        id='pages.contact.centralContactPoint'
-                        defaultMessage='Central contact point'
-                      />
-                    ),
-                    translation: { value: dataInfo.centralContactPoint },
-                    span: 'full',
-                  },
-                  {
-                    key: 'comment',
-                    label: (
-                      <FormattedMessage
-                        id='pages.contact.contactDescriptionOrComment'
-                        defaultMessage='Contact description or comment'
-                      />
-                    ),
-                    translation: { value: dataInfo.contactDescriptionOrComment },
-                    span: 'full',
-                  },
-                  {
-                    key: 'refContact',
-                    label: (
-                      <FormattedMessage
-                        id='pages.contact.referenceToContact'
-                        defaultMessage='Belongs to:'
-                      />
-                    ),
-                    value: <ReferenceViewValue value={dataInfo.referenceToContact} />,
-                    isEmpty: !dataInfo.referenceToContact?.['@refObjectId'],
-                  },
-                  {
-                    key: 'refLogo',
-                    label: (
-                      <FormattedMessage
-                        id='pages.contact.referenceToLogo'
-                        defaultMessage='Logo of organisation or source'
-                      />
-                    ),
-                    value: <ReferenceViewValue value={dataInfo.referenceToLogo} />,
-                    isEmpty: !dataInfo.referenceToLogo?.['@refObjectId'],
-                  },
-                ]}
-              />
-            </FormSectionCard>
+            <ViewFieldGroups
+              groups={[
+                {
+                  title: intl.formatMessage({
+                    id: 'pages.detail.basic',
+                    defaultMessage: 'Basic information',
+                  }),
+                  items: [
+                    {
+                      key: 'shortName',
+                      label: (
+                        <FormattedMessage
+                          id='pages.contact.shortName'
+                          defaultMessage='Short name for contact'
+                        />
+                      ),
+                      translation: { value: dataInfo['common:shortName'] },
+                      alwaysShow: true,
+                      span: 'third',
+                    },
+                    {
+                      key: 'name',
+                      label: (
+                        <FormattedMessage
+                          id='pages.contact.name'
+                          defaultMessage='Name of contact'
+                        />
+                      ),
+                      translation: { value: dataInfo['common:name'] },
+                      alwaysShow: true,
+                      span: 'wide',
+                    },
+                    {
+                      key: 'classification',
+                      label: (
+                        <FormattedMessage
+                          id='pages.contact.classification'
+                          defaultMessage='Classification'
+                        />
+                      ),
+                      value: formatClassificationValues(classValues),
+                      span: 'full',
+                    },
+                  ],
+                },
+                {
+                  title: intl.formatMessage({
+                    id: 'pages.detail.contactMethods',
+                    defaultMessage: 'Contact details',
+                  }),
+                  items: [
+                    {
+                      key: 'email',
+                      label: <FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />,
+                      value: dataInfo.email || '-',
+                    },
+                    {
+                      key: 'centralContactPoint',
+                      label: (
+                        <FormattedMessage
+                          id='pages.contact.centralContactPoint'
+                          defaultMessage='Central contact point'
+                        />
+                      ),
+                      translation: { value: dataInfo.centralContactPoint },
+                    },
+                    {
+                      key: 'telephone',
+                      label: (
+                        <FormattedMessage id='pages.contact.telephone' defaultMessage='Telephone' />
+                      ),
+                      value: dataInfo.telephone || '-',
+                      span: 'xs',
+                    },
+                    {
+                      key: 'telefax',
+                      label: (
+                        <FormattedMessage id='pages.contact.telefax' defaultMessage='Telefax' />
+                      ),
+                      value: dataInfo.telefax || '-',
+                      span: 'xs',
+                    },
+                    {
+                      key: 'www',
+                      label: (
+                        <FormattedMessage
+                          id='pages.contact.WWWAddress'
+                          defaultMessage='WWW-Address'
+                        />
+                      ),
+                      value: dataInfo.WWWAddress || '-',
+                      span: 'sm',
+                    },
+                    {
+                      key: 'address',
+                      label: (
+                        <FormattedMessage
+                          id='pages.contact.contactAddress'
+                          defaultMessage='Contact address'
+                        />
+                      ),
+                      translation: { value: dataInfo.contactAddress },
+                      span: 'full',
+                    },
+                  ],
+                },
+                {
+                  title: intl.formatMessage({
+                    id: 'pages.detail.additional',
+                    defaultMessage: 'Additional information',
+                  }),
+                  items: [
+                    {
+                      key: 'comment',
+                      label: (
+                        <FormattedMessage
+                          id='pages.contact.contactDescriptionOrComment'
+                          defaultMessage='Contact description or comment'
+                        />
+                      ),
+                      translation: { value: dataInfo.contactDescriptionOrComment },
+                      span: 'full',
+                    },
+                    {
+                      key: 'refContact',
+                      label: (
+                        <FormattedMessage
+                          id='pages.contact.referenceToContact'
+                          defaultMessage='Belongs to:'
+                        />
+                      ),
+                      value: <ReferenceViewValue value={dataInfo.referenceToContact} />,
+                      isEmpty: !dataInfo.referenceToContact?.['@refObjectId'],
+                    },
+                    {
+                      key: 'refLogo',
+                      label: (
+                        <FormattedMessage
+                          id='pages.contact.referenceToLogo'
+                          defaultMessage='Logo of organisation or source'
+                        />
+                      ),
+                      value: <ReferenceViewValue value={dataInfo.referenceToLogo} />,
+                      isEmpty: !dataInfo.referenceToLogo?.['@refObjectId'],
+                    },
+                  ],
+                },
+              ]}
+            />
           ),
         },
         {

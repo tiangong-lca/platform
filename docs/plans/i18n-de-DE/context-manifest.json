@@ -5,12 +5,12 @@
     "repository": "tiangong-lca/platform",
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "sourceManifestPath": "docs/plans/i18n-de-DE/manifest.json",
-    "sourceManifestDigest": "ff4a42dab87e7a4eb4121c4351e51cca4efc2eb893d491842177bc19b4e1f920",
-    "auditedInputDigest": "d678c8215cd12217c15e421b6989349bf5f9764e6101da635eac0204948a14be"
+    "sourceManifestDigest": "a6ddaf86452ea20d861d7a5922836d87a25452cb6ea35fff7e4e26fdd477afbf",
+    "auditedInputDigest": "e711fe30bc3877dac9c90eda61065d38cdd16624d7537c23d959dee2b39144e7"
   },
   "inventory": {
-    "sourceMessageCount": 3841,
-    "localeMessageCount": 3841,
+    "sourceMessageCount": 3848,
+    "localeMessageCount": 3848,
     "leafModuleCount": 31,
     "dynamicFamilyCount": 28,
     "dynamicCallsiteCount": 59,
@@ -44,20 +44,20 @@
       "preserved tokens and layout/RTL/dark risks",
       "candidate/rationale/risk/validation"
     ],
-    "messageCount": 3841,
-    "completeCount": 3841,
+    "messageCount": 3848,
+    "completeCount": 3848,
     "blockedCount": 0,
-    "dossierDigest": "0e5167f366dd7e1c1ab3a636ce3bf0e03a16cbfd116a2075ceaad565c6f5f53d",
-    "catalogDigest": "d842ffd36238f150aa1a4a885c3c9e5e54162a5e738af9d795f7c36c4ce80d20",
+    "dossierDigest": "5166d45059746839925b7d3cc617fd2cc3653a4677b8fb24c85d7a2d4188d421",
+    "catalogDigest": "538154d3434e107d3f2585244c7d200a6a74e2ac2d57002c5ce2c2ea1f27ca78",
     "moduleCount": 32,
     "moduleDigest": "3b4f2df2201d552cc6e09b75bcebf64a30ac3511d401d79c50d4eb6e806195d3",
     "roleCounts": {
-      "error-or-validation": 440,
+      "error-or-validation": 441,
       "explanatory-copy": 132,
       "field-guidance": 70,
-      "label-or-body-copy": 996,
+      "label-or-body-copy": 1001,
       "navigation-or-tab": 265,
-      "reserved-catalog-copy": 939,
+      "reserved-catalog-copy": 940,
       "status-or-empty-state": 140,
       "success-notification": 202,
       "title-or-heading": 267,
@@ -65,15 +65,15 @@
     },
     "stateCounts": {
       "destructive-or-rejecting-action": 69,
-      "failure-or-invalid-input": 440,
+      "failure-or-invalid-input": 441,
       "interactive-ready": 632,
-      "retained-not-currently-reachable": 1199,
+      "retained-not-currently-reachable": 1200,
       "successful-completion": 202,
-      "visible": 1299
+      "visible": 1304
     },
-    "riskCounts": { "high": 1821, "low": 1553, "medium": 467 },
-    "highRiskMessageCount": 1821,
-    "highRiskMessageDigest": "213f396afda446c16ef79ff9dc208b55ec72c4a32821bfd210fe1fc197212683"
+    "riskCounts": { "high": 1822, "low": 1559, "medium": 467 },
+    "highRiskMessageCount": 1822,
+    "highRiskMessageDigest": "2819bf6f1dab76b415e1ac1f4692d1c684e91c1bd40c40d9a93bf0474b1d9979"
   },
   "typedContentDossiers": {
     "sourcePath": "src/components/ImportTidasPackage/reportContent.ts",
@@ -94,7 +94,7 @@
   },
   "usageIndex": {
     "source": "docs/plans/i18n-de-DE/manifest.json messages[*].references/moduleOwnership/dynamicFamilies",
-    "literalReferenceCount": 2557,
+    "literalReferenceCount": 2570,
     "dynamicCallsiteCount": 59,
     "glossaryRuleScope": "full target catalog at the automated quality gate",
     "onDemandCommand": "pnpm i18n:context:dossier --locale de-DE --message <MESSAGE_ID>"
@@ -144,7 +144,7 @@
         "focusedVariantCount": 0
       },
       "sourceFileCount": 38,
-      "sourceEvidenceDigest": "bc7532c4c9470362f5cf0de8b3c01b55731349446f08d0d2df90ee9b1ff4f968",
+      "sourceEvidenceDigest": "2806689331a87e07026fbb294e9f6b44474d1f8a2aec0b159274c1275f473fff",
       "rowEvidence": [
         {
           "executableAssertionId": "rv.root.redirect-to-welcome",
@@ -256,7 +256,7 @@
           "route": "/user/login",
           "viewState": "login-and-register",
           "requiredEvidenceScope": "internal-localization",
-          "sourceDigest": "b00ce189b8ba4c1c94c6fd6e080d6dcc00d9629958af1551a5f580ed641ad633",
+          "sourceDigest": "7f13e5a6cdc0732687826e4c62b4674fee94c32e21cc71a9cc7dd3816ae1477f",
           "focusedTestDigest": "098e7371ec1a06234e3f79c525f50eff5f24dc66224f4c6a40314c24636f6649",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "5598e3ac5fb06b788671b7f7e67b5643b4f0057c5c9deef1fe99da6152ed7fc7",
@@ -1328,7 +1328,7 @@
           "unownedVisibleLiteralCount": 0
         }
       ],
-      "rowEvidenceDigest": "2959cfc70c6018e6e87b8c6507b03075cac18f786de0615693410b58befc6bde",
+      "rowEvidenceDigest": "35b64d6fbea4411f2929c0aa7b24184989c24e90f73593fd9320cdcc90a167e2",
       "blockedDerivedStateCount": 0,
       "unownedVisibleLiteralCount": 0
     }
@@ -1352,5 +1352,5 @@
     "docs/plans/i18n-de-DE/style-guide.md": "b139bb9cc48a23f9b9f69efc44611daba4684c3495aa5cf4fb0ac57e3ab3994f"
   },
   "blockedContext": [],
-  "contextDigest": "e28636d4669674705032a31a4201f903607f1b128c2601387b35bda68000a860"
+  "contextDigest": "ddecd0af8b04e2aaf71c364ddc0c8ece02637a0b653882997174779153fbc5e7"
 }

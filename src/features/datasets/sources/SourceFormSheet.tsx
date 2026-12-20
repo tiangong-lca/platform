@@ -161,213 +161,216 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
           ),
           hasError: ctrl.errorTabs.includes('sourceInformation'),
           content: (
-            <FormSectionCard
-              title={
-                <FormattedMessage
-                  id='pages.source.edit.sourceInformation'
-                  defaultMessage='Source information'
-                />
-              }
-            >
-              <FormGrid>
-                <ValidationField name='shortName' className={FIELD_SPAN.full}>
-                  <MultiLangField
-                    required
-                    idPrefix='source-short-name'
-                    label={intl.formatMessage({
-                      id: 'pages.source.edit.sourceInformation.shortName',
-                      defaultMessage: 'Short name of source',
-                    })}
-                    value={dataInfo['common:shortName']}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['sourceInformation', 'dataSetInformation', 'common:shortName'],
-                        next,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField
-                  name='classification'
-                  className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
-                >
-                  <Label>
-                    <FormattedMessage
-                      id='pages.source.edit.sourceInformation.classification'
-                      defaultMessage='Classification'
-                    />
-                  </Label>
-                  <TaxonomyCascader
-                    options={taxonomyOptions}
-                    value={classSelection}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        [
-                          'sourceInformation',
-                          'dataSetInformation',
-                          'classificationInformation',
-                          'common:classification',
-                          'common:class',
-                        ],
-                        taxonomySelectionToFormClass(next),
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField
-                  name='publicationType'
-                  className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
-                >
-                  <Label htmlFor='source-pub-type'>
-                    <FormattedMessage
-                      id='pages.source.edit.sourceInformation.publicationType'
-                      defaultMessage='Publication type'
-                    />
-                  </Label>
-                  <Select
-                    value={dataInfo.publicationType ?? ''}
-                    onValueChange={(next) =>
-                      ctrl.updateField(
-                        ['sourceInformation', 'dataSetInformation', 'publicationType'],
-                        next,
-                      )
-                    }
-                  >
-                    <SelectTrigger
-                      id='source-pub-type'
-                      aria-label={intl.formatMessage({
-                        id: 'pages.source.edit.sourceInformation.publicationType',
-                        defaultMessage: 'Publication type',
+            <div className='space-y-4'>
+              <FormSectionCard
+                title={
+                  <FormattedMessage id='pages.detail.basic' defaultMessage='Basic information' />
+                }
+              >
+                <FormGrid>
+                  <ValidationField name='shortName' className={FIELD_SPAN.full}>
+                    <MultiLangField
+                      required
+                      idPrefix='source-short-name'
+                      label={intl.formatMessage({
+                        id: 'pages.source.edit.sourceInformation.shortName',
+                        defaultMessage: 'Short name of source',
                       })}
+                      value={dataInfo['common:shortName']}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['sourceInformation', 'dataSetInformation', 'common:shortName'],
+                          next,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField
+                    name='classification'
+                    className={`${FIELD_SPAN.wide} flex flex-col gap-1.5`}
+                  >
+                    <Label>
+                      <FormattedMessage
+                        id='pages.source.edit.sourceInformation.classification'
+                        defaultMessage='Classification'
+                      />
+                    </Label>
+                    <TaxonomyCascader
+                      options={taxonomyOptions}
+                      value={classSelection}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          [
+                            'sourceInformation',
+                            'dataSetInformation',
+                            'classificationInformation',
+                            'common:classification',
+                            'common:class',
+                          ],
+                          taxonomySelectionToFormClass(next),
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField
+                    name='publicationType'
+                    className={`${FIELD_SPAN.third} flex flex-col gap-1.5`}
+                  >
+                    <Label htmlFor='source-pub-type'>
+                      <FormattedMessage
+                        id='pages.source.edit.sourceInformation.publicationType'
+                        defaultMessage='Publication type'
+                      />
+                    </Label>
+                    <Select
+                      value={dataInfo.publicationType ?? ''}
+                      onValueChange={(next) =>
+                        ctrl.updateField(
+                          ['sourceInformation', 'dataSetInformation', 'publicationType'],
+                          next,
+                        )
+                      }
                     >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {PUBLICATION_TYPE_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </ValidationField>
-
-                <ValidationField
-                  name='sourceCitation'
-                  className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}
-                >
-                  <Label htmlFor='source-citation'>
-                    <FormattedMessage
-                      id='pages.source.edit.sourceInformation.sourceCitation'
-                      defaultMessage='Source citation'
+                      <SelectTrigger
+                        id='source-pub-type'
+                        aria-label={intl.formatMessage({
+                          id: 'pages.source.edit.sourceInformation.publicationType',
+                          defaultMessage: 'Publication type',
+                        })}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {PUBLICATION_TYPE_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </ValidationField>
+                  <ValidationField
+                    name='sourceCitation'
+                    className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}
+                  >
+                    <Label htmlFor='source-citation'>
+                      <FormattedMessage
+                        id='pages.source.edit.sourceInformation.sourceCitation'
+                        defaultMessage='Source citation'
+                      />
+                    </Label>
+                    <Textarea
+                      id='source-citation'
+                      value={dataInfo.sourceCitation ?? ''}
+                      onChange={(event) =>
+                        ctrl.updateField(
+                          ['sourceInformation', 'dataSetInformation', 'sourceCitation'],
+                          event.target.value,
+                        )
+                      }
                     />
-                  </Label>
-                  <Textarea
-                    id='source-citation'
-                    value={dataInfo.sourceCitation ?? ''}
-                    onChange={(event) =>
-                      ctrl.updateField(
-                        ['sourceInformation', 'dataSetInformation', 'sourceCitation'],
-                        event.target.value,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField name='sourceDescriptionOrComment' className={FIELD_SPAN.full}>
-                  <MultiLangField
-                    multiline
-                    idPrefix='source-comment'
-                    label={intl.formatMessage({
-                      id: 'pages.source.edit.sourceInformation.sourceDescriptionOrComment',
-                      defaultMessage: 'Source description or comment',
-                    })}
-                    value={dataInfo.sourceDescriptionOrComment}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['sourceInformation', 'dataSetInformation', 'sourceDescriptionOrComment'],
-                        next,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField
-                  name='referenceToDigitalFile'
-                  className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}
-                >
-                  <Label>
-                    <FormattedMessage
-                      id='pages.source.edit.sourceInformation.referenceToDigitalFile'
-                      defaultMessage='Link to digital file'
+                  </ValidationField>
+                  <ValidationField name='sourceDescriptionOrComment' className={FIELD_SPAN.full}>
+                    <MultiLangField
+                      multiline
+                      idPrefix='source-comment'
+                      label={intl.formatMessage({
+                        id: 'pages.source.edit.sourceInformation.sourceDescriptionOrComment',
+                        defaultMessage: 'Source description or comment',
+                      })}
+                      value={dataInfo.sourceDescriptionOrComment}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['sourceInformation', 'dataSetInformation', 'sourceDescriptionOrComment'],
+                          next,
+                        )
+                      }
                     />
-                  </Label>
-                  <FileAssetUploader
-                    value={digitalFiles}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['sourceInformation', 'dataSetInformation', 'referenceToDigitalFile'],
-                        next,
-                      )
-                    }
+                  </ValidationField>
+                </FormGrid>
+              </FormSectionCard>
+              <FormSectionCard
+                title={
+                  <FormattedMessage
+                    id='pages.detail.filesAndReferences'
+                    defaultMessage='Files and references'
                   />
-                </ValidationField>
-
-                <ValidationField name='referenceToContact' className={FIELD_SPAN.md}>
-                  <ReferencePickerField
-                    label={intl.formatMessage({
-                      id: 'pages.source.edit.sourceInformation.referenceToContact',
-                      defaultMessage: 'Belongs to:',
-                    })}
-                    value={dataInfo.referenceToContact}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['sourceInformation', 'dataSetInformation', 'referenceToContact'],
-                        next ?? {},
-                      )
-                    }
-                    onUpdateLatest={() =>
-                      ctrl.updateReferenceToLatest(
-                        'contacts',
-                        ['sourceInformation', 'dataSetInformation', 'referenceToContact'],
-                        dataInfo.referenceToContact,
-                      )
-                    }
-                    renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
-                      <ContactPickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
-                    )}
-                  />
-                </ValidationField>
-
-                <ValidationField name='referenceToLogo' className={FIELD_SPAN.md}>
-                  <ReferencePickerField
-                    label={intl.formatMessage({
-                      id: 'pages.source.edit.sourceInformation.referenceToLogo',
-                      defaultMessage: 'Logo of organisation or source',
-                    })}
-                    value={dataInfo.referenceToLogo}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['sourceInformation', 'dataSetInformation', 'referenceToLogo'],
-                        next ?? {},
-                      )
-                    }
-                    onUpdateLatest={() =>
-                      ctrl.updateReferenceToLatest(
-                        'sources',
-                        ['sourceInformation', 'dataSetInformation', 'referenceToLogo'],
-                        dataInfo.referenceToLogo,
-                      )
-                    }
-                    renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
-                      <SourcePickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
-                    )}
-                  />
-                </ValidationField>
-              </FormGrid>
-            </FormSectionCard>
+                }
+              >
+                <FormGrid>
+                  <ValidationField
+                    name='referenceToDigitalFile'
+                    className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}
+                  >
+                    <Label>
+                      <FormattedMessage
+                        id='pages.source.edit.sourceInformation.referenceToDigitalFile'
+                        defaultMessage='Link to digital file'
+                      />
+                    </Label>
+                    <FileAssetUploader
+                      value={digitalFiles}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['sourceInformation', 'dataSetInformation', 'referenceToDigitalFile'],
+                          next,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField name='referenceToContact' className={FIELD_SPAN.md}>
+                    <ReferencePickerField
+                      label={intl.formatMessage({
+                        id: 'pages.source.edit.sourceInformation.referenceToContact',
+                        defaultMessage: 'Belongs to:',
+                      })}
+                      value={dataInfo.referenceToContact}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['sourceInformation', 'dataSetInformation', 'referenceToContact'],
+                          next ?? {},
+                        )
+                      }
+                      onUpdateLatest={() =>
+                        ctrl.updateReferenceToLatest(
+                          'contacts',
+                          ['sourceInformation', 'dataSetInformation', 'referenceToContact'],
+                          dataInfo.referenceToContact,
+                        )
+                      }
+                      renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
+                        <ContactPickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
+                      )}
+                    />
+                  </ValidationField>
+                  <ValidationField name='referenceToLogo' className={FIELD_SPAN.md}>
+                    <ReferencePickerField
+                      label={intl.formatMessage({
+                        id: 'pages.source.edit.sourceInformation.referenceToLogo',
+                        defaultMessage: 'Logo of organisation or source',
+                      })}
+                      value={dataInfo.referenceToLogo}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['sourceInformation', 'dataSetInformation', 'referenceToLogo'],
+                          next ?? {},
+                        )
+                      }
+                      onUpdateLatest={() =>
+                        ctrl.updateReferenceToLatest(
+                          'sources',
+                          ['sourceInformation', 'dataSetInformation', 'referenceToLogo'],
+                          dataInfo.referenceToLogo,
+                        )
+                      }
+                      renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
+                        <SourcePickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
+                      )}
+                    />
+                  </ValidationField>
+                </FormGrid>
+              </FormSectionCard>
+            </div>
           ),
         },
         {

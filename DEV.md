@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 8501ded7d51b4456b7736b6232060f255ff07a4f
-lastReviewedNote: 'Platform #1637. Responsive dataset sections use the existing development and browser test commands.'
+lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
+lastReviewedNote: 'Platform #1637. Dataset form checks use the existing local and isolated preview commands.'
 ---
 
 # Development Bootstrap

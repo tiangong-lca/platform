@@ -31,7 +31,10 @@ import { ReferenceViewValue } from '../shared/AdminAndComplianceSections';
 import {
   DatasetFormShell,
   DatasetViewShell,
+  FIELD_SPAN,
+  FormGrid,
   FormSectionCard,
+  ViewFieldList,
   ViewFieldRow,
   type DatasetTabSpec,
 } from '../shared/DatasetFormShell';
@@ -181,158 +184,171 @@ export function ModelMetadataEditSheet({
               <FormattedMessage id='pages.lifeCycleModel.information.name' defaultMessage='Name' />
             }
           >
-            <ValidationField name='baseName'>
-              <MultiLangField
-                required
-                idPrefix='lcm-base-name'
-                label={intl.formatMessage({
-                  id: 'pages.lifeCycleModel.information.baseName',
-                  defaultMessage: 'Base name',
-                })}
-                value={toMultiLangEntries(nameObj.baseName)}
-                onChange={(next) =>
-                  updateField(
-                    ['lifeCycleModelInformation', 'dataSetInformation', 'name', 'baseName'],
-                    next,
-                  )
-                }
-              />
-            </ValidationField>
-            <ValidationField name='treatmentStandardsRoutes'>
-              <MultiLangField
-                required
-                idPrefix='lcm-treatment'
-                label={intl.formatMessage({
-                  id: 'pages.lifeCycleModel.information.treatmentStandardsRoutes',
-                  defaultMessage: 'Treatment, standards, routes',
-                })}
-                value={toMultiLangEntries(nameObj.treatmentStandardsRoutes)}
-                onChange={(next) =>
-                  updateField(
-                    [
-                      'lifeCycleModelInformation',
-                      'dataSetInformation',
-                      'name',
-                      'treatmentStandardsRoutes',
-                    ],
-                    next,
-                  )
-                }
-              />
-            </ValidationField>
-            <ValidationField name='mixAndLocationTypes'>
-              <MultiLangField
-                required
-                idPrefix='lcm-mix-location'
-                label={intl.formatMessage({
-                  id: 'pages.lifeCycleModel.information.mixAndLocationTypes',
-                  defaultMessage: 'Mix and location types',
-                })}
-                value={toMultiLangEntries(nameObj.mixAndLocationTypes)}
-                onChange={(next) =>
-                  updateField(
-                    [
-                      'lifeCycleModelInformation',
-                      'dataSetInformation',
-                      'name',
-                      'mixAndLocationTypes',
-                    ],
-                    next,
-                  )
-                }
-              />
-            </ValidationField>
-            <ValidationField name='functionalUnitFlowProperties'>
-              <MultiLangField
-                idPrefix='lcm-fu-props'
-                label={intl.formatMessage({
-                  id: 'pages.lifeCycleModel.information.functionalUnitFlowProperties',
-                  defaultMessage: 'Quantitative product or process properties',
-                })}
-                value={toMultiLangEntries(nameObj.functionalUnitFlowProperties)}
-                onChange={(next) =>
-                  updateField(
-                    [
-                      'lifeCycleModelInformation',
-                      'dataSetInformation',
-                      'name',
-                      'functionalUnitFlowProperties',
-                    ],
-                    next,
-                  )
-                }
-              />
-            </ValidationField>
+            <FormGrid>
+              <ValidationField className={FIELD_SPAN.full} name='baseName'>
+                <MultiLangField
+                  required
+                  idPrefix='lcm-base-name'
+                  label={intl.formatMessage({
+                    id: 'pages.lifeCycleModel.information.baseName',
+                    defaultMessage: 'Base name',
+                  })}
+                  value={toMultiLangEntries(nameObj.baseName)}
+                  onChange={(next) =>
+                    updateField(
+                      ['lifeCycleModelInformation', 'dataSetInformation', 'name', 'baseName'],
+                      next,
+                    )
+                  }
+                />
+              </ValidationField>
+              <ValidationField className={FIELD_SPAN.md} name='treatmentStandardsRoutes'>
+                <MultiLangField
+                  required
+                  idPrefix='lcm-treatment'
+                  label={intl.formatMessage({
+                    id: 'pages.lifeCycleModel.information.treatmentStandardsRoutes',
+                    defaultMessage: 'Treatment, standards, routes',
+                  })}
+                  value={toMultiLangEntries(nameObj.treatmentStandardsRoutes)}
+                  onChange={(next) =>
+                    updateField(
+                      [
+                        'lifeCycleModelInformation',
+                        'dataSetInformation',
+                        'name',
+                        'treatmentStandardsRoutes',
+                      ],
+                      next,
+                    )
+                  }
+                />
+              </ValidationField>
+              <ValidationField className={FIELD_SPAN.md} name='mixAndLocationTypes'>
+                <MultiLangField
+                  required
+                  idPrefix='lcm-mix-location'
+                  label={intl.formatMessage({
+                    id: 'pages.lifeCycleModel.information.mixAndLocationTypes',
+                    defaultMessage: 'Mix and location types',
+                  })}
+                  value={toMultiLangEntries(nameObj.mixAndLocationTypes)}
+                  onChange={(next) =>
+                    updateField(
+                      [
+                        'lifeCycleModelInformation',
+                        'dataSetInformation',
+                        'name',
+                        'mixAndLocationTypes',
+                      ],
+                      next,
+                    )
+                  }
+                />
+              </ValidationField>
+              <ValidationField className={FIELD_SPAN.full} name='functionalUnitFlowProperties'>
+                <MultiLangField
+                  idPrefix='lcm-fu-props'
+                  label={intl.formatMessage({
+                    id: 'pages.lifeCycleModel.information.functionalUnitFlowProperties',
+                    defaultMessage: 'Quantitative product or process properties',
+                  })}
+                  value={toMultiLangEntries(nameObj.functionalUnitFlowProperties)}
+                  onChange={(next) =>
+                    updateField(
+                      [
+                        'lifeCycleModelInformation',
+                        'dataSetInformation',
+                        'name',
+                        'functionalUnitFlowProperties',
+                      ],
+                      next,
+                    )
+                  }
+                />
+              </ValidationField>
+            </FormGrid>
           </FormSectionCard>
 
           <FormSectionCard
             title={
               <FormattedMessage
-                id='pages.table.title.classification'
-                defaultMessage='Classification'
+                id='pages.detail.classificationDocumentation'
+                defaultMessage='Classification and documentation'
               />
             }
           >
-            <ValidationField name='classification'>
-              <TaxonomyCascader
-                options={taxonomyOptions}
-                value={classSelection}
-                onChange={(next) =>
-                  updateField(
-                    [
-                      'lifeCycleModelInformation',
-                      'dataSetInformation',
-                      'classificationInformation',
-                      'common:classification',
-                      'common:class',
-                    ],
-                    taxonomySelectionToFormClass(next),
-                  )
-                }
-              />
-            </ValidationField>
-            <ValidationField name='generalComment'>
-              <MultiLangField
-                required
-                multiline
-                idPrefix='lcm-general-comment'
-                label={intl.formatMessage({
-                  id: 'pages.lifeCycleModel.information.generalComment',
-                  defaultMessage: 'General comment',
-                })}
-                value={toMultiLangEntries(dataInfo['common:generalComment'])}
-                onChange={(next) =>
-                  updateField(
-                    ['lifeCycleModelInformation', 'dataSetInformation', 'common:generalComment'],
-                    next,
-                  )
-                }
-              />
-            </ValidationField>
-            <ValidationField name='referenceToExternalDocumentation'>
-              {renderRefPicker(
-                'sources',
-                [
-                  'lifeCycleModelInformation',
-                  'dataSetInformation',
-                  'referenceToExternalDocumentation',
-                ],
-                intl.formatMessage({
-                  id: 'pages.lifeCycleModel.information.referenceToExternalDocumentation',
-                  defaultMessage: 'Data set report, background info',
-                }),
-              )}
-            </ValidationField>
-            <ValidationField name='referenceToDiagram'>
-              {renderRefPicker(
-                'sources',
-                ['lifeCycleModelInformation', 'technology', 'referenceToDiagram'],
-                intl.formatMessage({
-                  id: 'pages.lifeCycleModel.information.technology.referenceToDiagram',
-                  defaultMessage: 'Life cycle model diagram(s) or screenshot(s)',
-                }),
-              )}
-            </ValidationField>
+            <FormGrid>
+              <ValidationField
+                className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}
+                name='classification'
+              >
+                <Label>
+                  <FormattedMessage
+                    id='pages.table.title.classification'
+                    defaultMessage='Classification'
+                  />
+                </Label>
+                <TaxonomyCascader
+                  options={taxonomyOptions}
+                  value={classSelection}
+                  onChange={(next) =>
+                    updateField(
+                      [
+                        'lifeCycleModelInformation',
+                        'dataSetInformation',
+                        'classificationInformation',
+                        'common:classification',
+                        'common:class',
+                      ],
+                      taxonomySelectionToFormClass(next),
+                    )
+                  }
+                />
+              </ValidationField>
+              <ValidationField className={FIELD_SPAN.full} name='generalComment'>
+                <MultiLangField
+                  required
+                  multiline
+                  idPrefix='lcm-general-comment'
+                  label={intl.formatMessage({
+                    id: 'pages.lifeCycleModel.information.generalComment',
+                    defaultMessage: 'General comment',
+                  })}
+                  value={toMultiLangEntries(dataInfo['common:generalComment'])}
+                  onChange={(next) =>
+                    updateField(
+                      ['lifeCycleModelInformation', 'dataSetInformation', 'common:generalComment'],
+                      next,
+                    )
+                  }
+                />
+              </ValidationField>
+              <ValidationField className={FIELD_SPAN.md} name='referenceToExternalDocumentation'>
+                {renderRefPicker(
+                  'sources',
+                  [
+                    'lifeCycleModelInformation',
+                    'dataSetInformation',
+                    'referenceToExternalDocumentation',
+                  ],
+                  intl.formatMessage({
+                    id: 'pages.lifeCycleModel.information.referenceToExternalDocumentation',
+                    defaultMessage: 'Data set report, background info',
+                  }),
+                )}
+              </ValidationField>
+              <ValidationField className={FIELD_SPAN.md} name='referenceToDiagram'>
+                {renderRefPicker(
+                  'sources',
+                  ['lifeCycleModelInformation', 'technology', 'referenceToDiagram'],
+                  intl.formatMessage({
+                    id: 'pages.lifeCycleModel.information.technology.referenceToDiagram',
+                    defaultMessage: 'Life cycle model diagram(s) or screenshot(s)',
+                  }),
+                )}
+              </ValidationField>
+            </FormGrid>
           </FormSectionCard>
         </div>
       ),
@@ -516,7 +532,7 @@ export function ModelMetadataEditSheet({
               />
             }
           >
-            <div className='grid gap-3 sm:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-4 @xl/section:grid-cols-2'>
               <ValidationField name='dataSetVersion' className='space-y-1.5'>
                 <Label htmlFor='lcm-version'>
                   <FormattedMessage
@@ -569,7 +585,7 @@ export function ModelMetadataEditSheet({
                 true,
               )}
             </ValidationField>
-            <div className='grid gap-3 sm:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-4 @xl/section:grid-cols-2'>
               <ValidationField name='copyright' className='space-y-1.5'>
                 <Label>
                   <FormattedMessage
@@ -791,97 +807,115 @@ export function ModelMetadataViewSheet({
         />
       ),
       content: (
-        <FormSectionCard
-          title={
-            <FormattedMessage
-              id='pages.lifeCycleModel.view.lifeCycleModelInformation'
-              defaultMessage='Life cycle model information'
-            />
-          }
-        >
-          <dl>
-            <ViewFieldRow
-              label={
-                <FormattedMessage
-                  id='pages.lifeCycleModel.information.baseName'
-                  defaultMessage='Base name'
-                />
-              }
-              translation={{ value: nameObj.baseName }}
-            />
-            <ViewFieldRow
-              label={
-                <FormattedMessage
-                  id='pages.lifeCycleModel.information.treatmentStandardsRoutes'
-                  defaultMessage='Treatment, standards, routes'
-                />
-              }
-              translation={{ value: nameObj.treatmentStandardsRoutes }}
-            />
-            <ViewFieldRow
-              label={
-                <FormattedMessage
-                  id='pages.lifeCycleModel.information.mixAndLocationTypes'
-                  defaultMessage='Mix and location types'
-                />
-              }
-              translation={{ value: nameObj.mixAndLocationTypes }}
-            />
-            <ViewFieldRow
-              label={
-                <FormattedMessage
-                  id='pages.lifeCycleModel.information.functionalUnitFlowProperties'
-                  defaultMessage='Quantitative product or process properties'
-                />
-              }
-              translation={{ value: nameObj.functionalUnitFlowProperties }}
-            />
-            <ViewFieldRow
-              label={
-                <FormattedMessage
-                  id='pages.table.title.classification'
-                  defaultMessage='Classification'
-                />
-              }
-              value={classText}
-            />
-            <ViewFieldRow
-              label={
-                <FormattedMessage
-                  id='pages.lifeCycleModel.information.generalComment'
-                  defaultMessage='General comment'
-                />
-              }
-              translation={{ value: dataInfo['common:generalComment'] }}
-            />
-            <ViewFieldRow
-              label={
-                <FormattedMessage
-                  id='pages.lifeCycleModel.information.referenceToExternalDocumentation'
-                  defaultMessage='Data set report, background info'
-                />
-              }
-              value={
-                <ReferenceViewValue
-                  value={dataInfo.referenceToExternalDocumentation as TidasReferenceValue}
-                />
-              }
-            />
-            <ViewFieldRow
-              label={
-                <FormattedMessage
-                  id='pages.lifeCycleModel.information.technology.referenceToDiagram'
-                  defaultMessage='Life cycle model diagram(s) or screenshot(s)'
-                />
-              }
-              value={
-                <ReferenceViewValue
-                  value={info.technology?.referenceToDiagram as TidasReferenceValue}
-                />
-              }
-            />
-          </dl>
-        </FormSectionCard>
+        <div className='space-y-4'>
+          <FormSectionCard
+            title={
+              <FormattedMessage id='pages.lifeCycleModel.information.name' defaultMessage='Name' />
+            }
+          >
+            <ViewFieldList>
+              <ViewFieldRow
+                span='full'
+                label={
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.information.baseName'
+                    defaultMessage='Base name'
+                  />
+                }
+                translation={{ value: nameObj.baseName }}
+              />
+              <ViewFieldRow
+                span='md'
+                label={
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.information.treatmentStandardsRoutes'
+                    defaultMessage='Treatment, standards, routes'
+                  />
+                }
+                translation={{ value: nameObj.treatmentStandardsRoutes }}
+              />
+              <ViewFieldRow
+                span='md'
+                label={
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.information.mixAndLocationTypes'
+                    defaultMessage='Mix and location types'
+                  />
+                }
+                translation={{ value: nameObj.mixAndLocationTypes }}
+              />
+              <ViewFieldRow
+                span='full'
+                label={
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.information.functionalUnitFlowProperties'
+                    defaultMessage='Quantitative product or process properties'
+                  />
+                }
+                translation={{ value: nameObj.functionalUnitFlowProperties }}
+              />
+            </ViewFieldList>
+          </FormSectionCard>
+          <FormSectionCard
+            title={
+              <FormattedMessage
+                id='pages.detail.classificationDocumentation'
+                defaultMessage='Classification and documentation'
+              />
+            }
+          >
+            <ViewFieldList>
+              <ViewFieldRow
+                span='full'
+                label={
+                  <FormattedMessage
+                    id='pages.table.title.classification'
+                    defaultMessage='Classification'
+                  />
+                }
+                value={classText}
+              />
+              <ViewFieldRow
+                span='full'
+                label={
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.information.generalComment'
+                    defaultMessage='General comment'
+                  />
+                }
+                translation={{ value: dataInfo['common:generalComment'] }}
+              />
+              <ViewFieldRow
+                span='md'
+                label={
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.information.referenceToExternalDocumentation'
+                    defaultMessage='Data set report, background info'
+                  />
+                }
+                value={
+                  <ReferenceViewValue
+                    value={dataInfo.referenceToExternalDocumentation as TidasReferenceValue}
+                  />
+                }
+              />
+              <ViewFieldRow
+                span='md'
+                label={
+                  <FormattedMessage
+                    id='pages.lifeCycleModel.information.technology.referenceToDiagram'
+                    defaultMessage='Life cycle model diagram(s) or screenshot(s)'
+                  />
+                }
+                value={
+                  <ReferenceViewValue
+                    value={info.technology?.referenceToDiagram as TidasReferenceValue}
+                  />
+                }
+              />
+            </ViewFieldList>
+          </FormSectionCard>
+        </div>
       ),
     },
     {
@@ -901,8 +935,9 @@ export function ModelMetadataViewSheet({
             />
           }
         >
-          <dl>
+          <ViewFieldList>
             <ViewFieldRow
+              span='full'
               label={
                 <FormattedMessage
                   id='pages.lifeCycleModel.modellingAndValidation.useAdviceForDataSet'
@@ -911,7 +946,7 @@ export function ModelMetadataViewSheet({
               }
               translation={{ value: mod.dataSourcesTreatmentEtc?.useAdviceForDataSet }}
             />
-          </dl>
+          </ViewFieldList>
         </FormSectionCard>
       ),
     },
@@ -932,8 +967,9 @@ export function ModelMetadataViewSheet({
             />
           }
         >
-          <dl>
+          <ViewFieldList>
             <ViewFieldRow
+              span='full'
               label={
                 <FormattedMessage
                   id='pages.lifeCycleModel.administrativeInformation.referenceToCommissioner'
@@ -947,6 +983,7 @@ export function ModelMetadataViewSheet({
               }
             />
             <ViewFieldRow
+              span='full'
               label={
                 <FormattedMessage
                   id='pages.lifeCycleModel.administrativeInformation.project'
@@ -956,6 +993,7 @@ export function ModelMetadataViewSheet({
               translation={{ value: comm['common:project'] }}
             />
             <ViewFieldRow
+              span='full'
               label={
                 <FormattedMessage
                   id='pages.lifeCycleModel.administrativeInformation.intendedApplications'
@@ -965,6 +1003,7 @@ export function ModelMetadataViewSheet({
               translation={{ value: comm['common:intendedApplications'] }}
             />
             <ViewFieldRow
+              span='md'
               label={
                 <FormattedMessage
                   id='pages.lifeCycleModel.administrativeInformation.timeStamp'
@@ -974,6 +1013,7 @@ export function ModelMetadataViewSheet({
               value={String(entry['common:timeStamp'] ?? '-')}
             />
             <ViewFieldRow
+              span='md'
               label={
                 <FormattedMessage
                   id='pages.flow.view.administrativeInformation.dataSetVersion'
@@ -983,6 +1023,7 @@ export function ModelMetadataViewSheet({
               value={String(pub['common:dataSetVersion'] ?? version)}
             />
             <ViewFieldRow
+              span='md'
               label={
                 <FormattedMessage
                   id='pages.lifeCycleModel.administrativeInformation.copyright'
@@ -996,6 +1037,7 @@ export function ModelMetadataViewSheet({
               )}
             />
             <ViewFieldRow
+              span='md'
               label={
                 <FormattedMessage
                   id='pages.lifeCycleModel.administrativeInformation.licenseType'
@@ -1009,6 +1051,7 @@ export function ModelMetadataViewSheet({
               )}
             />
             <ViewFieldRow
+              span='full'
               label={
                 <FormattedMessage
                   id='pages.lifeCycleModel.administrativeInformation.accessRestrictions'
@@ -1017,7 +1060,7 @@ export function ModelMetadataViewSheet({
               }
               translation={{ value: pub['common:accessRestrictions'] }}
             />
-          </dl>
+          </ViewFieldList>
         </FormSectionCard>
       ),
     },

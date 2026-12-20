@@ -194,7 +194,7 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
               }
             >
               <FormGrid>
-                <ValidationField name='name' className={FIELD_SPAN.full}>
+                <ValidationField name='name' className={FIELD_SPAN.md}>
                   <MultiLangField
                     required
                     idPrefix='fp-name'
@@ -212,7 +212,7 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
                   />
                 </ValidationField>
 
-                <ValidationField name='synonyms' className={FIELD_SPAN.full}>
+                <ValidationField name='synonyms' className={FIELD_SPAN.md}>
                   <MultiLangField
                     idPrefix='fp-synonyms'
                     label={intl.formatMessage({

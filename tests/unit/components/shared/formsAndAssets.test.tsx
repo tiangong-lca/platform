@@ -42,6 +42,48 @@ function wrap(ui: React.ReactElement) {
 }
 
 describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDialog, and FileAssetUploader', () => {
+  it('distinguishes an optional translation from a missing required language without writing data', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const context = { tab: 'info', primary: 'de', compare: [], selections: new Map() };
+    const field = (english: string) => (
+      <AppIntlProvider initialLocale='en-US'>
+        <FormLanguageContext.Provider value={context}>
+          <MultiLangField
+            label='Name'
+            required
+            value={[
+              { '@xml:lang': 'en', '#text': english },
+              { '@xml:lang': 'fr', '#text': 'Acier' },
+            ]}
+            onChange={change}
+          />
+        </FormLanguageContext.Provider>
+      </AppIntlProvider>
+    );
+    const view = render(field('Steel'));
+    const input = screen.getByRole('textbox', { name: 'Name' });
+    expect(input).toHaveAttribute('lang', 'de');
+    expect(input).toHaveAttribute('aria-required', 'false');
+    expect(input).toHaveAccessibleDescription('Optional translation EN Steel');
+    view.rerender(field('  '));
+    expect(input).toHaveAccessibleDescription('EN required FR Acier');
+    await user.click(screen.getByRole('button', { name: 'EN required' }));
+    await waitFor(() => expect(screen.getByRole('textbox')).toHaveFocus());
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByRole('textbox')).toHaveAttribute('lang', 'en');
+    await user.click(screen.getByRole('button', { name: 'All languages' }));
+    expect(screen.getByRole('textbox', { name: 'Name (fr)' })).toHaveAttribute(
+      'aria-required',
+      'false',
+    );
+    expect(screen.getByRole('textbox', { name: 'Name (en)' })).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    expect(change).not.toHaveBeenCalled();
+  });
+
   it('keeps fallback text read-only and creates only the chosen translation on input', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

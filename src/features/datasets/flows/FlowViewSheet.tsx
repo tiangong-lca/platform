@@ -21,7 +21,7 @@ import {
 import {
   DatasetViewShell,
   FormSectionCard,
-  ViewFieldGrid,
+  ViewFieldGroups,
 } from '@/features/datasets/shared/DatasetFormShell';
 import {
   FLOW_TYPE_OPTIONS,
@@ -128,151 +128,181 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
             />
           ),
           content: (
-            <FormSectionCard
-              title={
-                <FormattedMessage
-                  id='pages.flow.view.flowInformation'
-                  defaultMessage='Flow information'
-                />
-              }
-            >
-              <ViewFieldGrid
-                items={[
-                  {
-                    key: 'flowType',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.modellingAndValidation.typeOfDataSet'
-                        defaultMessage='Type of flow'
-                      />
-                    ),
-                    value: formatLocalizedOption(FLOW_TYPE_OPTIONS, flowType, intl),
-                    alwaysShow: true,
-                  },
-                  {
-                    key: 'baseName',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.baseName'
-                        defaultMessage='Base name'
-                      />
-                    ),
-                    translation: { value: dataInfo.name?.baseName },
-                    alwaysShow: true,
-                    span: 'full',
-                  },
-                  {
-                    key: 'treatment',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.treatmentStandardsRoutes'
-                        defaultMessage='Treatment, standards, routes'
-                      />
-                    ),
-                    translation: { value: dataInfo.name?.treatmentStandardsRoutes },
-                    span: 'md',
-                  },
-                  {
-                    key: 'mix',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.mixAndLocationTypes'
-                        defaultMessage='Mix and location types'
-                      />
-                    ),
-                    translation: { value: dataInfo.name?.mixAndLocationTypes },
-                  },
-                  {
-                    key: 'classification',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.classification'
-                        defaultMessage='Classification'
-                      />
-                    ),
-                    value: formatClassificationValues(classValues),
-                    span: 'md',
-                  },
-                  {
-                    key: 'location',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.locationOfSupply'
-                        defaultMessage='Location of supply'
-                      />
-                    ),
-                    value: geography.locationOfSupply || '-',
-                  },
-                  {
-                    key: 'cas',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.CASNumber'
-                        defaultMessage='CAS Number'
-                      />
-                    ),
-                    value: dataInfo.CASNumber || '-',
-                  },
-                  {
-                    key: 'formula',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.sumFormula'
-                        defaultMessage='Sum formula'
-                      />
-                    ),
-                    value: dataInfo.sumFormula || '-',
-                  },
-                  {
-                    key: 'synonyms',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.synonyms'
-                        defaultMessage='Synonyms'
-                      />
-                    ),
-                    translation: { value: dataInfo['common:synonyms'] },
-                    span: 'full',
-                  },
-                  {
-                    key: 'comment',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.generalComment'
-                        defaultMessage='General comment on data set'
-                      />
-                    ),
-                    translation: { value: dataInfo['common:generalComment'] },
-                    span: 'full',
-                  },
-                  {
-                    key: 'applicability',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.technologicalApplicability'
-                        defaultMessage='Technical purpose of product or waste'
-                      />
-                    ),
-                    translation: { value: technology.technologicalApplicability },
-                    span: 'full',
-                  },
-                  {
-                    key: 'techSpec',
-                    label: (
-                      <FormattedMessage
-                        id='pages.flow.view.flowInformation.referenceToTechnicalSpecification'
-                        defaultMessage='Technical specification'
-                      />
-                    ),
-                    value: (
-                      <ReferenceViewValue value={technology.referenceToTechnicalSpecification} />
-                    ),
-                    isEmpty: !technology.referenceToTechnicalSpecification?.['@refObjectId'],
-                    span: 'full',
-                  },
-                ]}
-              />
-            </FormSectionCard>
+            <ViewFieldGroups
+              groups={[
+                {
+                  title: intl.formatMessage({
+                    id: 'pages.flow.view.flowInformation.name',
+                    defaultMessage: 'Name',
+                  }),
+                  items: [
+                    {
+                      key: 'baseName',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.baseName'
+                          defaultMessage='Base name'
+                        />
+                      ),
+                      translation: { value: dataInfo.name?.baseName },
+                      alwaysShow: true,
+                      span: 'full',
+                    },
+                    {
+                      key: 'treatment',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.treatmentStandardsRoutes'
+                          defaultMessage='Treatment, standards, routes'
+                        />
+                      ),
+                      translation: { value: dataInfo.name?.treatmentStandardsRoutes },
+                    },
+                    {
+                      key: 'mix',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.mixAndLocationTypes'
+                          defaultMessage='Mix and location types'
+                        />
+                      ),
+                      translation: { value: dataInfo.name?.mixAndLocationTypes },
+                    },
+                    {
+                      key: 'flowProperties',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.flowProperties'
+                          defaultMessage='Quantitative flow properties'
+                        />
+                      ),
+                      translation: { value: dataInfo.name?.flowProperties },
+                      span: 'full',
+                    },
+                  ],
+                },
+                {
+                  title: intl.formatMessage({
+                    id: 'pages.flow.view.flowInformation.classificationInformation',
+                    defaultMessage: 'Category and classification information',
+                  }),
+                  items: [
+                    {
+                      key: 'classification',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.classification'
+                          defaultMessage='Classification'
+                        />
+                      ),
+                      value: formatClassificationValues(classValues),
+                      span: 'full',
+                    },
+                    {
+                      key: 'flowType',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.modellingAndValidation.typeOfDataSet'
+                          defaultMessage='Type of flow'
+                        />
+                      ),
+                      value: formatLocalizedOption(FLOW_TYPE_OPTIONS, flowType, intl),
+                      alwaysShow: true,
+                      span: 'third',
+                    },
+                    {
+                      key: 'synonyms',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.synonyms'
+                          defaultMessage='Synonyms'
+                        />
+                      ),
+                      translation: { value: dataInfo['common:synonyms'] },
+                      span: 'wide',
+                    },
+                    {
+                      key: 'cas',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.CASNumber'
+                          defaultMessage='CAS Number'
+                        />
+                      ),
+                      value: dataInfo.CASNumber || '-',
+                      span: 'xs',
+                    },
+                    {
+                      key: 'formula',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.sumFormula'
+                          defaultMessage='Sum formula'
+                        />
+                      ),
+                      value: dataInfo.sumFormula || '-',
+                      span: 'xs',
+                    },
+                    {
+                      key: 'ecNumber',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.ECNumber'
+                          defaultMessage='EC Number'
+                        />
+                      ),
+                      value: dataInfo['common:other']?.['ecn:ECNumber'],
+                      span: 'sm',
+                    },
+                    {
+                      key: 'location',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.locationOfSupply'
+                          defaultMessage='Location of supply'
+                        />
+                      ),
+                      value: geography.locationOfSupply || '-',
+                    },
+                    {
+                      key: 'techSpec',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.referenceToTechnicalSpecification'
+                          defaultMessage='Technical specification'
+                        />
+                      ),
+                      value: (
+                        <ReferenceViewValue value={technology.referenceToTechnicalSpecification} />
+                      ),
+                      isEmpty: !technology.referenceToTechnicalSpecification?.['@refObjectId'],
+                    },
+                    {
+                      key: 'comment',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.generalComment'
+                          defaultMessage='General comment on data set'
+                        />
+                      ),
+                      translation: { value: dataInfo['common:generalComment'] },
+                      span: 'full',
+                    },
+                    {
+                      key: 'applicability',
+                      label: (
+                        <FormattedMessage
+                          id='pages.flow.view.flowInformation.technologicalApplicability'
+                          defaultMessage='Technical purpose of product or waste'
+                        />
+                      ),
+                      translation: { value: technology.technologicalApplicability },
+                      span: 'full',
+                    },
+                  ],
+                },
+              ]}
+            />
           ),
         },
         {

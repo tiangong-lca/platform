@@ -30,7 +30,12 @@ import {
   AdminInfoFormSection,
   ComplianceFormSection,
 } from '@/features/datasets/shared/AdminAndComplianceSections';
-import { DatasetFormShell, FormSectionCard } from '@/features/datasets/shared/DatasetFormShell';
+import {
+  DatasetFormShell,
+  FIELD_SPAN,
+  FormGrid,
+  FormSectionCard,
+} from '@/features/datasets/shared/DatasetFormShell';
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
 import {
   formClassToTaxonomySelection,
@@ -246,66 +251,69 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
                   />
                 }
               >
-                <ValidationField name='name'>
-                  <MultiLangField
-                    required
-                    idPrefix='unitgroup-name'
-                    label={intl.formatMessage({
-                      id: 'pages.unitgroup.name',
-                      defaultMessage: 'Name of unit group',
-                    })}
-                    value={dataInfo['common:name']}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['unitGroupInformation', 'dataSetInformation', 'common:name'],
-                        next,
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField name='classification' className='flex flex-col gap-1.5'>
-                  <Label>
-                    <FormattedMessage
-                      id='pages.unitgroup.classification'
-                      defaultMessage='Classification'
+                <FormGrid>
+                  <ValidationField className={FIELD_SPAN.md} name='name'>
+                    <MultiLangField
+                      required
+                      idPrefix='unitgroup-name'
+                      label={intl.formatMessage({
+                        id: 'pages.unitgroup.name',
+                        defaultMessage: 'Name of unit group',
+                      })}
+                      value={dataInfo['common:name']}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['unitGroupInformation', 'dataSetInformation', 'common:name'],
+                          next,
+                        )
+                      }
                     />
-                  </Label>
-                  <TaxonomyCascader
-                    options={taxonomyOptions}
-                    value={classSelection}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        [
-                          'unitGroupInformation',
-                          'dataSetInformation',
-                          'classificationInformation',
-                          'common:classification',
-                          'common:class',
-                        ],
-                        taxonomySelectionToFormClass(next),
-                      )
-                    }
-                  />
-                </ValidationField>
-
-                <ValidationField name='generalComment'>
-                  <MultiLangField
-                    multiline
-                    idPrefix='unitgroup-comment'
-                    label={intl.formatMessage({
-                      id: 'pages.unitgroup.generalComment',
-                      defaultMessage: 'General comment',
-                    })}
-                    value={dataInfo['common:generalComment']}
-                    onChange={(next) =>
-                      ctrl.updateField(
-                        ['unitGroupInformation', 'dataSetInformation', 'common:generalComment'],
-                        next,
-                      )
-                    }
-                  />
-                </ValidationField>
+                  </ValidationField>
+                  <ValidationField
+                    name='classification'
+                    className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
+                  >
+                    <Label>
+                      <FormattedMessage
+                        id='pages.unitgroup.classification'
+                        defaultMessage='Classification'
+                      />
+                    </Label>
+                    <TaxonomyCascader
+                      options={taxonomyOptions}
+                      value={classSelection}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          [
+                            'unitGroupInformation',
+                            'dataSetInformation',
+                            'classificationInformation',
+                            'common:classification',
+                            'common:class',
+                          ],
+                          taxonomySelectionToFormClass(next),
+                        )
+                      }
+                    />
+                  </ValidationField>
+                  <ValidationField className={FIELD_SPAN.full} name='generalComment'>
+                    <MultiLangField
+                      multiline
+                      idPrefix='unitgroup-comment'
+                      label={intl.formatMessage({
+                        id: 'pages.unitgroup.generalComment',
+                        defaultMessage: 'General comment',
+                      })}
+                      value={dataInfo['common:generalComment']}
+                      onChange={(next) =>
+                        ctrl.updateField(
+                          ['unitGroupInformation', 'dataSetInformation', 'common:generalComment'],
+                          next,
+                        )
+                      }
+                    />
+                  </ValidationField>
+                </FormGrid>
               </FormSectionCard>
             ),
           },

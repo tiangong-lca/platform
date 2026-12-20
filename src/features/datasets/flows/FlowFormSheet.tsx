@@ -321,96 +321,83 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                     />
                   }
                 >
-                  <ValidationField name='baseName'>
-                    <MultiLangField
-                      required
-                      idPrefix='flow-base-name'
-                      label={intl.formatMessage({
-                        id: 'pages.flow.view.flowInformation.baseName',
-                        defaultMessage: 'Base name',
-                      })}
-                      value={dataInfo.name?.baseName}
-                      onChange={(next) =>
-                        ctrl.updateField(
-                          ['flowInformation', 'dataSetInformation', 'name', 'baseName'],
-                          next,
-                        )
-                      }
-                    />
-                  </ValidationField>
-
-                  <ValidationField name='treatmentStandardsRoutes'>
-                    <MultiLangField
-                      idPrefix='flow-treatment'
-                      label={intl.formatMessage({
-                        id: 'pages.flow.view.flowInformation.treatmentStandardsRoutes',
-                        defaultMessage: 'Treatment, standards, routes',
-                      })}
-                      value={dataInfo.name?.treatmentStandardsRoutes}
-                      onChange={(next) =>
-                        ctrl.updateField(
-                          [
-                            'flowInformation',
-                            'dataSetInformation',
-                            'name',
-                            'treatmentStandardsRoutes',
-                          ],
-                          next,
-                        )
-                      }
-                    />
-                  </ValidationField>
-
-                  <ValidationField name='mixAndLocationTypes'>
-                    <MultiLangField
-                      idPrefix='flow-mix'
-                      label={intl.formatMessage({
-                        id: 'pages.flow.view.flowInformation.mixAndLocationTypes',
-                        defaultMessage: 'Mix and location types',
-                      })}
-                      value={dataInfo.name?.mixAndLocationTypes}
-                      onChange={(next) =>
-                        ctrl.updateField(
-                          ['flowInformation', 'dataSetInformation', 'name', 'mixAndLocationTypes'],
-                          next,
-                        )
-                      }
-                    />
-                  </ValidationField>
-
-                  <ValidationField name='flowProperties'>
-                    <MultiLangField
-                      idPrefix='flow-quant-props'
-                      label={intl.formatMessage({
-                        id: 'pages.flow.view.flowInformation.flowProperties',
-                        defaultMessage: 'Quantitative flow properties',
-                      })}
-                      value={dataInfo.name?.flowProperties}
-                      onChange={(next) =>
-                        ctrl.updateField(
-                          ['flowInformation', 'dataSetInformation', 'name', 'flowProperties'],
-                          next,
-                        )
-                      }
-                    />
-                  </ValidationField>
-
-                  <ValidationField name='synonyms'>
-                    <MultiLangField
-                      idPrefix='flow-synonyms'
-                      label={intl.formatMessage({
-                        id: 'pages.flow.view.flowInformation.synonyms',
-                        defaultMessage: 'Synonyms',
-                      })}
-                      value={dataInfo['common:synonyms']}
-                      onChange={(next) =>
-                        ctrl.updateField(
-                          ['flowInformation', 'dataSetInformation', 'common:synonyms'],
-                          next,
-                        )
-                      }
-                    />
-                  </ValidationField>
+                  <FormGrid>
+                    <ValidationField className={FIELD_SPAN.full} name='baseName'>
+                      <MultiLangField
+                        required
+                        idPrefix='flow-base-name'
+                        label={intl.formatMessage({
+                          id: 'pages.flow.view.flowInformation.baseName',
+                          defaultMessage: 'Base name',
+                        })}
+                        value={dataInfo.name?.baseName}
+                        onChange={(next) =>
+                          ctrl.updateField(
+                            ['flowInformation', 'dataSetInformation', 'name', 'baseName'],
+                            next,
+                          )
+                        }
+                      />
+                    </ValidationField>
+                    <ValidationField className={FIELD_SPAN.md} name='treatmentStandardsRoutes'>
+                      <MultiLangField
+                        idPrefix='flow-treatment'
+                        label={intl.formatMessage({
+                          id: 'pages.flow.view.flowInformation.treatmentStandardsRoutes',
+                          defaultMessage: 'Treatment, standards, routes',
+                        })}
+                        value={dataInfo.name?.treatmentStandardsRoutes}
+                        onChange={(next) =>
+                          ctrl.updateField(
+                            [
+                              'flowInformation',
+                              'dataSetInformation',
+                              'name',
+                              'treatmentStandardsRoutes',
+                            ],
+                            next,
+                          )
+                        }
+                      />
+                    </ValidationField>
+                    <ValidationField className={FIELD_SPAN.md} name='mixAndLocationTypes'>
+                      <MultiLangField
+                        idPrefix='flow-mix'
+                        label={intl.formatMessage({
+                          id: 'pages.flow.view.flowInformation.mixAndLocationTypes',
+                          defaultMessage: 'Mix and location types',
+                        })}
+                        value={dataInfo.name?.mixAndLocationTypes}
+                        onChange={(next) =>
+                          ctrl.updateField(
+                            [
+                              'flowInformation',
+                              'dataSetInformation',
+                              'name',
+                              'mixAndLocationTypes',
+                            ],
+                            next,
+                          )
+                        }
+                      />
+                    </ValidationField>
+                    <ValidationField className={FIELD_SPAN.full} name='flowProperties'>
+                      <MultiLangField
+                        idPrefix='flow-quant-props'
+                        label={intl.formatMessage({
+                          id: 'pages.flow.view.flowInformation.flowProperties',
+                          defaultMessage: 'Quantitative flow properties',
+                        })}
+                        value={dataInfo.name?.flowProperties}
+                        onChange={(next) =>
+                          ctrl.updateField(
+                            ['flowInformation', 'dataSetInformation', 'name', 'flowProperties'],
+                            next,
+                          )
+                        }
+                      />
+                    </ValidationField>
+                  </FormGrid>
                 </FormSectionCard>
 
                 <FormSectionCard
@@ -423,39 +410,8 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                 >
                   <FormGrid>
                     <ValidationField
-                      name='typeOfDataSet'
-                      className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
-                    >
-                      <Label htmlFor='flow-type-select'>
-                        <FormattedMessage
-                          id='pages.flow.view.modellingAndValidation.typeOfDataSet'
-                          defaultMessage='Type of flow'
-                        />
-                        <span className='text-destructive ml-0.5'>*</span>
-                      </Label>
-                      <Select value={flowType} onValueChange={handleFlowTypeChange}>
-                        <SelectTrigger
-                          id='flow-type-select'
-                          aria-label={intl.formatMessage({
-                            id: 'pages.flow.view.modellingAndValidation.typeOfDataSet',
-                            defaultMessage: 'Type of flow',
-                          })}
-                        >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {FLOW_TYPE_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                              <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </ValidationField>
-
-                    <ValidationField
                       name='classification'
-                      className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
+                      className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}
                     >
                       <Label>
                         <FormattedMessage
@@ -488,10 +444,56 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                         }
                       />
                     </ValidationField>
+                    <ValidationField
+                      name='typeOfDataSet'
+                      className={`${FIELD_SPAN.third} flex flex-col gap-1.5`}
+                    >
+                      <Label htmlFor='flow-type-select'>
+                        <FormattedMessage
+                          id='pages.flow.view.modellingAndValidation.typeOfDataSet'
+                          defaultMessage='Type of flow'
+                        />
+                        <span className='text-destructive ml-0.5'>*</span>
+                      </Label>
+                      <Select value={flowType} onValueChange={handleFlowTypeChange}>
+                        <SelectTrigger
+                          id='flow-type-select'
+                          aria-label={intl.formatMessage({
+                            id: 'pages.flow.view.modellingAndValidation.typeOfDataSet',
+                            defaultMessage: 'Type of flow',
+                          })}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {FLOW_TYPE_OPTIONS.map((opt) => (
+                            <SelectItem key={opt.value} value={opt.value}>
+                              <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </ValidationField>
+                    <ValidationField className={FIELD_SPAN.wide} name='synonyms'>
+                      <MultiLangField
+                        idPrefix='flow-synonyms'
+                        label={intl.formatMessage({
+                          id: 'pages.flow.view.flowInformation.synonyms',
+                          defaultMessage: 'Synonyms',
+                        })}
+                        value={dataInfo['common:synonyms']}
+                        onChange={(next) =>
+                          ctrl.updateField(
+                            ['flowInformation', 'dataSetInformation', 'common:synonyms'],
+                            next,
+                          )
+                        }
+                      />
+                    </ValidationField>
 
                     <ValidationField
                       name='CASNumber'
-                      className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
+                      className={`${FIELD_SPAN.xs} flex flex-col gap-1.5`}
                     >
                       <Label htmlFor='flow-cas'>
                         <FormattedMessage
@@ -513,7 +515,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                     </ValidationField>
                     <ValidationField
                       name='sumFormula'
-                      className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
+                      className={`${FIELD_SPAN.xs} flex flex-col gap-1.5`}
                     >
                       <Label htmlFor='flow-sum-formula'>
                         <FormattedMessage

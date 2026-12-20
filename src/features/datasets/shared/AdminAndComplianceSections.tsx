@@ -156,7 +156,7 @@ export function AdminInfoFormSection({
         <FormGrid>
           <ValidationField
             name='dataSetVersion'
-            className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
+            className={`${FIELD_SPAN.third} flex flex-col gap-1.5`}
           >
             <Label htmlFor='admin-dataset-version'>
               <FormattedMessage
@@ -180,10 +180,7 @@ export function AdminInfoFormSection({
             />
           </ValidationField>
 
-          <ValidationField
-            name='referenceToOwnershipOfDataSet'
-            className='col-span-12 @md/form:col-span-6 @xl/form:col-span-8'
-          >
+          <ValidationField name='referenceToOwnershipOfDataSet' className={FIELD_SPAN.wide}>
             <ReferencePickerField
               required
               label={intl.formatMessage({
@@ -381,6 +378,7 @@ export function AdminInfoViewSection({
               ),
               value: pub['common:dataSetVersion'] || '-',
               alwaysShow: true,
+              span: 'third',
             },
             {
               key: 'owner',
@@ -392,7 +390,7 @@ export function AdminInfoViewSection({
               ),
               value: <ReferenceViewValue value={ownerRef} />,
               isEmpty: !ownerRef?.['@refObjectId'],
-              span: 'md',
+              span: 'wide',
             },
             {
               key: 'preceding',

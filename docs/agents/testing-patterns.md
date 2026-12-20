@@ -46,8 +46,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 8501ded7d51b4456b7736b6232060f255ff07a4f
-lastReviewedNote: 'Platform #1637. Reviewed responsive section navigation and existing SPA checks for dataset editors and previews.'
+lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
+lastReviewedNote: 'Platform #1637. Reviewed the dataset form layout and its responsive and multilingual regression coverage.'
 ---
 
 # Testing Patterns Reference

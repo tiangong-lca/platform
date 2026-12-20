@@ -102,16 +102,6 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
               <ViewFieldGrid
                 items={[
                   {
-                    key: 'classification',
-                    label: (
-                      <FormattedMessage
-                        id='pages.unitgroup.classification'
-                        defaultMessage='Classification'
-                      />
-                    ),
-                    value: formatClassificationValues(classValues),
-                  },
-                  {
                     key: 'name',
                     label: (
                       <FormattedMessage
@@ -121,7 +111,16 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
                     ),
                     translation: { value: dataInfo['common:name'] },
                     alwaysShow: true,
-                    span: 'full',
+                  },
+                  {
+                    key: 'classification',
+                    label: (
+                      <FormattedMessage
+                        id='pages.unitgroup.classification'
+                        defaultMessage='Classification'
+                      />
+                    ),
+                    value: formatClassificationValues(classValues),
                   },
                   {
                     key: 'comment',
