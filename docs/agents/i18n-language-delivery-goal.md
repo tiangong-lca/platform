@@ -56,9 +56,9 @@ checkPaths:
   - .github/workflows/i18n-semantic-e2e.yml
   - .github/workflows/build.yml
   - package.json
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Rechecked registry-derived process names, localized search prompts and action access across languages.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: 0a9887c549d39d1e8817c4c3de5659e7e7f711f6
+lastReviewedNote: 'Platform #1637. Reviewed visible and accessible sidebar labels against the existing four-locale navigation inventory.'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md

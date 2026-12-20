@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: f4e5eb24862d0823831ffdaef61f0d1a22479067
-lastReviewedNote: 'Platform #1637. Documented the historical overview and the separate live team directory entry.'
+lastReviewedCommit: 0a9887c549d39d1e8817c4c3de5659e7e7f711f6
+lastReviewedNote: 'Platform #1637. Documented placement, persistence and selection behavior for the desktop sidebar.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -78,7 +78,7 @@ The [browser support contract](browser-support-contract.md) owns the rolling eng
 
 `config/brands/{tiangong,atlas}.json` owns each brand's public presentation settings. `config/brandProfile.ts` selects the build-time `APP_BRAND`, defaulting to TianGong. The same authentication and permission rules govern both builds. `scripts/branding/generate-brand-css.mjs` generates primary colors for the selected brand before Vite runs. `src/styles/atlas.css` scopes the paper surface, navy header, warm gold focus and sharp corners to ATLAS. `src/locales/brandMessages.ts` applies reviewed presentation overrides while keeping legal attribution, protocol identifiers and stored dataset URIs intact.
 
-`src/app/navigation.ts` and `src/app/layout/AppShell.tsx` own the scope header, object sidebar, help menu and account tools. On desktop the brand area reserves at least the expanded sidebar width. The sidebar releases space when collapsed while keeping accessible object names. Changing scopes resets the supporting-data group. On mobile, the menu contains permitted scopes and objects and closes on leaf navigation. Account tools derive management and review links from the signed-in user's system-team roles.
+`src/app/navigation.ts` and `src/app/layout/AppShell.tsx` own the scope header, object sidebar, help menu and account tools. On desktop the brand area reserves at least the expanded sidebar width. The desktop toggle stays above the scrollable object links. The compact sidebar separates the primary and supporting icons and retains localized tooltips. Its width preference persists in browser storage when available. The navigation label follows the active scope. Changing scopes resets the supporting group. Expanding the sidebar reveals the active supporting link. Closing the group manually marks its parent as current. On mobile, the menu contains permitted scopes and objects and closes on leaf navigation. Account tools derive management and review links from the signed-in user's system-team roles.
 
 `scripts/branding/vite-plugin.mjs` and `scripts/branding/assets.cjs` supply the branded manifest and HTML shells. Formal publication binds each brand's exact entry to the qualified commit in `build.yml`. The existing web routing, OAuth bridge, noindex and release proof requirements remain in force. Electron packaging and the national carbon dashboard are outside the initial SPA delivery.
 

@@ -3,7 +3,7 @@
   "locale": "fr-FR",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "a47410b71b86e0b60262bb700e5511ba17394e108ad14d959f3e8bd4107d84b2",
+    "auditedInputDigest": "49a5cf6d61543f6c812e1029107f502c29e9237429b1fafbcc91a6fe90a875c0",
     "validatedMessageCount": 3819,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1809,
     "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
     "catalogDigest": "26108e4ac0120f27ca6530870cc2356d0016aaec02fa6cf2267d13c5c4dc5aa2",
-    "dossierDigest": "542fa44676f5db440c4079d572100438bfcb10ca64d46520d9f27dc47d4188e0",
+    "dossierDigest": "0e99a34cb7429a9d5fd77c9a1c64ae6c3f850950178e8c15562ff8d63ae68bd2",
     "typedContentDossierDigest": "381b7b7af87d349151ab51d77de2402d93629029efa5ff964e45d5e00cddf454",
-    "routeEvidenceDigest": "e2fa1d3ae73969370053d4f9c031dc1793c8a640e18e7afe1cf2a7fd4567cc3c",
+    "routeEvidenceDigest": "8122a82368769695c66b1066de8c41d67ff552c4a9f4f9cdcccf38b362e3f1dd",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "0f7e0e67957afe44801be5e55058df03687365fcbbdf1cefb98846ad058f620c",
         "highRiskMessageCount": 1809,
         "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
-        "dossierDigest": "542fa44676f5db440c4079d572100438bfcb10ca64d46520d9f27dc47d4188e0",
+        "dossierDigest": "0e99a34cb7429a9d5fd77c9a1c64ae6c3f850950178e8c15562ff8d63ae68bd2",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "9b3a93a5ef0639a4062c3faab99f7792c7bfbdb267fd7d95be735222b89716e2"
+  "validationDigest": "aa689fa2d4fa29254892273c4fe1febc68ec0917bc108dadc17e97fd1c7d57c5"
 }

@@ -49,6 +49,9 @@ function topHeader(page: Page) {
 function sideMenu(page: Page) {
   return page.locator('aside').filter({ visible: true }).first();
 }
+function sidebarToggle(page: Page) {
+  return sideMenu(page).locator('button[aria-controls="dataset-sidebar"]');
+}
 function supportingGroup(menu: Locator) {
   return menu.getByRole('button', { name: message('menu.supportingData'), exact: true });
 }
@@ -92,10 +95,7 @@ async function noPageOverflow(page: Page) {
 async function expectNavigationGeometry(page: Page, collapsed: boolean, headerStart?: number) {
   const sidebar = sideMenu(page);
   const header = topHeader(page);
-  await expect(sidebar.locator('button[aria-expanded]').last()).toHaveAttribute(
-    'aria-expanded',
-    String(!collapsed),
-  );
+  await expect(sidebarToggle(page)).toHaveAttribute('aria-expanded', String(!collapsed));
   await expect(header.locator('.tg-global-header-logo img')).toBeVisible();
   await expect(header.locator('.tg-global-header-logo span')).toBeVisible();
   await expect
@@ -115,6 +115,7 @@ async function expectNavigationGeometry(page: Page, collapsed: boolean, headerSt
 }
 async function expectHeaderWithoutSidebar(page: Page) {
   await expect(page.locator('aside')).toHaveCount(0);
+  await expect(sidebarToggle(page)).toHaveCount(0);
   const header = topHeader(page);
   const logo = header.locator('.tg-global-header-logo');
   await expect(logo.locator('img')).toBeVisible();
@@ -139,7 +140,7 @@ for (const width of [1440, 1024]) {
     await page.goto('/#/tgdata/processes');
     const header = topHeader(page);
     const sidebar = sideMenu(page);
-    const collapse = sidebar.locator('button[aria-expanded]').last();
+    const collapse = sidebarToggle(page);
     const headerStart = (await header.locator('nav').boundingBox())!.x;
     await expectNavigationGeometry(page, false, headerStart);
     const expanded = (await sidebar.boundingBox())!.width;
@@ -209,6 +210,7 @@ for (const width of [1440, 1024]) {
     await expect(group.locator('a')).toHaveCount(0);
     await expect(group.locator('svg.lucide-folder-kanban')).toBeVisible();
     await expect(sideMenu(page).locator('button[aria-expanded]')).toHaveCount(2);
+    await expect(sidebarToggle(page)).toHaveCount(1);
     await expectSupportingIcons(sideMenu(page), 'tedata');
     await clickTopScope(page, 'tgdata');
     await expectRoute(page, '/tgdata/contacts');
@@ -255,7 +257,7 @@ test(`${brand} supporting icons retain labels and destinations in the collapsed 
   await clickTopScope(page, 'tgdata');
   await expectRoute(page, '/tgdata/flows');
   await expectSupportingIcons(sideMenu(page), 'tgdata');
-  const collapse = sideMenu(page).locator('button[aria-expanded]').last();
+  const collapse = sidebarToggle(page);
   await collapse.click();
   await expect(collapse).toHaveAttribute('aria-expanded', 'false');
   await expectSupportingIcons(sideMenu(page), 'tgdata');
@@ -279,6 +281,38 @@ test(`${brand} supporting icons retain labels and destinations in the collapsed 
   await expectSupportingIcons(sideMenu(page), 'tgdata');
   await noPageOverflow(page);
 });
+test(`${brand} reopening the sidebar reveals the current supporting item and remembers the width`, async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1145, height: 985 });
+  await installNavigationFixture(page);
+  await signInViaUi(page);
+  await page.goto('/#/mydata/models');
+  const sidebar = sideMenu(page);
+  const toggle = sidebarToggle(page);
+  const group = supportingGroup(sidebar);
+  await expect(sidebar.getByRole('navigation')).toHaveAccessibleName(message('menu.mydata'));
+  await group.click();
+  await expect(group).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await sidebar.locator('a[href="#/mydata/flowproperties"]').click();
+  await expectRoute(page, '/mydata/flowproperties');
+  await toggle.click();
+  await expect(group).toHaveAttribute('aria-expanded', 'true');
+  await expectSelectedObject(page, '/mydata/flowproperties');
+  await group.click();
+  await expect(group).toHaveAttribute('aria-current', 'true');
+  await toggle.click();
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expectSelectedObject(page, '/mydata/flowproperties');
+  await toggle.click();
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expectSelectedObject(page, '/mydata/flowproperties');
+  await noPageOverflow(page);
+});
+
 test(`${brand} mobile navigation keeps all scopes and supporting data keyboard reachable`, async ({
   page,
 }, testInfo) => {

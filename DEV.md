@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: f4e5eb24862d0823831ffdaef61f0d1a22479067
-lastReviewedNote: 'Platform #1637. Local startup and brand selection are unchanged by the welcome page update.'
+lastReviewedCommit: 0a9887c549d39d1e8817c4c3de5659e7e7f711f6
+lastReviewedNote: 'Platform #1637. The desktop preference uses existing browser storage. Local startup and both brand builds are unchanged.'
 ---
 
 # Development Bootstrap

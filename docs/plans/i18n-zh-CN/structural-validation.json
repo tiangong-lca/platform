@@ -3,7 +3,7 @@
   "locale": "zh-CN",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "a47410b71b86e0b60262bb700e5511ba17394e108ad14d959f3e8bd4107d84b2",
+    "auditedInputDigest": "49a5cf6d61543f6c812e1029107f502c29e9237429b1fafbcc91a6fe90a875c0",
     "validatedMessageCount": 3819,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1809,
     "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
     "catalogDigest": "4dd49c9615fecae097a697f112d53af036d601fd7691717b375013bd6f95ff12",
-    "dossierDigest": "c07b887dc646e3857012e6fe9c6ce89d3b1edb70941b97c3a4af9766721d34a1",
+    "dossierDigest": "2f6118f402f1665e58e16b0b2436e3698ac8476e6631ba184c50beb7c074554b",
     "typedContentDossierDigest": "cea189a77b03f66042197c8383d684813c09e3a0356684d325e62eaf73af4c99",
-    "routeEvidenceDigest": "e2fa1d3ae73969370053d4f9c031dc1793c8a640e18e7afe1cf2a7fd4567cc3c",
+    "routeEvidenceDigest": "8122a82368769695c66b1066de8c41d67ff552c4a9f4f9cdcccf38b362e3f1dd",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "0f7e0e67957afe44801be5e55058df03687365fcbbdf1cefb98846ad058f620c",
         "highRiskMessageCount": 1809,
         "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
-        "dossierDigest": "c07b887dc646e3857012e6fe9c6ce89d3b1edb70941b97c3a4af9766721d34a1",
+        "dossierDigest": "2f6118f402f1665e58e16b0b2436e3698ac8476e6631ba184c50beb7c074554b",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "7f58200bfdbf35aed5c77e12075bb16dc8e22d8c573b882c434fc64e3ef07da4"
+  "validationDigest": "539871409cbe75061ed67e8162879c53883d6b5589c72cbe0e2929380f870b86"
 }

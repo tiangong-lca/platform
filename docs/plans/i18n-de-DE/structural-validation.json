@@ -3,7 +3,7 @@
   "locale": "de-DE",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "a47410b71b86e0b60262bb700e5511ba17394e108ad14d959f3e8bd4107d84b2",
+    "auditedInputDigest": "49a5cf6d61543f6c812e1029107f502c29e9237429b1fafbcc91a6fe90a875c0",
     "validatedMessageCount": 3819,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1809,
     "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
     "catalogDigest": "a436b14a66a58341d1011b8cb15a115e8dc9dfc5a65949a6cae6f42a185789a9",
-    "dossierDigest": "a8317689bf9e9ec79ee1da6c424b86597368310ad06a9ef19ce340061624b812",
+    "dossierDigest": "c0e330a509f338d2df21acc780b556697847afb68f1ef046074efffa9d092353",
     "typedContentDossierDigest": "3d7e2672b67b20ef5b25fd6d3bbc0bd1c5cfcf2c39d33a3fdec372de137582d3",
-    "routeEvidenceDigest": "e2fa1d3ae73969370053d4f9c031dc1793c8a640e18e7afe1cf2a7fd4567cc3c",
+    "routeEvidenceDigest": "8122a82368769695c66b1066de8c41d67ff552c4a9f4f9cdcccf38b362e3f1dd",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "0f7e0e67957afe44801be5e55058df03687365fcbbdf1cefb98846ad058f620c",
         "highRiskMessageCount": 1809,
         "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
-        "dossierDigest": "a8317689bf9e9ec79ee1da6c424b86597368310ad06a9ef19ce340061624b812",
+        "dossierDigest": "c0e330a509f338d2df21acc780b556697847afb68f1ef046074efffa9d092353",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "4e779ad5e66ba6e658ec216c4db7f08c9cf0462235a4fb1d44b65f0608733ae2"
+  "validationDigest": "a0eebe365d1f51021fd92fcdf0d7794f39cdb537095c976ad823bdb214f5e7b2"
 }

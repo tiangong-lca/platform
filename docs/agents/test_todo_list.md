@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: f4e5eb24862d0823831ffdaef61f0d1a22479067
-lastReviewedNote: 'Platform #1637. The welcome page regression cases fit the current test suite and require no new queue item.'
+lastReviewedCommit: 0a9887c549d39d1e8817c4c3de5659e7e7f711f6
+lastReviewedNote: 'Platform #1637. Covered sidebar re-expansion and persistence in the existing suites. No queue change is needed.'
 ---
 
 # Testing Execution State

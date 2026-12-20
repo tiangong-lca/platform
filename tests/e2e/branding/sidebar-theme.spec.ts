@@ -196,7 +196,7 @@ for (const mode of ['light', 'dark'] as const) {
       const palette = palettes[mode];
       const sidebar = page.locator('aside');
       const header = page.getByTestId('pro-layout-global-header');
-      const collapse = sidebar.locator('button[aria-expanded]').last();
+      const collapse = sidebar.locator('button[aria-controls="dataset-sidebar"]');
       const table = page.locator('[data-slot="data-table"]').first();
       await expect(table.locator('tbody > tr')).toHaveCount(50);
       await expect(sidebar).toHaveCSS('background-color', palette.background);

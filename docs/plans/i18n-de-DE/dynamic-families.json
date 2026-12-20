@@ -636,12 +636,15 @@
       "proof": "AppShell navigation objects, scopes, and data-manager links are defined by repository-owned static arrays.",
       "unknownHandling": {
         "kind": "closedWorld",
-        "proof": "DATASET_OBJECT_ITEMS, DATA_SCOPE_ITEMS, and DATA_MANAGER_NAV_LINKS are closed static arrays."
+        "proof": "Dataset objects, visible scopes, the example-data fallback and data-manager links use a closed set of navigation labels."
       },
       "keys": [
         "menu.codata",
         "menu.dataProcessing",
         "menu.datasetDisplaySettings",
+        "menu.exampledata",
+        "menu.mydata",
+        "menu.tedata",
         "menu.tgdata",
         "menu.tgdata.contacts",
         "menu.tgdata.flowproperties",
@@ -989,7 +992,7 @@
     },
     {
       "api": "formatMessage",
-      "count": 2,
+      "count": 1,
       "file": "src/app/layout/AppShell.tsx",
       "expression": "item.labelId",
       "family": "appNavigation"

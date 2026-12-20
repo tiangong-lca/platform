@@ -43,6 +43,11 @@ for (const locale of APP_LOCALES) {
       exact: true,
     });
     const sidebar = page.locator('aside').filter({ has: trigger });
+    await expect(trigger).toHaveAttribute('aria-controls', 'dataset-sidebar');
+    await expect(sidebar.locator('nav')).toHaveAccessibleName(
+      getLocaleMessage(locale, 'menu.tgdata'),
+    );
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
     await expect(tableViewport.locator('tbody tr')).toHaveCount(50);
     await expect(trigger).toBeVisible();
     await expect(trigger.locator('svg')).toBeVisible();
@@ -55,8 +60,10 @@ for (const locale of APP_LOCALES) {
       const expandedTable = await bounds(tableViewport);
       const expandedBody = await bounds(tableBody);
       const triggerBounds = await bounds(trigger);
-      expect(triggerBounds.width).toBeGreaterThanOrEqual(20);
-      expect(triggerBounds.height).toBeGreaterThanOrEqual(20);
+      const expandedIcon = await bounds(trigger.locator('svg'));
+      expect(triggerBounds.y).toBeLessThan((await bounds(sidebar.locator('nav'))).y);
+      expect(triggerBounds.width).toBeGreaterThanOrEqual(32);
+      expect(triggerBounds.height).toBeGreaterThanOrEqual(32);
       await assertNoDocumentOverflow(page);
       await page.screenshot({
         path: testInfo.outputPath(`${locale}-${width}-expanded.png`),
@@ -74,6 +81,9 @@ for (const locale of APP_LOCALES) {
       const collapsedSidebarWidth = await sidebar.evaluate((element) =>
         Number.parseFloat(getComputedStyle(element).width),
       );
+      const collapsedIcon = await bounds(trigger.locator('svg'));
+      expect(Math.abs(collapsedIcon.x - expandedIcon.x)).toBeLessThanOrEqual(1);
+      expect(collapsedIcon.y).toBe(expandedIcon.y);
       const releasedWidth = expandedSidebar.width - collapsedSidebarWidth;
       expect(collapsedSidebarWidth).toBeGreaterThan(0);
       expect(releasedWidth).toBeGreaterThan(100);
@@ -148,6 +158,7 @@ for (const locale of APP_LOCALES) {
     await page.setViewportSize({ width: 390, height: 844 });
     const mobileTrigger = page.locator('.tg-pro-layout-mobile-menu-action');
     await expect(mobileTrigger).toBeVisible();
+    await expect(trigger).toBeHidden();
     await mobileTrigger.click();
     const mobileDrawer = page.getByRole('dialog');
     await expect(mobileDrawer).toBeVisible();

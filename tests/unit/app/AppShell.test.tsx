@@ -125,6 +125,7 @@ vi.mock('@/services/supabase/storage', () => ({
 }));
 
 import { App } from '@/App';
+import { AppShell } from '@/app/layout/AppShell';
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { appRoutes, routeModules } from '@/app/router';
@@ -152,6 +153,49 @@ describe('AppShell, Router, and System pages', () => {
       expect(page).toHaveProperty(name, expect.any(Function));
     },
   );
+
+  it('restores the desktop rail and reveals a supporting item selected while collapsed', async () => {
+    const user = userEvent.setup();
+    function renderShell(path: string) {
+      return render(
+        <MemoryRouter initialEntries={[path]}>
+          <ThemeProvider initialDarkMode={false}>
+            <AppIntlProvider initialLocale='en-US'>
+              <AppShell />
+            </AppIntlProvider>
+          </ThemeProvider>
+        </MemoryRouter>,
+      );
+    }
+
+    const shell = renderShell('/mydata/models');
+    const button = (name: string) => screen.getByRole('button', { name });
+    expect(screen.getByRole('navigation', { name: 'My Data' })).toBeVisible();
+    const toggle = button('Collapse sidebar');
+    expect(toggle.closest('aside')).not.toBeNull();
+    expect(toggle).toHaveAttribute('aria-controls', 'dataset-sidebar');
+    await user.click(button('Supporting Data'));
+    await user.click(toggle);
+    await user.click(screen.getByRole('link', { name: 'Flow Properties' }));
+    await user.click(button('Expand sidebar'));
+    expect(button('Supporting Data')).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('link', { name: 'Flow Properties' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await user.click(button('Supporting Data'));
+    expect(button('Supporting Data')).toHaveAttribute('aria-current', 'true');
+    await user.click(toggle);
+    shell.unmount();
+
+    const reopened = renderShell('/exampledata/models');
+    expect(screen.getByRole('navigation', { name: 'Example Data' })).toBeVisible();
+    expect(button('Expand sidebar')).toHaveAttribute('aria-expanded', 'false');
+    await user.click(button('Expand sidebar'));
+    reopened.unmount();
+    renderShell('/tgdata/models');
+    expect(button('Collapse sidebar')).toHaveAttribute('aria-expanded', 'true');
+  });
 
   it('renders AppShell with dataset sidebar, collapsible supporting group, header menus, and sign out', async () => {
     const user = userEvent.setup();

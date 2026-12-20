@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-20"
-lastReviewedCommit: "f4e5eb24862d0823831ffdaef61f0d1a22479067"
-lastReviewedNote: "Platform #1637. The existing runtime, locale and test rules cover the welcome page changes."
+lastReviewedCommit: "0a9887c549d39d1e8817c4c3de5659e7e7f711f6"
+lastReviewedNote: "Platform #1637. The existing navigation and test rules cover the sidebar toggle and scope labels."
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

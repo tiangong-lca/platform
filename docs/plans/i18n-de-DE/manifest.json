@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "a47410b71b86e0b60262bb700e5511ba17394e108ad14d959f3e8bd4107d84b2",
+    "auditedInputDigest": "49a5cf6d61543f6c812e1029107f502c29e9237429b1fafbcc91a6fe90a875c0",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -71,12 +71,12 @@
     "localeLeafModuleCounts": { "en-US": 31, "zh-CN": 31, "de-DE": 31, "fr-FR": 31 },
     "localeUniqueKeyCounts": { "en-US": 3819, "zh-CN": 3819, "de-DE": 3819, "fr-FR": 3819 },
     "canonicalCandidateKeyCount": 3819,
-    "activeStaticKeyCount": 1426,
-    "activeDynamicKeyCount": 619,
-    "reservedKeyCount": 1774,
+    "activeStaticKeyCount": 1424,
+    "activeDynamicKeyCount": 622,
+    "reservedKeyCount": 1773,
     "productionSourceFileCount": 410,
-    "literalReferenceCount": 2537,
-    "dynamicCallsiteCount": 59,
+    "literalReferenceCount": 2533,
+    "dynamicCallsiteCount": 58,
     "dynamicCallsiteSummaryCount": 52,
     "registeredDynamicCallsiteCount": 52,
     "reviewedDynamicCallsiteCount": 52,
@@ -26314,7 +26314,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 468,
+          "line": 466,
           "column": 29,
           "symbol": "AppShell",
           "defaultMessage": "Help",
@@ -26323,7 +26323,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 480,
+          "line": 478,
           "column": 19,
           "symbol": "AppShell",
           "defaultMessage": "Help",
@@ -26338,13 +26338,13 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 468,
+              "line": 466,
               "column": 29,
               "kind": "formatMessage"
             },
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 480,
+              "line": 478,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -26392,7 +26392,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 497,
+          "line": 495,
           "column": 19,
           "symbol": "AppShell",
           "defaultMessage": "Privacy",
@@ -26416,7 +26416,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 497,
+              "line": 495,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -26470,7 +26470,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 492,
+          "line": 490,
           "column": 19,
           "symbol": "AppShell",
           "defaultMessage": "Terms",
@@ -26494,7 +26494,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 492,
+              "line": 490,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -26627,7 +26627,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 518,
+          "line": 516,
           "column": 31,
           "symbol": "AppShell",
           "defaultMessage": "Account Center",
@@ -26636,7 +26636,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 535,
+          "line": 533,
           "column": 19,
           "symbol": "AppShell",
           "defaultMessage": "Account Center",
@@ -26651,13 +26651,13 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 518,
+              "line": 516,
               "column": 31,
               "kind": "formatMessage"
             },
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 535,
+              "line": 533,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -26725,7 +26725,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 567,
+          "line": 565,
           "column": 19,
           "symbol": "AppShell",
           "defaultMessage": "Logout",
@@ -26740,7 +26740,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 567,
+              "line": 565,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -27009,7 +27009,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 544,
+          "line": 542,
           "column": 21,
           "symbol": "AppShell",
           "defaultMessage": "Review Management",
@@ -27024,7 +27024,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 544,
+              "line": 542,
               "column": 21,
               "kind": "FormattedMessage"
             }
@@ -27151,7 +27151,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 539,
+          "line": 537,
           "column": 19,
           "symbol": "AppShell",
           "defaultMessage": "My Team",
@@ -27184,7 +27184,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 539,
+              "line": 537,
               "column": 19,
               "kind": "FormattedMessage"
             },
@@ -28173,7 +28173,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 321,
+          "line": 319,
           "column": 25,
           "symbol": "AppShell",
           "defaultMessage": "Data Processing",
@@ -28188,7 +28188,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 321,
+              "line": 319,
               "column": 25,
               "kind": "FormattedMessage"
             }
@@ -28256,7 +28256,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 549,
+          "line": 547,
           "column": 19,
           "symbol": "AppShell",
           "defaultMessage": "Import and export",
@@ -28271,7 +28271,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 549,
+              "line": 547,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -28339,7 +28339,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 337,
+          "line": 335,
           "column": 25,
           "symbol": "AppShell",
           "defaultMessage": "Display settings",
@@ -28354,7 +28354,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 337,
+              "line": 335,
               "column": 25,
               "kind": "FormattedMessage"
             }
@@ -28422,7 +28422,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 553,
+          "line": 551,
           "column": 19,
           "symbol": "AppShell",
           "defaultMessage": "Displayed datasets",
@@ -28437,7 +28437,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 553,
+              "line": 551,
               "column": 19,
               "kind": "FormattedMessage"
             }
@@ -28683,8 +28683,8 @@
     },
     {
       "id": "menu.exampledata",
-      "category": "reserved",
-      "dynamicFamilies": [],
+      "category": "active-dynamic",
+      "dynamicFamilies": ["appNavigation"],
       "moduleOwnership": {
         "en-US": ["menu"],
         "zh-CN": ["menu"],
@@ -30806,7 +30806,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 561,
+          "line": 559,
           "column": 21,
           "symbol": "AppShell",
           "defaultMessage": "System Management",
@@ -30830,7 +30830,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 561,
+              "line": 559,
               "column": 21,
               "kind": "FormattedMessage"
             },
@@ -30964,8 +30964,8 @@
     },
     {
       "id": "menu.mydata",
-      "category": "active-static",
-      "dynamicFamilies": [],
+      "category": "active-dynamic",
+      "dynamicFamilies": ["appNavigation"],
       "moduleOwnership": {
         "en-US": ["menu"],
         "zh-CN": ["menu"],
@@ -32300,7 +32300,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 143,
+          "line": 164,
           "column": 15,
           "symbol": "SidebarLinks",
           "defaultMessage": "Supporting Data",
@@ -32315,7 +32315,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 143,
+              "line": 164,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -32384,8 +32384,8 @@
     },
     {
       "id": "menu.tedata",
-      "category": "active-static",
-      "dynamicFamilies": [],
+      "category": "active-dynamic",
+      "dynamicFamilies": ["appNavigation"],
       "moduleOwnership": {
         "en-US": ["menu"],
         "zh-CN": ["menu"],
@@ -32995,15 +32995,6 @@
       },
       "references": [
         {
-          "kind": "formatMessage",
-          "path": "src/app/layout/AppShell.tsx",
-          "line": 98,
-          "column": 19,
-          "symbol": "SidebarLinks",
-          "defaultMessage": "Open Data",
-          "defaultMessageExpression": null
-        },
-        {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/lifecyclemodels/ModelSubSheets.tsx",
           "line": 830,
@@ -33019,12 +33010,6 @@
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
-            {
-              "path": "src/app/layout/AppShell.tsx",
-              "line": 98,
-              "column": 19,
-              "kind": "formatMessage"
-            },
             {
               "path": "src/features/datasets/lifecyclemodels/ModelSubSheets.tsx",
               "line": 830,
@@ -33968,7 +33953,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 443,
+          "line": 441,
           "column": 29,
           "symbol": "AppShell",
           "defaultMessage": "Languages",
@@ -33992,7 +33977,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 443,
+              "line": 441,
               "column": 29,
               "kind": "formatMessage"
             },
@@ -242628,7 +242613,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 279,
+          "line": 277,
           "column": 29,
           "symbol": "AppShell",
           "defaultMessage": "Open navigation menu",
@@ -242643,7 +242628,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 279,
+              "line": 277,
               "column": 29,
               "kind": "formatMessage"
             }
@@ -242711,7 +242696,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 379,
+          "line": 377,
           "column": 25,
           "symbol": "AppShell",
           "defaultMessage": "Primary navigation",
@@ -242726,7 +242711,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 379,
+              "line": 377,
               "column": 25,
               "kind": "formatMessage"
             }
@@ -242794,7 +242779,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 260,
+          "line": 258,
           "column": 9,
           "symbol": "AppShell",
           "defaultMessage": "Skip to main content",
@@ -242809,7 +242794,7 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 260,
+              "line": 258,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -242877,27 +242862,9 @@
         {
           "kind": "formatMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 601,
-          "column": 23,
-          "symbol": "AppShell",
-          "defaultMessage": "Collapse sidebar",
-          "defaultMessageExpression": null
-        },
-        {
-          "kind": "formatMessage",
-          "path": "src/app/layout/AppShell.tsx",
-          "line": 620,
-          "column": 25,
-          "symbol": "AppShell",
-          "defaultMessage": "Collapse sidebar",
-          "defaultMessageExpression": null
-        },
-        {
-          "kind": "FormattedMessage",
-          "path": "src/app/layout/AppShell.tsx",
-          "line": 632,
-          "column": 23,
-          "symbol": "AppShell",
+          "line": 230,
+          "column": 7,
+          "symbol": "sidebarToggleLabel",
           "defaultMessage": "Collapse sidebar",
           "defaultMessageExpression": null
         }
@@ -242910,21 +242877,9 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 601,
-              "column": 23,
+              "line": 230,
+              "column": 7,
               "kind": "formatMessage"
-            },
-            {
-              "path": "src/app/layout/AppShell.tsx",
-              "line": 620,
-              "column": 25,
-              "kind": "formatMessage"
-            },
-            {
-              "path": "src/app/layout/AppShell.tsx",
-              "line": 632,
-              "column": 23,
-              "kind": "FormattedMessage"
             }
           ]
         }
@@ -242990,18 +242945,9 @@
         {
           "kind": "formatMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 597,
-          "column": 23,
-          "symbol": "AppShell",
-          "defaultMessage": "Expand sidebar",
-          "defaultMessageExpression": null
-        },
-        {
-          "kind": "formatMessage",
-          "path": "src/app/layout/AppShell.tsx",
-          "line": 616,
-          "column": 25,
-          "symbol": "AppShell",
+          "line": 229,
+          "column": 7,
+          "symbol": "sidebarToggleLabel",
           "defaultMessage": "Expand sidebar",
           "defaultMessageExpression": null
         }
@@ -243014,14 +242960,8 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 597,
-              "column": 23,
-              "kind": "formatMessage"
-            },
-            {
-              "path": "src/app/layout/AppShell.tsx",
-              "line": 616,
-              "column": 25,
+              "line": 229,
+              "column": 7,
               "kind": "formatMessage"
             }
           ]
@@ -255554,7 +255494,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 419,
+          "line": 417,
           "column": 20,
           "symbol": "AppShell",
           "defaultMessage": "Toggle dark mode",
@@ -255563,7 +255503,7 @@
         {
           "kind": "formatMessage",
           "path": "src/app/layout/AppShell.tsx",
-          "line": 429,
+          "line": 427,
           "column": 27,
           "symbol": "AppShell",
           "defaultMessage": "Toggle dark mode",
@@ -255587,13 +255527,13 @@
           "locations": [
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 419,
+              "line": 417,
               "column": 20,
               "kind": "formatMessage"
             },
             {
               "path": "src/app/layout/AppShell.tsx",
-              "line": 429,
+              "line": 427,
               "column": 27,
               "kind": "formatMessage"
             },
@@ -279131,7 +279071,7 @@
       "appNavigation": {
         "unknownHandling": {
           "kind": "closedWorld",
-          "proof": "DATASET_OBJECT_ITEMS, DATA_SCOPE_ITEMS, and DATA_MANAGER_NAV_LINKS are closed static arrays."
+          "proof": "Dataset objects, visible scopes, the example-data fallback and data-manager links use a closed set of navigation labels."
         },
         "proof": "AppShell navigation objects, scopes, and data-manager links are defined by repository-owned static arrays."
       },
@@ -279345,10 +279285,10 @@
   "reviewedDynamicCallsites": [
     {
       "api": "formatMessage",
-      "count": 2,
+      "count": 1,
       "file": "src/app/layout/AppShell.tsx",
       "expression": "item.labelId",
-      "locations": ["103:23", "163:29"],
+      "locations": ["106:5"],
       "category": "active-dynamic",
       "family": "appNavigation",
       "reviewStatus": "reviewed"
@@ -279358,7 +279298,7 @@
       "count": 1,
       "file": "src/app/layout/AppShell.tsx",
       "expression": "labelId",
-      "locations": ["410:21"],
+      "locations": ["408:21"],
       "category": "active-dynamic",
       "family": "appNavigation",
       "reviewStatus": "reviewed"
@@ -279368,7 +279308,7 @@
       "count": 2,
       "file": "src/app/layout/AppShell.tsx",
       "expression": "scope.labelId",
-      "locations": ["305:23", "394:19"],
+      "locations": ["303:23", "392:19"],
       "category": "active-dynamic",
       "family": "appNavigation",
       "reviewStatus": "reviewed"

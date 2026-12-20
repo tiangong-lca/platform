@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: f4e5eb24862d0823831ffdaef61f0d1a22479067
-lastReviewedNote: 'Platform #1637. Reviewed the TianGong welcome entry against the existing SPA, branding and delivery rules.'
+lastReviewedCommit: 0a9887c549d39d1e8817c4c3de5659e7e7f711f6
+lastReviewedNote: 'Platform #1637. Reviewed the shared desktop sidebar and browser storage fallback. Ownership and delivery requirements are unchanged.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

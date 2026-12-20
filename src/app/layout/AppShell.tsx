@@ -3,8 +3,6 @@ import {
   Blocks,
   BookOpen,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ClipboardCheck,
   Database,
   FolderKanban,
@@ -14,6 +12,8 @@ import {
   LogOut,
   Menu,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Paperclip,
   Repeat2,
   Route,
@@ -24,7 +24,7 @@ import {
   User,
   Users,
 } from 'lucide-react';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 
@@ -38,8 +38,10 @@ import {
   extractActiveDatasetObject,
   extractActiveScope,
   getVisibleScopes,
+  VISIBLE_DATA_SCOPES,
   type DataScopeKey,
   type DatasetObjectKey,
+  type ObjectNavItem,
 } from '@/app/navigation';
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import { useAuthSession } from '@/app/providers/AuthSessionProvider';
@@ -61,9 +63,14 @@ import { ActionTooltip } from '@/components/ui/tooltip';
 import { LcaTaskCenterDrawer } from '@/features/shell-widgets/LcaTaskCenterDrawer';
 import { NotificationDrawer } from '@/features/shell-widgets/NotificationDrawer';
 import { cn } from '@/lib/cn';
+import { readBrowserStorage, writeBrowserStorage } from '@/services/general/browserStorage';
 import { getLocaleDefinition, LOCALE_REGISTRY } from '@/services/general/localeRegistry';
 import { LOGIN_PATH } from '@/services/general/publicRoutePolicy';
 import { getDocumentationUrl } from '@/services/general/runtimeLocale';
+
+const SIDEBAR_COLLAPSED_KEY = 'isSidebarCollapsed';
+const PRIMARY_ITEMS = DATASET_OBJECT_ITEMS.filter((item) => item.group === 'primary');
+const SUPPORTING_ITEMS = DATASET_OBJECT_ITEMS.filter((item) => item.group === 'supporting');
 
 const OBJECT_ICON_COMPONENTS: Record<DatasetObjectKey, typeof Blocks> = {
   models: Blocks,
@@ -90,53 +97,67 @@ function SidebarLinks({
 }) {
   const intl = useIntl();
   const [supportingOpen, setSupportingOpen] = useState(true);
-  const primaryItems = DATASET_OBJECT_ITEMS.filter((item) => item.group === 'primary');
-  const supportingItems = DATASET_OBJECT_ITEMS.filter((item) => item.group === 'supporting');
+  const activeSupporting = SUPPORTING_ITEMS.find((item) => item.key === activeObject);
+  const scopeItem = VISIBLE_DATA_SCOPES.find((entry) => entry.key === scope) ?? {
+    labelId: 'menu.exampledata',
+    defaultLabel: 'Example Data',
+  };
+  const labelFor = (item: Pick<ObjectNavItem, 'labelId' | 'defaultLabel'>) =>
+    intl.formatMessage({ id: item.labelId, defaultMessage: item.defaultLabel });
+
+  // A compact link or browser history can enter a previously closed group.
+  useEffect(() => {
+    if (activeSupporting && !collapsed) setSupportingOpen(true);
+  }, [activeSupporting, collapsed]);
+
+  const renderObjectLink = (item: ObjectNavItem) => {
+    const isActive = activeObject === item.key;
+    const label = labelFor(item);
+    const Icon = OBJECT_ICON_COMPONENTS[item.key];
+    const link = (
+      <Link
+        key={item.key}
+        to={buildObjectNavigationPath(scope, item.key, search)}
+        aria-label={label}
+        onClick={onSelect}
+        aria-current={isActive ? 'page' : undefined}
+        className={cn(
+          'relative flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+          isActive
+            ? 'bg-primary-subtle text-link before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full'
+            : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+          collapsed && 'min-h-9 justify-center px-2',
+        )}
+      >
+        <Icon className='size-4 shrink-0' />
+        {!collapsed && <span className='truncate'>{label}</span>}
+      </Link>
+    );
+    return collapsed ? (
+      <ActionTooltip key={item.key} label={label} side='right'>
+        {link}
+      </ActionTooltip>
+    ) : (
+      link
+    );
+  };
 
   return (
-    <nav
-      aria-label={intl.formatMessage({ id: 'menu.tgdata', defaultMessage: 'Open Data' })}
-      className='flex flex-col gap-0.5'
-    >
-      {primaryItems.map((item) => {
-        const isActive = activeObject === item.key;
-        const label = intl.formatMessage({ id: item.labelId, defaultMessage: item.defaultLabel });
-        const Icon = OBJECT_ICON_COMPONENTS[item.key];
-        const link = (
-          <Link
-            key={item.key}
-            to={buildObjectNavigationPath(scope, item.key, search)}
-            aria-label={label}
-            onClick={onSelect}
-            aria-current={isActive ? 'page' : undefined}
-            className={cn(
-              'relative flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-              isActive
-                ? 'bg-primary-subtle text-link before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full'
-                : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-              collapsed && 'justify-center px-2',
-            )}
-          >
-            <Icon className='size-4 shrink-0' />
-            {!collapsed && <span className='truncate'>{label}</span>}
-          </Link>
-        );
-        return collapsed ? (
-          <ActionTooltip key={item.key} label={label} side='right'>
-            {link}
-          </ActionTooltip>
-        ) : (
-          link
-        );
-      })}
-
-      <div className='mt-1 flex flex-col gap-0.5'>
+    <nav aria-label={labelFor(scopeItem)} className='flex flex-col gap-0.5'>
+      {PRIMARY_ITEMS.map(renderObjectLink)}
+      <div
+        className={cn(
+          'flex flex-col gap-0.5',
+          collapsed ? 'border-sidebar-border mt-2 border-t pt-2' : 'mt-1',
+        )}
+      >
         {!collapsed && (
           <button
             type='button'
             aria-expanded={supportingOpen}
+            aria-current={activeSupporting && !supportingOpen ? 'true' : undefined}
             onClick={() => setSupportingOpen((prev) => !prev)}
-            className='text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors'
+            className='text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=true]:bg-primary-subtle aria-[current=true]:text-link flex items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors'
           >
             <span className='flex min-w-0 items-center gap-2.5'>
               <FolderKanban className='size-4 shrink-0' />
@@ -158,40 +179,7 @@ function SidebarLinks({
               !collapsed && 'border-sidebar-border/80 ml-5 border-l pl-2.5',
             )}
           >
-            {supportingItems.map((item) => {
-              const isActive = activeObject === item.key;
-              const label = intl.formatMessage({
-                id: item.labelId,
-                defaultMessage: item.defaultLabel,
-              });
-              const Icon = OBJECT_ICON_COMPONENTS[item.key];
-              const link = (
-                <Link
-                  key={item.key}
-                  to={buildObjectNavigationPath(scope, item.key, search)}
-                  aria-label={label}
-                  onClick={onSelect}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={cn(
-                    'relative flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-primary-subtle text-link before:bg-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full'
-                      : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                    collapsed && 'justify-center px-2',
-                  )}
-                >
-                  <Icon className='size-4 shrink-0' />
-                  {!collapsed && <span className='truncate'>{label}</span>}
-                </Link>
-              );
-              return collapsed ? (
-                <ActionTooltip key={item.key} label={label} side='right'>
-                  {link}
-                </ActionTooltip>
-              ) : (
-                link
-              );
-            })}
+            {SUPPORTING_ITEMS.map(renderObjectLink)}
           </div>
         )}
       </div>
@@ -234,7 +222,17 @@ export function AppShell() {
   const { locale, setLocale } = useAppLocale();
   const { isDarkMode, toggleDarkMode } = useTheme();
   const { currentUser, access, signOut } = useAuthSession();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => readBrowserStorage(SIDEBAR_COLLAPSED_KEY) === 'true',
+  );
+  const sidebarToggleLabel = sidebarCollapsed
+    ? intl.formatMessage({ id: 'pages.sidebar.expand', defaultMessage: 'Expand sidebar' })
+    : intl.formatMessage({ id: 'pages.sidebar.collapse', defaultMessage: 'Collapse sidebar' });
+  const toggleSidebar = () => {
+    const next = !sidebarCollapsed;
+    setSidebarCollapsed(next);
+    writeBrowserStorage(SIDEBAR_COLLAPSED_KEY, String(next));
+  };
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const activeScope = extractActiveScope(location.pathname);
@@ -576,11 +574,35 @@ export function AppShell() {
         {activeScope && (
           <aside
             className={cn(
-              'bg-sidebar border-sidebar-border hidden shrink-0 flex-col justify-between border-r p-3 lg:sticky lg:top-14 lg:flex lg:h-[calc(100dvh-3.5rem)]',
+              'bg-sidebar border-sidebar-border hidden shrink-0 flex-col border-r p-3 lg:sticky lg:top-14 lg:flex lg:h-[calc(100dvh-3.5rem)]',
               sidebarCollapsed ? 'w-16' : 'w-60',
             )}
           >
-            <div className='min-h-0 flex-1 overflow-y-auto'>
+            <div className='border-sidebar-border mb-2 shrink-0 border-b pb-2'>
+              <ActionTooltip label={sidebarToggleLabel} side='right'>
+                <Button
+                  variant='ghost'
+                  className={cn(
+                    'text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground w-full border-0',
+                    sidebarCollapsed ? 'px-0' : 'justify-start gap-2.5 px-3',
+                  )}
+                  aria-controls='dataset-sidebar'
+                  aria-expanded={!sidebarCollapsed}
+                  aria-label={sidebarToggleLabel}
+                  onClick={toggleSidebar}
+                >
+                  {sidebarCollapsed ? (
+                    <PanelLeftOpen className='size-4' />
+                  ) : (
+                    <>
+                      <PanelLeftClose className='size-4' />
+                      <span className='truncate'>{sidebarToggleLabel}</span>
+                    </>
+                  )}
+                </Button>
+              </ActionTooltip>
+            </div>
+            <div id='dataset-sidebar' className='min-h-0 flex-1 overflow-y-auto'>
               <SidebarLinks
                 key={activeScope}
                 scope={activeScope}
@@ -588,55 +610,6 @@ export function AppShell() {
                 search={location.search}
                 collapsed={sidebarCollapsed}
               />
-            </div>
-            <div className='border-sidebar-border mt-4 border-t pt-2'>
-              <ActionTooltip
-                side='right'
-                label={
-                  sidebarCollapsed
-                    ? intl.formatMessage({
-                        id: 'pages.sidebar.expand',
-                        defaultMessage: 'Expand sidebar',
-                      })
-                    : intl.formatMessage({
-                        id: 'pages.sidebar.collapse',
-                        defaultMessage: 'Collapse sidebar',
-                      })
-                }
-              >
-                <Button
-                  variant='ghost'
-                  className={cn(
-                    'w-full',
-                    sidebarCollapsed ? 'justify-center px-0' : 'justify-start px-3',
-                  )}
-                  aria-expanded={!sidebarCollapsed}
-                  aria-label={
-                    sidebarCollapsed
-                      ? intl.formatMessage({
-                          id: 'pages.sidebar.expand',
-                          defaultMessage: 'Expand sidebar',
-                        })
-                      : intl.formatMessage({
-                          id: 'pages.sidebar.collapse',
-                          defaultMessage: 'Collapse sidebar',
-                        })
-                  }
-                  onClick={() => setSidebarCollapsed((prev) => !prev)}
-                >
-                  {sidebarCollapsed ? (
-                    <ChevronRight className='size-4' />
-                  ) : (
-                    <>
-                      <ChevronLeft className='size-4' />
-                      <FormattedMessage
-                        id='pages.sidebar.collapse'
-                        defaultMessage='Collapse sidebar'
-                      />
-                    </>
-                  )}
-                </Button>
-              </ActionTooltip>
             </div>
           </aside>
         )}
