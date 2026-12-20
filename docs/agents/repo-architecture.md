@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
-lastReviewedNote: 'Platform #1637. Recorded header alignment, section overflow and the model metadata apply boundary.'
+lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
+lastReviewedNote: 'Platform #1637. Recorded the separate language sources for form controls and dataset values.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -167,6 +167,8 @@ Search expands into the space left by filters and actions. Names absorb the extr
 Catalog and selector search uses `src/pages/Utils/useSubmittedDatasetSearch.ts` to separate draft controls from the submitted query. Typing, clearing the input, and toggling AI Recommendation or Reference Lookup only edit the draft. Search or Enter submits keyword and mode together, invalidates earlier requests immediately and starts from page one; paging, sorting, classification, and reload continue using the last submitted query. Each selector tab keeps its own draft and submitted query. An incomplete Reference Lookup UUID warns without replacing results or changing the accepted query, page, or request identity. Existing source/filter behavior and selection handling remain owned by the consuming list.
 
 Dataset previews and forms share the record name, version, copyable ID and section navigation. Personal catalog rows expose the preview edit action under the same review-state check as the list. Process routes carry the requested section in navigation state. Applying an exchange updates the draft. The separate process save persists it through the existing command.
+
+The dataset header selects the primary language for both authored text and controlled values. Field names, tab titles and commands follow the interface locale. A field override only changes its own translation editor. Comparison languages show additional authored text, while classifications, locations and enum labels use the primary language. Missing reference resources fall back to English, then the stored label or code. Classification paths resolve within the dataset taxonomy and each parent node. Display changes leave the stored identifiers and values untouched.
 
 Dataset pages, sheets and docked previews use one header. Record actions precede the language control. A compact header places the toolbar below the title, version and copyable ID. The field language buttons identify the field in their accessible name. The section menu appears when horizontal tabs overflow.
 

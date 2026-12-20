@@ -43,8 +43,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
-lastReviewedNote: 'Platform #1637. Reviewed model metadata cancellation, responsive headers and existing regression checks.'
+lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
+lastReviewedNote: 'Platform #1637. Reviewed coverage for translated reference values, fallback and stale requests in the existing test workflow.'
 ---
 
 # Testing Troubleshooting

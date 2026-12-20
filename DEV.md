@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
-lastReviewedNote: 'Platform #1637. Confirmed the existing local form and model verification commands.'
+lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
+lastReviewedNote: 'Platform #1637. The existing isolated browser suite covers dataset reference language switching.'
 ---
 
 # Development Bootstrap

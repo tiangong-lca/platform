@@ -769,7 +769,8 @@ test('metadata stays compact while names and contextual search receive the extra
     expect(sizes[1].search - sizes[0].search).toBeCloseTo(399, 0);
     const row = root.locator('tbody tr[data-row-key]').first();
     await page.setViewportSize({ width: 1280, height: 800 });
-    const name = row.locator('td').nth(1).locator('[data-slot=truncated-cell]');
+    // The row index hides at compact widths, but the localized dataset name remains.
+    const name = row.locator('[data-slot=truncated-cell]').filter({ hasText: LONG_PROCESS_NAME });
     await name.hover();
     const tip = page.locator('[data-slot=tooltip-content]:visible');
     await expect(tip).toContainText(LONG_PROCESS_NAME);

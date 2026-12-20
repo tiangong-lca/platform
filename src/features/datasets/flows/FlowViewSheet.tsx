@@ -1,9 +1,8 @@
-import type { ReadingChoice } from '../shared/DatasetReading';
-import { DatasetText } from '../shared/DatasetReading';
+import { useDatasetTaxonomy, useDatasetLocations } from '../shared/DatasetReferences';
+import { DatasetText, useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -26,14 +25,12 @@ import {
 import {
   FLOW_TYPE_OPTIONS,
   formClassToTaxonomySelection,
-  loadClassificationTaxonomy,
   formatClassificationValues,
   formatLocalizedOption,
 } from '@/features/datasets/shared/datasetOptions';
 import { getFlowDetail } from '@/services/flows/api';
 import type { FlowPropertyData } from '@/services/flows/data';
 import { genFlowFromData } from '@/services/flows/util';
-import { getLang } from '@/services/general/util';
 
 export interface FlowViewSheetProps {
   target: { id: string; version: string } | null;
@@ -43,8 +40,7 @@ export interface FlowViewSheetProps {
 
 export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
   const intl = useIntl();
-  const { locale } = useAppLocale();
-  const lang = getLang(locale);
+
   const [activeTab, setActiveTab] = useState('flowInformation');
   const [loading, setLoading] = useState(false);
   const [detail, setDetail] = useState<Record<string, any> | null>(null);
@@ -74,19 +70,9 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
   const technology = detail?.flowInformation?.technology ?? {};
   const flowType = detail?.modellingAndValidation?.LCIMethod?.typeOfDataSet;
   const elementary = flowType === 'Elementary flow';
-  const [taxonomy, setTaxonomy] = useState<Awaited<ReturnType<typeof loadClassificationTaxonomy>>>(
-    [],
-  );
-  useEffect(() => {
-    if (!detail) return;
-    let active = true;
-    void loadClassificationTaxonomy('Flow', lang, elementary).then((nodes) => {
-      if (active) setTaxonomy(nodes);
-    });
-    return () => {
-      active = false;
-    };
-  }, [detail, lang, elementary]);
+  const reading = useDatasetReading(detail);
+  const taxonomy = useDatasetTaxonomy('Flow', reading.lang, elementary) ?? [];
+  const locations = useDatasetLocations(reading.lang) ?? [];
   const rawClass = elementary
     ? dataInfo.classificationInformation?.['common:elementaryFlowCategorization']?.[
         'common:category'
@@ -98,7 +84,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
 
   return (
     <DatasetViewShell
-      record={detail}
+      reading={reading}
       nameParts={[
         dataInfo.name?.baseName,
         dataInfo.name?.treatmentStandardsRoutes,
@@ -206,7 +192,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                           defaultMessage='Type of flow'
                         />
                       ),
-                      value: formatLocalizedOption(FLOW_TYPE_OPTIONS, flowType, intl),
+                      value: formatLocalizedOption(FLOW_TYPE_OPTIONS, flowType, reading.options),
                       alwaysShow: true,
                       span: 'third',
                     },
@@ -262,7 +248,10 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                           defaultMessage='Location of supply'
                         />
                       ),
-                      value: geography.locationOfSupply || '-',
+                      value:
+                        locations.find((loc) => loc.value === geography.locationOfSupply)?.label ||
+                        geography.locationOfSupply ||
+                        '-',
                     },
                     {
                       key: 'techSpec',

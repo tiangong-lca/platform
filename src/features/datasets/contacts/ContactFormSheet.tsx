@@ -1,11 +1,12 @@
+import { useDatasetTaxonomy } from '../shared/DatasetReferences';
+import { useDatasetEditing } from '../shared/DatasetReading';
 import { ValidationField } from '@/features/datasets/shared/ValidationField';
-import { useEffect, useState } from 'react';
+
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import { MultiLangField } from '@/components/shared/MultiLangField';
 import { ReferencePickerField } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader, type TaxonomyNode } from '@/components/shared/TaxonomyCascader';
+import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AdminInfoFormSection } from '@/features/datasets/shared/AdminAndComplianceSections';
@@ -18,7 +19,6 @@ import {
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
 import {
   formClassToTaxonomySelection,
-  loadClassificationTaxonomy,
   taxonomySelectionToFormClass,
 } from '@/features/datasets/shared/datasetOptions';
 import { useDatasetFormController } from '@/features/datasets/shared/useDatasetFormController';
@@ -32,7 +32,7 @@ import {
 } from '@/services/contacts/api';
 import { genContactFromData, genContactJsonOrdered } from '@/services/contacts/util';
 import { initVersion } from '@/services/general/data';
-import { formatDateTime, getLang } from '@/services/general/util';
+import { formatDateTime } from '@/services/general/util';
 
 import { ContactSyncAction } from './ContactSyncAction';
 import { ContactPickerDialog } from './ContactPickerDialog';
@@ -60,9 +60,8 @@ const createEmptyContactForm = () => ({
 
 export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetProps) {
   const intl = useIntl();
-  const { locale } = useAppLocale();
-  const lang = getLang(locale);
-  const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
+  const editing = useDatasetEditing(state);
+  const taxonomyOptions = useDatasetTaxonomy('Contact', editing.lang) ?? [];
 
   const ctrl = useDatasetFormController({
     state,
@@ -81,16 +80,6 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
     defaultRefSeeds: DEFAULT_REFS,
     onSaved,
   });
-
-  useEffect(() => {
-    let active = true;
-    void loadClassificationTaxonomy('Contact', lang).then((nodes) => {
-      if (active) setTaxonomyOptions(nodes);
-    });
-    return () => {
-      active = false;
-    };
-  }, [lang]);
 
   const dataInfo = ctrl.formData.contactInformation.dataSetInformation;
   const classSelection = formClassToTaxonomySelection(
@@ -115,7 +104,7 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
   return (
     <DatasetFormShell
       validation={ctrl.validation}
-      languageState={state}
+      editing={editing}
       open={Boolean(state)}
       onOpenChange={(next) => {
         if (!next) onClose();

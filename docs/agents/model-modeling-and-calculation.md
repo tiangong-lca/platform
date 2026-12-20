@@ -18,8 +18,8 @@ checkPaths:
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
-lastReviewedNote: 'Platform #1637. The metadata sheet applies changes to the canvas draft. The canvas retains persistence and calculation ownership.'
+lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
+lastReviewedNote: 'Platform #1637. Reviewed model and process display labels. Stored codes, graph identity and calculations are unchanged.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

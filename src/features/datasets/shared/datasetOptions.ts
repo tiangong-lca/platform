@@ -21,10 +21,11 @@ export interface LocalizedOption {
 
 export function formatLocalizedOption(
   options: readonly LocalizedOption[],
-  value: string | undefined | null,
+  value: unknown,
   intl: RuntimeIntlShapeLike,
 ): string {
-  if (!value) return '-';
+  // Unset imported process fields can be empty objects.
+  if (typeof value !== 'string' || !value) return '-';
   const match = options.find((opt) => opt.value === value);
   return match ? intl.formatMessage({ id: match.id, defaultMessage: match.defaultMessage }) : value;
 }
@@ -356,12 +357,15 @@ export function findTaxonomyLabelsForValues(
   for (let idx = 0; idx < values.length; idx += 1) {
     const val = values[idx];
     const targetId = ids?.[idx];
-    const match = level.find((node) => node.value === val || (targetId && node.id === targetId));
+    const match =
+      (targetId && level.find((node) => node.id === targetId)) ||
+      level.find((node) => node.value === val);
     if (!match) {
-      labels.push(val);
+      // Preserve every remaining ancestor and leaf of a custom or unmapped path.
+      labels.push(...values.slice(idx));
       break;
     }
-    labels.push(match.label);
+    labels.push(match.label || match.value || val);
     level = match.children ?? [];
   }
   return labels;
@@ -372,12 +376,12 @@ export function formClassToTaxonomySelection(
   options: TaxonomyNode[],
 ): TaxonomySelection {
   const values = Array.isArray(raw?.value) ? raw.value.filter(Boolean) : [];
-  const ids = Array.isArray(raw?.id) ? raw.id.filter(Boolean) : [];
+  const ids = Array.isArray(raw?.id) ? raw.id : [];
   if (values.length === 0) {
     return { ids: [], values: [], labels: [] };
   }
   return {
-    ids: ids.length === values.length ? ids : values,
+    ids: ids.length === values.length && ids.every(Boolean) ? ids : values,
     values,
     labels: findTaxonomyLabelsForValues(options, values, ids),
   };

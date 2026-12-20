@@ -1,4 +1,5 @@
-import type { ReadingChoice } from '../shared/DatasetReading';
+import { useDatasetTaxonomy } from '../shared/DatasetReferences';
+import { useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -9,6 +10,7 @@ import {
 } from '@/features/datasets/shared/AdminAndComplianceSections';
 import { DatasetViewShell, ViewFieldGroups } from '@/features/datasets/shared/DatasetFormShell';
 import {
+  formClassToTaxonomySelection,
   formatClassificationValues,
   formatLocalizedOption,
   PUBLICATION_TYPE_OPTIONS,
@@ -49,15 +51,19 @@ export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProp
   }, [target]);
 
   const dataInfo = detail?.sourceInformation?.dataSetInformation ?? {};
-  const classValues =
-    dataInfo.classificationInformation?.['common:classification']?.['common:class']?.value;
+  const reading = useDatasetReading(detail);
+  const taxonomy = useDatasetTaxonomy('Source', reading.lang);
+  const classValues = formClassToTaxonomySelection(
+    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
+    taxonomy ?? [],
+  ).labels;
   const digitalFiles = Array.isArray(dataInfo.referenceToDigitalFile)
     ? dataInfo.referenceToDigitalFile
     : [];
 
   return (
     <DatasetViewShell
-      record={detail}
+      reading={reading}
       nameValue={dataInfo['common:shortName']}
       open={Boolean(target)}
       onEdit={onEdit}
@@ -123,7 +129,7 @@ export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProp
                       value: formatLocalizedOption(
                         PUBLICATION_TYPE_OPTIONS,
                         dataInfo.publicationType,
-                        intl,
+                        reading.options,
                       ),
                       span: 'third',
                     },

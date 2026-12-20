@@ -1,3 +1,5 @@
+import { DatasetOptionItems } from '../shared/DatasetOptionItems';
+import { useDatasetEditing } from '../shared/DatasetReading';
 import { ValidationField } from '@/features/datasets/shared/ValidationField';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -25,7 +27,7 @@ import {
   normalizeProcessSdkValidationDetails,
 } from '@/pages/Processes/sdkValidation';
 import { initVersion } from '@/services/general/data';
-import { getLang, getLangList, jsonToList } from '@/services/general/util';
+import { getLangList, jsonToList } from '@/services/general/util';
 import type { LCIAResultTable } from '@/services/lciaMethods/data';
 import { serializeStaticLciaReport } from '@/services/lciaMethods/evidence';
 import { LCIAResultCalculationWithEvidence } from '@/services/lciaMethods/util';
@@ -178,7 +180,6 @@ function ProcessSelect({
   options: readonly LocalizedOption[];
   onChange: (next: string) => void;
 }) {
-  const intl = useIntl();
   return (
     <div className='space-y-1.5'>
       <Label>{label}</Label>
@@ -191,11 +192,7 @@ function ProcessSelect({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value='__empty__'>-</SelectItem>
-          {options.map((opt) => (
-            <SelectItem key={opt.value} value={opt.value}>
-              {intl.formatMessage({ id: opt.id, defaultMessage: opt.defaultMessage })}
-            </SelectItem>
-          ))}
+          <DatasetOptionItems options={options} value={value} />
         </SelectContent>
       </Select>
     </div>
@@ -218,7 +215,8 @@ export function ProcessFormSheet({
   onSaved,
 }: ProcessFormSheetProps) {
   const intl = useIntl();
-  const lang = getLang(intl.locale);
+  const editing = useDatasetEditing(state);
+  const { lang } = editing;
   const [recalculating, setRecalculating] = useState(false);
   const { locations, taxonomyOptions, classificationPending, locationPending } =
     useProcessReferences(lang);
@@ -668,11 +666,10 @@ export function ProcessFormSheet({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value='__empty__'>-</SelectItem>
-                      {locations.map((loc) => (
-                        <SelectItem key={loc.value} value={loc.value}>
-                          {loc.label}
-                        </SelectItem>
-                      ))}
+                      <DatasetOptionItems
+                        options={locations}
+                        value={info.geography?.locationOfOperationSupplyOrProduction?.['@location']}
+                      />
                     </SelectContent>
                   </Select>
                 </ProcessReferenceValue>
@@ -1512,7 +1509,7 @@ export function ProcessFormSheet({
   return (
     <DatasetFormShell
       validation={ctrl.validation}
-      languageState={state}
+      editing={editing}
       saveLabel={intl.formatMessage({
         id: 'pages.process.saveProcess',
         defaultMessage: 'Save process',

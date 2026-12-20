@@ -1,4 +1,4 @@
-import type { ReadingChoice } from '../shared/DatasetReading';
+import { useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/table';
 import { FinalSourceResults } from '@/features/display/PublishedResultsPage';
 import type { LcaAnalysisDataScope } from '@/pages/Processes/Components/lcaAnalysisShared';
-import { getLang, isDataUnderReview, jsonToList } from '@/services/general/util';
+import { isDataUnderReview, jsonToList } from '@/services/general/util';
 import type { LCIAResultTable } from '@/services/lciaMethods/data';
 import { getProcessDetail } from '@/services/processes/api';
 import type {
@@ -35,7 +35,12 @@ import {
 } from '../shared/DatasetFormShell';
 import { formatDateCell } from '../shared/datasetFormUtils';
 import { ProcessReferenceValue, useProcessReferences } from './processPresentation';
-import { LICENSE_TYPE_OPTIONS } from './processOptions';
+import {
+  LICENSE_TYPE_OPTIONS,
+  PROCESS_TYPE_OF_DATASET_OPTIONS,
+  LCI_METHOD_PRINCIPLE_OPTIONS,
+  LCI_METHOD_APPROACH_OPTIONS,
+} from './processOptions';
 import { formClassToTaxonomySelection, formatLocalizedOption } from '../shared/datasetOptions';
 import { ProcessExchangeViewTable } from './ProcessExchangeEditor';
 import { ProcessSourceReferencesView } from './ProcessSourceReferencesField';
@@ -71,9 +76,6 @@ export function ProcessViewSheet({
   onClose,
 }: ProcessViewSheetProps) {
   const intl = useIntl();
-  const lang = getLang(intl.locale);
-  const { locations, taxonomyOptions, locationPending, classificationPending } =
-    useProcessReferences(lang);
   const [activeTab, setActiveTab] = useState(initialTab);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<Record<string, any> | null>(null);
@@ -141,6 +143,10 @@ export function ProcessViewSheet({
     };
   }, [id, version, readAttempt, initialTab]);
 
+  const reading = useDatasetReading(data, initialReading);
+  const { lang } = reading;
+  const { locations, taxonomyOptions, locationPending, classificationPending } =
+    useProcessReferences(lang);
   const info = data?.processInformation ?? {};
   const dataInfo = info.dataSetInformation ?? {};
   const mod = data?.modellingAndValidation ?? {};
@@ -467,10 +473,11 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.modellingAndValidation.typeOfDataSet',
                   defaultMessage: 'Dataset type',
                 }),
-                value:
-                  typeof lci.typeOfDataSet === 'string' && lci.typeOfDataSet
-                    ? lci.typeOfDataSet
-                    : '-',
+                value: formatLocalizedOption(
+                  PROCESS_TYPE_OF_DATASET_OPTIONS,
+                  lci.typeOfDataSet,
+                  reading.options,
+                ),
                 alwaysShow: true,
               },
               {
@@ -479,10 +486,11 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.modellingAndValidation.lCIMethodPrinciple',
                   defaultMessage: 'LCI method principle',
                 }),
-                value:
-                  typeof lci.LCIMethodPrinciple === 'string' && lci.LCIMethodPrinciple
-                    ? lci.LCIMethodPrinciple
-                    : '-',
+                value: formatLocalizedOption(
+                  LCI_METHOD_PRINCIPLE_OPTIONS,
+                  lci.LCIMethodPrinciple,
+                  reading.options,
+                ),
               },
               {
                 key: 'approaches',
@@ -490,10 +498,11 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.modellingAndValidation.lCIMethodApproaches',
                   defaultMessage: 'LCI method approaches',
                 }),
-                value:
-                  typeof lci.LCIMethodApproaches === 'string' && lci.LCIMethodApproaches
-                    ? lci.LCIMethodApproaches
-                    : '-',
+                value: formatLocalizedOption(
+                  LCI_METHOD_APPROACH_OPTIONS,
+                  lci.LCIMethodApproaches,
+                  reading.options,
+                ),
               },
               {
                 key: 'cutOff',
@@ -582,7 +591,11 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.administrativeInformation.licenseType',
                   defaultMessage: 'License type',
                 }),
-                value: formatLocalizedOption(LICENSE_TYPE_OPTIONS, pub['common:licenseType'], intl),
+                value: formatLocalizedOption(
+                  LICENSE_TYPE_OPTIONS,
+                  pub['common:licenseType'],
+                  reading.options,
+                ),
               },
               {
                 key: 'owner',
@@ -741,8 +754,7 @@ export function ProcessViewSheet({
 
   return (
     <DatasetViewShell
-      record={data}
-      initialReading={initialReading}
+      reading={reading}
       nameParts={[
         dataInfo.name?.baseName,
         dataInfo.name?.treatmentStandardsRoutes,

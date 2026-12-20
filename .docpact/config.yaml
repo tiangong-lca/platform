@@ -1,8 +1,8 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-20"
-lastReviewedCommit: "5822184161632316146fd29e814bfae3867f292a"
-lastReviewedNote: 'Platform #1637. Reviewed model metadata cancellation, responsive headers and existing regression checks.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: 'e66c2af541fe35228623c07d33f8dfeac22c0a5d'
+lastReviewedNote: 'Platform #1637. Reviewed data-language selection for dataset labels and the shared option catalog.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

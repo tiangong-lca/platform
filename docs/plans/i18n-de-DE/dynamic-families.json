@@ -1174,13 +1174,6 @@
     },
     {
       "api": "FormattedMessage",
-      "count": 3,
-      "file": "src/features/datasets/flows/FlowFormSheet.tsx",
-      "expression": "opt.id",
-      "family": "datasetOptionCatalogs"
-    },
-    {
-      "api": "FormattedMessage",
       "count": 1,
       "file": "src/features/datasets/flows/FlowsPage.tsx",
       "expression": "opt.id",
@@ -1210,20 +1203,6 @@
     {
       "api": "formatMessage",
       "count": 1,
-      "file": "src/features/datasets/lifecyclemodels/ModelMetadataSheet.tsx",
-      "expression": "match.id",
-      "family": "datasetOptionCatalogs"
-    },
-    {
-      "api": "formatMessage",
-      "count": 2,
-      "file": "src/features/datasets/lifecyclemodels/ModelMetadataSheet.tsx",
-      "expression": "opt.id",
-      "family": "datasetOptionCatalogs"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
       "file": "src/features/datasets/processes/ProcessesPage.tsx",
       "expression": "opt.id",
       "family": "datasetOptionCatalogs"
@@ -1232,20 +1211,6 @@
       "api": "FormattedMessage",
       "count": 1,
       "file": "src/features/datasets/processes/ProcessesPage.tsx",
-      "expression": "opt.id",
-      "family": "datasetOptionCatalogs"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/features/datasets/processes/ProcessExchangeEditor.tsx",
-      "expression": "opt.id",
-      "family": "datasetOptionCatalogs"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/features/datasets/processes/ProcessFormSheet.tsx",
       "expression": "opt.id",
       "family": "datasetOptionCatalogs"
     },
@@ -1264,32 +1229,18 @@
       "family": "lcaEvidenceBanner"
     },
     {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/features/datasets/processes/ProcessReviewComplianceTabs.tsx",
-      "expression": "hit.id",
-      "family": "datasetOptionCatalogs"
-    },
-    {
-      "api": "formatMessage",
-      "count": 1,
-      "file": "src/features/datasets/processes/ProcessReviewComplianceTabs.tsx",
-      "expression": "opt.id",
-      "family": "datasetOptionCatalogs"
-    },
-    {
-      "api": "FormattedMessage",
-      "count": 1,
-      "file": "src/features/datasets/shared/AdminAndComplianceSections.tsx",
-      "expression": "opt.id",
-      "family": "datasetOptionCatalogs"
-    },
-    {
       "api": "FormattedMessage",
       "count": 1,
       "file": "src/features/datasets/shared/DatasetListWorkbench.tsx",
       "expression": "opt.id",
       "family": "tableFilter"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/datasets/shared/DatasetOptionItems.tsx",
+      "expression": "item.id",
+      "family": "datasetOptionCatalogs"
     },
     {
       "api": "formatMessage",
@@ -1311,13 +1262,6 @@
       "file": "src/features/datasets/shared/DatasetPickerDialog.tsx",
       "expression": "tab.id",
       "family": "appNavigation"
-    },
-    {
-      "api": "FormattedMessage",
-      "count": 1,
-      "file": "src/features/datasets/sources/SourceFormSheet.tsx",
-      "expression": "opt.id",
-      "family": "datasetOptionCatalogs"
     },
     {
       "api": "formatMessage",

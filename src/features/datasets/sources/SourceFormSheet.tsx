@@ -1,20 +1,16 @@
+import { DatasetOptionItems } from '../shared/DatasetOptionItems';
+import { useDatasetTaxonomy } from '../shared/DatasetReferences';
+import { useDatasetEditing } from '../shared/DatasetReading';
 import { ValidationField } from '@/features/datasets/shared/ValidationField';
-import { useEffect, useState } from 'react';
+
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import { FileAssetUploader } from '@/components/shared/FileAssetUploader';
 import { MultiLangField } from '@/components/shared/MultiLangField';
 import { ReferencePickerField } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader, type TaxonomyNode } from '@/components/shared/TaxonomyCascader';
+import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ContactPickerDialog } from '@/features/datasets/contacts/ContactPickerDialog';
 import { AdminInfoFormSection } from '@/features/datasets/shared/AdminAndComplianceSections';
@@ -27,14 +23,13 @@ import {
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
 import {
   formClassToTaxonomySelection,
-  loadClassificationTaxonomy,
   PUBLICATION_TYPE_OPTIONS,
   taxonomySelectionToFormClass,
 } from '@/features/datasets/shared/datasetOptions';
 import { useDatasetFormController } from '@/features/datasets/shared/useDatasetFormController';
 import { normalizeSourceSdkValidationDetails } from '@/pages/Sources/sdkValidation';
 import { initVersion } from '@/services/general/data';
-import { formatDateTime, getLang } from '@/services/general/util';
+import { formatDateTime } from '@/services/general/util';
 import {
   createSource,
   createSourceVersion,
@@ -68,9 +63,8 @@ const createEmptySourceForm = () => ({
 
 export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProps) {
   const intl = useIntl();
-  const { locale } = useAppLocale();
-  const lang = getLang(locale);
-  const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
+  const editing = useDatasetEditing(state);
+  const taxonomyOptions = useDatasetTaxonomy('Source', editing.lang) ?? [];
 
   const ctrl = useDatasetFormController({
     state,
@@ -89,16 +83,6 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
     defaultRefSeeds: DEFAULT_REFS,
     onSaved,
   });
-
-  useEffect(() => {
-    let active = true;
-    void loadClassificationTaxonomy('Source', lang).then((nodes) => {
-      if (active) setTaxonomyOptions(nodes);
-    });
-    return () => {
-      active = false;
-    };
-  }, [lang]);
 
   const dataInfo = ctrl.formData.sourceInformation.dataSetInformation;
   const classSelection = formClassToTaxonomySelection(
@@ -126,7 +110,7 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
   return (
     <DatasetFormShell
       validation={ctrl.validation}
-      languageState={state}
+      editing={editing}
       open={Boolean(state)}
       onOpenChange={(next) => {
         if (!next) onClose();
@@ -241,11 +225,10 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {PUBLICATION_TYPE_OPTIONS.map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value}>
-                            <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-                          </SelectItem>
-                        ))}
+                        <DatasetOptionItems
+                          options={PUBLICATION_TYPE_OPTIONS}
+                          value={dataInfo.publicationType}
+                        />
                       </SelectContent>
                     </Select>
                   </ValidationField>

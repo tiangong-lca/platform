@@ -1,8 +1,8 @@
-import type { ReadingChoice } from '../shared/DatasetReading';
+import { useDatasetTaxonomy } from '../shared/DatasetReferences';
+import { DatasetText, useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { DatasetText } from '../shared/DatasetReading';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -21,7 +21,10 @@ import {
   FormSectionCard,
   ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
-import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
+import {
+  formClassToTaxonomySelection,
+  formatClassificationValues,
+} from '@/features/datasets/shared/datasetOptions';
 import { getUnitGroupDetail } from '@/services/unitgroups/api';
 import type { UnitItem } from '@/services/unitgroups/data';
 import { genUnitGroupFromData } from '@/services/unitgroups/util';
@@ -59,13 +62,17 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
   }, [target]);
 
   const dataInfo = detail?.unitGroupInformation?.dataSetInformation ?? {};
-  const classValues =
-    dataInfo.classificationInformation?.['common:classification']?.['common:class']?.value;
+  const reading = useDatasetReading(detail);
+  const taxonomy = useDatasetTaxonomy('UnitGroup', reading.lang);
+  const classValues = formClassToTaxonomySelection(
+    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
+    taxonomy ?? [],
+  ).labels;
   const units: UnitItem[] = Array.isArray(detail?.units?.unit) ? detail.units.unit : [];
 
   return (
     <DatasetViewShell
-      record={detail}
+      reading={reading}
       nameValue={dataInfo['common:name']}
       open={Boolean(target)}
       onEdit={onEdit}

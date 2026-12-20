@@ -1,12 +1,14 @@
+import { DatasetOptionItems } from '../shared/DatasetOptionItems';
+import { useDatasetTaxonomy, useDatasetLocations } from '../shared/DatasetReferences';
+import { useDatasetEditing } from '../shared/DatasetReading';
 import { ValidationField, ValidationRow } from '@/features/datasets/shared/ValidationField';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import { MultiLangField } from '@/components/shared/MultiLangField';
 import { ReferencePickerField } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader, type TaxonomyNode } from '@/components/shared/TaxonomyCascader';
+import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,13 +20,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import {
   Table,
@@ -52,11 +48,8 @@ import {
   DATA_DERIVATION_OPTIONS,
   FLOW_TYPE_OPTIONS,
   formClassToTaxonomySelection,
-  loadClassificationTaxonomy,
-  loadLocationOptions,
   taxonomySelectionToFormClass,
   UNCERTAINTY_DISTRIBUTION_OPTIONS,
-  type LocationOption,
 } from '@/features/datasets/shared/datasetOptions';
 import { useDatasetFormController } from '@/features/datasets/shared/useDatasetFormController';
 import { SourcePickerDialog } from '@/features/datasets/sources/SourcePickerDialog';
@@ -69,7 +62,7 @@ import { createFlows, createFlowsVersion, getFlowDetail, updateFlows } from '@/s
 import type { FlowPropertyData } from '@/services/flows/data';
 import { genFlowFromData, genFlowJsonOrdered } from '@/services/flows/util';
 import { initVersion } from '@/services/general/data';
-import { formatDateTime, getLang, getLangList, getLangText } from '@/services/general/util';
+import { formatDateTime, getLangList, getLangText } from '@/services/general/util';
 
 import { FlowPickerDialog } from './FlowPickerDialog';
 
@@ -119,10 +112,9 @@ function nextFlowPropertyInternalId(items: FlowPropertyData[]): string {
 
 export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
   const intl = useIntl();
-  const { locale } = useAppLocale();
-  const lang = getLang(locale);
-  const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
-  const [locationOptions, setLocationOptions] = useState<LocationOption[]>([]);
+  const editing = useDatasetEditing(state);
+  const lang = editing.lang;
+  const locationOptions = useDatasetLocations(lang) ?? [];
   const [propModalOpen, setPropModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [propDraft, setPropDraft] = useState<FlowPropertyData>({});
@@ -148,26 +140,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
 
   const flowType = ctrl.formData.modellingAndValidation?.LCIMethod?.typeOfDataSet ?? 'Product flow';
   const isElementary = flowType === 'Elementary flow';
-
-  useEffect(() => {
-    let active = true;
-    void loadClassificationTaxonomy('Flow', lang, isElementary).then((nodes) => {
-      if (active) setTaxonomyOptions(nodes);
-    });
-    return () => {
-      active = false;
-    };
-  }, [isElementary, lang]);
-
-  useEffect(() => {
-    let active = true;
-    void loadLocationOptions(lang).then((locs) => {
-      if (active) setLocationOptions(locs);
-    });
-    return () => {
-      active = false;
-    };
-  }, [lang]);
+  const taxonomyOptions = useDatasetTaxonomy('Flow', lang, isElementary) ?? [];
 
   const handleFlowTypeChange = (nextType: string) => {
     ctrl.setFormData((prev) => {
@@ -260,7 +233,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
     <>
       <DatasetFormShell
         validation={ctrl.validation}
-        languageState={state}
+        editing={editing}
         open={Boolean(state)}
         onOpenChange={(next) => {
           if (!next) onClose();
@@ -466,11 +439,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {FLOW_TYPE_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                              <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-                            </SelectItem>
-                          ))}
+                          <DatasetOptionItems options={FLOW_TYPE_OPTIONS} value={flowType} />
                         </SelectContent>
                       </Select>
                     </ValidationField>
@@ -592,11 +561,10 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {locationOptions.map((loc) => (
-                            <SelectItem key={loc.value} value={loc.value}>
-                              {loc.label}
-                            </SelectItem>
-                          ))}
+                          <DatasetOptionItems
+                            options={locationOptions}
+                            value={geography.locationOfSupply}
+                          />
                         </SelectContent>
                       </Select>
                     </ValidationField>
@@ -956,11 +924,11 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {UNCERTAINTY_DISTRIBUTION_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-                      </SelectItem>
-                    ))}
+                    <DatasetOptionItems
+                      options={UNCERTAINTY_DISTRIBUTION_OPTIONS}
+                      value={propDraft.uncertaintyDistributionType}
+                      language={editing.lang}
+                    />
                   </SelectContent>
                 </Select>
               </div>
@@ -1007,11 +975,11 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {DATA_DERIVATION_OPTIONS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-                    </SelectItem>
-                  ))}
+                  <DatasetOptionItems
+                    options={DATA_DERIVATION_OPTIONS}
+                    value={propDraft.dataDerivationTypeStatus}
+                    language={editing.lang}
+                  />
                 </SelectContent>
               </Select>
             </div>

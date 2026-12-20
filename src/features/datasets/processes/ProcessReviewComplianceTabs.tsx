@@ -1,4 +1,5 @@
-import { DatasetText } from '../shared/DatasetReading';
+import { DatasetOptionItems } from '../shared/DatasetOptionItems';
+import { DatasetText, useDatasetOptionIntl } from '../shared/DatasetReading';
 import { Download, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -34,7 +35,11 @@ import {
 import { ContactPickerDialog } from '../contacts/ContactPickerDialog';
 import { ReferenceViewValue } from '../shared/AdminAndComplianceSections';
 import { FormSectionCard, ViewFieldRow } from '../shared/DatasetFormShell';
-import { refreshReferenceToLatest, type LocalizedOption } from '../shared/datasetOptions';
+import {
+  formatLocalizedOption,
+  refreshReferenceToLatest,
+  type LocalizedOption,
+} from '../shared/datasetOptions';
 import { SourcePickerDialog } from '../sources/SourcePickerDialog';
 import {
   DQI_NAME_OPTIONS,
@@ -44,16 +49,6 @@ import {
   REVIEW_SCOPE_NAME_OPTIONS,
   REVIEW_TYPE_OPTIONS,
 } from './processOptions';
-
-function getOptionLabel(
-  options: readonly LocalizedOption[],
-  value: string | undefined,
-  intl: ReturnType<typeof useIntl>,
-): string {
-  if (!value) return '-';
-  const hit = options.find((opt) => opt.value === value);
-  return hit ? intl.formatMessage({ id: hit.id, defaultMessage: hit.defaultMessage }) : value;
-}
 
 function asSingleRef(value: unknown): TidasReferenceValue | undefined {
   const first = Array.isArray(value) ? value[0] : value;
@@ -74,7 +69,6 @@ function OptionSelectField({
   onChange: (next: string) => void;
   disabled?: boolean;
 }) {
-  const intl = useIntl();
   return (
     <div className='space-y-1.5'>
       <Label>{label}</Label>
@@ -88,11 +82,7 @@ function OptionSelectField({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value='__empty__'>-</SelectItem>
-          {options.map((opt) => (
-            <SelectItem key={opt.value} value={opt.value}>
-              {intl.formatMessage({ id: opt.id, defaultMessage: opt.defaultMessage })}
-            </SelectItem>
-          ))}
+          <DatasetOptionItems options={options} value={value} />
         </SelectContent>
       </Select>
     </div>
@@ -557,6 +547,7 @@ export function ValidationReviewViewSection({
   processId,
   processVersion,
 }: ValidationReviewViewSectionProps) {
+  const optionIntl = useDatasetOptionIntl();
   const intl = useIntl();
   const items = jsonToList(reviews) as ProcessReviewItem[];
 
@@ -599,7 +590,7 @@ export function ValidationReviewViewSection({
                   id: 'pages.process.validation.modellingAndValidation.review.type',
                   defaultMessage: 'Type of review',
                 })}
-                value={getOptionLabel(REVIEW_TYPE_OPTIONS, review['@type'], intl)}
+                value={formatLocalizedOption(REVIEW_TYPE_OPTIONS, review['@type'], optionIntl)}
               />
               {scopes.length > 0 && (
                 <ViewFieldRow
@@ -615,8 +606,17 @@ export function ValidationReviewViewSection({
                           : scope['common:method'];
                         return (
                           <li key={`vs-${sIdx}`}>
-                            {getOptionLabel(REVIEW_SCOPE_NAME_OPTIONS, scope['@name'], intl)} —{' '}
-                            {getOptionLabel(REVIEW_METHOD_NAME_OPTIONS, methodObj?.['@name'], intl)}
+                            {formatLocalizedOption(
+                              REVIEW_SCOPE_NAME_OPTIONS,
+                              scope['@name'],
+                              optionIntl,
+                            )}{' '}
+                            —{' '}
+                            {formatLocalizedOption(
+                              REVIEW_METHOD_NAME_OPTIONS,
+                              methodObj?.['@name'],
+                              optionIntl,
+                            )}
                           </li>
                         );
                       })}
@@ -634,8 +634,8 @@ export function ValidationReviewViewSection({
                     <ul className='list-disc space-y-1 pl-4 text-sm'>
                       {dqis.map((dqi, dIdx) => (
                         <li key={`vd-${dIdx}`}>
-                          {getOptionLabel(DQI_NAME_OPTIONS, dqi['@name'], intl)}:{' '}
-                          {getOptionLabel(DQI_VALUE_OPTIONS, dqi['@value'], intl)}
+                          {formatLocalizedOption(DQI_NAME_OPTIONS, dqi['@name'], optionIntl)}:{' '}
+                          {formatLocalizedOption(DQI_VALUE_OPTIONS, dqi['@value'], optionIntl)}
                         </li>
                       ))}
                     </ul>
@@ -889,6 +889,7 @@ export function ProcessComplianceViewSection({
 }: {
   compliances: ProcessComplianceItem | ProcessComplianceItem[] | undefined;
 }) {
+  const optionIntl = useDatasetOptionIntl();
   const intl = useIntl();
   const items = jsonToList(compliances) as ProcessComplianceItem[];
 
@@ -930,10 +931,10 @@ export function ProcessComplianceViewSection({
                 id: 'pages.process.validation.modellingAndValidation.compliance.approvalOfOverallCompliance',
                 defaultMessage: 'Approval of overall compliance',
               })}
-              value={getOptionLabel(
+              value={formatLocalizedOption(
                 PROCESS_COMPLIANCE_LEVEL_OPTIONS,
                 item['common:approvalOfOverallCompliance'],
-                intl,
+                optionIntl,
               )}
             />
             <ViewFieldRow
@@ -941,10 +942,10 @@ export function ProcessComplianceViewSection({
                 id: 'pages.process.validation.modellingAndValidation.compliance.nomenclatureCompliance',
                 defaultMessage: 'Nomenclature compliance',
               })}
-              value={getOptionLabel(
+              value={formatLocalizedOption(
                 PROCESS_COMPLIANCE_LEVEL_OPTIONS,
                 item['common:nomenclatureCompliance'],
-                intl,
+                optionIntl,
               )}
             />
             <ViewFieldRow
@@ -952,10 +953,10 @@ export function ProcessComplianceViewSection({
                 id: 'pages.process.validation.modellingAndValidation.compliance.methodologicalCompliance',
                 defaultMessage: 'Methodological compliance',
               })}
-              value={getOptionLabel(
+              value={formatLocalizedOption(
                 PROCESS_COMPLIANCE_LEVEL_OPTIONS,
                 item['common:methodologicalCompliance'],
-                intl,
+                optionIntl,
               )}
             />
             <ViewFieldRow
@@ -963,10 +964,10 @@ export function ProcessComplianceViewSection({
                 id: 'pages.process.validation.modellingAndValidation.compliance.reviewCompliance',
                 defaultMessage: 'Review compliance',
               })}
-              value={getOptionLabel(
+              value={formatLocalizedOption(
                 PROCESS_COMPLIANCE_LEVEL_OPTIONS,
                 item['common:reviewCompliance'],
-                intl,
+                optionIntl,
               )}
             />
             <ViewFieldRow
@@ -974,10 +975,10 @@ export function ProcessComplianceViewSection({
                 id: 'pages.process.validation.modellingAndValidation.compliance.documentationCompliance',
                 defaultMessage: 'Documentation compliance',
               })}
-              value={getOptionLabel(
+              value={formatLocalizedOption(
                 PROCESS_COMPLIANCE_LEVEL_OPTIONS,
                 item['common:documentationCompliance'],
-                intl,
+                optionIntl,
               )}
             />
             <ViewFieldRow
@@ -985,10 +986,10 @@ export function ProcessComplianceViewSection({
                 id: 'pages.process.validation.modellingAndValidation.compliance.qualityCompliance',
                 defaultMessage: 'Quality compliance',
               })}
-              value={getOptionLabel(
+              value={formatLocalizedOption(
                 PROCESS_COMPLIANCE_LEVEL_OPTIONS,
                 item['common:qualityCompliance'],
-                intl,
+                optionIntl,
               )}
             />
           </dl>

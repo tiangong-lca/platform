@@ -3,7 +3,7 @@
   "locale": "de-DE",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "0d06864cc95665d3c771b47e99dbd12139a611ac52062eb6951a60b8c67e0e6a",
+    "auditedInputDigest": "462adc0bf91e5ae16f305fd9af92604e2569cd193ad4827381e1e5b7d12118fe",
     "validatedMessageCount": 3849,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1822,
     "highRiskMessageDigest": "2819bf6f1dab76b415e1ac1f4692d1c684e91c1bd40c40d9a93bf0474b1d9979",
     "catalogDigest": "08baa88098506e455e4360763eeed3c0c584cb357a3cb2e0a7eac19835a34300",
-    "dossierDigest": "ab13a2b6d2222bb790c60a556930aa15e3a17462e9a9a7496986a558527da6ab",
+    "dossierDigest": "739b9e3e1133271020cae8ec42d4a1d6f273d2aaf4c1470d280770f196ff12b6",
     "typedContentDossierDigest": "3d7e2672b67b20ef5b25fd6d3bbc0bd1c5cfcf2c39d33a3fdec372de137582d3",
-    "routeEvidenceDigest": "2a106521263c058710cdb41780648c547be47bd957d9062aa2ea861889778a64",
+    "routeEvidenceDigest": "84bd3b389f604404080859bb123ce4aa222c0bfe83b5f31266b7ba3743390a80",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "abbcfd1a00b38a0e794e73ddd508f75f1ff5c29a52a4f48553b78aa0c65ef396",
         "highRiskMessageCount": 1822,
         "highRiskMessageDigest": "2819bf6f1dab76b415e1ac1f4692d1c684e91c1bd40c40d9a93bf0474b1d9979",
-        "dossierDigest": "ab13a2b6d2222bb790c60a556930aa15e3a17462e9a9a7496986a558527da6ab",
+        "dossierDigest": "739b9e3e1133271020cae8ec42d4a1d6f273d2aaf4c1470d280770f196ff12b6",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "45d8312efa3c180cedd2f277749e321f91c4ebf16c81f108e671038d14e60c37"
+  "validationDigest": "beb1007c51e84f1e3fa1da1eb8b3d29fe84c893714a6b3ea261080fb1d37e903"
 }

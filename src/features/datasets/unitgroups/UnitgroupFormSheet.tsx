@@ -1,11 +1,12 @@
+import { useDatasetTaxonomy } from '../shared/DatasetReferences';
+import { useDatasetEditing } from '../shared/DatasetReading';
 import { ValidationField, ValidationRow } from '@/features/datasets/shared/ValidationField';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import { MultiLangField } from '@/components/shared/MultiLangField';
-import { TaxonomyCascader, type TaxonomyNode } from '@/components/shared/TaxonomyCascader';
+import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -39,7 +40,6 @@ import {
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
 import {
   formClassToTaxonomySelection,
-  loadClassificationTaxonomy,
   taxonomySelectionToFormClass,
 } from '@/features/datasets/shared/datasetOptions';
 import { useDatasetFormController } from '@/features/datasets/shared/useDatasetFormController';
@@ -48,7 +48,7 @@ import {
   normalizeUnitgroupSdkValidationDetails,
 } from '@/pages/Unitgroups/sdkValidation';
 import { initVersion } from '@/services/general/data';
-import { formatDateTime, getLang, getLangList, getLangText } from '@/services/general/util';
+import { formatDateTime, getLangList, getLangText } from '@/services/general/util';
 import {
   createUnitGroup,
   createUnitGroupVersion,
@@ -99,9 +99,9 @@ function nextUnitInternalId(units: UnitItem[]): string {
 
 export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormSheetProps) {
   const intl = useIntl();
-  const { locale } = useAppLocale();
-  const lang = getLang(locale);
-  const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
+  const editing = useDatasetEditing(state);
+  const taxonomyOptions = useDatasetTaxonomy('UnitGroup', editing.lang) ?? [];
+  const lang = editing.lang;
   const [unitModalOpen, setUnitModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [unitDraft, setUnitDraft] = useState<UnitItem>({});
@@ -124,16 +124,6 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
     defaultRefSeeds: DEFAULT_REFS,
     onSaved,
   });
-
-  useEffect(() => {
-    let active = true;
-    void loadClassificationTaxonomy('UnitGroup', lang).then((nodes) => {
-      if (active) setTaxonomyOptions(nodes);
-    });
-    return () => {
-      active = false;
-    };
-  }, [lang]);
 
   const dataInfo = ctrl.formData.unitGroupInformation.dataSetInformation;
   const classSelection = formClassToTaxonomySelection(
@@ -208,7 +198,7 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
     <>
       <DatasetFormShell
         validation={ctrl.validation}
-        languageState={state}
+        editing={editing}
         open={Boolean(state)}
         onOpenChange={(next) => {
           if (!next) onClose();

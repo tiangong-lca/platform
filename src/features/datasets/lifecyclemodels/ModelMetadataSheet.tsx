@@ -1,6 +1,9 @@
+import { DatasetOptionItems } from '../shared/DatasetOptionItems';
+import { useDatasetTaxonomy } from '../shared/DatasetReferences';
+import { useDatasetEditing, useDatasetReading } from '../shared/DatasetReading';
 import type { EditorValidation } from '../shared/useValidationReport';
 import { ValidationField } from '@/features/datasets/shared/ValidationField';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { MultiLangField, type MultiLangEntry } from '@/components/shared/MultiLangField';
@@ -8,7 +11,7 @@ import {
   ReferencePickerField,
   type TidasReferenceValue,
 } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader, type TaxonomyNode } from '@/components/shared/TaxonomyCascader';
+import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -18,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { getLang, getLangList, jsonToList } from '@/services/general/util';
+import { getLangList, jsonToList } from '@/services/general/util';
 import type { LifeCycleModelEditorFormState } from '@/services/lifeCycleModels/data';
 import { ContactPickerDialog } from '../contacts/ContactPickerDialog';
 import {
@@ -42,10 +45,9 @@ import { setIn } from '../shared/datasetFormUtils';
 import {
   formClassToTaxonomySelection,
   formatClassificationValues,
-  loadClassificationTaxonomy,
   refreshReferenceToLatest,
   taxonomySelectionToFormClass,
-  type LocalizedOption,
+  formatLocalizedOption,
 } from '../shared/datasetOptions';
 import { SourcePickerDialog } from '../sources/SourcePickerDialog';
 import {
@@ -64,16 +66,6 @@ function getIn(source: unknown, path: readonly string[]): unknown {
 
 function toMultiLangEntries(value: unknown): MultiLangEntry[] {
   return getLangList(value) as MultiLangEntry[];
-}
-
-function findOptionLabel(
-  options: readonly LocalizedOption[],
-  value: string | undefined,
-  intl: ReturnType<typeof useIntl>,
-): string {
-  if (!value) return '-';
-  const match = options.find((opt) => opt.value === value);
-  return match ? intl.formatMessage({ id: match.id, defaultMessage: match.defaultMessage }) : value;
 }
 
 export interface ModelMetadataEditSheetProps {
@@ -99,19 +91,9 @@ function ModelMetadataDraft({
   versionReadOnly = false,
 }: ModelMetadataEditSheetProps) {
   const intl = useIntl();
-  const lang = getLang(intl.locale);
+  const editing = useDatasetEditing(null);
+  const taxonomyOptions = useDatasetTaxonomy('LifeCycleModel', editing.lang) ?? [];
   const [value, setValue] = useState(initialValue);
-  const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    void loadClassificationTaxonomy('LifeCycleModel', lang).then((nodes) => {
-      if (active) setTaxonomyOptions(nodes);
-    });
-    return () => {
-      active = false;
-    };
-  }, [lang]);
 
   const updateField = (path: readonly string[], nextValue: unknown) => {
     setValue(
@@ -616,11 +598,10 @@ function ModelMetadataDraft({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value='__empty__'>-</SelectItem>
-                    {LIFECYCLE_MODEL_COPYRIGHT_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {intl.formatMessage({ id: opt.id, defaultMessage: opt.defaultMessage })}
-                      </SelectItem>
-                    ))}
+                    <DatasetOptionItems
+                      options={LIFECYCLE_MODEL_COPYRIGHT_OPTIONS}
+                      value={pub['common:copyright']}
+                    />
                   </SelectContent>
                 </Select>
               </ValidationField>
@@ -654,11 +635,10 @@ function ModelMetadataDraft({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value='__empty__'>-</SelectItem>
-                    {LIFECYCLE_MODEL_LICENSE_OPTIONS.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {intl.formatMessage({ id: opt.id, defaultMessage: opt.defaultMessage })}
-                      </SelectItem>
-                    ))}
+                    <DatasetOptionItems
+                      options={LIFECYCLE_MODEL_LICENSE_OPTIONS}
+                      value={pub['common:licenseType']}
+                    />
                   </SelectContent>
                 </Select>
               </ValidationField>
@@ -739,6 +719,7 @@ function ModelMetadataDraft({
 
   return (
     <DatasetFormShell
+      editing={editing}
       validation={validation}
       nameParts={[
         nameObj.baseName,
@@ -802,17 +783,19 @@ export function ModelMetadataViewSheet({
   const comm = admin['common:commissionerAndGoal'] ?? {};
   const entry = admin.dataEntryBy ?? {};
   const pub = admin.publicationAndOwnership ?? {};
-  const lang = getLang(intl.locale);
-  const classValue = (
-    getIn(data ?? {}, [
-      'lifeCycleModelInformation',
-      'dataSetInformation',
-      'classificationInformation',
-      'common:classification',
-      'common:class',
-    ]) as { value?: string[] } | undefined
-  )?.value;
-  const classText = formatClassificationValues(classValue);
+  const reading = useDatasetReading(data);
+  const lang = reading.lang;
+  const taxonomy = useDatasetTaxonomy('LifeCycleModel', lang);
+  const classValue = getIn(data ?? {}, [
+    'lifeCycleModelInformation',
+    'dataSetInformation',
+    'classificationInformation',
+    'common:classification',
+    'common:class',
+  ]) as { id?: string[]; value?: string[] } | undefined;
+  const classText = formatClassificationValues(
+    formClassToTaxonomySelection(classValue, taxonomy ?? []).labels,
+  );
 
   const tabs: DatasetTabSpec[] = [
     {
@@ -1047,10 +1030,10 @@ export function ModelMetadataViewSheet({
                   defaultMessage='Copyright?'
                 />
               }
-              value={findOptionLabel(
+              value={formatLocalizedOption(
                 LIFECYCLE_MODEL_COPYRIGHT_OPTIONS,
                 pub['common:copyright'] as string | undefined,
-                intl,
+                reading.options,
               )}
             />
             <ViewFieldRow
@@ -1061,10 +1044,10 @@ export function ModelMetadataViewSheet({
                   defaultMessage='License type'
                 />
               }
-              value={findOptionLabel(
+              value={formatLocalizedOption(
                 LIFECYCLE_MODEL_LICENSE_OPTIONS,
                 pub['common:licenseType'] as string | undefined,
-                intl,
+                reading.options,
               )}
             />
             <ViewFieldRow
@@ -1108,7 +1091,7 @@ export function ModelMetadataViewSheet({
 
   return (
     <DatasetViewShell
-      record={data}
+      reading={reading}
       nameParts={[
         nameObj.baseName,
         nameObj.treatmentStandardsRoutes,

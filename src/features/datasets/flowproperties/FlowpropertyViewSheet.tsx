@@ -1,4 +1,5 @@
-import type { ReadingChoice } from '../shared/DatasetReading';
+import { useDatasetTaxonomy } from '../shared/DatasetReferences';
+import { useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
@@ -12,7 +13,10 @@ import {
   FormSectionCard,
   ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
-import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
+import {
+  formClassToTaxonomySelection,
+  formatClassificationValues,
+} from '@/features/datasets/shared/datasetOptions';
 import { getFlowpropertyDetail } from '@/services/flowproperties/api';
 import { genFlowpropertyFromData } from '@/services/flowproperties/util';
 
@@ -53,12 +57,16 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
 
   const dataInfo = detail?.flowPropertiesInformation?.dataSetInformation ?? {};
   const quantRef = detail?.flowPropertiesInformation?.quantitativeReference ?? {};
-  const classValues =
-    dataInfo.classificationInformation?.['common:classification']?.['common:class']?.value;
+  const reading = useDatasetReading(detail);
+  const taxonomy = useDatasetTaxonomy('FlowProperty', reading.lang);
+  const classValues = formClassToTaxonomySelection(
+    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
+    taxonomy ?? [],
+  ).labels;
 
   return (
     <DatasetViewShell
-      record={detail}
+      reading={reading}
       nameValue={dataInfo['common:name']}
       open={Boolean(target)}
       onEdit={onEdit}

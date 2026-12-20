@@ -2,6 +2,12 @@ import { Check, ChevronDown, ChevronUp, Languages } from 'lucide-react';
 import { createContext, useContext, useId, useMemo, useState, type ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 
+import { APP_LOCALE_MESSAGES } from '@/app/providers/AppIntlProvider';
+import {
+  CANONICAL_SOURCE_APP_LOCALE,
+  normalizeSupportedAppLocale,
+} from '@/services/general/localeRegistry';
+import type { RuntimeIntlShapeLike } from '@/services/general/runtimeLocale';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/cn';
@@ -54,9 +60,29 @@ function preferred(codes: string[], requested: string) {
   );
 }
 
+// Only controlled vocabulary labels use the data language. Form chrome still uses useIntl().
+export function datasetOptionIntl(language: string): RuntimeIntlShapeLike {
+  const locale = normalizeSupportedAppLocale(language) ?? CANONICAL_SOURCE_APP_LOCALE;
+  return {
+    locale,
+    formatMessage: ({ id, defaultMessage }) =>
+      APP_LOCALE_MESSAGES[locale][id] ||
+      APP_LOCALE_MESSAGES[CANONICAL_SOURCE_APP_LOCALE][id] ||
+      defaultMessage ||
+      id,
+  };
+}
+
+export function useDatasetOptionIntl(language?: string) {
+  const intl = useIntl();
+  const reading = useContext(ReadingContext);
+  return datasetOptionIntl(language ?? reading?.primary ?? intl.locale);
+}
+
 export function useDatasetReading(record: unknown, initial?: ReadingChoice, editing = false) {
   const intl = useIntl();
-  const languages = useMemo(
+  const locale = getLang(intl.locale);
+  const available = useMemo(
     () =>
       editing
         ? getAuthoringLanguageOptions().map((option) => String(option.value))
@@ -65,13 +91,23 @@ export function useDatasetReading(record: unknown, initial?: ReadingChoice, edit
   );
   const [override, setOverride] = useState<{ record: unknown; choice: ReadingChoice }>();
   const choice = override && override.record === record ? override.choice : initial;
-  const locale = getLang(intl.locale);
+  // Even an English-only record can have translated classifications and enum values.
+  // Keep the requested presentation language and mark fallback text with its actual language.
+  const languages = useMemo(
+    () => (available.length && !available.includes(locale) ? [locale, ...available] : available),
+    [available, locale],
+  );
   const primary = preferred(languages, choice?.primary ?? locale) ?? locale;
   const compare = useMemo(
-    () => choice?.compare?.filter((code) => code !== primary && languages.includes(code)) ?? [],
-    [choice, languages, primary],
+    () => choice?.compare?.filter((code) => code !== primary && available.includes(code)) ?? [],
+    [choice, available, primary],
   );
+  const lang = getLang(primary);
   return {
+    scope: record,
+    available,
+    lang,
+    options: datasetOptionIntl(lang),
     languages,
     primary,
     compare,
@@ -80,13 +116,20 @@ export function useDatasetReading(record: unknown, initial?: ReadingChoice, edit
   };
 }
 
+export type DatasetReading = ReturnType<typeof useDatasetReading>;
+
+export function useDatasetEditing(state: { initialReading?: ReadingChoice } | null) {
+  return useDatasetReading(state, state?.initialReading, true);
+}
+
 export function ReadingMenu({
+  available,
   languages,
   primary,
   compare,
   editing,
   change,
-}: ReturnType<typeof useDatasetReading>) {
+}: DatasetReading) {
   const intl = useIntl();
   const [open, setOpen] = useState(false);
   if (!languages.length) return null;
@@ -101,8 +144,8 @@ export function ReadingMenu({
     defaultMessage: 'Comparison language',
   });
   const name = (code: string) => getLanguageDisplayName(code, intl.locale);
-  const others = languages.filter((code) => code !== primary);
-  if (!others.length)
+  const others = available.filter((code) => code !== primary);
+  if (languages.length === 1)
     return (
       <span
         title={label}
@@ -157,36 +200,43 @@ export function ReadingMenu({
             {code === primary && <Check className='size-4' />}
           </Button>
         ))}
-        <div
-          role='group'
-          aria-label={comparisonLabel}
-          className='mt-1.5 flex flex-wrap gap-1.5 border-t px-2 pt-2 pb-1.5'
-        >
-          <span className='text-muted-foreground w-full pb-1 text-xs'>{comparisonLabel}</span>
-          {others.map((code) => {
-            const checked = compare.includes(code);
-            return (
-              <Button
-                key={code}
-                variant={checked ? 'secondary' : 'outline'}
-                size='sm'
-                type='button'
-                role='checkbox'
-                aria-checked={checked}
-                className={cn('h-8 px-2', checked && 'bg-primary/10 text-link hover:bg-primary/15')}
-                onClick={() =>
-                  change({
-                    primary,
-                    compare: checked ? compare.filter((item) => item !== code) : [...compare, code],
-                  })
-                }
-              >
-                {checked && <Check className='size-3.5' />}
-                {name(code)}
-              </Button>
-            );
-          })}
-        </div>
+        {others.length > 0 && (
+          <div
+            role='group'
+            aria-label={comparisonLabel}
+            className='mt-1.5 flex flex-wrap gap-1.5 border-t px-2 pt-2 pb-1.5'
+          >
+            <span className='text-muted-foreground w-full pb-1 text-xs'>{comparisonLabel}</span>
+            {others.map((code) => {
+              const checked = compare.includes(code);
+              return (
+                <Button
+                  key={code}
+                  variant={checked ? 'secondary' : 'outline'}
+                  size='sm'
+                  type='button'
+                  role='checkbox'
+                  aria-checked={checked}
+                  className={cn(
+                    'h-8 px-2',
+                    checked && 'bg-primary/10 text-link hover:bg-primary/15',
+                  )}
+                  onClick={() =>
+                    change({
+                      primary,
+                      compare: checked
+                        ? compare.filter((item) => item !== code)
+                        : [...compare, code],
+                    })
+                  }
+                >
+                  {checked && <Check className='size-3.5' />}
+                  {name(code)}
+                </Button>
+              );
+            })}
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

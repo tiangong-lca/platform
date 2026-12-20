@@ -22,8 +22,8 @@ checkPaths:
   - src/components/LcaTaskCenter/**
   - src/pages/Processes/Analysis/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
-lastReviewedNote: 'Platform #1637. The metadata sheet no longer mutates the draft before Apply. Calculation semantics remain unchanged.'
+lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
+lastReviewedNote: 'Platform #1637. Reviewed model and process display labels. Stored codes, graph identity and calculations are unchanged.'
 ---
 
 # Lifecycle Model Calculation Reference

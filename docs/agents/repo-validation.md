@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
-lastReviewedNote: 'Platform #1637. Included metadata cancellation, field language names and reader to editor alignment checks.'
+lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
+lastReviewedNote: 'Platform #1637. Added the seven-dataset language switching check to the existing synthetic browser suite.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -92,6 +92,8 @@ pnpm prepush:gate
 ```
 
 ## SPA regression checks
+
+Run `tests/e2e/dataset-lists/data-language.spec.ts` against the isolated backend to check all seven dataset types. With the interface in Chinese, switch the data language in both view and edit. Check the classification path, location and controlled values, then cancel without a dirty-draft prompt. The model editor uses the synthetic inspection response.
 
 For the shared dataset header, compare the positions of the language and close controls and the first tab before and after switching to edit. Check that the compact menu disappears when all tabs fit. In `model-edit-parity.spec.ts`, verify that Apply changes only the canvas draft and that Cancel, Close and Escape leave previously applied data intact without sending a save request.
 

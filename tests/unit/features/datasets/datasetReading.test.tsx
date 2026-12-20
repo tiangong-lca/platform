@@ -1,9 +1,12 @@
+import { DatasetOptionItems } from '@/features/datasets/shared/DatasetOptionItems';
+import { Select, SelectContent, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { describe, it, expect } from 'vitest';
 import {
   DatasetText,
+  datasetOptionIntl,
   ReadingContext,
   ReadingMenu,
   readingName,
@@ -48,6 +51,57 @@ const rows = () =>
   );
 
 describe('Dataset reading language', () => {
+  it('localizes controlled values without claiming a missing authored translation', async () => {
+    const user = userEvent.setup();
+    const data = { ...record, names: [row('en', 'Water')] };
+    render(
+      <IntlProvider locale='zh-CN' onError={() => {}}>
+        <Reader data={data} />
+      </IntlProvider>,
+    );
+    expect(within(screen.getByTestId('name')).getByTitle('English')).toHaveTextContent('en');
+    await user.click(menu());
+    expect(screen.getByRole('button', { name: '简体中文' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: 'English' }));
+    expect(within(screen.getByTestId('name')).queryByTitle('English')).toBeNull();
+    const type = { id: 'pages.flow.view.modellingAndValidation.typeOfDataSet.productFlow' };
+    expect(datasetOptionIntl('zh').formatMessage(type)).toBe('产品流');
+    expect(datasetOptionIntl('es').formatMessage(type)).toBe('Product flow');
+    expect(
+      datasetOptionIntl('de').formatMessage({ id: 'unmapped', defaultMessage: 'Imported' }),
+    ).toBe('Imported');
+    expect(datasetOptionIntl('fr').formatMessage({ id: 'unmapped' })).toBe('unmapped');
+  });
+  it('changes translated options without replacing an unknown saved value', async () => {
+    const user = userEvent.setup();
+    const options = [
+      {
+        value: 'Product flow',
+        id: 'pages.flow.view.modellingAndValidation.typeOfDataSet.productFlow',
+        defaultMessage: 'Product flow',
+      },
+    ];
+    render(
+      <IntlProvider locale='en'>
+        <Select value='Legacy'>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <DatasetOptionItems options={options} value='Legacy' language='zh' />
+          </SelectContent>
+        </Select>
+      </IntlProvider>,
+    );
+    const trigger = screen.getByRole('combobox');
+    expect(trigger).toHaveTextContent('Legacy');
+    await user.click(trigger);
+    expect(screen.getByRole('option', { name: 'Legacy' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('option', { name: '产品流' })).toBeVisible();
+  });
   it('uses populated languages across tabs, keeps the real fallback visible and never duplicates it', async () => {
     const user = userEvent.setup();
     const view = render(page());

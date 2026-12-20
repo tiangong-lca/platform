@@ -49,6 +49,30 @@ describe('Process reference and multilingual presentation', () => {
     expect(result.current.taxonomyOptions[0].value).toBe('zh');
   });
 
+  it('falls back to the English resource for unavailable localized classifications and locations', async () => {
+    mocks.classification.mockResolvedValueOnce([]);
+    mocks.location.mockRejectedValueOnce(new Error('offline'));
+    const { result } = renderHook(() => useProcessReferences('fr'));
+    await waitFor(() => expect(result.current.locations[0]?.label).toBe('en'));
+    expect(result.current.taxonomyOptions[0].label).toBe('en');
+  });
+
+  it('keeps raw values usable if the fallback resource also fails', async () => {
+    mocks.classification.mockRejectedValue(new Error('offline'));
+    mocks.location.mockRejectedValue(new Error('offline'));
+    const { result } = renderHook(() => useProcessReferences('de'));
+    await waitFor(() =>
+      expect(result.current).toEqual({
+        taxonomyOptions: [],
+        locations: [],
+        classificationPending: false,
+        locationPending: false,
+      }),
+    );
+    expect(mocks.classification.mock.calls.map(([, lang]) => lang)).toEqual(['de', 'en']);
+    expect(mocks.location.mock.calls.map(([lang]) => lang)).toEqual(['de', 'en']);
+  });
+
   it('settles resource failures and ignores all completions after unmount', async () => {
     mocks.classification.mockRejectedValueOnce(new Error('offline'));
     mocks.location.mockRejectedValueOnce(new Error('offline'));

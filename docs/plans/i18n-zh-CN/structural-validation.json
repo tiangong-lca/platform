@@ -3,7 +3,7 @@
   "locale": "zh-CN",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "0d06864cc95665d3c771b47e99dbd12139a611ac52062eb6951a60b8c67e0e6a",
+    "auditedInputDigest": "462adc0bf91e5ae16f305fd9af92604e2569cd193ad4827381e1e5b7d12118fe",
     "validatedMessageCount": 3849,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1822,
     "highRiskMessageDigest": "2819bf6f1dab76b415e1ac1f4692d1c684e91c1bd40c40d9a93bf0474b1d9979",
     "catalogDigest": "b82d3a75014b6925a8b7e3fb6bb92eb2ad97ae09604c4feac7eb2278b9cc69f0",
-    "dossierDigest": "725b17012907a40b0306dedaa73f8ea370c71d00e91322ae6863bc8f72564eb4",
+    "dossierDigest": "901e0ca7b1d5cacedaa1a16e5692d6b2a6e215f891645887d8507aac73299f80",
     "typedContentDossierDigest": "cea189a77b03f66042197c8383d684813c09e3a0356684d325e62eaf73af4c99",
-    "routeEvidenceDigest": "2a106521263c058710cdb41780648c547be47bd957d9062aa2ea861889778a64",
+    "routeEvidenceDigest": "84bd3b389f604404080859bb123ce4aa222c0bfe83b5f31266b7ba3743390a80",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "abbcfd1a00b38a0e794e73ddd508f75f1ff5c29a52a4f48553b78aa0c65ef396",
         "highRiskMessageCount": 1822,
         "highRiskMessageDigest": "2819bf6f1dab76b415e1ac1f4692d1c684e91c1bd40c40d9a93bf0474b1d9979",
-        "dossierDigest": "725b17012907a40b0306dedaa73f8ea370c71d00e91322ae6863bc8f72564eb4",
+        "dossierDigest": "901e0ca7b1d5cacedaa1a16e5692d6b2a6e215f891645887d8507aac73299f80",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "106c05dfcd660ec36de78778dd9f322e067b84b965a11a1a87d0863088ca71da"
+  "validationDigest": "b45f8f302265c101617e668147cdc7fd855193dbd5c186d9b6dcb7c1d55cd3c7"
 }

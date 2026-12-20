@@ -295,7 +295,15 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
       'Companies',
       'Deep',
     ]);
-    expect(findTaxonomyLabelsForValues(nodes, ['Unknown'])).toEqual(['Unknown']);
+    expect(findTaxonomyLabelsForValues(nodes, ['Unknown', 'Leaf'])).toEqual(['Unknown', 'Leaf']);
+    const missingLabels = [
+      { id: 'a', value: 'Parent', label: '', children: [{ id: 'b', value: '', label: '' }] },
+    ];
+    expect(findTaxonomyLabelsForValues(missingLabels, ['Root', 'Leaf'], ['a', 'b'])).toEqual([
+      'Parent',
+      'Leaf',
+    ]);
+    expect(formatLocalizedOption([], {}, intl)).toBe('-');
     expect(formClassToTaxonomySelection(null, nodes)).toEqual({ ids: [], values: [], labels: [] });
     expect(formClassToTaxonomySelection({ value: ['Organisations'] }, nodes).ids).toEqual([
       'Organisations',

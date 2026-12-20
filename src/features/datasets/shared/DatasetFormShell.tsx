@@ -32,7 +32,7 @@ import {
   ReadingMenu,
   readingName,
   translations,
-  useDatasetReading,
+  type DatasetReading,
   type ReadingChoice,
 } from './DatasetReading';
 import { CatalogPreviewContext } from './CatalogPreview';
@@ -414,7 +414,7 @@ function DatasetSections({
 }
 
 export interface DatasetFormShellProps extends DatasetIdentityProps {
-  languageState?: { initialReading?: ReadingChoice } | null;
+  editing?: DatasetReading;
   nameParts?: unknown[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -451,7 +451,7 @@ export function DatasetFormShell({
   onOpenChange,
   presentation = 'sheet',
   sheetWidthClass = 'sm:max-w-3xl',
-  languageState,
+  editing,
   nameParts,
   title,
   nameValue,
@@ -700,9 +700,8 @@ export function DatasetFormShell({
     </div>
   );
 
-  const scope = languageState ?? open;
-  const editing = useDatasetReading(scope, languageState?.initialReading, true);
-  const { primary, compare } = editing;
+  const intl = useIntl();
+  const { primary, compare = [], scope } = editing ?? { primary: getLang(intl.locale) };
   const selections = useMemo(
     () => new Map<string, { lang: string; index: number }>(),
     [scope, primary],
@@ -711,7 +710,7 @@ export function DatasetFormShell({
     () => ({ primary, compare, tab: activeTab, selections }),
     [activeTab, primary, compare, selections],
   );
-  const displayName = readingName(nameParts ?? [nameValue], editing);
+  const displayName = readingName(nameParts ?? [nameValue], { primary, compare });
   const identity = {
     title,
     subtitle,
@@ -720,21 +719,23 @@ export function DatasetFormShell({
   const actions = (
     <>
       {headerActions}
-      {!loading && !loadError && <ReadingMenu {...editing} />}
+      {!loading && !loadError && editing && <ReadingMenu {...editing} />}
     </>
   );
   const formBody =
     loading || loadError ? (
       <div className='flex-1 overflow-auto p-6'>{loading ? bodySkeleton : loadFailure}</div>
     ) : (
-      <FormLanguageContext.Provider value={language}>
-        <DatasetSections
-          validation={validation}
-          activeTab={activeTab}
-          onTabChange={onTabChange}
-          tabs={tabs}
-        />
-      </FormLanguageContext.Provider>
+      <ReadingContext.Provider value={language}>
+        <FormLanguageContext.Provider value={language}>
+          <DatasetSections
+            validation={validation}
+            activeTab={activeTab}
+            onTabChange={onTabChange}
+            tabs={tabs}
+          />
+        </FormLanguageContext.Provider>
+      </ReadingContext.Provider>
     );
 
   if (presentation === 'page') {
@@ -804,9 +805,8 @@ export interface DatasetViewShellProps extends DatasetIdentityProps {
   loading?: boolean;
   onEdit?: (tab: string, reading: ReadingChoice) => void;
   onOpenFullPage?: (reading: ReadingChoice) => void;
-  record?: unknown;
+  reading?: DatasetReading;
   nameParts?: unknown[];
-  initialReading?: ReadingChoice;
 }
 
 export function DatasetViewShell({
@@ -826,14 +826,12 @@ export function DatasetViewShell({
   metaBadges,
   onEdit,
   onOpenFullPage,
-  record,
+  reading,
   nameParts,
-  initialReading,
 }: DatasetViewShellProps) {
   const intl = useIntl();
   const docked = useContext(CatalogPreviewContext);
-  const reading = useDatasetReading(record, initialReading);
-  const { primary, compare } = reading;
+  const { primary, compare } = reading ?? { primary: getLang(intl.locale) };
   const choice = useMemo(() => ({ primary, compare }), [primary, compare]);
 
   const handleExport = () => {
@@ -886,7 +884,7 @@ export function DatasetViewShell({
           </span>
         </Button>
       )}
-      {!loading && <ReadingMenu {...reading} />}
+      {!loading && reading && <ReadingMenu {...reading} />}
     </>
   );
 

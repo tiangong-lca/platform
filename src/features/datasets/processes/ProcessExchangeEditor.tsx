@@ -1,6 +1,8 @@
+import { DatasetOptionItems } from '../shared/DatasetOptionItems';
+import { useDatasetLocations } from '../shared/DatasetReferences';
 import { ValidationRow, useValidationTarget } from '../shared/ValidationField';
 import { useExchangeUnits } from './useExchangeUnits';
-import { DatasetText } from '../shared/DatasetReading';
+import { DatasetText, useDatasetOptionIntl } from '../shared/DatasetReading';
 import { AlertTriangle, Eye, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -64,7 +66,7 @@ import { ReferenceViewValue } from '../shared/AdminAndComplianceSections';
 import { ViewFieldRow } from '../shared/DatasetFormShell';
 import {
   DATA_DERIVATION_OPTIONS,
-  loadLocationOptions,
+  formatLocalizedOption,
   refreshReferenceToLatest,
   UNCERTAINTY_DISTRIBUTION_OPTIONS,
   type LocalizedOption,
@@ -110,7 +112,6 @@ function SelectOptions({
   onChange: (next: string) => void;
   disabled?: boolean;
 }) {
-  const intl = useIntl();
   return (
     <div className='space-y-1.5'>
       <Label>{label}</Label>
@@ -124,11 +125,7 @@ function SelectOptions({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value='__empty__'>-</SelectItem>
-          {options.map((opt) => (
-            <SelectItem key={opt.value} value={opt.value}>
-              {intl.formatMessage({ id: opt.id, defaultMessage: opt.defaultMessage })}
-            </SelectItem>
-          ))}
+          <DatasetOptionItems options={options} value={value} />
         </SelectContent>
       </Select>
     </div>
@@ -167,17 +164,7 @@ export function ProcessExchangeEditor({
   const [batchMode, setBatchMode] = useState<'empty' | 'replace'>('empty');
   const [batchTarget, setBatchTarget] = useState('');
   const [batchFraction, setBatchFraction] = useState('100');
-  const [locations, setLocations] = useState<Array<{ value: string; label: string }>>([]);
-
-  useEffect(() => {
-    let active = true;
-    void loadLocationOptions(lang).then((opts) => {
-      if (active) setLocations(opts);
-    });
-    return () => {
-      active = false;
-    };
-  }, [lang]);
+  const locations = useDatasetLocations(contentLang) ?? [];
 
   const problems = useMemo(() => collectAllocationProblems(exchanges), [exchanges]);
 
@@ -634,11 +621,7 @@ export function ProcessExchangeEditor({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value='__empty__'>-</SelectItem>
-                      {locations.map((loc) => (
-                        <SelectItem key={loc.value} value={loc.value}>
-                          {loc.label}
-                        </SelectItem>
-                      ))}
+                      <DatasetOptionItems options={locations} value={draft.location} />
                     </SelectContent>
                   </Select>
                 </div>
@@ -1061,7 +1044,10 @@ export function ProcessExchangeViewTable({
   const intl = useIntl();
   const [directionTab, setDirectionTab] = useState<'Input' | 'Output'>('Input');
   const unitFor = useExchangeUnits(exchanges);
+  const optionIntl = useDatasetOptionIntl();
+  const locations = useDatasetLocations(lang) ?? [];
   const [inspected, setInspected] = useState<ProcessExchangeData | null>(null);
+  const location = normalizeExchangeLocationCode(inspected?.location);
 
   const visible = useMemo(
     () =>
@@ -1223,17 +1209,11 @@ export function ProcessExchangeViewTable({
                   id: 'pages.process.view.exchange.exchangeDirection',
                   defaultMessage: 'Exchange direction',
                 })}
-                value={
-                  isOutputExchange(inspected)
-                    ? intl.formatMessage({
-                        id: 'pages.process.exchange.output',
-                        defaultMessage: 'Output',
-                      })
-                    : intl.formatMessage({
-                        id: 'pages.process.exchange.input',
-                        defaultMessage: 'Input',
-                      })
-                }
+                value={formatLocalizedOption(
+                  EXCHANGE_DIRECTION_OPTIONS,
+                  isOutputExchange(inspected) ? 'Output' : 'Input',
+                  optionIntl,
+                )}
               />
               <ViewFieldRow
                 label={intl.formatMessage({
@@ -1269,7 +1249,7 @@ export function ProcessExchangeViewTable({
                   id: 'pages.process.view.exchange.location',
                   defaultMessage: 'Location',
                 })}
-                value={normalizeExchangeLocationCode(inspected.location) || '-'}
+                value={locations.find((loc) => loc.value === location)?.label || location || '-'}
               />
               <ViewFieldRow
                 label={intl.formatMessage({

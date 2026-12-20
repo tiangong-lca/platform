@@ -1,11 +1,12 @@
+import { useDatasetTaxonomy } from '../shared/DatasetReferences';
+import { useDatasetEditing } from '../shared/DatasetReading';
 import { ValidationField } from '@/features/datasets/shared/ValidationField';
-import { useEffect, useState } from 'react';
+
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import { MultiLangField } from '@/components/shared/MultiLangField';
 import { ReferencePickerField } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader, type TaxonomyNode } from '@/components/shared/TaxonomyCascader';
+import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Label } from '@/components/ui/label';
 import {
   AdminInfoFormSection,
@@ -20,7 +21,6 @@ import {
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
 import {
   formClassToTaxonomySelection,
-  loadClassificationTaxonomy,
   taxonomySelectionToFormClass,
 } from '@/features/datasets/shared/datasetOptions';
 import { useDatasetFormController } from '@/features/datasets/shared/useDatasetFormController';
@@ -38,7 +38,7 @@ import {
   genFlowpropertyJsonOrdered,
 } from '@/services/flowproperties/util';
 import { initVersion } from '@/services/general/data';
-import { formatDateTime, getLang } from '@/services/general/util';
+import { formatDateTime } from '@/services/general/util';
 
 import { FlowpropertyPickerDialog } from './FlowpropertyPickerDialog';
 
@@ -78,9 +78,8 @@ const createEmptyFlowpropertyForm = () => ({
 
 export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyFormSheetProps) {
   const intl = useIntl();
-  const { locale } = useAppLocale();
-  const lang = getLang(locale);
-  const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
+  const editing = useDatasetEditing(state);
+  const taxonomyOptions = useDatasetTaxonomy('FlowProperty', editing.lang) ?? [];
 
   const ctrl = useDatasetFormController({
     state,
@@ -99,16 +98,6 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
     defaultRefSeeds: DEFAULT_REFS,
     onSaved,
   });
-
-  useEffect(() => {
-    let active = true;
-    void loadClassificationTaxonomy('FlowProperty', lang).then((nodes) => {
-      if (active) setTaxonomyOptions(nodes);
-    });
-    return () => {
-      active = false;
-    };
-  }, [lang]);
 
   const dataInfo = ctrl.formData.flowPropertiesInformation.dataSetInformation;
   const quantRef = ctrl.formData.flowPropertiesInformation.quantitativeReference ?? {};
@@ -149,7 +138,7 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
 
   return (
     <DatasetFormShell
-      languageState={state}
+      editing={editing}
       open={Boolean(state)}
       onOpenChange={(next) => {
         if (!next) onClose();

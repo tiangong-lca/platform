@@ -1,21 +1,16 @@
+import { DatasetOptionItems } from './DatasetOptionItems';
 import { ValidationField } from '@/features/datasets/shared/ValidationField';
 import type { ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { DatasetText } from './DatasetReading';
+import { DatasetText, useDatasetOptionIntl } from './DatasetReading';
 import {
   ReferencePickerField,
   type TidasReferenceValue,
 } from '@/components/shared/ReferencePickerField';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ContactPickerDialog } from '@/features/datasets/contacts/ContactPickerDialog';
 import { SourcePickerDialog } from '@/features/datasets/sources/SourcePickerDialog';
 import { initVersion } from '@/services/general/data';
@@ -23,6 +18,7 @@ import { initVersion } from '@/services/general/data';
 import { FIELD_SPAN, FormGrid, FormSectionCard, ViewFieldGrid } from './DatasetFormShell';
 import {
   COMPLIANCE_OPTIONS,
+  formatLocalizedOption,
   refreshReferenceToLatest,
   type ReferenceDatasetKind,
 } from './datasetOptions';
@@ -491,11 +487,10 @@ export function ComplianceFormSection({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {COMPLIANCE_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  <FormattedMessage id={opt.id} defaultMessage={opt.defaultMessage} />
-                </SelectItem>
-              ))}
+              <DatasetOptionItems
+                options={COMPLIANCE_OPTIONS}
+                value={compliance?.['common:approvalOfOverallCompliance']}
+              />
             </SelectContent>
           </Select>
         </ValidationField>
@@ -509,6 +504,7 @@ export function ComplianceViewSection({
 }: {
   compliance: Record<string, any> | undefined;
 }) {
+  const optionIntl = useDatasetOptionIntl();
   const sysRef = compliance?.['common:referenceToComplianceSystem'];
   return (
     <FormSectionCard
@@ -542,7 +538,11 @@ export function ComplianceViewSection({
                 defaultMessage='Approval of overall compliance'
               />
             ),
-            value: compliance?.['common:approvalOfOverallCompliance'] || '-',
+            value: formatLocalizedOption(
+              COMPLIANCE_OPTIONS,
+              compliance?.['common:approvalOfOverallCompliance'],
+              optionIntl,
+            ),
             alwaysShow: true,
           },
         ]}

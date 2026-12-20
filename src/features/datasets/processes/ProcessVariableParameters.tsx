@@ -14,12 +14,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { getLangList, jsonToList } from '@/services/general/util';
+import { useDatasetOptionIntl } from '../shared/DatasetReading';
 import { FormGrid, FormSectionCard, ViewFieldGrid } from '../shared/DatasetFormShell';
 import { ProcessMultilingualValue } from './processPresentation';
 
 export type ProcessVariableParameter = Record<string, any>;
 type VariableValue = ProcessVariableParameter | ProcessVariableParameter[] | undefined;
-function variableLabels(intl: IntlShape) {
+function useVariableLabels(intl: IntlShape) {
+  const optionIntl = useDatasetOptionIntl();
   const fields = [
     {
       key: '@name',
@@ -67,35 +69,35 @@ function variableLabels(intl: IntlShape) {
   const distributions = [
     {
       value: 'undefined',
-      label: intl.formatMessage({
+      label: optionIntl.formatMessage({
         id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.undefined',
         defaultMessage: 'Undefined',
       }),
     },
     {
       value: 'log-normal',
-      label: intl.formatMessage({
+      label: optionIntl.formatMessage({
         id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.logNormal',
         defaultMessage: 'Log-normal',
       }),
     },
     {
       value: 'normal',
-      label: intl.formatMessage({
+      label: optionIntl.formatMessage({
         id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.normal',
         defaultMessage: 'Normal',
       }),
     },
     {
       value: 'triangular',
-      label: intl.formatMessage({
+      label: optionIntl.formatMessage({
         id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.triangular',
         defaultMessage: 'Triangular',
       }),
     },
     {
       value: 'uniform',
-      label: intl.formatMessage({
+      label: optionIntl.formatMessage({
         id: 'pages.process.view.modellingAndValidation.uncertaintyDistributionType.uniform',
         defaultMessage: 'Uniform',
       }),
@@ -128,7 +130,7 @@ export function ProcessVariableParametersForm({
   disabled?: boolean;
 }) {
   const intl = useIntl();
-  const { fields, distributions } = variableLabels(intl);
+  const { fields, distributions } = useVariableLabels(intl);
   const instance = useId();
   const rows = jsonToList(value) as ProcessVariableParameter[];
   const update = (index: number, field: string, next: unknown) => {
@@ -238,7 +240,7 @@ export function ProcessVariableParametersView({
   lang: string;
 }) {
   const intl = useIntl();
-  const { fields, distributions } = variableLabels(intl);
+  const { fields, distributions } = useVariableLabels(intl);
   const rows = jsonToList(value) as ProcessVariableParameter[];
   return (
     <div data-slot='process-variable-parameters-view' className='space-y-3'>
