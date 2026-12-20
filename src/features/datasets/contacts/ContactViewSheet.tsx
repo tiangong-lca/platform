@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
 import {
   AdminInfoViewSection,
   ReferenceViewValue,
@@ -53,6 +52,7 @@ export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetPr
 
   return (
     <DatasetViewShell
+      record={detail}
       nameValue={dataInfo['common:shortName']}
       open={Boolean(target)}
       onEdit={onEdit}
@@ -106,8 +106,7 @@ export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetPr
                         defaultMessage='Short name for contact'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo['common:shortName']} />,
-                    isEmpty: !hasMultiLangContent(dataInfo['common:shortName']),
+                    translation: { value: dataInfo['common:shortName'] },
                     alwaysShow: true,
                     span: 'full',
                   },
@@ -116,8 +115,7 @@ export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetPr
                     label: (
                       <FormattedMessage id='pages.contact.name' defaultMessage='Name of contact' />
                     ),
-                    value: <MultiLangDisplay value={dataInfo['common:name']} />,
-                    isEmpty: !hasMultiLangContent(dataInfo['common:name']),
+                    translation: { value: dataInfo['common:name'] },
                     alwaysShow: true,
                     span: 'full',
                   },
@@ -157,8 +155,7 @@ export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetPr
                         defaultMessage='Contact address'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo.contactAddress} />,
-                    isEmpty: !hasMultiLangContent(dataInfo.contactAddress),
+                    translation: { value: dataInfo.contactAddress },
                     span: 'full',
                   },
                   {
@@ -169,8 +166,7 @@ export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetPr
                         defaultMessage='Central contact point'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo.centralContactPoint} />,
-                    isEmpty: !hasMultiLangContent(dataInfo.centralContactPoint),
+                    translation: { value: dataInfo.centralContactPoint },
                     span: 'full',
                   },
                   {
@@ -181,8 +177,7 @@ export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetPr
                         defaultMessage='Contact description or comment'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo.contactDescriptionOrComment} />,
-                    isEmpty: !hasMultiLangContent(dataInfo.contactDescriptionOrComment),
+                    translation: { value: dataInfo.contactDescriptionOrComment },
                     span: 'full',
                   },
                   {

@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: bb9121bbd4beabf74d2a2584978789f8e076e863
-lastReviewedNote: 'Platform #1637. Documented the shared detail header, section handoff and in-memory catalog state.'
+lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
+lastReviewedNote: 'Platform #1637. Documented language choices, fallback disclosure, and the transition from quick preview to the full page.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -167,6 +167,8 @@ Search expands into the space left by filters and actions. Names absorb the extr
 Catalog and selector search uses `src/pages/Utils/useSubmittedDatasetSearch.ts` to separate draft controls from the submitted query. Typing, clearing the input, and toggling AI Recommendation or Reference Lookup only edit the draft. Search or Enter submits keyword and mode together, invalidates earlier requests immediately and starts from page one; paging, sorting, classification, and reload continue using the last submitted query. Each selector tab keeps its own draft and submitted query. An incomplete Reference Lookup UUID warns without replacing results or changing the accepted query, page, or request identity. Existing source/filter behavior and selection handling remain owned by the consuming list.
 
 Dataset previews and forms share the record name, version, copyable ID and section navigation. Personal catalog rows expose the preview edit action under the same review-state check as the list. Process routes carry the requested section in navigation state. Applying an exchange updates the draft. The separate process save persists it through the existing command.
+
+The detail language menu lists the languages present in populated text of the loaded record. The initial choice follows the content language associated with the interface locale. A user may switch the primary language or add a second one for comparison. A field without a primary translation identifies the available fallback by its language code. Expanding a field shows its stored translations with their language names. The selected languages travel with the section when opening a Process preview as a full page. These choices do not change the application locale, reference taxonomies, authoring language defaults or stored data.
 
 The application shell retains the submitted query, filters, paging, sort and table position in memory while a user moves between a catalog and its detail routes. Changing account, scope or dataset kind discards that snapshot. A different team filter cannot reuse it. Reloading the app starts a fresh list.
 

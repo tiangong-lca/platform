@@ -979,3 +979,95 @@ test('flow preview only offers editing on a personal record and keeps the sectio
     expect(await form.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   }
 });
+
+test('reading languages follow a process into full page without changing the UI locale', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.setViewportSize({ width: 1247, height: 812 });
+  await page.goto('/#/tgdata/processes');
+  await page
+    .getByTestId('dataset-page-processes')
+    .locator('tbody tr[data-row-key]')
+    .first()
+    .getByRole('button', { name: '查看', exact: true })
+    .click();
+  const sheet = page.getByRole('dialog', { name: '查看过程', exact: true });
+  const base = sheet.getByTestId('process-view-field-baseName');
+  const local = base.getByRole('button', { name: '展开全部' });
+  await expect(base.locator('[data-content-language]')).toHaveCount(1);
+  await expect(base.locator('dd')).toHaveText(LONG_PROCESS_NAME);
+  await expect(local).toHaveCSS('opacity', '0');
+  await base.hover();
+  await expect(local).toHaveCSS('opacity', '1');
+  await local.focus();
+  await page.keyboard.press('Enter');
+  await expect(base.locator('[data-content-language]')).toHaveCount(4);
+  await expect(
+    sheet.getByTestId('process-view-field-generalComment').locator('[data-content-language]'),
+  ).toHaveCount(1);
+  await base.getByRole('button', { name: '精简视图' }).click();
+  const trigger = sheet.getByRole('button', { name: /^数据语言/ });
+  await trigger.click();
+  const panel = page.getByRole('dialog', { name: '数据语言', exact: true });
+  await panel.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(base.locator('dd')).toHaveText('Dataset ' + LONG_PROCESS_NAME);
+  await expect(sheet.getByRole('tab', { name: '过程信息' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await trigger.click();
+  await panel.getByRole('switch', { name: '双语对照' }).click();
+  await panel
+    .getByRole('group', { name: '对照语言' })
+    .getByRole('button', { name: '简体中文' })
+    .click();
+  await expect(base.locator('[data-content-language]')).toHaveText([
+    'Dataset ' + LONG_PROCESS_NAME,
+    LONG_PROCESS_NAME,
+  ]);
+  await sheet.getByRole('button', { name: '全屏打开' }).click();
+  const full = page.locator('[data-slot=dataset-view-page]');
+  await expect(full.getByRole('heading', { level: 1 })).toHaveText('Dataset ' + LONG_PROCESS_NAME);
+  const field = full.getByTestId('process-view-field-baseName');
+  await expect(field.locator('[data-content-language]')).toHaveText([
+    'Dataset ' + LONG_PROCESS_NAME,
+    LONG_PROCESS_NAME,
+  ]);
+  await page.setViewportSize({ width: 390, height: 812 });
+  await expect(field.getByRole('button', { name: '展开全部' })).toHaveCSS('opacity', '1');
+  await expect(full.getByRole('button', { name: /^数据语言/ })).toBeInViewport({ ratio: 1 });
+  expect(await full.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test('model basic information can change reading language without changing the canvas language', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/tgdata/models');
+  await page
+    .locator('tbody tr[data-row-key]')
+    .first()
+    .getByRole('button', { name: '查看', exact: true })
+    .click();
+  const info = page
+    .locator('[data-slot=model-view-page]')
+    .getByRole('button', { name: '基础信息' });
+  await info.click();
+  const sheet = page.locator('[data-slot=sheet-content]');
+  await sheet.getByRole('button', { name: /^数据语言/ }).click();
+  await page
+    .getByRole('dialog', { name: '数据语言' })
+    .getByRole('button', { name: 'English' })
+    .click();
+  const title = 'Dataset ' + datasetRow('lifecyclemodel', 0).name;
+  await expect(sheet.locator('[data-slot=sheet-title]')).toContainText(title);
+  await expect(sheet.locator('dd').first()).toHaveText(title);
+  await sheet.getByRole('button', { name: '关闭', exact: true }).click();
+  await expect(info).toBeVisible();
+});

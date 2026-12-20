@@ -1,4 +1,7 @@
 export default {
+  'pages.detail.dataLanguage': 'Langue des données',
+  'pages.detail.bilingual': 'Affichage bilingue',
+  'pages.detail.compareLanguage': 'Langue de comparaison',
   'pages.search.compactKeywords': 'Nom ou mot-clé',
   'pages.lang.empty': 'Vide',
   'pages.lang.options': 'Options linguistiques pour {label}, {language}',

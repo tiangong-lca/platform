@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: bb9121bbd4beabf74d2a2584978789f8e076e863
-lastReviewedNote: 'Platform #1637. Reviewed dataset navigation and list state. Existing authorization and save boundaries remain in effect.'
+lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
+lastReviewedNote: 'Platform #1637. Reviewed the read-only language selector and bilingual display against the content and UI locale boundaries.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

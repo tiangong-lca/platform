@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: bb9121bbd4beabf74d2a2584978789f8e076e863
-lastReviewedNote: 'Platform #1637. Verified the local detail workflow with the existing development server and isolated browser fixtures.'
+lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
+lastReviewedNote: 'Platform #1637. The dataset language menu uses existing UI primitives and locale resources. Local setup is unchanged.'
 ---
 
 # Development Bootstrap

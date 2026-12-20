@@ -11,10 +11,19 @@ import {
   Send,
   X,
 } from 'lucide-react';
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
+import {
+  DatasetText,
+  ReadingContext,
+  ReadingMenu,
+  readingName,
+  translations,
+  useDatasetReading,
+  type ReadingChoice,
+} from './DatasetReading';
 import { CatalogPreviewContext } from './CatalogPreview';
 import { useUnsavedChangesGuard } from '@/app/useUnsavedChangesGuard';
 import { Badge } from '@/components/ui/badge';
@@ -591,7 +600,10 @@ export interface DatasetViewShellProps extends DatasetIdentityProps {
   tabs: DatasetTabSpec[];
   loading?: boolean;
   onEdit?: (tab: string) => void;
-  onOpenFullPage?: () => void;
+  onOpenFullPage?: (reading: ReadingChoice) => void;
+  record?: unknown;
+  nameParts?: unknown[];
+  initialReading?: ReadingChoice;
 }
 
 export function DatasetViewShell({
@@ -611,9 +623,15 @@ export function DatasetViewShell({
   metaBadges,
   onEdit,
   onOpenFullPage,
+  record,
+  nameParts,
+  initialReading,
 }: DatasetViewShellProps) {
   const intl = useIntl();
   const docked = useContext(CatalogPreviewContext);
+  const reading = useDatasetReading(record, initialReading);
+  const { primary, secondary } = reading;
+  const choice = useMemo(() => ({ primary, secondary }), [primary, secondary]);
 
   const handleExport = () => {
     submitTidasPackageExportTask({
@@ -634,11 +652,12 @@ export function DatasetViewShell({
 
   const actionControls = (
     <div className='flex flex-wrap items-center gap-1.5'>
+      {!loading && <ReadingMenu {...reading} />}
       {onOpenFullPage && (
         <Button
           variant='outline'
           size='icon-sm'
-          onClick={onOpenFullPage}
+          onClick={() => onOpenFullPage(choice)}
           aria-label={openFullPageLabel}
           title={openFullPageLabel}
         >
@@ -660,14 +679,22 @@ export function DatasetViewShell({
     </div>
   );
 
-  const identity = { title, nameValue: loading ? undefined : nameValue, id, version, metaBadges };
+  const identity = {
+    title,
+    nameValue: loading ? undefined : readingName(nameParts ?? [nameValue], choice),
+    id,
+    version,
+    metaBadges,
+  };
   const tabsBody = loading ? (
     <div className='flex flex-col gap-3 p-6'>
       <Skeleton className='h-9 w-64' />
       <Skeleton className='h-40 w-full' />
     </div>
   ) : (
-    <DatasetSections activeTab={activeTab} onTabChange={onTabChange} tabs={tabs} />
+    <ReadingContext.Provider value={choice}>
+      <DatasetSections activeTab={activeTab} onTabChange={onTabChange} tabs={tabs} />
+    </ReadingContext.Provider>
   );
   if (presentation === 'page') {
     if (!open) return null;
@@ -773,6 +800,7 @@ export function FormSectionCard({
 }
 
 export interface ViewFieldItem {
+  translation?: { value: unknown; field?: string };
   key: string;
   label: ReactNode;
   value?: ReactNode;
@@ -791,7 +819,11 @@ export function ViewFieldGrid({
   const [showEmpty, setShowEmpty] = useState(false);
 
   const annotated = items.map((item) => {
-    const empty = item.isEmpty ?? isBlankDisplayValue(item.value);
+    const empty =
+      item.isEmpty ??
+      (item.translation
+        ? !translations(item.translation.value).length
+        : isBlankDisplayValue(item.value));
     return { ...item, empty };
   });
   const emptyCount = annotated.filter((item) => item.empty && !item.alwaysShow).length;
@@ -806,16 +838,25 @@ export function ViewFieldGrid({
           {visibleItems.map((item) => (
             <div
               key={item.key}
+              data-testid={
+                item.translation?.field ? 'process-view-field-' + item.translation.field : undefined
+              }
               className={cn(
-                'flex min-w-0 flex-col gap-1.5',
+                'group/translation flex min-w-0 flex-col gap-1.5',
                 item.span === 'full' && '@md/detail:col-span-2 @3xl/detail:col-span-3',
                 item.span === 'md' && '@3xl/detail:col-span-2',
               )}
             >
-              <dt>{item.label}</dt>
-              <dd className='text-foreground text-sm leading-relaxed wrap-anywhere'>
-                {item.empty ? <span className='text-muted-foreground'>-</span> : item.value}
-              </dd>
+              {item.translation && !item.empty ? (
+                <DatasetText label={item.label} value={item.translation.value} />
+              ) : (
+                <>
+                  <dt>{item.label}</dt>
+                  <dd className='text-foreground text-sm leading-relaxed wrap-anywhere'>
+                    {item.empty ? <span className='text-muted-foreground'>-</span> : item.value}
+                  </dd>
+                </>
+              )}
             </div>
           ))}
         </dl>
@@ -854,13 +895,21 @@ export function ViewFieldGrid({
   );
 }
 
-export function ViewFieldRow({ label, value }: { label: ReactNode; value?: ReactNode }) {
+export function ViewFieldRow({
+  label,
+  value,
+  translation,
+}: Pick<ViewFieldItem, 'label' | 'value' | 'translation'>) {
   return (
-    <div className='border-border/60 grid gap-x-4 gap-y-1.5 border-b py-3 text-sm last:border-b-0 sm:grid-cols-3'>
-      <dt>{label}</dt>
-      <dd className='text-foreground min-w-0 leading-relaxed wrap-anywhere sm:col-span-2'>
-        {value ?? '-'}
-      </dd>
+    <div className='group/translation border-border/60 grid gap-x-4 gap-y-1.5 border-b py-3 text-sm last:border-b-0 sm:grid-cols-3 sm:[&>dd]:col-span-2'>
+      {translation ? (
+        <DatasetText label={label} value={translation.value} />
+      ) : (
+        <>
+          <dt>{label}</dt>
+          <dd className='text-foreground min-w-0 leading-relaxed wrap-anywhere'>{value ?? '-'}</dd>
+        </>
+      )}
     </div>
   );
 }

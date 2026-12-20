@@ -1,4 +1,7 @@
 export default {
+  'pages.detail.dataLanguage': '数据语言',
+  'pages.detail.bilingual': '双语对照',
+  'pages.detail.compareLanguage': '对照语言',
   'pages.search.compactKeywords': '名称或关键词',
   'pages.lang.empty': '未填写',
   'pages.lang.options': '{label}的语言选项，当前为 {language}',

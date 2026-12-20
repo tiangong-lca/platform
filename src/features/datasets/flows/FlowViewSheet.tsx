@@ -1,8 +1,8 @@
+import { DatasetText } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
-import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -31,8 +31,8 @@ import {
 } from '@/features/datasets/shared/datasetOptions';
 import { getFlowDetail } from '@/services/flows/api';
 import type { FlowPropertyData } from '@/services/flows/data';
-import { genFlowName, genFlowFromData } from '@/services/flows/util';
-import { getLang, getLangText } from '@/services/general/util';
+import { genFlowFromData } from '@/services/flows/util';
+import { getLang } from '@/services/general/util';
 
 export interface FlowViewSheetProps {
   target: { id: string; version: string } | null;
@@ -97,7 +97,13 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
 
   return (
     <DatasetViewShell
-      nameValue={genFlowName(dataInfo.name, lang)}
+      record={detail}
+      nameParts={[
+        dataInfo.name?.baseName,
+        dataInfo.name?.treatmentStandardsRoutes,
+        dataInfo.name?.mixAndLocationTypes,
+        dataInfo.name?.flowProperties,
+      ]}
       sheetWidthClass='sm:max-w-4xl'
       open={Boolean(target)}
       onEdit={onEdit}
@@ -150,8 +156,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                         defaultMessage='Base name'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo.name?.baseName} />,
-                    isEmpty: !hasMultiLangContent(dataInfo.name?.baseName),
+                    translation: { value: dataInfo.name?.baseName },
                     alwaysShow: true,
                     span: 'full',
                   },
@@ -163,8 +168,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                         defaultMessage='Treatment, standards, routes'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo.name?.treatmentStandardsRoutes} />,
-                    isEmpty: !hasMultiLangContent(dataInfo.name?.treatmentStandardsRoutes),
+                    translation: { value: dataInfo.name?.treatmentStandardsRoutes },
                     span: 'md',
                   },
                   {
@@ -175,8 +179,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                         defaultMessage='Mix and location types'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo.name?.mixAndLocationTypes} />,
-                    isEmpty: !hasMultiLangContent(dataInfo.name?.mixAndLocationTypes),
+                    translation: { value: dataInfo.name?.mixAndLocationTypes },
                   },
                   {
                     key: 'classification',
@@ -227,8 +230,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                         defaultMessage='Synonyms'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo['common:synonyms']} />,
-                    isEmpty: !hasMultiLangContent(dataInfo['common:synonyms']),
+                    translation: { value: dataInfo['common:synonyms'] },
                     span: 'full',
                   },
                   {
@@ -239,8 +241,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                         defaultMessage='General comment on data set'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo['common:generalComment']} />,
-                    isEmpty: !hasMultiLangContent(dataInfo['common:generalComment']),
+                    translation: { value: dataInfo['common:generalComment'] },
                     span: 'full',
                   },
                   {
@@ -251,8 +252,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                         defaultMessage='Technical purpose of product or waste'
                       />
                     ),
-                    value: <MultiLangDisplay value={technology.technologicalApplicability} />,
-                    isEmpty: !hasMultiLangContent(technology.technologicalApplicability),
+                    translation: { value: technology.technologicalApplicability },
                     span: 'full',
                   },
                   {
@@ -356,10 +356,11 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                             {item['@dataSetInternalID']}
                           </TableCell>
                           <TableCell className='font-medium'>
-                            {getLangText(
-                              item.referenceToFlowPropertyDataSet?.['common:shortDescription'],
-                              lang,
-                            )}
+                            <DatasetText
+                              value={
+                                item.referenceToFlowPropertyDataSet?.['common:shortDescription']
+                              }
+                            />
                           </TableCell>
                           <TableCell className='font-mono text-xs'>{item.meanValue}</TableCell>
                           <TableCell>

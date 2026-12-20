@@ -57,8 +57,8 @@ checkPaths:
   - .github/workflows/build.yml
   - package.json
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: bb9121bbd4beabf74d2a2584978789f8e076e863
-lastReviewedNote: 'Platform #1637. Reviewed the four locale labels for applying an exchange and saving a process, plus localized license display.'
+lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
+lastReviewedNote: 'Platform #1637. The four UI bundles include the new reading controls. Dataset values retain their original language and text.'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md

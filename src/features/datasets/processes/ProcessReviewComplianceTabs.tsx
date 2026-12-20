@@ -1,3 +1,4 @@
+import { DatasetText } from '../shared/DatasetReading';
 import { Download, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -18,8 +19,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { reviewReportReferenceKey } from '@/pages/Processes/Components/Review/reportReferences';
-import type { LangTextValue, ReferenceItem } from '@/services/general/data';
-import { getLangList, getLangText, jsonToList } from '@/services/general/util';
+import type { ReferenceItem } from '@/services/general/data';
+import { getLangList, jsonToList } from '@/services/general/util';
 import type {
   ProcessComplianceItem,
   ProcessReviewDataQualityIndicatorItem,
@@ -646,7 +647,7 @@ export function ValidationReviewViewSection({
                   id: 'pages.process.validation.modellingAndValidation.review.reviewDetails',
                   defaultMessage: 'Review details',
                 })}
-                value={getLangText(review['common:reviewDetails'] as LangTextValue, lang)}
+                value={<DatasetText value={review['common:reviewDetails']} lang={lang} />}
               />
               <ViewFieldRow
                 label={intl.formatMessage({
@@ -660,7 +661,7 @@ export function ValidationReviewViewSection({
                   id: 'pages.process.validation.modellingAndValidation.review.otherReviewDetails',
                   defaultMessage: 'Other review details',
                 })}
-                value={getLangText(review['common:otherReviewDetails'] as LangTextValue, lang)}
+                value={<DatasetText value={review['common:otherReviewDetails']} lang={lang} />}
               />
               <ViewFieldRow
                 label={intl.formatMessage({

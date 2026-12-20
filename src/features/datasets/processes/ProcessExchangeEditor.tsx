@@ -1,3 +1,4 @@
+import { DatasetText } from '../shared/DatasetReading';
 import { AlertTriangle, Eye, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -1100,7 +1101,11 @@ export function ProcessExchangeViewTable({
                     {row['@dataSetInternalID'] ?? index}
                   </TableCell>
                   <TableCell className='max-w-[240px] truncate text-sm font-medium'>
-                    {getFlowLabel(row, lang)}
+                    <DatasetText
+                      value={getFlowRef(row)?.['common:shortDescription']}
+                      emptyText={getFlowRef(row)?.['@refObjectId']}
+                      lang={lang}
+                    />
                   </TableCell>
                   <TableCell className='font-mono text-xs'>
                     {row.meanAmount !== undefined && row.meanAmount !== '' ? (
@@ -1221,7 +1226,7 @@ export function ProcessExchangeViewTable({
                   id: 'pages.process.view.exchange.generalComment',
                   defaultMessage: 'Comment',
                 })}
-                value={getLangText(inspected.generalComment, lang)}
+                value={<DatasetText value={inspected.generalComment} lang={lang} />}
               />
             </div>
           )}

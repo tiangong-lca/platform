@@ -21,8 +21,8 @@ checkPaths:
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: d36185d5eb7d0da5160cd6a86db1c5b839d35402
-lastReviewedNote: 'Platform #1637. Catalog text styling leaves contribution path labels and ranking unchanged.'
+lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
+lastReviewedNote: 'Platform #1637. Language selection is scoped to dataset detail text. Contribution labels and ranking remain unchanged.'
 ---
 
 # Contribution Path Analysis Design

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { useAppLocale } from '@/app/providers/AppIntlProvider';
+import { DatasetText } from './DatasetReading';
 import {
   ReferencePickerField,
   type TidasReferenceValue,
@@ -18,7 +18,6 @@ import {
 import { ContactPickerDialog } from '@/features/datasets/contacts/ContactPickerDialog';
 import { SourcePickerDialog } from '@/features/datasets/sources/SourcePickerDialog';
 import { initVersion } from '@/services/general/data';
-import { getLang, getLangText } from '@/services/general/util';
 
 import { FIELD_SPAN, FormGrid, FormSectionCard, ViewFieldGrid } from './DatasetFormShell';
 import {
@@ -271,15 +270,12 @@ export function AdminInfoFormSection({
 }
 
 export function ReferenceViewValue({ value }: { value?: TidasReferenceValue | null }) {
-  const { locale } = useAppLocale();
-  const lang = getLang(locale);
   const refId = value?.['@refObjectId'];
   if (!refId) return <>-</>;
-  const desc = getLangText(value?.['common:shortDescription'], lang);
   const version = value?.['@version'];
   return (
     <div className='flex flex-col gap-0.5'>
-      <span>{desc && desc !== '-' ? desc : refId}</span>
+      <DatasetText value={value?.['common:shortDescription']} emptyText={refId} />
       <span className='text-muted-foreground font-mono text-xs'>
         {version ? `${refId} (${version})` : refId}
       </span>

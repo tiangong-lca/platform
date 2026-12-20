@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import {
-  MultiLangDisplay,
-  MultiLangField,
-  type MultiLangEntry,
-} from '@/components/shared/MultiLangField';
+import { MultiLangField, type MultiLangEntry } from '@/components/shared/MultiLangField';
 import {
   ReferencePickerField,
   type TidasReferenceValue,
@@ -764,7 +760,7 @@ export function ModelMetadataViewSheet({
                   defaultMessage='Base name'
                 />
               }
-              value={<MultiLangDisplay value={toMultiLangEntries(nameObj.baseName)} />}
+              translation={{ value: nameObj.baseName }}
             />
             <ViewFieldRow
               label={
@@ -773,9 +769,7 @@ export function ModelMetadataViewSheet({
                   defaultMessage='Treatment, standards, routes'
                 />
               }
-              value={
-                <MultiLangDisplay value={toMultiLangEntries(nameObj.treatmentStandardsRoutes)} />
-              }
+              translation={{ value: nameObj.treatmentStandardsRoutes }}
             />
             <ViewFieldRow
               label={
@@ -784,7 +778,7 @@ export function ModelMetadataViewSheet({
                   defaultMessage='Mix and location types'
                 />
               }
-              value={<MultiLangDisplay value={toMultiLangEntries(nameObj.mixAndLocationTypes)} />}
+              translation={{ value: nameObj.mixAndLocationTypes }}
             />
             <ViewFieldRow
               label={
@@ -793,11 +787,7 @@ export function ModelMetadataViewSheet({
                   defaultMessage='Quantitative product or process properties'
                 />
               }
-              value={
-                <MultiLangDisplay
-                  value={toMultiLangEntries(nameObj.functionalUnitFlowProperties)}
-                />
-              }
+              translation={{ value: nameObj.functionalUnitFlowProperties }}
             />
             <ViewFieldRow
               label={
@@ -815,9 +805,7 @@ export function ModelMetadataViewSheet({
                   defaultMessage='General comment'
                 />
               }
-              value={
-                <MultiLangDisplay value={toMultiLangEntries(dataInfo['common:generalComment'])} />
-              }
+              translation={{ value: dataInfo['common:generalComment'] }}
             />
             <ViewFieldRow
               label={
@@ -874,11 +862,7 @@ export function ModelMetadataViewSheet({
                   defaultMessage='Use advice for data set'
                 />
               }
-              value={
-                <MultiLangDisplay
-                  value={toMultiLangEntries(mod.dataSourcesTreatmentEtc?.useAdviceForDataSet)}
-                />
-              }
+              translation={{ value: mod.dataSourcesTreatmentEtc?.useAdviceForDataSet }}
             />
           </dl>
         </FormSectionCard>
@@ -922,7 +906,7 @@ export function ModelMetadataViewSheet({
                   defaultMessage='Project'
                 />
               }
-              value={<MultiLangDisplay value={toMultiLangEntries(comm['common:project'])} />}
+              translation={{ value: comm['common:project'] }}
             />
             <ViewFieldRow
               label={
@@ -931,9 +915,7 @@ export function ModelMetadataViewSheet({
                   defaultMessage='Intended applications'
                 />
               }
-              value={
-                <MultiLangDisplay value={toMultiLangEntries(comm['common:intendedApplications'])} />
-              }
+              translation={{ value: comm['common:intendedApplications'] }}
             />
             <ViewFieldRow
               label={
@@ -986,9 +968,7 @@ export function ModelMetadataViewSheet({
                   defaultMessage='Access and use restrictions'
                 />
               }
-              value={
-                <MultiLangDisplay value={toMultiLangEntries(pub['common:accessRestrictions'])} />
-              }
+              translation={{ value: pub['common:accessRestrictions'] }}
             />
           </dl>
         </FormSectionCard>
@@ -1021,6 +1001,13 @@ export function ModelMetadataViewSheet({
 
   return (
     <DatasetViewShell
+      record={data}
+      nameParts={[
+        nameObj.baseName,
+        nameObj.treatmentStandardsRoutes,
+        nameObj.mixAndLocationTypes,
+        nameObj.functionalUnitFlowProperties,
+      ]}
       open={open}
       onOpenChange={(next) => {
         if (!next) onClose();

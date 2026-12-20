@@ -1,3 +1,4 @@
+import type { ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import {
 } from '@/components/ui/table';
 import { FinalSourceResults } from '@/features/display/PublishedResultsPage';
 import type { LcaAnalysisDataScope } from '@/pages/Processes/Components/lcaAnalysisShared';
-import { getLang, getLangText, isDataUnderReview, jsonToList } from '@/services/general/util';
+import { getLang, isDataUnderReview, jsonToList } from '@/services/general/util';
 import type { LCIAResultTable } from '@/services/lciaMethods/data';
 import { getProcessDetail } from '@/services/processes/api';
 import type {
@@ -21,7 +22,7 @@ import type {
   ProcessReviewItem,
   ProcessReviewLog,
 } from '@/services/processes/data';
-import { genProcessName, genProcessFromData } from '@/services/processes/util';
+import { genProcessFromData } from '@/services/processes/util';
 import { getReviewsByProcess } from '@/services/reviews/api';
 import { formatLocaleDateTime } from '@/utils/localeFormatting';
 import { ReferenceViewValue } from '../shared/AdminAndComplianceSections';
@@ -32,11 +33,7 @@ import {
   type DatasetTabSpec,
 } from '../shared/DatasetFormShell';
 import { formatDateCell } from '../shared/datasetFormUtils';
-import {
-  ProcessMultilingualValue,
-  ProcessReferenceValue,
-  useProcessReferences,
-} from './processPresentation';
+import { ProcessReferenceValue, useProcessReferences } from './processPresentation';
 import { LICENSE_TYPE_OPTIONS } from './processOptions';
 import { formClassToTaxonomySelection, formatLocalizedOption } from '../shared/datasetOptions';
 import { ProcessExchangeViewTable } from './ProcessExchangeEditor';
@@ -50,13 +47,14 @@ import {
 } from './ProcessReviewComplianceTabs';
 
 export interface ProcessViewSheetProps {
+  initialReading?: ReadingChoice;
   id: string | null;
   version: string | null;
   dataScope?: LcaAnalysisDataScope;
   presentation?: 'sheet' | 'page';
   initialTab?: string;
   onEdit?: (tab: string) => void;
-  onOpenFullPage?: (tab: string) => void;
+  onOpenFullPage?: (tab: string, reading: ReadingChoice) => void;
   onClose: () => void;
 }
 
@@ -66,6 +64,7 @@ export function ProcessViewSheet({
   dataScope,
   presentation = 'sheet',
   initialTab = 'processInformation',
+  initialReading,
   onEdit,
   onOpenFullPage,
   onClose,
@@ -175,13 +174,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.baseName',
                   defaultMessage: 'Base name',
                 }),
-                value: (
-                  <ProcessMultilingualValue
-                    value={dataInfo.name?.baseName}
-                    field='baseName'
-                    lang={lang}
-                  />
-                ),
+                translation: { value: dataInfo.name?.baseName, field: 'baseName' },
                 alwaysShow: true,
                 span: 'full',
               },
@@ -191,14 +184,10 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.functionalUnitFlowProperties',
                   defaultMessage: 'Quantitative product or process properties',
                 }),
-                isEmpty: getLangText(dataInfo.name?.functionalUnitFlowProperties, lang) === '-',
-                value: (
-                  <ProcessMultilingualValue
-                    value={dataInfo.name?.functionalUnitFlowProperties}
-                    field='functionalUnitFlowProperties'
-                    lang={lang}
-                  />
-                ),
+                translation: {
+                  value: dataInfo.name?.functionalUnitFlowProperties,
+                  field: 'functionalUnitFlowProperties',
+                },
                 span: 'full',
               },
               {
@@ -207,14 +196,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.synonyms',
                   defaultMessage: 'Synonyms',
                 }),
-                isEmpty: getLangText(dataInfo['common:synonyms'], lang) === '-',
-                value: (
-                  <ProcessMultilingualValue
-                    value={dataInfo['common:synonyms']}
-                    field='synonyms'
-                    lang={lang}
-                  />
-                ),
+                translation: { value: dataInfo['common:synonyms'], field: 'synonyms' },
                 span: 'full',
               },
               {
@@ -273,14 +255,10 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.treatmentStandardsRoutes',
                   defaultMessage: 'Treatment, standards, routes',
                 }),
-                isEmpty: getLangText(dataInfo.name?.treatmentStandardsRoutes, lang) === '-',
-                value: (
-                  <ProcessMultilingualValue
-                    value={dataInfo.name?.treatmentStandardsRoutes}
-                    field='treatmentStandardsRoutes'
-                    lang={lang}
-                  />
-                ),
+                translation: {
+                  value: dataInfo.name?.treatmentStandardsRoutes,
+                  field: 'treatmentStandardsRoutes',
+                },
                 span: 'md',
               },
               {
@@ -289,14 +267,10 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.mixAndLocationTypes',
                   defaultMessage: 'Mix and location types',
                 }),
-                isEmpty: getLangText(dataInfo.name?.mixAndLocationTypes, lang) === '-',
-                value: (
-                  <ProcessMultilingualValue
-                    value={dataInfo.name?.mixAndLocationTypes}
-                    field='mixAndLocationTypes'
-                    lang={lang}
-                  />
-                ),
+                translation: {
+                  value: dataInfo.name?.mixAndLocationTypes,
+                  field: 'mixAndLocationTypes',
+                },
               },
               {
                 key: 'comment',
@@ -304,14 +278,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.generalComment',
                   defaultMessage: 'General comment on data set',
                 }),
-                isEmpty: getLangText(dataInfo['common:generalComment'], lang) === '-',
-                value: (
-                  <ProcessMultilingualValue
-                    value={dataInfo['common:generalComment']}
-                    field='generalComment'
-                    lang={lang}
-                  />
-                ),
+                translation: { value: dataInfo['common:generalComment'], field: 'generalComment' },
                 span: 'full',
               },
               {
@@ -320,14 +287,10 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.modelDescription',
                   defaultMessage: 'Model description',
                 }),
-                value: (
-                  <ProcessMultilingualValue
-                    value={info.mathematicalRelations?.modelDescription}
-                    field='modelDescription'
-                    lang={lang}
-                  />
-                ),
-                isEmpty: getLangText(info.mathematicalRelations?.modelDescription, lang) === '-',
+                translation: {
+                  value: info.mathematicalRelations?.modelDescription,
+                  field: 'modelDescription',
+                },
                 span: 'full',
               },
               {
@@ -351,10 +314,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.processInformation.technologyDescriptionAndIncludedProcesses',
                   defaultMessage: 'Technology description including background system',
                 }),
-                value: getLangText(
-                  info.technology?.technologyDescriptionAndIncludedProcesses,
-                  lang,
-                ),
+                translation: { value: info.technology?.technologyDescriptionAndIncludedProcesses },
                 span: 'full',
               },
             ]}
@@ -417,7 +377,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.modellingAndValidation.dataCutOffAndCompletenessPrinciples',
                   defaultMessage: 'Data cut-off and completeness principles',
                 }),
-                value: getLangText(ds.dataCutOffAndCompletenessPrinciples, lang),
+                translation: { value: ds.dataCutOffAndCompletenessPrinciples },
                 span: 'full',
               },
               {
@@ -439,7 +399,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.modellingAndValidation.annualSupplyOrProductionVolume',
                   defaultMessage: 'Annual supply or production volume',
                 }),
-                value: getLangText(ds.annualSupplyOrProductionVolume, lang),
+                translation: { value: ds.annualSupplyOrProductionVolume },
                 span: 'full',
               },
               {
@@ -448,7 +408,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.modellingAndValidation.useAdviceForDataSet',
                   defaultMessage: 'Use advice for data set',
                 }),
-                value: getLangText(ds.useAdviceForDataSet, lang),
+                translation: { value: ds.useAdviceForDataSet },
                 span: 'full',
               },
             ]}
@@ -525,7 +485,7 @@ export function ProcessViewSheet({
                   id: 'pages.process.view.administrativeInformation.intendedApplications',
                   defaultMessage: 'Intended applications',
                 }),
-                value: getLangText(comm['common:intendedApplications'], lang),
+                translation: { value: comm['common:intendedApplications'] },
                 span: 'full',
               },
             ]}
@@ -657,7 +617,14 @@ export function ProcessViewSheet({
 
   return (
     <DatasetViewShell
-      nameValue={genProcessName(dataInfo.name, lang)}
+      record={data}
+      initialReading={initialReading}
+      nameParts={[
+        dataInfo.name?.baseName,
+        dataInfo.name?.treatmentStandardsRoutes,
+        dataInfo.name?.mixAndLocationTypes,
+        dataInfo.name?.functionalUnitFlowProperties,
+      ]}
       open={Boolean(id && version)}
       presentation={presentation}
       onOpenChange={(next) => {
@@ -719,7 +686,7 @@ export function ProcessViewSheet({
           ? () => onEdit(activeTab === 'calculationResults' ? 'lciaResults' : activeTab)
           : undefined
       }
-      onOpenFullPage={onOpenFullPage && (() => onOpenFullPage(activeTab))}
+      onOpenFullPage={onOpenFullPage && ((reading) => onOpenFullPage(activeTab, reading))}
     />
   );
 }

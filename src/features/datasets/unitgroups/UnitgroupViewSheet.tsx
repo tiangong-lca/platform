@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { useAppLocale } from '@/app/providers/AppIntlProvider';
-import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
+import { DatasetText } from '../shared/DatasetReading';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -22,7 +21,6 @@ import {
   ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
 import { formatClassificationValues } from '@/features/datasets/shared/datasetOptions';
-import { getLang, getLangText } from '@/services/general/util';
 import { getUnitGroupDetail } from '@/services/unitgroups/api';
 import type { UnitItem } from '@/services/unitgroups/data';
 import { genUnitGroupFromData } from '@/services/unitgroups/util';
@@ -34,8 +32,6 @@ export interface UnitgroupViewSheetProps {
 }
 
 export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewSheetProps) {
-  const { locale } = useAppLocale();
-  const lang = getLang(locale);
   const [activeTab, setActiveTab] = useState('unitGroupInformation');
   const [loading, setLoading] = useState(false);
   const [detail, setDetail] = useState<Record<string, any> | null>(null);
@@ -68,6 +64,7 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
 
   return (
     <DatasetViewShell
+      record={detail}
       nameValue={dataInfo['common:name']}
       open={Boolean(target)}
       onEdit={onEdit}
@@ -121,8 +118,7 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
                         defaultMessage='Name of unit group'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo['common:name']} />,
-                    isEmpty: !hasMultiLangContent(dataInfo['common:name']),
+                    translation: { value: dataInfo['common:name'] },
                     alwaysShow: true,
                     span: 'full',
                   },
@@ -134,8 +130,7 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
                         defaultMessage='General comment'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo['common:generalComment']} />,
-                    isEmpty: !hasMultiLangContent(dataInfo['common:generalComment']),
+                    translation: { value: dataInfo['common:generalComment'] },
                     span: 'full',
                   },
                 ]}
@@ -224,7 +219,7 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
                           <TableCell className='font-medium'>{unit.name}</TableCell>
                           <TableCell className='font-mono text-xs'>{unit.meanValue}</TableCell>
                           <TableCell className='text-xs'>
-                            {getLangText(unit.generalComment, lang)}
+                            <DatasetText value={unit.generalComment} />
                           </TableCell>
                           <TableCell>
                             {unit.quantitativeReference ? (

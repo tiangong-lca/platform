@@ -1211,7 +1211,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await user.click(screen.getByRole('button', { name: 'Open full page' }));
     expect(mocks.navigate).toHaveBeenCalledWith(
       '/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000',
-      { state: { initialTab: 'exchanges' } },
+      { state: { initialTab: 'exchanges', reading: { primary: 'en' } } },
     );
 
     await user.click(screen.getAllByRole('button', { name: 'View' })[0]);

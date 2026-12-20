@@ -181,10 +181,10 @@ test('field names, column headers and form labels keep their hierarchy in both t
       await page.setViewportSize({ width, height: 812 });
       await expect(term).toHaveCSS('color', foreground);
       await expect(term).toHaveCSS('font-size', '14px');
-      await expect(detail.locator('[data-content-language] span').first()).toHaveCSS(
-        'font-size',
-        '12px',
-      );
+      const primary = detail.locator('[data-content-language]').first();
+      await expect(primary).toHaveAttribute('lang', 'zh');
+      await expect(primary.locator('span')).toHaveCount(1);
+      await expect(primary.locator('span')).toHaveCSS('font-size', '14px');
       expect(
         await term.evaluate(
           (el) =>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
 import {
   AdminInfoViewSection,
   ComplianceViewSection,
@@ -58,6 +57,7 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
 
   return (
     <DatasetViewShell
+      record={detail}
       nameValue={dataInfo['common:name']}
       open={Boolean(target)}
       onEdit={onEdit}
@@ -114,8 +114,7 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
                         defaultMessage='Name of flow property'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo['common:name']} />,
-                    isEmpty: !hasMultiLangContent(dataInfo['common:name']),
+                    translation: { value: dataInfo['common:name'] },
                     alwaysShow: true,
                     span: 'full',
                   },
@@ -127,8 +126,7 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
                         defaultMessage='Synonyms'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo['common:synonyms']} />,
-                    isEmpty: !hasMultiLangContent(dataInfo['common:synonyms']),
+                    translation: { value: dataInfo['common:synonyms'] },
                     span: 'full',
                   },
                   {
@@ -139,8 +137,7 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
                         defaultMessage='General comment on data set'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo['common:generalComment']} />,
-                    isEmpty: !hasMultiLangContent(dataInfo['common:generalComment']),
+                    translation: { value: dataInfo['common:generalComment'] },
                     span: 'full',
                   },
                   {

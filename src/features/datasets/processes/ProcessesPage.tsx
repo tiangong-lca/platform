@@ -333,10 +333,10 @@ export function ProcessesPage() {
             dataScope={dataScope}
             onOpenFullPage={
               target
-                ? (tab) => {
+                ? (tab, reading) => {
                     onClose();
                     const path = `/${scope}/processes/${encodeURIComponent(target.id)}/${encodeURIComponent(target.version)}`;
-                    navigate(path, { state: { initialTab: tab } });
+                    navigate(path, { state: { initialTab: tab, reading } });
                   }
                 : undefined
             }
@@ -412,6 +412,7 @@ export function ProcessViewRoutePage() {
     <ProcessViewSheet
       presentation='page'
       initialTab={location.state?.initialTab}
+      initialReading={location.state?.reading}
       id={id ?? null}
       version={version ?? null}
       dataScope={dataScope}

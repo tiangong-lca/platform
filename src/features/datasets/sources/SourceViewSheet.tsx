@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { FileAssetUploader } from '@/components/shared/FileAssetUploader';
-import { hasMultiLangContent, MultiLangDisplay } from '@/components/shared/MultiLangField';
 import {
   AdminInfoViewSection,
   ReferenceViewValue,
@@ -61,6 +60,7 @@ export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProp
 
   return (
     <DatasetViewShell
+      record={detail}
       nameValue={dataInfo['common:shortName']}
       open={Boolean(target)}
       onEdit={onEdit}
@@ -116,8 +116,7 @@ export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProp
                         defaultMessage='Short name of source'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo['common:shortName']} />,
-                    isEmpty: !hasMultiLangContent(dataInfo['common:shortName']),
+                    translation: { value: dataInfo['common:shortName'] },
                     alwaysShow: true,
                     span: 'full',
                   },
@@ -151,8 +150,7 @@ export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProp
                         defaultMessage='Source description or comment'
                       />
                     ),
-                    value: <MultiLangDisplay value={dataInfo.sourceDescriptionOrComment} />,
-                    isEmpty: !hasMultiLangContent(dataInfo.sourceDescriptionOrComment),
+                    translation: { value: dataInfo.sourceDescriptionOrComment },
                     span: 'full',
                   },
                   {
