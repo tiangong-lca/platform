@@ -522,3 +522,26 @@ for (const foreignModel of [false, true]) {
     },
   );
 }
+
+test('validation report isolates model metadata from linked result process fields', async ({
+  page,
+}) => {
+  const fixture = await installCalculatedModel(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.goto('/#/mydata/models/' + fixture.model.id + '/' + version + '/edit');
+  await page
+    .locator('[data-slot="model-editor-header"]')
+    .getByRole('button', { name: '数据校验', exact: true })
+    .click();
+  const report = page.getByRole('dialog', { name: /校验问题/ });
+  await expect(report).toBeVisible();
+  const routeErrors = report.getByRole('listitem').filter({ hasText: '处理、标准、路线' });
+  await expect(routeErrors).toHaveCount(2);
+  await expect(routeErrors.last().getByRole('button', { name: '定位' })).toHaveCount(0);
+  await routeErrors.first().getByRole('button', { name: '定位' }).click();
+  await expect(report).toBeHidden();
+  const input = page.locator('[data-validation-field=treatmentStandardsRoutes] textarea');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+});

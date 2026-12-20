@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 970e23752b7da6ba750ee0b21b031a87fff17d88
-lastReviewedNote: 'Platform #1637. Recorded checks for blur, clearing and comparison order, including pointer activation of the next field.'
+lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
+lastReviewedNote: 'Platform #1637. Added cross-dataset checks for locating fields, switching content language and isolating linked results.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -92,6 +92,8 @@ pnpm prepush:gate
 ```
 
 ## SPA regression checks
+
+The validation report tests in `tests/e2e/dataset-lists/layout.spec.ts` and `model-edit-parity.spec.ts` use the isolated backend for all seven dataset types. Verify that a Chinese interface can focus the invalid English translation without changing the draft, that a second jump scrolls a distant control into view, and that model errors stay separate from linked process errors. The unit suite covers other language codes, missing controls, table rows, input and output switching, blocked review and clearing the previous report.
 
 - Run `pnpm ui:audit --synthetic` for isolated, credential-free UI checks. Both brands run the same checks, including the four-locale dirty-model and mobile action matrix. The simulator verifies that no production requests were sent.
 - Run the dataset list suite below for exact query, selection, version history, error recovery, draft recovery, focus, pagination, zoom and wide preview behavior. The paired analysis case checks both request identity and displayed totals. Preserve numerical checks for zero, missing and stale values.

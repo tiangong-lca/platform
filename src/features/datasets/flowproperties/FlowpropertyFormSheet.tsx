@@ -1,3 +1,4 @@
+import { ValidationField } from '@/features/datasets/shared/ValidationField';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -169,6 +170,7 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
       draftRecovery={ctrl.recovery}
       onRetainDraft={ctrl.retainDraft}
       onDiscardDraft={ctrl.discardDraft}
+      validation={ctrl.validation}
       onCheckData={ctrl.handleCheckData}
       onSubmitReview={state?.action === 'edit' ? ctrl.handleSubmitReview : undefined}
       onSave={ctrl.handleSave}
@@ -192,7 +194,7 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
               }
             >
               <FormGrid>
-                <div className={FIELD_SPAN.full}>
+                <ValidationField name='name' className={FIELD_SPAN.full}>
                   <MultiLangField
                     required
                     idPrefix='fp-name'
@@ -208,9 +210,9 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.full}>
+                <ValidationField name='synonyms' className={FIELD_SPAN.full}>
                   <MultiLangField
                     idPrefix='fp-synonyms'
                     label={intl.formatMessage({
@@ -225,9 +227,12 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
+                <ValidationField
+                  name='classification'
+                  className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
+                >
                   <Label>
                     <FormattedMessage
                       id='pages.FlowProperties.view.flowPropertiesInformation.classification'
@@ -250,9 +255,9 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.md}>
+                <ValidationField name='referenceToReferenceUnitGroup' className={FIELD_SPAN.md}>
                   <ReferencePickerField
                     required
                     label={intl.formatMessage({
@@ -285,9 +290,9 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
                       <UnitgroupPickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
                     )}
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.full}>
+                <ValidationField name='generalComment' className={FIELD_SPAN.full}>
                   <MultiLangField
                     multiline
                     idPrefix='fp-comment'
@@ -307,7 +312,7 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
                       )
                     }
                   />
-                </div>
+                </ValidationField>
               </FormGrid>
             </FormSectionCard>
           ),
@@ -331,37 +336,39 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
                   />
                 }
               >
-                <ReferencePickerField
-                  label={intl.formatMessage({
-                    id: 'pages.FlowProperties.view.modellingAndValidation.referenceToDataSource',
-                    defaultMessage: 'Data source',
-                  })}
-                  value={dataSourceRef}
-                  onChange={(next) =>
-                    ctrl.updateField(
-                      [
-                        'modellingAndValidation',
-                        'dataSourcesTreatmentAndRepresentativeness',
-                        'referenceToDataSource',
-                      ],
-                      next ?? {},
-                    )
-                  }
-                  onUpdateLatest={() =>
-                    ctrl.updateReferenceToLatest(
-                      'sources',
-                      [
-                        'modellingAndValidation',
-                        'dataSourcesTreatmentAndRepresentativeness',
-                        'referenceToDataSource',
-                      ],
-                      dataSourceRef,
-                    )
-                  }
-                  renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
-                    <SourcePickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
-                  )}
-                />
+                <ValidationField name='referenceToDataSource'>
+                  <ReferencePickerField
+                    label={intl.formatMessage({
+                      id: 'pages.FlowProperties.view.modellingAndValidation.referenceToDataSource',
+                      defaultMessage: 'Data source',
+                    })}
+                    value={dataSourceRef}
+                    onChange={(next) =>
+                      ctrl.updateField(
+                        [
+                          'modellingAndValidation',
+                          'dataSourcesTreatmentAndRepresentativeness',
+                          'referenceToDataSource',
+                        ],
+                        next ?? {},
+                      )
+                    }
+                    onUpdateLatest={() =>
+                      ctrl.updateReferenceToLatest(
+                        'sources',
+                        [
+                          'modellingAndValidation',
+                          'dataSourcesTreatmentAndRepresentativeness',
+                          'referenceToDataSource',
+                        ],
+                        dataSourceRef,
+                      )
+                    }
+                    renderPicker={({ open: pOpen, onClose: pClose, onSelect }) => (
+                      <SourcePickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
+                    )}
+                  />
+                </ValidationField>
               </FormSectionCard>
 
               <ComplianceFormSection

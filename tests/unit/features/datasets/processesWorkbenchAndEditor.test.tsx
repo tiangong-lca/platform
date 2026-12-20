@@ -1,3 +1,6 @@
+import { validationReport } from '@/components/shared/validationReport';
+import { ValidationSection } from '@/features/datasets/shared/ValidationField';
+import type { EditorValidation } from '@/features/datasets/shared/useValidationReport';
 import { fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -1423,4 +1426,46 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     expect(document.querySelector('[data-slot="dataset-form-page"]')).not.toBeNull();
     createPage.unmount();
   });
+});
+
+it('opens the right input or output row when locating an exchange error', async () => {
+  const tabName = 'exchanges';
+  const exchanges = ['Input', 'Output'].map((exchangeDirection, index) => ({
+    '@dataSetInternalID': String(index),
+    exchangeDirection,
+  }));
+  const report = validationReport({
+    intl: { locale: 'en-US', formatMessage: () => '' },
+    issues: [
+      {
+        ref: { '@type': 'process data set', '@refObjectId': 'p', '@version': '01.00.000' },
+        code: 'sdkInvalid',
+        link: '',
+        sdkDetails: exchanges.map((e, index) => ({
+          tabName,
+          key: String(index),
+          fieldPath: 'exchange[#' + index + '].meanAmount',
+          fieldLabel: 'Amount',
+          reasonMessage: 'Adjust amount',
+          exchangeDirection: e.exchangeDirection,
+        })),
+      },
+    ],
+  });
+  for (const index of [1, 0]) {
+    const validation = {
+      report,
+      target: { tabName, fieldPath: 'exchange[#' + index + '].meanAmount' },
+    } as EditorValidation;
+    const { unmount } = wrap(
+      <ValidationSection validation={validation} tab={tabName}>
+        <ProcessExchangeEditor lang='en' exchanges={exchanges} onChange={vi.fn()} />
+      </ValidationSection>,
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Edit ' + index })).toHaveFocus(),
+    );
+    expect(screen.getByText('Adjust amount')).toBeVisible();
+    unmount();
+  }
 });

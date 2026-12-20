@@ -1170,3 +1170,75 @@ test('model basic information can change reading language without changing the c
   await sheet.getByRole('button', { name: '关闭', exact: true }).click();
   await expect(info).toBeVisible();
 });
+
+test('validation report locates the affected language and offscreen controls without editing a process', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  const row = datasetRow('process', 1);
+  await page.goto('/#/mydata/processes/' + row.id + '/' + row.version + '/edit');
+  const form = page.locator('[data-slot=dataset-form-page]');
+  const base = form.getByRole('textbox', { name: /基本名称/ });
+  await expect(base).toHaveValue(row.name);
+  await form.getByRole('tab', { name: '管理信息' }).click();
+  await form.getByRole('button', { name: '数据校验', exact: true }).click();
+  const modal = page.getByRole('dialog', { name: '数据校验问题' });
+  await expect(modal).toBeVisible();
+  const items = modal.getByRole('listitem');
+  const first = items.filter({ hasText: '基本名称' });
+  await expect(first).toContainText('EN');
+  await expect(first.locator('code')).toBeHidden();
+  await expect(items.filter({ hasText: 'quantitativeReference.@type' })).toHaveCount(1);
+  await modal.getByRole('button', { name: '技术详情' }).click();
+  await expect(first.locator('code')).toBeVisible();
+  await first.getByRole('button', { name: '定位' }).click();
+  await expect(base).toBeFocused();
+  await expect(base).toHaveAttribute('lang', 'en');
+  await expect(base).toHaveAttribute('aria-invalid', 'true');
+  await expect(base).toHaveAccessibleDescription(/英文内容不能包含中文字符/);
+  await form.getByRole('button', { name: /上次校验/ }).click();
+  await items
+    .filter({ hasText: '技术描述及背景系统' })
+    .getByRole('button', { name: '定位' })
+    .click();
+  const tech = form.getByRole('textbox', { name: /技术描述及背景系统/ });
+  await expect(tech).toBeFocused();
+  await expect(tech).toBeInViewport();
+  await expect(form.getByText('有未保存的修改')).toHaveCount(0);
+});
+
+for (const kind of kinds) {
+  if (kind === 'process' || kind === 'lifecyclemodel') continue;
+  test(
+    'validation report locates the editable ' + kind + ' field inside a sheet',
+    async ({ page }) => {
+      await installDatasetListFixture(page);
+      await signInViaUi(page);
+      await selectAppLocaleThroughUi(page, 'zh-CN');
+      const row = datasetRow(kind, 1);
+      await page.goto(
+        '/#/mydata/' +
+          routeNames[kind] +
+          '?id=' +
+          row.id +
+          '&version=' +
+          row.version +
+          '&mode=edit',
+      );
+      await page.getByRole('button', { name: '数据校验', exact: true }).click();
+      const modal = page.getByRole('dialog', { name: '数据校验问题' });
+      const name = modal
+        .getByRole('listitem')
+        .filter({ hasText: /英文内容不能包含中文字符/ })
+        .first();
+      await name.getByRole('button', { name: '定位' }).click();
+      await expect(modal).toBeHidden();
+      const field = page.locator('textarea:focus');
+      await expect(field).toHaveAttribute('lang', 'en');
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await expect(field).toBeInViewport();
+    },
+  );
+}

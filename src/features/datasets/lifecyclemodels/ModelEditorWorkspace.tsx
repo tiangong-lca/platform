@@ -94,7 +94,8 @@ import {
 import { getTeamIdByUserId } from '@/services/general/api';
 import { initVersion } from '@/services/general/data';
 import { getLang, getLangText } from '@/services/general/util';
-import { showValidationIssueModal } from '@/services/general/validationIssueBus';
+import { useValidationReport } from '../shared/useValidationReport';
+import { ValidationReportButton } from '../shared/ValidationField';
 import {
   createLifeCycleModel,
   getLifeCycleModelDetail,
@@ -215,7 +216,7 @@ export function ModelEditorWorkspace({
   const [jsonTg, setJsonTg] = useState<LifeCycleModelJsonTg>({});
   const [nodes, setNodes] = useNodesState<FlowProcessNode>([]);
   const [edges, setEdges] = useEdgesState<FlowExchangeEdge>([]);
-  const [errorTabs, setErrorTabs] = useState<string[]>([]);
+  const validation = useValidationReport();
   const [problemInstanceIds, setProblemInstanceIds] = useState<string[]>([]);
 
   const [infoOpen, setInfoOpen] = useState(false);
@@ -289,7 +290,7 @@ export function ModelEditorWorkspace({
     setInfoOpen(false);
     setInspectProcess(null);
     setAddProcessOpen(false);
-    setErrorTabs([]);
+    validation.reset();
     setProblemInstanceIds([]);
     setCalcFailure(null);
     setInfoTab('lifeCycleModelInformation');
@@ -1041,7 +1042,7 @@ export function ModelEditorWorkspace({
         }
 
         if (rawIssues.length === 0) {
-          setErrorTabs([]);
+          validation.reset();
           toast.success(
             intl.formatMessage({
               id: 'pages.button.check.success',
@@ -1052,18 +1053,10 @@ export function ModelEditorWorkspace({
         }
 
         const enriched = await enrichValidationIssuesWithOwner(rawIssues);
-        const nextErrorTabs = Array.from(
-          new Set(
-            enriched.flatMap((issue) => [
-              ...(issue.tabNames ?? []),
-              ...(issue.tabName ? [issue.tabName] : []),
-            ]),
-          ),
-        );
-        setErrorTabs(nextErrorTabs);
-        showValidationIssueModal({
+        validation.present({
           intl,
           issues: enriched,
+          rootRef,
           onNavigate: (target) => {
             const match = target.fieldPath?.match(/^processInstance\[#(.+?)\]/);
             const instId = match?.[1];
@@ -1090,7 +1083,7 @@ export function ModelEditorWorkspace({
             }),
           );
         } else {
-          showValidationIssueModal({
+          validation.present({
             intl,
             issues: [
               {
@@ -1288,12 +1281,11 @@ export function ModelEditorWorkspace({
         <span className='sr-only sm:not-sr-only'>
           <FormattedMessage id='pages.button.model.info' defaultMessage='Basic information' />
         </span>
-        {errorTabs.length > 0 && (
-          <Badge variant='destructive' className='ml-1 px-1 py-0 text-[0.6875rem]'>
-            {errorTabs.length}
-          </Badge>
-        )}
       </Button>
+      <ValidationReportButton
+        validation={validation}
+        disabled={checking || saving || submittingReview}
+      />
       <Button
         type='button'
         variant='outline'
@@ -1781,7 +1773,8 @@ export function ModelEditorWorkspace({
         }}
         activeTab={infoTab}
         onTabChange={setInfoTab}
-        errorTabs={errorTabs}
+        validation={validation}
+        errorTabs={validation.report ? Array.from(validation.report.tabCounts.keys()) : []}
         versionReadOnly={mode === 'edit'}
       />
 

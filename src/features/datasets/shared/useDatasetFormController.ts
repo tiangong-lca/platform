@@ -1,3 +1,4 @@
+import { useValidationReport } from './useValidationReport';
 import { useEffect, useRef, useState, type SetStateAction } from 'react';
 import { flushSync } from 'react-dom';
 import { useIntl } from 'react-intl';
@@ -123,6 +124,7 @@ export function useDatasetFormController({
   const [checking, setChecking] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const validation = useValidationReport();
   const [errorTabs, setErrorTabs] = useState<string[]>([]);
   const [recoveryPending, setRecoveryPending] = useState(false);
   const [restoringDraft, setRestoringDraft] = useState(false);
@@ -162,6 +164,7 @@ export function useDatasetFormController({
     setLoadedState(null);
     setEditSource(undefined);
     setActiveTab(state.action === 'edit' && state.initialTab ? state.initialTab : defaultTab);
+    validation.reset();
     setErrorTabs([]);
     setDirty(false);
 
@@ -477,6 +480,7 @@ export function useDatasetFormController({
         normalizeSdkDetails,
         extraSdkDetails: getExtraSdkDetails?.(formData) ?? [],
         isCurrent,
+        onReport: validation.present,
         onNavigateTab: (tab) => {
           if (isCurrent()) setActiveTab(tab);
         },
@@ -528,6 +532,10 @@ export function useDatasetFormController({
         normalizeSdkDetails,
         extraSdkDetails: getExtraSdkDetails?.(formData) ?? [],
         isCurrent,
+        onReport: (options) => {
+          setErrorTabs([]);
+          validation.present(options);
+        },
         onNavigateTab: (tab) => {
           if (isCurrent()) setActiveTab(tab);
         },
@@ -570,6 +578,7 @@ export function useDatasetFormController({
     },
     retainDraft: draftBinding.current ? retainDraft : undefined,
     discardDraft,
+    validation,
     errorTabs,
     updateField,
     updateReferenceToLatest,

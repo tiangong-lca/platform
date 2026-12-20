@@ -1,3 +1,4 @@
+import { ValidationField } from '@/features/datasets/shared/ValidationField';
 import type { ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -66,7 +67,7 @@ export function AdminInfoFormSection({
         title={<FormattedMessage id='pages.contact.dataEntryBy' defaultMessage='Data entry by' />}
       >
         <FormGrid>
-          <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
+          <ValidationField name='timeStamp' className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
             <Label htmlFor='admin-timestamp'>
               <FormattedMessage
                 id='pages.contact.timeStamp'
@@ -74,9 +75,9 @@ export function AdminInfoFormSection({
               />
             </Label>
             <Input id='admin-timestamp' disabled value={dataEntryBy['common:timeStamp'] ?? ''} />
-          </div>
+          </ValidationField>
 
-          <div className={FIELD_SPAN.md}>
+          <ValidationField name='referenceToDataSetFormat' className={FIELD_SPAN.md}>
             <ReferencePickerField
               required
               label={intl.formatMessage({
@@ -101,10 +102,13 @@ export function AdminInfoFormSection({
                 <SourcePickerDialog open={open} onClose={onClose} onSelect={onSelect} />
               )}
             />
-          </div>
+          </ValidationField>
 
           {showPersonEntering && (
-            <div className={FIELD_SPAN.full}>
+            <ValidationField
+              name='referenceToPersonOrEntityEnteringTheData'
+              className={FIELD_SPAN.full}
+            >
               <ReferencePickerField
                 label={intl.formatMessage({
                   id: 'pages.flow.view.administrativeInformation.referenceToPersonOrEntityEnteringTheData',
@@ -136,7 +140,7 @@ export function AdminInfoFormSection({
                   <ContactPickerDialog open={open} onClose={onClose} onSelect={onSelect} />
                 )}
               />
-            </div>
+            </ValidationField>
           )}
         </FormGrid>
       </FormSectionCard>
@@ -150,7 +154,10 @@ export function AdminInfoFormSection({
         }
       >
         <FormGrid>
-          <div className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}>
+          <ValidationField
+            name='dataSetVersion'
+            className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
+          >
             <Label htmlFor='admin-dataset-version'>
               <FormattedMessage
                 id='pages.contact.dataSetVersion'
@@ -171,9 +178,12 @@ export function AdminInfoFormSection({
                 )
               }
             />
-          </div>
+          </ValidationField>
 
-          <div className='col-span-12 @md/form:col-span-6 @xl/form:col-span-8'>
+          <ValidationField
+            name='referenceToOwnershipOfDataSet'
+            className='col-span-12 @md/form:col-span-6 @xl/form:col-span-8'
+          >
             <ReferencePickerField
               required
               label={intl.formatMessage({
@@ -206,10 +216,10 @@ export function AdminInfoFormSection({
                 <ContactPickerDialog open={open} onClose={onClose} onSelect={onSelect} />
               )}
             />
-          </div>
+          </ValidationField>
 
           {precedingTable && renderPrecedingPicker && (
-            <div className={FIELD_SPAN.md}>
+            <ValidationField name='referenceToPrecedingDataSetVersion' className={FIELD_SPAN.md}>
               <ReferencePickerField
                 label={intl.formatMessage({
                   id: 'pages.contact.referenceToPrecedingDataSetVersion',
@@ -239,10 +249,11 @@ export function AdminInfoFormSection({
                 }
                 renderPicker={renderPrecedingPicker}
               />
-            </div>
+            </ValidationField>
           )}
 
-          <div
+          <ValidationField
+            name='permanentDataSetURI'
             className={`${precedingTable && renderPrecedingPicker ? FIELD_SPAN.md : FIELD_SPAN.full} flex flex-col gap-1.5`}
           >
             <Label htmlFor='admin-permanent-uri'>
@@ -262,7 +273,7 @@ export function AdminInfoFormSection({
                 })
               }
             />
-          </div>
+          </ValidationField>
         </FormGrid>
       </FormSectionCard>
     </div>
@@ -432,7 +443,7 @@ export function ComplianceFormSection({
       }
     >
       <FormGrid>
-        <div className={FIELD_SPAN.md}>
+        <ValidationField name='referenceToComplianceSystem' className={FIELD_SPAN.md}>
           <ReferencePickerField
             required
             label={intl.formatMessage({
@@ -454,9 +465,12 @@ export function ComplianceFormSection({
               <SourcePickerDialog open={open} onClose={onClose} onSelect={onSelect} />
             )}
           />
-        </div>
+        </ValidationField>
 
-        <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
+        <ValidationField
+          name='approvalOfOverallCompliance'
+          className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
+        >
           <Label htmlFor='compliance-overall-approval'>
             <FormattedMessage
               id='pages.unitgroup.approvalOfOverallCompliance'
@@ -486,7 +500,7 @@ export function ComplianceFormSection({
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </ValidationField>
       </FormGrid>
     </FormSectionCard>
   );

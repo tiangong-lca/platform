@@ -1,3 +1,4 @@
+import { ValidationField, ValidationRow } from '@/features/datasets/shared/ValidationField';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -201,6 +202,7 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
   return (
     <>
       <DatasetFormShell
+        validation={ctrl.validation}
         languageState={state}
         open={Boolean(state)}
         onOpenChange={(next) => {
@@ -244,23 +246,25 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
                   />
                 }
               >
-                <MultiLangField
-                  required
-                  idPrefix='unitgroup-name'
-                  label={intl.formatMessage({
-                    id: 'pages.unitgroup.name',
-                    defaultMessage: 'Name of unit group',
-                  })}
-                  value={dataInfo['common:name']}
-                  onChange={(next) =>
-                    ctrl.updateField(
-                      ['unitGroupInformation', 'dataSetInformation', 'common:name'],
-                      next,
-                    )
-                  }
-                />
+                <ValidationField name='name'>
+                  <MultiLangField
+                    required
+                    idPrefix='unitgroup-name'
+                    label={intl.formatMessage({
+                      id: 'pages.unitgroup.name',
+                      defaultMessage: 'Name of unit group',
+                    })}
+                    value={dataInfo['common:name']}
+                    onChange={(next) =>
+                      ctrl.updateField(
+                        ['unitGroupInformation', 'dataSetInformation', 'common:name'],
+                        next,
+                      )
+                    }
+                  />
+                </ValidationField>
 
-                <div className='flex flex-col gap-1.5'>
+                <ValidationField name='classification' className='flex flex-col gap-1.5'>
                   <Label>
                     <FormattedMessage
                       id='pages.unitgroup.classification'
@@ -283,23 +287,25 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <MultiLangField
-                  multiline
-                  idPrefix='unitgroup-comment'
-                  label={intl.formatMessage({
-                    id: 'pages.unitgroup.generalComment',
-                    defaultMessage: 'General comment',
-                  })}
-                  value={dataInfo['common:generalComment']}
-                  onChange={(next) =>
-                    ctrl.updateField(
-                      ['unitGroupInformation', 'dataSetInformation', 'common:generalComment'],
-                      next,
-                    )
-                  }
-                />
+                <ValidationField name='generalComment'>
+                  <MultiLangField
+                    multiline
+                    idPrefix='unitgroup-comment'
+                    label={intl.formatMessage({
+                      id: 'pages.unitgroup.generalComment',
+                      defaultMessage: 'General comment',
+                    })}
+                    value={dataInfo['common:generalComment']}
+                    onChange={(next) =>
+                      ctrl.updateField(
+                        ['unitGroupInformation', 'dataSetInformation', 'common:generalComment'],
+                        next,
+                      )
+                    }
+                  />
+                </ValidationField>
               </FormSectionCard>
             ),
           },
@@ -405,7 +411,11 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
                         </TableRow>
                       ) : (
                         unitList.map((item, idx) => (
-                          <TableRow key={item['@dataSetInternalID']}>
+                          <ValidationRow
+                            name={'unit[#' + item['@dataSetInternalID'] + ']'}
+                            index={idx}
+                            key={item['@dataSetInternalID']}
+                          >
                             <TableCell>
                               <Badge variant='outline' className='font-mono text-xs'>
                                 {item['@dataSetInternalID']}
@@ -438,6 +448,7 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
                             <TableCell className='text-right'>
                               <div className='flex items-center justify-end gap-1'>
                                 <Button
+                                  data-validation-edit
                                   variant='ghost'
                                   size='icon-sm'
                                   onClick={() => openEditUnit(idx)}
@@ -463,7 +474,7 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
                                 </Button>
                               </div>
                             </TableCell>
-                          </TableRow>
+                          </ValidationRow>
                         ))
                       )}
                     </TableBody>

@@ -21,8 +21,8 @@ checkPaths:
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
-lastReviewedNote: 'Platform #1637. Exchange unit labels use reference data only. Contribution paths and their calculations are unchanged.'
+lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
+lastReviewedNote: 'Platform #1637. Field and exchange navigation leaves contribution paths unchanged.'
 ---
 
 # Contribution Path Analysis Design

@@ -1,3 +1,5 @@
+import type { EditorValidation } from '../shared/useValidationReport';
+import { ValidationField } from '@/features/datasets/shared/ValidationField';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -78,6 +80,7 @@ export interface ModelMetadataEditSheetProps {
   onChange: (next: LifeCycleModelEditorFormState) => void;
   activeTab: string;
   onTabChange: (tab: string) => void;
+  validation?: EditorValidation;
   errorTabs?: readonly string[];
   versionReadOnly?: boolean;
 }
@@ -89,6 +92,7 @@ export function ModelMetadataEditSheet({
   onChange,
   activeTab,
   onTabChange,
+  validation,
   errorTabs = [],
   versionReadOnly = false,
 }: ModelMetadataEditSheetProps) {
@@ -177,80 +181,88 @@ export function ModelMetadataEditSheet({
               <FormattedMessage id='pages.lifeCycleModel.information.name' defaultMessage='Name' />
             }
           >
-            <MultiLangField
-              required
-              idPrefix='lcm-base-name'
-              label={intl.formatMessage({
-                id: 'pages.lifeCycleModel.information.baseName',
-                defaultMessage: 'Base name',
-              })}
-              value={toMultiLangEntries(nameObj.baseName)}
-              onChange={(next) =>
-                updateField(
-                  ['lifeCycleModelInformation', 'dataSetInformation', 'name', 'baseName'],
-                  next,
-                )
-              }
-            />
-            <MultiLangField
-              required
-              idPrefix='lcm-treatment'
-              label={intl.formatMessage({
-                id: 'pages.lifeCycleModel.information.treatmentStandardsRoutes',
-                defaultMessage: 'Treatment, standards, routes',
-              })}
-              value={toMultiLangEntries(nameObj.treatmentStandardsRoutes)}
-              onChange={(next) =>
-                updateField(
-                  [
-                    'lifeCycleModelInformation',
-                    'dataSetInformation',
-                    'name',
-                    'treatmentStandardsRoutes',
-                  ],
-                  next,
-                )
-              }
-            />
-            <MultiLangField
-              required
-              idPrefix='lcm-mix-location'
-              label={intl.formatMessage({
-                id: 'pages.lifeCycleModel.information.mixAndLocationTypes',
-                defaultMessage: 'Mix and location types',
-              })}
-              value={toMultiLangEntries(nameObj.mixAndLocationTypes)}
-              onChange={(next) =>
-                updateField(
-                  [
-                    'lifeCycleModelInformation',
-                    'dataSetInformation',
-                    'name',
-                    'mixAndLocationTypes',
-                  ],
-                  next,
-                )
-              }
-            />
-            <MultiLangField
-              idPrefix='lcm-fu-props'
-              label={intl.formatMessage({
-                id: 'pages.lifeCycleModel.information.functionalUnitFlowProperties',
-                defaultMessage: 'Quantitative product or process properties',
-              })}
-              value={toMultiLangEntries(nameObj.functionalUnitFlowProperties)}
-              onChange={(next) =>
-                updateField(
-                  [
-                    'lifeCycleModelInformation',
-                    'dataSetInformation',
-                    'name',
-                    'functionalUnitFlowProperties',
-                  ],
-                  next,
-                )
-              }
-            />
+            <ValidationField name='baseName'>
+              <MultiLangField
+                required
+                idPrefix='lcm-base-name'
+                label={intl.formatMessage({
+                  id: 'pages.lifeCycleModel.information.baseName',
+                  defaultMessage: 'Base name',
+                })}
+                value={toMultiLangEntries(nameObj.baseName)}
+                onChange={(next) =>
+                  updateField(
+                    ['lifeCycleModelInformation', 'dataSetInformation', 'name', 'baseName'],
+                    next,
+                  )
+                }
+              />
+            </ValidationField>
+            <ValidationField name='treatmentStandardsRoutes'>
+              <MultiLangField
+                required
+                idPrefix='lcm-treatment'
+                label={intl.formatMessage({
+                  id: 'pages.lifeCycleModel.information.treatmentStandardsRoutes',
+                  defaultMessage: 'Treatment, standards, routes',
+                })}
+                value={toMultiLangEntries(nameObj.treatmentStandardsRoutes)}
+                onChange={(next) =>
+                  updateField(
+                    [
+                      'lifeCycleModelInformation',
+                      'dataSetInformation',
+                      'name',
+                      'treatmentStandardsRoutes',
+                    ],
+                    next,
+                  )
+                }
+              />
+            </ValidationField>
+            <ValidationField name='mixAndLocationTypes'>
+              <MultiLangField
+                required
+                idPrefix='lcm-mix-location'
+                label={intl.formatMessage({
+                  id: 'pages.lifeCycleModel.information.mixAndLocationTypes',
+                  defaultMessage: 'Mix and location types',
+                })}
+                value={toMultiLangEntries(nameObj.mixAndLocationTypes)}
+                onChange={(next) =>
+                  updateField(
+                    [
+                      'lifeCycleModelInformation',
+                      'dataSetInformation',
+                      'name',
+                      'mixAndLocationTypes',
+                    ],
+                    next,
+                  )
+                }
+              />
+            </ValidationField>
+            <ValidationField name='functionalUnitFlowProperties'>
+              <MultiLangField
+                idPrefix='lcm-fu-props'
+                label={intl.formatMessage({
+                  id: 'pages.lifeCycleModel.information.functionalUnitFlowProperties',
+                  defaultMessage: 'Quantitative product or process properties',
+                })}
+                value={toMultiLangEntries(nameObj.functionalUnitFlowProperties)}
+                onChange={(next) =>
+                  updateField(
+                    [
+                      'lifeCycleModelInformation',
+                      'dataSetInformation',
+                      'name',
+                      'functionalUnitFlowProperties',
+                    ],
+                    next,
+                  )
+                }
+              />
+            </ValidationField>
           </FormSectionCard>
 
           <FormSectionCard
@@ -261,58 +273,66 @@ export function ModelMetadataEditSheet({
               />
             }
           >
-            <TaxonomyCascader
-              options={taxonomyOptions}
-              value={classSelection}
-              onChange={(next) =>
-                updateField(
-                  [
-                    'lifeCycleModelInformation',
-                    'dataSetInformation',
-                    'classificationInformation',
-                    'common:classification',
-                    'common:class',
-                  ],
-                  taxonomySelectionToFormClass(next),
-                )
-              }
-            />
-            <MultiLangField
-              required
-              multiline
-              idPrefix='lcm-general-comment'
-              label={intl.formatMessage({
-                id: 'pages.lifeCycleModel.information.generalComment',
-                defaultMessage: 'General comment',
-              })}
-              value={toMultiLangEntries(dataInfo['common:generalComment'])}
-              onChange={(next) =>
-                updateField(
-                  ['lifeCycleModelInformation', 'dataSetInformation', 'common:generalComment'],
-                  next,
-                )
-              }
-            />
-            {renderRefPicker(
-              'sources',
-              [
-                'lifeCycleModelInformation',
-                'dataSetInformation',
-                'referenceToExternalDocumentation',
-              ],
-              intl.formatMessage({
-                id: 'pages.lifeCycleModel.information.referenceToExternalDocumentation',
-                defaultMessage: 'Data set report, background info',
-              }),
-            )}
-            {renderRefPicker(
-              'sources',
-              ['lifeCycleModelInformation', 'technology', 'referenceToDiagram'],
-              intl.formatMessage({
-                id: 'pages.lifeCycleModel.information.technology.referenceToDiagram',
-                defaultMessage: 'Life cycle model diagram(s) or screenshot(s)',
-              }),
-            )}
+            <ValidationField name='classification'>
+              <TaxonomyCascader
+                options={taxonomyOptions}
+                value={classSelection}
+                onChange={(next) =>
+                  updateField(
+                    [
+                      'lifeCycleModelInformation',
+                      'dataSetInformation',
+                      'classificationInformation',
+                      'common:classification',
+                      'common:class',
+                    ],
+                    taxonomySelectionToFormClass(next),
+                  )
+                }
+              />
+            </ValidationField>
+            <ValidationField name='generalComment'>
+              <MultiLangField
+                required
+                multiline
+                idPrefix='lcm-general-comment'
+                label={intl.formatMessage({
+                  id: 'pages.lifeCycleModel.information.generalComment',
+                  defaultMessage: 'General comment',
+                })}
+                value={toMultiLangEntries(dataInfo['common:generalComment'])}
+                onChange={(next) =>
+                  updateField(
+                    ['lifeCycleModelInformation', 'dataSetInformation', 'common:generalComment'],
+                    next,
+                  )
+                }
+              />
+            </ValidationField>
+            <ValidationField name='referenceToExternalDocumentation'>
+              {renderRefPicker(
+                'sources',
+                [
+                  'lifeCycleModelInformation',
+                  'dataSetInformation',
+                  'referenceToExternalDocumentation',
+                ],
+                intl.formatMessage({
+                  id: 'pages.lifeCycleModel.information.referenceToExternalDocumentation',
+                  defaultMessage: 'Data set report, background info',
+                }),
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToDiagram'>
+              {renderRefPicker(
+                'sources',
+                ['lifeCycleModelInformation', 'technology', 'referenceToDiagram'],
+                intl.formatMessage({
+                  id: 'pages.lifeCycleModel.information.technology.referenceToDiagram',
+                  defaultMessage: 'Life cycle model diagram(s) or screenshot(s)',
+                }),
+              )}
+            </ValidationField>
           </FormSectionCard>
         </div>
       ),
@@ -335,21 +355,23 @@ export function ModelMetadataEditSheet({
             />
           }
         >
-          <MultiLangField
-            multiline
-            idPrefix='lcm-use-advice'
-            label={intl.formatMessage({
-              id: 'pages.lifeCycleModel.modellingAndValidation.useAdviceForDataSet',
-              defaultMessage: 'Use advice for data set',
-            })}
-            value={toMultiLangEntries(mod.dataSourcesTreatmentEtc?.useAdviceForDataSet)}
-            onChange={(next) =>
-              updateField(
-                ['modellingAndValidation', 'dataSourcesTreatmentEtc', 'useAdviceForDataSet'],
-                next,
-              )
-            }
-          />
+          <ValidationField name='useAdviceForDataSet'>
+            <MultiLangField
+              multiline
+              idPrefix='lcm-use-advice'
+              label={intl.formatMessage({
+                id: 'pages.lifeCycleModel.modellingAndValidation.useAdviceForDataSet',
+                defaultMessage: 'Use advice for data set',
+              })}
+              value={toMultiLangEntries(mod.dataSourcesTreatmentEtc?.useAdviceForDataSet)}
+              onChange={(next) =>
+                updateField(
+                  ['modellingAndValidation', 'dataSourcesTreatmentEtc', 'useAdviceForDataSet'],
+                  next,
+                )
+              }
+            />
+          </ValidationField>
         </FormSectionCard>
       ),
     },
@@ -372,53 +394,59 @@ export function ModelMetadataEditSheet({
               />
             }
           >
-            {renderRefPicker(
-              'contacts',
-              [
-                'administrativeInformation',
-                'common:commissionerAndGoal',
-                'common:referenceToCommissioner',
-              ],
-              intl.formatMessage({
-                id: 'pages.lifeCycleModel.administrativeInformation.referenceToCommissioner',
-                defaultMessage: 'Commissioner of data set',
-              }),
-              true,
-            )}
-            <MultiLangField
-              idPrefix='lcm-project'
-              label={intl.formatMessage({
-                id: 'pages.lifeCycleModel.administrativeInformation.project',
-                defaultMessage: 'Project',
-              })}
-              value={toMultiLangEntries(comm['common:project'])}
-              onChange={(next) =>
-                updateField(
-                  ['administrativeInformation', 'common:commissionerAndGoal', 'common:project'],
-                  next,
-                )
-              }
-            />
-            <MultiLangField
-              required
-              multiline
-              idPrefix='lcm-intended-apps'
-              label={intl.formatMessage({
-                id: 'pages.lifeCycleModel.administrativeInformation.intendedApplications',
-                defaultMessage: 'Intended applications',
-              })}
-              value={toMultiLangEntries(comm['common:intendedApplications'])}
-              onChange={(next) =>
-                updateField(
-                  [
-                    'administrativeInformation',
-                    'common:commissionerAndGoal',
-                    'common:intendedApplications',
-                  ],
-                  next,
-                )
-              }
-            />
+            <ValidationField name='referenceToCommissioner'>
+              {renderRefPicker(
+                'contacts',
+                [
+                  'administrativeInformation',
+                  'common:commissionerAndGoal',
+                  'common:referenceToCommissioner',
+                ],
+                intl.formatMessage({
+                  id: 'pages.lifeCycleModel.administrativeInformation.referenceToCommissioner',
+                  defaultMessage: 'Commissioner of data set',
+                }),
+                true,
+              )}
+            </ValidationField>
+            <ValidationField name='project'>
+              <MultiLangField
+                idPrefix='lcm-project'
+                label={intl.formatMessage({
+                  id: 'pages.lifeCycleModel.administrativeInformation.project',
+                  defaultMessage: 'Project',
+                })}
+                value={toMultiLangEntries(comm['common:project'])}
+                onChange={(next) =>
+                  updateField(
+                    ['administrativeInformation', 'common:commissionerAndGoal', 'common:project'],
+                    next,
+                  )
+                }
+              />
+            </ValidationField>
+            <ValidationField name='intendedApplications'>
+              <MultiLangField
+                required
+                multiline
+                idPrefix='lcm-intended-apps'
+                label={intl.formatMessage({
+                  id: 'pages.lifeCycleModel.administrativeInformation.intendedApplications',
+                  defaultMessage: 'Intended applications',
+                })}
+                value={toMultiLangEntries(comm['common:intendedApplications'])}
+                onChange={(next) =>
+                  updateField(
+                    [
+                      'administrativeInformation',
+                      'common:commissionerAndGoal',
+                      'common:intendedApplications',
+                    ],
+                    next,
+                  )
+                }
+              />
+            </ValidationField>
           </FormSectionCard>
 
           <FormSectionCard
@@ -429,19 +457,21 @@ export function ModelMetadataEditSheet({
               />
             }
           >
-            {renderRefPicker(
-              'contacts',
-              [
-                'administrativeInformation',
-                'dataGenerator',
-                'common:referenceToPersonOrEntityGeneratingTheDataSet',
-              ],
-              intl.formatMessage({
-                id: 'pages.lifeCycleModel.administrativeInformation.referenceToPersonOrEntityGeneratingTheDataSet',
-                defaultMessage: 'Data set generator / modeller',
-              }),
-            )}
-            <div className='space-y-1.5'>
+            <ValidationField name='referenceToPersonOrEntityGeneratingTheDataSet'>
+              {renderRefPicker(
+                'contacts',
+                [
+                  'administrativeInformation',
+                  'dataGenerator',
+                  'common:referenceToPersonOrEntityGeneratingTheDataSet',
+                ],
+                intl.formatMessage({
+                  id: 'pages.lifeCycleModel.administrativeInformation.referenceToPersonOrEntityGeneratingTheDataSet',
+                  defaultMessage: 'Data set generator / modeller',
+                }),
+              )}
+            </ValidationField>
+            <ValidationField name='timeStamp' className='space-y-1.5'>
               <Label htmlFor='lcm-timestamp'>
                 <FormattedMessage
                   id='pages.lifeCycleModel.administrativeInformation.timeStamp'
@@ -449,29 +479,33 @@ export function ModelMetadataEditSheet({
                 />
               </Label>
               <Input id='lcm-timestamp' disabled value={String(entry['common:timeStamp'] ?? '')} />
-            </div>
-            {renderRefPicker(
-              'sources',
-              ['administrativeInformation', 'dataEntryBy', 'common:referenceToDataSetFormat'],
-              intl.formatMessage({
-                id: 'pages.lifeCycleModel.administrativeInformation.referenceToDataSetFormat',
-                defaultMessage: 'Data set format(s)',
-              }),
-              true,
-            )}
-            {renderRefPicker(
-              'contacts',
-              [
-                'administrativeInformation',
-                'dataEntryBy',
-                'common:referenceToPersonOrEntityEnteringTheData',
-              ],
-              intl.formatMessage({
-                id: 'pages.lifeCycleModel.administrativeInformation.referenceToPersonOrEntityEnteringTheData',
-                defaultMessage: 'Data entry by:',
-              }),
-              true,
-            )}
+            </ValidationField>
+            <ValidationField name='referenceToDataSetFormat'>
+              {renderRefPicker(
+                'sources',
+                ['administrativeInformation', 'dataEntryBy', 'common:referenceToDataSetFormat'],
+                intl.formatMessage({
+                  id: 'pages.lifeCycleModel.administrativeInformation.referenceToDataSetFormat',
+                  defaultMessage: 'Data set format(s)',
+                }),
+                true,
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToPersonOrEntityEnteringTheData'>
+              {renderRefPicker(
+                'contacts',
+                [
+                  'administrativeInformation',
+                  'dataEntryBy',
+                  'common:referenceToPersonOrEntityEnteringTheData',
+                ],
+                intl.formatMessage({
+                  id: 'pages.lifeCycleModel.administrativeInformation.referenceToPersonOrEntityEnteringTheData',
+                  defaultMessage: 'Data entry by:',
+                }),
+                true,
+              )}
+            </ValidationField>
           </FormSectionCard>
 
           <FormSectionCard
@@ -483,7 +517,7 @@ export function ModelMetadataEditSheet({
             }
           >
             <div className='grid gap-3 sm:grid-cols-2'>
-              <div className='space-y-1.5'>
+              <ValidationField name='dataSetVersion' className='space-y-1.5'>
                 <Label htmlFor='lcm-version'>
                   <FormattedMessage
                     id='pages.flow.view.administrativeInformation.dataSetVersion'
@@ -505,8 +539,8 @@ export function ModelMetadataEditSheet({
                     )
                   }
                 />
-              </div>
-              <div className='space-y-1.5'>
+              </ValidationField>
+              <ValidationField name='permanentDataSetURI' className='space-y-1.5'>
                 <Label htmlFor='lcm-uri'>
                   <FormattedMessage
                     id='pages.flow.view.administrativeInformation.permanentDataSetURI'
@@ -518,23 +552,25 @@ export function ModelMetadataEditSheet({
                   disabled
                   value={String(pub['common:permanentDataSetURI'] ?? '')}
                 />
-              </div>
+              </ValidationField>
             </div>
-            {renderRefPicker(
-              'contacts',
-              [
-                'administrativeInformation',
-                'publicationAndOwnership',
-                'common:referenceToOwnershipOfDataSet',
-              ],
-              intl.formatMessage({
-                id: 'pages.lifeCycleModel.administrativeInformation.referenceToOwnershipOfDataSet',
-                defaultMessage: 'Owner of data set',
-              }),
-              true,
-            )}
+            <ValidationField name='referenceToOwnershipOfDataSet'>
+              {renderRefPicker(
+                'contacts',
+                [
+                  'administrativeInformation',
+                  'publicationAndOwnership',
+                  'common:referenceToOwnershipOfDataSet',
+                ],
+                intl.formatMessage({
+                  id: 'pages.lifeCycleModel.administrativeInformation.referenceToOwnershipOfDataSet',
+                  defaultMessage: 'Owner of data set',
+                }),
+                true,
+              )}
+            </ValidationField>
             <div className='grid gap-3 sm:grid-cols-2'>
-              <div className='space-y-1.5'>
+              <ValidationField name='copyright' className='space-y-1.5'>
                 <Label>
                   <FormattedMessage
                     id='pages.lifeCycleModel.administrativeInformation.copyright'
@@ -567,8 +603,8 @@ export function ModelMetadataEditSheet({
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-              <div className='space-y-1.5'>
+              </ValidationField>
+              <ValidationField name='licenseType' className='space-y-1.5'>
                 <Label>
                   <FormattedMessage
                     id='pages.lifeCycleModel.administrativeInformation.licenseType'
@@ -605,39 +641,43 @@ export function ModelMetadataEditSheet({
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </ValidationField>
             </div>
-            {renderRefPicker(
-              'contacts',
-              [
-                'administrativeInformation',
-                'publicationAndOwnership',
-                'common:referenceToEntitiesWithExclusiveAccess',
-              ],
-              intl.formatMessage({
-                id: 'pages.lifeCycleModel.administrativeInformation.referenceToEntitiesWithExclusiveAccess',
-                defaultMessage: 'Entities or persons with exclusive access to this data set',
-              }),
-            )}
-            <MultiLangField
-              multiline
-              idPrefix='lcm-access-restrictions'
-              label={intl.formatMessage({
-                id: 'pages.lifeCycleModel.administrativeInformation.accessRestrictions',
-                defaultMessage: 'Access and use restrictions',
-              })}
-              value={toMultiLangEntries(pub['common:accessRestrictions'])}
-              onChange={(next) =>
-                updateField(
-                  [
-                    'administrativeInformation',
-                    'publicationAndOwnership',
-                    'common:accessRestrictions',
-                  ],
-                  next,
-                )
-              }
-            />
+            <ValidationField name='referenceToEntitiesWithExclusiveAccess'>
+              {renderRefPicker(
+                'contacts',
+                [
+                  'administrativeInformation',
+                  'publicationAndOwnership',
+                  'common:referenceToEntitiesWithExclusiveAccess',
+                ],
+                intl.formatMessage({
+                  id: 'pages.lifeCycleModel.administrativeInformation.referenceToEntitiesWithExclusiveAccess',
+                  defaultMessage: 'Entities or persons with exclusive access to this data set',
+                }),
+              )}
+            </ValidationField>
+            <ValidationField name='accessRestrictions'>
+              <MultiLangField
+                multiline
+                idPrefix='lcm-access-restrictions'
+                label={intl.formatMessage({
+                  id: 'pages.lifeCycleModel.administrativeInformation.accessRestrictions',
+                  defaultMessage: 'Access and use restrictions',
+                })}
+                value={toMultiLangEntries(pub['common:accessRestrictions'])}
+                onChange={(next) =>
+                  updateField(
+                    [
+                      'administrativeInformation',
+                      'publicationAndOwnership',
+                      'common:accessRestrictions',
+                    ],
+                    next,
+                  )
+                }
+              />
+            </ValidationField>
           </FormSectionCard>
         </div>
       ),
@@ -679,6 +719,7 @@ export function ModelMetadataEditSheet({
 
   return (
     <DatasetFormShell
+      validation={validation}
       nameParts={[
         nameObj.baseName,
         nameObj.treatmentStandardsRoutes,

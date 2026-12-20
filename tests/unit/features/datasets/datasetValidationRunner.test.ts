@@ -276,3 +276,20 @@ describe('validation ownership across editor replacement', () => {
     },
   );
 });
+
+it('retains review results for field navigation and clears them on the next successful check', async () => {
+  const onReport = vi.fn(),
+    onNavigateTab = vi.fn();
+  mocks.build.mockReturnValueOnce([{ ...issue, sdkDetails: [detail] }]);
+  expect(
+    await runDatasetSubmitForReview({ ...params, table: 'contacts', onReport, onNavigateTab }),
+  ).toBe(false);
+  const report = onReport.mock.calls[0][0];
+  expect(report.title.id).toBe('pages.validationIssues.modal.reviewTitle');
+  report.onNavigate({ tabName: 'contactInformation', fieldPath: detail.fieldPath });
+  expect(onNavigateTab).toHaveBeenCalledWith('contactInformation');
+  expect(mocks.info).not.toHaveBeenCalled();
+  expect(mocks.submit).not.toHaveBeenCalled();
+  await runDatasetCheck({ ...params, onReport });
+  expect(onReport).toHaveBeenLastCalledWith(null);
+});

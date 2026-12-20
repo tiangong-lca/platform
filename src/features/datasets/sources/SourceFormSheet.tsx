@@ -1,3 +1,4 @@
+import { ValidationField } from '@/features/datasets/shared/ValidationField';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -124,6 +125,7 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
 
   return (
     <DatasetFormShell
+      validation={ctrl.validation}
       languageState={state}
       open={Boolean(state)}
       onOpenChange={(next) => {
@@ -168,7 +170,7 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
               }
             >
               <FormGrid>
-                <div className={FIELD_SPAN.full}>
+                <ValidationField name='shortName' className={FIELD_SPAN.full}>
                   <MultiLangField
                     required
                     idPrefix='source-short-name'
@@ -184,9 +186,12 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
+                <ValidationField
+                  name='classification'
+                  className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
+                >
                   <Label>
                     <FormattedMessage
                       id='pages.source.edit.sourceInformation.classification'
@@ -209,9 +214,12 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
+                <ValidationField
+                  name='publicationType'
+                  className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
+                >
                   <Label htmlFor='source-pub-type'>
                     <FormattedMessage
                       id='pages.source.edit.sourceInformation.publicationType'
@@ -244,9 +252,12 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
+                </ValidationField>
 
-                <div className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}>
+                <ValidationField
+                  name='sourceCitation'
+                  className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}
+                >
                   <Label htmlFor='source-citation'>
                     <FormattedMessage
                       id='pages.source.edit.sourceInformation.sourceCitation'
@@ -263,9 +274,9 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.full}>
+                <ValidationField name='sourceDescriptionOrComment' className={FIELD_SPAN.full}>
                   <MultiLangField
                     multiline
                     idPrefix='source-comment'
@@ -281,9 +292,12 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}>
+                <ValidationField
+                  name='referenceToDigitalFile'
+                  className={`${FIELD_SPAN.full} flex flex-col gap-1.5`}
+                >
                   <Label>
                     <FormattedMessage
                       id='pages.source.edit.sourceInformation.referenceToDigitalFile'
@@ -299,9 +313,9 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.md}>
+                <ValidationField name='referenceToContact' className={FIELD_SPAN.md}>
                   <ReferencePickerField
                     label={intl.formatMessage({
                       id: 'pages.source.edit.sourceInformation.referenceToContact',
@@ -325,9 +339,9 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                       <ContactPickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
                     )}
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.md}>
+                <ValidationField name='referenceToLogo' className={FIELD_SPAN.md}>
                   <ReferencePickerField
                     label={intl.formatMessage({
                       id: 'pages.source.edit.sourceInformation.referenceToLogo',
@@ -351,7 +365,7 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                       <SourcePickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
                     )}
                   />
-                </div>
+                </ValidationField>
               </FormGrid>
             </FormSectionCard>
           ),

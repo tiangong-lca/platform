@@ -1,3 +1,4 @@
+import { ValidationRow, useValidationTarget } from '../shared/ValidationField';
 import { useExchangeUnits } from './useExchangeUnits';
 import { DatasetText } from '../shared/DatasetReading';
 import { AlertTriangle, Eye, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -148,7 +149,14 @@ export function ProcessExchangeEditor({
   disabled = false,
 }: ProcessExchangeEditorProps) {
   const intl = useIntl();
+  const target = useValidationTarget();
   const [directionTab, setDirectionTab] = useState<'Input' | 'Output'>('Input');
+  useEffect(() => {
+    if (target?.row)
+      setDirectionTab(
+        target.detail.exchangeDirection?.toUpperCase() === 'OUTPUT' ? 'Output' : 'Input',
+      );
+  }, [target]);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [draft, setDraft] = useState<ProcessExchangeData | null>(null);
@@ -480,7 +488,11 @@ export function ProcessExchangeEditor({
               visibleEntries.map(({ row, index }) => {
                 const rowId = String(row['@dataSetInternalID'] ?? index);
                 return (
-                  <TableRow key={`ex-${rowId}-${index}`}>
+                  <ValidationRow
+                    name={'exchange[#' + rowId + ']'}
+                    index={index}
+                    key={`ex-${rowId}-${index}`}
+                  >
                     {!disabled && (
                       <TableCell>
                         <Checkbox
@@ -530,6 +542,7 @@ export function ProcessExchangeEditor({
                       <TableCell className='text-right'>
                         <div className='flex justify-end gap-1'>
                           <Button
+                            data-validation-edit
                             type='button'
                             variant='ghost'
                             size='icon-sm'
@@ -557,7 +570,7 @@ export function ProcessExchangeEditor({
                         </div>
                       </TableCell>
                     )}
-                  </TableRow>
+                  </ValidationRow>
                 );
               })
             )}

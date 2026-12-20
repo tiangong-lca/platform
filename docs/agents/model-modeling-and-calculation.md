@@ -18,8 +18,8 @@ checkPaths:
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
-lastReviewedNote: 'Platform #1637. The metadata language control is local to its form. Canvas state and model calculations are unchanged.'
+lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
+lastReviewedNote: 'Platform #1637. Validation keeps model nodes and linked process records distinct. Calculation and save semantics are unchanged.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

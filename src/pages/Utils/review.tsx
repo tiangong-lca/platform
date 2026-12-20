@@ -182,6 +182,7 @@ export type ValidationIssueMessageValue = string | number | boolean | null | und
 export type ValidationIssueMessageValues = Record<string, ValidationIssueMessageValue>;
 
 export type ValidationIssueSdkDetail = {
+  language?: string;
   actual?: number | string;
   exchangeDirection?: string;
   exchangeFlowId?: string;

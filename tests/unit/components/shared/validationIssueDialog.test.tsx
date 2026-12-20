@@ -76,21 +76,36 @@ describe('validation issue explanations and repair actions', () => {
 
   it('preserves identifiers, field paths and localized fixes, with one action per distinct SDK detail', async () => {
     const navigate = vi.fn();
-    open([{ ...baseIssue, sdkDetails: [field, field], tabNames: ['processInformation'] }], {
-      onNavigate: navigate,
-    });
+    open(
+      [
+        {
+          ...baseIssue,
+          sdkDetails: [
+            { ...field, language: 'de' },
+            { ...field, language: 'de' },
+          ],
+          tabNames: ['processInformation'],
+        },
+      ],
+      {
+        onNavigate: navigate,
+      },
+    );
+    expect(screen.getByText('DE')).toBeVisible();
     expect(screen.getByText('Fill in this field')).toBeInTheDocument();
     expect(screen.queryByText('Untranslated SDK message')).not.toBeInTheDocument();
-    expect(screen.getByText(field.fieldPath)).toBeInTheDocument();
+    expect(screen.getByText(field.fieldPath)).not.toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Technical details' }));
+    expect(screen.getByText(field.fieldPath)).toBeVisible();
     expect(screen.getAllByText('Base name')).toHaveLength(1);
-    await userEvent.click(screen.getAllByRole('button', { name: 'Fix issue' }).at(-1)!);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Locate' }).at(-1)!);
     expect(navigate).toHaveBeenCalledWith({
       tabName: 'processInformation',
       fieldPath: field.fieldPath,
     });
   });
 
-  it('keeps summary navigation within its section and shows legacy reason/suggested-fix fallbacks', async () => {
+  it('navigates each grouped detail to its own section and shows legacy reason/suggested-fix fallbacks', async () => {
     const navigate = vi.fn();
     open(
       [
@@ -116,9 +131,9 @@ describe('validation issue explanations and repair actions', () => {
     );
     expect(screen.getByText('Repair reference')).toBeInTheDocument();
     expect(screen.getByText('Required')).toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Fix issue' })[0]);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Locate' })[0]);
     expect(navigate).toHaveBeenCalledWith({
-      tabName: 'processInformation',
+      tabName: 'administrativeInformation',
       fieldPath: field.fieldPath,
     });
   });
@@ -146,7 +161,7 @@ describe('validation issue explanations and repair actions', () => {
       { onNavigate: navigate },
     );
     expect(screen.getByText('Assembly')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Fix issue' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Locate' }));
     expect(navigate).toHaveBeenCalledWith({
       tabName: undefined,
       fieldPath: 'processInstance[#42].@multiplicationFactor',
@@ -173,7 +188,9 @@ describe('validation issue explanations and repair actions', () => {
       ],
       { onNavigate: vi.fn() },
     );
-    expect(screen.queryByRole('button', { name: 'Fix issue' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Technical details' }));
+    expect(screen.getByText('unknown')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Locate' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -184,7 +201,7 @@ describe('validation issue explanations and repair actions', () => {
       onNavigate: navigate,
     });
     expect(screen.getByText('42')).toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole('button', { name: 'Fix issue' })[0]);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Locate' })[0]);
     expect(navigate).toHaveBeenCalledWith({
       tabName: 'processInformation',
       fieldPath: field.fieldPath,
@@ -239,7 +256,7 @@ describe('validation issue owner notifications', () => {
       .mockResolvedValueOnce({ success: false })
       .mockResolvedValueOnce({ success: true });
     open([issue, second, next], { onNavigate: vi.fn() });
-    expect(screen.queryByText('Fix issue')).toBeNull();
+    expect(screen.queryByText('Locate')).toBeNull();
     const buttons = screen.getAllByRole('button', { name: 'Notify data owner' });
     expect(buttons).toHaveLength(2);
     expect(ownerMocks.send).not.toHaveBeenCalled();

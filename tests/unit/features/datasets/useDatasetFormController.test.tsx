@@ -250,7 +250,10 @@ describe('dataset controller recovery and operation ownership', () => {
     await waitFor(() => expect(result.current.formData.info.name).toBe('saved'));
     mocks.update.mockResolvedValueOnce({ error: { message: 'Denied' } });
     await act(async () => result.current.handleSave());
-    mocks.review.mockResolvedValueOnce(false);
+    mocks.review.mockImplementationOnce(async ({ onReport }) => {
+      onReport(null);
+      return false;
+    });
     await act(async () => result.current.handleSubmitReview());
     expect(mocks.saved).not.toHaveBeenCalled();
     unmount();

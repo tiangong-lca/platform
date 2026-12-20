@@ -491,14 +491,15 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     });
 
     expect(await screen.findByText('Validation issues')).toBeInTheDocument();
-    const fixButtons = screen.getAllByRole('button', { name: 'Fix issue' });
-    await user.click(fixButtons[1]);
+    const fixButtons = screen.getAllByRole('button', { name: 'Locate' });
+    expect(fixButtons).toHaveLength(1);
+    await user.click(fixButtons[0]);
     expect(onNavigate).toHaveBeenCalledWith({
       tabName: 'processInformation',
       fieldPath: 'processInformation.name',
     });
 
-    // Trigger again with explicit title and click header-level Fix issue
+    // Trigger again with explicit title and click header-level Locate
     act(() => {
       showValidationIssueModal({
         intl: { locale: 'en-US', formatMessage: fmt },
@@ -515,7 +516,7 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
       });
     });
     expect(await screen.findByText('Review blocked')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Fix issue' }));
+    await user.click(screen.getByRole('button', { name: 'Locate' }));
     expect(onNavigate).toHaveBeenLastCalledWith({ tabName: 'exchanges', fieldPath: undefined });
 
     // Close via Got it button & Escape/onOpenChange

@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 970e23752b7da6ba750ee0b21b031a87fff17d88
-lastReviewedNote: 'Platform #1637. Reviewed temporary translation references and manual comparisons against the existing editor and testing rules.'
+lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
+lastReviewedNote: 'Platform #1637. Reviewed shared validation feedback and regression coverage under the existing SPA rules.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

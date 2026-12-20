@@ -1,3 +1,4 @@
+import { ValidationField } from '@/features/datasets/shared/ValidationField';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -113,6 +114,7 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
 
   return (
     <DatasetFormShell
+      validation={ctrl.validation}
       languageState={state}
       open={Boolean(state)}
       onOpenChange={(next) => {
@@ -172,7 +174,7 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
               }
             >
               <FormGrid>
-                <div className={FIELD_SPAN.full}>
+                <ValidationField name='shortName' className={FIELD_SPAN.full}>
                   <MultiLangField
                     required
                     idPrefix='contact-short-name'
@@ -188,9 +190,9 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.full}>
+                <ValidationField name='name' className={FIELD_SPAN.full}>
                   <MultiLangField
                     required
                     idPrefix='contact-name'
@@ -206,9 +208,12 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
+                <ValidationField
+                  name='classification'
+                  className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}
+                >
                   <Label>
                     <FormattedMessage
                       id='pages.contact.classification'
@@ -231,9 +236,9 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
+                <ValidationField name='email' className={`${FIELD_SPAN.md} flex flex-col gap-1.5`}>
                   <Label htmlFor='contact-email'>
                     <FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />
                   </Label>
@@ -250,9 +255,12 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}>
+                <ValidationField
+                  name='telephone'
+                  className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
+                >
                   <Label htmlFor='contact-telephone'>
                     <FormattedMessage id='pages.contact.telephone' defaultMessage='Telephone' />
                   </Label>
@@ -268,9 +276,12 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}>
+                <ValidationField
+                  name='telefax'
+                  className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
+                >
                   <Label htmlFor='contact-telefax'>
                     <FormattedMessage id='pages.contact.telefax' defaultMessage='Telefax' />
                   </Label>
@@ -285,9 +296,12 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}>
+                <ValidationField
+                  name='WWWAddress'
+                  className={`${FIELD_SPAN.sm} flex flex-col gap-1.5`}
+                >
                   <Label htmlFor='contact-www'>
                     <FormattedMessage id='pages.contact.WWWAddress' defaultMessage='WWW-Address' />
                   </Label>
@@ -303,9 +317,9 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.full}>
+                <ValidationField name='contactAddress' className={FIELD_SPAN.full}>
                   <MultiLangField
                     multiline
                     idPrefix='contact-address'
@@ -321,9 +335,9 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.full}>
+                <ValidationField name='centralContactPoint' className={FIELD_SPAN.full}>
                   <MultiLangField
                     idPrefix='contact-central-point'
                     label={intl.formatMessage({
@@ -338,9 +352,9 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.full}>
+                <ValidationField name='contactDescriptionOrComment' className={FIELD_SPAN.full}>
                   <MultiLangField
                     multiline
                     idPrefix='contact-comment'
@@ -356,9 +370,9 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       )
                     }
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.md}>
+                <ValidationField name='referenceToContact' className={FIELD_SPAN.md}>
                   <ReferencePickerField
                     label={intl.formatMessage({
                       id: 'pages.contact.referenceToContact',
@@ -382,9 +396,9 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       <ContactPickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
                     )}
                   />
-                </div>
+                </ValidationField>
 
-                <div className={FIELD_SPAN.md}>
+                <ValidationField name='referenceToLogo' className={FIELD_SPAN.md}>
                   <ReferencePickerField
                     label={intl.formatMessage({
                       id: 'pages.contact.referenceToLogo',
@@ -408,7 +422,7 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                       <SourcePickerDialog open={pOpen} onClose={pClose} onSelect={onSelect} />
                     )}
                   />
-                </div>
+                </ValidationField>
               </FormGrid>
             </FormSectionCard>
           ),

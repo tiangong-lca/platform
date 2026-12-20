@@ -118,7 +118,9 @@ describe('dataset editor navigation confirmation', () => {
       </IntlProvider>,
     );
     await user.click(screen.getByRole('button', { name: 'Form sections' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Inputs and outputs' }));
+    await user.click(
+      screen.getByRole('menuitem', { name: /Inputs and outputs\s*Validation issues/ }),
+    );
     expect(onTabChange).toHaveBeenCalledWith('exchanges');
   });
 

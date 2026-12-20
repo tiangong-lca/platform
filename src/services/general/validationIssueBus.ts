@@ -4,6 +4,7 @@ import type { RuntimeIntlShapeLike } from '@/services/general/runtimeLocale';
 export type ValidationIssueModalOptions = {
   intl: RuntimeIntlShapeLike;
   issues: ValidationIssue[];
+  rootRef?: ValidationIssue['ref'];
   onNavigate?: (target: { tabName?: string; fieldPath?: string }) => void;
   title?: { id: string; defaultMessage: string };
 };

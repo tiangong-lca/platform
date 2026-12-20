@@ -1,3 +1,5 @@
+import type { EditorValidation } from './useValidationReport';
+import { ValidationReportButton, ValidationSection } from './ValidationField';
 import {
   ArrowLeft,
   Check,
@@ -184,8 +186,26 @@ function DatasetSections({
   tabs,
   activeTab,
   onTabChange,
-}: Pick<DatasetFormShellProps, 'tabs' | 'activeTab' | 'onTabChange'>) {
+  validation,
+}: Pick<DatasetFormShellProps, 'tabs' | 'activeTab' | 'onTabChange' | 'validation'>) {
   const intl = useIntl();
+  const indicator = (tab: DatasetTabSpec) =>
+    validation?.report?.tabCounts.has(tab.id) ? (
+      <span className='text-destructive bg-destructive/10 rounded-full px-1.5 text-xs tabular-nums'>
+        {validation.report.tabCounts.get(tab.id)}
+      </span>
+    ) : (
+      !validation?.report &&
+      tab.hasError && (
+        <span
+          aria-label={intl.formatMessage({
+            id: 'pages.validationIssues.modal.title',
+            defaultMessage: 'Validation issues',
+          })}
+          className='bg-destructive inline-block size-2 rounded-full'
+        />
+      )
+    );
   const current = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -207,15 +227,7 @@ function DatasetSections({
             >
               {tab.label}
               {tab.badge}
-              {tab.hasError && (
-                <span
-                  aria-label={intl.formatMessage({
-                    id: 'pages.validationIssues.modal.title',
-                    defaultMessage: 'Validation issues',
-                  })}
-                  className='bg-destructive inline-block size-2 rounded-full'
-                />
-              )}
+              {indicator(tab)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -244,6 +256,7 @@ function DatasetSections({
                 >
                   {tab.label}
                   {tab.badge}
+                  {indicator(tab)}
                   {current === tab && <Check className='ml-auto size-4 text-link' />}
                 </DropdownMenuItem>
               ))}
@@ -262,7 +275,9 @@ function DatasetSections({
             value={tab.id}
             className='mx-auto mt-0 flex max-w-5xl flex-col gap-5'
           >
-            {tab.content}
+            <ValidationSection validation={validation} tab={tab.id}>
+              {tab.content}
+            </ValidationSection>
           </TabsContent>
         ))}
       </div>
@@ -297,6 +312,7 @@ export interface DatasetFormShellProps extends DatasetIdentityProps {
   onRetainDraft?: () => boolean;
   onDiscardDraft?: () => void;
   headerActions?: ReactNode;
+  validation?: EditorValidation;
   onCheckData?: () => Promise<void> | void;
   onSubmitReview?: () => Promise<void> | void;
   onSave: () => Promise<void> | void;
@@ -329,6 +345,7 @@ export function DatasetFormShell({
   onRetainDraft,
   onDiscardDraft,
   headerActions,
+  validation,
   onCheckData,
   onSubmitReview,
   onSave,
@@ -383,6 +400,7 @@ export function DatasetFormShell({
             <FormattedMessage id='pages.button.check' defaultMessage='Data Check' />
           </Button>
         )}
+        <ValidationReportButton validation={validation} disabled={actionDisabled} />
         {onSubmitReview && (
           <Button
             variant='outline'
@@ -583,7 +601,12 @@ export function DatasetFormShell({
       <div className='flex-1 overflow-auto p-6'>{loading ? bodySkeleton : loadFailure}</div>
     ) : (
       <FormLanguageContext.Provider value={language}>
-        <DatasetSections activeTab={activeTab} onTabChange={onTabChange} tabs={tabs} />
+        <DatasetSections
+          validation={validation}
+          activeTab={activeTab}
+          onTabChange={onTabChange}
+          tabs={tabs}
+        />
       </FormLanguageContext.Provider>
     );
 

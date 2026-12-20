@@ -1,3 +1,4 @@
+import { ValidationField } from '@/features/datasets/shared/ValidationField';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { toast } from 'sonner';
@@ -433,7 +434,7 @@ export function ProcessFormSheet({
           >
             <FormGrid>
               {' '}
-              <div className={FIELD_SPAN.full}>
+              <ValidationField name='baseName' className={FIELD_SPAN.full}>
                 {renderMultiLang(
                   intl.formatMessage({
                     id: 'pages.process.view.processInformation.baseName',
@@ -443,8 +444,8 @@ export function ProcessFormSheet({
                   ['processInformation', 'dataSetInformation', 'name', 'baseName'],
                   { required: true },
                 )}
-              </div>
-              <div className={`${FIELD_SPAN.full} space-y-1.5`}>
+              </ValidationField>
+              <ValidationField name='classification' className={`${FIELD_SPAN.full} space-y-1.5`}>
                 <Label>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.classification',
@@ -486,8 +487,12 @@ export function ProcessFormSheet({
                     />
                   </ProcessReferenceValue>
                 </div>
-              </div>
-              <div data-testid='process-synonyms-card' className={FIELD_SPAN.full}>
+              </ValidationField>
+              <ValidationField
+                name='synonyms'
+                data-testid='process-synonyms-card'
+                className={FIELD_SPAN.full}
+              >
                 {renderMultiLang(
                   intl.formatMessage({
                     id: 'pages.process.view.processInformation.synonyms',
@@ -496,7 +501,7 @@ export function ProcessFormSheet({
                   dataInfo['common:synonyms'],
                   ['processInformation', 'dataSetInformation', 'common:synonyms'],
                 )}
-              </div>
+              </ValidationField>
             </FormGrid>
           </FormSectionCard>
           <FormSectionCard
@@ -507,7 +512,7 @@ export function ProcessFormSheet({
           >
             <FormGrid>
               {' '}
-              <div className={FIELD_SPAN.md}>
+              <ValidationField name='treatmentStandardsRoutes' className={FIELD_SPAN.md}>
                 {renderMultiLang(
                   intl.formatMessage({
                     id: 'pages.process.view.processInformation.treatmentStandardsRoutes',
@@ -517,8 +522,8 @@ export function ProcessFormSheet({
                   ['processInformation', 'dataSetInformation', 'name', 'treatmentStandardsRoutes'],
                   { required: true },
                 )}
-              </div>
-              <div className={FIELD_SPAN.md}>
+              </ValidationField>
+              <ValidationField name='mixAndLocationTypes' className={FIELD_SPAN.md}>
                 {renderMultiLang(
                   intl.formatMessage({
                     id: 'pages.process.view.processInformation.mixAndLocationTypes',
@@ -528,8 +533,8 @@ export function ProcessFormSheet({
                   ['processInformation', 'dataSetInformation', 'name', 'mixAndLocationTypes'],
                   { required: true },
                 )}
-              </div>
-              <div className={FIELD_SPAN.md}>
+              </ValidationField>
+              <ValidationField name='functionalUnitFlowProperties' className={FIELD_SPAN.md}>
                 {renderMultiLang(
                   intl.formatMessage({
                     id: 'pages.process.view.processInformation.functionalUnitFlowProperties',
@@ -543,8 +548,11 @@ export function ProcessFormSheet({
                     'functionalUnitFlowProperties',
                   ],
                 )}
-              </div>
-              <div className={`${FIELD_SPAN.md} space-y-1.5`}>
+              </ValidationField>
+              <ValidationField
+                name='identifierOfSubDataSet'
+                className={`${FIELD_SPAN.md} space-y-1.5`}
+              >
                 <Label htmlFor='process-sub-id'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.identifierOfSubDataSet',
@@ -562,7 +570,7 @@ export function ProcessFormSheet({
                     )
                   }
                 />
-              </div>
+              </ValidationField>
             </FormGrid>
           </FormSectionCard>
           <FormSectionCard
@@ -573,7 +581,7 @@ export function ProcessFormSheet({
           >
             <FormGrid>
               {' '}
-              <div className={`${FIELD_SPAN.md} space-y-1.5`}>
+              <ValidationField name='referenceYear' className={`${FIELD_SPAN.md} space-y-1.5`}>
                 <Label htmlFor='process-ref-year'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.referenceYear',
@@ -591,8 +599,8 @@ export function ProcessFormSheet({
                     )
                   }
                 />
-              </div>
-              <div className={`${FIELD_SPAN.md} space-y-1.5`}>
+              </ValidationField>
+              <ValidationField name='dataSetValidUntil' className={`${FIELD_SPAN.md} space-y-1.5`}>
                 <Label htmlFor='process-valid-until'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.dataSetValidUntil',
@@ -610,8 +618,8 @@ export function ProcessFormSheet({
                     )
                   }
                 />
-              </div>
-              <div className={`${FIELD_SPAN.full} space-y-1.5`}>
+              </ValidationField>
+              <ValidationField name='location' className={`${FIELD_SPAN.full} space-y-1.5`}>
                 <Label htmlFor='process-location-select'>
                   {intl.formatMessage({
                     id: 'pages.process.view.processInformation.location',
@@ -659,8 +667,8 @@ export function ProcessFormSheet({
                     </SelectContent>
                   </Select>
                 </ProcessReferenceValue>
-              </div>
-              <div className={FIELD_SPAN.full}>
+              </ValidationField>
+              <ValidationField name='timeRepresentativenessDescription' className={FIELD_SPAN.full}>
                 {renderMultiLang(
                   intl.formatMessage({
                     id: 'pages.process.view.processInformation.timeRepresentativenessDescription',
@@ -670,23 +678,26 @@ export function ProcessFormSheet({
                   ['processInformation', 'time', 'common:timeRepresentativenessDescription'],
                   { multiline: true },
                 )}
-              </div>
+              </ValidationField>
               <div className={FIELD_SPAN.full}>
                 {' '}
-                {renderMultiLang(
-                  intl.formatMessage({
-                    id: 'pages.process.view.processInformation.descriptionOfRestrictions',
-                    defaultMessage: 'Geographical representativeness description',
-                  }),
-                  info.geography?.locationOfOperationSupplyOrProduction?.descriptionOfRestrictions,
-                  [
-                    'processInformation',
-                    'geography',
-                    'locationOfOperationSupplyOrProduction',
-                    'descriptionOfRestrictions',
-                  ],
-                  { multiline: true },
-                )}
+                <ValidationField name='descriptionOfRestrictions'>
+                  {renderMultiLang(
+                    intl.formatMessage({
+                      id: 'pages.process.view.processInformation.descriptionOfRestrictions',
+                      defaultMessage: 'Geographical representativeness description',
+                    }),
+                    info.geography?.locationOfOperationSupplyOrProduction
+                      ?.descriptionOfRestrictions,
+                    [
+                      'processInformation',
+                      'geography',
+                      'locationOfOperationSupplyOrProduction',
+                      'descriptionOfRestrictions',
+                    ],
+                    { multiline: true },
+                  )}
+                </ValidationField>
               </div>
             </FormGrid>
           </FormSectionCard>
@@ -697,7 +708,7 @@ export function ProcessFormSheet({
             })}
           >
             {' '}
-            <div className={FIELD_SPAN.full}>
+            <ValidationField name='generalComment' className={FIELD_SPAN.full}>
               {renderMultiLang(
                 intl.formatMessage({
                   id: 'pages.process.view.processInformation.generalComment',
@@ -707,8 +718,8 @@ export function ProcessFormSheet({
                 ['processInformation', 'dataSetInformation', 'common:generalComment'],
                 { multiline: true, required: true },
               )}
-            </div>
-            <div className={FIELD_SPAN.full}>
+            </ValidationField>
+            <ValidationField name='referenceToExternalDocumentation' className={FIELD_SPAN.full}>
               {renderSourceRef(
                 intl.formatMessage({
                   id: 'pages.process.view.processInformation.referenceToExternalDocumentation',
@@ -717,41 +728,49 @@ export function ProcessFormSheet({
                 ['processInformation', 'dataSetInformation', 'referenceToExternalDocumentation'],
                 dataInfo.referenceToExternalDocumentation,
               )}
-            </div>
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.technologyDescriptionAndIncludedProcesses',
-                defaultMessage: 'Technology description including background system',
-              }),
-              info.technology?.technologyDescriptionAndIncludedProcesses,
-              ['processInformation', 'technology', 'technologyDescriptionAndIncludedProcesses'],
-              { multiline: true, required: true },
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.technologicalApplicability',
-                defaultMessage: 'Technical purpose of product or process',
-              }),
-              info.technology?.technologicalApplicability,
-              ['processInformation', 'technology', 'technologicalApplicability'],
-              { multiline: true },
-            )}
-            {renderSourceRef(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.referenceToTechnologyPictogramme',
-                defaultMessage: 'Technology pictogram',
-              }),
-              ['processInformation', 'technology', 'referenceToTechnologyPictogramme'],
-              info.technology?.referenceToTechnologyPictogramme,
-            )}
-            {renderSourceRef(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.referenceToTechnologyFlowDiagrammOrPicture',
-                defaultMessage: 'Flow diagram(s) or picture(s)',
-              }),
-              ['processInformation', 'technology', 'referenceToTechnologyFlowDiagrammOrPicture'],
-              info.technology?.referenceToTechnologyFlowDiagrammOrPicture,
-            )}
+            </ValidationField>
+            <ValidationField name='technologyDescriptionAndIncludedProcesses'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.processInformation.technologyDescriptionAndIncludedProcesses',
+                  defaultMessage: 'Technology description including background system',
+                }),
+                info.technology?.technologyDescriptionAndIncludedProcesses,
+                ['processInformation', 'technology', 'technologyDescriptionAndIncludedProcesses'],
+                { multiline: true, required: true },
+              )}
+            </ValidationField>
+            <ValidationField name='technologicalApplicability'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.processInformation.technologicalApplicability',
+                  defaultMessage: 'Technical purpose of product or process',
+                }),
+                info.technology?.technologicalApplicability,
+                ['processInformation', 'technology', 'technologicalApplicability'],
+                { multiline: true },
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToTechnologyPictogramme'>
+              {renderSourceRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.processInformation.referenceToTechnologyPictogramme',
+                  defaultMessage: 'Technology pictogram',
+                }),
+                ['processInformation', 'technology', 'referenceToTechnologyPictogramme'],
+                info.technology?.referenceToTechnologyPictogramme,
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToTechnologyFlowDiagrammOrPicture'>
+              {renderSourceRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.processInformation.referenceToTechnologyFlowDiagrammOrPicture',
+                  defaultMessage: 'Flow diagram(s) or picture(s)',
+                }),
+                ['processInformation', 'technology', 'referenceToTechnologyFlowDiagrammOrPicture'],
+                info.technology?.referenceToTechnologyFlowDiagrammOrPicture,
+              )}
+            </ValidationField>
           </FormSectionCard>
 
           <FormSectionCard
@@ -760,15 +779,17 @@ export function ProcessFormSheet({
               defaultMessage: 'Mathematical model',
             })}
           >
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.processInformation.modelDescription',
-                defaultMessage: 'Model description',
-              }),
-              info.mathematicalRelations?.modelDescription,
-              ['processInformation', 'mathematicalRelations', 'modelDescription'],
-              { multiline: true },
-            )}
+            <ValidationField name='modelDescription'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.processInformation.modelDescription',
+                  defaultMessage: 'Model description',
+                }),
+                info.mathematicalRelations?.modelDescription,
+                ['processInformation', 'mathematicalRelations', 'modelDescription'],
+                { multiline: true },
+              )}
+            </ValidationField>
             <ProcessVariableParametersForm
               value={info.mathematicalRelations?.variableParameter}
               disabled={ctrl.saving || ctrl.checking || ctrl.submittingReview}
@@ -799,64 +820,76 @@ export function ProcessFormSheet({
             })}
           >
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-              {renderSelect(
-                intl.formatMessage({
-                  id: 'pages.process.view.modellingAndValidation.typeOfDataSet',
-                  defaultMessage: 'Dataset type',
-                }),
-                lci.typeOfDataSet,
-                ['modellingAndValidation', 'LCIMethodAndAllocation', 'typeOfDataSet'],
-                PROCESS_TYPE_OF_DATASET_OPTIONS,
-              )}
-              {renderSelect(
-                intl.formatMessage({
-                  id: 'pages.process.view.modellingAndValidation.lCIMethodPrinciple',
-                  defaultMessage: 'LCI method principle',
-                }),
-                lci.LCIMethodPrinciple,
-                ['modellingAndValidation', 'LCIMethodAndAllocation', 'LCIMethodPrinciple'],
-                LCI_METHOD_PRINCIPLE_OPTIONS,
-              )}
+              <ValidationField name='typeOfDataSet'>
+                {renderSelect(
+                  intl.formatMessage({
+                    id: 'pages.process.view.modellingAndValidation.typeOfDataSet',
+                    defaultMessage: 'Dataset type',
+                  }),
+                  lci.typeOfDataSet,
+                  ['modellingAndValidation', 'LCIMethodAndAllocation', 'typeOfDataSet'],
+                  PROCESS_TYPE_OF_DATASET_OPTIONS,
+                )}
+              </ValidationField>
+              <ValidationField name='lCIMethodPrinciple'>
+                {renderSelect(
+                  intl.formatMessage({
+                    id: 'pages.process.view.modellingAndValidation.lCIMethodPrinciple',
+                    defaultMessage: 'LCI method principle',
+                  }),
+                  lci.LCIMethodPrinciple,
+                  ['modellingAndValidation', 'LCIMethodAndAllocation', 'LCIMethodPrinciple'],
+                  LCI_METHOD_PRINCIPLE_OPTIONS,
+                )}
+              </ValidationField>
             </div>
-            {renderSelect(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.lCIMethodApproaches',
-                defaultMessage: 'LCI method approaches',
-              }),
-              lci.LCIMethodApproaches,
-              ['modellingAndValidation', 'LCIMethodAndAllocation', 'LCIMethodApproaches'],
-              LCI_METHOD_APPROACH_OPTIONS,
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.deviationsFromLCIMethodPrinciple',
-                defaultMessage: 'Deviation from LCI method principle / explanations',
-              }),
-              lci.deviationsFromLCIMethodPrinciple,
-              [
-                'modellingAndValidation',
-                'LCIMethodAndAllocation',
-                'deviationsFromLCIMethodPrinciple',
-              ],
-              { multiline: true },
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.modellingConstants',
-                defaultMessage: 'Modelling constants',
-              }),
-              lci.modellingConstants,
-              ['modellingAndValidation', 'LCIMethodAndAllocation', 'modellingConstants'],
-              { multiline: true },
-            )}
-            {renderSourceRef(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.referenceToLCAMethodDetails',
-                defaultMessage: 'LCA methodology report',
-              }),
-              ['modellingAndValidation', 'LCIMethodAndAllocation', 'referenceToLCAMethodDetails'],
-              lci.referenceToLCAMethodDetails,
-            )}
+            <ValidationField name='lCIMethodApproaches'>
+              {renderSelect(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.lCIMethodApproaches',
+                  defaultMessage: 'LCI method approaches',
+                }),
+                lci.LCIMethodApproaches,
+                ['modellingAndValidation', 'LCIMethodAndAllocation', 'LCIMethodApproaches'],
+                LCI_METHOD_APPROACH_OPTIONS,
+              )}
+            </ValidationField>
+            <ValidationField name='deviationsFromLCIMethodPrinciple'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.deviationsFromLCIMethodPrinciple',
+                  defaultMessage: 'Deviation from LCI method principle / explanations',
+                }),
+                lci.deviationsFromLCIMethodPrinciple,
+                [
+                  'modellingAndValidation',
+                  'LCIMethodAndAllocation',
+                  'deviationsFromLCIMethodPrinciple',
+                ],
+                { multiline: true },
+              )}
+            </ValidationField>
+            <ValidationField name='modellingConstants'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.modellingConstants',
+                  defaultMessage: 'Modelling constants',
+                }),
+                lci.modellingConstants,
+                ['modellingAndValidation', 'LCIMethodAndAllocation', 'modellingConstants'],
+                { multiline: true },
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToLCAMethodDetails'>
+              {renderSourceRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.referenceToLCAMethodDetails',
+                  defaultMessage: 'LCA methodology report',
+                }),
+                ['modellingAndValidation', 'LCIMethodAndAllocation', 'referenceToLCAMethodDetails'],
+                lci.referenceToLCAMethodDetails,
+              )}
+            </ValidationField>
           </FormSectionCard>
 
           <FormSectionCard
@@ -865,77 +898,87 @@ export function ProcessFormSheet({
               defaultMessage: 'Data sources, treatment, and representativeness',
             })}
           >
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.dataCutOffAndCompletenessPrinciples',
-                defaultMessage: 'Data cut-off and completeness principles',
-              }),
-              ds.dataCutOffAndCompletenessPrinciples,
-              [
-                'modellingAndValidation',
-                'dataSourcesTreatmentAndRepresentativeness',
-                'dataCutOffAndCompletenessPrinciples',
-              ],
-              { multiline: true, required: true },
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.dataSelectionAndCombinationPrinciples',
-                defaultMessage: 'Data selection and combination principles',
-              }),
-              ds.dataSelectionAndCombinationPrinciples,
-              [
-                'modellingAndValidation',
-                'dataSourcesTreatmentAndRepresentativeness',
-                'dataSelectionAndCombinationPrinciples',
-              ],
-              { multiline: true },
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.dataTreatmentAndExtrapolationsPrinciples',
-                defaultMessage: 'Data treatment and extrapolations principles',
-              }),
-              ds.dataTreatmentAndExtrapolationsPrinciples,
-              [
-                'modellingAndValidation',
-                'dataSourcesTreatmentAndRepresentativeness',
-                'dataTreatmentAndExtrapolationsPrinciples',
-              ],
-              { multiline: true },
-            )}
-            {renderSourceRef(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.referenceToDataHandlingPrinciples',
-                defaultMessage: 'Data handling report',
-              }),
-              [
-                'modellingAndValidation',
-                'dataSourcesTreatmentAndRepresentativeness',
-                'referenceToDataHandlingPrinciples',
-              ],
-              ds.referenceToDataHandlingPrinciples,
-            )}
-            <ProcessSourceReferencesField
-              value={dataSourcesList}
-              label={intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.referenceToDataSource',
-                defaultMessage: 'Data source(s) used for this data set',
-              })}
-              disabled={ctrl.saving || ctrl.checking || ctrl.submittingReview}
-              onChange={(next) =>
-                ctrl.updateField(
-                  [
-                    'modellingAndValidation',
-                    'dataSourcesTreatmentAndRepresentativeness',
-                    'referenceToDataSource',
-                  ],
-                  next,
-                )
-              }
-            />
+            <ValidationField name='dataCutOffAndCompletenessPrinciples'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.dataCutOffAndCompletenessPrinciples',
+                  defaultMessage: 'Data cut-off and completeness principles',
+                }),
+                ds.dataCutOffAndCompletenessPrinciples,
+                [
+                  'modellingAndValidation',
+                  'dataSourcesTreatmentAndRepresentativeness',
+                  'dataCutOffAndCompletenessPrinciples',
+                ],
+                { multiline: true, required: true },
+              )}
+            </ValidationField>
+            <ValidationField name='dataSelectionAndCombinationPrinciples'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.dataSelectionAndCombinationPrinciples',
+                  defaultMessage: 'Data selection and combination principles',
+                }),
+                ds.dataSelectionAndCombinationPrinciples,
+                [
+                  'modellingAndValidation',
+                  'dataSourcesTreatmentAndRepresentativeness',
+                  'dataSelectionAndCombinationPrinciples',
+                ],
+                { multiline: true },
+              )}
+            </ValidationField>
+            <ValidationField name='dataTreatmentAndExtrapolationsPrinciples'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.dataTreatmentAndExtrapolationsPrinciples',
+                  defaultMessage: 'Data treatment and extrapolations principles',
+                }),
+                ds.dataTreatmentAndExtrapolationsPrinciples,
+                [
+                  'modellingAndValidation',
+                  'dataSourcesTreatmentAndRepresentativeness',
+                  'dataTreatmentAndExtrapolationsPrinciples',
+                ],
+                { multiline: true },
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToDataHandlingPrinciples'>
+              {renderSourceRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.referenceToDataHandlingPrinciples',
+                  defaultMessage: 'Data handling report',
+                }),
+                [
+                  'modellingAndValidation',
+                  'dataSourcesTreatmentAndRepresentativeness',
+                  'referenceToDataHandlingPrinciples',
+                ],
+                ds.referenceToDataHandlingPrinciples,
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToDataSource'>
+              <ProcessSourceReferencesField
+                value={dataSourcesList}
+                label={intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.referenceToDataSource',
+                  defaultMessage: 'Data source(s) used for this data set',
+                })}
+                disabled={ctrl.saving || ctrl.checking || ctrl.submittingReview}
+                onChange={(next) =>
+                  ctrl.updateField(
+                    [
+                      'modellingAndValidation',
+                      'dataSourcesTreatmentAndRepresentativeness',
+                      'referenceToDataSource',
+                    ],
+                    next,
+                  )
+                }
+              />
+            </ValidationField>
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-              <div className='space-y-1.5'>
+              <ValidationField name='percentageSupplyOrProductionCovered' className='space-y-1.5'>
                 <Label htmlFor='process-supply-covered'>
                   {intl.formatMessage({
                     id: 'pages.process.view.modellingAndValidation.percentageSupplyOrProductionCovered',
@@ -961,8 +1004,8 @@ export function ProcessFormSheet({
                     )
                   }
                 />
-              </div>
-              <div className='space-y-1.5'>
+              </ValidationField>
+              <ValidationField name='annualSupplyOrProductionVolume' className='space-y-1.5'>
                 <Label htmlFor='process-annual-volume'>
                   {intl.formatMessage({
                     id: 'pages.process.view.modellingAndValidation.annualSupplyOrProductionVolume',
@@ -994,59 +1037,67 @@ export function ProcessFormSheet({
                     );
                   }}
                 />
-              </div>
+              </ValidationField>
             </div>
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.samplingProcedure',
-                defaultMessage: 'Sampling procedure',
-              }),
-              ds.samplingProcedure,
-              [
-                'modellingAndValidation',
-                'dataSourcesTreatmentAndRepresentativeness',
-                'samplingProcedure',
-              ],
-              { multiline: true },
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.dataCollectionPeriod',
-                defaultMessage: 'Data collection period',
-              }),
-              ds.dataCollectionPeriod,
-              [
-                'modellingAndValidation',
-                'dataSourcesTreatmentAndRepresentativeness',
-                'dataCollectionPeriod',
-              ],
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.uncertaintyAdjustments',
-                defaultMessage: 'Uncertainty adjustments',
-              }),
-              ds.uncertaintyAdjustments,
-              [
-                'modellingAndValidation',
-                'dataSourcesTreatmentAndRepresentativeness',
-                'uncertaintyAdjustments',
-              ],
-              { multiline: true },
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.useAdviceForDataSet',
-                defaultMessage: 'Use advice for data set',
-              }),
-              ds.useAdviceForDataSet,
-              [
-                'modellingAndValidation',
-                'dataSourcesTreatmentAndRepresentativeness',
-                'useAdviceForDataSet',
-              ],
-              { multiline: true },
-            )}
+            <ValidationField name='samplingProcedure'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.samplingProcedure',
+                  defaultMessage: 'Sampling procedure',
+                }),
+                ds.samplingProcedure,
+                [
+                  'modellingAndValidation',
+                  'dataSourcesTreatmentAndRepresentativeness',
+                  'samplingProcedure',
+                ],
+                { multiline: true },
+              )}
+            </ValidationField>
+            <ValidationField name='dataCollectionPeriod'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.dataCollectionPeriod',
+                  defaultMessage: 'Data collection period',
+                }),
+                ds.dataCollectionPeriod,
+                [
+                  'modellingAndValidation',
+                  'dataSourcesTreatmentAndRepresentativeness',
+                  'dataCollectionPeriod',
+                ],
+              )}
+            </ValidationField>
+            <ValidationField name='uncertaintyAdjustments'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.uncertaintyAdjustments',
+                  defaultMessage: 'Uncertainty adjustments',
+                }),
+                ds.uncertaintyAdjustments,
+                [
+                  'modellingAndValidation',
+                  'dataSourcesTreatmentAndRepresentativeness',
+                  'uncertaintyAdjustments',
+                ],
+                { multiline: true },
+              )}
+            </ValidationField>
+            <ValidationField name='useAdviceForDataSet'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.useAdviceForDataSet',
+                  defaultMessage: 'Use advice for data set',
+                }),
+                ds.useAdviceForDataSet,
+                [
+                  'modellingAndValidation',
+                  'dataSourcesTreatmentAndRepresentativeness',
+                  'useAdviceForDataSet',
+                ],
+                { multiline: true },
+              )}
+            </ValidationField>
           </FormSectionCard>
 
           <FormSectionCard
@@ -1055,24 +1106,28 @@ export function ProcessFormSheet({
               defaultMessage: 'Completeness',
             })}
           >
-            {renderSelect(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.completeness',
-                defaultMessage: 'Completeness',
-              }),
-              mod.completeness?.completenessProductModel,
-              ['modellingAndValidation', 'completeness', 'completenessProductModel'],
-              COMPLETENESS_VALUE_OPTIONS,
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.modellingAndValidation.completenessOtherProblemField',
-                defaultMessage: 'Completeness other problem field(s)',
-              }),
-              mod.completeness?.completenessOtherProblemField,
-              ['modellingAndValidation', 'completeness', 'completenessOtherProblemField'],
-              { multiline: true },
-            )}
+            <ValidationField name='completeness'>
+              {renderSelect(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.completeness',
+                  defaultMessage: 'Completeness',
+                }),
+                mod.completeness?.completenessProductModel,
+                ['modellingAndValidation', 'completeness', 'completenessProductModel'],
+                COMPLETENESS_VALUE_OPTIONS,
+              )}
+            </ValidationField>
+            <ValidationField name='completenessOtherProblemField'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.modellingAndValidation.completenessOtherProblemField',
+                  defaultMessage: 'Completeness other problem field(s)',
+                }),
+                mod.completeness?.completenessOtherProblemField,
+                ['modellingAndValidation', 'completeness', 'completenessOtherProblemField'],
+                { multiline: true },
+              )}
+            </ValidationField>
           </FormSectionCard>
         </div>
       ),
@@ -1092,51 +1147,59 @@ export function ProcessFormSheet({
               defaultMessage: 'Commission and purpose',
             })}
           >
-            {renderContactRef(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.referenceToCommissioner',
-                defaultMessage: 'Commissioner of data set',
-              }),
-              [
-                'administrativeInformation',
-                'common:commissionerAndGoal',
-                'common:referenceToCommissioner',
-              ],
-              comm['common:referenceToCommissioner'],
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.project',
-                defaultMessage: 'Project',
-              }),
-              comm['common:project'],
-              ['administrativeInformation', 'common:commissionerAndGoal', 'common:project'],
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.intendedApplications',
-                defaultMessage: 'Intended applications',
-              }),
-              comm['common:intendedApplications'],
-              [
-                'administrativeInformation',
-                'common:commissionerAndGoal',
-                'common:intendedApplications',
-              ],
-              { multiline: true, required: true },
-            )}
-            {renderContactRef(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.RreferenceToPersonOrEntityGeneratingTheDataSet',
-                defaultMessage: 'Data set generator / modeller',
-              }),
-              [
-                'administrativeInformation',
-                'dataGenerator',
-                'common:referenceToPersonOrEntityGeneratingTheDataSet',
-              ],
-              admin.dataGenerator?.['common:referenceToPersonOrEntityGeneratingTheDataSet'],
-            )}
+            <ValidationField name='referenceToCommissioner'>
+              {renderContactRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.referenceToCommissioner',
+                  defaultMessage: 'Commissioner of data set',
+                }),
+                [
+                  'administrativeInformation',
+                  'common:commissionerAndGoal',
+                  'common:referenceToCommissioner',
+                ],
+                comm['common:referenceToCommissioner'],
+              )}
+            </ValidationField>
+            <ValidationField name='project'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.project',
+                  defaultMessage: 'Project',
+                }),
+                comm['common:project'],
+                ['administrativeInformation', 'common:commissionerAndGoal', 'common:project'],
+              )}
+            </ValidationField>
+            <ValidationField name='intendedApplications'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.intendedApplications',
+                  defaultMessage: 'Intended applications',
+                }),
+                comm['common:intendedApplications'],
+                [
+                  'administrativeInformation',
+                  'common:commissionerAndGoal',
+                  'common:intendedApplications',
+                ],
+                { multiline: true, required: true },
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToPersonOrEntityGeneratingTheDataSet'>
+              {renderContactRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.RreferenceToPersonOrEntityGeneratingTheDataSet',
+                  defaultMessage: 'Data set generator / modeller',
+                }),
+                [
+                  'administrativeInformation',
+                  'dataGenerator',
+                  'common:referenceToPersonOrEntityGeneratingTheDataSet',
+                ],
+                admin.dataGenerator?.['common:referenceToPersonOrEntityGeneratingTheDataSet'],
+              )}
+            </ValidationField>
           </FormSectionCard>
 
           <FormSectionCard
@@ -1145,46 +1208,58 @@ export function ProcessFormSheet({
               defaultMessage: 'Data entry by',
             })}
           >
-            {renderSourceRef(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.referenceToDataSetFormat',
-                defaultMessage: 'Data set format(s)',
-              }),
-              ['administrativeInformation', 'dataEntryBy', 'common:referenceToDataSetFormat'],
-              entry['common:referenceToDataSetFormat'],
-            )}
-            {renderSourceRef(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.referenceToConvertedOriginalDataSetFrom',
-                defaultMessage: 'Converted original data set from:',
-              }),
-              [
-                'administrativeInformation',
-                'dataEntryBy',
-                'common:referenceToConvertedOriginalDataSetFrom',
-              ],
-              entry['common:referenceToConvertedOriginalDataSetFrom'],
-            )}
-            {renderContactRef(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.referenceToPersonOrEntityEnteringTheData',
-                defaultMessage: 'Data entry by:',
-              }),
-              [
-                'administrativeInformation',
-                'dataEntryBy',
-                'common:referenceToPersonOrEntityEnteringTheData',
-              ],
-              entry['common:referenceToPersonOrEntityEnteringTheData'],
-            )}
-            {renderContactRef(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.referenceToDataSetUseApproval',
-                defaultMessage: 'Official approval of data set by producer/operator:',
-              }),
-              ['administrativeInformation', 'dataEntryBy', 'common:referenceToDataSetUseApproval'],
-              entry['common:referenceToDataSetUseApproval'],
-            )}
+            <ValidationField name='referenceToDataSetFormat'>
+              {renderSourceRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.referenceToDataSetFormat',
+                  defaultMessage: 'Data set format(s)',
+                }),
+                ['administrativeInformation', 'dataEntryBy', 'common:referenceToDataSetFormat'],
+                entry['common:referenceToDataSetFormat'],
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToConvertedOriginalDataSetFrom'>
+              {renderSourceRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.referenceToConvertedOriginalDataSetFrom',
+                  defaultMessage: 'Converted original data set from:',
+                }),
+                [
+                  'administrativeInformation',
+                  'dataEntryBy',
+                  'common:referenceToConvertedOriginalDataSetFrom',
+                ],
+                entry['common:referenceToConvertedOriginalDataSetFrom'],
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToPersonOrEntityEnteringTheData'>
+              {renderContactRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.referenceToPersonOrEntityEnteringTheData',
+                  defaultMessage: 'Data entry by:',
+                }),
+                [
+                  'administrativeInformation',
+                  'dataEntryBy',
+                  'common:referenceToPersonOrEntityEnteringTheData',
+                ],
+                entry['common:referenceToPersonOrEntityEnteringTheData'],
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToDataSetUseApproval'>
+              {renderContactRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.referenceToDataSetUseApproval',
+                  defaultMessage: 'Official approval of data set by producer/operator:',
+                }),
+                [
+                  'administrativeInformation',
+                  'dataEntryBy',
+                  'common:referenceToDataSetUseApproval',
+                ],
+                entry['common:referenceToDataSetUseApproval'],
+              )}
+            </ValidationField>
           </FormSectionCard>
 
           <FormSectionCard
@@ -1194,7 +1269,7 @@ export function ProcessFormSheet({
             })}
           >
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-              <div className='space-y-1.5'>
+              <ValidationField name='dataSetVersion' className='space-y-1.5'>
                 <Label htmlFor='process-version'>
                   {intl.formatMessage({
                     id: 'pages.process.view.administrativeInformation.dataSetVersion',
@@ -1219,33 +1294,40 @@ export function ProcessFormSheet({
                     )
                   }
                 />
-              </div>
-              {renderSelect(
-                intl.formatMessage({
-                  id: 'pages.process.view.administrativeInformation.workflowAndPublicationStatus',
-                  defaultMessage: 'Workflow and publication status',
-                }),
-                pub['common:workflowAndPublicationStatus'],
-                [
-                  'administrativeInformation',
-                  'publicationAndOwnership',
-                  'common:workflowAndPublicationStatus',
-                ],
-                PROCESS_WORKFLOW_PUBLICATION_OPTIONS,
-              )}
+              </ValidationField>
+              <ValidationField name='workflowAndPublicationStatus'>
+                {renderSelect(
+                  intl.formatMessage({
+                    id: 'pages.process.view.administrativeInformation.workflowAndPublicationStatus',
+                    defaultMessage: 'Workflow and publication status',
+                  }),
+                  pub['common:workflowAndPublicationStatus'],
+                  [
+                    'administrativeInformation',
+                    'publicationAndOwnership',
+                    'common:workflowAndPublicationStatus',
+                  ],
+                  PROCESS_WORKFLOW_PUBLICATION_OPTIONS,
+                )}
+              </ValidationField>
             </div>
 
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-              {renderSelect(
-                intl.formatMessage({
-                  id: 'pages.process.view.administrativeInformation.licenseType',
-                  defaultMessage: 'License type',
-                }),
-                pub['common:licenseType'],
-                ['administrativeInformation', 'publicationAndOwnership', 'common:licenseType'],
-                LICENSE_TYPE_OPTIONS,
-              )}
-              <div className='flex items-center justify-between rounded-md border px-3 py-2'>
+              <ValidationField name='licenseType'>
+                {renderSelect(
+                  intl.formatMessage({
+                    id: 'pages.process.view.administrativeInformation.licenseType',
+                    defaultMessage: 'License type',
+                  }),
+                  pub['common:licenseType'],
+                  ['administrativeInformation', 'publicationAndOwnership', 'common:licenseType'],
+                  LICENSE_TYPE_OPTIONS,
+                )}
+              </ValidationField>
+              <ValidationField
+                name='copyright'
+                className='flex items-center justify-between rounded-md border px-3 py-2'
+              >
                 <Label htmlFor='process-copyright'>
                   {intl.formatMessage({
                     id: 'pages.process.view.administrativeInformation.copyright',
@@ -1262,66 +1344,80 @@ export function ProcessFormSheet({
                     )
                   }
                 />
-              </div>
+              </ValidationField>
             </div>
 
-            {renderContactRef(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.referenceToOwnershipOfDataSet',
-                defaultMessage: 'Owner of data set',
-              }),
-              [
-                'administrativeInformation',
-                'publicationAndOwnership',
-                'common:referenceToOwnershipOfDataSet',
-              ],
-              pub['common:referenceToOwnershipOfDataSet'],
-            )}
-            {renderContactRef(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.referenceToRegistrationAuthority',
-                defaultMessage: 'Registration authority',
-              }),
-              [
-                'administrativeInformation',
-                'publicationAndOwnership',
-                'common:referenceToRegistrationAuthority',
-              ],
-              pub['common:referenceToRegistrationAuthority'],
-            )}
-            {renderSourceRef(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.referenceToUnchangedRepublication',
-                defaultMessage: 'Unchanged re-publication of:',
-              }),
-              [
-                'administrativeInformation',
-                'publicationAndOwnership',
-                'common:referenceToUnchangedRepublication',
-              ],
-              pub['common:referenceToUnchangedRepublication'],
-            )}
-            {renderContactRef(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.referenceToEntitiesWithExclusiveAccess',
-                defaultMessage: 'Entities or persons with exclusive access to this data set',
-              }),
-              [
-                'administrativeInformation',
-                'publicationAndOwnership',
-                'common:referenceToEntitiesWithExclusiveAccess',
-              ],
-              pub['common:referenceToEntitiesWithExclusiveAccess'],
-            )}
-            {renderMultiLang(
-              intl.formatMessage({
-                id: 'pages.process.view.administrativeInformation.accessRestrictions',
-                defaultMessage: 'Access and use restrictions',
-              }),
-              pub['common:accessRestrictions'],
-              ['administrativeInformation', 'publicationAndOwnership', 'common:accessRestrictions'],
-              { multiline: true },
-            )}
+            <ValidationField name='referenceToOwnershipOfDataSet'>
+              {renderContactRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.referenceToOwnershipOfDataSet',
+                  defaultMessage: 'Owner of data set',
+                }),
+                [
+                  'administrativeInformation',
+                  'publicationAndOwnership',
+                  'common:referenceToOwnershipOfDataSet',
+                ],
+                pub['common:referenceToOwnershipOfDataSet'],
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToRegistrationAuthority'>
+              {renderContactRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.referenceToRegistrationAuthority',
+                  defaultMessage: 'Registration authority',
+                }),
+                [
+                  'administrativeInformation',
+                  'publicationAndOwnership',
+                  'common:referenceToRegistrationAuthority',
+                ],
+                pub['common:referenceToRegistrationAuthority'],
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToUnchangedRepublication'>
+              {renderSourceRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.referenceToUnchangedRepublication',
+                  defaultMessage: 'Unchanged re-publication of:',
+                }),
+                [
+                  'administrativeInformation',
+                  'publicationAndOwnership',
+                  'common:referenceToUnchangedRepublication',
+                ],
+                pub['common:referenceToUnchangedRepublication'],
+              )}
+            </ValidationField>
+            <ValidationField name='referenceToEntitiesWithExclusiveAccess'>
+              {renderContactRef(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.referenceToEntitiesWithExclusiveAccess',
+                  defaultMessage: 'Entities or persons with exclusive access to this data set',
+                }),
+                [
+                  'administrativeInformation',
+                  'publicationAndOwnership',
+                  'common:referenceToEntitiesWithExclusiveAccess',
+                ],
+                pub['common:referenceToEntitiesWithExclusiveAccess'],
+              )}
+            </ValidationField>
+            <ValidationField name='accessRestrictions'>
+              {renderMultiLang(
+                intl.formatMessage({
+                  id: 'pages.process.view.administrativeInformation.accessRestrictions',
+                  defaultMessage: 'Access and use restrictions',
+                }),
+                pub['common:accessRestrictions'],
+                [
+                  'administrativeInformation',
+                  'publicationAndOwnership',
+                  'common:accessRestrictions',
+                ],
+                { multiline: true },
+              )}
+            </ValidationField>
           </FormSectionCard>
         </div>
       ),
@@ -1398,6 +1494,7 @@ export function ProcessFormSheet({
 
   return (
     <DatasetFormShell
+      validation={ctrl.validation}
       languageState={state}
       saveLabel={intl.formatMessage({
         id: 'pages.process.saveProcess',

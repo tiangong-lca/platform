@@ -16,7 +16,10 @@ import {
 } from '@/pages/Utils/review';
 import { getTeamIdByUserId } from '@/services/general/api';
 import type { RuntimeIntlShapeLike } from '@/services/general/runtimeLocale';
-import { showValidationIssueModal } from '@/services/general/validationIssueBus';
+import {
+  showValidationIssueModal,
+  type ValidationIssueModalOptions,
+} from '@/services/general/validationIssueBus';
 import type { ReviewSubmitDatasetTable } from '@/services/reviews/api';
 
 export interface RunDatasetCheckParams {
@@ -29,6 +32,7 @@ export interface RunDatasetCheckParams {
   intl: RuntimeIntlShapeLike;
   normalizeSdkDetails: (issues: unknown[], orderedJson: unknown) => ValidationIssueSdkDetail[];
   extraSdkDetails?: ValidationIssueSdkDetail[];
+  onReport?: (options: ValidationIssueModalOptions | null) => void;
   onNavigateTab?: (tabName: string) => void;
   isCurrent?: () => boolean;
 }
@@ -49,6 +53,7 @@ export async function runDatasetCheck({
   intl,
   normalizeSdkDetails,
   extraSdkDetails = [],
+  onReport,
   onNavigateTab,
   isCurrent = () => true,
 }: RunDatasetCheckParams): Promise<RunDatasetCheckResult> {
@@ -115,6 +120,7 @@ export async function runDatasetCheck({
 
   if (!isCurrent()) return aborted;
   if (rawIssues.length === 0) {
+    onReport?.(null);
     toast.success(
       intl.formatMessage({
         id: 'pages.button.check.success',
@@ -141,9 +147,11 @@ export async function runDatasetCheck({
     ),
   );
 
-  showValidationIssueModal({
+  const present = onReport ?? showValidationIssueModal;
+  present({
     intl,
     issues: enrichedIssues,
+    rootRef,
     title:
       actionFrom === 'review'
         ? {
@@ -158,7 +166,7 @@ export async function runDatasetCheck({
       ? (target) => {
           if (!isCurrent() || !target.tabName) return;
           onNavigateTab(target.tabName);
-          if (target.fieldPath)
+          if (target.fieldPath && !onReport)
             toast.info(
               intl.formatMessage({
                 id: 'pages.validationIssues.navigation.sectionOnly',

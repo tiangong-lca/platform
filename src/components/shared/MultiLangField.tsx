@@ -1,5 +1,6 @@
+import { FieldFeedback } from './validationReport';
 import { ChevronDown, Check, Languages, Plus, Trash2 } from 'lucide-react';
-import { createContext, useContext, useEffect, useId, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
@@ -117,6 +118,16 @@ export function MultiLangField({
     setLocal(next);
   }
   const [showAll, setShowAll] = useState(false);
+  const feedback = useContext(FieldFeedback);
+  const target = feedback?.target;
+  useLayoutEffect(() => {
+    if (!target?.language) return;
+    setShowAll(false);
+    setSelection({
+      lang: target.language,
+      index: Number(target.detail.fieldPath.split('.').at(-2)) || 0,
+    });
+  }, [target]);
   const found =
     entries[selection.index]?.['@xml:lang'] === selection.lang
       ? selection.index
@@ -206,7 +217,10 @@ export function MultiLangField({
     <Textarea
       id={`${fieldId}-${index}`}
       lang={entry['@xml:lang']}
-      aria-describedby={hasReference ? fieldId + '-reference' : undefined}
+      aria-describedby={
+        [hasReference && fieldId + '-reference', feedback?.id].filter(Boolean).join(' ') ||
+        undefined
+      }
       placeholder={
         hasReference
           ? intl.formatMessage(
@@ -227,7 +241,10 @@ export function MultiLangField({
           setTranslating(document.documentElement.matches(':active') ? 'releasing' : undefined);
       }}
       aria-label={showAll ? `${label} (${entry['@xml:lang']})` : undefined}
-      aria-invalid={Boolean(error)}
+      aria-invalid={Boolean(
+        error ||
+        feedback?.errors.some((item) => !item.language || item.language === entry['@xml:lang']),
+      )}
       className={cn(
         'min-w-0 max-h-56 flex-1 [field-sizing:content]',
         multiline ? 'min-h-20' : 'min-h-9 resize-none py-1.5 shadow-xs',

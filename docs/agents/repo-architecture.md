@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 970e23752b7da6ba750ee0b21b031a87fff17d88
-lastReviewedNote: 'Platform #1637. Separated temporary references during translation from persistent comparison choices.'
+lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
+lastReviewedNote: 'Platform #1637. Documented validation feedback, local navigation and the boundary between model and result records.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -199,6 +199,8 @@ For an existing record in the six non-model dataset forms, `datasetDraftStore.ts
 Process and Exchange editors share `ProcessSourceReferencesField`. Each picker edits one source and each refresh replaces only its original entry. Preserve the other UUIDs, versions, URIs and order through saving and reopening. Cancelling a picker must not add a blank reference. The mathematical model section edits repeated variable definitions, including formula, numerical parameters, uncertainty and multilingual comments. Exchange variable references continue to use the existing TIDAS field.
 
 ### Validation and Contact publication
+
+The seven dataset editors show a snapshot of the latest check or blocked review. The report groups localized findings by section, counts duplicate diagnostics once and keeps technical paths behind a disclosure. Selecting a finding focuses its field, language, exchange direction, row or model node. If the field has no editable control, the section displays the message. A linked result belongs to its own record and must never mark a similarly named field in the current model. The report can be reopened without another request. A successful check or a new editing session clears it.
 
 The validation dialog groups notifications by recipient, dataset type, UUID and version. Only an explicit user action may send a notification. The service submits issue codes, counts, tab names and the validated link without form content. A late response must not update another dialog or a new session.
 
