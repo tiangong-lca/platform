@@ -54,7 +54,7 @@ function languageRows(value: LanguageValue) {
     }));
 }
 
-type Selection = { lang: string; index: number };
+type Selection = { lang: string; index: number; source?: string };
 export const FormLanguageContext = createContext<{
   primary: string;
   compare: string[];
@@ -109,7 +109,7 @@ export function MultiLangField({
   const context = useContext(FormLanguageContext);
   const key = context?.tab + ':' + (fieldKey ?? idPrefix ?? label);
   const [local, setLocal] = useState<Selection>({ lang: getLang(locale), index: 0 });
-  const selection = context
+  const selection: Selection = context
     ? (context.selections.get(key) ?? { lang: context.primary, index: 0 })
     : local;
   function setSelection(next: Selection) {
@@ -126,25 +126,46 @@ export function MultiLangField({
   const missing = Boolean(context) && found < 0;
   const activeIndex = missing ? entries.length : Math.max(0, found);
   const activeEntry = entries[activeIndex] ?? { '@xml:lang': selection.lang, '#text': '' };
+  const activeLang = activeEntry['@xml:lang'];
   const others = entries.filter(
-    (entry) => entry['#text'].trim() && entry['@xml:lang'] !== activeEntry['@xml:lang'],
+    (entry) =>
+      entry['#text'].trim() && entry['#text'].trim() !== '-' && entry['@xml:lang'] !== activeLang,
   );
   const references =
     context?.compare.flatMap((code) => others.filter((entry) => entry['@xml:lang'] === code)) ?? [];
-  if (context && !activeEntry['#text'].trim() && !references.length && others.length)
-    references.push(others[0]);
-  const activeLang = activeEntry['@xml:lang'];
+  // Keep the source visible as the user starts typing, including during IME composition.
+  const source =
+    context && !references.length && (!activeEntry['#text'].trim() || selection.source)
+      ? (others.find((entry) => entry['@xml:lang'] === selection.source) ?? others[0])
+      : undefined;
+  if (source) references.push(source);
+  const hasReference = !showAll && references.length > 0;
+  const languageName = (code: string) =>
+    /^[a-z]{2,3}$/i.test(code)
+      ? new Intl.DisplayNames(intl.locale, { type: 'language' }).of(code)
+      : getLanguageDisplayName(code, intl.locale);
   const uniqueId = useId();
   const fieldId = idPrefix ?? `lang-field-${uniqueId}`;
   const activeInputId = `${fieldId}-${activeIndex}`;
 
   const updateEntry = (index: number, patch: Partial<MultiLangEntry>) => {
     const next = entries.map((entry, idx) => (idx === index ? { ...entry, ...patch } : entry));
+    if (!showAll && source && !selection.source)
+      setSelection({ lang: activeLang, index, source: source['@xml:lang'] });
     if (index === entries.length) next.push({ ...activeEntry, ...patch });
     onChange(next);
   };
 
   const addEntry = (langCode: string) => {
+    // Opening a translation is a display choice. Create its row with the first input.
+    if (context && !showAll) {
+      setSelection({
+        lang: langCode,
+        index: entries.length,
+        source: activeEntry['#text'].trim() ? activeLang : selection.source,
+      });
+      return;
+    }
     onChange([...entries, { '@xml:lang': langCode, '#text': '' }]);
     setSelection({ lang: langCode, index: entries.length });
   };
@@ -171,14 +192,15 @@ export function MultiLangField({
     <Textarea
       id={`${fieldId}-${index}`}
       lang={entry['@xml:lang']}
+      aria-describedby={hasReference ? fieldId + '-reference' : undefined}
       placeholder={
-        index === entries.length
+        hasReference
           ? intl.formatMessage(
               {
                 id: 'pages.detail.missingTranslation',
-                defaultMessage: 'Type to add a translation in {language}',
+                defaultMessage: 'Enter a translation in {language}',
               },
-              { language: getLanguageDisplayName(activeLang, intl.locale) },
+              { language: languageName(activeLang) },
             )
           : undefined
       }
@@ -191,6 +213,7 @@ export function MultiLangField({
       className={cn(
         'min-w-0 max-h-56 flex-1 [field-sizing:content]',
         multiline ? 'min-h-20' : 'min-h-9 resize-none py-1.5 shadow-xs',
+        hasReference && 'rounded-t-none shadow-none',
       )}
     />
   );
@@ -215,7 +238,7 @@ export function MultiLangField({
             context &&
               !showAll &&
               activeLang === context.primary &&
-              !missing &&
+              !hasReference &&
               'transition-opacity sm:[@media(hover:hover)]:opacity-0 group-hover/language:opacity-100 group-focus-within/language:opacity-100',
           )}
         >
@@ -316,7 +339,32 @@ export function MultiLangField({
       </div>
 
       {!showAll ? (
-        renderControl(activeEntry, activeIndex)
+        <div className='flex min-w-0 flex-col'>
+          {hasReference && (
+            <div
+              id={fieldId + '-reference'}
+              className='border-input bg-muted/50 max-h-36 space-y-1 overflow-y-auto rounded-t-lg border border-b-0 px-3 py-1.5'
+            >
+              {references.map((entry, index) => (
+                <div key={index} className='flex items-baseline gap-2'>
+                  <abbr
+                    title={languageName(entry['@xml:lang'])}
+                    className='bg-background text-muted-foreground border-border shrink-0 rounded border px-1.5 py-0.5 text-xs font-medium leading-none no-underline'
+                  >
+                    {entry['@xml:lang'].toUpperCase()}
+                  </abbr>{' '}
+                  <span
+                    lang={entry['@xml:lang']}
+                    className='min-w-0 text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere'
+                  >
+                    {entry['#text']}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {renderControl(activeEntry, activeIndex)}
+        </div>
       ) : (
         <div className='flex flex-col gap-2'>
           {entries.map((entry, index) => {
@@ -380,15 +428,6 @@ export function MultiLangField({
         </div>
       )}
 
-      {!showAll &&
-        references.map((entry, index) => (
-          <div key={index} className='text-muted-foreground flex items-baseline gap-2 text-sm'>
-            <span className='shrink-0 text-xs uppercase'>{entry['@xml:lang']}</span>
-            <span lang={entry['@xml:lang']} className='min-w-0 whitespace-pre-wrap wrap-anywhere'>
-              {entry['#text']}
-            </span>
-          </div>
-        ))}
       {error && <p className='text-destructive text-xs'>{error}</p>}
     </div>
   );

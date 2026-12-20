@@ -57,6 +57,9 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     const input = screen.getByRole('textbox', { name: 'Material' });
     expect(input).toHaveValue('');
     expect(input).toHaveAttribute('lang', 'fr');
+    expect(input).toHaveAttribute('placeholder', 'Enter a translation in French');
+    expect(input).toHaveAccessibleDescription('EN Steel');
+    expect(screen.getByTitle('English')).toHaveTextContent('EN');
     expect(screen.getByText('Steel')).toBeVisible();
     expect(onChange).not.toHaveBeenCalled();
     await user.type(input, 'A');
@@ -67,7 +70,8 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     await user.click(screen.getByRole('button', { name: 'Compact view' }));
     await user.click(screen.getByRole('button', { name: /Language options/ }));
     await user.click(screen.getByRole('menuitem', { name: /Add Français/ }));
-    expect(onChange).toHaveBeenLastCalledWith([...value, { '@xml:lang': 'fr', '#text': '' }]);
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('textbox', { name: 'Material' })).toHaveValue('');
     view.unmount();
     wrap(
       <FormLanguageContext.Provider
@@ -81,6 +85,57 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     await user.click(screen.getByRole('button', { name: /Language options/ }));
     await user.click(screen.getByRole('menuitem', { name: /^zh/i }));
     expect(screen.getByDisplayValue('钢')).toBeVisible();
+  });
+  it('shows the original next to a translation without saving a blank entry or dropping focus', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const context = { tab: 'info', primary: 'en', compare: [], selections: new Map() };
+    function Field() {
+      const [value, setValue] = useState([{ '@xml:lang': 'en', '#text': '1' }]);
+      return (
+        <FormLanguageContext.Provider value={context}>
+          <MultiLangField
+            label='Routes'
+            value={value}
+            onChange={(next) => {
+              change(next);
+              setValue(next);
+            }}
+          />
+        </FormLanguageContext.Provider>
+      );
+    }
+    wrap(<Field />);
+    await user.click(screen.getByRole('button', { name: /Language options/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Add 简体中文' }));
+    const target = screen.getByRole('textbox', { name: 'Routes' });
+    expect(target).toHaveAttribute('lang', 'zh');
+    expect(target).toHaveValue('');
+    expect(target).toHaveAccessibleDescription('EN 1');
+    expect(change).not.toHaveBeenCalled();
+    await user.type(target, '工艺');
+    expect(target).toHaveFocus();
+    expect(target).toHaveAccessibleDescription('EN 1');
+    expect(change).toHaveBeenLastCalledWith([
+      { '@xml:lang': 'en', '#text': '1' },
+      { '@xml:lang': 'zh', '#text': '工艺' },
+    ]);
+    await user.clear(target);
+    expect(target).toHaveAccessibleDescription('EN 1');
+  });
+  it('preserves labels for regional language variants', () => {
+    wrap(
+      <FormLanguageContext.Provider
+        value={{ tab: 'info', primary: 'fr', compare: [], selections: new Map() }}
+      >
+        <MultiLangField
+          label='Material'
+          value={{ '@xml:lang': 'en-GB', '#text': 'Steel' }}
+          onChange={vi.fn()}
+        />
+      </FormLanguageContext.Provider>,
+    );
+    expect(screen.getByText('Steel')).toHaveAttribute('lang', 'en-GB');
   });
   it('keeps the same authoring control, focus and label association across long text', async () => {
     function Fields() {

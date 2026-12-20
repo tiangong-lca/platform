@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
-lastReviewedNote: 'Platform #1637. The multilingual editor and reference unit tests extend the current dataset coverage.'
+lastReviewedCommit: 74966f510239f92b2d212cdd6c3688adadf30ee1
+lastReviewedNote: 'Platform #1637. Reviewed the read-only reference text and translation entry changes against existing language and testing rules.'
 ---
 
 # Testing Execution State

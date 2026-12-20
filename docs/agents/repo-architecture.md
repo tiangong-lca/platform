@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
-lastReviewedNote: 'Platform #1637. Documented the language handoff, comparison controls and exact reference units in process details.'
+lastReviewedCommit: 74966f510239f92b2d212cdd6c3688adadf30ee1
+lastReviewedNote: 'Platform #1637. Clarified when a compact translation becomes part of the draft and how its reference is shown.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -170,7 +170,7 @@ Dataset previews and forms share the record name, version, copyable ID and secti
 
 Dataset previews offer the languages found in populated text across the whole record. The initial primary language follows the interface locale. Users can select several comparison languages. Fallback text and comparison rows carry the actual language code. Expanding a field reveals the stored translations. Opening the full Process page or switching to edit carries the selected section and languages forward.
 
-The editor uses the registered authoring languages. A missing translation opens as an empty control with available text for reference. Choosing a language or changing sections leaves the data untouched. A field can override the form language for the current editing session. The application locale, reference taxonomy and calculation settings stay independent.
+The editor uses the registered authoring languages. The compact editor shows the source language and read-only text above a missing translation. The reference stays visible during typing. The first input creates the translation in the draft. Choosing a language or changing sections leaves the data untouched. A field can override the form language for the current editing session. The application locale, reference taxonomy and calculation settings stay independent.
 
 Process information follows the same field groups in both modes. The compact section menu reaches every tab. Input and output amounts use the reference unit resolved from the exact flow, flow property and unit group revisions. Missing references and substituted versions produce an unavailable unit. The lookup does not convert amounts or write to the draft.
 

@@ -1,7 +1,7 @@
 export default {
   'pages.detail.dataLanguage': 'Datensprache',
   'pages.detail.editLanguage': 'Bearbeitungssprache',
-  'pages.detail.missingTranslation': 'Zum Hinzufügen einer Übersetzung in {language} hier eingeben',
+  'pages.detail.missingTranslation': 'Übersetzung eingeben ({language})',
   'pages.detail.basic': 'Grundinformationen',
   'pages.detail.characteristics': 'Prozessmerkmale',
   'pages.detail.timeAndGeography': 'Zeit und Geografie',

@@ -5,8 +5,8 @@
     "repository": "tiangong-lca/platform",
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "sourceManifestPath": "docs/plans/i18n-de-DE/manifest.json",
-    "sourceManifestDigest": "27102ab49215cc3c6036e1f8cdf3e057d2b2d123dcf2b63fdf1d3bd2bead4b34",
-    "auditedInputDigest": "9b71faf9d21ed84a6ba418a795a368c2388a37c5ef531765ecda9fb9ffd45f7a"
+    "sourceManifestDigest": "61b7d9f17a09bedd4bd0e0a6e872997b94e5ca32cb72f709a599b00dbf73a858",
+    "auditedInputDigest": "991d7a9d593e764de6246152471d3df09eef24e4ff621872f9649d1de1852696"
   },
   "inventory": {
     "sourceMessageCount": 3830,
@@ -47,8 +47,8 @@
     "messageCount": 3830,
     "completeCount": 3830,
     "blockedCount": 0,
-    "dossierDigest": "9a8ef91741939848bc7c2ad6ef3daa867550e8078c27c5ef3e7ce483b56ef90b",
-    "catalogDigest": "f42a3cde2220a59d6d8242e9cc2271fd6dffef44cfcf5afb107499e35d6a4f77",
+    "dossierDigest": "62e7d5b9d8b734471b9ed09b983c403069748e43261927541b6cbfb11981f710",
+    "catalogDigest": "0548d0b5ea0c9519ef404d032799115e7d4be616802dc937e52e6f484792051b",
     "moduleCount": 32,
     "moduleDigest": "3b4f2df2201d552cc6e09b75bcebf64a30ac3511d401d79c50d4eb6e806195d3",
     "roleCounts": {
@@ -144,7 +144,7 @@
         "focusedVariantCount": 0
       },
       "sourceFileCount": 38,
-      "sourceEvidenceDigest": "16b049b56b538f3ec6eb59a61a044f381bbc4fffe3ce8a8ffb664bf055866f9f",
+      "sourceEvidenceDigest": "4fa46256c89d38f488848602479c2644a6b09f6722a41a54964da412a5d1ada6",
       "rowEvidence": [
         {
           "executableAssertionId": "rv.root.redirect-to-welcome",
@@ -256,7 +256,7 @@
           "route": "/user/login",
           "viewState": "login-and-register",
           "requiredEvidenceScope": "internal-localization",
-          "sourceDigest": "25025b21e2cbbc09d5106cafde825f6cd967775bcb114babe4ac4b9a499210fe",
+          "sourceDigest": "ea26bb5ef6725308318712e75780fea8ef1d9bb1d3c2c4145f743db99498b4d2",
           "focusedTestDigest": "098e7371ec1a06234e3f79c525f50eff5f24dc66224f4c6a40314c24636f6649",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "5598e3ac5fb06b788671b7f7e67b5643b4f0057c5c9deef1fe99da6152ed7fc7",
@@ -1328,7 +1328,7 @@
           "unownedVisibleLiteralCount": 0
         }
       ],
-      "rowEvidenceDigest": "b670c2db895292ed812e8ad926e0a4f3a7ab3ae49ad981fc56de4221d8743f7a",
+      "rowEvidenceDigest": "d15a70e509d862f9584c49eb9b2292f7ef48704c546b3d2c802ece41c2bc9bda",
       "blockedDerivedStateCount": 0,
       "unownedVisibleLiteralCount": 0
     }
@@ -1352,5 +1352,5 @@
     "docs/plans/i18n-en-US/style-guide.md": "be570ee8db2b034dde7274f774730575ad9b9226af7a5ac7ab35a45d1ef2620c"
   },
   "blockedContext": [],
-  "contextDigest": "6e603be9794800bea5601bbcea89188d464bbe54e5736893b7e258c5b59cf94d"
+  "contextDigest": "ad556c0bb3db8e2caba51670374d0377f8ba2caa776c261f1c92bb5865508514"
 }

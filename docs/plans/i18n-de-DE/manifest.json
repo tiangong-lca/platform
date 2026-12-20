@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "9b71faf9d21ed84a6ba418a795a368c2388a37c5ef531765ecda9fb9ffd45f7a",
+    "auditedInputDigest": "991d7a9d593e764de6246152471d3df09eef24e4ff621872f9649d1de1852696",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -47687,7 +47687,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/components/shared/MultiLangField.tsx",
-          "line": 276,
+          "line": 299,
           "column": 23,
           "symbol": "MultiLangField",
           "defaultMessage": "Add",
@@ -47696,7 +47696,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/components/shared/MultiLangField.tsx",
-          "line": 299,
+          "line": 322,
           "column": 15,
           "symbol": "MultiLangField",
           "defaultMessage": "Add",
@@ -47774,13 +47774,13 @@
           "locations": [
             {
               "path": "src/components/shared/MultiLangField.tsx",
-              "line": 276,
+              "line": 299,
               "column": 23,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/components/shared/MultiLangField.tsx",
-              "line": 299,
+              "line": 322,
               "column": 15,
               "kind": "FormattedMessage"
             },
@@ -50063,7 +50063,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/shared/MultiLangField.tsx",
-          "line": 161,
+          "line": 182,
           "column": 23,
           "symbol": "deleteLabel",
           "defaultMessage": "Delete",
@@ -50219,7 +50219,7 @@
             },
             {
               "path": "src/components/shared/MultiLangField.tsx",
-              "line": 161,
+              "line": 182,
               "column": 23,
               "kind": "formatMessage"
             },
@@ -88355,7 +88355,7 @@
       },
       "translations": {
         "en-US": {
-          "value": "Type to add a translation in {language}",
+          "value": "Enter a translation in {language}",
           "argumentSignature": [{ "name": "language", "type": "simple" }],
           "placeholders": ["language"],
           "source": {
@@ -88366,7 +88366,7 @@
           }
         },
         "zh-CN": {
-          "value": "添加译文（{language}）",
+          "value": "输入{language}译文",
           "argumentSignature": [{ "name": "language", "type": "simple" }],
           "placeholders": ["language"],
           "source": {
@@ -88377,7 +88377,7 @@
           }
         },
         "de-DE": {
-          "value": "Zum Hinzufügen einer Übersetzung in {language} hier eingeben",
+          "value": "Übersetzung eingeben ({language})",
           "argumentSignature": [{ "name": "language", "type": "simple" }],
           "placeholders": ["language"],
           "source": {
@@ -88403,22 +88403,22 @@
         {
           "kind": "formatMessage",
           "path": "src/components/shared/MultiLangField.tsx",
-          "line": 176,
+          "line": 198,
           "column": 13,
           "symbol": "renderControl",
-          "defaultMessage": "Type to add a translation in {language}",
+          "defaultMessage": "Enter a translation in {language}",
           "defaultMessageExpression": null
         }
       ],
       "defaultMessages": [
         {
-          "value": "Type to add a translation in {language}",
+          "value": "Enter a translation in {language}",
           "argumentSignature": [{ "name": "language", "type": "simple" }],
           "placeholders": ["language"],
           "locations": [
             {
               "path": "src/components/shared/MultiLangField.tsx",
-              "line": 176,
+              "line": 198,
               "column": 13,
               "kind": "formatMessage"
             }
@@ -119592,7 +119592,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/components/shared/MultiLangField.tsx",
-          "line": 260,
+          "line": 283,
           "column": 27,
           "symbol": "MultiLangField",
           "defaultMessage": "Empty",
@@ -119607,7 +119607,7 @@
           "locations": [
             {
               "path": "src/components/shared/MultiLangField.tsx",
-              "line": 260,
+              "line": 283,
               "column": 27,
               "kind": "FormattedMessage"
             }
@@ -119687,7 +119687,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/shared/MultiLangField.tsx",
-          "line": 230,
+          "line": 253,
           "column": 31,
           "symbol": "MultiLangField",
           "defaultMessage": "Language options for {label}, {language}",
@@ -119705,7 +119705,7 @@
           "locations": [
             {
               "path": "src/components/shared/MultiLangField.tsx",
-              "line": 230,
+              "line": 253,
               "column": 31,
               "kind": "formatMessage"
             }
@@ -119773,7 +119773,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/shared/MultiLangField.tsx",
-          "line": 342,
+          "line": 390,
           "column": 45,
           "symbol": "MultiLangField",
           "defaultMessage": "Select a language",
@@ -119788,7 +119788,7 @@
           "locations": [
             {
               "path": "src/components/shared/MultiLangField.tsx",
-              "line": 342,
+              "line": 390,
               "column": 45,
               "kind": "formatMessage"
             }
@@ -119856,7 +119856,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/shared/MultiLangField.tsx",
-          "line": 167,
+          "line": 188,
           "column": 7,
           "symbol": "toggleAllLabel",
           "defaultMessage": "All languages",
@@ -119880,7 +119880,7 @@
           "locations": [
             {
               "path": "src/components/shared/MultiLangField.tsx",
-              "line": 167,
+              "line": 188,
               "column": 7,
               "kind": "formatMessage"
             },
@@ -119954,7 +119954,7 @@
         {
           "kind": "formatMessage",
           "path": "src/components/shared/MultiLangField.tsx",
-          "line": 166,
+          "line": 187,
           "column": 7,
           "symbol": "toggleAllLabel",
           "defaultMessage": "Compact view",
@@ -119978,7 +119978,7 @@
           "locations": [
             {
               "path": "src/components/shared/MultiLangField.tsx",
-              "line": 166,
+              "line": 187,
               "column": 7,
               "kind": "formatMessage"
             },

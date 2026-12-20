@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
-lastReviewedNote: 'Platform #1637. The existing local preview and qualification commands cover the detail screens and reference read changes.'
+lastReviewedCommit: 74966f510239f92b2d212cdd6c3688adadf30ee1
+lastReviewedNote: 'Platform #1637. Reviewed the read-only reference text and translation entry changes against existing language and testing rules.'
 ---
 
 # Development Bootstrap

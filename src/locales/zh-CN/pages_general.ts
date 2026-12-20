@@ -1,7 +1,7 @@
 export default {
   'pages.detail.dataLanguage': '数据语言',
   'pages.detail.editLanguage': '编辑语言',
-  'pages.detail.missingTranslation': '添加译文（{language}）',
+  'pages.detail.missingTranslation': '输入{language}译文',
   'pages.detail.basic': '基本信息',
   'pages.detail.characteristics': '过程特征',
   'pages.detail.timeAndGeography': '时间与地理范围',

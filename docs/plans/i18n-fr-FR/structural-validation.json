@@ -3,7 +3,7 @@
   "locale": "fr-FR",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "9b71faf9d21ed84a6ba418a795a368c2388a37c5ef531765ecda9fb9ffd45f7a",
+    "auditedInputDigest": "991d7a9d593e764de6246152471d3df09eef24e4ff621872f9649d1de1852696",
     "validatedMessageCount": 3830,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1810,
     "highRiskMessageDigest": "3bc3c5d82968a876ab3abcde5f1033d3655c38ee04fbd980f0b77ee89246dcc8",
     "catalogDigest": "928e29b1e1e33ae62d21365aa348dcf5681b8a274c27857adc246d9f73277cb3",
-    "dossierDigest": "4a9e47f40502c38401f82e084dd7229fedabf6324c03e267fac568d02ef381cd",
+    "dossierDigest": "8df0ea91024d4fcb23c82f2d2f1de182769e28286b02a88d069b5c00d2ab6c0d",
     "typedContentDossierDigest": "381b7b7af87d349151ab51d77de2402d93629029efa5ff964e45d5e00cddf454",
-    "routeEvidenceDigest": "b670c2db895292ed812e8ad926e0a4f3a7ab3ae49ad981fc56de4221d8743f7a",
+    "routeEvidenceDigest": "d15a70e509d862f9584c49eb9b2292f7ef48704c546b3d2c802ece41c2bc9bda",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "40b74eab864040118f29f9c0e51e8c35cc8d34ed5ca8eb7ce913aad7ae911429",
         "highRiskMessageCount": 1810,
         "highRiskMessageDigest": "3bc3c5d82968a876ab3abcde5f1033d3655c38ee04fbd980f0b77ee89246dcc8",
-        "dossierDigest": "4a9e47f40502c38401f82e084dd7229fedabf6324c03e267fac568d02ef381cd",
+        "dossierDigest": "8df0ea91024d4fcb23c82f2d2f1de182769e28286b02a88d069b5c00d2ab6c0d",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "33224bd0ed144c2b5a3c9ee2acbb66c9ae0e58c45882cc1314976b91f9a191f1"
+  "validationDigest": "13f7d9abf262a91a58e1532928eaed3cabbfc287126dd0bf4bd79589051524dd"
 }
