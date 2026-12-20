@@ -54,7 +54,7 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 76a689cdf05330d71f2f2e9165e7aef3edbede36
+lastReviewedCommit: f4e5eb24862d0823831ffdaef61f0d1a22479067
 lastReviewedNote: 'Platform #1637. Reviewed the TianGong welcome entry against the existing SPA, branding and delivery rules.'
 related:
   - .docpact/config.yaml

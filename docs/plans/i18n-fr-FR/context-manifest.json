@@ -5,12 +5,12 @@
     "repository": "tiangong-lca/platform",
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "sourceManifestPath": "docs/plans/i18n-de-DE/manifest.json",
-    "sourceManifestDigest": "bbac1b973b6cde7aec42398c3c5e11a54e606ff5cbfac76dd8b4e33fb72a4503",
-    "auditedInputDigest": "7596778b06fdb8931fa7e59e0fa1e31d79a4a97a900e8ca951bc76879426c9f9"
+    "sourceManifestDigest": "3cc2d98e244ea2ba070857ad6962e73e145e1db5f7dcf82a96ac0073cb7f85be",
+    "auditedInputDigest": "a47410b71b86e0b60262bb700e5511ba17394e108ad14d959f3e8bd4107d84b2"
   },
   "inventory": {
-    "sourceMessageCount": 3814,
-    "localeMessageCount": 3814,
+    "sourceMessageCount": 3819,
+    "localeMessageCount": 3819,
     "leafModuleCount": 31,
     "dynamicFamilyCount": 27,
     "dynamicCallsiteCount": 59,
@@ -44,23 +44,23 @@
       "preserved tokens and layout/RTL/dark risks",
       "candidate/rationale/risk/validation"
     ],
-    "messageCount": 3814,
-    "completeCount": 3814,
+    "messageCount": 3819,
+    "completeCount": 3819,
     "blockedCount": 0,
-    "dossierDigest": "c0a0aab39fde6077b6217ba20f0c4d942bf8e25dfee6127f8d445ecdd8ce2537",
-    "catalogDigest": "257a01970c45c4d679857df6ca559962bdefcb7840a780919dc44b7a060498a3",
+    "dossierDigest": "542fa44676f5db440c4079d572100438bfcb10ca64d46520d9f27dc47d4188e0",
+    "catalogDigest": "26108e4ac0120f27ca6530870cc2356d0016aaec02fa6cf2267d13c5c4dc5aa2",
     "moduleCount": 32,
     "moduleDigest": "3b4f2df2201d552cc6e09b75bcebf64a30ac3511d401d79c50d4eb6e806195d3",
     "roleCounts": {
       "error-or-validation": 440,
       "explanatory-copy": 132,
       "field-guidance": 70,
-      "label-or-body-copy": 985,
+      "label-or-body-copy": 989,
       "navigation-or-tab": 265,
       "reserved-catalog-copy": 928,
       "status-or-empty-state": 140,
       "success-notification": 202,
-      "title-or-heading": 266,
+      "title-or-heading": 267,
       "user-action": 386
     },
     "stateCounts": {
@@ -69,9 +69,9 @@
       "interactive-ready": 628,
       "retained-not-currently-reachable": 1188,
       "successful-completion": 202,
-      "visible": 1287
+      "visible": 1292
     },
-    "riskCounts": { "high": 1809, "low": 1626, "medium": 379 },
+    "riskCounts": { "high": 1809, "low": 1631, "medium": 379 },
     "highRiskMessageCount": 1809,
     "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6"
   },
@@ -94,7 +94,7 @@
   },
   "usageIndex": {
     "source": "docs/plans/i18n-de-DE/manifest.json messages[*].references/moduleOwnership/dynamicFamilies",
-    "literalReferenceCount": 2532,
+    "literalReferenceCount": 2537,
     "dynamicCallsiteCount": 59,
     "glossaryRuleScope": "full target catalog at the automated quality gate",
     "onDemandCommand": "pnpm i18n:context:dossier --locale fr-FR --message <MESSAGE_ID>"
@@ -144,19 +144,19 @@
         "focusedVariantCount": 0
       },
       "sourceFileCount": 38,
-      "sourceEvidenceDigest": "e4a011c3d0201516e48a4d51ddb06ea7f18abeac8bfd7f7bf160d9d5da43deda",
+      "sourceEvidenceDigest": "3f147fe878e7900008c46ff3656a101e8d731695ede0c795fcebe427d5453bcd",
       "rowEvidence": [
         {
           "executableAssertionId": "rv.root.redirect-to-welcome",
           "route": "/",
           "viewState": "redirect-to-welcome",
           "requiredEvidenceScope": "internal-localization",
-          "sourceDigest": "7b46f985c1167bd7c59bf063c21fac485961314d6512f5589a7a583bcef81d73",
+          "sourceDigest": "98cc595ed7af887ff319447bd2c3f318a26289b62bff02750f72fb5a6880e4e3",
           "focusedTestDigest": "66b07a9c5bafe56b178cf8c704127c7d67c3b99636dc9214e1bf8c945682e097",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "d4754f0ac91aaabda0250ca6a0977f131654b0900d1b14b36a4c840aa42f6825",
-          "derivedMessageCount": 61,
-          "derivedMessageDigest": "77e4573c23b1b79c563f3e924e4983d568f29727ce204b4cea14eefd674677bd",
+          "derivedMessageCount": 66,
+          "derivedMessageDigest": "2e0989b6030fe69a3ed5ef224d5921d4f4515ae20758cacdc457ed9cdd4bd8c3",
           "stateSignals": ["dark", "empty", "error", "loading", "modal", "retry", "unavailable"],
           "queryParameters": [],
           "navigationTargets": [
@@ -182,12 +182,12 @@
           "route": "/welcome",
           "viewState": "overview",
           "requiredEvidenceScope": "internal-localization",
-          "sourceDigest": "ffa6f18128a500ee702132b396db88af31dfad40aa2baf5be4b0f3e7ebe86317",
+          "sourceDigest": "fa4c41da28625f0b4859eadf1da610268798bb85e87bc143e4a9d76600f9b6f6",
           "focusedTestDigest": "fe075243226ede2d3266f067020d7e227ac75f3094e428c9a911212366c42a31",
           "plannedBrowserAssertionCount": 2,
           "plannedBrowserAssertionDigest": "811949b6e0dccca1b6aa510e63afebb8839888cf24907b1dc2bae6a1755bf3d3",
-          "derivedMessageCount": 62,
-          "derivedMessageDigest": "b91239effde77978e9b3ba4705c249d3ba4abee39e50c967d7915de20220dea5",
+          "derivedMessageCount": 67,
+          "derivedMessageDigest": "ed4944aa63d4be3829cedf6983f53f0d6e3dc81820288e07de129f1d673f44bf",
           "stateSignals": ["dark", "empty", "error", "loading", "modal", "retry", "unavailable"],
           "queryParameters": [],
           "navigationTargets": [
@@ -210,12 +210,12 @@
           "route": "/welcome?view=carbon-footprint",
           "viewState": "carbon-footprint-guide",
           "requiredEvidenceScope": "internal-localization",
-          "sourceDigest": "ffa6f18128a500ee702132b396db88af31dfad40aa2baf5be4b0f3e7ebe86317",
+          "sourceDigest": "fa4c41da28625f0b4859eadf1da610268798bb85e87bc143e4a9d76600f9b6f6",
           "focusedTestDigest": "fe075243226ede2d3266f067020d7e227ac75f3094e428c9a911212366c42a31",
           "plannedBrowserAssertionCount": 3,
           "plannedBrowserAssertionDigest": "7dce46b0e253c9000c52c96a89b772057bc78fbf5d13a1db1094e52d13b71be3",
-          "derivedMessageCount": 94,
-          "derivedMessageDigest": "7a641ebe3e793edd804b9e59e843dc347371a60130939ba589225377aaa020c1",
+          "derivedMessageCount": 99,
+          "derivedMessageDigest": "ccc18dd2075a9ea3e9e6d07dbb05a80988c00d52f7355ff96a5a2f8cc5eb1e31",
           "stateSignals": ["dark", "empty", "error", "loading", "modal", "retry", "unavailable"],
           "queryParameters": [],
           "navigationTargets": [
@@ -1328,7 +1328,7 @@
           "unownedVisibleLiteralCount": 0
         }
       ],
-      "rowEvidenceDigest": "694fcc73e520a6a1ed876937bf95175462b7f1ca83dbd9de054455adce229508",
+      "rowEvidenceDigest": "e2fa1d3ae73969370053d4f9c031dc1793c8a640e18e7afe1cf2a7fd4567cc3c",
       "blockedDerivedStateCount": 0,
       "unownedVisibleLiteralCount": 0
     }
@@ -1352,5 +1352,5 @@
     "docs/plans/i18n-fr-FR/style-guide.md": "3b651e352a50676ed7f6609dcad88145dbd6a9ad81177ad261526b59d7bf4db4"
   },
   "blockedContext": [],
-  "contextDigest": "9c9225df03fd051392655e959eaf160a8aad90f22eb70c771c7946c100373610"
+  "contextDigest": "c30b485ade8c2daf941f53864b00db64fa789b0642c36efa5313ca554133c7fa"
 }

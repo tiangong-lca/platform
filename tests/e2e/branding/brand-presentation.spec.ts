@@ -95,7 +95,7 @@ test('brand workspace preserves navigation and shared dataset surfaces', async (
   }
 });
 
-test('welcome keeps primary tasks and a single ecosystem entry visible in every locale', async ({
+test('welcome shows primary tasks, the ecosystem link and four figures in every TianGong locale', async ({
   page,
 }) => {
   await signInViaUi(page);
@@ -118,7 +118,17 @@ test('welcome keeps primary tasks and a single ecosystem entry visible in every 
       });
       await expect(ecosystem).toBeInViewport({ ratio: 1 });
       await expect(ecosystem.locator('[aria-live="polite"]')).toHaveText(/\d/);
-      await expect(page.locator('main details')).toHaveCount(0);
+      const overview = page.getByRole('region', {
+        name: getLocaleMessage(locale, 'pages.welcome.overview.metrics.title'),
+        exact: true,
+      });
+      const numbers = new Intl.NumberFormat(locale);
+      const figures = overview.locator('dd');
+      await expect(figures).toHaveText(
+        [16694, 834, 5619, 311].map((value) => numbers.format(value)),
+      );
+      await expect(figures.last()).toBeVisible();
+      await expect(overview.locator('details')).toHaveCount(0);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

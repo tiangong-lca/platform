@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 76a689cdf05330d71f2f2e9165e7aef3edbede36
-lastReviewedNote: 'Platform #1637. Documented the single ecosystem entry with its ranked team count and removed the undated statistics.'
+lastReviewedCommit: f4e5eb24862d0823831ffdaef61f0d1a22479067
+lastReviewedNote: 'Platform #1637. Documented the historical overview and the separate live team directory entry.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -88,7 +88,7 @@ The shared SPA uses an 18 px workflow title, 16 px section heading and 14 px fie
 
 On phones the logo retains the full application name as its accessible label. The catalog omits the row index and shows the version and available location below the name. The name opens the exact revision, and the row menu retains the same edit restrictions as the desktop toolbar. Optional columns collapse as the container shrinks without changing stored preferences. Elementary Flow names include classification context and the full identifier where the same name, version and category collide. The Flow picker offers the same context to assistive technology.
 
-The TianGong welcome page links to open processes and new models. The TianGong Data Ecosystem button opens the team directory and displays the localized ranked team count from `qry_team_list.total_count`. A failed request or inconsistent count leaves the directory accessible with a count-unavailable message. ATLAS offers workspace navigation, open processes, new models and one guide entry.
+The TianGong welcome page links to open processes and new models. The TianGong Data Ecosystem button opens the team directory and displays the localized ranked team count from `qry_team_list.total_count`. A failed request or inconsistent count leaves the directory accessible with a count-unavailable message. The separate Data overview shows the four fixed figures carried forward from the original welcome page. Their reporting date is unknown. ATLAS offers workspace navigation, open processes, new models and one guide entry.
 
 Process comparison tracks the query total separately from selected ID and version pairs. Search, language, classification and page changes retain the selection until the user clears it or changes data scope. A partial publication identifies missing versions and lets the user remove just those entries. Results pair the name and version with a short ID for collisions, expanding a colliding suffix to the full ID. Ranking and the original signed values are shared by the desktop chart, narrow layout and result table.
 

@@ -46,7 +46,7 @@ checkPaths:
   - pnpm-workspace.yaml
   - Dockerfile.app
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 76a689cdf05330d71f2f2e9165e7aef3edbede36
+lastReviewedCommit: f4e5eb24862d0823831ffdaef61f0d1a22479067
 lastReviewedNote: 'Platform #1637. The welcome tests cover the user workflow under the existing test strategy.'
 ---
 

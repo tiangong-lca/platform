@@ -46,7 +46,7 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 76a689cdf05330d71f2f2e9165e7aef3edbede36
+lastReviewedCommit: f4e5eb24862d0823831ffdaef61f0d1a22479067
 lastReviewedNote: 'Platform #1637. Reviewed localized team counts and dialog navigation using existing accessible queries.'
 ---
 

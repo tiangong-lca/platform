@@ -66,6 +66,67 @@ const GUIDE_SCHEMA_KEYS = [
   'model',
 ] as const;
 
+// Figures carried forward from the original TianGong welcome page (49cf56e31).
+// The source does not provide an as-of date. Keep these separate from live team totals.
+function PlatformOverview() {
+  const intl = useIntl();
+  const numbers = new Intl.NumberFormat(intl.locale);
+  const metrics = [
+    {
+      label: intl.formatMessage({
+        id: 'pages.welcome.overview.metrics.unitProcessesAndInventories',
+        defaultMessage: 'Unit Processes & Inventories',
+      }),
+      value: 16694,
+    },
+    {
+      label: intl.formatMessage({
+        id: 'pages.welcome.overview.metrics.domainsAndSectors',
+        defaultMessage: 'Domains / Sectors',
+      }),
+      value: 834,
+    },
+    {
+      label: intl.formatMessage({
+        id: 'pages.welcome.overview.metrics.products',
+        defaultMessage: 'Products',
+      }),
+      value: 5619,
+    },
+    {
+      label: intl.formatMessage({
+        id: 'pages.welcome.overview.metrics.globalContributors',
+        defaultMessage: 'Global Contributors',
+      }),
+      value: 311,
+    },
+  ];
+
+  return (
+    <section
+      aria-labelledby='welcome-overview-title'
+      className='min-w-0 border-t pt-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0'
+    >
+      <h2 id='welcome-overview-title' className='text-base font-semibold'>
+        <FormattedMessage
+          id='pages.welcome.overview.metrics.title'
+          defaultMessage='Data overview'
+        />
+      </h2>
+      <dl className='mt-4 grid grid-cols-2 gap-x-5 gap-y-5 sm:grid-cols-4 lg:grid-cols-2'>
+        {metrics.map(({ label, value }) => (
+          <div key={label} className='flex min-w-0 flex-col gap-1'>
+            <dt className='text-muted-foreground text-sm leading-snug'>{label}</dt>
+            <dd className='text-link order-first text-2xl font-semibold leading-tight tabular-nums lg:text-3xl'>
+              {numbers.format(value)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export function WelcomePage() {
   const intl = useIntl();
   const { locale } = useAppLocale();
@@ -687,79 +748,82 @@ export function WelcomePage() {
     <>
       <div className='mx-auto flex max-w-6xl flex-col gap-8'>
         <title>{appTitle}</title>
-        <section className='border-border border-b pb-6 pt-3 sm:pt-6'>
-          <Badge variant='outline' className='mb-3'>
-            TIDAS / ILCD
-          </Badge>
-          <h1 className='font-heading text-2xl font-semibold sm:text-4xl'>{appTitle}</h1>
-          <p className='text-muted-foreground mt-3 max-w-3xl text-base leading-relaxed'>
-            {resolveBrandMessage(
-              locale,
-              'pages.welcome.overview.intro',
-              intl.formatMessage({
-                id: 'pages.welcome.overview.intro',
-                defaultMessage:
-                  'Find processes, build models and compare the environmental impacts of products. TianGong LCA Data Platform uses the TianGong LCA Data System (TIDAS).',
-              }),
-            )}
-          </p>
-          <div className='mt-5 flex flex-wrap gap-3'>
-            <Button asChild>
-              <Link to='/tgdata/processes'>
-                <Database />
-                <FormattedMessage
-                  id='pages.welcome.carbonFootprintGuide.actions.browsePublicData'
-                  defaultMessage='Browse Open Data'
-                />
-              </Link>
-            </Button>
-            <Button variant='outline' asChild>
-              <Link to='/mydata/models/new'>
-                <Blocks />
-                <FormattedMessage
-                  id='pages.lifeCycleModel.drawer.title.create'
-                  defaultMessage='Create Model'
-                />
-              </Link>
-            </Button>
-          </div>
-          <div className='mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 [&_button]:h-auto [&_button]:min-h-8 [&_button]:py-1 [&_button]:text-link'>
-            <Button variant='link' className='px-0' onClick={openGuide}>
-              {guideEntryLabel}
-            </Button>
-            <Button variant='link' className='px-0' onClick={() => setTidasModalOpen(true)}>
-              {tidasTitle}
-            </Button>
-            <Button
-              variant='link'
-              className='max-w-full flex-wrap justify-start gap-x-1 gap-y-0 px-0 whitespace-normal'
-              aria-label={dataEcosystemLabel}
-              aria-describedby={teamCountId}
-              onClick={() => setDataModalOpen(true)}
-            >
-              <span>{dataEcosystemLabel}</span>
-              <span id={teamCountId} aria-live='polite' className='tabular-nums'>
-                {teamsCount === undefined ? (
-                  '…'
-                ) : teamsCount === null ? (
+        <div className='grid items-center gap-6 border-b pb-6 pt-3 sm:pt-6 lg:grid-cols-[1.35fr_1fr] lg:gap-12'>
+          <section className='min-w-0'>
+            <Badge variant='outline' className='mb-3'>
+              TIDAS / ILCD
+            </Badge>
+            <h1 className='font-heading text-2xl font-semibold sm:text-4xl'>{appTitle}</h1>
+            <p className='text-muted-foreground mt-3 max-w-3xl text-base leading-relaxed'>
+              {resolveBrandMessage(
+                locale,
+                'pages.welcome.overview.intro',
+                intl.formatMessage({
+                  id: 'pages.welcome.overview.intro',
+                  defaultMessage:
+                    'Find processes, build models and compare the environmental impacts of products. TianGong LCA Data Platform uses the TianGong LCA Data System (TIDAS).',
+                }),
+              )}
+            </p>
+            <div className='mt-5 flex flex-wrap gap-3'>
+              <Button asChild>
+                <Link to='/tgdata/processes'>
+                  <Database />
                   <FormattedMessage
-                    id='pages.welcome.overview.metrics.unavailable'
-                    defaultMessage='(Team count unavailable)'
+                    id='pages.welcome.carbonFootprintGuide.actions.browsePublicData'
+                    defaultMessage='Browse Open Data'
                   />
-                ) : (
+                </Link>
+              </Button>
+              <Button variant='outline' asChild>
+                <Link to='/mydata/models/new'>
+                  <Blocks />
                   <FormattedMessage
-                    id='pages.welcome.overview.metrics.teamCount'
-                    defaultMessage='({count, plural, one {# team} other {# teams}})'
-                    values={{ count: teamsCount }}
+                    id='pages.lifeCycleModel.drawer.title.create'
+                    defaultMessage='Create Model'
                   />
-                )}
-              </span>
-            </Button>
-            <Link className='text-link text-sm font-medium hover:underline' to='/tgdata/models'>
-              <FormattedMessage id='menu.tgdata.models' defaultMessage='Models' />
-            </Link>
-          </div>
-        </section>
+                </Link>
+              </Button>
+            </div>
+            <div className='mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 [&_button]:h-auto [&_button]:min-h-8 [&_button]:py-1 [&_button]:text-link'>
+              <Button variant='link' className='px-0' onClick={openGuide}>
+                {guideEntryLabel}
+              </Button>
+              <Button variant='link' className='px-0' onClick={() => setTidasModalOpen(true)}>
+                {tidasTitle}
+              </Button>
+              <Button
+                variant='link'
+                className='max-w-full flex-wrap justify-start gap-x-1 gap-y-0 px-0 whitespace-normal'
+                aria-label={dataEcosystemLabel}
+                aria-describedby={teamCountId}
+                onClick={() => setDataModalOpen(true)}
+              >
+                <span>{dataEcosystemLabel}</span>
+                <span id={teamCountId} aria-live='polite' className='tabular-nums'>
+                  {teamsCount === undefined ? (
+                    '…'
+                  ) : teamsCount === null ? (
+                    <FormattedMessage
+                      id='pages.welcome.overview.metrics.unavailable'
+                      defaultMessage='(Team count unavailable)'
+                    />
+                  ) : (
+                    <FormattedMessage
+                      id='pages.welcome.overview.metrics.teamCount'
+                      defaultMessage='({count, plural, one {# team} other {# teams}})'
+                      values={{ count: teamsCount }}
+                    />
+                  )}
+                </span>
+              </Button>
+              <Link className='text-link text-sm font-medium hover:underline' to='/tgdata/models'>
+                <FormattedMessage id='menu.tgdata.models' defaultMessage='Models' />
+              </Link>
+            </div>
+          </section>
+          <PlatformOverview />
+        </div>
 
         <section className='grid gap-4 sm:grid-cols-2'>
           <Card>

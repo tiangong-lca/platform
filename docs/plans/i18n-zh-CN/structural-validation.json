@@ -3,8 +3,8 @@
   "locale": "zh-CN",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "7596778b06fdb8931fa7e59e0fa1e31d79a4a97a900e8ca951bc76879426c9f9",
-    "validatedMessageCount": 3814,
+    "auditedInputDigest": "a47410b71b86e0b60262bb700e5511ba17394e108ad14d959f3e8bd4107d84b2",
+    "validatedMessageCount": 3819,
     "validatedModules": [
       "$entry",
       "component",
@@ -41,10 +41,10 @@
     ],
     "highRiskMessageCount": 1809,
     "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
-    "catalogDigest": "ec22263d838a0d7c57502013341230fd671a6cf1e47a0e699519a607fbc0e665",
-    "dossierDigest": "deb7d488e6a94e69b478e243fbf2f174324ff9bfc1659552ff30b2c94e7d90d4",
+    "catalogDigest": "4dd49c9615fecae097a697f112d53af036d601fd7691717b375013bd6f95ff12",
+    "dossierDigest": "c07b887dc646e3857012e6fe9c6ce89d3b1edb70941b97c3a4af9766721d34a1",
     "typedContentDossierDigest": "cea189a77b03f66042197c8383d684813c09e3a0356684d325e62eaf73af4c99",
-    "routeEvidenceDigest": "694fcc73e520a6a1ed876937bf95175462b7f1ca83dbd9de054455adce229508",
+    "routeEvidenceDigest": "e2fa1d3ae73969370053d4f9c031dc1793c8a640e18e7afe1cf2a7fd4567cc3c",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -94,11 +94,11 @@
       ],
       "executionEvidence": {
         "executor": "scripts/i18n/locale-delivery.mjs#executeStructuralValidationLane",
-        "messageCount": 3814,
-        "messageDigest": "5e0fe772cadb9b97cabcd653a353aa21232aedfd7b57c203f6737dbf88d0b1e0",
+        "messageCount": 3819,
+        "messageDigest": "0f7e0e67957afe44801be5e55058df03687365fcbbdf1cefb98846ad058f620c",
         "highRiskMessageCount": 1809,
         "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
-        "dossierDigest": "deb7d488e6a94e69b478e243fbf2f174324ff9bfc1659552ff30b2c94e7d90d4",
+        "dossierDigest": "c07b887dc646e3857012e6fe9c6ce89d3b1edb70941b97c3a4af9766721d34a1",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "6aa7dbdb46a92db2718e325496362cdb7075b756e004c2e0403cd0666b7138e7"
+  "validationDigest": "7f58200bfdbf35aed5c77e12075bb16dc8e22d8c573b882c434fc64e3ef07da4"
 }

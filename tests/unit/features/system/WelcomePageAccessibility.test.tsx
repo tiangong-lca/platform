@@ -66,7 +66,6 @@ it.each([
     await waitFor(() => expect(ecosystem).toHaveAccessibleDescription(expected));
     expect(within(ecosystem).getByText(expected)).toBeVisible();
     expect(screen.queryByRole('button', { name: /Data Teams/i })).not.toBeInTheDocument();
-    expect(screen.queryByText('16,694')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Browse Open Data' })).toHaveAttribute(
       'href',
       '/tgdata/processes',
@@ -77,3 +76,30 @@ it.each([
     );
   },
 );
+
+it('keeps the four overview figures visible while the separate team count is unavailable', async () => {
+  mocks.getTeams.mockResolvedValueOnce({ success: false, data: [] });
+  render(
+    <MemoryRouter>
+      <ThemeProvider initialDarkMode={false}>
+        <AppIntlProvider initialLocale='zh-CN'>
+          <WelcomePage />
+        </AppIntlProvider>
+      </ThemeProvider>
+    </MemoryRouter>,
+  );
+  const overview = screen.getByRole('region', { name: '数据概览' });
+  expect(await screen.findByText('（团队数暂不可用）')).toBeVisible();
+  expect(within(overview).getAllByRole('definition')).toHaveLength(4);
+  for (const [label, value] of [
+    ['单元过程与清单', '16,694'],
+    ['行业 / 部门', '834'],
+    ['产品', '5,619'],
+    ['全球贡献者', '311'],
+  ]) {
+    const term = within(overview).getByText(label);
+    expect(term).toBeVisible();
+    expect(term.nextElementSibling).toHaveTextContent(value);
+    expect(term.nextElementSibling).toBeVisible();
+  }
+});

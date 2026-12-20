@@ -3,12 +3,12 @@
   "locale": "zh-CN",
   "source": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "sourceManifestDigest": "bbac1b973b6cde7aec42398c3c5e11a54e606ff5cbfac76dd8b4e33fb72a4503",
-    "contextDigest": "728f271b013db0ed1f03a4abd065d8c3d8c30aa7954f477bf63283700fdfce23"
+    "sourceManifestDigest": "3cc2d98e244ea2ba070857ad6962e73e145e1db5f7dcf82a96ac0073cb7f85be",
+    "contextDigest": "bbb7b09b48cea01fe6a6e8af15d9356b83afbe4922cd95ebcc6393dbdec202c6"
   },
   "catalog": {
-    "messageCount": 3814,
-    "catalogDigest": "ec22263d838a0d7c57502013341230fd671a6cf1e47a0e699519a607fbc0e665",
+    "messageCount": 3819,
+    "catalogDigest": "4dd49c9615fecae097a697f112d53af036d601fd7691717b375013bd6f95ff12",
     "emptyTranslationCount": 0,
     "acceptedSourceEmptyCount": 1,
     "acceptedSourceEmptyDigest": "182ce2fe247d78a1af1027643331be2239d4e4815d2a32f5795a8f6954367560",
@@ -21,7 +21,7 @@
     "acceptedDeclaredSourceEqualityDigest": "e508cd17dec18446babc3854ef61f1bd9e377223738b40efdbbeb782cc2f85ca",
     "forbiddenGlossaryMatchCount": 0,
     "forbiddenGlossaryMatchDigest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-    "suspiciousSourceEqualityRatio": 0.00026219192448872575,
+    "suspiciousSourceEqualityRatio": 0.0002618486514794449,
     "maxSuspiciousSourceEqualityRatio": 0.02
   },
   "automatedChecks": {
@@ -42,10 +42,10 @@
   },
   "structuralValidation": {
     "path": "docs/plans/i18n-zh-CN/structural-validation.json",
-    "digest": "5b3ee4601861efc587c570108ff89a7d63a6d9bed6c9d2d061a38eb968217794",
-    "validationDigest": "6aa7dbdb46a92db2718e325496362cdb7075b756e004c2e0403cd0666b7138e7",
+    "digest": "d50999e2d2fd0e0fd6f21ecd594420d66671e281ae03fa3f6a98a6579510d471",
+    "validationDigest": "7f58200bfdbf35aed5c77e12075bb16dc8e22d8c573b882c434fc64e3ef07da4",
     "laneCount": 1,
-    "validatedMessageCount": 3814,
+    "validatedMessageCount": 3819,
     "validatedModuleCount": 32,
     "highRiskMessageCount": 1809,
     "highRiskMessageDigest": "7351267ff7f82d95753c0b4989ed219123fc4813b939de21b70576360876acc6",
@@ -53,5 +53,5 @@
     "blockedItems": 0,
     "semanticReviewPerformed": false
   },
-  "qualityDigest": "a3fa77ece2b55c8d44bba5c6d4200f5e7033194ba4521ac2a7215e62f9c9e5dd"
+  "qualityDigest": "dd6a9a3b99c610b9bfba5f1944bb884bc2e8adad825b44d58a979e638e5cf9ee"
 }
