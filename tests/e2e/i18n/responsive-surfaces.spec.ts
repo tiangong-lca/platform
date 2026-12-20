@@ -667,7 +667,7 @@ async function installLifeCycleModelFixture(page: Page): Promise<() => number> {
   return () => detailRequests;
 }
 
-test('process table keeps registry-derived long labels accessible through its internal scroller', async ({
+test('process table keeps registry-derived long labels and actions accessible at each width', async ({
   browserName,
   page,
 }, testInfo) => {
@@ -718,36 +718,32 @@ test('process table keeps registry-derived long labels accessible through its in
               );
               await page.mouse.move(0, 0);
             }
-            const clippingPolicy = await longCell.evaluate((element) => {
-              const style = getComputedStyle(element);
-              return { overflow: style.overflow, textOverflow: style.textOverflow };
-            });
-            expect(clippingPolicy).toEqual({ overflow: 'hidden', textOverflow: 'ellipsis' });
-
-            const scroller = tableRoot
-              .locator('[data-slot="table-container"]')
-              .filter({ visible: true });
-            await expect(scroller).toHaveCount(1);
+            await expect(longCell).toHaveCSS('overflow', 'hidden');
+            if (viewport.id === 'desktop') {
+              await expect(longCell).toHaveCSS('text-overflow', 'ellipsis');
+            }
             if (viewport.id === 'narrow') {
+              await expect(longCell).toHaveCSS('-webkit-line-clamp', '2');
+              const nameButton = tableRoot
+                .locator('tbody tr button')
+                .filter({ hasText: expectedLongText });
+              await expect(nameButton).toBeInViewport({ ratio: 1 });
+              await expect(nameButton).toHaveAccessibleName(
+                new RegExp(DATASET_VERSION.replaceAll('.', '\\.')),
+              );
+              expect(await nameButton.getAttribute('aria-label')).toContain(expectedLongText);
+              await nameButton.focus();
+              await expect(nameButton).toBeFocused();
+              const scroller = tableRoot.locator('[data-slot="table-container"]');
               await expect
-                .poll(() =>
-                  scroller.evaluate(
-                    (element) =>
-                      element.scrollWidth > element.clientWidth && element.clientWidth > 0,
-                  ),
-                )
-                .toBe(true);
-              await scroller.evaluate((element) => {
-                element.scrollLeft = element.scrollWidth;
-              });
-              await expect
-                .poll(() => scroller.evaluate((element) => element.scrollLeft))
-                .toBeGreaterThan(0);
+                .poll(() => scroller.evaluate((el) => el.scrollWidth - el.clientWidth))
+                .toBeLessThanOrEqual(1);
 
               const mobileMoreActions = tableRoot
                 .locator('tbody button[aria-haspopup="menu"]')
                 .filter({ visible: true });
               await expect.poll(() => mobileMoreActions.count()).toBeGreaterThan(0);
+              await expect(mobileMoreActions.first()).toBeInViewport({ ratio: 1 });
               if (locale === RESPONSIVE_SURFACE_LOCALES[0] && !theme.dark) {
                 await mobileMoreActions.first().hover();
                 await mobileMoreActions.first().click();

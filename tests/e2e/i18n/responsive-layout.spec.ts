@@ -267,30 +267,22 @@ test('Every registry locale keeps the team layout operable across responsive the
   }
   assertResponsiveSurfaceClosure('/team', observedSurfaces);
 
-  await test.step('narrow process table exposes an internal horizontal scroll affordance', async () => {
+  await test.step('narrow process table keeps name and actions within the viewport', async () => {
     await page.setViewportSize({ height: 844, width: 390 });
     await page.goto('/#/mydata/processes', { waitUntil: 'domcontentloaded' });
     const tableRoot = page.locator('.responsive-data-list-table').filter({ visible: true }).first();
     const table = tableRoot.getByRole('table').filter({ visible: true }).first();
     await expect(table).toBeVisible();
-    const horizontalScroller = tableRoot
-      .locator('[data-slot="table-container"]')
-      .filter({ visible: true });
-    await expect(horizontalScroller).toHaveCount(1);
+    await expect(table.getByRole('columnheader')).toHaveCount(2);
+    await expectElementInsideViewport(table.getByRole('columnheader').first(), 390, 844);
+    await expectElementInsideViewport(table.getByRole('columnheader').last(), 390, 844);
     await expect
       .poll(() =>
-        horizontalScroller.evaluate(
-          (element) => element.scrollWidth > element.clientWidth && element.clientWidth > 0,
-        ),
+        tableRoot
+          .locator('[data-slot="table-container"]')
+          .evaluate((el) => el.scrollWidth - el.clientWidth),
       )
-      .toBe(true);
-
-    await horizontalScroller.evaluate((element) => {
-      element.scrollLeft = element.scrollWidth;
-    });
-    await expect
-      .poll(() => horizontalScroller.evaluate((element) => element.scrollLeft))
-      .toBeGreaterThan(0);
+      .toBeLessThanOrEqual(1);
   });
 
   await test.step('mobile navigation actions stay aligned and work with pointer and keyboard', async () => {

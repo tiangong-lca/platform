@@ -23,7 +23,7 @@ export const RESPONSIVE_SURFACE_MATRIX = [
   },
   {
     assertionRoute: '/mydata/processes',
-    containerContract: 'operable-internal-horizontal-scroller',
+    containerContract: 'contained-name-version-and-actions',
     driver: 'responsive-surfaces.spec.ts',
     id: 'process-data-table',
   },
