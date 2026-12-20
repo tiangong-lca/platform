@@ -43,9 +43,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
-lastReviewedNote: 'Platform #1637. Retested the timed-out unit group scenario and the following pointer interaction in isolated and shuffled runs.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: 76a689cdf05330d71f2f2e9165e7aef3edbede36
+lastReviewedNote: 'Platform #1637. The welcome page regression cases fit the current test suite and require no new queue item.'
 ---
 
 # Testing Execution State

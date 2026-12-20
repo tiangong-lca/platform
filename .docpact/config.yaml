@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-20"
-lastReviewedCommit: "b5fa3ff7571531e1991b98402f832cb349e23816"
-lastReviewedNote: "Platform #1637. Checked coverage for branding, Vite, the SPA shell and domain test changes. Routing is unchanged."
+lastReviewedCommit: "76a689cdf05330d71f2f2e9165e7aef3edbede36"
+lastReviewedNote: "Platform #1637. The existing runtime, locale and test rules cover the welcome page changes."
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

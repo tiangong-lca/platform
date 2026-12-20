@@ -42,9 +42,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
-lastReviewedNote: 'Platform #1637. Reviewed slow-runner timeout propagation and the independent search-menu check. No global test setup changes.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: 76a689cdf05330d71f2f2e9165e7aef3edbede36
+lastReviewedNote: 'Platform #1637. Reviewed focused validation and locale regeneration for the welcome page. Recovery steps are unchanged.'
 ---
 
 # Testing Troubleshooting

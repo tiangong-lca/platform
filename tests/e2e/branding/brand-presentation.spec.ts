@@ -95,7 +95,9 @@ test('brand workspace preserves navigation and shared dataset surfaces', async (
   }
 });
 
-test('welcome exposes tasks before reference statistics in every locale', async ({ page }) => {
+test('welcome keeps primary tasks and a single ecosystem entry visible in every locale', async ({
+  page,
+}) => {
   await signInViaUi(page);
   await page.setViewportSize({ width: 375, height: 812 });
   for (const locale of APP_LOCALES) {
@@ -110,17 +112,13 @@ test('welcome exposes tasks before reference statistics in every locale', async 
       for (const path of ['/tgdata/processes', '/mydata/models/new']) {
         await expect(page.locator('main a[href="#' + path + '"]')).toBeInViewport({ ratio: 1 });
       }
-      const disclosure = page
-        .locator('main summary')
-        .filter({ hasText: getLocaleMessage(locale, 'pages.welcome.overview.metrics.reference') });
-      const metric = page.getByText(
-        getLocaleMessage(locale, 'pages.welcome.overview.metrics.unitProcessesAndInventories'),
-        { exact: true },
-      );
-      await expect(metric).toBeHidden();
-      await disclosure.click();
-      await expect(metric).toBeVisible();
-      await disclosure.click();
+      const ecosystem = page.getByRole('button', {
+        name: getLocaleMessage(locale, 'pages.welcome.overview.actions.dataEcosystem'),
+        exact: true,
+      });
+      await expect(ecosystem).toBeInViewport({ ratio: 1 });
+      await expect(ecosystem.locator('[aria-live="polite"]')).toHaveText(/\d/);
+      await expect(page.locator('main details')).toHaveCount(0);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

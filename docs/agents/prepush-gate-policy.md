@@ -45,9 +45,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
-lastReviewedNote: 'Platform #1637. Reviewed the focused CI failure and checked-push coverage contract. No gate, timeout or threshold has changed.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: 76a689cdf05330d71f2f2e9165e7aef3edbede36
+lastReviewedNote: 'Platform #1637. The welcome page changes keep gate triggers and coverage thresholds unchanged.'
 ---
 
 # Pre-Push Gate Policy

@@ -88,7 +88,7 @@
           "hashPath": "/welcome",
           "hashQuery": {}
         },
-        "visibleMessageIds": ["pages.welcome.overview.metrics.reference"]
+        "visibleMessageIds": ["pages.welcome.overview.actions.dataEcosystem"]
       }
     },
     {
@@ -1305,7 +1305,7 @@
       },
       "visible": {
         "kind": "locale-messages",
-        "messageIds": ["pages.welcome.overview.metrics.reference"]
+        "messageIds": ["pages.welcome.overview.actions.dataEcosystem"]
       }
     },
     "rv.welcome.carbon-footprint-guide": {

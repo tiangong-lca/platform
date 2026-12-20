@@ -51,9 +51,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
-lastReviewedNote: 'Platform #1637. Recorded separate checks for preview manifest behavior, normal asset identity and authenticated reachability.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: 76a689cdf05330d71f2f2e9165e7aef3edbede36
+lastReviewedNote: 'Platform #1637. The existing component, locale and mobile checks cover the new team count and dialog entry.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml

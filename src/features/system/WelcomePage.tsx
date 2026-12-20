@@ -9,9 +9,8 @@ import {
   Share2,
   ShieldCheck,
   User,
-  Users,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -83,6 +82,7 @@ export function WelcomePage() {
     return resolveRouteViewState('welcome-view', params.get('view')) === 'carbon-footprint-guide';
   }, [location.search]);
 
+  const teamCountId = useId();
   const [teamsCount, setTeamsCount] = useState<number | null>();
   const [teams, setTeams] = useState<any[] | null>(null);
   const [teamsLoading, setTeamsLoading] = useState(false);
@@ -723,94 +723,42 @@ export function WelcomePage() {
               </Link>
             </Button>
           </div>
-          <div className='mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 [&_button]:h-8 [&_button]:text-link'>
+          <div className='mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 [&_button]:h-auto [&_button]:min-h-8 [&_button]:py-1 [&_button]:text-link'>
             <Button variant='link' className='px-0' onClick={openGuide}>
               {guideEntryLabel}
             </Button>
             <Button variant='link' className='px-0' onClick={() => setTidasModalOpen(true)}>
               {tidasTitle}
             </Button>
-            <Button variant='link' className='px-0' onClick={() => setDataModalOpen(true)}>
-              {dataEcosystemLabel}
+            <Button
+              variant='link'
+              className='max-w-full flex-wrap justify-start gap-x-1 gap-y-0 px-0 whitespace-normal'
+              aria-label={dataEcosystemLabel}
+              aria-describedby={teamCountId}
+              onClick={() => setDataModalOpen(true)}
+            >
+              <span>{dataEcosystemLabel}</span>
+              <span id={teamCountId} aria-live='polite' className='tabular-nums'>
+                {teamsCount === undefined ? (
+                  '…'
+                ) : teamsCount === null ? (
+                  <FormattedMessage
+                    id='pages.welcome.overview.metrics.unavailable'
+                    defaultMessage='(Team count unavailable)'
+                  />
+                ) : (
+                  <FormattedMessage
+                    id='pages.welcome.overview.metrics.teamCount'
+                    defaultMessage='({count, plural, one {# team} other {# teams}})'
+                    values={{ count: teamsCount }}
+                  />
+                )}
+              </span>
             </Button>
             <Link className='text-link text-sm font-medium hover:underline' to='/tgdata/models'>
               <FormattedMessage id='menu.tgdata.models' defaultMessage='Models' />
             </Link>
           </div>
-        </section>
-        <section className='flex flex-wrap items-baseline justify-between gap-3 text-sm'>
-          <button
-            className='inline-flex items-center gap-2 hover:underline'
-            type='button'
-            onClick={() => setDataModalOpen(true)}
-          >
-            <Users className='text-link size-4' />
-            <FormattedMessage
-              id='pages.welcome.overview.metrics.dataTeams'
-              defaultMessage='Data Teams'
-            />
-            <span aria-live='polite' className='font-semibold tabular-nums'>
-              {teamsCount === undefined
-                ? '…'
-                : (teamsCount ?? (
-                    <FormattedMessage
-                      id='pages.welcome.overview.metrics.unavailable'
-                      defaultMessage='Temporarily unavailable'
-                    />
-                  ))}
-            </span>
-          </button>
-          <details className='group text-muted-foreground open:w-full'>
-            <summary className='cursor-pointer hover:text-foreground'>
-              <FormattedMessage
-                id='pages.welcome.overview.metrics.reference'
-                defaultMessage='Reference figures (not live, date unknown)'
-              />
-            </summary>
-            <dl className='mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4'>
-              {[
-                {
-                  key: 'processes',
-                  label: intl.formatMessage({
-                    id: 'pages.welcome.overview.metrics.unitProcessesAndInventories',
-                    defaultMessage: 'Unit Processes & Inventories',
-                  }),
-                  value: '16,694',
-                },
-                {
-                  key: 'domains',
-                  label: intl.formatMessage({
-                    id: 'pages.welcome.overview.metrics.domainsAndSectors',
-                    defaultMessage: 'Domains / Sectors',
-                  }),
-                  value: '834',
-                },
-                {
-                  key: 'products',
-                  label: intl.formatMessage({
-                    id: 'pages.welcome.overview.metrics.products',
-                    defaultMessage: 'Products',
-                  }),
-                  value: '5,619',
-                },
-                {
-                  key: 'contributors',
-                  label: intl.formatMessage({
-                    id: 'pages.welcome.overview.metrics.globalContributors',
-                    defaultMessage: 'Global Contributors',
-                  }),
-                  value: '311',
-                },
-              ].map((metric) => (
-                <div key={metric.key}>
-                  <dt>{metric.label}</dt>
-                  <dd className='text-foreground mt-1 text-lg font-semibold tabular-nums'>
-                    {metric.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </details>
         </section>
 
         <section className='grid gap-4 sm:grid-cols-2'>

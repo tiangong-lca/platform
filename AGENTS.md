@@ -53,9 +53,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'b5fa3ff7571531e1991b98402f832cb349e23816'
-lastReviewedNote: 'Platform #1637. Reviewed the protected preview and test-isolation changes against existing SPA and publishing rules.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: 76a689cdf05330d71f2f2e9165e7aef3edbede36
+lastReviewedNote: 'Platform #1637. Reviewed the TianGong welcome entry against the existing SPA, branding and delivery rules.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

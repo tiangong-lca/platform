@@ -41,13 +41,14 @@ it('announces pending data partners and their empty outcome inside the welcome d
 });
 
 it.each([
-  [{ success: true, total: 137, data: [{ id: 'team' }] }, '137'],
-  [{ success: true, total: 0, data: [] }, '0'],
-  [{ success: false, data: [] }, 'Temporarily unavailable'],
-  [{ success: true, total: null, data: [{}] }, 'Temporarily unavailable'],
-  [new Error('offline'), 'Temporarily unavailable'],
+  [{ success: true, total: 137, data: [{ id: 'team' }] }, '(137 teams)'],
+  [{ success: true, total: 1, data: [{ id: 'team' }] }, '(1 team)'],
+  [{ success: true, total: 0, data: [] }, '(0 teams)'],
+  [{ success: false, data: [] }, '(Team count unavailable)'],
+  [{ success: true, total: null, data: [{}] }, '(Team count unavailable)'],
+  [new Error('offline'), '(Team count unavailable)'],
 ] as const)(
-  'shows an accurate team count or an unavailable state for %o',
+  'shows the team count on the only ecosystem button for %o',
   async (result, expected) => {
     if (result instanceof Error) mocks.getTeams.mockRejectedValueOnce(result);
     else mocks.getTeams.mockResolvedValueOnce(result);
@@ -60,10 +61,12 @@ it.each([
         </ThemeProvider>
       </MemoryRouter>,
     );
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Data Teams/ })).toHaveTextContent(expected),
-    );
-    expect(screen.getByText('16,694').closest('details')).not.toHaveAttribute('open');
+    const ecosystem = screen.getByRole('button', { name: 'TianGong Data Ecosystem' });
+    expect(ecosystem).toHaveAccessibleDescription('…');
+    await waitFor(() => expect(ecosystem).toHaveAccessibleDescription(expected));
+    expect(within(ecosystem).getByText(expected)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Data Teams/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('16,694')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Browse Open Data' })).toHaveAttribute(
       'href',
       '/tgdata/processes',

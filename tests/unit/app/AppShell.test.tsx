@@ -384,9 +384,9 @@ describe('AppShell, Router, and System pages', () => {
     expect(await screen.findByRole('img', { name: /TIDAS/i })).toBeInTheDocument();
     await user.keyboard('{Escape}');
 
-    // Open Data Ecosystem modal via Data Teams metric link -> error -> retry -> loaded -> click team
+    // Open the data ecosystem from the welcome page -> error -> retry -> loaded -> click team
     shellMocks.getTeams.mockResolvedValueOnce({ success: false, data: [] });
-    await user.click(screen.getByRole('button', { name: /Data Teams/i }));
+    await user.click(screen.getByRole('button', { name: 'TianGong Data Ecosystem' }));
     expect(await screen.findByText('Data teams could not be loaded.')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Try again/i }));
