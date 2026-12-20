@@ -1,6 +1,12 @@
 export default {
   'pages.detail.dataLanguage': 'Data language',
-  'pages.detail.bilingual': 'Bilingual view',
+  'pages.detail.editLanguage': 'Editing language',
+  'pages.detail.missingTranslation': 'Type to add a translation in {language}',
+  'pages.detail.basic': 'Basic information',
+  'pages.detail.characteristics': 'Process characteristics',
+  'pages.detail.timeAndGeography': 'Time and geography',
+  'pages.detail.additional': 'Additional information',
+  'pages.detail.commission': 'Commission and purpose',
   'pages.detail.compareLanguage': 'Comparison language',
   'pages.search.compactKeywords': 'Search keywords',
   'pages.lang.empty': 'Empty',

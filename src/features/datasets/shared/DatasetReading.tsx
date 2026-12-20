@@ -4,16 +4,15 @@ import { useIntl } from 'react-intl';
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/cn';
 import {
   getLanguageDisplayName,
   resolveContentLanguages,
-  CANONICAL_CONTENT_LANGUAGE,
+  getAuthoringLanguageOptions,
 } from '@/services/general/contentLanguageRegistry';
 import { getLang, getLangList } from '@/services/general/util';
 
-export type ReadingChoice = { primary: string; secondary?: string };
+export type ReadingChoice = { primary: string; compare?: string[] };
 export const ReadingContext = createContext<ReadingChoice | null>(null);
 
 type Translation = { code: string; text: string };
@@ -55,21 +54,28 @@ function preferred(codes: string[], requested: string) {
   );
 }
 
-export function useDatasetReading(record: unknown, initial?: ReadingChoice) {
+export function useDatasetReading(record: unknown, initial?: ReadingChoice, editing = false) {
   const intl = useIntl();
-  const languages = useMemo(() => languagesIn(record), [record]);
+  const languages = useMemo(
+    () =>
+      editing
+        ? getAuthoringLanguageOptions().map((option) => String(option.value))
+        : languagesIn(record),
+    [record, editing],
+  );
   const [override, setOverride] = useState<{ record: unknown; choice: ReadingChoice }>();
   const choice = override && override.record === record ? override.choice : initial;
   const locale = getLang(intl.locale);
   const primary = preferred(languages, choice?.primary ?? locale) ?? locale;
-  const secondary =
-    choice?.secondary && choice.secondary !== primary && languages.includes(choice.secondary)
-      ? choice.secondary
-      : undefined;
+  const compare = useMemo(
+    () => choice?.compare?.filter((code) => code !== primary && languages.includes(code)) ?? [],
+    [choice, languages, primary],
+  );
   return {
     languages,
     primary,
-    secondary,
+    compare,
+    editing,
     change: (next: ReadingChoice) => setOverride({ record, choice: next }),
   };
 }
@@ -77,20 +83,19 @@ export function useDatasetReading(record: unknown, initial?: ReadingChoice) {
 export function ReadingMenu({
   languages,
   primary,
-  secondary,
+  compare,
+  editing,
   change,
 }: ReturnType<typeof useDatasetReading>) {
   const intl = useIntl();
   const [open, setOpen] = useState(false);
   if (!languages.length) return null;
-  const label = intl.formatMessage({
-    id: 'pages.detail.dataLanguage',
-    defaultMessage: 'Data language',
-  });
-  const compareLabel = intl.formatMessage({
-    id: 'pages.detail.bilingual',
-    defaultMessage: 'Bilingual view',
-  });
+  const label = editing
+    ? intl.formatMessage({ id: 'pages.detail.editLanguage', defaultMessage: 'Editing language' })
+    : intl.formatMessage({
+        id: 'pages.detail.dataLanguage',
+        defaultMessage: 'Data language',
+      });
   const comparisonLabel = intl.formatMessage({
     id: 'pages.detail.compareLanguage',
     defaultMessage: 'Comparison language',
@@ -107,7 +112,7 @@ export function ReadingMenu({
         {name(primary)}
       </span>
     );
-  const summary = secondary ? [primary, secondary].join(' / ').toUpperCase() : name(primary);
+  const summary = compare.length ? [primary, ...compare].join(' / ').toUpperCase() : name(primary);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -121,7 +126,7 @@ export function ReadingMenu({
           <Languages className='size-4' />
           <span className='max-w-32 truncate max-sm:hidden'>{summary}</span>
           <span className='max-w-24 truncate uppercase sm:hidden'>
-            {secondary ? summary : primary}
+            {compare.length ? summary : primary}
           </span>
           <ChevronDown className='size-3.5' />
         </Button>
@@ -141,7 +146,10 @@ export function ReadingMenu({
             aria-pressed={code === primary}
             className='w-full justify-between aria-pressed:text-link aria-pressed:bg-primary-subtle'
             onClick={() => {
-              change({ primary: code, secondary: code === secondary ? primary : secondary });
+              change({
+                primary: code,
+                compare: compare.map((item) => (item === code ? primary : item)),
+              });
               setOpen(false);
             }}
           >
@@ -149,55 +157,51 @@ export function ReadingMenu({
             {code === primary && <Check className='size-4' />}
           </Button>
         ))}
-        <label className='mt-1.5 flex cursor-pointer items-center justify-between gap-2 border-t px-2.5 pt-3 pb-2 text-sm'>
-          {compareLabel}
-          <Switch
-            checked={Boolean(secondary)}
-            aria-label={compareLabel}
-            onCheckedChange={(enabled) => {
-              const alternate = others.includes(getLang(intl.locale))
-                ? getLang(intl.locale)
-                : preferred(others, CANONICAL_CONTENT_LANGUAGE);
-              change({ primary, secondary: enabled ? alternate : undefined });
-              if (!enabled || others.length === 1) setOpen(false);
-            }}
-          />
-        </label>
-        {secondary && others.length > 1 && (
-          <div role='group' aria-label={comparisonLabel} className='flex flex-wrap gap-1 px-2 pb-1'>
-            <span className='text-muted-foreground w-full py-1 text-xs'>{comparisonLabel}</span>
-            {others.map((code) => (
+        <div
+          role='group'
+          aria-label={comparisonLabel}
+          className='mt-1.5 flex flex-wrap gap-1.5 border-t px-2 pt-2 pb-1.5'
+        >
+          <span className='text-muted-foreground w-full pb-1 text-xs'>{comparisonLabel}</span>
+          {others.map((code) => {
+            const checked = compare.includes(code);
+            return (
               <Button
                 key={code}
-                variant={secondary === code ? 'secondary' : 'ghost'}
-                size='xs'
+                variant={checked ? 'secondary' : 'outline'}
+                size='sm'
                 type='button'
-                aria-pressed={code === secondary}
-                onClick={() => {
-                  change({ primary, secondary: code });
-                  setOpen(false);
-                }}
+                role='checkbox'
+                aria-checked={checked}
+                className={cn('h-8 px-2', checked && 'bg-primary/10 text-link hover:bg-primary/15')}
+                onClick={() =>
+                  change({
+                    primary,
+                    compare: checked ? compare.filter((item) => item !== code) : [...compare, code],
+                  })
+                }
               >
+                {checked && <Check className='size-3.5' />}
                 {name(code)}
               </Button>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </PopoverContent>
     </Popover>
   );
 }
 
-function selectTranslations(entries: Translation[], { primary, secondary }: ReadingChoice) {
-  const codes = entries.map((entry) => entry.code);
-  const selected = codes.includes(primary)
-    ? primary
-    : secondary && codes.includes(secondary)
-      ? secondary
-      : preferred(codes, primary);
-  const first = entries.filter((entry) => entry.code === selected);
-  if (!secondary || secondary === selected) return first;
-  return first.concat(entries.filter((entry) => entry.code === secondary));
+function selectTranslations(entries: Translation[], { primary, compare = [] }: ReadingChoice) {
+  const selected = [primary, ...compare].flatMap((code) =>
+    entries.filter((entry) => entry.code === code),
+  );
+  if (selected.length) return selected;
+  const fallback = preferred(
+    entries.map((entry) => entry.code),
+    primary,
+  );
+  return entries.filter((entry) => entry.code === fallback);
 }
 
 export function readingName(parts: unknown[], choice: ReadingChoice) {
@@ -231,7 +235,7 @@ export function DatasetText({
   const toggleLabel = expanded
     ? intl.formatMessage({ id: 'pages.lang.singleMode', defaultMessage: 'Compact view' })
     : intl.formatMessage({ id: 'pages.lang.showAll', defaultMessage: 'All languages' });
-  const toggle = new Set(entries.map((entry) => entry.code)).size > 1 && (
+  const toggle = (expanded || selected.length < entries.length) && (
     <Button
       variant='ghost'
       size='icon-sm'
@@ -251,7 +255,7 @@ export function DatasetText({
   );
   const body = visible.length ? (
     visible.map(({ code, text }, index) => {
-      const fallback = code && index === 0 && code !== reading.primary;
+      const showCode = code && code !== reading.primary;
       const languageName = getLanguageDisplayName(code, intl.locale);
       return (
         <div
@@ -270,7 +274,7 @@ export function DatasetText({
             </span>
           )}
           <span>{text}</span>
-          {!expanded && fallback && (
+          {!expanded && showCode && (
             <span
               title={languageName}
               className='bg-muted text-muted-foreground ml-1.5 inline-block rounded px-1.5 align-middle text-xs font-normal uppercase'

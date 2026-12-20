@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
-lastReviewedNote: 'Platform #1637. Recorded multilingual detail checks for personal and open data, including model metadata.'
+lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
+lastReviewedNote: 'Platform #1637. Added validation guidance for mobile section navigation, translation changes and reference units.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -303,7 +303,9 @@ The configured suite exercises all seven Open Data catalogs, desktop/narrow layo
 
 For detail navigation, use the synthetic process and flow cases in `layout.spec.ts`. Confirm the exact version, active section and table position survive the transition from a filtered second page through preview, full page and edit. On a phone verify personal Flow editing and read-only Open Data. In `process-exchange-amounts.spec.ts` check the dialog action stays visible on a short screen. Use `process-sources-variables.spec.ts` for the separate draft and save steps and verify the reopened values.
 
-For multilingual details, verify that a matching translation appears without a language label and a fallback carries its actual language code. In `layout.spec.ts` exercise keyboard expansion of a single field, the mobile control, comparison language selection, the transition to a full Process page and the Model information sheet. Use `datasetReading.test.tsx` for missing translations and switching records. The qualification case in `process-lifecycle.spec.ts` verifies all registered content languages after expansion.
+For multilingual details, use `datasetReading.test.tsx` and `formsAndAssets.test.tsx` to check comparison order, fallback codes and empty translations. In `layout.spec.ts`, verify keyboard expansion, the full Process view, editing in the selected language, field overrides across mobile section changes, and the Model information sheet. The qualification case in `process-lifecycle.spec.ts` verifies all registered content languages after expansion.
+
+Use `exchangeUnits.test.tsx` to verify reference versions at all three stages, missing references, partial batch failures and stale responses. Compare a populated input or output row with its detail dialog. Exercise changes to amounts and saving only with isolated qualification fixtures.
 
 Run the brand presentation spec against both qualification builds for field hierarchy changes. In light and dark themes, verify 14 px catalog headers at weight 500 and regular 14 px names, versions and dates at the default root size. Check that versions have no border and share the body font and tabular numerals with dates. Check detail terms, values and edit labels separately. At 375 px, keep the full name accessible and the version and actions visible in the same row. The desktop still uses an ellipsis and tooltip.
 

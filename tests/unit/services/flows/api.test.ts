@@ -3054,6 +3054,7 @@ describe('getFlowProperties', () => {
             {
               '@dataSetInternalID': '1',
               referenceToFlowPropertyDataSet: {
+                '@version': '01.00.001',
                 '@refObjectId': 'prop-1',
                 shortDescription: { '@xml:lang': 'en', '#text': 'Mass' },
               },
@@ -3082,6 +3083,7 @@ describe('getFlowProperties', () => {
           },
           typeOfDataSet: 'Elementary flow',
           refFlowPropertytId: 'prop-1',
+          refFlowPropertyVersion: '01.00.001',
           refFlowPropertyShortDescription: { '@xml:lang': 'en', '#text': 'Mass' },
         },
       ],
@@ -3150,6 +3152,28 @@ describe('getFlowProperties', () => {
     const result = await getFlowProperties([{ id: flowId, version: '01.00.000' }]);
 
     expect(result).toEqual({ data: [], success: false });
+  });
+
+  it('never chooses a property by matching two missing internal identifiers', async () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    const version = '01.00.000';
+    const query = createQuery({
+      data: [
+        {
+          id,
+          version,
+          flowProperty: [
+            {
+              referenceToFlowPropertyDataSet: { '@refObjectId': 'unrelated', '@version': version },
+            },
+          ],
+        },
+      ],
+    });
+    mockFrom.mockReturnValue(query as any);
+    const result = await getFlowProperties([{ id, version }]);
+    expect(result.data[0].refFlowPropertyVersion).toBeUndefined();
+    expect(result.data[0].refFlowPropertytId).toBe('-');
   });
 
   it('uses sparse property fallbacks when a matched flow property entry is missing', async () => {

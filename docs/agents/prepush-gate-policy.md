@@ -46,8 +46,8 @@ checkPaths:
   - scripts/reference-data/**
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
-lastReviewedNote: 'Platform #1637. The new reading tests use existing unit and synthetic browser suites. Gate policy is unchanged.'
+lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
+lastReviewedNote: 'Platform #1637. The existing test and coverage gates apply to the updated dataset editor and services.'
 ---
 
 # Pre-Push Gate Policy

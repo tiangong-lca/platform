@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
-lastReviewedNote: 'Platform #1637. The dataset language cases extend the existing detail navigation coverage.'
+lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
+lastReviewedNote: 'Platform #1637. The multilingual editor and reference unit tests extend the current dataset coverage.'
 ---
 
 # Testing Execution State

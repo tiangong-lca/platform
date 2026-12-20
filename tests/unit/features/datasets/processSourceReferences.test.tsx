@@ -252,7 +252,9 @@ describe('per-row Process and exchange source references', () => {
     );
     expect(screen.getByText('Evidence a')).toBeInTheDocument();
     expect(screen.getByText('Evidence b')).toBeInTheDocument();
-    expect(screen.getByText('b (02.00.000)')).toBeInTheDocument();
+    const version = screen.getByText('02.00.000');
+    expect(version).toBeVisible();
+    expect(within(version).getByTitle('b')).toHaveTextContent('b');
     view.rerender(
       <AppIntlProvider initialLocale='en-US'>
         <ProcessSourceReferencesView value={[{}]} />

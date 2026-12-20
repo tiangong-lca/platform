@@ -980,6 +980,52 @@ test('flow preview only offers editing on a personal record and keeps the sectio
   }
 });
 
+test('editing language and field overrides survive navigation on a phone without dirtying a draft', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.setViewportSize({ width: 1247, height: 812 });
+  await page.goto('/#/mydata/processes');
+  await page
+    .getByTestId('dataset-page-processes')
+    .locator('tbody tr[data-row-key]')
+    .first()
+    .getByRole('button', { name: '查看', exact: true })
+    .click();
+  const sheet = page.getByRole('dialog', { name: '查看过程', exact: true });
+  await sheet.getByRole('button', { name: /^数据语言/ }).click();
+  await page
+    .getByRole('dialog', { name: '数据语言' })
+    .getByRole('button', { name: 'English' })
+    .click();
+  const title = await sheet.getByTestId('process-view-field-baseName').locator('dd').innerText();
+  await sheet.getByRole('button', { name: '编辑', exact: true }).click();
+  const form = page.locator('[data-slot=dataset-form-page]');
+  const field = form.getByRole('textbox', { name: /基本名称/ });
+  await expect(field).toHaveValue(title);
+  await expect(field).toHaveAttribute('lang', 'en');
+  await page.setViewportSize({ width: 390, height: 812 });
+  await form.getByRole('button', { name: /^基本名称的语言选项/ }).click();
+  await page.getByRole('menuitem', { name: /简体中文/ }).click();
+  await expect(field).toHaveAttribute('lang', 'zh');
+  const nav = form.getByRole('button', { name: '表单分区导航' });
+  await nav.click();
+  await page.getByRole('menuitem', { name: /LCIA/ }).click();
+  await expect(form.getByRole('tab', { name: /LCIA/ })).toBeInViewport({ ratio: 1 });
+  await nav.click();
+  await page.getByRole('menuitem', { name: '过程信息' }).click();
+  await expect(field).toHaveAttribute('lang', 'zh');
+  await form.getByRole('button', { name: /^编辑语言/ }).click();
+  await page.getByRole('button', { name: 'Français', exact: true }).click();
+  await expect(field).toHaveAttribute('lang', 'fr');
+  await expect(form.getByRole('button', { name: '保存过程' })).toBeInViewport({ ratio: 1 });
+  expect(await form.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await form.getByRole('button', { name: '返回列表' }).click();
+  await expect(page.getByTestId('dataset-page-processes')).toBeVisible();
+});
+
 test('reading languages follow a process into full page without changing the UI locale', async ({
   page,
 }) => {
@@ -1019,12 +1065,15 @@ test('reading languages follow a process into full page without changing the UI 
     'true',
   );
   await trigger.click();
-  await panel.getByRole('switch', { name: '双语对照' }).click();
   await panel
     .getByRole('group', { name: '对照语言' })
-    .getByRole('button', { name: '简体中文' })
+    .getByRole('checkbox', { name: '简体中文' })
     .click();
-  await expect(base.locator('[data-content-language]')).toHaveText([
+  await panel.getByRole('checkbox', { name: 'Français' }).click();
+  await expect(base.locator('[data-content-language]')).toHaveCount(3);
+  await panel.getByRole('checkbox', { name: 'Français' }).click();
+  await page.keyboard.press('Escape');
+  await expect(base.locator('[data-content-language] > span:first-child')).toHaveText([
     'Dataset ' + LONG_PROCESS_NAME,
     LONG_PROCESS_NAME,
   ]);
@@ -1032,7 +1081,7 @@ test('reading languages follow a process into full page without changing the UI 
   const full = page.locator('[data-slot=dataset-view-page]');
   await expect(full.getByRole('heading', { level: 1 })).toHaveText('Dataset ' + LONG_PROCESS_NAME);
   const field = full.getByTestId('process-view-field-baseName');
-  await expect(field.locator('[data-content-language]')).toHaveText([
+  await expect(field.locator('[data-content-language] > span:first-child')).toHaveText([
     'Dataset ' + LONG_PROCESS_NAME,
     LONG_PROCESS_NAME,
   ]);

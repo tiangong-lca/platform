@@ -1,6 +1,12 @@
 export default {
   'pages.detail.dataLanguage': 'Langue des données',
-  'pages.detail.bilingual': 'Affichage bilingue',
+  'pages.detail.editLanguage': 'Langue de saisie',
+  'pages.detail.missingTranslation': 'Saisissez une traduction en {language}',
+  'pages.detail.basic': 'Informations de base',
+  'pages.detail.characteristics': 'Caractéristiques du procédé',
+  'pages.detail.timeAndGeography': 'Période et zone géographique',
+  'pages.detail.additional': 'Informations complémentaires',
+  'pages.detail.commission': 'Commande et objectif',
   'pages.detail.compareLanguage': 'Langue de comparaison',
   'pages.search.compactKeywords': 'Nom ou mot-clé',
   'pages.lang.empty': 'Vide',

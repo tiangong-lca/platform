@@ -27,6 +27,7 @@ import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { FileAssetUploader } from '@/components/shared/FileAssetUploader';
 import {
+  FormLanguageContext,
   hasMultiLangContent,
   MultiLangDisplay,
   MultiLangField,
@@ -41,6 +42,46 @@ function wrap(ui: React.ReactElement) {
 }
 
 describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDialog, and FileAssetUploader', () => {
+  it('keeps fallback text read-only and creates only the chosen translation on input', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const value = [
+      { '@xml:lang': 'en', '#text': 'Steel' },
+      { '@xml:lang': 'zh', '#text': '钢' },
+    ];
+    const context = { tab: 'info', primary: 'fr', compare: [] as string[], selections: new Map() };
+    const field = <MultiLangField label='Material' value={value} onChange={onChange} />;
+    const view = wrap(
+      <FormLanguageContext.Provider value={context}>{field}</FormLanguageContext.Provider>,
+    );
+    const input = screen.getByRole('textbox', { name: 'Material' });
+    expect(input).toHaveValue('');
+    expect(input).toHaveAttribute('lang', 'fr');
+    expect(screen.getByText('Steel')).toBeVisible();
+    expect(onChange).not.toHaveBeenCalled();
+    await user.type(input, 'A');
+    expect(onChange).toHaveBeenLastCalledWith([...value, { '@xml:lang': 'fr', '#text': 'A' }]);
+    await user.click(screen.getByRole('button', { name: 'All languages' }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(onChange).toHaveBeenLastCalledWith([value[0]]);
+    await user.click(screen.getByRole('button', { name: 'Compact view' }));
+    await user.click(screen.getByRole('button', { name: /Language options/ }));
+    await user.click(screen.getByRole('menuitem', { name: /Add Français/ }));
+    expect(onChange).toHaveBeenLastCalledWith([...value, { '@xml:lang': 'fr', '#text': '' }]);
+    view.unmount();
+    wrap(
+      <FormLanguageContext.Provider
+        value={{ ...context, primary: 'en', compare: ['zh'], selections: new Map() }}
+      >
+        {field}
+      </FormLanguageContext.Provider>,
+    );
+    expect(screen.getByDisplayValue('Steel')).toBeVisible();
+    expect(screen.getByText('钢')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /Language options/ }));
+    await user.click(screen.getByRole('menuitem', { name: /^zh/i }));
+    expect(screen.getByDisplayValue('钢')).toBeVisible();
+  });
   it('keeps the same authoring control, focus and label association across long text', async () => {
     function Fields() {
       const [value, setValue] = useState([{ '@xml:lang': 'en', '#text': 'a'.repeat(80) }]);
@@ -145,7 +186,7 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     expect(onChange).toHaveBeenLastCalledWith([{ '@xml:lang': 'en', '#text': 'Steel' }]);
 
     // Add next language (de)
-    await menu(/Add/i);
+    await menu(/Add Deutsch/i);
     expect(onChange).toHaveBeenLastCalledWith([
       { '@xml:lang': 'en', '#text': 'Steel' },
       { '@xml:lang': 'zh', '#text': '钢' },

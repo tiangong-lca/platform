@@ -934,8 +934,10 @@ export async function getFlowProperties(params: { id: string; version: string }[
         }
 
         const dataList = jsonToList(property?.flowProperty);
+        const reference = property?.referenceToReferenceFlowProperty;
         const refData = dataList.find(
-          (item) => item?.['@dataSetInternalID'] === property?.referenceToReferenceFlowProperty,
+          (item) =>
+            String(reference ?? '').trim() !== '' && item?.['@dataSetInternalID'] === reference,
         );
 
         return {
@@ -944,6 +946,7 @@ export async function getFlowProperties(params: { id: string; version: string }[
           name: property?.name ?? '-',
           typeOfDataSet: property?.typeOfDataSet ?? '-',
           refFlowPropertytId: refData?.referenceToFlowPropertyDataSet?.['@refObjectId'] ?? '-',
+          refFlowPropertyVersion: refData?.referenceToFlowPropertyDataSet?.['@version'],
           refFlowPropertyShortDescription:
             refData?.referenceToFlowPropertyDataSet?.['shortDescription'] ?? {},
         };

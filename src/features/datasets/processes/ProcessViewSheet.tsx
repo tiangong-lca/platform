@@ -30,6 +30,7 @@ import {
   DatasetViewShell,
   FormSectionCard,
   ViewFieldGrid,
+  ViewFieldGroups,
   type DatasetTabSpec,
 } from '../shared/DatasetFormShell';
 import { formatDateCell } from '../shared/datasetFormUtils';
@@ -53,7 +54,7 @@ export interface ProcessViewSheetProps {
   dataScope?: LcaAnalysisDataScope;
   presentation?: 'sheet' | 'page';
   initialTab?: string;
-  onEdit?: (tab: string) => void;
+  onEdit?: (tab: string, reading: ReadingChoice) => void;
   onOpenFullPage?: (tab: string, reading: ReadingChoice) => void;
   onClose: () => void;
 }
@@ -160,166 +161,286 @@ export function ProcessViewSheet({
         defaultMessage: 'Process information',
       }),
       content: (
-        <FormSectionCard
-          title={intl.formatMessage({
-            id: 'pages.process.view.processInformation.name',
-            defaultMessage: 'Name',
-          })}
-        >
-          <ViewFieldGrid
-            items={[
-              {
-                key: 'baseName',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.baseName',
-                  defaultMessage: 'Base name',
-                }),
-                translation: { value: dataInfo.name?.baseName, field: 'baseName' },
-                alwaysShow: true,
-                span: 'full',
-              },
-              {
-                key: 'functionalUnitFlowProperties',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.functionalUnitFlowProperties',
-                  defaultMessage: 'Quantitative product or process properties',
-                }),
-                translation: {
-                  value: dataInfo.name?.functionalUnitFlowProperties,
-                  field: 'functionalUnitFlowProperties',
+        <ViewFieldGroups
+          groups={[
+            {
+              title: intl.formatMessage({
+                id: 'pages.detail.basic',
+                defaultMessage: 'Basic information',
+              }),
+              items: [
+                {
+                  key: 'baseName',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.baseName',
+                    defaultMessage: 'Base name',
+                  }),
+                  translation: { value: dataInfo.name?.baseName, field: 'baseName' },
+                  alwaysShow: true,
+                  span: 'full',
                 },
-                span: 'full',
-              },
-              {
-                key: 'synonyms',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.synonyms',
-                  defaultMessage: 'Synonyms',
-                }),
-                translation: { value: dataInfo['common:synonyms'], field: 'synonyms' },
-                span: 'full',
-              },
-              {
-                key: 'classification',
-                label: intl.formatMessage({
-                  id: 'pages.contact.classification',
-                  defaultMessage: 'Classification',
-                }),
-                value: (
-                  <ProcessReferenceValue
-                    kind='classification'
-                    lang={lang}
-                    pending={classificationPending}
-                  >
-                    {formClassToTaxonomySelection(
-                      dataInfo.classificationInformation?.['common:classification']?.[
-                        'common:class'
-                      ],
-                      taxonomyOptions,
-                    ).labels.join(' > ') || '—'}
-                  </ProcessReferenceValue>
-                ),
-                span: 'full',
-              },
-              {
-                key: 'refYear',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.referenceYear',
-                  defaultMessage: 'Reference year',
-                }),
-                value: String(info.time?.['common:referenceYear'] ?? '-'),
-                alwaysShow: true,
-              },
-              {
-                key: 'location',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.location',
-                  defaultMessage: 'Location',
-                }),
-                value: (
-                  <ProcessReferenceValue kind='location' lang={lang} pending={locationPending}>
-                    {locations.find(
-                      (option) =>
-                        option.value ===
-                        info.geography?.locationOfOperationSupplyOrProduction?.['@location'],
-                    )?.label ??
-                      info.geography?.locationOfOperationSupplyOrProduction?.['@location'] ??
-                      '—'}
-                  </ProcessReferenceValue>
-                ),
-                alwaysShow: true,
-              },
-              {
-                key: 'treatment',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.treatmentStandardsRoutes',
-                  defaultMessage: 'Treatment, standards, routes',
-                }),
-                translation: {
-                  value: dataInfo.name?.treatmentStandardsRoutes,
-                  field: 'treatmentStandardsRoutes',
+                {
+                  key: 'classification',
+                  label: intl.formatMessage({
+                    id: 'pages.contact.classification',
+                    defaultMessage: 'Classification',
+                  }),
+                  value: (
+                    <ProcessReferenceValue
+                      kind='classification'
+                      lang={lang}
+                      pending={classificationPending}
+                    >
+                      {formClassToTaxonomySelection(
+                        dataInfo.classificationInformation?.['common:classification']?.[
+                          'common:class'
+                        ],
+                        taxonomyOptions,
+                      ).labels.join(' > ') || '—'}
+                    </ProcessReferenceValue>
+                  ),
+                  span: 'full',
                 },
-                span: 'md',
-              },
-              {
-                key: 'mix',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.mixAndLocationTypes',
-                  defaultMessage: 'Mix and location types',
-                }),
-                translation: {
-                  value: dataInfo.name?.mixAndLocationTypes,
-                  field: 'mixAndLocationTypes',
+                {
+                  key: 'synonyms',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.synonyms',
+                    defaultMessage: 'Synonyms',
+                  }),
+                  translation: { value: dataInfo['common:synonyms'], field: 'synonyms' },
+                  span: 'full',
                 },
-              },
-              {
-                key: 'comment',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.generalComment',
-                  defaultMessage: 'General comment on data set',
-                }),
-                translation: { value: dataInfo['common:generalComment'], field: 'generalComment' },
-                span: 'full',
-              },
-              {
-                key: 'modelDescription',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.modelDescription',
-                  defaultMessage: 'Model description',
-                }),
-                translation: {
-                  value: info.mathematicalRelations?.modelDescription,
-                  field: 'modelDescription',
+              ],
+            },
+            {
+              title: intl.formatMessage({
+                id: 'pages.detail.characteristics',
+                defaultMessage: 'Process characteristics',
+              }),
+              items: [
+                {
+                  key: 'treatment',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.treatmentStandardsRoutes',
+                    defaultMessage: 'Treatment, standards, routes',
+                  }),
+                  translation: {
+                    value: dataInfo.name?.treatmentStandardsRoutes,
+                    field: 'treatmentStandardsRoutes',
+                  },
                 },
-                span: 'full',
-              },
-              {
-                key: 'variables',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.variableParameter',
-                  defaultMessage: 'Variable / parameter',
-                }),
-                value: (
-                  <ProcessVariableParametersView
-                    value={info.mathematicalRelations?.variableParameter}
-                    lang={lang}
-                  />
-                ),
-                isEmpty: jsonToList(info.mathematicalRelations?.variableParameter).length === 0,
-                span: 'full',
-              },
-              {
-                key: 'techDesc',
-                label: intl.formatMessage({
-                  id: 'pages.process.view.processInformation.technologyDescriptionAndIncludedProcesses',
-                  defaultMessage: 'Technology description including background system',
-                }),
-                translation: { value: info.technology?.technologyDescriptionAndIncludedProcesses },
-                span: 'full',
-              },
-            ]}
-          />
-        </FormSectionCard>
+                {
+                  key: 'mix',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.mixAndLocationTypes',
+                    defaultMessage: 'Mix and location types',
+                  }),
+                  translation: {
+                    value: dataInfo.name?.mixAndLocationTypes,
+                    field: 'mixAndLocationTypes',
+                  },
+                },
+                {
+                  key: 'functionalUnitFlowProperties',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.functionalUnitFlowProperties',
+                    defaultMessage: 'Quantitative product or process properties',
+                  }),
+                  translation: {
+                    value: dataInfo.name?.functionalUnitFlowProperties,
+                    field: 'functionalUnitFlowProperties',
+                  },
+                },
+                {
+                  key: 'identifierOfSubDataSet',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.identifierOfSubDataSet',
+                    defaultMessage: 'Identifier of sub-data set',
+                  }),
+                  value: dataInfo.identifierOfSubDataSet,
+                },
+              ],
+            },
+            {
+              title: intl.formatMessage({
+                id: 'pages.detail.timeAndGeography',
+                defaultMessage: 'Time and geography',
+              }),
+              items: [
+                {
+                  key: 'refYear',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.referenceYear',
+                    defaultMessage: 'Reference year',
+                  }),
+                  value: String(info.time?.['common:referenceYear'] ?? '-'),
+                  alwaysShow: true,
+                },
+                {
+                  key: 'dataSetValidUntil',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.dataSetValidUntil',
+                    defaultMessage: 'Data set valid until:',
+                  }),
+                  value: String(info.time?.['common:dataSetValidUntil'] ?? '-'),
+                },
+                {
+                  key: 'location',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.location',
+                    defaultMessage: 'Location',
+                  }),
+                  value: (
+                    <ProcessReferenceValue kind='location' lang={lang} pending={locationPending}>
+                      {locations.find(
+                        (option) =>
+                          option.value ===
+                          info.geography?.locationOfOperationSupplyOrProduction?.['@location'],
+                      )?.label ??
+                        info.geography?.locationOfOperationSupplyOrProduction?.['@location'] ??
+                        '—'}
+                    </ProcessReferenceValue>
+                  ),
+                  alwaysShow: true,
+                },
+                {
+                  key: 'timeRepresentativenessDescription',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.timeRepresentativenessDescription',
+                    defaultMessage: 'Time representativeness description',
+                  }),
+                  translation: { value: info.time?.['common:timeRepresentativenessDescription'] },
+                  span: 'full',
+                },
+                {
+                  key: 'descriptionOfRestrictions',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.descriptionOfRestrictions',
+                    defaultMessage: 'Geographical representativeness description',
+                  }),
+                  translation: {
+                    value:
+                      info.geography?.locationOfOperationSupplyOrProduction
+                        ?.descriptionOfRestrictions,
+                  },
+                  span: 'full',
+                },
+              ],
+            },
+            {
+              title: intl.formatMessage({
+                id: 'pages.detail.additional',
+                defaultMessage: 'Additional information',
+              }),
+              items: [
+                {
+                  key: 'comment',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.generalComment',
+                    defaultMessage: 'General comment on data set',
+                  }),
+                  translation: {
+                    value: dataInfo['common:generalComment'],
+                    field: 'generalComment',
+                  },
+                  span: 'full',
+                },
+                {
+                  key: 'referenceToExternalDocumentation',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.referenceToExternalDocumentation',
+                    defaultMessage: 'Data set LCA report, background info',
+                  }),
+                  value: <ReferenceViewValue value={dataInfo?.referenceToExternalDocumentation} />,
+                  isEmpty: !dataInfo?.referenceToExternalDocumentation?.['@refObjectId'],
+                  span: 'full',
+                },
+                {
+                  key: 'techDesc',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.technologyDescriptionAndIncludedProcesses',
+                    defaultMessage: 'Technology description including background system',
+                  }),
+                  translation: {
+                    value: info.technology?.technologyDescriptionAndIncludedProcesses,
+                  },
+                  span: 'full',
+                },
+                {
+                  key: 'technologicalApplicability',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.technologicalApplicability',
+                    defaultMessage: 'Technical purpose of product or process',
+                  }),
+                  translation: { value: info.technology?.technologicalApplicability },
+                  span: 'full',
+                },
+                {
+                  key: 'referenceToTechnologyPictogramme',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.referenceToTechnologyPictogramme',
+                    defaultMessage: 'Technology pictogram',
+                  }),
+                  value: (
+                    <ReferenceViewValue value={info.technology?.referenceToTechnologyPictogramme} />
+                  ),
+                  isEmpty: !info.technology?.referenceToTechnologyPictogramme?.['@refObjectId'],
+                  span: 'full',
+                },
+                {
+                  key: 'referenceToTechnologyFlowDiagrammOrPicture',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.referenceToTechnologyFlowDiagrammOrPicture',
+                    defaultMessage: 'Flow diagram(s) or picture(s)',
+                  }),
+                  value: (
+                    <ReferenceViewValue
+                      value={info.technology?.referenceToTechnologyFlowDiagrammOrPicture}
+                    />
+                  ),
+                  isEmpty:
+                    !info.technology?.referenceToTechnologyFlowDiagrammOrPicture?.['@refObjectId'],
+                  span: 'full',
+                },
+              ],
+            },
+            {
+              title: intl.formatMessage({
+                id: 'pages.process.view.processInformation.mathematicalRelations',
+                defaultMessage: 'Mathematical model',
+              }),
+              items: [
+                {
+                  key: 'modelDescription',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.modelDescription',
+                    defaultMessage: 'Model description',
+                  }),
+                  translation: {
+                    value: info.mathematicalRelations?.modelDescription,
+                    field: 'modelDescription',
+                  },
+                  span: 'full',
+                },
+                {
+                  key: 'variables',
+                  label: intl.formatMessage({
+                    id: 'pages.process.view.processInformation.variableParameter',
+                    defaultMessage: 'Variable / parameter',
+                  }),
+                  value: (
+                    <ProcessVariableParametersView
+                      value={info.mathematicalRelations?.variableParameter}
+                      lang={lang}
+                    />
+                  ),
+                  isEmpty: jsonToList(info.mathematicalRelations?.variableParameter).length === 0,
+                  span: 'full',
+                },
+              ],
+            },
+          ]}
+        />
       ),
     },
     {
@@ -683,7 +804,7 @@ export function ProcessViewSheet({
       loading={loading}
       onEdit={
         onEdit && data && !loading && !underReview && !readError
-          ? () => onEdit(activeTab === 'calculationResults' ? 'lciaResults' : activeTab)
+          ? (tab, choice) => onEdit(tab === 'calculationResults' ? 'lciaResults' : tab, choice)
           : undefined
       }
       onOpenFullPage={onOpenFullPage && ((reading) => onOpenFullPage(activeTab, reading))}

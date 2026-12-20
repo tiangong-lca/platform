@@ -1,3 +1,4 @@
+import type { ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
@@ -28,7 +29,7 @@ import { genUnitGroupFromData } from '@/services/unitgroups/util';
 export interface UnitgroupViewSheetProps {
   target: { id: string; version: string } | null;
   onClose: () => void;
-  onEdit?: (tab: string) => void;
+  onEdit?: (tab: string, reading: ReadingChoice) => void;
 }
 
 export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewSheetProps) {

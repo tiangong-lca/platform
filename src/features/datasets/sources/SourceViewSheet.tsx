@@ -1,3 +1,4 @@
+import type { ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -22,7 +23,7 @@ import { genSourceFromData } from '@/services/sources/util';
 export interface SourceViewSheetProps {
   target: { id: string; version: string } | null;
   onClose: () => void;
-  onEdit?: (tab: string) => void;
+  onEdit?: (tab: string, reading: ReadingChoice) => void;
 }
 
 export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProps) {

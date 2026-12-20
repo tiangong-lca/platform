@@ -44,7 +44,7 @@ const page = (data = record, initial?: ReadingChoice) => (
 const menu = () => screen.getByRole('button', { name: /^Data language/ });
 const rows = () =>
   Array.from(screen.getByTestId('name').querySelectorAll('[data-content-language]')).map(
-    (row) => row.textContent,
+    (row) => row.firstElementChild?.textContent,
   );
 
 describe('Dataset reading language', () => {
@@ -61,22 +61,24 @@ describe('Dataset reading language', () => {
     expect(description.getByTitle('English')).toHaveTextContent('en');
     expect(description.getByText('Drinking water')).toBeVisible();
     await user.click(menu());
-    await user.click(screen.getByRole('switch', { name: 'Bilingual view' }));
+    await user.click(screen.getByRole('checkbox', { name: 'English' }));
     expect(rows()).toEqual(['水', 'Water']);
     expect(description.getAllByText('Drinking water')).toHaveLength(1);
     await user.click(
-      within(screen.getByRole('group', { name: 'Comparison language' })).getByRole('button', {
+      within(screen.getByRole('group', { name: 'Comparison language' })).getByRole('checkbox', {
         name: 'Français',
       }),
     );
-    expect(rows()).toEqual(['水', 'Eau']);
-    await user.click(menu());
+    expect(rows()).toEqual(['水', 'Water', 'Eau']);
     await user.click(
       within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Français' })[0],
     );
-    expect(rows()).toEqual(['Eau', '水']);
+    expect(rows()).toEqual(['Eau', 'Water', '水']);
     await user.click(menu());
-    await user.click(screen.getByRole('switch'));
+    await user.click(screen.getByRole('checkbox', { name: 'English' }));
+    expect(rows()).toEqual(['Eau', '水']);
+    await user.click(screen.getByRole('checkbox', { name: '简体中文' }));
+    await user.keyboard('{Escape}');
     expect(rows()).toEqual(['Eau']);
     const other = { ...record, names: [row('en', 'Air')] };
     view.rerender(page(other));
@@ -93,17 +95,18 @@ describe('Dataset reading language', () => {
     expect(value.closest('[data-content-language]')).not.toHaveAttribute('lang');
     expect(screen.queryByRole('button')).toBeNull();
   });
-  it('defaults to English for comparison when reading the interface language, and tolerates absent choices', async () => {
+  it('offers the other translation when reading the interface language, and tolerates absent choices', async () => {
     const user = userEvent.setup();
     const data = { ...record, names: names.slice(0, 2) };
     render(
       <IntlProvider locale='zh-CN' onError={() => {}}>
-        <Reader data={data} initial={{ primary: 'zh', secondary: 'de' }} />
+        <Reader data={data} initial={{ primary: 'zh', compare: ['de', 'zh'] }} />
       </IntlProvider>,
     );
     expect(rows()).toEqual(['水']);
     await user.click(menu());
-    await user.click(screen.getByRole('switch'));
+    await user.click(screen.getByRole('checkbox'));
+    await user.keyboard('{Escape}');
     expect(rows()).toEqual(['水', 'Water']);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(translations(['', null, {}, row('de', '-')])).toEqual([]);

@@ -124,6 +124,7 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
 
   return (
     <DatasetFormShell
+      languageState={state}
       open={Boolean(state)}
       onOpenChange={(next) => {
         if (!next) onClose();

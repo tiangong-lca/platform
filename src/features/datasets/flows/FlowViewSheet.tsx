@@ -1,3 +1,4 @@
+import type { ReadingChoice } from '../shared/DatasetReading';
 import { DatasetText } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -37,7 +38,7 @@ import { getLang } from '@/services/general/util';
 export interface FlowViewSheetProps {
   target: { id: string; version: string } | null;
   onClose: () => void;
-  onEdit?: (tab: string) => void;
+  onEdit?: (tab: string, reading: ReadingChoice) => void;
 }
 
 export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {

@@ -18,8 +18,8 @@ checkPaths:
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
-lastReviewedNote: 'Platform #1637. 模型基础信息查看页支持双语对照，模型画布、引用和计算逻辑保持不变。'
+lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
+lastReviewedNote: 'Platform #1637. The metadata language control is local to its form. Canvas state and model calculations are unchanged.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

@@ -113,6 +113,7 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
 
   return (
     <DatasetFormShell
+      languageState={state}
       open={Boolean(state)}
       onOpenChange={(next) => {
         if (!next) onClose();

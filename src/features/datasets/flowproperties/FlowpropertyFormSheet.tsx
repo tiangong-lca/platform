@@ -148,6 +148,7 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
 
   return (
     <DatasetFormShell
+      languageState={state}
       open={Boolean(state)}
       onOpenChange={(next) => {
         if (!next) onClose();

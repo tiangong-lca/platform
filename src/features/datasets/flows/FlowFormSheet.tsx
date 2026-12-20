@@ -66,7 +66,7 @@ import {
 import { clearClassificationSelection } from '@/services/classifications/serialization';
 import { createFlows, createFlowsVersion, getFlowDetail, updateFlows } from '@/services/flows/api';
 import type { FlowPropertyData } from '@/services/flows/data';
-import { genFlowName, genFlowFromData, genFlowJsonOrdered } from '@/services/flows/util';
+import { genFlowFromData, genFlowJsonOrdered } from '@/services/flows/util';
 import { initVersion } from '@/services/general/data';
 import { formatDateTime, getLang, getLangList, getLangText } from '@/services/general/util';
 
@@ -258,6 +258,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
   return (
     <>
       <DatasetFormShell
+        languageState={state}
         open={Boolean(state)}
         onOpenChange={(next) => {
           if (!next) onClose();
@@ -265,7 +266,12 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
         title={state ? titleByAction[state.action] : ''}
         id={ctrl.datasetId}
         version={ctrl.currentVersion}
-        nameValue={genFlowName(dataInfo.name, lang)}
+        nameParts={[
+          dataInfo.name?.baseName,
+          dataInfo.name?.treatmentStandardsRoutes,
+          dataInfo.name?.mixAndLocationTypes,
+          dataInfo.name?.flowProperties,
+        ]}
         activeTab={ctrl.activeTab}
         onTabChange={ctrl.setActiveTab}
         loading={ctrl.loading}

@@ -1,5 +1,5 @@
 import { ChevronDown, Check, Languages, Plus, Trash2 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { createContext, useContext, useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
@@ -30,6 +30,7 @@ import { cn } from '@/lib/cn';
 import {
   CANONICAL_CONTENT_LANGUAGE,
   getAuthoringLanguageOptions,
+  getLanguageDisplayName,
 } from '@/services/general/contentLanguageRegistry';
 import { getLang } from '@/services/general/util';
 
@@ -53,7 +54,16 @@ function languageRows(value: LanguageValue) {
     }));
 }
 
+type Selection = { lang: string; index: number };
+export const FormLanguageContext = createContext<{
+  primary: string;
+  compare: string[];
+  tab: string;
+  selections: Map<string, Selection>;
+} | null>(null);
+
 export interface MultiLangFieldProps {
+  fieldKey?: string;
   label: string;
   value?: LanguageValue;
   onChange: (next: MultiLangEntry[]) => void;
@@ -84,6 +94,7 @@ export function MultiLangField({
   disabled = false,
   error,
   idPrefix,
+  fieldKey,
   className,
 }: MultiLangFieldProps) {
   const intl = useIntl();
@@ -91,22 +102,37 @@ export function MultiLangField({
   const options = getAuthoringLanguageOptions();
   const entries = normalizeMultiLangEntries(value, locale);
   const usedLanguages = new Set(entries.map((entry) => entry['@xml:lang']));
-  const nextAvailable = options.find((opt) => !usedLanguages.has(opt.value));
+  const available = options.filter((opt) => !usedLanguages.has(opt.value));
+  const nextAvailable = available[0];
 
   // Track the language across async reorderings. An index also distinguishes duplicate legacy entries.
-  const [selection, setSelection] = useState<{ lang: string; index: number }>({
-    lang: getLang(locale),
-    index: 0,
-  });
+  const context = useContext(FormLanguageContext);
+  const key = context?.tab + ':' + (fieldKey ?? idPrefix ?? label);
+  const [local, setLocal] = useState<Selection>({ lang: getLang(locale), index: 0 });
+  const selection = context
+    ? (context.selections.get(key) ?? { lang: context.primary, index: 0 })
+    : local;
+  function setSelection(next: Selection) {
+    context?.selections.set(key, next);
+    setLocal(next);
+  }
   const [showAll, setShowAll] = useState(false);
-  const activeIndex =
+  const found =
     entries[selection.index]?.['@xml:lang'] === selection.lang
       ? selection.index
-      : Math.max(
-          0,
-          entries.findIndex((entry) => entry['@xml:lang'] === selection.lang),
-        );
-  const activeEntry = entries[activeIndex];
+      : entries.findIndex((entry) => entry['@xml:lang'] === selection.lang);
+  // A missing target stays virtual until the first keystroke. Never put the
+  // fallback text into a writable field labelled with a different language.
+  const missing = Boolean(context) && found < 0;
+  const activeIndex = missing ? entries.length : Math.max(0, found);
+  const activeEntry = entries[activeIndex] ?? { '@xml:lang': selection.lang, '#text': '' };
+  const others = entries.filter(
+    (entry) => entry['#text'].trim() && entry['@xml:lang'] !== activeEntry['@xml:lang'],
+  );
+  const references =
+    context?.compare.flatMap((code) => others.filter((entry) => entry['@xml:lang'] === code)) ?? [];
+  if (context && !activeEntry['#text'].trim() && !references.length && others.length)
+    references.push(others[0]);
   const activeLang = activeEntry['@xml:lang'];
   const uniqueId = useId();
   const fieldId = idPrefix ?? `lang-field-${uniqueId}`;
@@ -114,6 +140,7 @@ export function MultiLangField({
 
   const updateEntry = (index: number, patch: Partial<MultiLangEntry>) => {
     const next = entries.map((entry, idx) => (idx === index ? { ...entry, ...patch } : entry));
+    if (index === entries.length) next.push({ ...activeEntry, ...patch });
     onChange(next);
   };
 
@@ -125,6 +152,7 @@ export function MultiLangField({
   const removeEntry = (index: number) => {
     const next = entries.filter((_, idx) => idx !== index);
     onChange(next);
+    if (missing) return;
     const position =
       index === activeIndex ? 0 : index < activeIndex ? activeIndex - 1 : activeIndex;
     setSelection({ lang: next[position]['@xml:lang'], index: position });
@@ -142,6 +170,18 @@ export function MultiLangField({
   const renderControl = (entry: MultiLangEntry, index: number) => (
     <Textarea
       id={`${fieldId}-${index}`}
+      lang={entry['@xml:lang']}
+      placeholder={
+        index === entries.length
+          ? intl.formatMessage(
+              {
+                id: 'pages.detail.missingTranslation',
+                defaultMessage: 'Type to add a translation in {language}',
+              },
+              { language: getLanguageDisplayName(activeLang, intl.locale) },
+            )
+          : undefined
+      }
       rows={multiline ? 3 : 1}
       disabled={disabled}
       value={entry['#text']}
@@ -156,17 +196,29 @@ export function MultiLangField({
   );
 
   const canRemoveActive =
-    !disabled && entries.length > 1 && activeLang !== CANONICAL_CONTENT_LANGUAGE;
+    !missing && !disabled && entries.length > 1 && activeLang !== CANONICAL_CONTENT_LANGUAGE;
 
   return (
-    <div data-slot='multi-lang-field' className={cn('flex flex-col gap-1.5', className)}>
+    <div
+      data-slot='multi-lang-field'
+      className={cn('group/language flex flex-col gap-1.5', className)}
+    >
       <div className='flex min-h-6 flex-wrap items-center justify-between gap-2'>
         <Label htmlFor={activeInputId}>
           {label}
           {required && <span className='text-destructive ml-0.5'>*</span>}
         </Label>
 
-        <div className='flex max-w-full flex-wrap items-center gap-1'>
+        <div
+          className={cn(
+            'flex max-w-full flex-wrap items-center gap-1',
+            context &&
+              !showAll &&
+              activeLang === context.primary &&
+              !missing &&
+              'transition-opacity sm:[@media(hover:hover)]:opacity-0 group-hover/language:opacity-100 group-focus-within/language:opacity-100',
+          )}
+        >
           {!showAll && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -184,9 +236,6 @@ export function MultiLangField({
                   )}
                 >
                   <span className='font-mono text-xs uppercase'>{activeLang || '—'}</span>
-                  <span className='text-muted-foreground text-xs tabular-nums'>
-                    {entries.filter((entry) => entry['#text'].trim()).length}/{entries.length}
-                  </span>
                   <ChevronDown className='size-3.5' />
                 </Button>
               </DropdownMenuTrigger>
@@ -216,16 +265,17 @@ export function MultiLangField({
                   );
                 })}
                 {!disabled && nextAvailable && <DropdownMenuSeparator />}
-                {!disabled && nextAvailable && (
-                  <DropdownMenuItem
-                    className='min-h-9'
-                    onSelect={() => addEntry(nextAvailable.value)}
-                  >
-                    <Plus className='size-4' />
-                    <FormattedMessage id='pages.button.add' defaultMessage='Add' />{' '}
-                    {nextAvailable.label}
-                  </DropdownMenuItem>
-                )}
+                {!disabled &&
+                  available.map((option) => (
+                    <DropdownMenuItem
+                      key={option.value}
+                      className='min-h-9'
+                      onSelect={() => addEntry(option.value)}
+                    >
+                      <Plus className='size-4' />
+                      <FormattedMessage id='pages.button.add' defaultMessage='Add' /> {option.label}
+                    </DropdownMenuItem>
+                  ))}
                 {canRemoveActive && (
                   <DropdownMenuItem
                     className='min-h-9 text-destructive'
@@ -330,6 +380,15 @@ export function MultiLangField({
         </div>
       )}
 
+      {!showAll &&
+        references.map((entry, index) => (
+          <div key={index} className='text-muted-foreground flex items-baseline gap-2 text-sm'>
+            <span className='shrink-0 text-xs uppercase'>{entry['@xml:lang']}</span>
+            <span lang={entry['@xml:lang']} className='min-w-0 whitespace-pre-wrap wrap-anywhere'>
+              {entry['#text']}
+            </span>
+          </div>
+        ))}
       {error && <p className='text-destructive text-xs'>{error}</p>}
     </div>
   );

@@ -679,6 +679,12 @@ export function ModelMetadataEditSheet({
 
   return (
     <DatasetFormShell
+      nameParts={[
+        nameObj.baseName,
+        nameObj.treatmentStandardsRoutes,
+        nameObj.mixAndLocationTypes,
+        nameObj.functionalUnitFlowProperties,
+      ]}
       open={open}
       onOpenChange={(next) => {
         if (!next) onClose();

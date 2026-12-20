@@ -6,6 +6,7 @@ import {
   ChevronUp,
   Copy,
   Download,
+  List,
   Maximize2,
   Pencil,
   Send,
@@ -26,6 +27,13 @@ import {
 } from './DatasetReading';
 import { CatalogPreviewContext } from './CatalogPreview';
 import { useUnsavedChangesGuard } from '@/app/useUnsavedChangesGuard';
+import { FormLanguageContext } from '@/components/shared/MultiLangField';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuItem,
+  DropdownMenuContent,
+} from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -186,10 +194,10 @@ function DatasetSections({
   }, [current?.id]);
   return (
     <Tabs value={current?.id} onValueChange={onTabChange} className='min-h-0 flex-1 gap-0'>
-      <div className='border-border shrink-0 border-b'>
+      <div className='@container/sections border-border flex min-w-0 shrink-0 items-center border-b'>
         <TabsList
           ref={list}
-          className='mx-auto flex w-full max-w-[67rem] flex-nowrap justify-start gap-1 overflow-x-auto rounded-none bg-transparent px-4 py-0 sm:px-6'
+          className='mx-auto flex min-w-0 w-full max-w-[67rem] flex-nowrap justify-start gap-1 overflow-x-auto rounded-none bg-transparent px-4 py-0 sm:px-6'
         >
           {tabs.map((tab) => (
             <TabsTrigger
@@ -211,6 +219,37 @@ function DatasetSections({
             </TabsTrigger>
           ))}
         </TabsList>
+        {tabs.length > 1 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon-sm'
+                aria-label={intl.formatMessage({
+                  id: 'pages.form.sectionNavigation',
+                  defaultMessage: 'Form sections',
+                })}
+                className='mr-2 shrink-0 rounded-none border-l @3xl/sections:hidden'
+              >
+                <List className='size-4' />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align='end' className='max-w-[85vw]'>
+              {tabs.map((tab) => (
+                <DropdownMenuItem
+                  key={tab.id}
+                  onSelect={() => onTabChange(tab.id)}
+                  className={cn('min-h-10', tab.hasError && 'text-destructive')}
+                >
+                  {tab.label}
+                  {tab.badge}
+                  {current === tab && <Check className='ml-auto size-4 text-link' />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
       <div
         key={current?.id}
@@ -232,6 +271,8 @@ function DatasetSections({
 }
 
 export interface DatasetFormShellProps extends DatasetIdentityProps {
+  languageState?: { initialReading?: ReadingChoice } | null;
+  nameParts?: unknown[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   presentation?: 'sheet' | 'page';
@@ -266,6 +307,8 @@ export function DatasetFormShell({
   onOpenChange,
   presentation = 'sheet',
   sheetWidthClass = 'sm:max-w-3xl',
+  languageState,
+  nameParts,
   title,
   nameValue,
   id,
@@ -512,12 +555,36 @@ export function DatasetFormShell({
     </div>
   );
 
-  const identity = { title, subtitle, ...(loading || loadError ? {} : { nameValue, id, version }) };
+  const scope = languageState ?? open;
+  const editing = useDatasetReading(scope, languageState?.initialReading, true);
+  const { primary, compare } = editing;
+  const selections = useMemo(
+    () => new Map<string, { lang: string; index: number }>(),
+    [scope, primary],
+  );
+  const language = useMemo(
+    () => ({ primary, compare, tab: activeTab, selections }),
+    [activeTab, primary, compare, selections],
+  );
+  const displayName = readingName(nameParts ?? [nameValue], editing);
+  const identity = {
+    title,
+    subtitle,
+    ...(loading || loadError ? {} : { nameValue: displayName, id, version }),
+  };
+  const actions = (
+    <div className='flex flex-wrap items-center gap-2 empty:hidden max-sm:ml-auto'>
+      {!loading && !loadError && <ReadingMenu {...editing} />}
+      {headerActions}
+    </div>
+  );
   const formBody =
     loading || loadError ? (
       <div className='flex-1 overflow-auto p-6'>{loading ? bodySkeleton : loadFailure}</div>
     ) : (
-      <DatasetSections activeTab={activeTab} onTabChange={onTabChange} tabs={tabs} />
+      <FormLanguageContext.Provider value={language}>
+        <DatasetSections activeTab={activeTab} onTabChange={onTabChange} tabs={tabs} />
+      </FormLanguageContext.Provider>
     );
 
   if (presentation === 'page') {
@@ -528,8 +595,8 @@ export function DatasetFormShell({
           data-slot='dataset-form-page'
           className='-mx-4 -my-4 flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col sm:-mx-5 lg:-mx-6'
         >
-          <div className='border-border bg-background shrink-0 flex items-center justify-between gap-3 border-b px-4 py-3 sm:flex-wrap sm:px-6'>
-            <div className='flex min-w-0 flex-1 items-center gap-3'>
+          <div className='border-border bg-background flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:gap-3 sm:px-6'>
+            <div className='flex min-w-[min(100%,13rem)] flex-1 items-center gap-3 max-sm:basis-full'>
               <Button
                 variant='ghost'
                 size='sm'
@@ -545,7 +612,7 @@ export function DatasetFormShell({
                 <DatasetIdentity kind='page' {...identity} />
               </div>
             </div>
-            {headerActions && <div className='flex items-center gap-2'>{headerActions}</div>}
+            {actions}
           </div>
 
           {formBody}
@@ -575,7 +642,7 @@ export function DatasetFormShell({
               <div className='min-w-[min(100%,12rem)] flex-1'>
                 <DatasetIdentity kind='sheet' {...identity} />
               </div>
-              {headerActions && <div className='flex items-center gap-2'>{headerActions}</div>}
+              {actions}
             </div>
           </SheetHeader>
 
@@ -599,7 +666,7 @@ export interface DatasetViewShellProps extends DatasetIdentityProps {
   onTabChange: (tabId: string) => void;
   tabs: DatasetTabSpec[];
   loading?: boolean;
-  onEdit?: (tab: string) => void;
+  onEdit?: (tab: string, reading: ReadingChoice) => void;
   onOpenFullPage?: (reading: ReadingChoice) => void;
   record?: unknown;
   nameParts?: unknown[];
@@ -630,8 +697,8 @@ export function DatasetViewShell({
   const intl = useIntl();
   const docked = useContext(CatalogPreviewContext);
   const reading = useDatasetReading(record, initialReading);
-  const { primary, secondary } = reading;
-  const choice = useMemo(() => ({ primary, secondary }), [primary, secondary]);
+  const { primary, compare } = reading;
+  const choice = useMemo(() => ({ primary, compare }), [primary, compare]);
 
   const handleExport = () => {
     submitTidasPackageExportTask({
@@ -651,7 +718,7 @@ export function DatasetViewShell({
   });
 
   const actionControls = (
-    <div className='flex flex-wrap items-center gap-1.5'>
+    <div className='flex flex-wrap items-center gap-1.5 max-sm:ml-auto'>
       {!loading && <ReadingMenu {...reading} />}
       {onOpenFullPage && (
         <Button
@@ -665,7 +732,7 @@ export function DatasetViewShell({
         </Button>
       )}
       {onEdit && (
-        <Button variant='outline' size='sm' onClick={() => onEdit(activeTab)}>
+        <Button variant='outline' size='sm' onClick={() => onEdit(activeTab, choice)}>
           <Pencil className='size-3.5' />
           <FormattedMessage id='pages.button.edit' defaultMessage='Edit' />
         </Button>
@@ -703,8 +770,8 @@ export function DatasetViewShell({
         data-slot='dataset-view-page'
         className='-mx-4 -my-4 flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col sm:-mx-5 lg:-mx-6'
       >
-        <div className='border-border flex shrink-0 flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6'>
-          <div className='flex min-w-[min(100%,13rem)] flex-1 items-center gap-3'>
+        <div className='border-border flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:gap-3 sm:px-6'>
+          <div className='flex min-w-[min(100%,13rem)] flex-1 items-center gap-3 max-sm:basis-full'>
             <Button variant='ghost' size='sm' onClick={() => onOpenChange(false)}>
               <ArrowLeft className='size-4' />
               <span className='max-sm:sr-only'>
@@ -809,59 +876,67 @@ export interface ViewFieldItem {
   alwaysShow?: boolean;
 }
 
-export function ViewFieldGrid({
-  items,
+export function ViewFieldGroups({
+  groups,
   className,
 }: {
-  items: ViewFieldItem[];
+  groups: { title?: string; items: ViewFieldItem[] }[];
   className?: string;
 }) {
   const [showEmpty, setShowEmpty] = useState(false);
-
-  const annotated = items.map((item) => {
-    const empty =
-      item.isEmpty ??
-      (item.translation
-        ? !translations(item.translation.value).length
-        : isBlankDisplayValue(item.value));
-    return { ...item, empty };
+  let emptyCount = 0;
+  const sections = groups.map(({ title, items }, index) => {
+    const visible = items.flatMap((item) => {
+      const empty =
+        item.isEmpty ??
+        (item.translation
+          ? !translations(item.translation.value).length
+          : isBlankDisplayValue(item.value));
+      if (empty && !item.alwaysShow) {
+        emptyCount++;
+        if (!showEmpty) return [];
+      }
+      return [{ ...item, empty }];
+    });
+    if (!visible.length) return null;
+    const fields = (
+      <dl key={index} className='grid grid-cols-1 gap-x-6 gap-y-4 @md/detail:grid-cols-2'>
+        {visible.map((item) => (
+          <div
+            key={item.key}
+            data-testid={
+              item.translation?.field ? 'process-view-field-' + item.translation.field : undefined
+            }
+            className={cn(
+              'group/translation flex min-w-0 flex-col gap-1.5',
+              item.span === 'full' && '@md/detail:col-span-2',
+            )}
+          >
+            {item.translation && !item.empty ? (
+              <DatasetText label={item.label} value={item.translation.value} />
+            ) : (
+              <>
+                <dt>{item.label}</dt>
+                <dd className='text-foreground text-sm leading-relaxed wrap-anywhere'>
+                  {item.empty ? <span className='text-muted-foreground'>-</span> : item.value}
+                </dd>
+              </>
+            )}
+          </div>
+        ))}
+      </dl>
+    );
+    return title ? (
+      <FormSectionCard key={title} title={title}>
+        {fields}
+      </FormSectionCard>
+    ) : (
+      fields
+    );
   });
-  const emptyCount = annotated.filter((item) => item.empty && !item.alwaysShow).length;
-  const visibleItems = showEmpty
-    ? annotated
-    : annotated.filter((item) => !item.empty || item.alwaysShow);
-
   return (
-    <div className={cn('@container/detail flex flex-col gap-3', className)}>
-      {visibleItems.length > 0 && (
-        <dl className='grid grid-cols-1 gap-x-6 gap-y-4 @md/detail:grid-cols-2 @3xl/detail:grid-cols-3'>
-          {visibleItems.map((item) => (
-            <div
-              key={item.key}
-              data-testid={
-                item.translation?.field ? 'process-view-field-' + item.translation.field : undefined
-              }
-              className={cn(
-                'group/translation flex min-w-0 flex-col gap-1.5',
-                item.span === 'full' && '@md/detail:col-span-2 @3xl/detail:col-span-3',
-                item.span === 'md' && '@3xl/detail:col-span-2',
-              )}
-            >
-              {item.translation && !item.empty ? (
-                <DatasetText label={item.label} value={item.translation.value} />
-              ) : (
-                <>
-                  <dt>{item.label}</dt>
-                  <dd className='text-foreground text-sm leading-relaxed wrap-anywhere'>
-                    {item.empty ? <span className='text-muted-foreground'>-</span> : item.value}
-                  </dd>
-                </>
-              )}
-            </div>
-          ))}
-        </dl>
-      )}
-
+    <div className={cn('@container/detail flex flex-col gap-4', className)}>
+      {sections}
       {emptyCount > 0 && (
         <div className='border-border/60 border-t pt-2'>
           <Button
@@ -893,6 +968,16 @@ export function ViewFieldGrid({
       )}
     </div>
   );
+}
+
+export function ViewFieldGrid({
+  items,
+  className,
+}: {
+  items: ViewFieldItem[];
+  className?: string;
+}) {
+  return <ViewFieldGroups groups={[{ items }]} className={className} />;
 }
 
 export function ViewFieldRow({

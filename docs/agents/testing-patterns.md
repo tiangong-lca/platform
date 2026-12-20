@@ -46,8 +46,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
-lastReviewedNote: 'Platform #1637. Use field-scoped language rows to verify language selection, fallback and keyboard access.'
+lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
+lastReviewedNote: 'Platform #1637. Reviewed the use of isolated flows and field-scoped assertions for language and unit tests.'
 ---
 
 # Testing Patterns Reference

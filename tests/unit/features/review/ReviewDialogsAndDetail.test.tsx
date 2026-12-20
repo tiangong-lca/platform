@@ -1031,7 +1031,7 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
       .getAllByRole('button', { name: /Language options for/ })
       .slice(0, 2)) {
       await user.click(menu);
-      await user.click(screen.getByRole('menuitem', { name: /Add/i }));
+      await user.click(screen.getByRole('menuitem', { name: 'Add 简体中文' }));
     }
     await user.click(screen.getByRole('button', { name: /Validate and publish/i }));
     const pubDialog = await screen.findByRole('dialog');

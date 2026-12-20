@@ -418,7 +418,7 @@ export function ProcessViewRoutePage() {
       dataScope={dataScope}
       onEdit={
         dataSource === 'my' && id && version
-          ? (tab) =>
+          ? (tab, initialReading) =>
               navigate(
                 `/${scope}/processes/${encodeURIComponent(id)}/${encodeURIComponent(version)}/edit`,
                 {
@@ -427,6 +427,7 @@ export function ProcessViewRoutePage() {
                     id,
                     version,
                     initialTab: tab,
+                    initialReading,
                   },
                 },
               )

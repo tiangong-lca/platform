@@ -1,3 +1,4 @@
+import type { ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
@@ -18,7 +19,7 @@ import { genFlowpropertyFromData } from '@/services/flowproperties/util';
 export interface FlowpropertyViewSheetProps {
   target: { id: string; version: string } | null;
   onClose: () => void;
-  onEdit?: (tab: string) => void;
+  onEdit?: (tab: string, reading: ReadingChoice) => void;
 }
 
 export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyViewSheetProps) {

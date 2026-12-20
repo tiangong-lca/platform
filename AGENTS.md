@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
-lastReviewedNote: 'Platform #1637. Reviewed the read-only language selector and bilingual display against the content and UI locale boundaries.'
+lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
+lastReviewedNote: 'Platform #1637. Reviewed multilingual viewing and editing against the existing content language and data access rules.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

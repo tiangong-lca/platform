@@ -1,3 +1,4 @@
+import type { ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
@@ -17,7 +18,7 @@ import { genContactFromData } from '@/services/contacts/util';
 export interface ContactViewSheetProps {
   target: { id: string; version: string } | null;
   onClose: () => void;
-  onEdit?: (tab: string) => void;
+  onEdit?: (tab: string, reading: ReadingChoice) => void;
 }
 
 export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetProps) {

@@ -1,6 +1,12 @@
 export default {
   'pages.detail.dataLanguage': '数据语言',
-  'pages.detail.bilingual': '双语对照',
+  'pages.detail.editLanguage': '编辑语言',
+  'pages.detail.missingTranslation': '添加译文（{language}）',
+  'pages.detail.basic': '基本信息',
+  'pages.detail.characteristics': '过程特征',
+  'pages.detail.timeAndGeography': '时间与地理范围',
+  'pages.detail.additional': '补充说明',
+  'pages.detail.commission': '委托与用途',
   'pages.detail.compareLanguage': '对照语言',
   'pages.search.compactKeywords': '名称或关键词',
   'pages.lang.empty': '未填写',

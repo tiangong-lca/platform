@@ -97,6 +97,31 @@ describe('dataset editor navigation confirmation', () => {
     next.dispose();
   });
 
+  it('jumps directly to another section from the compact menu', async () => {
+    const user = userEvent.setup();
+    const onTabChange = vi.fn();
+    render(
+      <IntlProvider locale='en'>
+        <DatasetFormShell
+          open
+          presentation='page'
+          title='Edit process'
+          activeTab='details'
+          tabs={[
+            ...tabs,
+            { id: 'exchanges', label: 'Inputs and outputs', content: null, hasError: true },
+          ]}
+          onTabChange={onTabChange}
+          onOpenChange={() => {}}
+          onSave={() => {}}
+        />
+      </IntlProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Form sections' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Inputs and outputs' }));
+    expect(onTabChange).toHaveBeenCalledWith('exchanges');
+  });
+
   it('renders a retryable error in the full-page form and disables every write action', async () => {
     const retry = vi.fn();
     const save = vi.fn();

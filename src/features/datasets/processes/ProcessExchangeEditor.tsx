@@ -1,12 +1,13 @@
+import { useExchangeUnits } from './useExchangeUnits';
 import { DatasetText } from '../shared/DatasetReading';
 import { AlertTriangle, Eye, Layers, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
 import AlignedNumber from '@/components/AlignedNumber';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { MultiLangField } from '@/components/shared/MultiLangField';
+import { FormLanguageContext, MultiLangField } from '@/components/shared/MultiLangField';
 import {
   ReferencePickerField,
   type TidasReferenceValue,
@@ -151,6 +152,8 @@ export function ProcessExchangeEditor({
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [draft, setDraft] = useState<ProcessExchangeData | null>(null);
+  const unitFor = useExchangeUnits(exchanges, draft);
+  const contentLang = useContext(FormLanguageContext)?.primary ?? lang;
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchMode, setBatchMode] = useState<'empty' | 'replace'>('empty');
@@ -176,9 +179,9 @@ export function ProcessExchangeEditor({
         .filter((ex) => isOutputExchange(ex) && Boolean(ex['@dataSetInternalID']))
         .map((ex) => {
           const id = String(ex['@dataSetInternalID']);
-          return { id, label: `${getFlowLabel(ex, lang)} (#${id})` };
+          return { id, label: `${getFlowLabel(ex, contentLang)} (#${id})` };
         }),
-    [exchanges, lang],
+    [exchanges, contentLang],
   );
 
   const outputTargetIds = useMemo(
@@ -275,7 +278,7 @@ export function ProcessExchangeEditor({
     const dependents = allocationDependents(exchanges, targetId);
     if (dependents.length > 0) {
       const names = dependents
-        .map((d) => `${getFlowLabel(d, lang)} (#${d['@dataSetInternalID']})`)
+        .map((d) => `${getFlowLabel(d, contentLang)} (#${d['@dataSetInternalID']})`)
         .join(', ');
       toast.error(
         `${intl.formatMessage({
@@ -440,6 +443,12 @@ export function ProcessExchangeEditor({
               </TableHead>
               <TableHead>
                 {intl.formatMessage({
+                  id: 'pages.process.unitConvert.unit',
+                  defaultMessage: 'Unit',
+                })}
+              </TableHead>
+              <TableHead>
+                {intl.formatMessage({
                   id: 'pages.process.exchange.quantitativeReference',
                   defaultMessage: 'Quantitative reference',
                 })}
@@ -458,7 +467,7 @@ export function ProcessExchangeEditor({
             {visibleEntries.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={disabled ? 5 : 7}
+                  colSpan={disabled ? 6 : 8}
                   className='text-muted-foreground h-16 text-center text-sm'
                 >
                   {intl.formatMessage({
@@ -486,7 +495,7 @@ export function ProcessExchangeEditor({
                     )}
                     <TableCell className='font-mono text-xs'>{rowId}</TableCell>
                     <TableCell className='max-w-[240px] truncate text-sm font-medium'>
-                      {getFlowLabel(row, lang)}
+                      {getFlowLabel(row, contentLang)}
                     </TableCell>
                     <TableCell className='font-mono text-xs'>
                       {row.meanAmount !== undefined && row.meanAmount !== '' ? (
@@ -501,6 +510,9 @@ export function ProcessExchangeEditor({
                       ) : (
                         '-'
                       )}
+                    </TableCell>
+                    <TableCell className='text-muted-foreground text-sm whitespace-nowrap'>
+                      {unitFor(row)}
                     </TableCell>
                     <TableCell>
                       {row.quantitativeReference ? (
@@ -656,27 +668,39 @@ export function ProcessExchangeEditor({
 
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
                 <div className='space-y-1.5'>
-                  <Label htmlFor='exchange-mean-amount'>
-                    {intl.formatMessage({
-                      id: 'pages.process.view.exchange.meanAmount',
-                      defaultMessage: 'Mean amount',
-                    })}
-                  </Label>
+                  <div className='flex flex-wrap items-baseline justify-between gap-x-2'>
+                    <Label htmlFor='exchange-mean-amount'>
+                      {intl.formatMessage({
+                        id: 'pages.process.view.exchange.meanAmount',
+                        defaultMessage: 'Mean amount',
+                      })}
+                    </Label>
+                    <span id='exchange-mean-unit' className='text-muted-foreground text-xs'>
+                      {unitFor(draft)}
+                    </span>
+                  </div>
                   <Input
                     id='exchange-mean-amount'
+                    aria-describedby='exchange-mean-unit'
                     value={String(draft.meanAmount ?? '')}
                     onChange={(e) => updateDraftAmount('meanAmount', e.target.value)}
                   />
                 </div>
                 <div className='space-y-1.5'>
-                  <Label htmlFor='exchange-resulting-amount'>
-                    {intl.formatMessage({
-                      id: 'pages.process.view.exchange.resultingAmount',
-                      defaultMessage: 'Resulting amount',
-                    })}
-                  </Label>
+                  <div className='flex flex-wrap items-baseline justify-between gap-x-2'>
+                    <Label htmlFor='exchange-resulting-amount'>
+                      {intl.formatMessage({
+                        id: 'pages.process.view.exchange.resultingAmount',
+                        defaultMessage: 'Resulting amount',
+                      })}
+                    </Label>
+                    <span id='exchange-resulting-unit' className='text-muted-foreground text-xs'>
+                      {unitFor(draft)}
+                    </span>
+                  </div>
                   <Input
                     id='exchange-resulting-amount'
+                    aria-describedby='exchange-resulting-unit'
                     value={String(draft.resultingAmount ?? '')}
                     onChange={(e) => updateDraftAmount('resultingAmount', e.target.value)}
                   />
@@ -1023,6 +1047,7 @@ export function ProcessExchangeViewTable({
 }) {
   const intl = useIntl();
   const [directionTab, setDirectionTab] = useState<'Input' | 'Output'>('Input');
+  const unitFor = useExchangeUnits(exchanges);
   const [inspected, setInspected] = useState<ProcessExchangeData | null>(null);
 
   const visible = useMemo(
@@ -1075,6 +1100,12 @@ export function ProcessExchangeViewTable({
               </TableHead>
               <TableHead>
                 {intl.formatMessage({
+                  id: 'pages.process.unitConvert.unit',
+                  defaultMessage: 'Unit',
+                })}
+              </TableHead>
+              <TableHead>
+                {intl.formatMessage({
                   id: 'pages.process.exchange.quantitativeReference',
                   defaultMessage: 'Quantitative reference',
                 })}
@@ -1087,7 +1118,7 @@ export function ProcessExchangeViewTable({
           <TableBody>
             {visible.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className='text-muted-foreground h-16 text-center text-sm'>
+                <TableCell colSpan={7} className='text-muted-foreground h-16 text-center text-sm'>
                   {intl.formatMessage({
                     id: 'pages.table.empty',
                     defaultMessage: 'No records found',
@@ -1120,6 +1151,9 @@ export function ProcessExchangeViewTable({
                     ) : (
                       '-'
                     )}
+                  </TableCell>
+                  <TableCell className='text-muted-foreground text-sm whitespace-nowrap'>
+                    {unitFor(row)}
                   </TableCell>
                   <TableCell>
                     {row.quantitativeReference ? (
@@ -1176,7 +1210,17 @@ export function ProcessExchangeViewTable({
                   id: 'pages.process.view.exchange.exchangeDirection',
                   defaultMessage: 'Exchange direction',
                 })}
-                value={inspected.exchangeDirection || '-'}
+                value={
+                  isOutputExchange(inspected)
+                    ? intl.formatMessage({
+                        id: 'pages.process.exchange.output',
+                        defaultMessage: 'Output',
+                      })
+                    : intl.formatMessage({
+                        id: 'pages.process.exchange.input',
+                        defaultMessage: 'Input',
+                      })
+                }
               />
               <ViewFieldRow
                 label={intl.formatMessage({
@@ -1190,14 +1234,22 @@ export function ProcessExchangeViewTable({
                   id: 'pages.process.view.exchange.meanAmount',
                   defaultMessage: 'Mean amount',
                 })}
-                value={String(inspected.meanAmount ?? '-')}
+                value={
+                  String(inspected.meanAmount ?? '') === ''
+                    ? '—'
+                    : [inspected.meanAmount, unitFor(inspected)].join(' ')
+                }
               />
               <ViewFieldRow
                 label={intl.formatMessage({
                   id: 'pages.process.view.exchange.resultingAmount',
                   defaultMessage: 'Resulting amount',
                 })}
-                value={String(inspected.resultingAmount ?? '-')}
+                value={
+                  String(inspected.resultingAmount ?? '') === ''
+                    ? '—'
+                    : [inspected.resultingAmount, unitFor(inspected)].join(' ')
+                }
               />
               <ViewFieldRow
                 label={intl.formatMessage({

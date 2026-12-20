@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-20"
-lastReviewedCommit: "7ca82ec0142b28c606763df68e95d766ef89e840"
-lastReviewedNote: 'Platform #1637. The dataset language controls and browser checks follow the existing feature and localization rules.'
+lastReviewedCommit: "ea8ffdf7dac1e843427b9d1f469e24df8ea6f242"
+lastReviewedNote: 'Platform #1637. Reviewed the existing feature, service and testing ownership for language selection and reference unit display.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

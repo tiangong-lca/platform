@@ -971,7 +971,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
       );
       await user.click(await screen.findByRole('tab', { name: 'Calculation results' }));
       await user.click(screen.getByRole('button', { name: 'Edit' }));
-      expect(edit).toHaveBeenCalledWith('lciaResults');
+      expect(edit).toHaveBeenCalledWith('lciaResults', { primary: 'en', compare: [] });
       expect(screen.getByText(`${id}@${version}`)).toBeInTheDocument();
       expect(screen.queryByRole('tab', { name: 'LCIA Results' })).toBeNull();
       mocks.getProcessDetail.mockResolvedValueOnce({
@@ -1211,7 +1211,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     await user.click(screen.getByRole('button', { name: 'Open full page' }));
     expect(mocks.navigate).toHaveBeenCalledWith(
       '/mydata/processes/11111111-1111-4111-8111-111111111111/01.00.000',
-      { state: { initialTab: 'exchanges', reading: { primary: 'en' } } },
+      { state: { initialTab: 'exchanges', reading: { primary: 'en', compare: [] } } },
     );
 
     await user.click(screen.getAllByRole('button', { name: 'View' })[0]);
@@ -1226,6 +1226,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
         state: {
           action: 'edit',
           initialTab: 'administrativeInformation',
+          initialReading: { primary: 'en', compare: [] },
           id: '11111111-1111-4111-8111-111111111111',
           version: '01.00.000',
         },
@@ -1369,6 +1370,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
         state: {
           action: 'edit',
           initialTab: 'processInformation',
+          initialReading: { primary: 'en', compare: [] },
           id: '11111111-1111-4111-8111-111111111111',
           version: '01.00.000',
         },

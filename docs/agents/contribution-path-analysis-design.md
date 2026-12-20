@@ -21,8 +21,8 @@ checkPaths:
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
-lastReviewedNote: 'Platform #1637. Language selection is scoped to dataset detail text. Contribution labels and ranking remain unchanged.'
+lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
+lastReviewedNote: 'Platform #1637. Exchange unit labels use reference data only. Contribution paths and their calculations are unchanged.'
 ---
 
 # Contribution Path Analysis Design

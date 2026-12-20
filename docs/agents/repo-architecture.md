@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
-lastReviewedNote: 'Platform #1637. Documented language choices, fallback disclosure, and the transition from quick preview to the full page.'
+lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
+lastReviewedNote: 'Platform #1637. Documented the language handoff, comparison controls and exact reference units in process details.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -168,7 +168,11 @@ Catalog and selector search uses `src/pages/Utils/useSubmittedDatasetSearch.ts` 
 
 Dataset previews and forms share the record name, version, copyable ID and section navigation. Personal catalog rows expose the preview edit action under the same review-state check as the list. Process routes carry the requested section in navigation state. Applying an exchange updates the draft. The separate process save persists it through the existing command.
 
-The detail language menu lists the languages present in populated text of the loaded record. The initial choice follows the content language associated with the interface locale. A user may switch the primary language or add a second one for comparison. A field without a primary translation identifies the available fallback by its language code. Expanding a field shows its stored translations with their language names. The selected languages travel with the section when opening a Process preview as a full page. These choices do not change the application locale, reference taxonomies, authoring language defaults or stored data.
+Dataset previews offer the languages found in populated text across the whole record. The initial primary language follows the interface locale. Users can select several comparison languages. Fallback text and comparison rows carry the actual language code. Expanding a field reveals the stored translations. Opening the full Process page or switching to edit carries the selected section and languages forward.
+
+The editor uses the registered authoring languages. A missing translation opens as an empty control with available text for reference. Choosing a language or changing sections leaves the data untouched. A field can override the form language for the current editing session. The application locale, reference taxonomy and calculation settings stay independent.
+
+Process information follows the same field groups in both modes. The compact section menu reaches every tab. Input and output amounts use the reference unit resolved from the exact flow, flow property and unit group revisions. Missing references and substituted versions produce an unavailable unit. The lookup does not convert amounts or write to the draft.
 
 The application shell retains the submitted query, filters, paging, sort and table position in memory while a user moves between a catalog and its detail routes. Changing account, scope or dataset kind discards that snapshot. A different team filter cannot reuse it. Reloading the app starts a fresh list.
 

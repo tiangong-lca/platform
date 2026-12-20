@@ -1,3 +1,4 @@
+import type { ReadingChoice } from '../shared/DatasetReading';
 import type { ColumnDef } from '@tanstack/react-table';
 import {
   CloudUpload,
@@ -98,6 +99,7 @@ export type DatasetFormAction = 'create' | 'edit' | 'copy' | 'createVersion';
 export interface DatasetFormOpenState {
   action: DatasetFormAction;
   initialTab?: string;
+  initialReading?: ReadingChoice;
   id?: string;
   version?: string;
   newVersion?: string;
@@ -177,7 +179,7 @@ export interface DatasetListWorkbenchProps<TRow extends DatasetWorkbenchRow> {
   }) => ReactNode;
   renderViewSheet: (controls: {
     target: { id: string; version: string } | null;
-    onEdit?: (tab: string) => void;
+    onEdit?: (tab: string, reading: ReadingChoice) => void;
     onClose: () => void;
   }) => ReactNode;
 }
@@ -1015,12 +1017,13 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                   row.version === viewTarget.version &&
                   !isDataUnderReview(row.stateCode),
               )
-                ? (tab) => {
+                ? (tab, initialReading) => {
                     setViewTarget(null);
                     triggerForm({
                       action: 'edit',
                       ...viewTarget,
                       initialTab: tab,
+                      initialReading,
                     });
                   }
                 : undefined,

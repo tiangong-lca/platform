@@ -1,7 +1,8 @@
 import { ExternalLink, Link2, RefreshCw, X } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useContext, useId, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { FormLanguageContext } from './MultiLangField';
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -53,7 +54,7 @@ export function ReferencePickerField({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [updating, setUpdating] = useState(false);
 
-  const lang = getLang(locale);
+  const lang = useContext(FormLanguageContext)?.primary ?? getLang(locale);
   const refId = value?.['@refObjectId'];
   const refVersion = value?.['@version'];
   const shortDesc = getLangText(value?.['common:shortDescription'], lang);
@@ -117,8 +118,15 @@ export function ReferencePickerField({
                   {refVersion}
                 </Badge>
               )}
+              {shortDesc && shortDesc !== '-' && (
+                <span
+                  title={refId}
+                  className='text-muted-foreground max-w-24 shrink-0 truncate font-mono text-xs max-sm:hidden'
+                >
+                  {refId}
+                </span>
+              )}
             </div>
-            <p className='text-muted-foreground truncate font-mono text-xs'>{refId}</p>
           </div>
 
           <div className='flex shrink-0 items-center gap-0.5'>

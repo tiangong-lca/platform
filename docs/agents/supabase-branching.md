@@ -24,9 +24,9 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
-lastReviewedNote: 'Platform #1637. Verified the shared development data target and isolated test backend. No change to clients, permissions or backend operations.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: ea8ffdf7dac1e843427b9d1f469e24df8ea6f242
+lastReviewedNote: 'Platform #1637. Reference units use existing public entity reads on the configured backend. No schema or permissions change.'
 ---
 
 # Supabase Environment And Database Workflow
