@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
-lastReviewedNote: 'Platform #1637. Added cross-dataset checks for locating fields, switching content language and isolating linked results.'
+lastReviewedCommit: 8501ded7d51b4456b7736b6232060f255ff07a4f
+lastReviewedNote: 'Platform #1637. Covered host resizing, focus, section continuity and keyboard navigation during preview and editing.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -303,7 +303,7 @@ E2E_QUALIFICATION=true E2E_ALLOW_PRODUCTION_DATA=false E2E_EXTERNAL_SERVER=true 
 
 The configured suite exercises all seven Open Data catalogs, desktop/narrow layouts, six-column order, default paging, internal body scrolling, toolbar containment, combined classification/full-text/reference query bodies, mixed display filters, AllVersions/fullscreen/zoom geometry and nested Flow selectors. Its screenshots and run output live under ignored `.local/dataset-list-unification/`; fixture credentials and synthetic records never reach a live backend. It is focused frontend/layout evidence, not deployed filter/ACL proof, canonical semantic localization evidence, authenticated production persistence proof or release qualification. Record actual commands and results in the delivery Issue/PR; this guide does not claim those checks have run. Existing full-gate and production-authorization boundaries remain unchanged.
 
-For detail navigation, use the synthetic process and flow cases in `layout.spec.ts`. Confirm the exact version, active section and table position survive the transition from a filtered second page through preview, full page and edit. On a phone verify personal Flow editing and read-only Open Data. In `process-exchange-amounts.spec.ts` check the dialog action stays visible on a short screen. Use `process-sources-variables.spec.ts` for the separate draft and save steps and verify the reopened values.
+For detail navigation, use the synthetic process and flow cases in `layout.spec.ts`. At a fixed window width, toggle the platform sidebar and check that the section list changes orientation. Verify arrow-key navigation in both directions and retain unsaved input and focus across the layout change. Confirm the exact version, active section and table position survive the transition from a filtered second page through preview, full page and edit. On a phone verify personal Flow editing and read-only Open Data. In `process-exchange-amounts.spec.ts` check the dialog action stays visible on a short screen. Use `process-sources-variables.spec.ts` for the separate draft and save steps and verify the reopened values.
 
 For multilingual details, use `datasetReading.test.tsx` and `formsAndAssets.test.tsx` to check comparison order, fallback codes and empty translations. Verify that opening an absent language leaves the draft untouched and that typing keeps the reference and input focus. A completed field hides its automatic reference on blur. Test clearing the translation, toggling comparison before and after typing, and clicking the next classification control once as the reference closes. In `layout.spec.ts`, verify keyboard expansion, the full Process view, editing in the selected language, field overrides across mobile section changes, and the Model information sheet. The qualification case in `process-lifecycle.spec.ts` verifies all registered content languages after expansion.
 

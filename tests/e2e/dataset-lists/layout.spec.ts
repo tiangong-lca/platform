@@ -943,6 +943,57 @@ test('process preview keeps the selected section, list query, page and scroll po
   expect(queries.at(-1)).toMatchObject({ keyword: '水泥', current: 2 });
 });
 
+test('process sections follow the available width across preview, view and edit', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.setViewportSize({ width: 1280, height: 812 });
+  await page.goto('/#/mydata/processes');
+  await page
+    .getByTestId('dataset-page-processes')
+    .locator('tbody tr[data-row-key]')
+    .first()
+    .getByRole('button', { name: '查看', exact: true })
+    .click();
+  const sheet = page.getByRole('dialog', { name: '查看过程', exact: true });
+  const sections = page.getByRole('tablist', { name: '表单分区导航' });
+  await expect(sections).toHaveAttribute('aria-orientation', 'horizontal');
+  await sheet.getByRole('button', { name: '全屏打开' }).click();
+  const view = page.locator('[data-slot=dataset-view-page]');
+  await expect(view).toBeVisible();
+  await expect(sections).toHaveAttribute('aria-orientation', 'horizontal');
+  const toggle = page.locator('aside button[aria-controls=dataset-sidebar]');
+  await toggle.click();
+  await expect(sections).toHaveAttribute('aria-orientation', 'vertical');
+  const info = sections.getByRole('tab', { name: '过程信息' });
+  const method = sections.getByRole('tab', { name: '建模和验证' });
+  await info.press('ArrowDown');
+  await expect(method).toHaveAttribute('aria-selected', 'true');
+  await view.getByRole('button', { name: '编辑', exact: true }).click();
+  const edit = page.locator('[data-slot=dataset-form-page]');
+  await expect(edit).toBeVisible();
+  await expect(sections).toHaveAttribute('aria-orientation', 'vertical');
+  await expect(method).toHaveAttribute('aria-selected', 'true');
+  await toggle.click();
+  await expect(sections).toHaveAttribute('aria-orientation', 'horizontal');
+  await expect(method).toHaveAttribute('aria-selected', 'true');
+  await method.press('ArrowLeft');
+  const name = edit.getByRole('textbox', { name: /基本名称/ });
+  await name.fill('未保存的输入');
+  await page.setViewportSize({ width: 1600, height: 780 });
+  await expect(sections).toHaveAttribute('aria-orientation', 'vertical');
+  await expect(name).toHaveValue('未保存的输入');
+  await expect(name).toBeFocused();
+  await expect(edit.getByRole('button', { name: '保存过程' })).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 390, height: 812 });
+  await expect(sections).toHaveAttribute('aria-orientation', 'horizontal');
+  await expect(name).toHaveValue('未保存的输入');
+  await expect(edit.getByRole('button', { name: '表单分区导航' })).toBeVisible();
+  expect(await edit.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
 test('flow preview only offers editing on a personal record and keeps the section on a phone', async ({
   page,
 }) => {

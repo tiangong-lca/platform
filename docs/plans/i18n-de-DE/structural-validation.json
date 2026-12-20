@@ -3,7 +3,7 @@
   "locale": "de-DE",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "0876a8e36e8fdd4f4c8a400c38a014d44ed3eefa3e06115a1b82f5ba0eb1cb85",
+    "auditedInputDigest": "d678c8215cd12217c15e421b6989349bf5f9764e6101da635eac0204948a14be",
     "validatedMessageCount": 3841,
     "validatedModules": [
       "$entry",
@@ -42,7 +42,7 @@
     "highRiskMessageCount": 1821,
     "highRiskMessageDigest": "213f396afda446c16ef79ff9dc208b55ec72c4a32821bfd210fe1fc197212683",
     "catalogDigest": "d842ffd36238f150aa1a4a885c3c9e5e54162a5e738af9d795f7c36c4ce80d20",
-    "dossierDigest": "4430acc0b67026182b5c59c85a89e142918c0610bba7f90816ef8a57ff973c7e",
+    "dossierDigest": "0e5167f366dd7e1c1ab3a636ce3bf0e03a16cbfd116a2075ceaad565c6f5f53d",
     "typedContentDossierDigest": "3d7e2672b67b20ef5b25fd6d3bbc0bd1c5cfcf2c39d33a3fdec372de137582d3",
     "routeEvidenceDigest": "2959cfc70c6018e6e87b8c6507b03075cac18f786de0615693410b58befc6bde",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
@@ -98,7 +98,7 @@
         "messageDigest": "272deb0635b8d56aedfb654dd2b952933754c7f52c85d7efc776c2cc7ad49025",
         "highRiskMessageCount": 1821,
         "highRiskMessageDigest": "213f396afda446c16ef79ff9dc208b55ec72c4a32821bfd210fe1fc197212683",
-        "dossierDigest": "4430acc0b67026182b5c59c85a89e142918c0610bba7f90816ef8a57ff973c7e",
+        "dossierDigest": "0e5167f366dd7e1c1ab3a636ce3bf0e03a16cbfd116a2075ceaad565c6f5f53d",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "4510fed05439c24ddd06e30e7cb928296159d5b4abddc837e51b267b9ea2350e"
+  "validationDigest": "a31ae75fa3ce77234efe72615b418d8bc7dc1b67b11be551f307c16c522ba318"
 }

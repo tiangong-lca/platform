@@ -14,7 +14,15 @@ import {
   Send,
   X,
 } from 'lucide-react';
-import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
@@ -189,6 +197,10 @@ function DatasetSections({
   validation,
 }: Pick<DatasetFormShellProps, 'tabs' | 'activeTab' | 'onTabChange' | 'validation'>) {
   const intl = useIntl();
+  const navigationLabel = intl.formatMessage({
+    id: 'pages.form.sectionNavigation',
+    defaultMessage: 'Form sections',
+  });
   const indicator = (tab: DatasetTabSpec) =>
     validation?.report?.tabCounts.has(tab.id) ? (
       <span className='text-destructive bg-destructive/10 rounded-full px-1.5 text-xs tabular-nums'>
@@ -207,42 +219,90 @@ function DatasetSections({
       )
     );
   const current = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
+  // Reserve 12rem for navigation, 3rem for gutters and at least 57rem for fields.
+  // Measure the shared host so the sidebar, a docked preview or a sheet can resize independently.
+  const host = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const [overflowing, setOverflowing] = useState(false);
+  const [vertical, setVertical] = useState(false);
+  useLayoutEffect(() => {
+    const element = host.current!;
+    const nav = list.current!;
+    const measure = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      setVertical(element.clientWidth >= 72 * rem);
+      setOverflowing(nav.scrollWidth > nav.clientWidth);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    observer.observe(nav);
+    // Localized labels and validation counts can change without resizing the host.
+    for (const tab of nav.children) observer.observe(tab);
+    return () => observer.disconnect();
+  }, [tabs.length]);
+
   useEffect(() => {
     const selected = list.current?.querySelector<HTMLElement>('[aria-selected="true"]');
     selected?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }, [current?.id]);
+  }, [current?.id, vertical]);
   return (
-    <Tabs value={current?.id} onValueChange={onTabChange} className='min-h-0 flex-1 gap-0'>
-      <div className='@container/sections border-border flex min-w-0 shrink-0 items-center border-b'>
+    <Tabs
+      ref={host}
+      orientation={vertical ? 'vertical' : 'horizontal'}
+      value={current?.id}
+      onValueChange={onTabChange}
+      className={cn('min-h-0 min-w-0 flex-1 gap-0', vertical && 'flex-row')}
+    >
+      <div
+        className={cn(
+          'border-border flex min-w-0 shrink-0',
+          vertical
+            ? 'w-48 min-h-0 border-r bg-muted/20'
+            : '@container/sections items-center border-b',
+        )}
+      >
         <TabsList
           ref={list}
-          className='mx-auto flex min-w-0 w-full max-w-[67rem] flex-nowrap justify-start gap-1 overflow-x-auto rounded-none bg-transparent px-4 py-0 sm:px-6'
+          aria-label={navigationLabel}
+          className={cn(
+            'flex min-w-0 w-full flex-nowrap justify-start gap-1 rounded-none bg-transparent',
+            vertical
+              ? 'min-h-0 flex-col items-stretch overflow-y-auto px-2.5 py-3'
+              : 'mx-auto max-w-[67rem] overflow-x-auto px-4 py-0 sm:px-6',
+          )}
         >
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.id}
               value={tab.id}
-              className='data-[state=active]:border-primary data-[state=active]:text-link h-11 flex-none gap-1.5 rounded-none border-b-2 border-transparent px-2.5 text-sm shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none'
+              className={cn(
+                'data-[state=active]:text-link flex-none gap-1.5 text-sm shadow-none data-[state=active]:shadow-none',
+                vertical
+                  ? 'min-h-10 justify-start rounded-md px-2.5 py-2 text-left leading-snug whitespace-normal hover:bg-muted data-[state=active]:bg-primary-subtle data-[state=active]:font-semibold'
+                  : 'data-[state=active]:border-primary h-11 rounded-none border-b-2 border-transparent px-2.5 data-[state=active]:bg-transparent',
+              )}
             >
-              {tab.label}
+              <span className={vertical ? 'min-w-0 flex-1 wrap-anywhere hyphens-auto' : undefined}>
+                {tab.label}
+              </span>
               {tab.badge}
               {indicator(tab)}
             </TabsTrigger>
           ))}
         </TabsList>
-        {tabs.length > 1 && (
+        {!vertical && tabs.length > 1 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 type='button'
                 variant='ghost'
                 size='icon-sm'
-                aria-label={intl.formatMessage({
-                  id: 'pages.form.sectionNavigation',
-                  defaultMessage: 'Form sections',
-                })}
-                className='mr-2 shrink-0 rounded-none border-l @3xl/sections:hidden'
+                aria-label={navigationLabel}
+                className={cn(
+                  'mr-2 shrink-0 rounded-none border-l',
+                  !overflowing && '@3xl/sections:hidden',
+                )}
               >
                 <List className='size-4' />
               </Button>
@@ -267,7 +327,7 @@ function DatasetSections({
       <div
         key={current?.id}
         data-slot='dataset-form-scroll'
-        className='min-h-0 flex-1 overflow-y-auto scroll-py-3 px-4 py-5 sm:px-6'
+        className='min-h-0 min-w-0 flex-1 overflow-y-auto scroll-py-3 px-4 py-5 sm:px-6'
       >
         {tabs.map((tab) => (
           <TabsContent

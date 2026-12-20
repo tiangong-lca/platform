@@ -97,6 +97,70 @@ describe('dataset editor navigation confirmation', () => {
     next.dispose();
   });
 
+  it('changes section orientation at 72rem without replacing the active form controls', async () => {
+    const user = userEvent.setup();
+    const callbacks = new Map<Element, () => void>();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private callback: () => void) {}
+        observe(element: Element) {
+          callbacks.set(element, this.callback);
+        }
+        unobserve(element: Element) {
+          callbacks.delete(element);
+        }
+        disconnect() {}
+      },
+    );
+    const originalSize = document.documentElement.style.fontSize;
+    document.documentElement.style.fontSize = '16px';
+    const onTabChange = vi.fn();
+    try {
+      render(
+        <IntlProvider locale='en'>
+          <DatasetFormShell
+            open
+            presentation='page'
+            title='Edit process'
+            activeTab='info'
+            onOpenChange={() => {}}
+            onTabChange={onTabChange}
+            onSave={() => {}}
+            tabs={[
+              { id: 'info', label: 'Information', content: <input aria-label='Name' /> },
+              { id: 'exchanges', label: 'Exchanges', content: null },
+            ]}
+          />
+        </IntlProvider>,
+      );
+      const list = screen.getByRole('tablist', { name: 'Form sections' });
+      const host = list.closest('[data-slot=tabs]')!;
+      const resize = (width: number) => {
+        Object.defineProperty(host, 'clientWidth', { value: width, configurable: true });
+        act(() => callbacks.get(host)!());
+      };
+      const field = screen.getByRole('textbox');
+      await user.type(field, 'Draft');
+      resize(1152);
+      expect(list).toHaveAttribute('aria-orientation', 'vertical');
+      expect(screen.queryByRole('button', { name: 'Form sections' })).not.toBeInTheDocument();
+      expect(field).toHaveFocus();
+      Object.defineProperty(list, 'scrollWidth', { value: 1200, configurable: true });
+      resize(1151);
+      expect(screen.getByRole('button', { name: 'Form sections' })).not.toHaveClass(
+        '@3xl/sections:hidden',
+      );
+      expect(list).toHaveAttribute('aria-orientation', 'horizontal');
+      expect(screen.getByRole('textbox')).toBe(field);
+      expect(field).toHaveValue('Draft');
+      expect(onTabChange).not.toHaveBeenCalled();
+    } finally {
+      document.documentElement.style.fontSize = originalSize;
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('jumps directly to another section from the compact menu', async () => {
     const user = userEvent.setup();
     const onTabChange = vi.fn();

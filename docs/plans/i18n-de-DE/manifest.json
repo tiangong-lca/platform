@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "0876a8e36e8fdd4f4c8a400c38a014d44ed3eefa3e06115a1b82f5ba0eb1cb85",
+    "auditedInputDigest": "d678c8215cd12217c15e421b6989349bf5f9764e6101da635eac0204948a14be",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -6337,7 +6337,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 147,
+          "line": 155,
           "column": 17,
           "symbol": "metadata",
           "defaultMessage": "Copy failed, please copy manually",
@@ -6352,7 +6352,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 147,
+              "line": 155,
               "column": 17,
               "kind": "formatMessage"
             }
@@ -19573,7 +19573,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 731,
+          "line": 791,
           "column": 7,
           "symbol": "handleExport",
           "defaultMessage": "Export task submitted. Check the task center for progress and download.",
@@ -19597,7 +19597,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 731,
+              "line": 791,
               "column": 7,
               "kind": "formatMessage"
             },
@@ -48006,7 +48006,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 631,
+          "line": 691,
           "column": 19,
           "symbol": "DatasetFormShell",
           "defaultMessage": "Back to list",
@@ -48015,7 +48015,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 801,
+          "line": 861,
           "column": 17,
           "symbol": "DatasetViewShell",
           "defaultMessage": "Back to list",
@@ -48042,13 +48042,13 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 631,
+              "line": 691,
               "column": 19,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 801,
+              "line": 861,
               "column": 17,
               "kind": "FormattedMessage"
             }
@@ -48197,7 +48197,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 419,
+          "line": 479,
           "column": 11,
           "symbol": "footerBar",
           "defaultMessage": "Cancel",
@@ -48206,7 +48206,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 481,
+          "line": 541,
           "column": 13,
           "symbol": "discardDialog",
           "defaultMessage": "Cancel",
@@ -48353,13 +48353,13 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 419,
+              "line": 479,
               "column": 11,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 481,
+              "line": 541,
               "column": 13,
               "kind": "FormattedMessage"
             },
@@ -48496,7 +48496,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 400,
+          "line": 460,
           "column": 13,
           "symbol": "footerBar",
           "defaultMessage": "Data Check",
@@ -48517,7 +48517,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 400,
+              "line": 460,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -49058,7 +49058,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 660,
+          "line": 720,
           "column": 23,
           "symbol": "DatasetFormShell",
           "defaultMessage": "Close",
@@ -49067,7 +49067,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 831,
+          "line": 891,
           "column": 27,
           "symbol": "DatasetViewShell",
           "defaultMessage": "Close",
@@ -49076,7 +49076,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 847,
+          "line": 907,
           "column": 21,
           "symbol": "DatasetViewShell",
           "defaultMessage": "Close",
@@ -49148,19 +49148,19 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 660,
+              "line": 720,
               "column": 23,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 831,
+              "line": 891,
               "column": 27,
               "kind": "formatMessage"
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 847,
+              "line": 907,
               "column": 21,
               "kind": "formatMessage"
             },
@@ -50620,7 +50620,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 760,
+          "line": 820,
           "column": 11,
           "symbol": "actionControls",
           "defaultMessage": "Edit",
@@ -50680,7 +50680,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 760,
+              "line": 820,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -50766,7 +50766,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 766,
+          "line": 826,
           "column": 11,
           "symbol": "actionControls",
           "defaultMessage": "Export",
@@ -50790,7 +50790,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 766,
+              "line": 826,
               "column": 11,
               "kind": "FormattedMessage"
             },
@@ -53220,7 +53220,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 738,
+          "line": 798,
           "column": 29,
           "symbol": "openFullPageLabel",
           "defaultMessage": "Open full page",
@@ -53235,7 +53235,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 738,
+              "line": 798,
               "column": 29,
               "kind": "formatMessage"
             }
@@ -53713,7 +53713,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 412,
+          "line": 472,
           "column": 13,
           "symbol": "footerBar",
           "defaultMessage": "Submit for Review",
@@ -53734,7 +53734,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 412,
+              "line": 472,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -53820,7 +53820,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 422,
+          "line": 482,
           "column": 25,
           "symbol": "footerBar",
           "defaultMessage": "Save",
@@ -53856,7 +53856,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 422,
+              "line": 482,
               "column": 25,
               "kind": "FormattedMessage"
             },
@@ -87922,7 +87922,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 121,
+          "line": 129,
           "column": 7,
           "symbol": "copyLabel",
           "defaultMessage": "Copied",
@@ -87949,7 +87949,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 121,
+              "line": 129,
               "column": 7,
               "kind": "formatMessage"
             }
@@ -88035,7 +88035,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 122,
+          "line": 130,
           "column": 7,
           "symbol": "copyLabel",
           "defaultMessage": "Copy ID",
@@ -88062,7 +88062,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 122,
+              "line": 130,
               "column": 7,
               "kind": "formatMessage"
             }
@@ -88296,7 +88296,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 974,
+          "line": 1034,
           "column": 17,
           "symbol": "ViewFieldGroups",
           "defaultMessage": "Hide empty fields",
@@ -88311,7 +88311,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 974,
+              "line": 1034,
               "column": 17,
               "kind": "FormattedMessage"
             }
@@ -88462,7 +88462,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 982,
+          "line": 1042,
           "column": 17,
           "symbol": "ViewFieldGroups",
           "defaultMessage": "Show {count} empty fields",
@@ -88477,7 +88477,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 982,
+              "line": 1042,
               "column": 17,
               "kind": "FormattedMessage"
             }
@@ -99759,7 +99759,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 503,
+          "line": 563,
           "column": 13,
           "symbol": "discardDialog",
           "defaultMessage": "Discard",
@@ -99780,7 +99780,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 503,
+              "line": 563,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -99857,7 +99857,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 466,
+          "line": 526,
           "column": 15,
           "symbol": "discardDialog",
           "defaultMessage": "You have unsaved changes. Leaving now will discard them.",
@@ -99878,7 +99878,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 466,
+              "line": 526,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -99955,7 +99955,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 453,
+          "line": 513,
           "column": 15,
           "symbol": "discardDialog",
           "defaultMessage": "Discard unsaved changes?",
@@ -99976,7 +99976,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 453,
+              "line": 513,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -100142,7 +100142,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 536,
+          "line": 596,
           "column": 13,
           "symbol": "recoveryDialog",
           "defaultMessage": "Discard local draft",
@@ -100157,7 +100157,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 536,
+              "line": 596,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -100308,7 +100308,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 448,
+          "line": 508,
           "column": 15,
           "symbol": "discardDialog",
           "defaultMessage": "Leave with unsaved changes?",
@@ -100323,7 +100323,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 448,
+              "line": 508,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -100391,7 +100391,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 542,
+          "line": 602,
           "column": 13,
           "symbol": "recoveryDialog",
           "defaultMessage": "Restore changes",
@@ -100406,7 +100406,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 542,
+              "line": 602,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -100557,7 +100557,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 518,
+          "line": 578,
           "column": 13,
           "symbol": "recoveryDialog",
           "defaultMessage": "Restore unsaved changes?",
@@ -100572,7 +100572,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 518,
+              "line": 578,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -100640,7 +100640,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 490,
+          "line": 550,
           "column": 15,
           "symbol": "discardDialog",
           "defaultMessage": "Keep draft and leave",
@@ -100655,7 +100655,7 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 490,
+              "line": 550,
               "column": 15,
               "kind": "FormattedMessage"
             }
@@ -100723,7 +100723,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 461,
+          "line": 521,
           "column": 15,
           "symbol": "discardDialog",
           "defaultMessage": "The draft is kept in this tab for up to 30 minutes. Reloading, closing the tab, or signing out removes it.",
@@ -100732,7 +100732,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 524,
+          "line": 584,
           "column": 13,
           "symbol": "recoveryDialog",
           "defaultMessage": "The draft is kept in this tab for up to 30 minutes. Reloading, closing the tab, or signing out removes it.",
@@ -100747,13 +100747,13 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 461,
+              "line": 521,
               "column": 15,
               "kind": "FormattedMessage"
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 524,
+              "line": 584,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -100913,7 +100913,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 555,
+          "line": 615,
           "column": 9,
           "symbol": "loadFailure",
           "defaultMessage": "Unable to load this dataset. Retry before editing or saving.",
@@ -100934,7 +100934,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 555,
+              "line": 615,
               "column": 9,
               "kind": "FormattedMessage"
             }
@@ -101029,7 +101029,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 562,
+          "line": 622,
           "column": 11,
           "symbol": "loadFailure",
           "defaultMessage": "Retry",
@@ -101062,7 +101062,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 562,
+              "line": 622,
               "column": 11,
               "kind": "FormattedMessage"
             }
@@ -101213,9 +101213,9 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 241,
-          "column": 29,
-          "symbol": "DatasetSections",
+          "line": 200,
+          "column": 27,
+          "symbol": "navigationLabel",
           "defaultMessage": "Form sections",
           "defaultMessageExpression": null
         }
@@ -101228,8 +101228,8 @@
           "locations": [
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 241,
-              "column": 29,
+              "line": 200,
+              "column": 27,
               "kind": "formatMessage"
             }
           ]
@@ -101314,7 +101314,7 @@
         {
           "kind": "FormattedMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 389,
+          "line": 449,
           "column": 13,
           "symbol": "footerBar",
           "defaultMessage": "Unsaved changes",
@@ -101341,7 +101341,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 389,
+              "line": 449,
               "column": 13,
               "kind": "FormattedMessage"
             }
@@ -265401,7 +265401,7 @@
         {
           "kind": "formatMessage",
           "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-          "line": 201,
+          "line": 213,
           "column": 23,
           "symbol": "indicator",
           "defaultMessage": "Validation issues",
@@ -265422,7 +265422,7 @@
             },
             {
               "path": "src/features/datasets/shared/DatasetFormShell.tsx",
-              "line": 201,
+              "line": 213,
               "column": 23,
               "kind": "formatMessage"
             }

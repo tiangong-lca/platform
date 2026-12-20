@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
-lastReviewedNote: 'Platform #1637. Reviewed shared validation feedback and regression coverage under the existing SPA rules.'
+lastReviewedCommit: 8501ded7d51b4456b7736b6232060f255ff07a4f
+lastReviewedNote: 'Platform #1637. Reviewed responsive section navigation and existing SPA checks for dataset editors and previews.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
