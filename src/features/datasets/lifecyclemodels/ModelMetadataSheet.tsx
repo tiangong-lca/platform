@@ -88,10 +88,9 @@ export interface ModelMetadataEditSheetProps {
   versionReadOnly?: boolean;
 }
 
-export function ModelMetadataEditSheet({
-  open,
+function ModelMetadataDraft({
   onClose,
-  value,
+  value: initialValue,
   onChange,
   activeTab,
   onTabChange,
@@ -101,10 +100,10 @@ export function ModelMetadataEditSheet({
 }: ModelMetadataEditSheetProps) {
   const intl = useIntl();
   const lang = getLang(intl.locale);
+  const [value, setValue] = useState(initialValue);
   const [taxonomyOptions, setTaxonomyOptions] = useState<TaxonomyNode[]>([]);
 
   useEffect(() => {
-    if (!open) return;
     let active = true;
     void loadClassificationTaxonomy('LifeCycleModel', lang).then((nodes) => {
       if (active) setTaxonomyOptions(nodes);
@@ -112,11 +111,16 @@ export function ModelMetadataEditSheet({
     return () => {
       active = false;
     };
-  }, [lang, open]);
+  }, [lang]);
 
   const updateField = (path: readonly string[], nextValue: unknown) => {
-    onChange(
-      setIn(value as Record<string, unknown>, path, nextValue) as LifeCycleModelEditorFormState,
+    setValue(
+      (previous) =>
+        setIn(
+          previous as Record<string, unknown>,
+          path,
+          nextValue,
+        ) as LifeCycleModelEditorFormState,
     );
   };
 
@@ -742,7 +746,7 @@ export function ModelMetadataEditSheet({
         nameObj.mixAndLocationTypes,
         nameObj.functionalUnitFlowProperties,
       ]}
-      open={open}
+      open
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
@@ -750,13 +754,26 @@ export function ModelMetadataEditSheet({
         id: 'pages.flow.model.drawer.title.info',
         defaultMessage: 'Model base information',
       })}
-      subtitle={value.id ? `${value.id} (${value.version ?? ''})` : undefined}
+      id={value.id}
+      version={value.version}
+      saveLabel={intl.formatMessage({
+        id: 'pages.detail.applyModel',
+        defaultMessage: 'Apply to model',
+      })}
       tabs={tabs}
       activeTab={activeTab}
       onTabChange={onTabChange}
-      onSave={onClose}
+      onSave={() => {
+        onChange(value);
+        onClose();
+      }}
     />
   );
+}
+
+export function ModelMetadataEditSheet(props: ModelMetadataEditSheetProps) {
+  // Each opening gets a new working copy. Closing discards it, including pending picker updates.
+  return props.open ? <ModelMetadataDraft key={props.value.id} {...props} /> : null;
 }
 
 export interface ModelMetadataViewSheetProps {

@@ -2,6 +2,7 @@ export default {
   'pages.detail.dataLanguage': 'Langue des données',
   'pages.detail.editLanguage': 'Langue de saisie',
   'pages.detail.missingTranslation': 'Saisissez une traduction en {language}',
+  'pages.detail.applyModel': 'Appliquer au modèle',
   'pages.detail.processName': 'Nom du procédé',
   'pages.detail.classificationIdentity': 'Classification et identifiants',
   'pages.detail.requiredLanguage': '{language} obligatoire',

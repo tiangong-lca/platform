@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/services/tidasPackage/taskCenter', () => ({ submitTidasPackageExportTask: vi.fn() }));
 import { UnsavedChangesProvider } from '@/app/useUnsavedChangesGuard';
-import { DatasetFormShell } from '@/features/datasets/shared/DatasetFormShell';
+import { DatasetFormShell, DatasetViewShell } from '@/features/datasets/shared/DatasetFormShell';
 
 const tabs = [{ id: 'details', label: 'Details', content: <div>Dataset fields</div> }];
 function Editor() {
@@ -97,6 +97,36 @@ describe('dataset editor navigation confirmation', () => {
     next.dispose();
   });
 
+  it('closes the reader but keeps an editor with a pending transaction open', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const props = {
+      open: true,
+      onOpenChange,
+      title: 'Details',
+      tabs,
+      activeTab: 'details',
+      onTabChange: vi.fn(),
+    };
+    const view = render(
+      <IntlProvider locale='en'>
+        <DatasetViewShell {...props} />
+      </IntlProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    view.unmount();
+    onOpenChange.mockClear();
+    render(
+      <IntlProvider locale='en'>
+        <DatasetFormShell {...props} saving onSave={vi.fn()} />
+      </IntlProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
+    await user.keyboard('{Escape}');
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it('changes section orientation at 72rem without replacing the active form controls', async () => {
     const user = userEvent.setup();
     const callbacks = new Map<Element, () => void>();
@@ -148,9 +178,11 @@ describe('dataset editor navigation confirmation', () => {
       expect(field).toHaveFocus();
       Object.defineProperty(list, 'scrollWidth', { value: 1200, configurable: true });
       resize(1151);
-      expect(screen.getByRole('button', { name: 'Form sections' })).not.toHaveClass(
-        '@3xl/sections:hidden',
-      );
+      expect(screen.getByRole('button', { name: 'Form sections' })).toBeVisible();
+      // Once the tabs fit without the menu, reclaim its space even if currently visible.
+      Object.defineProperty(list, 'scrollWidth', { value: 480, configurable: true });
+      resize(490);
+      expect(screen.queryByRole('button', { name: 'Form sections' })).not.toBeInTheDocument();
       expect(list).toHaveAttribute('aria-orientation', 'horizontal');
       expect(screen.getByRole('textbox')).toBe(field);
       expect(field).toHaveValue('Draft');
@@ -164,6 +196,7 @@ describe('dataset editor navigation confirmation', () => {
   it('jumps directly to another section from the compact menu', async () => {
     const user = userEvent.setup();
     const onTabChange = vi.fn();
+    const width = vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(640);
     render(
       <IntlProvider locale='en'>
         <DatasetFormShell
@@ -181,6 +214,7 @@ describe('dataset editor navigation confirmation', () => {
         />
       </IntlProvider>,
     );
+    width.mockRestore();
     await user.click(screen.getByRole('button', { name: 'Form sections' }));
     await user.click(
       screen.getByRole('menuitem', { name: /Inputs and outputs\s*Validation issues/ }),

@@ -84,6 +84,9 @@ export function datasetRow(kind: Kind, index: number) {
       ? LONG_PROCESS_NAME
       : `${labels[kind]} ${String(index + 1).padStart(3, '0')}`;
   data['common:UUID'] = id;
+  // The preview reads the row version, the editor reads the document version.
+  const publication = root.administrativeInformation?.publicationAndOwnership;
+  if (publication) publication['common:dataSetVersion'] = VERSION;
   data.name = { baseName: langText(name) };
   data['common:name'] = langText(name);
   data['common:shortName'] = langText(name);

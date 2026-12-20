@@ -2,6 +2,7 @@ export default {
   'pages.detail.dataLanguage': '数据语言',
   'pages.detail.editLanguage': '编辑语言',
   'pages.detail.missingTranslation': '输入{language}译文',
+  'pages.detail.applyModel': '应用到模型',
   'pages.detail.processName': '过程名称',
   'pages.detail.classificationIdentity': '分类与标识',
   'pages.detail.requiredLanguage': '{language} 必填',

@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
-lastReviewedNote: 'Platform #1637. Dataset form checks use the existing local and isolated preview commands.'
+lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
+lastReviewedNote: 'Platform #1637. Confirmed the existing local form and model verification commands.'
 ---
 
 # Development Bootstrap

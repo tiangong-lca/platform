@@ -21,8 +21,8 @@ checkPaths:
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
-lastReviewedNote: 'Platform #1637. Reviewed process metadata grouping. Contribution path behavior is unchanged.'
+lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
+lastReviewedNote: 'Platform #1637. Model metadata stays local until applied. The change preserves contribution paths.'
 ---
 
 # Contribution Path Analysis Design

@@ -14,10 +14,12 @@ export function SheetContent({
   side = 'right',
   children,
   closeLabel,
+  showCloseButton = true,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & {
   side?: 'left' | 'right';
   closeLabel?: string;
+  showCloseButton?: boolean;
 }) {
   const intl = useContext(IntlContext);
   const resolvedCloseLabel =
@@ -42,12 +44,14 @@ export function SheetContent({
         {...props}
       >
         {children}
-        <DialogPrimitive.Close
-          aria-label={resolvedCloseLabel}
-          className='text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md outline-none focus-visible:ring-3'
-        >
-          <X className='size-4' />
-        </DialogPrimitive.Close>
+        {showCloseButton && (
+          <DialogPrimitive.Close
+            aria-label={resolvedCloseLabel}
+            className='text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md outline-none focus-visible:ring-3'
+          >
+            <X className='size-4' />
+          </DialogPrimitive.Close>
+        )}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );

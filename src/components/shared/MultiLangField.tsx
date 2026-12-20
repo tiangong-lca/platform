@@ -293,8 +293,8 @@ export function MultiLangField({
       data-slot='multi-lang-field'
       className={cn('group/language flex flex-col gap-1.5', className)}
     >
-      <div className='flex min-h-7 flex-wrap items-center justify-between gap-x-2 gap-y-1'>
-        <div className='flex min-w-0 flex-wrap items-center gap-x-2'>
+      <div className='flex min-h-7 items-center justify-between gap-2'>
+        <div className='flex min-w-0 flex-wrap items-center gap-x-2 wrap-anywhere'>
           <Label htmlFor={activeInputId}>
             {label}
             {!showAll && isRequired(activeLang) && (
@@ -332,7 +332,7 @@ export function MultiLangField({
 
         <div
           className={cn(
-            'flex max-w-full flex-wrap items-center gap-1',
+            'flex max-w-[55%] shrink-0 flex-wrap items-center justify-end gap-1',
             context &&
               !showAll &&
               activeLang === context.primary &&
@@ -428,7 +428,7 @@ export function MultiLangField({
               size='xs'
               className='size-7 px-0 max-sm:size-9'
               onClick={() => setShowAll((prev) => !prev)}
-              aria-label={toggleAllLabel}
+              aria-label={context ? toggleAllLabel + ' ' + label : toggleAllLabel}
               aria-pressed={showAll}
             >
               <Languages className='size-3.5' />

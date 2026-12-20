@@ -2,6 +2,7 @@ export default {
   'pages.detail.dataLanguage': 'Data language',
   'pages.detail.editLanguage': 'Editing language',
   'pages.detail.missingTranslation': 'Enter a translation in {language}',
+  'pages.detail.applyModel': 'Apply to model',
   'pages.detail.processName': 'Process name',
   'pages.detail.classificationIdentity': 'Classification and identifiers',
   'pages.detail.requiredLanguage': '{language} required',

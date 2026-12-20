@@ -65,7 +65,13 @@ test('one ledger-controlled Process UI save persists every authoring language', 
       }),
     ).toBeVisible();
     await card
-      .getByRole('button', { name: getLocaleMessage(locale, 'pages.lang.showAll'), exact: true })
+      .getByRole('button', {
+        name:
+          getLocaleMessage(locale, 'pages.lang.showAll') +
+          ' ' +
+          getLocaleMessage(locale, 'pages.process.view.processInformation.synonyms'),
+        exact: true,
+      })
       .click();
     await expect(card.locator('[data-content-language]')).toHaveCount(
       AUTHORING_LANGUAGE_DEFINITIONS.length,
@@ -151,7 +157,13 @@ test('one ledger-controlled Process UI save persists every authoring language', 
 
   await viewDrawer
     .getByTestId('process-view-field-synonyms')
-    .getByRole('button', { name: getLocaleMessage('fr-FR', 'pages.lang.showAll'), exact: true })
+    .getByRole('button', {
+      name:
+        getLocaleMessage('fr-FR', 'pages.lang.showAll') +
+        ' ' +
+        getLocaleMessage('fr-FR', 'pages.process.view.processInformation.synonyms'),
+      exact: true,
+    })
     .click();
 
   for (const { languageCode, nativeLabel } of AUTHORING_LANGUAGE_DEFINITIONS) {

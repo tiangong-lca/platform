@@ -1,5 +1,5 @@
 import { Check, ChevronDown, ChevronUp, Languages } from 'lucide-react';
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useId, useMemo, useState, type ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 
 import { Button } from '@/components/ui/button';
@@ -106,7 +106,7 @@ export function ReadingMenu({
     return (
       <span
         title={label}
-        className='text-muted-foreground inline-flex items-center gap-1.5 px-2 text-sm'
+        className='text-muted-foreground inline-flex h-8 items-center gap-1.5 px-2 text-sm'
       >
         <Languages className='size-4' />
         {name(primary)}
@@ -228,6 +228,8 @@ export function DatasetText({
   const reading = useContext(ReadingContext) ?? { primary: lang ?? getLang(intl.locale) };
   const entries = translations(value);
   const [expanded, setExpanded] = useState(false);
+  const labelId = useId();
+  const actionId = useId();
   const selected = selectTranslations(entries, reading);
   const visible = expanded
     ? [...selected, ...entries.filter((entry) => !selected.includes(entry))]
@@ -240,11 +242,14 @@ export function DatasetText({
       variant='ghost'
       size='icon-sm'
       type='button'
+      id={actionId}
       aria-label={toggleLabel}
+      aria-labelledby={label === undefined ? undefined : actionId + ' ' + labelId}
       title={toggleLabel}
       aria-expanded={expanded}
       className={cn(
-        'text-muted-foreground hover:text-link -my-1 size-7 shrink-0 transition-opacity sm:size-6',
+        'text-muted-foreground hover:text-link size-7 shrink-0 transition-opacity max-sm:size-9',
+        label === undefined && '-my-1',
         !expanded &&
           'sm:[@media(hover:hover)]:opacity-0 group-hover/translation:opacity-100 group-focus-within/translation:opacity-100 focus-visible:opacity-100',
       )}
@@ -292,8 +297,10 @@ export function DatasetText({
   if (label !== undefined)
     return (
       <>
-        <dt className='flex items-center gap-1'>
-          {label}
+        <dt className='flex min-h-7 items-center justify-between gap-2'>
+          <span id={labelId} className='min-w-0'>
+            {label}
+          </span>
           {toggle}
         </dt>
         <dd className='text-foreground flex min-w-0 flex-col gap-1 text-sm leading-relaxed wrap-anywhere'>

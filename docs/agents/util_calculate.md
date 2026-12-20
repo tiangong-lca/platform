@@ -22,8 +22,8 @@ checkPaths:
   - src/components/LcaTaskCenter/**
   - src/pages/Processes/Analysis/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
-lastReviewedNote: 'Platform #1637. New field groups preserve process values and the calculation inputs.'
+lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
+lastReviewedNote: 'Platform #1637. The metadata sheet no longer mutates the draft before Apply. Calculation semantics remain unchanged.'
 ---
 
 # Lifecycle Model Calculation Reference

@@ -1050,6 +1050,51 @@ test('process form groups name parts and aligns translated, plain and location c
   expect(await editor.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
 
+test('contact view and edit keep language, close and section positions without a redundant menu', async ({
+  page,
+}) => {
+  await installDatasetListFixture(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  const record = datasetRow('contact', 1);
+  await page.goto(
+    '/#/mydata/contacts?id=' + record.id + '&version=' + record.version + '&mode=view',
+  );
+  const sheet = page.getByRole('dialog');
+  const geometry = async () => {
+    const toolbar = sheet.locator('[data-slot=dataset-actions]');
+    const language = toolbar.getByRole('button', { name: /^(数据|编辑)语言/ });
+    await expect(language).toBeVisible();
+    await expect(sheet.getByText(record.version, { exact: true })).toBeVisible();
+    const result = [];
+    for (const width of [1500, 680, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(sheet.getByRole('button', { name: '表单分区导航' })).toHaveCount(0);
+      const rect = await sheet.evaluate((el) => {
+        const header = el.querySelector('[data-slot=dataset-heading]')!;
+        const lang = header
+          .querySelector('[data-slot=dataset-actions] > :last-child')!
+          .getBoundingClientRect();
+        const close = header.querySelector(':scope > button')!.getBoundingClientRect();
+        const tabs = el.querySelector('[role=tablist]')!.getBoundingClientRect();
+        return {
+          right: Math.round(el.getBoundingClientRect().right - lang.right),
+          top: lang.top,
+          close: close.top,
+          tabs: tabs.top,
+        };
+      });
+      if (width >= 680) expect(rect.top).toBe(rect.close);
+      result.push(rect);
+    }
+    return result;
+  };
+  const view = await geometry();
+  await sheet.getByRole('button', { name: '编辑', exact: true }).click();
+  await expect(sheet.getByRole('button', { name: /^编辑语言/ })).toBeVisible();
+  expect(await geometry()).toEqual(view);
+});
+
 test('flow preview only offers editing on a personal record and keeps the section on a phone', async ({
   page,
 }) => {
@@ -1199,7 +1244,7 @@ test('reading languages follow a process into full page without changing the UI 
     .click();
   const sheet = page.getByRole('dialog', { name: '查看过程', exact: true });
   const base = sheet.getByTestId('process-view-field-baseName');
-  const local = base.getByRole('button', { name: '展开全部' });
+  const local = base.getByRole('button', { name: '展开全部 基本名称', exact: true });
   await expect(base.locator('[data-content-language]')).toHaveCount(1);
   await expect(base.locator('dd')).toHaveText(LONG_PROCESS_NAME);
   await expect(local).toHaveCSS('opacity', '0');

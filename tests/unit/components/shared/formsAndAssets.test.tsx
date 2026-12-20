@@ -72,7 +72,7 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     await waitFor(() => expect(screen.getByRole('textbox')).toHaveFocus());
     expect(screen.getByRole('textbox')).toHaveAttribute('aria-required', 'true');
     expect(screen.getByRole('textbox')).toHaveAttribute('lang', 'en');
-    await user.click(screen.getByRole('button', { name: 'All languages' }));
+    await user.click(screen.getByRole('button', { name: 'All languages Name' }));
     expect(screen.getByRole('textbox', { name: 'Name (fr)' })).toHaveAttribute(
       'aria-required',
       'false',
@@ -106,10 +106,10 @@ describe('MultiLangField, ReferencePickerField, ValidationIssueDialog, ConfirmDi
     expect(onChange).not.toHaveBeenCalled();
     await user.type(input, 'A');
     expect(onChange).toHaveBeenLastCalledWith([...value, { '@xml:lang': 'fr', '#text': 'A' }]);
-    await user.click(screen.getByRole('button', { name: 'All languages' }));
+    await user.click(screen.getByRole('button', { name: 'All languages Material' }));
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     expect(onChange).toHaveBeenLastCalledWith([value[0]]);
-    await user.click(screen.getByRole('button', { name: 'Compact view' }));
+    await user.click(screen.getByRole('button', { name: 'Compact view Material' }));
     await user.click(screen.getByRole('button', { name: /Language options/ }));
     await user.click(screen.getByRole('menuitem', { name: /Add Français/ }));
     expect(onChange).toHaveBeenCalledTimes(2);

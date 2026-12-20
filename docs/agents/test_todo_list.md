@@ -44,8 +44,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
-lastReviewedNote: 'Platform #1637. Reviewed the dataset form layout and its responsive and multilingual regression coverage.'
+lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
+lastReviewedNote: 'Platform #1637. Reviewed model metadata cancellation, responsive headers and existing regression checks.'
 ---
 
 # Testing Execution State

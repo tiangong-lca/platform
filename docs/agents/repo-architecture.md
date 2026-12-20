@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
-lastReviewedNote: 'Platform #1637. Documented the shared field layout, language hints and paired review and edit order.'
+lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
+lastReviewedNote: 'Platform #1637. Recorded header alignment, section overflow and the model metadata apply boundary.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -168,6 +168,10 @@ Catalog and selector search uses `src/pages/Utils/useSubmittedDatasetSearch.ts` 
 
 Dataset previews and forms share the record name, version, copyable ID and section navigation. Personal catalog rows expose the preview edit action under the same review-state check as the list. Process routes carry the requested section in navigation state. Applying an exchange updates the draft. The separate process save persists it through the existing command.
 
+Dataset pages, sheets and docked previews use one header. Record actions precede the language control. A compact header places the toolbar below the title, version and copyable ID. The field language buttons identify the field in their accessible name. The section menu appears when horizontal tabs overflow.
+
+The model metadata sheet keeps its own working copy across sections. Apply to model transfers the fields to the canvas draft. Cancel, Close and Escape discard the current sheet changes and preserve the previous canvas draft. The canvas Save action performs persistence.
+
 Dataset previews offer the languages found in populated text across the whole record. The initial primary language follows the interface locale. Users can select several comparison languages. Fallback text and comparison rows carry the actual language code. Expanding a field reveals the stored translations. Opening the full Process page or switching to edit carries the selected section and languages forward.
 
 The editor uses the registered authoring languages. The compact editor shows a read-only reference for an empty translation when text exists in another language. It stays visible during entry and closes when the user leaves a completed field. Clearing the field restores it. Manually selected comparison languages take priority and remain visible across sections whenever the field has those translations. The first input creates the translation in the draft. Choosing a language or changing sections leaves the data untouched. A field can override the form language for the current editing session. The application locale, reference taxonomy and calculation settings stay independent.
@@ -176,7 +180,7 @@ The seven dataset types share a responsive field grid in both modes. Process, fl
 
 Dataset editors mark a required field in the languages designated by the content language registry. Selecting a missing language hint focuses the corresponding input without creating a translation. An empty optional translation is identified when the required text is present.
 
-At 72rem of available content width, the shared section tabs switch to a 12rem vertical list. Below that width they run horizontally. The rule follows the section container as the platform sidebar opens or closes. The compact section menu reaches every tab. Input and output amounts use the reference unit resolved from the exact flow, flow property and unit group revisions. Missing references and substituted versions produce an unavailable unit. The lookup does not convert amounts or write to the draft.
+At 72rem of available content width, the shared section tabs switch to a 12rem vertical list. Below that width they run horizontally. The rule follows the section container as the platform sidebar opens or closes. Input and output amounts use the reference unit resolved from the exact flow, flow property and unit group revisions. Missing references and substituted versions produce an unavailable unit. The lookup does not convert amounts or write to the draft.
 
 The application shell retains the submitted query, filters, paging, sort and table position in memory while a user moves between a catalog and its detail routes. Changing account, scope or dataset kind discards that snapshot. A different team filter cannot reuse it. Reloading the app starts a fresh list.
 

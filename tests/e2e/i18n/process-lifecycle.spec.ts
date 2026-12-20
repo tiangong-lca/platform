@@ -113,7 +113,6 @@ test('codex-e2e process renders every registry-backed content language', async (
       const fieldValue = viewDrawer.getByTestId(`process-view-field-${field}`);
       const expand = fieldValue.getByRole('button', {
         name: getLocaleMessage(locale, 'pages.lang.showAll'),
-        exact: true,
       });
       if (await expand.count()) await expand.click();
     }

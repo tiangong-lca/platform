@@ -52,8 +52,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: a177adde4dbb997def9659fca73cd8a25c5765ab
-lastReviewedNote: 'Platform #1637. Added layout checks for responsive field widths, reference text and language focus.'
+lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
+lastReviewedNote: 'Platform #1637. Included metadata cancellation, field language names and reader to editor alignment checks.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -92,6 +92,8 @@ pnpm prepush:gate
 ```
 
 ## SPA regression checks
+
+For the shared dataset header, compare the positions of the language and close controls and the first tab before and after switching to edit. Check that the compact menu disappears when all tabs fit. In `model-edit-parity.spec.ts`, verify that Apply changes only the canvas draft and that Cancel, Close and Escape leave previously applied data intact without sending a save request.
 
 Use the process form test in `tests/e2e/dataset-lists/layout.spec.ts` to check name components, aligned input rows and the location field at desktop, intermediate and phone widths. Check optional translations and missing language focus in `tests/unit/components/shared/formsAndAssets.test.tsx`. For form layout changes, also compare labels that wrap and a row with reference text on just one side in a narrow sheet.
 

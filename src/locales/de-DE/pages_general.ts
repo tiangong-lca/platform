@@ -2,6 +2,7 @@ export default {
   'pages.detail.dataLanguage': 'Datensprache',
   'pages.detail.editLanguage': 'Bearbeitungssprache',
   'pages.detail.missingTranslation': 'Übersetzung eingeben ({language})',
+  'pages.detail.applyModel': 'Auf Modell anwenden',
   'pages.detail.processName': 'Prozessname',
   'pages.detail.classificationIdentity': 'Klassifizierung und Kennungen',
   'pages.detail.requiredLanguage': '{language} erforderlich',

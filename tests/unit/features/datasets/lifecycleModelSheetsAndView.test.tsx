@@ -241,6 +241,55 @@ describe('ModelMetadataEditSheet and ModelMetadataViewSheet', () => {
     });
   });
 
+  it('isolates metadata changes until Apply and starts fresh after cancellation', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onClose = vi.fn();
+    const props = {
+      onChange,
+      onClose,
+      activeTab: 'lifeCycleModelInformation',
+      onTabChange: vi.fn(),
+      value: {
+        id: 'model-1',
+        version: '01.00.000',
+        lifeCycleModelInformation: {
+          dataSetInformation: {
+            name: { baseName: [{ '@xml:lang': 'en' as const, '#text': 'Original' }] },
+          },
+        },
+      },
+    };
+    const dialog = (open: boolean) => (
+      <MemoryRouter>
+        <AppIntlProvider>
+          <ModelMetadataEditSheet {...props} open={open} />
+        </AppIntlProvider>
+      </MemoryRouter>
+    );
+    const { rerender } = render(dialog(true));
+    const original = screen.getByDisplayValue('Original');
+    fireEvent.change(original, { target: { value: 'Cancelled' } });
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledOnce();
+    rerender(dialog(false));
+    rerender(dialog(true));
+    fireEvent.change(screen.getByDisplayValue('Original'), { target: { value: 'Applied' } });
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Apply to model' }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(
+      onChange.mock.calls[0][0].lifeCycleModelInformation.dataSetInformation.name.baseName[0][
+        '#text'
+      ],
+    ).toBe('Applied');
+    expect(props.value.lifeCycleModelInformation.dataSetInformation.name.baseName[0]['#text']).toBe(
+      'Original',
+    );
+  });
+
   it('edits across all 5 metadata tabs and renders view sheet with populated and empty data', async () => {
     const user = userEvent.setup();
     let value: LifeCycleModelEditorFormState = {

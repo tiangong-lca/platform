@@ -131,9 +131,9 @@ function DatasetIdentity({
     ? intl.formatMessage({ id: 'pages.detail.copied', defaultMessage: 'Copied' })
     : intl.formatMessage({ id: 'pages.detail.copyId', defaultMessage: 'Copy ID' });
   const metadata = (
-    <div className='text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs'>
+    <div className='text-muted-foreground mt-0.5 flex min-w-0 items-center gap-2 text-xs'>
       {hasName && (
-        <span>
+        <span className='min-w-0 truncate'>
           {title}
           {kind === 'sheet' && <span className='sr-only'> {name}</span>}
         </span>
@@ -144,7 +144,7 @@ function DatasetIdentity({
           type='button'
           variant='ghost'
           size='xs'
-          className='text-muted-foreground h-6 min-w-0 gap-1 px-1 font-normal'
+          className='text-muted-foreground h-6 min-w-7 shrink gap-1 px-1 font-normal'
           aria-label={copyLabel}
           title={copyLabel + ' · ' + id}
           onClick={async () => {
@@ -162,7 +162,9 @@ function DatasetIdentity({
             }
           }}
         >
-          <span className='max-w-20 truncate font-mono select-text sm:max-w-28'>{id}</span>
+          <span className='min-w-0 max-w-20 truncate font-mono select-text @2xl/record:max-w-28'>
+            {id}
+          </span>
           {copied ? <Check className='text-primary size-3' /> : <Copy className='size-3' />}
         </Button>
       )}
@@ -189,6 +191,73 @@ function DatasetIdentity({
       </Heading>
       {kind === 'sheet' ? <SheetDescription asChild>{metadata}</SheetDescription> : metadata}
     </>
+  );
+}
+
+function DatasetHeader({
+  kind,
+  identity,
+  actions,
+  onClose,
+  disabled,
+}: {
+  kind: 'sheet' | 'preview' | 'page';
+  identity: DatasetIdentityProps;
+  actions: ReactNode;
+  onClose: () => void;
+  disabled?: boolean;
+}) {
+  const intl = useIntl();
+  const Header = kind === 'sheet' ? SheetHeader : 'div';
+  const page = kind === 'page';
+  return (
+    <Header className='@container/record bg-background border-border min-w-0 shrink-0 border-b pr-0 text-left'>
+      <div
+        data-slot='dataset-heading'
+        className={cn(
+          'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3 @2xl/record:pl-6',
+          page ? '@2xl/record:pr-6' : '@2xl/record:grid-cols-[minmax(0,1fr)_auto_auto]',
+        )}
+      >
+        <div
+          className={cn(
+            'min-w-0',
+            page && 'col-span-full flex items-center gap-3 @2xl/record:col-span-1',
+          )}
+        >
+          {page && (
+            <Button variant='ghost' size='sm' disabled={disabled} onClick={onClose}>
+              <ArrowLeft className='size-4' />
+              <span className='sr-only @4xl/record:not-sr-only'>
+                <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
+              </span>
+            </Button>
+          )}
+          <div className={cn('min-w-0', page && 'border-border flex-1 border-l pl-3')}>
+            <DatasetIdentity kind={kind} {...identity} />
+          </div>
+        </div>
+        {/* Reserve the same space for view and edit so switching actions does not rewrap the title. */}
+        <div
+          data-slot='dataset-actions'
+          className='col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-end gap-2 empty:hidden @2xl/record:min-w-[21rem] @2xl/record:col-span-1 @2xl/record:row-start-1 @2xl/record:col-start-2'
+        >
+          {actions}
+        </div>
+        {!page && (
+          <Button
+            variant='ghost'
+            size='icon-sm'
+            className='text-muted-foreground col-start-2 row-start-1 @2xl/record:col-start-3'
+            disabled={disabled}
+            aria-label={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+            onClick={onClose}
+          >
+            <X />
+          </Button>
+        )}
+      </div>
+    </Header>
   );
 }
 
@@ -233,7 +302,9 @@ function DatasetSections({
     const measure = () => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       setVertical(element.clientWidth >= 72 * rem);
-      setOverflowing(nav.scrollWidth > nav.clientWidth);
+      // Measure against the entire row, including space the overflow trigger currently uses.
+      const available = Math.min(element.clientWidth, 67 * rem);
+      setOverflowing(nav.scrollWidth > available + 1);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -259,9 +330,7 @@ function DatasetSections({
       <div
         className={cn(
           'border-border flex min-w-0 shrink-0',
-          vertical
-            ? 'w-48 min-h-0 border-r bg-muted/20'
-            : '@container/sections items-center border-b',
+          vertical ? 'w-48 min-h-0 border-r bg-muted/20' : 'items-center border-b',
         )}
       >
         <TabsList
@@ -293,7 +362,7 @@ function DatasetSections({
             </TabsTrigger>
           ))}
         </TabsList>
-        {!vertical && tabs.length > 1 && (
+        {!vertical && overflowing && tabs.length > 1 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -301,10 +370,7 @@ function DatasetSections({
                 variant='ghost'
                 size='icon-sm'
                 aria-label={navigationLabel}
-                className={cn(
-                  'mr-2 shrink-0 rounded-none border-l',
-                  !overflowing && '@3xl/sections:hidden',
-                )}
+                className='mr-2 shrink-0 rounded-none border-l'
               >
                 <List className='size-4' />
               </Button>
@@ -412,7 +478,6 @@ export function DatasetFormShell({
   onSubmitReview,
   onSave,
 }: DatasetFormShellProps) {
-  const intl = useIntl();
   const [discardOpen, setDiscardOpen] = useState(false);
   const [recoveryVisible, setRecoveryVisible] = useState(false);
   useEffect(() => {
@@ -653,10 +718,10 @@ export function DatasetFormShell({
     ...(loading || loadError ? {} : { nameValue: displayName, id, version }),
   };
   const actions = (
-    <div className='flex flex-wrap items-center gap-2 empty:hidden max-sm:ml-auto'>
-      {!loading && !loadError && <ReadingMenu {...editing} />}
+    <>
       {headerActions}
-    </div>
+      {!loading && !loadError && <ReadingMenu {...editing} />}
+    </>
   );
   const formBody =
     loading || loadError ? (
@@ -680,26 +745,13 @@ export function DatasetFormShell({
           data-slot='dataset-form-page'
           className='-mx-4 -my-4 flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col sm:-mx-5 lg:-mx-6'
         >
-          <div className='border-border bg-background flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:gap-3 sm:px-6'>
-            <div className='flex min-w-[min(100%,13rem)] flex-1 items-center gap-3 max-sm:basis-full'>
-              <Button
-                variant='ghost'
-                size='sm'
-                disabled={transactionPending}
-                onClick={requestClose}
-              >
-                <ArrowLeft className='size-4' />
-                <span className='max-sm:sr-only'>
-                  <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
-                </span>
-              </Button>
-              <div className='border-border min-w-0 border-l pl-3'>
-                <DatasetIdentity kind='page' {...identity} />
-              </div>
-            </div>
-            {actions}
-          </div>
-
+          <DatasetHeader
+            kind='page'
+            identity={identity}
+            actions={actions}
+            onClose={requestClose}
+            disabled={transactionPending}
+          />
           {formBody}
           <div className='shrink-0'>{footerBar}</div>
         </div>
@@ -719,17 +771,16 @@ export function DatasetFormShell({
       >
         <SheetContent
           side='right'
-          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+          showCloseButton={false}
           className={cn('flex w-full max-w-full flex-col gap-0 p-0', sheetWidthClass)}
         >
-          <SheetHeader className='border-border shrink-0 border-b py-3 pr-14 pl-4 text-left sm:pl-6'>
-            <div className='flex flex-wrap items-center justify-between gap-2'>
-              <div className='min-w-[min(100%,12rem)] flex-1'>
-                <DatasetIdentity kind='sheet' {...identity} />
-              </div>
-              {actions}
-            </div>
-          </SheetHeader>
+          <DatasetHeader
+            kind='sheet'
+            identity={identity}
+            actions={actions}
+            onClose={requestClose}
+            disabled={transactionPending}
+          />
 
           {formBody}
           {footerBar}
@@ -803,8 +854,7 @@ export function DatasetViewShell({
   });
 
   const actionControls = (
-    <div className='flex flex-wrap items-center gap-1.5 max-sm:ml-auto'>
-      {!loading && <ReadingMenu {...reading} />}
+    <>
       {onOpenFullPage && (
         <Button
           variant='outline'
@@ -823,12 +873,21 @@ export function DatasetViewShell({
         </Button>
       )}
       {tableName && id && version && (
-        <Button variant='outline' size='sm' onClick={handleExport}>
+        <Button
+          variant='outline'
+          size='sm'
+          className='size-8 px-0 @sm/record:w-auto @sm/record:px-2.5'
+          onClick={handleExport}
+          title={intl.formatMessage({ id: 'pages.button.export', defaultMessage: 'Export' })}
+        >
           <Download className='size-3.5' />
-          <FormattedMessage id='pages.button.export' defaultMessage='Export' />
+          <span className='sr-only @sm/record:not-sr-only'>
+            <FormattedMessage id='pages.button.export' defaultMessage='Export' />
+          </span>
         </Button>
       )}
-    </div>
+      {!loading && <ReadingMenu {...reading} />}
+    </>
   );
 
   const identity = {
@@ -855,20 +914,12 @@ export function DatasetViewShell({
         data-slot='dataset-view-page'
         className='-mx-4 -my-4 flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col sm:-mx-5 lg:-mx-6'
       >
-        <div className='border-border flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:gap-3 sm:px-6'>
-          <div className='flex min-w-[min(100%,13rem)] flex-1 items-center gap-3 max-sm:basis-full'>
-            <Button variant='ghost' size='sm' onClick={() => onOpenChange(false)}>
-              <ArrowLeft className='size-4' />
-              <span className='max-sm:sr-only'>
-                <FormattedMessage id='pages.button.backToList' defaultMessage='Back to list' />
-              </span>
-            </Button>
-            <div className='border-border min-w-0 border-l pl-3'>
-              <DatasetIdentity kind='page' {...identity} />
-            </div>
-          </div>
-          {actionControls}
-        </div>
+        <DatasetHeader
+          kind='page'
+          identity={identity}
+          actions={actionControls}
+          onClose={() => onOpenChange(false)}
+        />
         {tabsBody}
       </div>
     );
@@ -880,23 +931,12 @@ export function DatasetViewShell({
         data-slot='dataset-preview'
         className='border-border bg-card flex w-[min(38%,56rem)] min-w-0 flex-col rounded-xl border shadow-xs'
       >
-        <div className='border-border flex flex-wrap items-start justify-between gap-2 border-b p-4'>
-          <div className='min-w-[min(100%,12rem)] flex-1'>
-            <DatasetIdentity kind='preview' {...identity} />
-          </div>
-          <div className='flex items-center gap-2'>
-            {actionControls}
-            <Button
-              type='button'
-              size='icon-sm'
-              variant='ghost'
-              aria-label={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
-              onClick={() => onOpenChange(false)}
-            >
-              <X />
-            </Button>
-          </div>
-        </div>
+        <DatasetHeader
+          kind='preview'
+          identity={identity}
+          actions={actionControls}
+          onClose={() => onOpenChange(false)}
+        />
         {tabsBody}
       </section>
     );
@@ -906,17 +946,15 @@ export function DatasetViewShell({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side='right'
-        closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+        showCloseButton={false}
         className={cn('flex w-full max-w-full flex-col gap-0 p-0', sheetWidthClass)}
       >
-        <SheetHeader className='border-border shrink-0 border-b py-3 pr-14 pl-4 text-left sm:pl-6'>
-          <div className='flex flex-wrap items-start justify-between gap-2'>
-            <div className='min-w-[min(100%,12rem)] flex-1'>
-              <DatasetIdentity kind='sheet' {...identity} />
-            </div>
-            {actionControls}
-          </div>
-        </SheetHeader>
+        <DatasetHeader
+          kind='sheet'
+          identity={identity}
+          actions={actionControls}
+          onClose={() => onOpenChange(false)}
+        />
 
         {tabsBody}
       </SheetContent>

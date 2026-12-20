@@ -57,8 +57,8 @@ checkPaths:
   - .github/workflows/build.yml
   - package.json
 lastReviewedAt: 2026-12-20
-lastReviewedCommit: 7ca82ec0142b28c606763df68e95d766ef89e840
-lastReviewedNote: 'Platform #1637. The four UI bundles include the new reading controls. Dataset values retain their original language and text.'
+lastReviewedCommit: 5822184161632316146fd29e814bfae3867f292a
+lastReviewedNote: 'Platform #1637. Localized Apply to model in all four interface languages and checked field language controls.'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md

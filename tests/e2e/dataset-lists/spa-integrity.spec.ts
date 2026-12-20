@@ -115,7 +115,7 @@ test('model draft survives locale changes and Save stays reachable on narrow scr
   const info = page.getByRole('dialog').last();
   const title = '模型草稿 5179';
   await info.locator('[data-slot=multi-lang-field] textarea').first().fill(title);
-  await info.getByRole('button', { name: '保存', exact: true }).click();
+  await info.getByRole('button', { name: '应用到模型', exact: true }).click();
   await expect(header).toContainText(title);
   for (const locale of APP_LOCALES) {
     await selectAppLocaleThroughUi(page, locale);
@@ -188,7 +188,10 @@ test('detail errors prohibit updates until the exact record is successfully retr
     await r.abort();
   });
   await page.goto('/#/mydata/processes/' + row.id + '/' + row.version + '/edit');
-  const save = page.getByRole('button', { name: '保存', exact: true });
+  const save = page.getByRole('button', {
+    name: getLocaleMessage('zh-CN', 'pages.process.saveProcess'),
+    exact: true,
+  });
   await expect(page.getByRole('alert')).toContainText(
     getLocaleMessage('zh-CN', 'pages.form.loadFailed'),
   );
@@ -322,15 +325,19 @@ test('mobile language tools preserve content and leave a full touch target', asy
   await input.fill('Cement');
   await menu(/^zh/i);
   await expect(input).toHaveValue('水泥');
-  await menu(/添加/);
+  await menu(/添加 Français/);
+  await expect(input).toHaveAttribute('lang', 'fr');
+  await expect(input).toHaveValue('');
+  await input.fill('Ciment');
   const sizes = await field
     .getByRole('button')
     .evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().height));
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(36);
-  await action('展开全部').click();
+  await action('展开全部 基本名称').click();
   await expect(input).toHaveCount(3);
+  await expect(field.locator('[data-content-language=fr] textarea')).toHaveValue('Ciment');
   await expect(field.locator('[data-content-language=en] textarea')).toHaveValue('Cement');
-  await action('精简视图').click();
+  await action('精简视图 基本名称').click();
   await menu(/删除/);
   await menu(/^zh/i);
   await expect(input).toHaveValue('水泥');

@@ -264,6 +264,38 @@ async function nodePosition(page: Page) {
   });
 }
 
+test('metadata cancel, close and escape discard only the current edits and apply keeps the model unsaved', async ({
+  page,
+}) => {
+  const fixture = await installCalculatedModel(page);
+  await signInViaUi(page);
+  await selectAppLocaleThroughUi(page, 'zh-CN');
+  await page.goto('/#/mydata/models/' + fixture.model.id + '/' + version + '/edit');
+  const header = page.locator('[data-slot=model-editor-header]');
+  const open = header.getByRole('button', { name: '基础信息', exact: true });
+  const panel = page.getByRole('dialog', { name: '模型基本信息', exact: true });
+  const input = panel.getByRole('textbox', {
+    name: getLocaleMessage('zh-CN', 'pages.lifeCycleModel.information.baseName'),
+  });
+  await open.click();
+  await input.fill('保留的修改');
+  await panel.getByRole('button', { name: '应用到模型' }).click();
+  await expect(header).toContainText('保留的修改');
+  for (const close of ['取消', '关闭', 'Escape']) {
+    await open.click();
+    await expect(input).toHaveValue('保留的修改');
+    await expect(panel.getByRole('button', { name: '复制 ID' })).toBeVisible();
+    await expect(panel.getByText(version, { exact: true })).toBeVisible();
+    await input.fill('放弃的修改');
+    if (close === 'Escape') await page.keyboard.press(close);
+    else await panel.getByRole('button', { name: close, exact: true }).click();
+    await expect(panel).toBeHidden();
+    await expect(header).toContainText('保留的修改');
+    await expect(header).toContainText(getLocaleMessage('zh-CN', 'pages.form.unsavedChanges'));
+    expect(fixture.saves).toHaveLength(0);
+  }
+});
+
 test('moving a calculated Model saves and reopens its graph without recalculating or changing results', async ({
   page,
 }) => {
@@ -356,7 +388,7 @@ test('editing an owned process from a node refreshes that exact reference and re
     .locator('[data-slot="multi-lang-field"] textarea')
     .first()
     .fill('Parent draft stays');
-  await metadata.getByRole('button', { name: 'Save', exact: true }).click();
+  await metadata.getByRole('button', { name: 'Apply to model', exact: true }).click();
   await page.locator('.react-flow__node[data-id="parity-process"]').click();
   await page
     .getByRole('button', { name: 'Process information', exact: true })
