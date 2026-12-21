@@ -1,3 +1,4 @@
+import enProcessMessages from '@/locales/en-US/pages_process';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   finishBatchAllocationObserver,
@@ -9,6 +10,7 @@ import {
   type BrowserCapture,
 } from '../../../scripts/e2e/batch-allocation-diagnostic.cjs';
 
+const applyLabel = enProcessMessages['pages.process.exchange.applyToProcess'];
 const secret = 'private-user-data-must-never-enter-the-diagnostic';
 const invalid =
   'Check allocation targets and shares: each explicit allocation must total 100%, and legacy shares cannot be mixed with targeted allocations.';
@@ -24,7 +26,7 @@ function dialog() {
     <button type="button" role="combobox" data-slot="select-trigger" aria-label="Target product"><span class="truncate"><span style="pointer-events:none">Product A (#1)</span></span><svg aria-hidden="true"></svg></button>
     <input data-slot="input" type="text" aria-label="Allocated fraction" value="100">
     <button type="button" data-slot="button">Cancel</button>
-    <button type="button" data-slot="button">Save</button>
+    <button type="button" data-slot="button">${applyLabel}</button>
     <button type="button" aria-label="Close"><svg aria-hidden="true"></svg></button>`;
   document.body.append(root);
   return root;
@@ -33,8 +35,8 @@ function controls(root: HTMLElement) {
   return {
     target: root.querySelector<HTMLButtonElement>('[aria-label="Target product"]')!,
     share: root.querySelector<HTMLInputElement>('[aria-label="Allocated fraction"]')!,
-    save: Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find(
-      (button) => button.textContent === 'Save',
+    apply: Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find(
+      (button) => button.textContent === applyLabel,
     )!,
   };
 }
@@ -96,7 +98,7 @@ describe('archived SPA batch allocation observer', () => {
 
   it('records all five stages, event phases and raw-root detachment without reacquiring a replacement', () => {
     const root = dialog();
-    const { target, share, save } = controls(root);
+    const { target, share, apply } = controls(root);
     token = installBatchAllocationObserver(root);
     target.querySelector('span > span')!.textContent = 'Product B (#2)';
     target.dispatchEvent(new Event('click', { bubbles: true }));
@@ -106,13 +108,13 @@ describe('archived SPA batch allocation observer', () => {
     share.dispatchEvent(
       new InputEvent('input', { bubbles: true, cancelable: true, isComposing: false }),
     );
-    save.focus();
-    save.addEventListener('click', (event) => {
+    apply.focus();
+    apply.addEventListener('click', (event) => {
       event.preventDefault();
       root.remove();
       dialog();
     });
-    save.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    apply.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     const capture = finish();
     expect(Object.values(capture.slots).every((slot) => slot.status === 'observed')).toBe(true);
     expect(capture.slots['first-share-input-capture'].snapshot).toMatchObject({
@@ -234,10 +236,10 @@ describe('archived SPA batch allocation observer', () => {
 
   it('reports disabled states, unverified shares and composition honestly', () => {
     const root = dialog();
-    const { share, save } = controls(root);
+    const { share, apply } = controls(root);
     share.value = '99';
-    save.disabled = true;
-    save.setAttribute('aria-disabled', 'true');
+    apply.disabled = true;
+    apply.setAttribute('aria-disabled', 'true');
     token = installBatchAllocationObserver(root);
     share.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
     const capture = finish();
@@ -268,9 +270,9 @@ describe('archived SPA batch allocation observer', () => {
     'fails closed for %s controls',
     (scenario) => {
       const root = dialog();
-      const { share, save } = controls(root);
+      const { share, apply } = controls(root);
       if (scenario === 'missing') share.remove();
-      else if (scenario === 'duplicate') root.append(save.cloneNode(true));
+      else if (scenario === 'duplicate') root.append(apply.cloneNode(true));
       else {
         const add = document.createElement('button');
         add.setAttribute('data-slot', 'button');
@@ -333,7 +335,7 @@ describe('archived SPA batch allocation observer', () => {
         parent.append(child);
         parent = child;
       }
-    } else controls(root).save.textContent = secret.repeat(2);
+    } else controls(root).apply.textContent = secret.repeat(2);
     token = installBatchAllocationObserver(root);
     const capture = finish();
     expect(capture.slots.initial.snapshot?.scanStatus).toBe(budget + '-cap');

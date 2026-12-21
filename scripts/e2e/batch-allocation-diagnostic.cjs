@@ -153,7 +153,7 @@ function assertSnapshot(v, stage) {
       fail();
   } else {
     if (v.scanStatus === 'detached' || v.controlCoverage === 'not-applicable') fail();
-    // The SPA dialog opens with its own target, share and Save controls.
+    // The SPA dialog contains the target, share and "Apply to process" controls.
     // Selection belongs to the outer editor, outside the observed root.
     if (v.controlCoverage === 'spa-expected') {
       if (

@@ -1,8 +1,8 @@
 version: 1
 layout: repo
-lastReviewedAt: '2026-12-20'
-lastReviewedCommit: 'e66c2af541fe35228623c07d33f8dfeac22c0a5d'
-lastReviewedNote: 'Platform #1637. Reviewed data-language selection for dataset labels and the shared option catalog.'
+lastReviewedAt: '2026-12-21'
+lastReviewedCommit: '97193bdb0b5623ffd3eca9e7465a5509e32f8920'
+lastReviewedNote: 'Platform #1637. Reviewed routing for the existing Process allocation observer and its Vitest fixture.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

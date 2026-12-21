@@ -53,9 +53,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-20
-lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
-lastReviewedNote: 'Platform #1637. Reviewed data-language selection for dataset labels and the shared option catalog.'
+lastReviewedAt: 2026-12-21
+lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
+lastReviewedNote: 'Platform #1637. The Process allocation observer fix retains the existing test commands and browser checks.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

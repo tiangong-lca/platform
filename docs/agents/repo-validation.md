@@ -51,9 +51,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
-lastReviewedAt: 2026-12-20
-lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
-lastReviewedNote: 'Platform #1637. Added the seven-dataset language switching check to the existing synthetic browser suite.'
+lastReviewedAt: 2026-12-21
+lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
+lastReviewedNote: 'Platform #1637. Reviewed Process allocation checks against the current Apply to process action.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -385,7 +385,7 @@ For Platform #1328, run the dashboard service/page suites against the required v
 
 ## Maintained Portal lifecycle compatibility
 
-For Platform #1637, run the batch allocation diagnostic and observer tests under Vitest, then exercise the original Process allocation scenario in all three engines. Only the complete archived qualification proves the runner, source binding and diagnostic file outputs together. The archived SPA requires a Radix dialog with a product selector, a share input and Save. Raw selection is verified in the parent editor. Preserve the action failure over any diagnostic failure.
+For Platform #1637, run the batch allocation diagnostic and observer tests under Vitest, then exercise the original Process allocation scenario in all three engines. Only the complete archived qualification proves the runner, source binding and diagnostic file outputs together. The archived SPA requires a Radix dialog with a product selector, a share input and `Apply to process`. Raw selection is verified in the parent editor. Preserve the action failure over any diagnostic failure.
 
 For the historical #1396 generation, the batch allocation observer/diagnostic/original-spec suites must prove strict bounded schemas, initial absence versus observer fault, original-element/Locator separation, fixed public selectors, privacy under oversized/nested input, event-work saturation, independent listener disposal and exact object/primitive original-error precedence. The integration suite exercises pre-browser source-admission rejection and the exact three-file workflow allowlists. Preserve the immutable original spec AST and canonical config digest. Native supervisor fault tests cover deadline/cancellation, ownership and PID reuse, capacity/RSS/disk/freshness failures, no-new-start projection, independent cleanup and safe runtime retention; constants in a receipt are not enforcement proof.
 

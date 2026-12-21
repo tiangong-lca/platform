@@ -45,9 +45,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-20
-lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
-lastReviewedNote: 'Platform #1637. Reviewed coverage for translated reference values, fallback and stale requests in the existing test workflow.'
+lastReviewedAt: 2026-12-21
+lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
+lastReviewedNote: 'Platform #1637. The archived qualification still checks the original dialog in all three browsers.'
 ---
 
 # Pre-Push Gate Policy

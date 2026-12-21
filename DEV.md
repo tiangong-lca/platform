@@ -50,9 +50,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-20
-lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
-lastReviewedNote: 'Platform #1637. The existing isolated browser suite covers dataset reference language switching.'
+lastReviewedAt: 2026-12-21
+lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
+lastReviewedNote: 'Platform #1637. The existing qualification workflow verifies the Process allocation dialog.'
 ---
 
 # Development Bootstrap

@@ -42,9 +42,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-20
-lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
-lastReviewedNote: 'Platform #1637. Reviewed coverage for translated reference values, fallback and stale requests in the existing test workflow.'
+lastReviewedAt: 2026-12-21
+lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
+lastReviewedNote: 'Platform #1637. Added diagnosis for a missing confirm button after a successful allocation step.'
 ---
 
 # Testing Troubleshooting
@@ -82,6 +82,7 @@ Canonical baseline and proof ownership stays with `DEV.md` and `docs/agents/repo
 | auth or session flow failing | missing provider, missing auth mock, stale route state | reuse existing auth wrapper and compare against nearby passing tests |
 | `pnpm start` or `pnpm start:dev` returns production `feature_disabled` for a Dev OAuth authorization that succeeds through the Dev SDK | An earlier environment loader populated `process.env` from main `.env` before the Dev config selected `.env.development` | run `pnpm test:ci tests/unit/config/supabaseEnv.test.ts --runInBand`, verify the rendered bundle targets the Dev project, and repair exact main-default decontamination without weakening distinct explicit overrides or enabling OAuth in the wrong project |
 | element not found | query too early, wrong role/text, render path not reached | assert the prerequisite state first, then switch to semantic query |
+| Batch allocation reports `originalStepOutcome=passed` and `captureStatus=incomplete` | The observer may have missed a control even though Playwright clicked it. | Inspect the initial control counts in the browser diagnostic. If `ok` is zero, compare the observer's SPA label with the English `pages.process.exchange.applyToProcess` message and run `batchAllocationObserver.test.ts`. |
 | a visible action exists but the expected request never starts | the control is present but still disabled while prerequisite data loads | wait for the control to become enabled, then interact; do not replace the product guard with an arbitrary delay |
 | a table browser fixture rejects the same fallback sort already asserted by the page and service unit tests | the fixture encoded a stale or invented initial order rather than the product contract | confirm the product decision, correct the fixture to the one exact service-owned RPC body, and rerun the browser scope; do not add `defaultSortOrder` merely to satisfy a wrong fixture or accept two contracts |
 | receipt idempotency fixture fails with changed `docpactBaseTip, docpactMergeBase` | a fixture URL push updated its matching local tracking ref, including on Git 2.56 | inspect the child diagnostic and local tracking baseline; advance only the isolated bare remote to model remote acceptance, assert both ref states, and retain baseline-drift rejection rather than relaxing the production checkpoint |

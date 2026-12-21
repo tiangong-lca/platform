@@ -278,7 +278,7 @@ export function installBatchAllocationObserver(root: HTMLElement): string {
           ) {
             const label = spa ? spaButtonLabel(el) : buttonLabel(el);
             if (label === 'Add product allocation') push('add', el);
-            if (label === (spa ? 'Save' : 'OK')) push('ok', el);
+            if (label === (spa ? 'Apply to process' : 'OK')) push('ok', el);
           } else if (
             el.tagName === 'DIV' &&
             (spa ? attribute(el, 'data-slot') === 'alert' : el.classList.contains('ant-alert')) &&
