@@ -6,38 +6,38 @@ import {
   updateRefsData,
 } from '@/pages/Utils/updateReference';
 
-const mockGetAllRefObj = jest.fn();
-const mockGetRefTableName = jest.fn();
-const mockGenFlowNameJson = jest.fn();
-const mockGetDataDetail = jest.fn();
-const mockGetDataDetailById = jest.fn();
-const mockGetLangList = jest.fn((data) => (Array.isArray(data) ? data : data ? [data] : []));
+const mockGetAllRefObj = vi.fn();
+const mockGetRefTableName = vi.fn();
+const mockGenFlowNameJson = vi.fn();
+const mockGetDataDetail = vi.fn();
+const mockGetDataDetailById = vi.fn();
+const mockGetLangList = vi.fn((data) => (Array.isArray(data) ? data : data ? [data] : []));
 
-jest.mock('@/pages/Utils/review', () => ({
+vi.mock('@/pages/Utils/review', () => ({
   __esModule: true,
   getAllRefObj: (...args: any[]) => mockGetAllRefObj(...args),
   getRefTableName: (...args: any[]) => mockGetRefTableName(...args),
 }));
 
-jest.mock('@/services/flows/util', () => ({
+vi.mock('@/services/flows/util', () => ({
   __esModule: true,
   genFlowNameJson: (...args: any[]) => mockGenFlowNameJson(...args),
 }));
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   __esModule: true,
   getDataDetail: (...args: any[]) => mockGetDataDetail(...args),
   getDataDetailById: (...args: any[]) => mockGetDataDetailById(...args),
 }));
 
-jest.mock('@/services/general/util', () => ({
+vi.mock('@/services/general/util', () => ({
   __esModule: true,
   getLangList: (...args: any[]) => mockGetLangList(...args),
 }));
 
 describe('updateReference helpers', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockGetLangList.mockImplementation((data) => (Array.isArray(data) ? data : data ? [data] : []));
   });
 

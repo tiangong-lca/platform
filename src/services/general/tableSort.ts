@@ -1,6 +1,5 @@
-import type { SortOrder } from 'antd/es/table/interface';
-
 export type ActiveTableSortOrder = 'ascend' | 'descend';
+export type SortOrder = ActiveTableSortOrder | null;
 
 export type ActiveTableSort = {
   field: string;

@@ -1,12 +1,13 @@
+import type { Mock } from 'vitest';
 /**
  * Tests for general utility functions
  * Path: src/services/general/util.ts
  */
 
 // Mock external API dependencies
-jest.mock('@/services/flowproperties/api');
-jest.mock('@/services/flows/api');
-jest.mock('@/services/unitgroups/api');
+vi.mock('@/services/flowproperties/api');
+vi.mock('@/services/flows/api');
+vi.mock('@/services/unitgroups/api');
 
 import deValidatorMessages from '@/locales/de-DE/validator';
 import enValidatorMessages from '@/locales/en-US/validator';
@@ -81,7 +82,7 @@ const mockClassificationData = [
 describe('General Utility Functions', () => {
   // Reset mocks before each test
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('getUnitData', () => {
@@ -124,9 +125,9 @@ describe('General Utility Functions', () => {
         ],
       };
 
-      (getFlowProperties as jest.Mock).mockResolvedValue(mockFlowProperties);
-      (getReferenceUnitGroups as jest.Mock).mockResolvedValue(mockUnitGroups);
-      (getReferenceUnits as jest.Mock).mockResolvedValue(mockUnits);
+      (getFlowProperties as Mock).mockResolvedValue(mockFlowProperties);
+      (getReferenceUnitGroups as Mock).mockResolvedValue(mockUnitGroups);
+      (getReferenceUnits as Mock).mockResolvedValue(mockUnits);
 
       const result = await getUnitData('flow', mockData);
 
@@ -163,7 +164,7 @@ describe('General Utility Functions', () => {
         ],
       };
 
-      (getReferenceUnits as jest.Mock).mockResolvedValue(mockUnits);
+      (getReferenceUnits as Mock).mockResolvedValue(mockUnits);
 
       const result = await getUnitData('unitgroup', mockData);
 
@@ -209,8 +210,8 @@ describe('General Utility Functions', () => {
         ],
       };
 
-      (getReferenceUnitGroups as jest.Mock).mockResolvedValue(mockUnitGroups);
-      (getReferenceUnits as jest.Mock).mockResolvedValue(mockUnits);
+      (getReferenceUnitGroups as Mock).mockResolvedValue(mockUnitGroups);
+      (getReferenceUnits as Mock).mockResolvedValue(mockUnits);
 
       const result = await getUnitData('flowproperty', mockData);
 
@@ -267,9 +268,9 @@ describe('General Utility Functions', () => {
         ],
       };
 
-      (getFlowProperties as jest.Mock).mockResolvedValue(mockFlowProperties);
-      (getReferenceUnitGroups as jest.Mock).mockResolvedValue(mockUnitGroups);
-      (getReferenceUnits as jest.Mock).mockResolvedValue(mockUnits);
+      (getFlowProperties as Mock).mockResolvedValue(mockFlowProperties);
+      (getReferenceUnitGroups as Mock).mockResolvedValue(mockUnitGroups);
+      (getReferenceUnits as Mock).mockResolvedValue(mockUnits);
 
       const result = (await getUnitData('flow', mockData)) as any[];
 
@@ -296,7 +297,7 @@ describe('General Utility Functions', () => {
         data: [],
       };
 
-      (getReferenceUnits as jest.Mock).mockResolvedValue(mockUnits);
+      (getReferenceUnits as Mock).mockResolvedValue(mockUnits);
 
       const result = (await getUnitData('unitgroup', mockData)) as any[];
 
@@ -311,7 +312,7 @@ describe('General Utility Functions', () => {
         },
       ];
 
-      (getFlowProperties as jest.Mock).mockResolvedValue({
+      (getFlowProperties as Mock).mockResolvedValue({
         data: [
           {
             id: 'flow-1',
@@ -321,7 +322,7 @@ describe('General Utility Functions', () => {
           },
         ],
       });
-      (getReferenceUnitGroups as jest.Mock).mockResolvedValue({
+      (getReferenceUnitGroups as Mock).mockResolvedValue({
         data: [
           {
             id: 'fp-1',
@@ -330,7 +331,7 @@ describe('General Utility Functions', () => {
           },
         ],
       });
-      (getReferenceUnits as jest.Mock).mockResolvedValue({
+      (getReferenceUnits as Mock).mockResolvedValue({
         data: [
           {
             id: 'ug-1',
@@ -357,7 +358,7 @@ describe('General Utility Functions', () => {
         },
       ];
 
-      (getReferenceUnitGroups as jest.Mock).mockResolvedValue({
+      (getReferenceUnitGroups as Mock).mockResolvedValue({
         data: [
           {
             id: 'fp-1',
@@ -367,7 +368,7 @@ describe('General Utility Functions', () => {
           },
         ],
       });
-      (getReferenceUnits as jest.Mock).mockResolvedValue({
+      (getReferenceUnits as Mock).mockResolvedValue({
         data: [
           {
             id: 'ug-1',
@@ -394,9 +395,9 @@ describe('General Utility Functions', () => {
         },
       ];
 
-      (getFlowProperties as jest.Mock).mockResolvedValue({ data: [] });
-      (getReferenceUnitGroups as jest.Mock).mockResolvedValue({ data: [] });
-      (getReferenceUnits as jest.Mock).mockResolvedValue({ data: [] });
+      (getFlowProperties as Mock).mockResolvedValue({ data: [] });
+      (getReferenceUnitGroups as Mock).mockResolvedValue({ data: [] });
+      (getReferenceUnits as Mock).mockResolvedValue({ data: [] });
 
       const result = (await getUnitData('flow', mockData)) as any[];
 
@@ -773,7 +774,7 @@ describe('General Utility Functions', () => {
     });
 
     it('should swallow unexpected lang payload errors and log them', () => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
       const badLangTexts = new Proxy(
         {},
         {
@@ -933,7 +934,7 @@ describe('General Utility Functions', () => {
       const payload = {
         title: [{ '@xml:lang': 'zh', '#text': '钢铁制造' }],
       };
-      const translateZhToEn = jest.fn().mockResolvedValue('Steel manufacturing');
+      const translateZhToEn = vi.fn().mockResolvedValue('Steel manufacturing');
 
       const result = await normalizeLangPayloadBeforeSave(payload, { translateZhToEn });
 
@@ -949,7 +950,7 @@ describe('General Utility Functions', () => {
       const payload = {
         title: [{ '@xml:lang': 'en', '#text': '钢铁制造' }],
       };
-      const translateZhToEn = jest.fn().mockResolvedValue('Steel manufacturing');
+      const translateZhToEn = vi.fn().mockResolvedValue('Steel manufacturing');
 
       const result = await normalizeLangPayloadBeforeSave(payload, { translateZhToEn });
 
@@ -962,7 +963,7 @@ describe('General Utility Functions', () => {
       const payload = {
         title: [{ '@xml:lang': 'en', '#text': 'Steel钢铁' }],
       };
-      const translateZhToEn = jest.fn().mockResolvedValue('Steel');
+      const translateZhToEn = vi.fn().mockResolvedValue('Steel');
 
       const result = await normalizeLangPayloadBeforeSave(payload, { translateZhToEn });
 
@@ -975,7 +976,7 @@ describe('General Utility Functions', () => {
       const payload = {
         title: [{ '@xml:lang': 'zh', '#text': '钢铁制造' }],
       };
-      const translateZhToEn = jest.fn().mockResolvedValue(undefined);
+      const translateZhToEn = vi.fn().mockResolvedValue(undefined);
 
       const result = await normalizeLangPayloadBeforeSave(payload, { translateZhToEn });
 
@@ -1021,7 +1022,7 @@ describe('General Utility Functions', () => {
           { '@xml:lang': 'zh', '#text': '钢铁制造' },
         ],
       };
-      const translateZhToEn = jest.fn().mockResolvedValue(undefined);
+      const translateZhToEn = vi.fn().mockResolvedValue(undefined);
 
       const result = await normalizeLangPayloadBeforeSave(payload, { translateZhToEn });
 
@@ -1058,7 +1059,7 @@ describe('General Utility Functions', () => {
         title: { '@xml:lang': 'zh', '#text': '钢铁制造' },
         note: null,
       };
-      const translateZhToEn = jest.fn().mockResolvedValue('Steel manufacturing');
+      const translateZhToEn = vi.fn().mockResolvedValue('Steel manufacturing');
 
       const result = await normalizeLangPayloadBeforeSave(payload, { translateZhToEn });
 
@@ -1099,7 +1100,7 @@ describe('General Utility Functions', () => {
           { '@xml:lang': 'zh', '#text': '钢铁制造' },
         ],
       };
-      const translateZhToEn = jest.fn().mockResolvedValue('Steel manufacturing');
+      const translateZhToEn = vi.fn().mockResolvedValue('Steel manufacturing');
 
       const result = await normalizeLangPayloadBeforeSave(payload, { translateZhToEn });
 
@@ -1114,7 +1115,7 @@ describe('General Utility Functions', () => {
       const payload = {
         title: [{ '@xml:lang': 'zh', '#text': '钢铁制造' }],
       };
-      const translateZhToEn = jest.fn().mockResolvedValue(undefined);
+      const translateZhToEn = vi.fn().mockResolvedValue(undefined);
 
       const result = await normalizeLangPayloadBeforeSave(payload, {
         intent: 'validation',
@@ -1137,7 +1138,7 @@ describe('General Utility Functions', () => {
           { '@xml:lang': 'en', '#text': '' },
         ],
       };
-      const translateZhToEn = jest.fn().mockResolvedValue(undefined);
+      const translateZhToEn = vi.fn().mockResolvedValue(undefined);
 
       const result = await normalizeLangPayloadBeforeSave(payload, {
         intent: 'validation',
@@ -1157,7 +1158,7 @@ describe('General Utility Functions', () => {
 
       const result = await normalizeLangPayloadBeforeSave(payload, {
         intent: 'validation',
-        translateZhToEn: jest.fn().mockResolvedValue(undefined),
+        translateZhToEn: vi.fn().mockResolvedValue(undefined),
       });
 
       expect(result.payload).toEqual([
@@ -1544,7 +1545,7 @@ describe('General Utility Functions', () => {
 
     it('should reuse the normalized path when split().pop() returns undefined', () => {
       const normalizedPath = new String('syntheticField') as any;
-      normalizedPath.split = jest.fn(() => ({ pop: () => undefined }));
+      normalizedPath.split = vi.fn(() => ({ pop: () => undefined }));
       const path = { trim: () => normalizedPath } as any;
 
       const message = getLangValidationErrorMessage([{ path, code: 'missing_en', message: 'x' }]);
@@ -1578,7 +1579,7 @@ describe('General Utility Functions', () => {
     });
 
     it('should return an empty string when classification parsing throws', () => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
       const badClassifications = new Proxy(
         {},
         {
@@ -1640,7 +1641,7 @@ describe('General Utility Functions', () => {
     });
 
     it('should swallow parsing errors and return empty lists', () => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
       const badClassifications = new Proxy(
         {},
         {
@@ -2158,11 +2159,13 @@ describe('General Utility Functions', () => {
       expect(genLocalizedClassification([], categoryData as any)).toEqual([]);
     });
 
-    it('keeps the deprecated Chinese wrapper behavior aligned with the localized helper', () => {
+    it('keeps the deprecated Chinese wrapper behavior aligned with the localized helper', async () => {
       const classifications = [{ '@level': '0', '#text': 'Category A' }];
       const categoryData = [{ value: 'Category A', label: '分类 A', children: [] }];
       const legacyGenClassification = (
-        jest.requireActual('@/services/general/util') as Record<string, (...args: any[]) => unknown>
+        await vi.importActual<Record<string, (...args: any[]) => unknown>>(
+          '@/services/general/util',
+        )
       )['genClassificationZH'];
 
       expect(legacyGenClassification(classifications, categoryData)).toEqual([

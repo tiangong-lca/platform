@@ -2,15 +2,15 @@
 import { activateReviewerContact, getReviewerContactStatus } from '@/services/reviewerContacts/api';
 import { FunctionRegion } from '@supabase/supabase-js';
 
-const mockRpc = jest.fn();
-const mockGetSession = jest.fn();
-const mockInvoke = jest.fn();
-const mockGenContactJsonOrdered = jest.fn();
-const mockNormalizeLangPayloadForSave = jest.fn();
-const mockGetTeamIdByUserId = jest.fn();
-const mockValidateDatasetRuleVerification = jest.fn();
+const mockRpc = vi.fn();
+const mockGetSession = vi.fn();
+const mockInvoke = vi.fn();
+const mockGenContactJsonOrdered = vi.fn();
+const mockNormalizeLangPayloadForSave = vi.fn();
+const mockGetTeamIdByUserId = vi.fn();
+const mockValidateDatasetRuleVerification = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     rpc: (...args: any[]) => mockRpc(...args),
     auth: { getSession: (...args: any[]) => mockGetSession(...args) },
@@ -18,16 +18,16 @@ jest.mock('@/services/supabase', () => ({
   },
 }));
 
-jest.mock('@/services/contacts/util', () => ({
+vi.mock('@/services/contacts/util', () => ({
   genContactJsonOrdered: (...args: any[]) => mockGenContactJsonOrdered(...args),
 }));
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   getTeamIdByUserId: (...args: any[]) => mockGetTeamIdByUserId(...args),
   normalizeLangPayloadForSave: (...args: any[]) => mockNormalizeLangPayloadForSave(...args),
 }));
 
-jest.mock('@/pages/Utils/review', () => ({
+vi.mock('@/pages/Utils/review', () => ({
   validateDatasetRuleVerification: (...args: any[]) => mockValidateDatasetRuleVerification(...args),
 }));
 
@@ -53,7 +53,7 @@ const contactPayload = (overrides: any = {}) => ({
 
 describe('reviewerContacts api', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockGetTeamIdByUserId.mockResolvedValue('team-1');
     mockValidateDatasetRuleVerification.mockResolvedValue({ ruleVerification: true });
     mockGetSession.mockResolvedValue({

@@ -1,4 +1,6 @@
 export default {
+  'pages.model.empty.hint': 'Choisissez les processus, puis reliez leurs entrées et sorties.',
+  'pages.model.empty.add': 'Ajouter le premier processus',
   'pages.lifecyclemodel.review.changedDuringCheck': 'Le modèle a été modifié pendant la validation. Enregistrez vos modifications puis soumettez-le à nouveau.',
   'pages.lifecyclemodel.review.bundleConflict': 'Le modèle enregistré a été modifié dans une autre session. Rechargez le modèle, validez-le puis soumettez-le à nouveau.',
   'pages.lifecyclemodel.review.membershipInvalid': 'Un processus résultat lié à ce modèle est manquant ou n’appartient pas à cette version du modèle. Réenregistrez le modèle et réessayez.',

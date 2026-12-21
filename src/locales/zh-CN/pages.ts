@@ -84,7 +84,7 @@ export default {
   'pages.login.termsOfUse.englishFallbackLabel': '使用条款（英文）',
   'pages.login.privacyNotice.englishFallbackLabel': '隐私声明（英文）',
   'pages.login.title': '天工生命周期数据平台',
-  'pages.login.subTitle': '全球最大的开放生命周期数据平台',
+  'pages.login.subTitle': '用于生命周期评价和产品碳足迹核算的开放数据',
   'pages.welcome.alertMessage': '更快更强的重型组件，已经发布。',
   'pages.welcome.link': '欢迎使用',
   'pages.login.passwordReset.title': '重置密码',

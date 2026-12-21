@@ -27,9 +27,9 @@ checkPaths:
   - src/services/processes/api.ts
   - .github/workflows/ci.yml
   - .github/workflows/build.yml
-lastReviewedAt: 2026-12-10
-lastReviewedCommit: 3c074ee79db3fb27c3d4a01e532b5c8791a7d237
-lastReviewedNote: 'Platform #1651 updated public/lciamethods static cache bundle and nonregional_defaults.json from 1.2.4 to 1.2.5 (tiangong-lca/data@5bf698d92, Worker #416); method_identity_manifest_sha256 and calculation semantics remain unchanged.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Checked the calculation evidence captions and LCIA field hierarchy. Result identity and evidence verification are unchanged.'
 ---
 
 # LCIA Method Bundle and Calculation Evidence Contract

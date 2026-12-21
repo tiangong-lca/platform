@@ -14,10 +14,10 @@
     "fr-FR": "TianGong LCA Data Platform"
   },
   "slogan": {
-    "zh-CN": "全球最大的开放生命周期数据平台",
-    "en-US": "World's Largest Open LCA Data Platform",
-    "de-DE": "Die weltweit größte offene LCA-Datenplattform",
-    "fr-FR": "La plus grande plateforme ouverte de données d’ACV au monde"
+    "zh-CN": "用于生命周期评价和产品碳足迹核算的开放数据",
+    "en-US": "Open data for life cycle assessment and product carbon footprints",
+    "de-DE": "Offene Daten für Ökobilanzen und den CO₂-Fußabdruck von Produkten",
+    "fr-FR": "Données ouvertes pour l’ACV et l’empreinte carbone des produits"
   },
   "messages": {},
   "theme": {

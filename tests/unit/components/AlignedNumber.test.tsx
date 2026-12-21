@@ -132,7 +132,7 @@ describe('AlignedNumber Component', () => {
     });
 
     it('should fall back to the exponential string when parsing the exponent format fails', () => {
-      const toExponentialSpy = jest
+      const toExponentialSpy = vi
         .spyOn(BigNumber.prototype, 'toExponential')
         .mockReturnValueOnce('invalid-exponential');
 

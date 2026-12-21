@@ -351,33 +351,33 @@ describe('contacts-create-contribute-team-workflow-lib', () => {
         records: new Map<string, any>(),
       };
 
-      const select = jest.fn().mockImplementation(() => {
+      const select = vi.fn().mockImplementation(() => {
         const filters: Record<string, string> = {};
         const builder = {
-          eq: jest.fn().mockImplementation((key: string, value: string) => {
+          eq: vi.fn().mockImplementation((key: string, value: string) => {
             filters[key] = value;
             return builder;
           }),
-          maybeSingle: jest.fn(async () => ({
+          maybeSingle: vi.fn(async () => ({
             data: state.records.get(`${filters.id}|${filters.version}`) ?? null,
             error: null,
           })),
         };
         return builder;
       });
-      const from = jest.fn().mockReturnValue({
+      const from = vi.fn().mockReturnValue({
         select,
       });
 
-      const signInWithPassword = jest.fn().mockResolvedValue({
+      const signInWithPassword = vi.fn().mockResolvedValue({
         data: {
           session: { access_token: 'access-token' },
           user: { id: 'user-id-1' },
         },
         error: null,
       });
-      const signOut = jest.fn().mockResolvedValue({ error: null });
-      const functionsInvoke = jest.fn(async (functionName: string, request: any) => {
+      const signOut = vi.fn().mockResolvedValue({ error: null });
+      const functionsInvoke = vi.fn(async (functionName: string, request: any) => {
         if (functionName === 'app_dataset_create') {
           const version =
             request.body.jsonOrdered.contactDataSet.administrativeInformation
@@ -409,7 +409,7 @@ describe('contacts-create-contribute-team-workflow-lib', () => {
         throw new Error(`Unexpected function invoke: ${functionName}`);
       });
 
-      const contributeSource = jest.fn(async (_tableName: string, id: string, version: string) => {
+      const contributeSource = vi.fn(async (_tableName: string, id: string, version: string) => {
         const key = `${id}|${version}`;
         const record = state.records.get(key);
 
@@ -426,7 +426,7 @@ describe('contacts-create-contribute-team-workflow-lib', () => {
           statusText: 'OK',
         };
       });
-      const getTeamIdByUserId = jest.fn().mockResolvedValue('team-123');
+      const getTeamIdByUserId = vi.fn().mockResolvedValue('team-123');
 
       const result = await runContactCreateContributeTeamSmoke(
         {
@@ -457,7 +457,7 @@ describe('contacts-create-contribute-team-workflow-lib', () => {
                   signInWithPassword,
                   signOut,
                 },
-                schema: jest.fn().mockReturnValue({ from }),
+                schema: vi.fn().mockReturnValue({ from }),
                 from,
                 functions: {
                   invoke: functionsInvoke,

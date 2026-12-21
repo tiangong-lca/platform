@@ -1,4 +1,6 @@
 export default {
+  'pages.model.empty.hint': '选好过程后，连接它们的输入和输出。',
+  'pages.model.empty.add': '添加第一个过程',
   'pages.lifecyclemodel.review.changedDuringCheck': '校验期间模型已发生修改，请先保存后再提交审核。',
   'pages.lifecyclemodel.review.bundleConflict': '已保存的模型在其他会话中发生变化，请重新加载模型，校验后再次提交。',
   'pages.lifecyclemodel.review.membershipInvalid': '模型关联的结果过程缺失或归属与当前模型版本不一致，请重新保存模型后重试。',
@@ -28,7 +30,7 @@ export default {
   'pages.lifeCycleModel.information.technology.referenceToDiagram': '生命周期模型图或屏幕截图',
   'pages.lifeCycleModel.information.referenceToCompleteReviewReport': '完整审查报告',
   'pages.lifeCycleModel.information.referenceYear': '参考年份',
-  'pages.lifeCycleModel.information.dataSetValidUntil': '数据集有效期至:',
+  'pages.lifeCycleModel.information.dataSetValidUntil': '数据集有效期至',
   'pages.lifeCycleModel.information.timeRepresentativenessDescription': '时间代表性',
   'pages.lifeCycleModel.information.descriptionOfRestrictions': '地理代表性描述',
   'pages.lifeCycleModel.information.subLocationOfOperationSupplyOrProduction': '运营、供应或生产地子地点',

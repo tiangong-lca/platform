@@ -111,7 +111,7 @@ describe('test-workflows runner', () => {
       selector: 'teams:all',
     };
     const childProcess = new EventEmitter();
-    const spawnImpl = jest.fn(() => {
+    const spawnImpl = vi.fn(() => {
       process.nextTick(() => {
         childProcess.emit('exit', 0, null);
       });

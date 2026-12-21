@@ -7,19 +7,15 @@ import {
   showReferenceLookupLimitMessage,
 } from '@/pages/Utils/referenceLookup';
 
-const mockMessage = {
-  error: jest.fn(),
-  info: jest.fn(),
-  warning: jest.fn(),
-};
+const mockNotifyAppFeedback = vi.fn();
 
-jest.mock('@/contexts/AntdAppContext', () => ({
-  dispatchAntdAppAction: (action: any) => action({ message: mockMessage }),
+vi.mock('@/services/general/feedbackBus', () => ({
+  notifyAppFeedback: (...args: any[]) => mockNotifyAppFeedback(...args),
 }));
 
 describe('reference lookup page helpers', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('normalizes complete UUIDs and rejects partial values', () => {
@@ -59,16 +55,18 @@ describe('reference lookup page helpers', () => {
 
   it('shows localized reference lookup messages', () => {
     const intl = {
-      formatMessage: jest.fn(({ defaultMessage }) => defaultMessage),
+      formatMessage: vi.fn(({ defaultMessage }) => defaultMessage),
     };
 
     showInvalidReferenceLookupUuidMessage(intl as any);
     showReferenceLookupLimitMessage(intl as any);
 
-    expect(mockMessage.warning).toHaveBeenCalledWith(
+    expect(mockNotifyAppFeedback).toHaveBeenCalledWith(
+      'warning',
       'Enter a complete dataset UUID before running Reference Lookup.',
     );
-    expect(mockMessage.info).toHaveBeenCalledWith(
+    expect(mockNotifyAppFeedback).toHaveBeenCalledWith(
+      'info',
       'Showing up to the first 50 reference lookup results.',
     );
   });

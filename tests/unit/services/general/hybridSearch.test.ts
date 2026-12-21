@@ -1,20 +1,21 @@
+import type { Mock } from 'vitest';
 import { FunctionRegion } from '@supabase/supabase-js';
 
 import { invokeFoundationHybridSearch } from '@/services/general/hybridSearch';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
-    auth: { getSession: jest.fn() },
-    functions: { invoke: jest.fn() },
+    auth: { getSession: vi.fn() },
+    functions: { invoke: vi.fn() },
   },
 }));
 
-const { supabase } = jest.requireMock('@/services/supabase');
-const getSession = supabase.auth.getSession as jest.Mock;
-const invoke = supabase.functions.invoke as jest.Mock;
+const { supabase } = await vi.importMock<any>('@/services/supabase');
+const getSession = supabase.auth.getSession as Mock;
+const invoke = supabase.functions.invoke as Mock;
 
 const row = { id: 'row-1', total_count: '7' };
-const mapRows = jest.fn(async (rows: (typeof row)[], lang: string) =>
+const mapRows = vi.fn(async (rows: (typeof row)[], lang: string) =>
   rows.map((item) => ({ id: item.id, lang })),
 );
 
@@ -33,7 +34,7 @@ const makeOptions = (overrides: Record<string, unknown> = {}) => ({
 
 describe('invokeFoundationHybridSearch', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     getSession.mockResolvedValue({
       data: { session: { access_token: 'jwt-token' } },
       error: null,

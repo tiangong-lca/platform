@@ -7,7 +7,7 @@ type CatalogRouteOptions = {
   mode: string;
 };
 
-const mockQueryMappedOpenDataCatalog = jest.fn(
+const mockQueryMappedOpenDataCatalog = vi.fn(
   async (_options: CatalogRouteOptions, mapRows: (rows: unknown[]) => Promise<unknown[]>) => ({
     data: await mapRows([]),
     page: 1,
@@ -16,11 +16,11 @@ const mockQueryMappedOpenDataCatalog = jest.fn(
   }),
 );
 
-const mockRpc = jest.fn();
-const mockGetSession = jest.fn();
-const mockInvoke = jest.fn();
+const mockRpc = vi.fn();
+const mockGetSession = vi.fn();
+const mockInvoke = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     rpc: (...args: unknown[]) => mockRpc(...args),
     auth: { getSession: (...args: unknown[]) => mockGetSession(...args) },
@@ -28,21 +28,21 @@ jest.mock('@/services/supabase', () => ({
   },
 }));
 
-jest.mock('@/services/openDataCatalog/api', () => ({
-  ...jest.requireActual('@/services/openDataCatalog/api'),
+vi.mock('@/services/openDataCatalog/api', async () => ({
+  ...(await vi.importActual<any>('@/services/openDataCatalog/api')),
   queryMappedOpenDataCatalog: (
     options: CatalogRouteOptions,
     mapRows: (rows: unknown[]) => Promise<unknown[]>,
   ) => mockQueryMappedOpenDataCatalog(options, mapRows),
 }));
 
-jest.mock('@/services/classifications/cache', () => ({
-  getCachedClassificationData: jest.fn(async () => []),
-  getCachedFlowCategorizationAll: jest.fn(async () => []),
+vi.mock('@/services/classifications/cache', () => ({
+  getCachedClassificationData: vi.fn(async () => []),
+  getCachedFlowCategorizationAll: vi.fn(async () => []),
 }));
 
-jest.mock('@/services/locations/cache', () => ({
-  getCachedLocationData: jest.fn(async () => []),
+vi.mock('@/services/locations/cache', () => ({
+  getCachedLocationData: vi.fn(async () => []),
 }));
 
 import {
@@ -150,7 +150,7 @@ const hybridRoutes = [
 
 describe('open data catalog service route matrix', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockRpc.mockResolvedValue({ data: [], error: null });
     mockGetSession.mockResolvedValue({
       data: { session: { user: { id: 'actor' }, access_token: 'fixture-token' } },

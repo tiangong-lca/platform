@@ -12,24 +12,24 @@ import {
 } from '@/services/general/api';
 import { FunctionRegion } from '@supabase/supabase-js';
 
-const mockFrom = jest.fn();
-const mockAuthGetSession = jest.fn();
-const mockAuthGetClaims = jest.fn();
-const mockFunctionsInvoke = jest.fn();
-const mockStorageFrom = jest.fn();
-const mockUploadToSignedUrl = jest.fn();
-const mockGetLocale = jest.fn(() => 'en-US');
+const mockFrom = vi.fn();
+const mockAuthGetSession = vi.fn();
+const mockAuthGetClaims = vi.fn();
+const mockFunctionsInvoke = vi.fn();
+const mockStorageFrom = vi.fn();
+const mockUploadToSignedUrl = vi.fn();
+const mockGetLocale = vi.fn(() => 'en-US');
 const originalSupabaseUrl = process.env.SUPABASE_URL;
 
-jest.mock('@supabase/supabase-js', () => ({
-  ...jest.requireActual('@supabase/supabase-js'),
+vi.mock('@supabase/supabase-js', async () => ({
+  ...(await vi.importActual<any>('@supabase/supabase-js')),
   createClient: () => ({
     functions: { invoke: (...args: any[]) => mockFunctionsInvoke(...args) },
     storage: { from: (...args: any[]) => mockStorageFrom(...args) },
   }),
 }));
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     from: (...args: any[]) => mockFrom(...args),
@@ -46,54 +46,54 @@ jest.mock('@/services/supabase', () => ({
   },
 }));
 
-jest.mock('antd', () => ({
+vi.mock('antd', () => ({
   __esModule: true,
   message: {
-    error: jest.fn(),
-    success: jest.fn(),
+    error: vi.fn(),
+    success: vi.fn(),
   },
 }));
 
-jest.mock('umi', () => ({
+vi.mock('umi', () => ({
   __esModule: true,
   getLocale: () => mockGetLocale(),
 }));
 
-jest.mock('@/services/classifications/api', () => ({
+vi.mock('@/services/classifications/api', () => ({
   __esModule: true,
-  getILCDClassification: jest.fn(),
-  getILCDFlowCategorizationAll: jest.fn(),
+  getILCDClassification: vi.fn(),
+  getILCDFlowCategorizationAll: vi.fn(),
 }));
 
-jest.mock('@/services/locations/api', () => ({
+vi.mock('@/services/locations/api', () => ({
   __esModule: true,
-  getILCDLocationByValues: jest.fn(),
+  getILCDLocationByValues: vi.fn(),
 }));
 
-jest.mock('@/services/flows/util', () => ({
+vi.mock('@/services/flows/util', () => ({
   __esModule: true,
-  genFlowName: jest.fn(() => 'flow-name'),
+  genFlowName: vi.fn(() => 'flow-name'),
 }));
 
-jest.mock('@/services/processes/util', () => ({
+vi.mock('@/services/processes/util', () => ({
   __esModule: true,
-  genProcessName: jest.fn(() => 'process-name'),
+  genProcessName: vi.fn(() => 'process-name'),
 }));
 
-jest.mock('@/services/general/util', () => ({
+vi.mock('@/services/general/util', () => ({
   __esModule: true,
-  classificationToString: jest.fn(() => 'classification'),
-  genClassificationZH: jest.fn(() => []),
-  getLangText: jest.fn(() => '-'),
-  getLangValidationErrorMessage: jest.fn(() => ''),
-  jsonToList: jest.fn((value: any) => (Array.isArray(value) ? value : value ? [value] : [])),
-  normalizeLangPayloadBeforeSave: jest.fn((value: any) => value),
+  classificationToString: vi.fn(() => 'classification'),
+  genClassificationZH: vi.fn(() => []),
+  getLangText: vi.fn(() => '-'),
+  getLangValidationErrorMessage: vi.fn(() => ''),
+  jsonToList: vi.fn((value: any) => (Array.isArray(value) ? value : value ? [value] : [])),
+  normalizeLangPayloadBeforeSave: vi.fn((value: any) => value),
 }));
 
 const createQueryBuilder = <T>(resolvedValue: T) => {
   const builder: any = {
-    select: jest.fn().mockReturnThis(),
-    in: jest.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(),
     then: (resolve: any, reject?: any) => Promise.resolve(resolvedValue).then(resolve, reject),
   };
   return builder;
@@ -132,8 +132,8 @@ const makeJobResponse = (overrides: Record<string, any> = {}) => ({
 const makeDownloadHooks = () => {
   const originalCreateElement = document.createElement.bind(document);
   const link = originalCreateElement('a');
-  const clickSpy = jest.spyOn(link, 'click').mockImplementation(() => undefined);
-  const createElementSpy = jest.spyOn(document, 'createElement').mockImplementation(((
+  const clickSpy = vi.spyOn(link, 'click').mockImplementation(() => undefined);
+  const createElementSpy = vi.spyOn(document, 'createElement').mockImplementation(((
     tagName: string,
   ) => {
     if (tagName === 'a') {
@@ -141,8 +141,8 @@ const makeDownloadHooks = () => {
     }
     return originalCreateElement(tagName as keyof HTMLElementTagNameMap);
   }) as any);
-  const createObjectURLSpy = jest.spyOn(URL, 'createObjectURL').mockReturnValue('blob:download');
-  const revokeObjectURLSpy = jest.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+  const createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:download');
+  const revokeObjectURLSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
 
   return {
     clickSpy,
@@ -163,12 +163,12 @@ const createZipFile = (content = 'package', name = 'package.zip') => {
 };
 
 describe('general/api TIDAS package helpers', () => {
-  const mockFetch = jest.fn();
-  const mockDigest = jest.fn();
+  const mockFetch = vi.fn();
+  const mockDigest = vi.fn();
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.useRealTimers();
+    vi.clearAllMocks();
+    vi.useRealTimers();
     delete process.env.SUPABASE_URL;
 
     mockFrom.mockReset();
@@ -405,7 +405,7 @@ describe('general/api TIDAS package helpers', () => {
     const errorWithPayload = {
       message: 'invoke failed',
       context: {
-        json: jest.fn().mockResolvedValue({ ok: false, code: 'FAILED', message: 'broken export' }),
+        json: vi.fn().mockResolvedValue({ ok: false, code: 'FAILED', message: 'broken export' }),
       },
     };
 
@@ -416,7 +416,7 @@ describe('general/api TIDAS package helpers', () => {
         error: {
           message: 'prepare failed',
           context: {
-            json: jest.fn().mockRejectedValue(new Error('bad json')),
+            json: vi.fn().mockRejectedValue(new Error('bad json')),
           },
         },
       })
@@ -556,7 +556,7 @@ describe('general/api TIDAS package helpers', () => {
       });
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      blob: jest.fn().mockResolvedValue(new Blob(['zip-data'])),
+      blob: vi.fn().mockResolvedValue(new Blob(['zip-data'])),
     });
 
     const result = await exportTidasPackageApi({ scope: 'current_user' });
@@ -581,7 +581,7 @@ describe('general/api TIDAS package helpers', () => {
   });
 
   it('keeps polling running exports and falls back to a roots-based filename', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const { clickSpy, createElementSpy, link } = makeDownloadHooks();
 
     mockFunctionsInvoke
@@ -617,7 +617,7 @@ describe('general/api TIDAS package helpers', () => {
       });
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      blob: jest.fn().mockResolvedValue(new Blob(['zip-data'])),
+      blob: vi.fn().mockResolvedValue(new Blob(['zip-data'])),
     });
 
     const promise = exportTidasPackageApi({
@@ -631,7 +631,7 @@ describe('general/api TIDAS package helpers', () => {
     });
 
     await Promise.resolve();
-    await jest.advanceTimersByTimeAsync(1500);
+    await vi.advanceTimersByTimeAsync(1500);
     const result = await promise;
 
     expect(result).toEqual({
@@ -697,7 +697,7 @@ describe('general/api TIDAS package helpers', () => {
       new Error('Export package is not available for download'),
     );
 
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockFunctionsInvoke.mockReset();
     mockFunctionsInvoke.mockImplementation(async (name: string) => {
       if (name === 'export_tidas_package') {
@@ -724,7 +724,7 @@ describe('general/api TIDAS package helpers', () => {
 
     const timedOutPromise = exportTidasPackageApi();
     await Promise.resolve();
-    await jest.advanceTimersByTimeAsync(5 * 60 * 1000 + 3000);
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000 + 3000);
     const timedOut = await timedOutPromise;
 
     expect(timedOut.error).toEqual(
@@ -883,7 +883,7 @@ describe('general/api TIDAS package helpers', () => {
       })
       .mockResolvedValueOnce({
         ok: true,
-        blob: jest.fn().mockResolvedValue(new Blob(['zip-data'])),
+        blob: vi.fn().mockResolvedValue(new Blob(['zip-data'])),
       });
 
     const loadFailure = await downloadReadyTidasPackageExportApi('job-lookup');
@@ -932,7 +932,7 @@ describe('general/api TIDAS package helpers', () => {
     });
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      blob: jest.fn().mockResolvedValue(new Blob(['zip-data'])),
+      blob: vi.fn().mockResolvedValue(new Blob(['zip-data'])),
     });
 
     const result = await downloadReadyTidasPackageExportApi('job-internal-download');
@@ -974,7 +974,7 @@ describe('general/api TIDAS package helpers', () => {
     });
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      blob: jest.fn().mockResolvedValue(new Blob(['zip-data'])),
+      blob: vi.fn().mockResolvedValue(new Blob(['zip-data'])),
     });
 
     await downloadReadyTidasPackageExportApi('job-public-download');
@@ -1007,7 +1007,7 @@ describe('general/api TIDAS package helpers', () => {
     });
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      blob: jest.fn().mockResolvedValue(new Blob(['zip-data'])),
+      blob: vi.fn().mockResolvedValue(new Blob(['zip-data'])),
     });
 
     await downloadReadyTidasPackageExportApi('job-external-download');
@@ -1044,7 +1044,7 @@ describe('general/api TIDAS package helpers', () => {
       });
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      blob: jest.fn().mockResolvedValue(new Blob(['zip-data'])),
+      blob: vi.fn().mockResolvedValue(new Blob(['zip-data'])),
     });
 
     const invalidStatus = await downloadReadyTidasPackageExportApi('job-invalid');
@@ -1112,7 +1112,7 @@ describe('general/api TIDAS package helpers', () => {
       });
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: jest.fn().mockResolvedValue({
+      json: vi.fn().mockResolvedValue({
         payload: {
           ok: true,
           code: 'IMPORTED',
@@ -1351,7 +1351,7 @@ describe('general/api TIDAS package helpers', () => {
       });
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: jest.fn().mockResolvedValue({
+      json: vi.fn().mockResolvedValue({
         payload: {
           ok: true,
           code: 'IMPORTED',
@@ -1445,7 +1445,7 @@ describe('general/api TIDAS package helpers', () => {
       });
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: jest.fn().mockResolvedValue({
+      json: vi.fn().mockResolvedValue({
         ok: true,
         code: 'RAW',
         message: 'invalid url',
@@ -1913,7 +1913,7 @@ describe('general/api TIDAS package helpers', () => {
       });
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: jest.fn().mockResolvedValue({
+      json: vi.fn().mockResolvedValue({
         ok: true,
         code: 'RAW',
         message: 'raw report',
@@ -1952,14 +1952,14 @@ describe('general/api TIDAS package helpers', () => {
       message: 'fallback',
       context: {
         status: 422,
-        text: jest.fn().mockResolvedValue(''),
+        text: vi.fn().mockResolvedValue(''),
       } as any,
     });
     const jsonBody = await resolveFunctionInvokeError({
       message: 'fallback',
       context: {
         status: 409,
-        text: jest.fn().mockResolvedValue(
+        text: vi.fn().mockResolvedValue(
           JSON.stringify({
             code: 'CONFLICT',
             detail: 'already exists',
@@ -1971,7 +1971,7 @@ describe('general/api TIDAS package helpers', () => {
       message: 'fallback',
       context: {
         status: 400,
-        text: jest.fn().mockResolvedValue(
+        text: vi.fn().mockResolvedValue(
           JSON.stringify({
             message: 'direct message',
           }),
@@ -1982,7 +1982,7 @@ describe('general/api TIDAS package helpers', () => {
       message: 'fallback',
       context: {
         status: 401,
-        text: jest.fn().mockResolvedValue(
+        text: vi.fn().mockResolvedValue(
           JSON.stringify({
             error: 'error message',
           }),
@@ -1993,21 +1993,21 @@ describe('general/api TIDAS package helpers', () => {
       message: 'fallback',
       context: {
         status: 402,
-        text: jest.fn().mockResolvedValue('{}'),
+        text: vi.fn().mockResolvedValue('{}'),
       } as any,
     });
     const plainText = await resolveFunctionInvokeError({
       message: 'fallback',
       context: {
         status: 500,
-        text: jest.fn().mockResolvedValue('raw body'),
+        text: vi.fn().mockResolvedValue('raw body'),
       } as any,
     });
     const textFailure = await resolveFunctionInvokeError({
       message: 'fallback',
       context: {
         status: 504,
-        text: jest.fn().mockRejectedValue(new Error('cannot read')),
+        text: vi.fn().mockRejectedValue(new Error('cannot read')),
       } as any,
     });
 

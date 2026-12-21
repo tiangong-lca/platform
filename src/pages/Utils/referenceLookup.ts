@@ -1,4 +1,4 @@
-import { dispatchAntdAppAction } from '@/contexts/AntdAppContext';
+import { notifyAppFeedback } from '@/services/general/feedbackBus';
 import { normalizeDatasetUuidSearchQuery } from '@/services/datasetUuidMentionSearch/api';
 
 export type DatasetSearchMode = 'normal' | 'smart' | 'reference';
@@ -42,7 +42,7 @@ export function showInvalidReferenceLookupUuidMessage(intl: IntlLike) {
     defaultMessage: 'Enter a complete dataset UUID before running Reference Lookup.',
     id: 'pages.datasetUuidMention.invalidUuid',
   });
-  dispatchAntdAppAction(({ message }) => message.warning(text));
+  notifyAppFeedback('warning', text);
 }
 
 export function showReferenceLookupLimitMessage(intl: IntlLike) {
@@ -50,5 +50,5 @@ export function showReferenceLookupLimitMessage(intl: IntlLike) {
     defaultMessage: 'Showing up to the first 50 reference lookup results.',
     id: 'pages.datasetUuidMention.maxResults',
   });
-  dispatchAntdAppAction(({ message }) => message.info(text));
+  notifyAppFeedback('info', text);
 }

@@ -84,12 +84,12 @@ describe('contentLanguageRegistry', () => {
     }
   });
 
-  it('uses canonical English when no language is marked as required', () => {
+  it('uses canonical English when no language is marked as required', async () => {
     const originalFilter = Array.prototype.filter;
     let registryFilterCalls = 0;
     let isolatedRegistry: typeof import('@/services/general/contentLanguageRegistry') | undefined;
 
-    jest.spyOn(Array.prototype, 'filter').mockImplementation(function (
+    vi.spyOn(Array.prototype, 'filter').mockImplementation(function (
       this: unknown[],
       callback: (value: unknown, index: number, array: unknown[]) => unknown,
       thisArg?: unknown,
@@ -115,11 +115,11 @@ describe('contentLanguageRegistry', () => {
     });
 
     try {
-      jest.isolateModules(() => {
-        isolatedRegistry = require('@/services/general/contentLanguageRegistry');
-      });
+      vi.resetModules();
+      isolatedRegistry = await import('@/services/general/contentLanguageRegistry');
     } finally {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
+      vi.resetModules();
     }
 
     expect(PRIMARY_REQUIRED_CONTENT_LANGUAGE).toBe('en');
@@ -198,7 +198,7 @@ describe('contentLanguageRegistry', () => {
   });
 
   it('emits a declared service-query fallback diagnostic only once', () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     expect(getServiceQueryLanguage('de-DE')).toBe('en');
     expect(getServiceQueryLanguage('de-DE')).toBe('en');
@@ -211,7 +211,7 @@ describe('contentLanguageRegistry', () => {
   });
 
   it('does not report native service-query resolution as fallback', () => {
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     reportServiceQueryLanguageResolution(resolveServiceQueryLanguage('en-US'));
 

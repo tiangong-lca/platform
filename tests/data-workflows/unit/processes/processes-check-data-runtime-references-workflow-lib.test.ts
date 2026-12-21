@@ -1164,8 +1164,8 @@ describe('processes-check-data-runtime-references-workflow-lib', () => {
         records: new Map<string, any>(),
       };
 
-      const from = jest.fn((table: string) => ({
-        select: jest.fn(() => {
+      const from = vi.fn((table: string) => ({
+        select: vi.fn(() => {
           const filters: Record<string, string> = {};
           type QueryBuilder = {
             eq: (key: string, value: string) => QueryBuilder;
@@ -1175,11 +1175,11 @@ describe('processes-check-data-runtime-references-workflow-lib', () => {
             }>;
           };
           const builder: QueryBuilder = {
-            eq: jest.fn((key: string, value: string): QueryBuilder => {
+            eq: vi.fn((key: string, value: string): QueryBuilder => {
               filters[key] = value;
               return builder;
             }),
-            maybeSingle: jest.fn(async () => ({
+            maybeSingle: vi.fn(async () => ({
               data: state.records.get(`${table}|${filters.id}|${filters.version}`) ?? null,
               error: null,
             })),
@@ -1188,15 +1188,15 @@ describe('processes-check-data-runtime-references-workflow-lib', () => {
         }),
       }));
 
-      const signInWithPassword = jest.fn().mockResolvedValue({
+      const signInWithPassword = vi.fn().mockResolvedValue({
         data: {
           session: { access_token: 'access-token' },
           user: { id: 'user-id-1' },
         },
         error: null,
       });
-      const signOut = jest.fn().mockResolvedValue({ error: null });
-      const functionsInvoke = jest.fn(async (functionName: string, request: any) => {
+      const signOut = vi.fn().mockResolvedValue({ error: null });
+      const functionsInvoke = vi.fn(async (functionName: string, request: any) => {
         if (functionName === 'app_dataset_create') {
           const version = extractVersionFromJsonOrdered(
             request.body.table,
@@ -1250,7 +1250,7 @@ describe('processes-check-data-runtime-references-workflow-lib', () => {
 
         throw new Error(`Unexpected function invoke: ${functionName}`);
       });
-      const validateDatasetRuleVerification = jest
+      const validateDatasetRuleVerification = vi
         .fn()
         .mockResolvedValueOnce({
           datasetSdkValid: true,
@@ -1346,11 +1346,11 @@ describe('processes-check-data-runtime-references-workflow-lib', () => {
         });
 
       const ruleVerificationComputers = {
-        contact: jest.fn().mockResolvedValue(false),
-        source: jest.fn().mockResolvedValue(false),
-        flowproperty: jest.fn().mockResolvedValue(false),
-        flow: jest.fn().mockResolvedValue(false),
-        process: jest.fn().mockResolvedValue(false),
+        contact: vi.fn().mockResolvedValue(false),
+        source: vi.fn().mockResolvedValue(false),
+        flowproperty: vi.fn().mockResolvedValue(false),
+        flow: vi.fn().mockResolvedValue(false),
+        process: vi.fn().mockResolvedValue(false),
       };
 
       const result = await runProcessCheckDataRuntimeReferencesSmoke(
@@ -1390,7 +1390,7 @@ describe('processes-check-data-runtime-references-workflow-lib', () => {
           modulesLoader: async () =>
             ({
               generalApi: {
-                getTeamIdByUserId: jest.fn().mockResolvedValue(''),
+                getTeamIdByUserId: vi.fn().mockResolvedValue(''),
               },
               review: {
                 validateDatasetRuleVerification,
@@ -1400,7 +1400,7 @@ describe('processes-check-data-runtime-references-workflow-lib', () => {
                   signInWithPassword,
                   signOut,
                 },
-                schema: jest.fn().mockReturnValue({ from }),
+                schema: vi.fn().mockReturnValue({ from }),
                 from,
                 functions: {
                   invoke: functionsInvoke,

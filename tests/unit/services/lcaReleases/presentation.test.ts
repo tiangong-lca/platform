@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { getDataDetail } from '@/services/general/api';
 import {
   createResultMetadataReader,
@@ -5,8 +6,8 @@ import {
 } from '@/services/lcaReleases/presentation';
 import { STATIC_LCIA_CACHE_MANIFEST } from '@/services/lciaMethods/evidence';
 
-jest.mock('@/services/general/api', () => ({ getDataDetail: jest.fn() }));
-const read = getDataDetail as jest.Mock;
+vi.mock('@/services/general/api', () => ({ getDataDetail: vi.fn() }));
+const read = getDataDetail as Mock;
 const ref = { id: 'flow-a', version: '01.00.000' };
 const row = (id = ref.id, version = ref.version, name = 'Water') => ({
   success: true,

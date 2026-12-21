@@ -5,14 +5,15 @@
  * query patterns used across the test suite.
  */
 
+import { vi, type Mock } from 'vitest';
+
 export type SupabaseQueryResultLike<T> = T;
 
-type ChainableMethod<TResolved, Args extends unknown[]> = jest.Mock<
-  SupabaseQueryBuilderMock<TResolved>,
-  Args
+type ChainableMethod<TResolved, Args extends unknown[]> = Mock<
+  (...args: Args) => SupabaseQueryBuilderMock<TResolved>
 >;
 
-type SingleMethod<TResolved> = jest.Mock<Promise<TResolved>, []>;
+type SingleMethod<TResolved> = Mock<() => Promise<TResolved>>;
 
 export type SupabaseQueryBuilderMock<TResolved> = PromiseLike<TResolved> & {
   select: ChainableMethod<TResolved, [columns?: string, options?: unknown]>;
@@ -56,7 +57,7 @@ export const createQueryBuilder = <T>(resolvedValue: T) => {
   const builder = {} as SupabaseQueryBuilderMock<T>;
 
   const chain = <Args extends unknown[]>(): ChainableMethod<T, Args> =>
-    jest.fn<SupabaseQueryBuilderMock<T>, Args>((...args) => {
+    vi.fn<(...args: Args) => SupabaseQueryBuilderMock<T>>((...args) => {
       void args;
       return builder;
     });
@@ -74,7 +75,7 @@ export const createQueryBuilder = <T>(resolvedValue: T) => {
   builder.limit = chain<[count: number]>();
   builder.or = chain<[filters: string, options?: unknown]>();
   builder.ilike = chain<[column: string, pattern: string]>();
-  builder.single = jest.fn(async () => resolvedValue);
+  builder.single = vi.fn(async () => resolvedValue);
   builder.insert = chain<[values: unknown, options?: unknown]>();
   builder.update = chain<[values: unknown, options?: unknown]>();
   builder.delete = chain<[]>();

@@ -1,4 +1,6 @@
 export default {
+  'pages.model.empty.hint': 'Choose processes, then connect their inputs and outputs.',
+  'pages.model.empty.add': 'Add the first process',
   'pages.lifecyclemodel.review.changedDuringCheck': 'The model was edited during validation. Save your changes and submit again.',
   'pages.lifecyclemodel.review.bundleConflict': 'The saved model changed in another session. Reload the model, validate it and submit again.',
   'pages.lifecyclemodel.review.membershipInvalid': 'A result process linked to this model is missing or not owned by this model version. Re-save the model and try again.',

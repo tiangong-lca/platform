@@ -1,30 +1,38 @@
+import * as nodeCrypto from 'node:crypto';
+import type { MockInstance } from 'vitest';
+import {
+  CalculationCancelledError,
+  CalculationError,
+  CalculationOperation,
+} from '@/services/lifeCycleModels/matrixCalculation/types';
+import { supabase } from '@/services/supabase';
 /**
  * Focused tests for the lifecycle model service bundle persistence flow.
  */
 
-jest.mock('@/pages/LifeCycleModels/lifecyclemodels.json', () => ({}), { virtual: true });
+vi.mock('@/pages/LifeCycleModels/lifecyclemodels.json', () => ({}));
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
-  createLifeCycleModel: jest.fn().mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+  createLifeCycleModel: vi.fn().mockReturnValue({
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   }),
-  createProcess: jest.fn().mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+  createProcess: vi.fn().mockReturnValue({
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   }),
 }));
 
 const {
   createLifeCycleModel: mockCreateTidasLifeCycleModel,
   createProcess: mockCreateTidasProcess,
-} = jest.requireMock('@tiangong-lca/tidas-sdk/core');
+} = await vi.importMock<any>('@tiangong-lca/tidas-sdk/core');
 
-const mockFrom = jest.fn();
-const mockAuthGetSession = jest.fn();
-const mockFunctionsInvoke = jest.fn();
-const mockRpc = jest.fn();
+const mockFrom = vi.fn();
+const mockAuthGetSession = vi.fn();
+const mockFunctionsInvoke = vi.fn();
+const mockRpc = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     from: (...args: any[]) => mockFrom(...args),
@@ -38,14 +46,14 @@ jest.mock('@/services/supabase', () => ({
   },
 }));
 
-const mockGetTeamIdByUserId = jest.fn();
-const mockContributeSource = jest.fn();
-const mockGetRefData = jest.fn();
-const mockNormalizeLangPayloadForSave = jest.fn();
-const mockBuildLangNormalizationMetadata = jest.fn();
-const mockAttachLangNormalizationMetadata = jest.fn();
+const mockGetTeamIdByUserId = vi.fn();
+const mockContributeSource = vi.fn();
+const mockGetRefData = vi.fn();
+const mockNormalizeLangPayloadForSave = vi.fn();
+const mockBuildLangNormalizationMetadata = vi.fn();
+const mockAttachLangNormalizationMetadata = vi.fn();
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   __esModule: true,
   attachLangNormalizationMetadata: (...args: any[]) => mockAttachLangNormalizationMetadata(...args),
   buildLangNormalizationMetadata: (...args: any[]) => mockBuildLangNormalizationMetadata(...args),
@@ -55,12 +63,12 @@ jest.mock('@/services/general/api', () => ({
   normalizeLangPayloadForSave: (...args: any[]) => mockNormalizeLangPayloadForSave(...args),
 }));
 
-const mockClassificationToString = jest.fn();
-const mockGenClassificationZH = jest.fn();
-const mockGetLangText = jest.fn();
-const mockJsonToList = jest.fn();
+const mockClassificationToString = vi.fn();
+const mockGenClassificationZH = vi.fn();
+const mockGetLangText = vi.fn();
+const mockJsonToList = vi.fn();
 
-jest.mock('@/services/general/util', () => ({
+vi.mock('@/services/general/util', () => ({
   __esModule: true,
   classificationToString: (...args: any[]) => mockClassificationToString(...args),
   genClassificationZH: (...args: any[]) => mockGenClassificationZH(...args),
@@ -69,38 +77,38 @@ jest.mock('@/services/general/util', () => ({
   jsonToList: (...args: any[]) => mockJsonToList(...args),
 }));
 
-const mockGetCachedClassificationData = jest.fn();
+const mockGetCachedClassificationData = vi.fn();
 
-jest.mock('@/services/classifications/cache', () => ({
+vi.mock('@/services/classifications/cache', () => ({
   __esModule: true,
   getCachedClassificationData: (...args: any[]) => mockGetCachedClassificationData(...args),
 }));
 
-const mockGetProcessDetailByIdsAndVersion = jest.fn();
+const mockGetProcessDetailByIdsAndVersion = vi.fn();
 
-jest.mock('@/services/processes/api', () => ({
+vi.mock('@/services/processes/api', () => ({
   __esModule: true,
   getProcessDetailByIdsAndVersion: (...args: any[]) => mockGetProcessDetailByIdsAndVersion(...args),
 }));
 
-const mockGenProcessName = jest.fn();
-const mockGenProcessJsonOrdered = jest.fn();
+const mockGenProcessName = vi.fn();
+const mockGenProcessJsonOrdered = vi.fn();
 
-jest.mock('@/services/processes/util', () => ({
+vi.mock('@/services/processes/util', () => ({
   __esModule: true,
   genProcessJsonOrdered: (...args: any[]) => mockGenProcessJsonOrdered(...args),
   genProcessName: (...args: any[]) => mockGenProcessName(...args),
 }));
 
-const mockGetCurrentUser = jest.fn();
+const mockGetCurrentUser = vi.fn();
 
-jest.mock('@/services/auth', () => ({
+vi.mock('@/services/auth', () => ({
   __esModule: true,
   getCurrentUser: (...args: any[]) => mockGetCurrentUser(...args),
 }));
 
-const mockGenLifeCycleModelJsonOrdered = jest.fn();
-const mockGenReferenceToResultingProcess = jest.fn();
+const mockGenLifeCycleModelJsonOrdered = vi.fn();
+const mockGenReferenceToResultingProcess = vi.fn();
 class MockMissingLifeCycleModelFlowVersionError extends Error {
   readonly code = 'MISSING_FLOW_VERSION';
   readonly details: Record<string, unknown>;
@@ -111,32 +119,29 @@ class MockMissingLifeCycleModelFlowVersionError extends Error {
   }
 }
 
-jest.mock('@/services/lifeCycleModels/util', () => ({
+vi.mock('@/services/lifeCycleModels/util', () => ({
   __esModule: true,
   genLifeCycleModelJsonOrdered: (...args: any[]) => mockGenLifeCycleModelJsonOrdered(...args),
   genReferenceToResultingProcess: (...args: any[]) => mockGenReferenceToResultingProcess(...args),
   MISSING_LIFECYCLE_MODEL_FLOW_VERSION_ERROR_CODE: 'MISSING_FLOW_VERSION',
 }));
 
-const mockGenLifeCycleModelProcesses = jest.fn();
-const { CalculationCancelledError, CalculationError } = jest.requireActual(
-  '@/services/lifeCycleModels/matrixCalculation/types',
-) as typeof import('@/services/lifeCycleModels/matrixCalculation/types');
+const mockGenLifeCycleModelProcesses = vi.fn();
 
-jest.mock('@/services/lifeCycleModels/util_calculate', () => ({
+vi.mock('@/services/lifeCycleModels/util_calculate', () => ({
   __esModule: true,
   genLifeCycleModelProcesses: (...args: any[]) => mockGenLifeCycleModelProcesses(...args),
 }));
 
-const mockGetAllRefObj = jest.fn();
-const mockGetRefTableName = jest.fn();
-const mockValidateDatasetRuleVerification = jest.fn();
+const mockGetAllRefObj = vi.fn();
+const mockGetRefTableName = vi.fn();
+const mockValidateDatasetRuleVerification = vi.fn();
 
-jest.mock('@/pages/Utils/review', () => ({
+vi.mock('@/pages/Utils/review', () => ({
   __esModule: true,
-  ConcurrencyController: jest.fn().mockImplementation(() => ({
-    add: jest.fn(),
-    waitForAll: jest.fn().mockResolvedValue(undefined),
+  ConcurrencyController: vi.fn().mockImplementation(() => ({
+    add: vi.fn(),
+    waitForAll: vi.fn().mockResolvedValue(undefined),
   })),
   getAllRefObj: (...args: any[]) => mockGetAllRefObj(...args),
   getRefTableName: (...args: any[]) => mockGetRefTableName(...args),
@@ -309,9 +314,7 @@ test('guarded layout refuses stale, cancelled, changed, and unversioned input be
       },
     },
   };
-  const operation = new (jest.requireActual(
-    '@/services/lifeCycleModels/matrixCalculation/types',
-  ).CalculationOperation)();
+  const operation = new CalculationOperation();
   operation.cancel();
   const options = {
     guardedSave: { revision, layoutOnly: true },
@@ -517,17 +520,17 @@ const createInvokeError = ({
   message,
   context: {
     status,
-    clone: jest.fn(() => ({
+    clone: vi.fn(() => ({
       json: jsonError
-        ? jest.fn().mockRejectedValue(jsonError)
-        : jest.fn().mockResolvedValue(jsonPayload),
-      text: textError ? jest.fn().mockRejectedValue(textError) : jest.fn().mockResolvedValue(text),
+        ? vi.fn().mockRejectedValue(jsonError)
+        : vi.fn().mockResolvedValue(jsonPayload),
+      text: textError ? vi.fn().mockRejectedValue(textError) : vi.fn().mockResolvedValue(text),
     })),
   },
 });
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 
   mockFrom.mockReset();
   mockAuthGetSession.mockReset();
@@ -626,10 +629,10 @@ beforeEach(() => {
     ruleVerification: true,
   });
   mockCreateTidasLifeCycleModel.mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   });
   mockCreateTidasProcess.mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   });
 });
 
@@ -1440,7 +1443,7 @@ describe('createLifeCycleModel', () => {
       buildLifecycleModelJsonOrdered(['included-primary']),
     );
     mockCreateTidasLifeCycleModel.mockReturnValueOnce({
-      validateEnhanced: jest.fn().mockReturnValue({
+      validateEnhanced: vi.fn().mockReturnValue({
         success: false,
         error: {
           issues: [{ path: ['lifeCycleModelDataSet', 'name'] }, { path: ['validation'] }],
@@ -1938,7 +1941,7 @@ describe('createLifeCycleModel', () => {
     // 持久化前复核取消：整条操作已取消则不发起保存
     const result = await lifeCycleModelsApi.createLifeCycleModel(
       { id: sampleModelId, model: { nodes: [], edges: [] } },
-      { operation: { isCancelled: () => true, beginStage: jest.fn() } as any },
+      { operation: { isCancelled: () => true, beginStage: vi.fn() } as any },
     );
 
     expect(result).toMatchObject({ ok: false, code: 'CALCULATION_CANCELLED' });
@@ -1955,7 +1958,7 @@ describe('createLifeCycleModel', () => {
       up2DownEdges: [],
     });
     mockFunctionsInvoke.mockResolvedValueOnce(createMockEdgeFunctionResponse(edgePayload));
-    const operation = { isCancelled: () => false, beginStage: jest.fn() };
+    const operation = { isCancelled: () => false, beginStage: vi.fn() };
 
     const result = await lifeCycleModelsApi.createLifeCycleModel(
       { id: sampleModelId, model: { nodes: [], edges: [] } },
@@ -2612,7 +2615,7 @@ describe('updateLifeCycleModel', () => {
     // 持久化前复核取消：整条操作已取消则不发起保存
     const result = await lifeCycleModelsApi.updateLifeCycleModel(
       { id: sampleModelId, version: sampleVersion },
-      { operation: { isCancelled: () => true, beginStage: jest.fn() } as any },
+      { operation: { isCancelled: () => true, beginStage: vi.fn() } as any },
     );
 
     expect(result).toMatchObject({ ok: false, code: 'CALCULATION_CANCELLED' });
@@ -2634,7 +2637,7 @@ describe('updateLifeCycleModel', () => {
     });
     mockGetProcessDetailByIdsAndVersion.mockResolvedValueOnce(undefined as any);
     mockFunctionsInvoke.mockResolvedValueOnce(createMockEdgeFunctionResponse(edgePayload));
-    const operation = { isCancelled: () => false, beginStage: jest.fn() };
+    const operation = { isCancelled: () => false, beginStage: vi.fn() };
 
     const result = await lifeCycleModelsApi.updateLifeCycleModel(
       { id: sampleModelId, version: sampleVersion },
@@ -3137,7 +3140,7 @@ describe('table/search helpers', () => {
         count: null,
       }),
     );
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.getLifeCycleModelTableAll(
       { current: 1, pageSize: 10 },
@@ -3176,7 +3179,7 @@ describe('table/search helpers', () => {
     mockJsonToList.mockImplementationOnce(() => {
       throw new Error('classification parsing failed');
     });
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.getLifeCycleModelTableAll(
       { current: 1, pageSize: 10 },
@@ -3323,7 +3326,7 @@ describe('table/search helpers', () => {
     mockJsonToList.mockImplementationOnce(() => {
       throw new Error('english classification parsing failed');
     });
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.getLifeCycleModelTableAll(
       { current: 1, pageSize: 10 },
@@ -3490,7 +3493,7 @@ describe('table/search helpers', () => {
       data: undefined,
       error: { message: 'rpc failed' },
     });
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.getLifeCycleModelTablePgroongaSearch(
       { current: 1, pageSize: 10 },
@@ -3646,7 +3649,7 @@ describe('table/search helpers', () => {
     mockGenClassificationZH.mockImplementationOnce(() => {
       throw new Error('pgroonga zh parsing failed');
     });
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.getLifeCycleModelTablePgroongaSearch(
       { current: 1, pageSize: 10 },
@@ -3785,7 +3788,7 @@ describe('table/search helpers', () => {
     mockJsonToList.mockImplementationOnce(() => {
       throw new Error('pgroonga english parsing failed');
     });
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.getLifeCycleModelTablePgroongaSearch(
       { current: 1, pageSize: 10 },
@@ -3951,7 +3954,7 @@ describe('table/search helpers', () => {
     });
 
     it('returns fallback rows when Chinese reference lookup mapping throws', async () => {
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       mockRpc.mockResolvedValueOnce({
         data: [
           mentionRow({
@@ -3988,7 +3991,7 @@ describe('table/search helpers', () => {
     });
 
     it('returns fallback rows when English reference lookup mapping throws', async () => {
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       mockRpc.mockResolvedValueOnce({
         data: [
           mentionRow({
@@ -4138,7 +4141,7 @@ describe('table/search helpers', () => {
       data: undefined,
       error: { message: 'hybrid failed' },
     });
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.lifeCycleModel_hybrid_search(
       { current: 1, pageSize: 10 },
@@ -4281,7 +4284,7 @@ describe('table/search helpers', () => {
     mockGenClassificationZH.mockImplementationOnce(() => {
       throw new Error('hybrid zh parsing failed');
     });
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.lifeCycleModel_hybrid_search(
       { current: 1, pageSize: 10 },
@@ -4423,7 +4426,7 @@ describe('table/search helpers', () => {
     mockJsonToList.mockImplementationOnce(() => {
       throw new Error('hybrid english parsing failed');
     });
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.lifeCycleModel_hybrid_search(
       { current: 1, pageSize: 10 },
@@ -4468,7 +4471,7 @@ describe('getLifeCycleModelDetail fallbacks', () => {
 describe('contributeLifeCycleModel', () => {
   it('returns an error when the current user cannot be resolved', async () => {
     mockGetCurrentUser.mockResolvedValueOnce(undefined);
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.contributeLifeCycleModel(sampleModelId, sampleVersion);
 
@@ -4634,7 +4637,7 @@ describe('contributeLifeCycleModel', () => {
       }
       return { success: true, tableName, id };
     });
-    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = await lifeCycleModelsApi.contributeLifeCycleModel(sampleModelId, sampleVersion);
 
@@ -4930,14 +4933,13 @@ describe('lifecyclemodel server classification query contract', () => {
     datasetFilters: { datasetId: 'id-filter' },
   };
   const filters = { ...params.datasetFilters, classification: params.classification };
-  let rpc: jest.SpiedFunction<(...args: any[]) => any>;
-  let session: jest.SpiedFunction<(...args: any[]) => any>;
+  let rpc: MockInstance<(...args: any[]) => any>;
+  let session: MockInstance<(...args: any[]) => any>;
   beforeEach(() => {
-    const { supabase } = jest.requireMock('@/services/supabase');
-    rpc = jest.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
-    session = jest
-      .spyOn(supabase.auth, 'getSession')
-      .mockResolvedValue({ data: { session: { user: { id: 'actor' }, access_token: 'token' } } });
+    rpc = vi.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null } as any);
+    session = vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+      data: { session: { user: { id: 'actor' }, access_token: 'token' } },
+    } as any);
   });
   afterEach(() => {
     rpc.mockRestore();
@@ -4957,8 +4959,7 @@ describe('lifecyclemodel server classification query contract', () => {
       ],
       error: null,
     });
-    const api = require('@/services/lifeCycleModels/api');
-    const result = await api.getLifeCycleModelTableAll(
+    const result = await lifeCycleModelsApi.getLifeCycleModelTableAll(
       params,
       { modifiedAt: 'ascend' },
       'en',
@@ -4987,8 +4988,7 @@ describe('lifecyclemodel server classification query contract', () => {
   });
 
   it('passes complete filters to lexical search and keeps page inputs', async () => {
-    const api = require('@/services/lifeCycleModels/api');
-    await api.getLifeCycleModelTablePgroongaSearch(
+    await lifeCycleModelsApi.getLifeCycleModelTablePgroongaSearch(
       params,
       'en',
       'my',
@@ -5009,8 +5009,7 @@ describe('lifecyclemodel server classification query contract', () => {
   });
 
   it('passes complete filters to UUID server pagination', async () => {
-    const api = require('@/services/lifeCycleModels/api');
-    await api.getLifeCycleModelTableUuidMentionSearch(
+    await lifeCycleModelsApi.getLifeCycleModelTableUuidMentionSearch(
       params,
       'en',
       'my',
@@ -5030,12 +5029,10 @@ describe('lifecyclemodel server classification query contract', () => {
   });
 
   it('passes complete filters to hybrid search without filtering one returned page locally', async () => {
-    const api = require('@/services/lifeCycleModels/api');
-    const { supabase } = jest.requireMock('@/services/supabase');
-    const invoke = jest
+    const invoke = vi
       .spyOn(supabase.functions, 'invoke')
       .mockResolvedValue({ data: [], error: null });
-    await api.lifeCycleModel_hybrid_search(
+    await lifeCycleModelsApi.lifeCycleModel_hybrid_search(
       params,
       'en',
       'my',
@@ -5059,8 +5056,7 @@ describe('lifecyclemodel server classification query contract', () => {
   });
 
   it('preserves open-data publication/source scope together with classification', async () => {
-    const api = require('@/services/lifeCycleModels/api');
-    await api.getLifeCycleModelTableAll(params, {}, 'en', 'tg', '', 'all', true);
+    await lifeCycleModelsApi.getLifeCycleModelTableAll(params, {}, 'en', 'tg', '', 'all', true);
     expect(rpc).toHaveBeenCalledWith(
       'search_open_data_catalog',
       expect.objectContaining({
@@ -5140,7 +5136,6 @@ describe('Guarded model save operationId HTTP fallback', () => {
   it('falls back to uuid v4 when globalThis.crypto.randomUUID is unavailable in HTTP contexts', async () => {
     const originalCryptoDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
     const originalCrypto = originalCryptoDescriptor?.value;
-    const nodeCrypto = require('node:crypto');
     Object.defineProperty(globalThis, 'crypto', {
       configurable: true,
       value: {
@@ -5295,7 +5290,7 @@ describe('refreshLifeCycleModelRuleVerification', () => {
       const parentBefore = JSON.stringify(model.json_ordered);
       const resultBefore = JSON.stringify(row.json_ordered);
       expect(await refresh()).toMatchObject({ ok: true, bundleRevision: nextRevision });
-      const plan = mockFunctionsInvoke.mock.calls.find((call) => call[1].body.action === 'save')[1]
+      const plan = mockFunctionsInvoke.mock.calls.find((call) => call[1].body.action === 'save')![1]
         .body.plan;
       expect(JSON.stringify(plan.parent.jsonOrdered)).toBe(parentBefore);
       expect(plan.parent.ruleVerification).toBe(true);
@@ -5326,7 +5321,7 @@ describe('refreshLifeCycleModelRuleVerification', () => {
       if (shape !== 'duplicate') delete (model.json_tg as any).submodels;
       const before = JSON.stringify(model.json_tg);
       expect(await refresh()).toMatchObject({ ok: true });
-      const plan = mockFunctionsInvoke.mock.calls.find((call) => call[1].body.action === 'save')[1]
+      const plan = mockFunctionsInvoke.mock.calls.find((call) => call[1].body.action === 'save')![1]
         .body.plan;
       expect(plan.processMutations).toEqual([
         expect.objectContaining({
@@ -5375,7 +5370,7 @@ describe('refreshLifeCycleModelRuleVerification', () => {
         '@version': row.version,
       };
     expect(await refresh()).toMatchObject({ ok: true });
-    const plan = mockFunctionsInvoke.mock.calls.find((call) => call[1].body.action === 'save')[1]
+    const plan = mockFunctionsInvoke.mock.calls.find((call) => call[1].body.action === 'save')![1]
       .body.plan;
     expect(plan.processMutations[0]).toMatchObject({ id: sampleProcessId, version: row.version });
     expect(mockFrom.mock.results[0].value.eq).toHaveBeenCalledWith('version', row.version);

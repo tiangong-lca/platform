@@ -1,14 +1,15 @@
-const supabaseEnvOriginalEnv = { ...process.env };
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { applySupabaseFrontendEnv, getSupabaseFrontendEnv } from '../../../config/supabaseEnv';
 
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
+const supabaseEnvOriginalEnv = { ...process.env };
 
 describe('supabase frontend env resolution (config/supabaseEnv.ts)', () => {
   let tempDir: string;
 
   beforeEach(() => {
-    jest.resetModules();
+    vi.resetModules();
     process.env = { ...supabaseEnvOriginalEnv };
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'supabase-env-'));
   });
@@ -35,8 +36,6 @@ describe('supabase frontend env resolution (config/supabaseEnv.ts)', () => {
       'SUPABASE_PUBLISHABLE_KEY=dev-local-key\n',
     );
 
-    const { getSupabaseFrontendEnv } = require('../../../config/supabaseEnv');
-
     expect(getSupabaseFrontendEnv(tempDir, 'dev')).toEqual({
       SUPABASE_URL: 'https://dev.supabase.co',
       SUPABASE_PUBLISHABLE_KEY: 'dev-local-key',
@@ -52,8 +51,6 @@ describe('supabase frontend env resolution (config/supabaseEnv.ts)', () => {
       path.join(tempDir, '.env.development'),
       'SUPABASE_URL=https://dev.supabase.co\nSUPABASE_PUBLISHABLE_KEY=dev-key\n',
     );
-
-    const { getSupabaseFrontendEnv } = require('../../../config/supabaseEnv');
 
     expect(getSupabaseFrontendEnv(tempDir, 'main')).toEqual({
       SUPABASE_URL: 'https://main.supabase.co',
@@ -71,8 +68,6 @@ describe('supabase frontend env resolution (config/supabaseEnv.ts)', () => {
       path.join(tempDir, 'docker/e2e/qualification.env'),
       'SUPABASE_URL=https://semantic-harness.invalid\nSUPABASE_PUBLISHABLE_KEY=harness-key\n',
     );
-
-    const { applySupabaseFrontendEnv } = require('../../../config/supabaseEnv');
 
     process.env.SUPABASE_URL = 'https://ambient-deployment.invalid';
     process.env.SUPABASE_PUBLISHABLE_KEY = 'ambient-deployment-key';
@@ -95,8 +90,6 @@ describe('supabase frontend env resolution (config/supabaseEnv.ts)', () => {
       'SUPABASE_URL=https://dev.supabase.co\nSUPABASE_PUBLISHABLE_KEY=dev-key\n',
     );
 
-    const { applySupabaseFrontendEnv } = require('../../../config/supabaseEnv');
-
     process.env.SUPABASE_URL = 'https://main.supabase.co';
     process.env.SUPABASE_PUBLISHABLE_KEY = 'main-key';
 
@@ -117,8 +110,6 @@ describe('supabase frontend env resolution (config/supabaseEnv.ts)', () => {
       path.join(tempDir, '.env.development'),
       'SUPABASE_URL=https://dev.supabase.co\nSUPABASE_PUBLISHABLE_KEY=dev-key\n',
     );
-
-    const { applySupabaseFrontendEnv } = require('../../../config/supabaseEnv');
 
     process.env.SUPABASE_URL = 'https://main.supabase.co';
     process.env.SUPABASE_PUBLISHABLE_KEY = 'explicit-key';
@@ -141,8 +132,6 @@ describe('supabase frontend env resolution (config/supabaseEnv.ts)', () => {
       'SUPABASE_URL=https://dev.supabase.co\nSUPABASE_PUBLISHABLE_KEY=dev-key\n',
     );
 
-    const { applySupabaseFrontendEnv } = require('../../../config/supabaseEnv');
-
     process.env.SUPABASE_URL = 'https://unexpected.supabase.co';
     process.env.SUPABASE_PUBLISHABLE_KEY = 'unexpected-key';
 
@@ -154,8 +143,6 @@ describe('supabase frontend env resolution (config/supabaseEnv.ts)', () => {
 
   it('falls back to existing runtime Supabase keys when the selected env files omit them', () => {
     fs.writeFileSync(path.join(tempDir, '.env.development'), '');
-
-    const { applySupabaseFrontendEnv } = require('../../../config/supabaseEnv');
 
     process.env.SUPABASE_URL = 'https://runtime.supabase.co';
     process.env.SUPABASE_PUBLISHABLE_KEY = 'runtime-key';
@@ -175,8 +162,6 @@ describe('supabase frontend env resolution (config/supabaseEnv.ts)', () => {
       path.join(tempDir, '.env.development'),
       'SUPABASE_URL=https://dev.supabase.co\nSUPABASE_PUBLISHABLE_KEY=dev-key\n',
     );
-
-    const { applySupabaseFrontendEnv } = require('../../../config/supabaseEnv');
 
     process.env.SUPABASE_URL = '';
     process.env.SUPABASE_PUBLISHABLE_KEY = '';

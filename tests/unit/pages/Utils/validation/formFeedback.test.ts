@@ -42,7 +42,7 @@ const intl = createIntl({ locale: 'en-US', messages: enGeneral });
 const baseOptions = { intl, datasetType: 'contact data set', validTabs: ['contactInformation'] };
 
 describe('form validation feedback', () => {
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => vi.useRealTimers());
 
   it.each([
     [['modellingAndValidation', 'validation', 'review', 0], ['validation'], 'validation'],
@@ -172,9 +172,9 @@ describe('form validation feedback', () => {
     const options: FeedbackOptions = {
       ...baseOptions,
       activeTabKey: 'administrativeInformation',
-      setActiveTabKey: jest.fn(),
-      formRef: { current: { scrollToField: jest.fn() } },
-      message: { error: jest.fn() },
+      setActiveTabKey: vi.fn(),
+      formRef: { current: { scrollToField: vi.fn() } },
+      message: { error: vi.fn() },
       ...overrides,
     };
     return {
@@ -192,33 +192,33 @@ describe('form validation feedback', () => {
   };
 
   it('waits for the target tab commit before scheduling focused scrolling', () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const { result, rerender, options } = mountFeedback();
     const previousScroll = options.formRef.current!.scrollToField!;
     act(() => result.current(contactFailure));
     expect(options.setActiveTabKey).toHaveBeenCalledWith('contactInformation');
-    expect(jest.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
     expect(previousScroll).not.toHaveBeenCalled();
     expect(options.message.error).toHaveBeenCalledWith(
       expect.stringContaining('Contact information'),
     );
-    const scrollToField = jest.fn();
+    const scrollToField = vi.fn();
     const formRef = { current: { scrollToField } };
     rerender({ ...options, activeTabKey: 'contactInformation', formRef });
-    expect(jest.getTimerCount()).toBe(1);
+    expect(vi.getTimerCount()).toBe(1);
     expect(scrollToField).not.toHaveBeenCalled();
-    act(() => jest.advanceTimersByTime(0));
+    act(() => vi.advanceTimersByTime(0));
     expect(scrollToField).toHaveBeenCalledWith(['contactInformation', 'name'], { focus: true });
     expect(previousScroll).not.toHaveBeenCalled();
-    expect(jest.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it.each(['close', 'unmount', 'switch'])('cancels pending scroll on %s', (operation) => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const { result, rerender, unmount, options } = mountFeedback({ open: true });
     act(() => result.current(contactFailure));
     rerender({ ...options, open: true, activeTabKey: 'contactInformation' });
-    expect(jest.getTimerCount()).toBe(1);
+    expect(vi.getTimerCount()).toBe(1);
     if (operation === 'unmount') unmount();
     else
       rerender({
@@ -226,41 +226,41 @@ describe('form validation feedback', () => {
         activeTabKey: 'administrativeInformation',
         open: operation !== 'close',
       });
-    expect(jest.getTimerCount()).toBe(0);
-    act(() => jest.advanceTimersByTime(0));
+    expect(vi.getTimerCount()).toBe(0);
+    act(() => vi.advanceTimersByTime(0));
     expect(options.formRef.current!.scrollToField).not.toHaveBeenCalled();
     if (operation === 'close') {
       rerender({ ...options, open: true, activeTabKey: 'contactInformation' });
     }
-    expect(jest.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it.each([[['contactInformation']], [['unmapped']]])('scrolls synchronously for %j', (name) => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const { result, options } = mountFeedback({ activeTabKey: 'contactInformation' });
     act(() => result.current({ errorFields: [{ name, errors: ['Required'] }] }));
     expect(options.setActiveTabKey).not.toHaveBeenCalled();
     expect(options.formRef.current!.scrollToField).toHaveBeenCalledWith(name, { focus: true });
-    expect(jest.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('clears an earlier pending scroll when the next failure has no named fields', () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const { result, rerender, options } = mountFeedback();
     act(() => result.current(contactFailure));
     rerender({ ...options, activeTabKey: 'contactInformation' });
     act(() => result.current({ errorFields: [{ name: [] }] }));
-    expect(jest.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
     expect(options.formRef.current!.scrollToField).not.toHaveBeenCalled();
   });
 
   it.each([undefined, null, {}])('supports missing form or scroll methods: %j', (current) => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const { result, rerender, options } = mountFeedback({ formRef: { current } });
     act(() => result.current({ errorFields: [{ name: ['unmapped'] }] }));
     act(() => result.current(contactFailure));
     rerender({ ...options, activeTabKey: 'contactInformation' });
-    act(() => jest.advanceTimersByTime(0));
+    act(() => vi.advanceTimersByTime(0));
     expect(options.message.error).toHaveBeenCalledTimes(2);
   });
 
@@ -284,7 +284,7 @@ describe('form validation feedback', () => {
 
   it.each([undefined, null, {}])('supports missing draft form or submit methods: %j', (current) => {
     const formRef = { current };
-    const setShowRules = jest.fn();
+    const setShowRules = vi.fn();
     const { result, rerender } = renderHook(
       ({ showRules }) => useDeferredDraftSubmit({ showRules, setShowRules, formRef }),
       { initialProps: { showRules: true } },

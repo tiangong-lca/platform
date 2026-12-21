@@ -87,52 +87,6 @@
           "queryValue": "publication"
         }
       ]
-    },
-    {
-      "id": "national-carbon-screen",
-      "parameter": "screen",
-      "defaultVariantId": "overview",
-      "variants": [
-        {
-          "id": "overview",
-          "queryValue": "overview"
-        },
-        {
-          "id": "map_status",
-          "queryValue": "map_status"
-        },
-        {
-          "id": "outcome_metrics",
-          "queryValue": "outcome_metrics"
-        },
-        {
-          "id": "connectivity",
-          "queryValue": "connectivity"
-        },
-        {
-          "id": "organization_contribution",
-          "queryValue": "organization_contribution"
-        },
-        {
-          "id": "flow_topology",
-          "queryValue": "flow_topology"
-        }
-      ]
-    },
-    {
-      "id": "national-carbon-autoplay",
-      "parameter": "autoplay",
-      "defaultVariantId": "enabled",
-      "variants": [
-        {
-          "id": "enabled",
-          "queryValue": "1"
-        },
-        {
-          "id": "disabled",
-          "queryValue": "0"
-        }
-      ]
     }
   ]
 }

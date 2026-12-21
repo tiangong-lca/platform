@@ -1,3 +1,4 @@
+import { appRoutes } from '@/app/router';
 import {
   ANONYMOUS_ROUTE_PATHS,
   isAnonymousAllowedPath,
@@ -7,22 +8,54 @@ import {
 } from '@/services/general/publicRoutePolicy';
 import fs from 'node:fs';
 import path from 'node:path';
-import appRoutes from '../../../../config/routes';
+import { isValidElement, type ReactElement } from 'react';
+import type { RouteObject } from 'react-router';
 
-type RouteNode = {
-  path?: string;
-  redirect?: string;
-  routes?: readonly RouteNode[];
+const joinRoutePath = (parentPath: string, childPath?: string): string | undefined => {
+  if (!childPath) {
+    return undefined;
+  }
+  if (childPath === '*' || childPath.startsWith('/')) {
+    return childPath;
+  }
+  const normalizedParent = parentPath.endsWith('/') ? parentPath.slice(0, -1) : parentPath;
+  return `${normalizedParent}/${childPath}`;
 };
 
-const collectConfiguredPaths = (routes: readonly RouteNode[]): readonly string[] =>
-  routes.flatMap((route) => [
-    ...(route.path ? [route.path] : []),
-    ...collectConfiguredPaths(route.routes ?? []),
-  ]);
+const collectConfiguredPaths = (
+  routes: readonly RouteObject[],
+  parentPath = '',
+): readonly string[] =>
+  routes.flatMap((route) => {
+    const fullPath = joinRoutePath(parentPath, route.path);
+    const nextParent = fullPath && fullPath !== '*' ? fullPath : parentPath;
+    return [
+      ...(fullPath ? [fullPath] : []),
+      ...collectConfiguredPaths(route.children ?? [], nextParent),
+    ];
+  });
+
+const findRouteByPath = (
+  routes: readonly RouteObject[],
+  targetPath: string,
+  parentPath = '',
+): RouteObject | undefined => {
+  for (const route of routes) {
+    const fullPath = joinRoutePath(parentPath, route.path);
+    if (fullPath === targetPath) {
+      return route;
+    }
+    const nextParent = fullPath && fullPath !== '*' ? fullPath : parentPath;
+    const nested = findRouteByPath(route.children ?? [], targetPath, nextParent);
+    if (nested) {
+      return nested;
+    }
+  }
+  return undefined;
+};
 
 const anonymousRoutePathSet = new Set<string>(ANONYMOUS_ROUTE_PATHS);
-const configuredProtectedPaths = [...new Set(collectConfiguredPaths(appRoutes as RouteNode[]))]
+const configuredProtectedPaths = [...new Set(collectConfiguredPaths(appRoutes))]
   .filter((path) => path !== '*')
   .filter((path) => !anonymousRoutePathSet.has(path));
 const caseVariantProtectedPaths = configuredProtectedPaths
@@ -81,10 +114,12 @@ describe('anonymous route policy', () => {
     expect(isAnonymousAllowedPath(pathname)).toBe(false);
   });
 
-  it('keeps the root redirect query contract explicit without making root anonymous', () => {
-    expect(appRoutes.find(({ path }) => path === '/')).toEqual(
-      expect.objectContaining({ redirect: '/welcome', keepQuery: true }),
-    );
+  it('keeps the root redirect contract explicit without making root anonymous', () => {
+    const rootRoute = findRouteByPath(appRoutes, '/');
+    expect(rootRoute).toBeDefined();
+    expect(isValidElement(rootRoute?.element)).toBe(true);
+    const redirectElement = rootRoute?.element as ReactElement;
+    expect((redirectElement.type as { name?: string }).name).toBe('RootRedirect');
     expect(isAnonymousAllowedPath('/')).toBe(false);
     expect(isAnonymousAllowedPath('/welcome')).toBe(false);
   });

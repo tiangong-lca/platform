@@ -82,7 +82,7 @@ test('foreign session and sign-out fence a held refresh across actual applicatio
           exact: true,
         });
         await expect(loginFeedback).toBeVisible();
-        await b.locator('.tg-global-header-avatar-trigger').hover();
+        await b.locator('.tg-global-header-avatar-trigger').click();
         // The account remains operable while the default-duration toast is visible.
         await expect(loginFeedback).toBeVisible();
         await b

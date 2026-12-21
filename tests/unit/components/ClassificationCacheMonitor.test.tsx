@@ -5,19 +5,19 @@ import {
 } from '@/services/referenceResources/manifest';
 import { render } from '@testing-library/react';
 
-const mockUseResourceCacheMonitor = jest.fn();
-const mockCacheAndDecompressClassificationFile = jest.fn();
-const mockGetCachedClassificationFileList = jest.fn();
-const mockGetClassificationCacheManifest = jest.fn();
-const mockSetClassificationCacheManifest = jest.fn();
-const mockClearClassificationCache = jest.fn();
+const mockUseResourceCacheMonitor = vi.fn();
+const mockCacheAndDecompressClassificationFile = vi.fn();
+const mockGetCachedClassificationFileList = vi.fn();
+const mockGetClassificationCacheManifest = vi.fn();
+const mockSetClassificationCacheManifest = vi.fn();
+const mockClearClassificationCache = vi.fn();
 
-jest.mock('@/components/CacheMonitor/useResourceCacheMonitor', () => ({
+vi.mock('@/components/CacheMonitor/useResourceCacheMonitor', () => ({
   __esModule: true,
   useResourceCacheMonitor: (...args: any[]) => mockUseResourceCacheMonitor(...args),
 }));
 
-jest.mock('@/services/classifications/util', () => ({
+vi.mock('@/services/classifications/util', () => ({
   __esModule: true,
   cacheAndDecompressClassificationFile: (...args: any[]) =>
     mockCacheAndDecompressClassificationFile(...args),
@@ -26,7 +26,7 @@ jest.mock('@/services/classifications/util', () => ({
   setClassificationCacheManifest: (...args: any[]) => mockSetClassificationCacheManifest(...args),
 }));
 
-jest.mock('@/services/classifications/cache', () => ({
+vi.mock('@/services/classifications/cache', () => ({
   __esModule: true,
   classificationCache: {
     clear: () => mockClearClassificationCache(),
@@ -35,7 +35,7 @@ jest.mock('@/services/classifications/cache', () => ({
 
 describe('ClassificationCacheMonitor', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('wires the shared cache monitor hook with classification resources', () => {

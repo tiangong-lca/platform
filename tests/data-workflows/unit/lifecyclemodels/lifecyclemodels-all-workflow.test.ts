@@ -24,8 +24,8 @@ function createChildProcessEmitter() {
 
 describe('lifecyclemodels-all-workflow', () => {
   it('shows suite help and skips workflow execution', async () => {
-    const log = jest.fn();
-    const runWorkflow = jest.fn();
+    const log = vi.fn();
+    const runWorkflow = vi.fn();
 
     const result = await runAllLifeCycleModelSmokeTests(['--help'], {
       log,
@@ -49,17 +49,15 @@ describe('lifecyclemodels-all-workflow', () => {
 
   it('runs all lifecycle model workflows in order and summarizes failures', async () => {
     const logMessages: string[] = [];
-    const runWorkflow = jest.fn(
-      async (workflow: (typeof LIFECYCLEMODEL_DATA_WORKFLOWS)[number]) => ({
-        command: workflow.command,
-        durationMs: workflow.command === 'test:lifecyclemodels:edit' ? 1500 : 100,
-        errorMessage:
-          workflow.command === 'test:lifecyclemodels:edit' ? 'edit workflow failed' : undefined,
-        exitCode: workflow.command === 'test:lifecyclemodels:edit' ? 1 : 0,
-        passed: workflow.command !== 'test:lifecyclemodels:edit',
-        signal: null,
-      }),
-    );
+    const runWorkflow = vi.fn(async (workflow: (typeof LIFECYCLEMODEL_DATA_WORKFLOWS)[number]) => ({
+      command: workflow.command,
+      durationMs: workflow.command === 'test:lifecyclemodels:edit' ? 1500 : 100,
+      errorMessage:
+        workflow.command === 'test:lifecyclemodels:edit' ? 'edit workflow failed' : undefined,
+      exitCode: workflow.command === 'test:lifecyclemodels:edit' ? 1 : 0,
+      passed: workflow.command !== 'test:lifecyclemodels:edit',
+      signal: null,
+    }));
 
     const result = await runAllLifeCycleModelSmokeTests(['--no-keep-data'], {
       log: (message) => logMessages.push(message),
@@ -81,8 +79,8 @@ describe('lifecyclemodels-all-workflow', () => {
 
   it('spawns workflow scripts through node and marks exit code 0 as success', async () => {
     const child = createChildProcessEmitter();
-    const spawnImpl = jest.fn(() => child.process);
-    const now = jest.fn().mockReturnValueOnce(100).mockReturnValueOnce(225);
+    const spawnImpl = vi.fn(() => child.process);
+    const now = vi.fn().mockReturnValueOnce(100).mockReturnValueOnce(225);
 
     const promise = runLifeCycleModelDataWorkflow(
       LIFECYCLEMODEL_DATA_WORKFLOWS[0],

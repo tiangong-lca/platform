@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -750,12 +751,22 @@ describe('release E2E controller contracts', () => {
     expect(dockerfile).toContain('ARG E2E_FRONTEND_ENV=main');
     expect(dockerfile).toContain('REACT_APP_ENV=${E2E_FRONTEND_ENV}');
     expect(dockerfile).toContain('pnpm install --frozen-lockfile --ignore-scripts');
-    for (const file of ['docker/e2e/Dockerfile', 'Dockerfile.app']) {
-      const source = fs.readFileSync(path.resolve(process.cwd(), file), 'utf8');
-      expect(source.indexOf('COPY patches/ ./patches/')).toBeGreaterThan(0);
-      expect(source.indexOf('COPY patches/ ./patches/')).toBeLessThan(
-        source.indexOf('pnpm install --frozen-lockfile'),
+    // The release controller stages an empty patches directory. The web
+    // Docker build uses the checkout directly, which currently has no patches.
+    const patchCopy = 'COPY patches/ ./patches/';
+    const appDockerfile = fs.readFileSync(path.resolve('Dockerfile.app'), 'utf8');
+    const patchSet = require('../../../scripts/e2e/maintained-patches.cjs').readMaintainedPatches(
+      process.cwd(),
+    );
+    for (const source of [dockerfile, appDockerfile]) {
+      const install = source.indexOf('pnpm install --frozen-lockfile');
+      const manifestCopy = source.indexOf(
+        'COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./',
       );
+      expect(manifestCopy).toBeGreaterThan(0);
+      expect(manifestCopy).toBeLessThan(install);
+      expect(source.includes(patchCopy)).toBe(source === dockerfile || patchSet.files.length > 0);
+      expect(source.indexOf(patchCopy)).toBeLessThan(install);
     }
     expect(dockerfile).toContain('node /tmp/verify-build-input.cjs');
     expect(controllerSource).toContain('org.tiangong.lca.next.package-json-sha256');

@@ -5,19 +5,19 @@ import {
 } from '@/services/referenceResources/manifest';
 import { render } from '@testing-library/react';
 
-const mockUseResourceCacheMonitor = jest.fn();
-const mockCacheAndDecompressLocationFile = jest.fn();
-const mockGetCachedLocationFileList = jest.fn();
-const mockGetLocationCacheManifest = jest.fn();
-const mockSetLocationCacheManifest = jest.fn();
-const mockClearLocationCache = jest.fn();
+const mockUseResourceCacheMonitor = vi.fn();
+const mockCacheAndDecompressLocationFile = vi.fn();
+const mockGetCachedLocationFileList = vi.fn();
+const mockGetLocationCacheManifest = vi.fn();
+const mockSetLocationCacheManifest = vi.fn();
+const mockClearLocationCache = vi.fn();
 
-jest.mock('@/components/CacheMonitor/useResourceCacheMonitor', () => ({
+vi.mock('@/components/CacheMonitor/useResourceCacheMonitor', () => ({
   __esModule: true,
   useResourceCacheMonitor: (...args: any[]) => mockUseResourceCacheMonitor(...args),
 }));
 
-jest.mock('@/services/locations/util', () => ({
+vi.mock('@/services/locations/util', () => ({
   __esModule: true,
   cacheAndDecompressLocationFile: (...args: any[]) => mockCacheAndDecompressLocationFile(...args),
   getCachedLocationFileList: (...args: any[]) => mockGetCachedLocationFileList(...args),
@@ -25,7 +25,7 @@ jest.mock('@/services/locations/util', () => ({
   setLocationCacheManifest: (...args: any[]) => mockSetLocationCacheManifest(...args),
 }));
 
-jest.mock('@/services/locations/cache', () => ({
+vi.mock('@/services/locations/cache', () => ({
   __esModule: true,
   locationCache: {
     clear: () => mockClearLocationCache(),
@@ -34,7 +34,7 @@ jest.mock('@/services/locations/cache', () => ({
 
 describe('LocationCacheMonitor', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('wires the shared cache monitor hook with location resources', () => {

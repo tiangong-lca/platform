@@ -4,9 +4,9 @@
 
 import { genContactFromData, genContactJsonOrdered } from '@/services/contacts/util';
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
-  createContact: jest.fn((data: any) => data),
+  createContact: vi.fn((data: any) => data),
 }));
 
 describe('Contacts Util Cleanup Regression', () => {

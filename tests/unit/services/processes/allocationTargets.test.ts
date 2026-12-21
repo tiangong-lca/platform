@@ -5,8 +5,8 @@ import {
 } from '@/services/processes/allocationTargets';
 type ProcessExchangeData = import('@/services/processes/data').ProcessExchangeData;
 
-const mockGetFlowProperties = jest.fn();
-jest.mock('@/services/flows/api', () => ({
+const mockGetFlowProperties = vi.fn();
+vi.mock('@/services/flows/api', () => ({
   getFlowProperties: (...args: unknown[]) => mockGetFlowProperties(...args),
 }));
 const fixture = (): ProcessExchangeData[] => [
@@ -23,7 +23,9 @@ const fixture = (): ProcessExchangeData[] => [
     },
   },
 ];
-beforeEach(() => mockGetFlowProperties.mockReset());
+beforeEach(() => {
+  mockGetFlowProperties.mockReset();
+});
 
 it('does not query for undeclared or historical allocation and rejects incomplete declarations first', async () => {
   expect(await verifyAllocationProducts([])).toBeUndefined();

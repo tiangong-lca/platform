@@ -545,7 +545,7 @@ it('stops an exact observer with bounded escalation and waits for its subprocess
 
 it('refuses a reused observer PID and bounds an observer or child that never exits', async () => {
   const expected = { pid: 42, start: '100', cwd: '/owned', argvSha256: id('1') };
-  const signal = jest.fn();
+  const signal = vi.fn();
   await expect(
     stopObserver(expected, {
       processInfo: () => ({ ...expected, cwd: '/foreign' }),

@@ -1,4 +1,3 @@
-import * as umiRuntime from 'umi';
 import {
   DEFAULT_BROWSER_APP_LOCALE,
   DEFAULT_SERVICE_APP_LOCALE,
@@ -6,6 +5,16 @@ import {
   normalizeSupportedAppLocale,
   type SupportedAppLocale,
 } from './localeRegistry';
+
+export type RuntimeLocaleProvider = {
+  getLocale?: unknown;
+};
+
+let activeRuntimeLocaleProvider: RuntimeLocaleProvider = {};
+
+export function registerRuntimeLocaleProvider(provider: RuntimeLocaleProvider): void {
+  activeRuntimeLocaleProvider = provider;
+}
 
 export {
   DEFAULT_BROWSER_APP_LOCALE,
@@ -219,10 +228,10 @@ export function getDocumentationUrl(locale?: string | null): string {
 }
 
 export function getRuntimeLocale(
-  umiModule: { getLocale?: unknown } = umiRuntime,
+  localeProvider: RuntimeLocaleProvider = activeRuntimeLocaleProvider,
   env: RuntimeLocaleEnv = getDefaultRuntimeEnv(),
 ): SupportedAppLocale {
-  const localeGetter = umiModule.getLocale;
+  const localeGetter = localeProvider.getLocale;
 
   if (typeof localeGetter === 'function') {
     try {

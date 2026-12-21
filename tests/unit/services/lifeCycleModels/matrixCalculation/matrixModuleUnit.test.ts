@@ -4,6 +4,7 @@
  * context, and assemble's balance-issue reporting.
  */
 
+import { assembleResult } from '@/services/lifeCycleModels/matrixCalculation/assemble';
 import { runMatrixCalculation } from '@/services/lifeCycleModels/matrixCalculation/matrixWorker';
 import { compileModel } from '@/services/lifeCycleModels/matrixCalculation/compile';
 import { solveCompiledSystem } from '@/services/lifeCycleModels/matrixCalculation/solve';
@@ -13,21 +14,29 @@ import {
   validateCalculationPayload,
 } from '@/services/lifeCycleModels/matrixCalculation/validation';
 import { CalculationCancelledError } from '@/services/lifeCycleModels/matrixCalculation/types';
+import { buildLifeCycleModelSubmodelRecord } from '@/services/lifeCycleModels/submodelRecord';
 
 /**
  * zh-CN: ml-matrix 假件控制开关；默认 undefined 走真实实现。
  * en-US: ml-matrix fake control switches; undefined defaults to the real module.
  */
-const mockLuBehavior: {
-  throwOnConstruct?: boolean;
-  throwOnSolve?: boolean;
-  solution?: 'nonFinite' | 'wrong';
-} = {};
+const { mockLuBehavior } = vi.hoisted(() => ({
+  mockLuBehavior: {} as {
+    throwOnConstruct?: boolean;
+    throwOnSolve?: boolean;
+    solution?: 'nonFinite' | 'wrong';
+    customSolve?: (
+      real: { isSingular(): boolean; solve(rhs: unknown): { to1DArray(): number[] } },
+      rhs: unknown,
+      RealMatrix: { columnVector(values: number[]): unknown },
+    ) => unknown;
+  },
+}));
 
-jest.mock('ml-matrix', () => {
-  const actual = jest.requireActual('ml-matrix');
+vi.mock('ml-matrix', async () => {
+  const actual: any = await vi.importActual('ml-matrix');
   class FakeLu {
-    // 类型标注内不得出现自由标识符：jest.mock 工厂的提升校验会拒绝
+    // 类型标注内不得出现自由标识符：vi.mock 工厂的提升校验会拒绝
     private mockReal: any;
     constructor(matrix: unknown) {
       if (mockLuBehavior.throwOnConstruct) {
@@ -41,6 +50,9 @@ jest.mock('ml-matrix', () => {
     solve(y: unknown) {
       if (mockLuBehavior.throwOnSolve) {
         throw new Error('solve failed');
+      }
+      if (mockLuBehavior.customSolve) {
+        return mockLuBehavior.customSolve(this.mockReal, y, actual.Matrix);
       }
       if (mockLuBehavior.solution === 'nonFinite') {
         return actual.Matrix.columnVector([Number.NaN]);
@@ -58,9 +70,6 @@ jest.mock('ml-matrix', () => {
 });
 
 type ExchangeExtra = { allocations?: unknown; raw?: unknown };
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyModule = Record<string, any>;
 
 const exchange = (
   internalId: string,
@@ -688,19 +697,6 @@ describe('compileModel allocation and connection edge paths', () => {
     expect(compilation.entries).toEqual(expect.arrayContaining([{ row: 1, col: 0, value: 1 }]));
 
     // 输入型枢轴（处理）聚合：枢轴按活动量计入
-    const { assembleResult } = jest.requireActual(
-      '@/services/lifeCycleModels/matrixCalculation/assemble',
-    ) as never as {
-      assembleResult: (
-        c: unknown,
-        x: number[],
-      ) => {
-        groups: Array<{
-          type: string;
-          exchanges: Array<{ flowId: string; amount: number; quantitativeReference: boolean }>;
-        }>;
-      };
-    };
     const result = assembleResult(compilation, [4, 4]);
     const primary = result.groups.find((group: any) => group.type === 'primary')!;
     // 内部废弃物流抵消；处理后的产出与原料成为边界
@@ -962,65 +958,85 @@ describe('runMatrixCalculation worker context and generic failures', () => {
         new (): WorkerGlobalScopeLike;
       }
     )();
-    (globalThis as Record<string, unknown>).WorkerGlobalScope = FakeWorkerGlobalScope;
-    (globalThis as Record<string, unknown>).self = fakeSelf;
+    const originalWorkerGlobalScope = Object.getOwnPropertyDescriptor(
+      globalThis,
+      'WorkerGlobalScope',
+    );
+    const originalSelf = Object.getOwnPropertyDescriptor(globalThis, 'self');
+    Object.defineProperty(globalThis, 'WorkerGlobalScope', {
+      configurable: true,
+      writable: true,
+      value: FakeWorkerGlobalScope,
+    });
+    Object.defineProperty(globalThis, 'self', {
+      configurable: true,
+      writable: true,
+      value: fakeSelf,
+    });
 
     try {
-      jest.isolateModules(() => {
-        jest.requireActual('@/services/lifeCycleModels/matrixCalculation/matrixWorker');
-        expect(typeof fakeSelf.onmessage).toBe('function');
+      vi.resetModules();
+      await import('@/services/lifeCycleModels/matrixCalculation/matrixWorker');
+      expect(typeof fakeSelf.onmessage).toBe('function');
 
-        const exchange = (
-          internalId: string,
-          direction: 'INPUT' | 'OUTPUT',
-          flowId: string,
-          amount: number,
-        ) => ({
-          internalId,
-          direction,
-          flowId,
-          amount,
-        });
-        fakeSelf.onmessage?.({
-          data: {
-            type: 'calculate',
-            runId: 'ctx-run',
-            payload: {
-              refInstanceIndex: 'n0',
-              targetAmount: 3,
-              instances: [
-                {
-                  instanceIndex: 'n0',
-                  processId: 'p0',
-                  processVersion: '1',
-                  process: {
-                    id: 'p0',
-                    version: '1',
-                    refExchangeInternalId: 'e0',
-                    exchanges: [exchange('e0', 'OUTPUT', 'flow-F0', 1)],
-                  },
-                  connections: [],
-                },
-              ],
-            },
-          },
-        });
-        const posted = fakeSelf.posted[0] as {
-          ok: boolean;
-          runId: string;
-          result?: { instanceMultipliers: Record<string, number> };
-        };
-        expect(posted.ok).toBe(true);
-        expect(posted.runId).toBe('ctx-run');
-        expect(posted.result?.instanceMultipliers.n0).toBeCloseTo(3, 9);
-
-        // 非 calculate 消息被忽略
-        fakeSelf.onmessage?.({ data: { type: 'other' } });
-        expect(fakeSelf.posted).toHaveLength(1);
+      const exchange = (
+        internalId: string,
+        direction: 'INPUT' | 'OUTPUT',
+        flowId: string,
+        amount: number,
+      ) => ({
+        internalId,
+        direction,
+        flowId,
+        amount,
       });
+      fakeSelf.onmessage?.({
+        data: {
+          type: 'calculate',
+          runId: 'ctx-run',
+          payload: {
+            refInstanceIndex: 'n0',
+            targetAmount: 3,
+            instances: [
+              {
+                instanceIndex: 'n0',
+                processId: 'p0',
+                processVersion: '1',
+                process: {
+                  id: 'p0',
+                  version: '1',
+                  refExchangeInternalId: 'e0',
+                  exchanges: [exchange('e0', 'OUTPUT', 'flow-F0', 1)],
+                },
+                connections: [],
+              },
+            ],
+          },
+        },
+      });
+      const posted = fakeSelf.posted[0] as {
+        ok: boolean;
+        runId: string;
+        result?: { instanceMultipliers: Record<string, number> };
+      };
+      expect(posted.ok).toBe(true);
+      expect(posted.runId).toBe('ctx-run');
+      expect(posted.result?.instanceMultipliers.n0).toBeCloseTo(3, 9);
+
+      // 非 calculate 消息被忽略
+      fakeSelf.onmessage?.({ data: { type: 'other' } });
+      expect(fakeSelf.posted).toHaveLength(1);
     } finally {
-      delete (globalThis as Record<string, unknown>).WorkerGlobalScope;
-      delete (globalThis as Record<string, unknown>).self;
+      if (originalWorkerGlobalScope) {
+        Object.defineProperty(globalThis, 'WorkerGlobalScope', originalWorkerGlobalScope);
+      } else {
+        delete (globalThis as Record<string, unknown>).WorkerGlobalScope;
+      }
+      if (originalSelf) {
+        Object.defineProperty(globalThis, 'self', originalSelf);
+      } else {
+        delete (globalThis as Record<string, unknown>).self;
+      }
     }
   });
 });
@@ -1229,11 +1245,6 @@ describe('compileModel remaining edge paths', () => {
     ).toThrow(expect.objectContaining({ code: 'INVALID_EXCHANGE_AMOUNT' }));
 
     // 未匹配流按 0 归属，聚合可正常完成（x_n1 = 3 × 2 = 6 与消费平衡一致）
-    const { assembleResult } = jest.requireActual(
-      '@/services/lifeCycleModels/matrixCalculation/assemble',
-    ) as never as {
-      assembleResult: (c: unknown, x: number[]) => { groups: unknown[] };
-    };
     const result = assembleResult(compilation, [2, 6]);
     expect(result.groups).toBeDefined();
   });
@@ -1399,11 +1410,6 @@ describe('compileModel remaining edge paths', () => {
     expect(compilation.views).toHaveLength(2);
 
     // 聚合阶段对缺数量交换按 0 归属：n1 无入边活动量为 0，n0 边界输入为 0
-    const { assembleResult } = jest.requireActual(
-      '@/services/lifeCycleModels/matrixCalculation/assemble',
-    ) as never as {
-      assembleResult: (c: unknown, x: number[]) => { groups: unknown[] };
-    };
     const result = assembleResult(compilation, [1, 0]);
     expect(result.groups).toBeDefined();
   });
@@ -1669,13 +1675,6 @@ describe('compileModel remaining edge paths', () => {
 });
 
 describe('assembleResult port-balance issue reporting', () => {
-  const { compileModel } = jest.requireActual(
-    '@/services/lifeCycleModels/matrixCalculation/compile',
-  ) as AnyModule;
-  const { assembleResult } = jest.requireActual(
-    '@/services/lifeCycleModels/matrixCalculation/assemble',
-  ) as AnyModule;
-
   const compile = (payload: unknown) => compileModel(payload as never);
 
   it('reports zero-activity branch members and connected pivots that are not fully consumed', () => {
@@ -1797,10 +1796,6 @@ describe('assembleResult port-balance issue reporting', () => {
 });
 
 describe('assembleResult grouping edge paths', () => {
-  const { assembleResult } = jest.requireActual(
-    '@/services/lifeCycleModels/matrixCalculation/assemble',
-  ) as AnyModule;
-
   const compile = (payload: unknown) => compileModel(payload as never);
 
   const buildABCPayload = () => ({
@@ -2135,9 +2130,6 @@ describe('assembleResult grouping edge paths', () => {
   });
 
   it('rejects a singular unit-reuse system before inventory assembly', () => {
-    const { runMatrixCalculation } = jest.requireActual(
-      '@/services/lifeCycleModels/matrixCalculation/matrixWorker',
-    );
     const response = runMatrixCalculation({
       type: 'calculate',
       runId: 'singular',
@@ -2174,9 +2166,6 @@ describe('assembleResult grouping edge paths', () => {
 
 describe('buildLifeCycleModelSubmodelRecord rich metadata', () => {
   it('carries present optional metadata fields and NULL geography placeholders through', () => {
-    const { buildLifeCycleModelSubmodelRecord } = jest.requireActual(
-      '@/services/lifeCycleModels/submodelRecord',
-    ) as typeof import('@/services/lifeCycleModels/submodelRecord');
     const record = buildLifeCycleModelSubmodelRecord({
       option: 'update',
       modelId: 'model-id',
@@ -2310,16 +2299,6 @@ describe('buildLifeCycleModelSubmodelRecord rich metadata', () => {
 
 describe('solveCompiledSystem tiny-activity snapping', () => {
   it('clamps negative noise to zero while preserving small positive activities', () => {
-    const { compileModel } = jest.requireActual(
-      '@/services/lifeCycleModels/matrixCalculation/compile',
-    ) as AnyModule;
-    const { solveCompiledSystem } = jest.requireActual(
-      '@/services/lifeCycleModels/matrixCalculation/solve',
-    ) as AnyModule;
-    const { LuDecomposition: RealLu, Matrix: RealMatrix } = jest.requireActual(
-      'ml-matrix',
-    ) as AnyModule;
-
     const compilation = compileModel({
       refInstanceIndex: 'n0',
       targetAmount: 3,
@@ -2366,67 +2345,41 @@ describe('solveCompiledSystem tiny-activity snapping', () => {
     } as never);
 
     // 在真解第二分量上叠加 1e-13 噪声，验证极小活动量被归零
-    const mlModule = require('ml-matrix') as { LuDecomposition: new (m: unknown) => any };
-    jest.spyOn(mlModule, 'LuDecomposition').mockImplementation((matrix: unknown) => {
-      const real = new (
-        RealLu as unknown as new (m: unknown) => {
-          isSingular(): boolean;
-          solve(rhs: unknown): { to1DArray(): number[] };
-        }
-      )(matrix);
-      return {
-        isSingular: () => real.isSingular(),
-        solve: (rhs: unknown) => {
-          const solved = real.solve(rhs);
-          const values = solved.to1DArray();
-          // 正噪声方向：小正活动量保留（小活动量不等于可忽略的环境负荷）
-          values[1] += 1e-13;
-          return RealMatrix.columnVector(values);
-        },
-      };
-    });
+    mockLuBehavior.customSolve = (real, rhs, RealMatrix) => {
+      const solved = real.solve(rhs);
+      const values = solved.to1DArray();
+      // 正噪声方向：小正活动量保留（小活动量不等于可忽略的环境负荷）
+      values[1] += 1e-13;
+      return RealMatrix.columnVector(values);
+    };
     try {
       const { x } = solveCompiledSystem(compilation);
       expect(x[0]).toBeCloseTo(3, 6);
       expect(x[1]).toBeGreaterThan(0);
     } finally {
-      jest.restoreAllMocks();
+      delete mockLuBehavior.customSolve;
     }
 
     // 负噪声方向：容差内的极小负值归零（非负活动语义）
-    jest.spyOn(mlModule, 'LuDecomposition').mockImplementation((matrix: unknown) => {
-      const real = new (
-        RealLu as unknown as new (m: unknown) => {
-          isSingular(): boolean;
-          solve(rhs: unknown): { to1DArray(): number[] };
-        }
-      )(matrix);
-      return {
-        isSingular: () => real.isSingular(),
-        solve: (rhs: unknown) => {
-          const solved = real.solve(rhs);
-          const values = solved.to1DArray();
-          // 容差内的极小负值（数值噪声）
-          values[1] = -1e-13;
-          return RealMatrix.columnVector(values);
-        },
-      };
-    });
+    mockLuBehavior.customSolve = (real, rhs, RealMatrix) => {
+      const solved = real.solve(rhs);
+      const values = solved.to1DArray();
+      // 容差内的极小负值（数值噪声）
+      values[1] = -1e-13;
+      return RealMatrix.columnVector(values);
+    };
     try {
       const { x } = solveCompiledSystem(compilation);
       expect(x[0]).toBeCloseTo(3, 6);
       expect(x[1]).toBe(0);
     } finally {
-      jest.restoreAllMocks();
+      delete mockLuBehavior.customSolve;
     }
   });
 });
 
 describe('buildLifeCycleModelSubmodelRecord without model payload', () => {
   it('falls back to an empty model dataset when the payload is missing', () => {
-    const { buildLifeCycleModelSubmodelRecord } = jest.requireActual(
-      '@/services/lifeCycleModels/submodelRecord',
-    ) as typeof import('@/services/lifeCycleModels/submodelRecord');
     const record = buildLifeCycleModelSubmodelRecord({
       option: 'create',
       modelId: 'm',
@@ -2450,9 +2403,6 @@ describe('buildLifeCycleModelSubmodelRecord without model payload', () => {
 
 describe('buildLifeCycleModelSubmodelRecord NULL geography', () => {
   it('strips NULL location placeholders and tolerates absent sub-locations', () => {
-    const { buildLifeCycleModelSubmodelRecord } = jest.requireActual(
-      '@/services/lifeCycleModels/submodelRecord',
-    ) as typeof import('@/services/lifeCycleModels/submodelRecord');
     const record = buildLifeCycleModelSubmodelRecord({
       option: 'create',
       modelId: 'm',

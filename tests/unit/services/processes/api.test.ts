@@ -1,25 +1,29 @@
+import type { Mock, MockInstance } from 'vitest';
 /**
  * Tests for processes service API functions
  * Path: src/services/processes/api.ts
  */
 
 import * as processesApi from '@/services/processes/api';
+import { supabase } from '@/services/supabase';
 import { FunctionRegion } from '@supabase/supabase-js';
 
-jest.mock('@tiangong-lca/tidas-sdk/core', () => ({
+vi.mock('@tiangong-lca/tidas-sdk/core', () => ({
   __esModule: true,
-  createProcess: jest.fn().mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+  createProcess: vi.fn().mockReturnValue({
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   }),
 }));
-const { createProcess: mockCreateTidasProcess } = jest.requireMock('@tiangong-lca/tidas-sdk/core');
+const { createProcess: mockCreateTidasProcess } = await vi.importMock<any>(
+  '@tiangong-lca/tidas-sdk/core',
+);
 
-const mockFrom = jest.fn();
-const mockAuthGetSession = jest.fn();
-const mockFunctionsInvoke = jest.fn();
-const mockRpc = jest.fn();
+const mockFrom = vi.fn();
+const mockAuthGetSession = vi.fn();
+const mockFunctionsInvoke = vi.fn();
+const mockRpc = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     from: (...args: any[]) => mockFrom.apply(null, args),
@@ -33,17 +37,17 @@ jest.mock('@/services/supabase', () => ({
   },
 }));
 
-const mockGetTeamIdByUserId = jest.fn();
-const mockGetRefData = jest.fn();
-const mockContributeSource = jest.fn();
-const mockInvokeDatasetCommand = jest.fn();
-const mockInvokeDatasetCreateVersion = jest.fn();
-const mockNormalizeLangPayloadForSave = jest.fn();
-const mockResolveFunctionInvokeError = jest.fn();
-const mockBuildLangNormalizationMetadata = jest.fn();
-const mockAttachLangNormalizationMetadata = jest.fn();
+const mockGetTeamIdByUserId = vi.fn();
+const mockGetRefData = vi.fn();
+const mockContributeSource = vi.fn();
+const mockInvokeDatasetCommand = vi.fn();
+const mockInvokeDatasetCreateVersion = vi.fn();
+const mockNormalizeLangPayloadForSave = vi.fn();
+const mockResolveFunctionInvokeError = vi.fn();
+const mockBuildLangNormalizationMetadata = vi.fn();
+const mockAttachLangNormalizationMetadata = vi.fn();
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   __esModule: true,
   attachLangNormalizationMetadata: (...args: any[]) =>
     mockAttachLangNormalizationMetadata.apply(null, args),
@@ -65,43 +69,43 @@ jest.mock('@/services/general/api', () => ({
   resolveFunctionInvokeError: (...args: any[]) => mockResolveFunctionInvokeError.apply(null, args),
 }));
 
-const mockGetCachedLocationData = jest.fn();
-const mockGetCachedClassificationData = jest.fn();
+const mockGetCachedLocationData = vi.fn();
+const mockGetCachedClassificationData = vi.fn();
 
-jest.mock('@/services/locations/cache', () => ({
+vi.mock('@/services/locations/cache', () => ({
   __esModule: true,
   getCachedLocationData: (...args: any[]) => mockGetCachedLocationData.apply(null, args),
 }));
 
-jest.mock('@/services/classifications/cache', () => ({
+vi.mock('@/services/classifications/cache', () => ({
   __esModule: true,
   getCachedClassificationData: (...args: any[]) =>
     mockGetCachedClassificationData.apply(null, args),
 }));
 
-const mockGetLifeCyclesByIdAndVersion = jest.fn();
+const mockGetLifeCyclesByIdAndVersion = vi.fn();
 
-jest.mock('@/services/lifeCycleModels/api', () => ({
+vi.mock('@/services/lifeCycleModels/api', () => ({
   __esModule: true,
   getLifeCyclesByIdAndVersion: (...args: any[]) =>
     mockGetLifeCyclesByIdAndVersion.apply(null, args),
 }));
 
-const mockGenProcessJsonOrdered = jest.fn();
-const mockGenProcessName = jest.fn();
+const mockGenProcessJsonOrdered = vi.fn();
+const mockGenProcessName = vi.fn();
 
-jest.mock('@/services/processes/util', () => ({
+vi.mock('@/services/processes/util', () => ({
   __esModule: true,
   genProcessJsonOrdered: (...args: any[]) => mockGenProcessJsonOrdered.apply(null, args),
   genProcessName: (...args: any[]) => mockGenProcessName.apply(null, args),
 }));
 
-const mockClassificationToString = jest.fn();
-const mockGenClassificationZH = jest.fn();
-const mockGetLangText = jest.fn();
-const mockJsonToList = jest.fn();
+const mockClassificationToString = vi.fn();
+const mockGenClassificationZH = vi.fn();
+const mockGetLangText = vi.fn();
+const mockJsonToList = vi.fn();
 
-jest.mock('@/services/general/util', () => ({
+vi.mock('@/services/general/util', () => ({
   __esModule: true,
   classificationToString: (...args: any[]) => mockClassificationToString.apply(null, args),
   genClassificationZH: (...args: any[]) => mockGenClassificationZH.apply(null, args),
@@ -110,18 +114,18 @@ jest.mock('@/services/general/util', () => ({
   jsonToList: (...args: any[]) => mockJsonToList.apply(null, args),
 }));
 
-const mockGetCurrentUser = jest.fn();
+const mockGetCurrentUser = vi.fn();
 
-jest.mock('@/services/auth', () => ({
+vi.mock('@/services/auth', () => ({
   __esModule: true,
   getCurrentUser: (...args: any[]) => mockGetCurrentUser.apply(null, args),
 }));
 
-const mockGetAllRefObj = jest.fn();
-const mockGetRefTableName = jest.fn();
-const mockValidateDatasetRuleVerification = jest.fn();
+const mockGetAllRefObj = vi.fn();
+const mockGetRefTableName = vi.fn();
+const mockValidateDatasetRuleVerification = vi.fn();
 
-jest.mock('@/pages/Utils/review', () => ({
+vi.mock('@/pages/Utils/review', () => ({
   __esModule: true,
   getAllRefObj: (...args: any[]) => mockGetAllRefObj.apply(null, args),
   getRefTableName: (...args: any[]) => mockGetRefTableName.apply(null, args),
@@ -131,17 +135,17 @@ jest.mock('@/pages/Utils/review', () => ({
 
 const createQueryBuilder = <T>(resolvedValue: T) => {
   const builder: any = {
-    select: jest.fn().mockReturnThis(),
-    order: jest.fn().mockReturnThis(),
-    range: jest.fn().mockReturnThis(),
-    eq: jest.fn().mockReturnThis(),
-    filter: jest.fn().mockReturnThis(),
-    in: jest.fn().mockReturnThis(),
-    or: jest.fn().mockReturnThis(),
-    ilike: jest.fn().mockReturnThis(),
-    delete: jest.fn().mockReturnThis(),
-    insert: jest.fn().mockReturnThis(),
-    limit: jest.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    range: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    filter: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(),
+    or: vi.fn().mockReturnThis(),
+    ilike: vi.fn().mockReturnThis(),
+    delete: vi.fn().mockReturnThis(),
+    insert: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(),
     then: (resolve: any, reject?: any) => Promise.resolve(resolvedValue).then(resolve, reject),
   };
   mockRpc.mockImplementation((functionName: string, args: any = {}) => {
@@ -248,8 +252,8 @@ beforeEach(() => {
   mockAttachLangNormalizationMetadata.mockImplementation((result: any) => result);
   mockResolveFunctionInvokeError.mockImplementation(async (error: any) => error);
   mockValidateDatasetRuleVerification.mockResolvedValue({ ruleVerification: true });
-  (mockCreateTidasProcess as jest.Mock).mockReturnValue({
-    validateEnhanced: jest.fn().mockReturnValue({ success: true }),
+  (mockCreateTidasProcess as Mock).mockReturnValue({
+    validateEnhanced: vi.fn().mockReturnValue({ success: true }),
   });
 });
 
@@ -907,6 +911,7 @@ describe('getProcessTableAll', () => {
           typeOfDataSet: 'type-1',
           referenceYear: '2023',
           location: 'China',
+          locationCode: 'CN',
           modifiedAt: new Date('2024-03-01T12:00:00Z'),
           teamId: 'team-123',
           modelId: 'model-123',
@@ -1131,7 +1136,10 @@ describe('getProcessTableAll', () => {
           team_id: 'team-zh',
           model_id: 'model-zh',
           name: { zh: '流程' },
-          'common:class': [{ '#text': 'class-zh' }],
+          'common:class': [
+            { '@classId': '03', '#text': 'class-zh' },
+            { '@classId': '11', '#text': 'subclass' },
+          ],
           'common:generalComment': { zh: '注释' },
           '@location': 'CN',
         },
@@ -1167,6 +1175,8 @@ describe('getProcessTableAll', () => {
           typeOfDataSet: '-',
           referenceYear: '-',
           location: '中国',
+          locationCode: 'CN',
+          classificationCode: '03/11',
           modifiedAt: new Date('2024-03-10T00:00:00Z'),
           teamId: 'team-zh',
           modelId: 'model-zh',
@@ -1296,7 +1306,7 @@ describe('getProcessTableAll', () => {
   });
 
   it('falls back to id-only row when row transform throws', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const builder = createQueryBuilder({
       data: [
         {
@@ -2606,6 +2616,7 @@ describe('process_hybrid_search', () => {
           classification: 'classification-string',
           referenceYear: '2022',
           location: 'United States',
+          locationCode: 'US',
           version: sampleVersion,
           typeOfDataSet: 'type-h',
           modifiedAt: new Date('2024-04-01T00:00:00Z'),
@@ -2621,7 +2632,7 @@ describe('process_hybrid_search', () => {
   });
 
   it('preserves optional filters and rejects an invocation error, even with empty data', async () => {
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     mockAuthGetSession.mockResolvedValueOnce({
       data: {
         session: {
@@ -2750,6 +2761,7 @@ describe('process_hybrid_search', () => {
           classification: 'classification-string',
           referenceYear: '-',
           location: '中国',
+          locationCode: 'CN',
           version: sampleVersion,
           typeOfDataSet: '-',
           modifiedAt: new Date('2024-05-01T00:00:00Z'),
@@ -2992,7 +3004,7 @@ describe('process_hybrid_search', () => {
   });
 
   it('retains exact identity when zh hybrid mapping throws', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockAuthGetSession.mockResolvedValueOnce({
       data: {
         session: {
@@ -3050,7 +3062,7 @@ describe('process_hybrid_search', () => {
   });
 
   it('retains exact identity when en hybrid mapping throws', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockAuthGetSession.mockResolvedValueOnce({
       data: {
         session: {
@@ -3793,7 +3805,7 @@ describe('getProcessTablePgroongaSearch', () => {
   );
 
   it('logs pgroonga rpc error and returns undefined when no data payload', async () => {
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     mockAuthGetSession.mockResolvedValueOnce({ data: { session: { access_token: 'token-xyz' } } });
     mockRpc.mockResolvedValueOnce({ data: null, error: { message: 'rpc failed' } });
 
@@ -3889,6 +3901,7 @@ describe('getProcessTablePgroongaSearch', () => {
           classification: 'classification-string',
           referenceYear: '-',
           location: '中国',
+          locationCode: 'CN',
           version: sampleVersion,
           typeOfDataSet: '-',
           modifiedAt: new Date('2024-06-03T00:00:00Z'),
@@ -3972,7 +3985,7 @@ describe('getProcessTablePgroongaSearch', () => {
   });
 
   it('retains exact identity when zh pgroonga mapping throws', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockAuthGetSession.mockResolvedValueOnce({ data: { session: { access_token: 'token-xyz' } } });
     mockRpc.mockResolvedValueOnce({
       data: [
@@ -4023,7 +4036,7 @@ describe('getProcessTablePgroongaSearch', () => {
   });
 
   it('retains exact identity when en pgroonga mapping throws', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockAuthGetSession.mockResolvedValueOnce({ data: { session: { access_token: 'token-xyz' } } });
     mockRpc.mockResolvedValueOnce({
       data: [
@@ -4167,6 +4180,7 @@ describe('getProcessTableUuidMentionSearch', () => {
         classification: 'classification-string',
         referenceYear: '2024',
         location: 'China',
+        locationCode: 'CN',
         version: sampleVersion,
         typeOfDataSet: 'LCI result',
         modifiedAt: new Date('2024-01-01T00:00:00Z'),
@@ -4231,6 +4245,7 @@ describe('getProcessTableUuidMentionSearch', () => {
       classification: 'classification-string',
       referenceYear: '-',
       location: 'US',
+      locationCode: 'US',
       version: sampleVersion,
       typeOfDataSet: '-',
       modifiedAt: new Date(0),
@@ -4244,7 +4259,7 @@ describe('getProcessTableUuidMentionSearch', () => {
   });
 
   it('returns fallback rows when reference lookup process mapping throws', async () => {
-    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockRpc.mockResolvedValueOnce({
       data: [mentionRow({ source_id: 'process-bad' })],
       error: null,
@@ -4305,7 +4320,7 @@ describe('contributeProcess', () => {
   const testUserId = 'user-456';
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('should successfully contribute process with all reference data', async () => {
@@ -4933,14 +4948,13 @@ describe('process server classification query contract', () => {
     datasetFilters: { datasetId: 'id-filter' },
   };
   const filters = { ...params.datasetFilters, classification: params.classification };
-  let rpc: jest.SpiedFunction<(...args: any[]) => any>;
-  let session: jest.SpiedFunction<(...args: any[]) => any>;
+  let rpc: MockInstance<(...args: any[]) => any>;
+  let session: MockInstance<(...args: any[]) => any>;
   beforeEach(() => {
-    const { supabase } = jest.requireMock('@/services/supabase');
-    rpc = jest.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null });
-    session = jest
-      .spyOn(supabase.auth, 'getSession')
-      .mockResolvedValue({ data: { session: { user: { id: 'actor' }, access_token: 'token' } } });
+    rpc = vi.spyOn(supabase, 'rpc').mockResolvedValue({ data: [], error: null } as any);
+    session = vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+      data: { session: { user: { id: 'actor' }, access_token: 'token' } },
+    } as any);
   });
   afterEach(() => {
     rpc.mockRestore();
@@ -4960,8 +4974,7 @@ describe('process server classification query contract', () => {
       ],
       error: null,
     });
-    const api = require('@/services/processes/api');
-    const result = await api.getProcessTableAll(
+    const result = await processesApi.getProcessTableAll(
       params,
       { modifiedAt: 'ascend' },
       'en',
@@ -4991,8 +5004,7 @@ describe('process server classification query contract', () => {
   });
 
   it('passes complete filters to lexical search and keeps page inputs', async () => {
-    const api = require('@/services/processes/api');
-    await api.getProcessTablePgroongaSearch(
+    await processesApi.getProcessTablePgroongaSearch(
       params,
       'en',
       'my',
@@ -5014,8 +5026,7 @@ describe('process server classification query contract', () => {
   });
 
   it('passes complete filters to UUID server pagination', async () => {
-    const api = require('@/services/processes/api');
-    await api.getProcessTableUuidMentionSearch(
+    await processesApi.getProcessTableUuidMentionSearch(
       params,
       'en',
       'my',
@@ -5036,12 +5047,10 @@ describe('process server classification query contract', () => {
   });
 
   it('passes complete filters to hybrid search without filtering one returned page locally', async () => {
-    const api = require('@/services/processes/api');
-    const { supabase } = jest.requireMock('@/services/supabase');
-    const invoke = jest
+    const invoke = vi
       .spyOn(supabase.functions, 'invoke')
       .mockResolvedValue({ data: [], error: null });
-    await api.process_hybrid_search(
+    await processesApi.process_hybrid_search(
       params,
       'en',
       'my',
@@ -5065,8 +5074,7 @@ describe('process server classification query contract', () => {
   });
 
   it('preserves open-data publication/source scope together with classification', async () => {
-    const api = require('@/services/processes/api');
-    await api.getProcessTableAll(params, {}, 'en', 'tg', '', 'all', 'all', true);
+    await processesApi.getProcessTableAll(params, {}, 'en', 'tg', '', 'all', 'all', true);
     expect(rpc).toHaveBeenCalledWith(
       'search_open_data_catalog',
       expect.objectContaining({

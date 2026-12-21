@@ -5,7 +5,9 @@ import {
 import {
   classificationClassesToForm,
   classificationSystemsToJson,
+  clearClassificationSelection,
 } from '@/services/classifications/serialization';
+import { getReferenceResourceDefinition } from '@/services/referenceResources/manifest';
 import referenceManifest from '@/services/referenceResources/reference-resource-manifest.json';
 
 it.each([
@@ -99,8 +101,9 @@ it.each([
 });
 
 it('does not invent a classification URI when the manifest has no source URL', () => {
-  const manifest = jest.requireActual('@/services/referenceResources/manifest');
-  const provenance = manifest.getReferenceResourceDefinition('ilcd-classification').provenance;
+  const provenance = getReferenceResourceDefinition('ilcd-classification').provenance as {
+    officialUrl: string | null;
+  };
   const original = provenance.officialUrl;
   try {
     provenance.officialUrl = null;
@@ -113,7 +116,6 @@ it('does not invent a classification URI when the manifest has no source URL', (
 it.each(['common:class', 'common:category'])(
   'clears singleton and repeated %s selections without dropping identities',
   (key) => {
-    const { clearClassificationSelection } = require('@/services/classifications/serialization');
     const first = {
       '@name': 'First',
       '@classes': 'https://example.org/a',

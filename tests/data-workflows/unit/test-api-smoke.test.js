@@ -2,8 +2,8 @@ const { API_SMOKE_WORKFLOWS, HELP_TEXT, main, runApiSmokeSuite } = require('../t
 
 describe('test-api-smoke runner', () => {
   it('shows help without running workflows', async () => {
-    const log = jest.fn();
-    const runWorkflow = jest.fn();
+    const log = vi.fn();
+    const runWorkflow = vi.fn();
 
     const result = await runApiSmokeSuite(['--help'], {
       log,
@@ -21,7 +21,7 @@ describe('test-api-smoke runner', () => {
 
   it('keeps running remaining workflows and returns a failed suite result', async () => {
     const logMessages = [];
-    const runWorkflow = jest.fn(async (workflow) => ({
+    const runWorkflow = vi.fn(async (workflow) => ({
       command: workflow.command,
       durationMs: workflow.command === API_SMOKE_WORKFLOWS[0].command ? 1200 : 25,
       exitCode: workflow.command === API_SMOKE_WORKFLOWS[0].command ? 1 : 0,
@@ -52,7 +52,7 @@ describe('test-api-smoke runner', () => {
   });
 
   it('makes main reject after the full suite reports child workflow failures', async () => {
-    const runWorkflow = jest.fn(async (workflow) => ({
+    const runWorkflow = vi.fn(async (workflow) => ({
       command: workflow.command,
       durationMs: 10,
       exitCode: 1,
@@ -63,7 +63,7 @@ describe('test-api-smoke runner', () => {
 
     await expect(
       main([], {
-        log: jest.fn(),
+        log: vi.fn(),
         runWorkflow,
       }),
     ).rejects.toThrow('API smoke workflow suite failed.');

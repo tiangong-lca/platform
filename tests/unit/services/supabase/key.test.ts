@@ -4,8 +4,8 @@
  */
 
 describe('Supabase Key Utilities (src/services/supabase/key.ts)', () => {
-  it('should export key utility functions', () => {
-    const module = require('@/services/supabase/key');
+  it('should export key utility functions', async () => {
+    const module = await import('@/services/supabase/key');
     expect(module).toBeDefined();
   });
 });
