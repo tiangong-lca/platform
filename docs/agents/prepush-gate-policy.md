@@ -45,9 +45,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-21
-lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
-lastReviewedNote: 'Platform #1637. The archived qualification still checks the original dialog in all three browsers.'
+lastReviewedAt: 2026-12-22
+lastReviewedCommit: e81b644444b55f12f806240663d054722578447a
+lastReviewedNote: 'Platform #1682. Kept proof and tag requirements for both web deployments.'
 ---
 
 # Pre-Push Gate Policy
@@ -130,7 +130,7 @@ Normal formal publication has separate TianGong and Atlas jobs, both downstream 
 
 Atlas uses isolated runner tooling `@edgeone/makers-sdk@0.1.0`, pinned independently of the application manifest/lock, with exact-ID project/name verification before build and immediately before production deployment. The existing pinned CLI only generates the reviewed routing table. Archive construction preserves `.edgeone/assets`, `.edgeone/routes.json` and adjacent `edgeone.json`, verifies every ZIP entry against the source, and rejects symlinks; ordinary SDK directory mode must not be used because it excludes a root `.edgeone` directory. SDK archive mode uploads the verified ZIP unchanged. Record the created deployment ID before waiting, require the same project/environment/ID and terminal `Success`, and preserve sanitized receipts even on failure. Waiting errors do not authorize an automatic second creation. A public `release-manifest.json` binds brand, exact source/tag, destination, entry hash and workflow run for production verification.
 
-The dispatch default `publication_scope=full` preserves full release recovery. Explicit `atlas-web` is restricted to Main dispatch, an exact expected tag SHA and Main's current package version. It requires a real existing stable version tag contained in Main, runs the same fresh full recovery gate, verifies the existing tag, and excludes TianGong web and all Electron mutation jobs. Recovery uses current reviewed inline workflow logic with the old tag's application checkout; it must not silently require new helper files unavailable at that old source. It does not move tags or accept an older-version Atlas rollback. Execution commands live in `DEV.md`.
+The dispatch default `publication_scope=full` preserves full release recovery. For `v0.0.183`, full scope includes both web deployments and omits the Electron draft, packaging and asset verification. The version exception does not change the release gate or tag checks. Explicit `atlas-web` is restricted to Main dispatch, an exact expected tag SHA and Main's current package version. It requires a real existing stable version tag contained in Main, runs the same fresh full recovery gate, verifies the existing tag, and excludes TianGong web and all Electron mutation jobs. Recovery uses current reviewed inline workflow logic with the old tag's application checkout; it must not silently require new helper files unavailable at that old source. It does not move tags or accept an older-version Atlas rollback. Execution commands live in `DEV.md`.
 
 ## Adoption Conditions
 

@@ -50,9 +50,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-21
-lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
-lastReviewedNote: 'Platform #1637. The existing qualification workflow verifies the Process allocation dialog.'
+lastReviewedAt: 2026-12-22
+lastReviewedCommit: e81b644444b55f12f806240663d054722578447a
+lastReviewedNote: 'Platform #1682. Reviewed the web-only release checks before the version bump.'
 ---
 
 # Development Bootstrap
@@ -253,6 +253,8 @@ The controller first refuses this production-data command when the host has `CI`
 The authenticated production-data closure remains an explicit local operator diagnostic and is not a normal release prerequisite. Merge the deterministic dev Release PR only after its non-browser Release Readiness proof succeeds, then create the `dev -> main` Promote PR from that immutable merged candidate. The promotion check verifies the dev proof without obtaining production credentials, write authority, or a browser run.
 
 ## Preferred Release PR Flow
+
+For `v0.0.183`, keep the normal release flow for both sites. Expect `publish_desktop=false` in the release context and no Electron draft or assets. Before cutting the next version, confirm desktop support or explicitly review its release scope.
 
 Use these commands for every normal versioned release. They replace manual package-version editing, release branch/commit/push assembly, and direct PR creation.
 

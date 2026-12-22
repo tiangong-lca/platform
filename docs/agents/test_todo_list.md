@@ -43,9 +43,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-21
-lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
-lastReviewedNote: 'Platform #1637. Checked the existing batch allocation scenario and the separate historical native controls.'
+lastReviewedAt: 2026-12-22
+lastReviewedCommit: e81b644444b55f12f806240663d054722578447a
+lastReviewedNote: 'Platform #1682. Reviewed the existing proof reuse and desktop job dependencies.'
 ---
 
 # Testing Execution State
