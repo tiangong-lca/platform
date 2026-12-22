@@ -46,8 +46,8 @@ checkPaths:
   - scripts/reference-data/**
   - .github/workflows/**
 lastReviewedAt: 2026-12-22
-lastReviewedCommit: 170539dc3d31e150def0820a7d2adc8370e23671
-lastReviewedNote: 'Platform #1688: reviewed actions/setup-node v7.2.0 workflow update, dependencyPrWorkflowContract.test.ts SHA update, and compiler-lint devDependency updates (@types/node, oxlint, oxlint-tsgolint, prettier, tsx); product runtime and release authority remain unchanged.'
+lastReviewedCommit: 4f281cf080b4cf371d5e2fb7c5ed912d2669a737
+lastReviewedNote: 'Reviewed Critical security update vite 8.3.5 -> 8.3.7 (superseding #1687 on dev) and updated packageManagerContract pin; architecture, validation gates, and testing contracts remain unchanged.'
 ---
 
 # Pre-Push Gate Policy

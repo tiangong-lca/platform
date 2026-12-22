@@ -113,7 +113,7 @@ describe('pnpm package-manager contract', () => {
       '@types/react-dom': '19.3.0',
       '@vitejs/plugin-react': '6.1.0',
       tailwindcss: '4.3.5',
-      vite: '8.3.5',
+      vite: '8.3.7',
     });
     for (const retiredDep of [
       'antd',
