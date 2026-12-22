@@ -51,7 +51,7 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-22
-lastReviewedCommit: e81b644444b55f12f806240663d054722578447a
+lastReviewedCommit: 35dc116a38af30ed80f67f39ee4d2ad24c7a8823
 lastReviewedNote: 'Platform #1682. Reviewed the web-only release checks before the version bump.'
 ---
 
