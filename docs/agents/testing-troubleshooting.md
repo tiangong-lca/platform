@@ -42,9 +42,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-21
-lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
-lastReviewedNote: 'Platform #1637. Added diagnosis for a missing confirm button after a successful allocation step.'
+lastReviewedAt: 2026-12-22
+lastReviewedCommit: e81b644444b55f12f806240663d054722578447a
+lastReviewedNote: 'Platform #1682. Distinguished intentional desktop skips from unexpected publication skips.'
 ---
 
 # Testing Troubleshooting
@@ -137,6 +137,7 @@ Canonical baseline and proof ownership stays with `DEV.md` and `docs/agents/repo
 | a release gate fails but a matching new tag already exists | tag publication ran before the non-browser release proof or the tag was created manually | stop publication and inspect the tag owner/SHA; never move an immutable release tag. The canonical workflow must create a missing tag only after exact Release Gate proof verification, and any corrected candidate uses a new patch version |
 | a main promotion PR or canonical `main` release fails proof verification | the exact dev proof was absent, expired, ambiguous, mismatched, unavailable; either merge was not the expected unchanged-tree two-parent merge; or the proof-bound main baseline drifted | inspect the proof resolver JSON and `Release Qualification` summary for `gate_reason`; do not rerun the aggregate late or bypass qualification. Repair the workflow on `dev` when needed and create a new patch candidate from the current main baseline |
 | a direct main hotfix fails before its full gate starts | its explicit hotfix marker is missing/stale, the PR no longer targets the marker-bound current main base/head, current main is not an ancestor, or `package.json.version` changed | update the same tracked Issue/PR against current main, regenerate the exact marker after the final commit, and rerun the required check; do not relabel a release promotion as a hotfix or bypass the identity check |
+| Electron jobs skipped for `v0.0.183` | The first SPA release ships both sites without desktop installers. | Check for `Electron packaging: false` in Release Context, then verify the tag and both web jobs on a full release. |
 | release qualification succeeds in proof-reuse mode but tag, draft, web, Electron, or verification jobs are skipped | a publication job inherited GitHub's implicit success condition from the intentionally skipped full-gate ancestor instead of evaluating explicit direct dependency results | require `!cancelled()` plus `success` for every direct prerequisite in that job; keep the qualification aggregator as the only place that accepts `reuse + skipped`, and never replace the publication guard with naked `always()` |
 | teardown refuses cleanup or reports a leaked `codex-e2e` process | the intent ledger is invalid, the production row UUID/owner/five-field registry marker closure does not match, or exact-ID deletion failed | preserve the ignored ledger; inspect only the exact UUID row, restore verifiable ownership/marker evidence or escalate, and never broaden deletion; do not create another record until `created=cleaned` and `leaked=0` |
 | teardown reports that the primary ledger has no matching recovery copy | another invocation is active, a stale teardown is reading a newer run's primary ledger, or the protected external recovery file was removed | stop every older E2E runner, verify the exact UUID through audit/read-only checks, and restore only the matching recovery copy; never let the orphaned primary ledger authorize deletion |

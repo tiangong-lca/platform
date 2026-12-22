@@ -222,6 +222,23 @@ describe('Publication workflow gates', () => {
     expect(releaseTag).toContain('git push origin "refs/tags/${TAG_NAME}"');
   });
 
+  it('gates desktop drafts separately from release tags, renderer and both web deployments', () => {
+    const workflow = read('.github/workflows/build.yml');
+    expect(job(workflow, 'release-context', 'release-gate')).toContain(
+      'publish_desktop: ${{ steps.release.outputs.publish_desktop }}',
+    );
+    expect(job(workflow, 'release-draft', 'web-deploy')).toContain(
+      "needs.release-context.outputs.publish_desktop == 'true'",
+    );
+    for (const source of [
+      job(workflow, 'release-tag', 'release-draft'),
+      job(workflow, 'web-deploy', 'release'),
+    ]) {
+      expect(source).not.toContain('publish_desktop');
+      expect(source).not.toContain('needs.release-draft');
+    }
+  });
+
   it('continues after an intentional proof-reuse skip while every publication dependency succeeds', () => {
     const workflow = read('.github/workflows/build.yml');
     const publicationJobs = [
