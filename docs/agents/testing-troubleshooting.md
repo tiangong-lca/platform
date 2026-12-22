@@ -43,7 +43,7 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-22
-lastReviewedCommit: e81b644444b55f12f806240663d054722578447a
+lastReviewedCommit: 35dc116a38af30ed80f67f39ee4d2ad24c7a8823
 lastReviewedNote: 'Platform #1682. Distinguished intentional desktop skips from unexpected publication skips.'
 ---
 

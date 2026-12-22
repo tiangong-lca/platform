@@ -27,8 +27,8 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-20
-lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
+lastReviewedAt: 2026-12-22
+lastReviewedCommit: 35dc116a38af30ed80f67f39ee4d2ad24c7a8823
 lastReviewedNote: 'Platform #1637. Recorded the separate language sources for form controls and dataset values.'
 related:
   - ../AGENTS.md
