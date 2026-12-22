@@ -19,9 +19,9 @@ checkPaths:
   - scripts/e2e/resource-command.cjs
   - scripts/e2e/release-e2e.cjs
   - scripts/qualification/supabase-browser-resources.cjs
-lastReviewedAt: 2026-12-21
-lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
-lastReviewedNote: 'Platform #1637. Reviewed the separate actions for applying allocations and saving the process.'
+lastReviewedAt: 2026-12-22
+lastReviewedCommit: 170539dc3d31e150def0820a7d2adc8370e23671
+lastReviewedNote: 'Platform #1688: reviewed actions/setup-node v7.2.0 workflow update, dependencyPrWorkflowContract.test.ts SHA update, and compiler-lint devDependency updates (@types/node, oxlint, oxlint-tsgolint, prettier, tsx); product runtime and release authority remain unchanged.'
 related:
   - ../../AGENTS.md
   - repo-validation.md

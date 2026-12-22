@@ -107,7 +107,7 @@ describe('ordinary dependency workflow validation ownership', () => {
   it('exercises the selected tools and archive upload without adding release authority', () => {
     const probe = workflowJob(workflow, 'action-compatibility');
     expect(probe).toContain(
-      'uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0',
+      'uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0',
     );
     expect(probe).toContain('uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0');
     expect(probe).toContain(

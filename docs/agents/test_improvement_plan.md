@@ -46,8 +46,8 @@ checkPaths:
   - pnpm-workspace.yaml
   - Dockerfile.app
 lastReviewedAt: 2026-12-22
-lastReviewedCommit: 35dc116a38af30ed80f67f39ee4d2ad24c7a8823
-lastReviewedNote: 'Platform #1682. The release guard tests cover full web publication and recovery.'
+lastReviewedCommit: 170539dc3d31e150def0820a7d2adc8370e23671
+lastReviewedNote: 'Platform #1688: reviewed actions/setup-node v7.2.0 workflow update, dependencyPrWorkflowContract.test.ts SHA update, and compiler-lint devDependency updates (@types/node, oxlint, oxlint-tsgolint, prettier, tsx); product runtime and release authority remain unchanged.'
 ---
 
 # Testing Strategy
