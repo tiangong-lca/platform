@@ -420,14 +420,14 @@ describe('contacts-create-version-update-reference-workflow-lib', () => {
         records: new Map<string, any>(),
       };
 
-      const select = jest.fn().mockImplementation(() => {
+      const select = vi.fn().mockImplementation(() => {
         const filters: Record<string, string> = {};
         const builder = {
-          eq: jest.fn().mockImplementation((key: string, value: string) => {
+          eq: vi.fn().mockImplementation((key: string, value: string) => {
             filters[key] = value;
             return builder;
           }),
-          maybeSingle: jest.fn(async () => ({
+          maybeSingle: vi.fn(async () => ({
             data: state.records.get(filters.version) ?? null,
             error: null,
           })),
@@ -435,20 +435,20 @@ describe('contacts-create-version-update-reference-workflow-lib', () => {
         return builder;
       });
 
-      const from = jest.fn().mockReturnValue({
+      const from = vi.fn().mockReturnValue({
         select,
       });
 
-      const signInWithPassword = jest.fn().mockResolvedValue({
+      const signInWithPassword = vi.fn().mockResolvedValue({
         data: {
           session: { access_token: 'access-token' },
           user: { id: 'user-id-1' },
         },
         error: null,
       });
-      const signOut = jest.fn().mockResolvedValue({ error: null });
+      const signOut = vi.fn().mockResolvedValue({ error: null });
 
-      const functionsInvoke = jest.fn(async (_functionName: string, request: any) => {
+      const functionsInvoke = vi.fn(async (_functionName: string, request: any) => {
         if (_functionName === 'app_dataset_create') {
           const version =
             request.body.jsonOrdered.contactDataSet.administrativeInformation
@@ -562,10 +562,10 @@ describe('contacts-create-version-update-reference-workflow-lib', () => {
                 },
               },
               generalApi: {
-                getTeamIdByUserId: jest.fn().mockResolvedValue(''),
+                getTeamIdByUserId: vi.fn().mockResolvedValue(''),
               },
               review: {
-                validateDatasetRuleVerification: jest.fn().mockResolvedValue({
+                validateDatasetRuleVerification: vi.fn().mockResolvedValue({
                   datasetSdkValid: true,
                   nonExistentRef: [],
                   ruleVerification: true,
@@ -577,14 +577,14 @@ describe('contacts-create-version-update-reference-workflow-lib', () => {
                   signInWithPassword,
                   signOut,
                 },
-                schema: jest.fn().mockReturnValue({ from }),
+                schema: vi.fn().mockReturnValue({ from }),
                 from,
                 functions: {
                   invoke: functionsInvoke,
                 },
               } as any,
               updateReference: {
-                getRefsOfCurrentVersion: jest.fn(async (initData: any) => {
+                getRefsOfCurrentVersion: vi.fn(async (initData: any) => {
                   const currentReference =
                     initData.administrativeInformation.publicationAndOwnership[
                       'common:referenceToOwnershipOfDataSet'
@@ -607,7 +607,7 @@ describe('contacts-create-version-update-reference-workflow-lib', () => {
                     ],
                   };
                 }),
-                getRefsOfNewVersion: jest.fn(async (initData: any) => {
+                getRefsOfNewVersion: vi.fn(async (initData: any) => {
                   const currentReference =
                     initData.administrativeInformation.publicationAndOwnership[
                       'common:referenceToOwnershipOfDataSet'

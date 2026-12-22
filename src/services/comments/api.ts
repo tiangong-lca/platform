@@ -1,8 +1,7 @@
 import { createLegacyMutationRemovedError, invokeDatasetCommand } from '@/services/general/api';
 import { supabase } from '@/services/supabase';
 import { getUserId } from '@/services/users/api';
-import type { SortOrder } from 'antd/es/table/interface';
-import { resolveTableSort } from '../general/tableSort';
+import { resolveTableSort, type SortOrder } from '../general/tableSort';
 import {
   normalizeReviewCommentPayload,
   prepareReviewCommentApproval,

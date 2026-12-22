@@ -182,6 +182,8 @@ export type LcaQueryResponse = {
     computed_at: string;
     query_artifact_format?: string;
     calculation_evidence?: unknown;
+    scaled_amount?: number;
+    scaled_from_all_unit_result_id?: string;
   };
 };
 

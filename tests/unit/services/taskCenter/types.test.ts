@@ -37,5 +37,6 @@ describe('TaskSummaryV2 progress and state helpers', () => {
       taskProgressPercent({ runState: 'cancelled', progressFraction: 0.25 } as TaskSummaryV2),
     ).toBe(25);
     expect(taskProgressPercent({ runState: 'succeeded' } as TaskSummaryV2)).toBe(100);
+    expect(taskProgressPercent({ runState: 'active' } as TaskSummaryV2)).toBe(0);
   });
 });

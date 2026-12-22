@@ -217,6 +217,18 @@ test('Chromium route semantics inventory closes every stable assertion ID', asyn
                 ]),
               ]) {
                 await test.step(`message ${messageId}`, async () => {
+                  // Flow type is the localized public name of the filter. Its
+                  // displayed value varies with selection and the shared type
+                  // column uses the same heading as every other dataset.
+                  if (messageId === 'pages.flow.flowType') {
+                    await expect(
+                      assertionPage.getByRole('combobox', {
+                        name: getLocaleMessage(locale, messageId),
+                        exact: true,
+                      }),
+                    ).toBeVisible();
+                    return;
+                  }
                   await expectExactVisibleText(assertionPage, getLocaleMessage(locale, messageId));
                 });
               }

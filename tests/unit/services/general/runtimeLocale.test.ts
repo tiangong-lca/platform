@@ -1,13 +1,10 @@
-jest.mock('umi', () => ({
-  __esModule: true,
-}));
-
 import {
   DEFAULT_BROWSER_APP_LOCALE,
   getDocumentationUrl,
   getRuntimeLocale,
   normalizeRuntimeLocale,
   publishRuntimeIntlChange,
+  registerRuntimeLocaleProvider,
   rememberManualRuntimeLocale,
   MANUAL_LOCALE_STORAGE_KEY,
   resolveBrowserRuntimeLocale,
@@ -19,11 +16,11 @@ import {
 const createStorage = (initialValue: string | null = null, key = UMI_LOCALE_STORAGE_KEY) => {
   const values = new Map(initialValue === null ? [] : [[key, initialValue]]);
   return {
-    getItem: jest.fn((key: string) => values.get(key) ?? null),
-    removeItem: jest.fn((key: string) => {
+    getItem: vi.fn((key: string) => values.get(key) ?? null),
+    removeItem: vi.fn((key: string) => {
       values.delete(key);
     }),
-    setItem: jest.fn((key: string, nextValue: string) => {
+    setItem: vi.fn((key: string, nextValue: string) => {
       values.set(key, nextValue);
     }),
   };
@@ -79,7 +76,7 @@ describe('runtimeLocale', () => {
   });
 
   it('publishes only valid registry-backed intl changes and removes subscriptions', () => {
-    const listener = jest.fn();
+    const listener = vi.fn();
     const unsubscribe = subscribeRuntimeIntlChange(listener);
     const validIntl = {
       locale: 'fr-FR',
@@ -115,7 +112,7 @@ describe('runtimeLocale', () => {
   });
 
   it('keeps detached intl publication and subscription safe without a browser window', () => {
-    const listener = jest.fn();
+    const listener = vi.fn();
 
     expect(() =>
       publishRuntimeIntlChange(
@@ -129,6 +126,16 @@ describe('runtimeLocale', () => {
     const unsubscribe = subscribeRuntimeIntlChange(listener, null);
     expect(() => unsubscribe()).not.toThrow();
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('uses a registered runtime locale provider by default and falls back when reset', () => {
+    registerRuntimeLocaleProvider({ getLocale: () => 'fr_CA' });
+    try {
+      expect(getRuntimeLocale()).toBe('fr-FR');
+    } finally {
+      registerRuntimeLocaleProvider({});
+    }
+    expect(getRuntimeLocale(undefined, { LANG: 'de_DE.UTF-8' })).toBe('de-DE');
   });
 
   it('prefers the Umi locale getter when it returns a supported locale', () => {
@@ -398,13 +405,13 @@ describe('runtimeLocale', () => {
 
   it('keeps locale bootstrap safe when storage access is denied', () => {
     const storage = {
-      getItem: jest.fn(() => {
+      getItem: vi.fn(() => {
         throw new Error('denied');
       }),
-      removeItem: jest.fn(() => {
+      removeItem: vi.fn(() => {
         throw new Error('denied');
       }),
-      setItem: jest.fn(() => {
+      setItem: vi.fn(() => {
         throw new Error('denied');
       }),
     };

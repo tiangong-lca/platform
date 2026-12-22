@@ -41,6 +41,7 @@ describe('build.yml release-context canonical admission (executed workflow guard
   let workflowHotfixSha = '';
   let nextVersionSha = '';
   let branchOnlySha = '';
+  let spaSha = '';
   let nonancestorSha = '';
   let blockFile: string;
   let outputFile: string;
@@ -145,6 +146,7 @@ describe('build.yml release-context canonical admission (executed workflow guard
     nextVersionSha = writeCommit('0.0.104', 'next release candidate');
     branchOnlySha = writeCommit('0.0.105', 'branch-only release candidate');
     git('branch', 'v0.0.105', branchOnlySha);
+    spaSha = writeCommit('0.0.183', 'web-only SPA release');
     git('checkout', '-q', '--orphan', 'unmerged-release');
     nonancestorSha = writeCommit('0.0.104', 'unmerged same-version release');
     git('tag', 'v0.0.104', nonancestorSha);
@@ -174,6 +176,7 @@ describe('build.yml release-context canonical admission (executed workflow guard
     expect(outputs.release_head).toBe(headSha);
     expect(outputs.release_base).toBe(baseSha);
     expect(outputs.publication_scope).toBe('full');
+    expect(outputs.publish_desktop).toBe('true');
   });
 
   function dispatch(overrides: Record<string, string> = {}) {
@@ -187,12 +190,35 @@ describe('build.yml release-context canonical admission (executed workflow guard
     });
   }
 
+  it('keeps both sites and excludes Electron for the SPA release on push and recovery', () => {
+    git('push', '-q', 'origin', `${spaSha}:refs/heads/main`);
+    const push = runGuard({ GITHUB_SHA: spaSha, PUSH_BEFORE_SHA: headSha });
+    git('tag', 'v0.0.183', spaSha);
+    git('push', '-q', 'origin', 'refs/tags/v0.0.183');
+    const recovery = dispatch({
+      REQUESTED_TAG_NAME: 'v0.0.183',
+      REQUESTED_PUBLICATION_SCOPE: 'full',
+      EXPECTED_RELEASE_SHA: spaSha,
+    });
+    for (const { status, outputs } of [push, recovery]) {
+      expect(status).toBe(0);
+      expect(outputs).toMatchObject({
+        should_release: 'true',
+        tag_name: 'v0.0.183',
+        release_head: spaSha,
+        publication_scope: 'full',
+        publish_desktop: 'false',
+      });
+    }
+  });
+
   it('backfills Atlas from the exact existing tag using a newer unchanged-version main workflow', () => {
     git('push', '-q', '--force', 'origin', `${workflowHotfixSha}:refs/heads/main`);
     const { status, outputs } = dispatch();
     expect(status).toBe(0);
     expect(outputs.should_release).toBe('true');
     expect(outputs.publication_scope).toBe('atlas-web');
+    expect(outputs.publish_desktop).toBe('false');
     expect(outputs.tag_name).toBe('v0.0.103');
     expect(outputs.release_head).toBe(headSha);
     expect(outputs.release_head).not.toBe(workflowHotfixSha);
@@ -211,6 +237,7 @@ describe('build.yml release-context canonical admission (executed workflow guard
     expect(outputs.publication_scope).toBe('full');
     expect(outputs.release_head).toBe(baseSha);
     expect(outputs.tag_name).toBe('v0.0.102');
+    expect(outputs.publish_desktop).toBe('true');
   });
 
   it('skips a main workflow hotfix whose unchanged version is already tagged at the older commit', () => {

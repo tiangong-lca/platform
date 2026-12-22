@@ -22,9 +22,9 @@ checkPaths:
   - pnpm-workspace.yaml
   - tests/unit/config/protocolBabel.test.ts
   - docs/agents/browser-support-contract.md
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
-lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
+lastReviewedAt: 2026-12-22
+lastReviewedCommit: 35dc116a38af30ed80f67f39ee4d2ad24c7a8823
+lastReviewedNote: 'Platform #1637. Checked preview manifest loading on the installed browser engines. The support floor and compilation targets remain unchanged.'
 related:
   - ../../AGENTS.md
   - repo-architecture.md

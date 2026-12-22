@@ -1,6 +1,7 @@
 import {
   queryExactPublishedLciaResults,
   type PublishedLciaExactValue,
+  type PublishedLciaExactResults,
   type PublishedLciaProcessSelection,
 } from './api';
 
@@ -20,29 +21,20 @@ function hasIdentity(value: unknown): boolean {
   );
 }
 
-export async function getPublishedClimateResults(
-  processes: PublishedLciaProcessSelection[],
-): Promise<Map<string, PublishedLciaExactValue>> {
-  if (processes.length === 0) return new Map();
-  const requested = new Set(processes.map(publishedProcessKey));
-  if (processes.length > 100 || requested.size !== processes.length) {
-    throw new Error('invalid_published_climate_selection');
-  }
-  const result = await queryExactPublishedLciaResults({
-    impactCategoryId: PUBLISHED_CLIMATE_METHOD_ID,
-    processes,
-  });
-  if (result.error) throw new Error('published_climate_query_failed');
-  const data = result.data;
+export function validatePublishedValues(
+  data: PublishedLciaExactResults | null,
+  impactId: string,
+  requested: ReadonlySet<string>,
+): Map<string, PublishedLciaExactValue> {
   if (
     !data ||
     data.mode !== 'processes_one_impact_exact' ||
-    data.impact_id !== PUBLISHED_CLIMATE_METHOD_ID ||
+    data.impact_id !== impactId ||
     !hasIdentity(data.publication) ||
     !hasIdentity(data.package) ||
-    data.rowCount !== processes.length ||
+    data.rowCount !== requested.size ||
     !Array.isArray(data.values) ||
-    data.values.length !== processes.length
+    data.values.length !== requested.size
   ) {
     throw new Error('invalid_published_climate_response');
   }
@@ -65,4 +57,20 @@ export async function getPublishedClimateResults(
     values.set(key, row);
   }
   return values;
+}
+
+export async function getPublishedClimateResults(
+  processes: PublishedLciaProcessSelection[],
+): Promise<Map<string, PublishedLciaExactValue>> {
+  if (processes.length === 0) return new Map();
+  const requested = new Set(processes.map(publishedProcessKey));
+  if (processes.length > 100 || requested.size !== processes.length) {
+    throw new Error('invalid_published_climate_selection');
+  }
+  const result = await queryExactPublishedLciaResults({
+    impactCategoryId: PUBLISHED_CLIMATE_METHOD_ID,
+    processes,
+  });
+  if (result.error) throw new Error('published_climate_query_failed');
+  return validatePublishedValues(result.data, PUBLISHED_CLIMATE_METHOD_ID, requested);
 }

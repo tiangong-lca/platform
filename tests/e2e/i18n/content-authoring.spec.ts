@@ -27,13 +27,21 @@ test('team authoring exposes every registry language without submitting', async 
     await test.step(`locale ${locale}`, async () => {
       await selectAppLocaleThroughUi(page, locale);
       await expect.poll(() => readStoredAppLocale(page)).toBe(locale);
-      await expect(
-        page
-          .locator('.team-lang-field')
-          .filter({ hasText: getLocaleMessage(locale, 'pages.team.info.title') })
-          .first(),
-      ).toBeVisible();
-      const firstLanguageSelector = page.locator('.team-info-form').getByRole('combobox').first();
+      const titleField = page
+        .locator('[data-slot="multi-lang-field"]')
+        .filter({ has: page.locator('label[for^="team-info-title-"]') });
+      await expect(titleField.locator('label').first()).toContainText(
+        getLocaleMessage(locale, 'pages.team.info.title'),
+      );
+      if ((await titleField.getByRole('combobox').count()) === 0) {
+        await titleField
+          .getByRole('button', {
+            name: getLocaleMessage(locale, 'pages.lang.showAll'),
+            exact: true,
+          })
+          .click();
+      }
+      const firstLanguageSelector = titleField.locator('[role="combobox"]').first();
       await expect(firstLanguageSelector).toBeVisible();
       await firstLanguageSelector.press('ArrowDown');
       await expect(firstLanguageSelector).toHaveAttribute('aria-expanded', 'true');

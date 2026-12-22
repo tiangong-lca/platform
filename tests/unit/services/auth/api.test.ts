@@ -1,3 +1,4 @@
+import type { Mock, MockInstance } from 'vitest';
 /**
  * Tests for authentication API functions
  * Path: src/services/auth/api.ts
@@ -26,47 +27,47 @@ import { bindLcaTaskCenterOwner } from '@/services/lca/taskCenter';
 import { bindDataProductTaskCenterOwner } from '@/services/dataProducts/taskCenter';
 import { bindTidasPackageTaskCenterOwner } from '@/services/tidasPackage/taskCenter';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     auth: {
-      getClaims: jest.fn(),
-      signInWithPassword: jest.fn(),
-      signOut: jest.fn(),
-      signInWithOtp: jest.fn(),
-      signUp: jest.fn(),
-      reauthenticate: jest.fn(),
-      updateUser: jest.fn(),
-      getUser: jest.fn(),
+      getClaims: vi.fn(),
+      signInWithPassword: vi.fn(),
+      signOut: vi.fn(),
+      signInWithOtp: vi.fn(),
+      signUp: vi.fn(),
+      reauthenticate: vi.fn(),
+      updateUser: vi.fn(),
+      getUser: vi.fn(),
     },
   },
 }));
 
-jest.mock('@/services/lca/taskCenter', () => ({ bindLcaTaskCenterOwner: jest.fn() }));
-jest.mock('@/services/dataProducts/taskCenter', () => ({
-  bindDataProductTaskCenterOwner: jest.fn(),
+vi.mock('@/services/lca/taskCenter', () => ({ bindLcaTaskCenterOwner: vi.fn() }));
+vi.mock('@/services/dataProducts/taskCenter', () => ({
+  bindDataProductTaskCenterOwner: vi.fn(),
 }));
-jest.mock('@/services/tidasPackage/taskCenter', () => ({
-  bindTidasPackageTaskCenterOwner: jest.fn(),
+vi.mock('@/services/tidasPackage/taskCenter', () => ({
+  bindTidasPackageTaskCenterOwner: vi.fn(),
 }));
 
 const authMock = (
   supabase as unknown as {
     auth: {
-      getClaims: jest.Mock;
-      signInWithPassword: jest.Mock;
-      signOut: jest.Mock;
-      signInWithOtp: jest.Mock;
-      signUp: jest.Mock;
-      reauthenticate: jest.Mock;
-      updateUser: jest.Mock;
-      getUser: jest.Mock;
+      getClaims: Mock;
+      signInWithPassword: Mock;
+      signOut: Mock;
+      signInWithOtp: Mock;
+      signUp: Mock;
+      reauthenticate: Mock;
+      updateUser: Mock;
+      getUser: Mock;
     };
   }
 ).auth;
 
 describe('Auth API service (src/services/auth/api.ts)', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('getCurrentUser', () => {
@@ -390,10 +391,10 @@ describe('Auth API service (src/services/auth/api.ts)', () => {
   });
 
   describe('reauthenticate', () => {
-    let consoleSpy: jest.SpiedFunction<typeof console.log>;
+    let consoleSpy: MockInstance<typeof console.log>;
 
     beforeEach(() => {
-      consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+      consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     });
 
     afterEach(() => {
@@ -444,8 +445,8 @@ describe('Auth API service (src/services/auth/api.ts)', () => {
   describe('updateTeamNotificationTime', () => {
     it('updates the timestamp used by TeamNotification component', async () => {
       const mockTime = new Date('2024-01-01T00:00:00Z');
-      jest.useFakeTimers();
-      jest.setSystemTime(mockTime);
+      vi.useFakeTimers();
+      vi.setSystemTime(mockTime);
       authMock.updateUser.mockResolvedValueOnce({ error: null });
 
       try {
@@ -456,7 +457,7 @@ describe('Auth API service (src/services/auth/api.ts)', () => {
         });
         expect(result).toEqual({ error: null });
       } finally {
-        jest.useRealTimers();
+        vi.useRealTimers();
       }
     });
   });
@@ -464,8 +465,8 @@ describe('Auth API service (src/services/auth/api.ts)', () => {
   describe('updateDataNotificationTime', () => {
     it('updates the timestamp used by DataNotification component', async () => {
       const mockTime = new Date('2024-01-02T12:34:56Z');
-      jest.useFakeTimers();
-      jest.setSystemTime(mockTime);
+      vi.useFakeTimers();
+      vi.setSystemTime(mockTime);
       authMock.updateUser.mockResolvedValueOnce({ error: null });
 
       try {
@@ -476,7 +477,7 @@ describe('Auth API service (src/services/auth/api.ts)', () => {
         });
         expect(result).toEqual({ error: null });
       } finally {
-        jest.useRealTimers();
+        vi.useRealTimers();
       }
     });
   });
@@ -484,8 +485,8 @@ describe('Auth API service (src/services/auth/api.ts)', () => {
   describe('updateIssueNotificationTime', () => {
     it('updates the timestamp used by IssueNotification component', async () => {
       const mockTime = new Date('2024-01-03T06:07:08Z');
-      jest.useFakeTimers();
-      jest.setSystemTime(mockTime);
+      vi.useFakeTimers();
+      vi.setSystemTime(mockTime);
       authMock.updateUser.mockResolvedValueOnce({ error: null });
 
       try {
@@ -496,7 +497,7 @@ describe('Auth API service (src/services/auth/api.ts)', () => {
         });
         expect(result).toEqual({ error: null });
       } finally {
-        jest.useRealTimers();
+        vi.useRealTimers();
       }
     });
   });

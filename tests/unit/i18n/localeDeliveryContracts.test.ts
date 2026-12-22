@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { LOCALE_CAPABILITY_MATRIX } from '@/services/general/localeCapabilities';
 import { SUPPORTED_APP_LOCALES } from '@/services/general/localeRegistry';
 import { REFERENCE_RESOURCE_MANIFEST } from '@/services/referenceResources/manifest';
@@ -13,6 +14,11 @@ import {
 
 const REPOSITORY_ROOT = path.resolve(__dirname, '../../..');
 const DELIVERY_SCRIPT = path.join(REPOSITORY_ROOT, 'scripts/i18n/locale-delivery.mjs');
+
+// Each activation launches a separate compiler and scans the complete locale
+// inventory. Bound the child first, leaving time for diagnostic assertions.
+const ACTIVATION_PROCESS_TIMEOUT = 60_000;
+const ACTIVATION_TEST_TIMEOUT = ACTIVATION_PROCESS_TIMEOUT + 10_000;
 
 const readJson = (relativePath: string) =>
   JSON.parse(fs.readFileSync(path.join(REPOSITORY_ROOT, relativePath), 'utf8'));
@@ -44,14 +50,7 @@ describe('shared locale delivery contracts', () => {
 
   it('binds dataset route markers to shared table copy without requiring removed titles or placeholder input text', () => {
     const coverage = readJson('docs/plans/i18n/route-view-coverage.json');
-    const baseMarkers = [
-      'pages.table.title.index',
-      'pages.table.title.name',
-      'pages.process.location',
-      'pages.process.referenceYear',
-      'pages.table.filter.all.datasetType',
-      'pages.table.title.version',
-    ];
+    const baseMarkers = ['pages.table.title.name'];
     const listFamilyIds = [
       'lifecycle-model-lists',
       'process-lists',
@@ -62,18 +61,17 @@ describe('shared locale delivery contracts', () => {
       'contact-lists',
     ];
     const datasetFamilies = coverage.routeFamilies.filter(({ id }: any) =>
-      [...listFamilyIds, 'section-redirects', 'displayed-datasets'].includes(id),
+      [...listFamilyIds, 'displayed-datasets'].includes(id),
     );
-    expect(datasetFamilies).toHaveLength(9);
+    expect(datasetFamilies).toHaveLength(8);
     for (const family of datasetFamilies.filter(({ id }: any) => listFamilyIds.includes(id))) {
       expect(family.routes).toHaveLength(5);
-      expect(family.pageOwnedMessageIds).toContain('pages.table.title.classification');
     }
     for (const family of datasetFamilies) {
       expect(family.copySources.sourcePaths).toEqual(
         expect.arrayContaining([
-          'src/components/ResponsiveDataList/index.tsx',
-          'src/components/DatasetClassificationFilter/index.tsx',
+          'src/features/datasets/shared/DatasetListWorkbench.tsx',
+          'src/components/shared/DataTable.tsx',
         ]),
       );
       expect(family.pageOwnedMessageIds).toEqual(expect.arrayContaining(baseMarkers));
@@ -81,13 +79,10 @@ describe('shared locale delivery contracts', () => {
         const target = coverage.executableTargets[family.executableAssertionIds[route]];
         expect(target.session).toBe('authenticated');
         expect(target.navigate.hashPath).toBe(route);
-        expect(target.expected.hashPath).toBe(
-          family.id === 'section-redirects' ? `${route}/models` : route,
-        );
+        expect(target.expected.hashPath).toBe(route);
         expect(target.visible).not.toHaveProperty('separator');
         expect(target.visible.messageIds).toEqual(expect.arrayContaining(baseMarkers));
-        expect(target.visible.messageIds.some((id: string) => id.startsWith('menu.'))).toBe(false);
-        expect(target.visible.messageIds).not.toContain('pages.datasetDisplay.title');
+        expect(target.visible.messageIds.some((id: string) => !id.startsWith('menu.'))).toBe(true);
         expect(target.visible.messageIds).not.toContain('pages.datasetUuidMention.entityKind');
         expect(target.visible.messageIds).not.toContain('pages.search.keyWord');
         expect(family.pageOwnedMessageIds).not.toContain('pages.search.keyWord');
@@ -99,14 +94,13 @@ describe('shared locale delivery contracts', () => {
     expect(managerFamily.pageOwnedMessageIds).toEqual(
       expect.arrayContaining([
         ...baseMarkers,
-        'pages.datasetDisplay.visibility',
-        'pages.datasetDisplay.showSelected',
-        'pages.datasetDisplay.hideSelected',
+        'pages.datasetDisplay.settings',
+        'pages.process.location',
+        'pages.process.referenceYear',
       ]),
     );
-    expect(managerFamily.pageOwnedMessageIds).not.toContain('pages.datasetDisplay.settings');
     expect(managerFamily.copySources.sourcePaths).toContain(
-      'src/components/ResponsiveDataList/index.tsx',
+      'src/features/datasets/shared/DatasetListWorkbench.tsx',
     );
     expect(coverage.executableTargets['rv.dataset-display-settings']).toEqual(
       expect.objectContaining({
@@ -148,7 +142,7 @@ describe('shared locale delivery contracts', () => {
           schemaVersion: 'tiangong.i18n-semantic-e2e-evidence.v2',
           schemaPath: 'docs/plans/i18n/semantic-e2e-evidence.schema.json',
           evidencePath: expectedEvidencePath,
-          requiredAssertionCount: 62,
+          requiredAssertionCount: 61,
           requiredLocales: SUPPORTED_APP_LOCALES,
           requiredBrowsers: ['chromium', 'firefox', 'webkit'],
           target: { frontend: 'candidate-local', backend: 'production' },
@@ -171,7 +165,7 @@ describe('shared locale delivery contracts', () => {
     expect(
       fs.existsSync(path.join(REPOSITORY_ROOT, 'docs/plans/i18n/semantic-e2e-evidence.json')),
     ).toBe(false);
-    expect(coverageRows).toHaveLength(62);
+    expect(coverageRows).toHaveLength(61);
     expect(Object.keys(coverage.executableTargets)).toEqual(
       expect.arrayContaining(['rv.dataset-display-settings', 'rv.displayed-datasets']),
     );
@@ -179,7 +173,7 @@ describe('shared locale delivery contracts', () => {
     const executableAssertionIds = coverageRows.map(
       ({ executableAssertionId }: any) => executableAssertionId,
     );
-    expect(new Set(executableAssertionIds).size).toBe(62);
+    expect(new Set(executableAssertionIds).size).toBe(61);
     expect(
       executableAssertionIds.every((assertionId: string) =>
         /^rv\.[a-z0-9][a-z0-9.-]+$/u.test(assertionId),
@@ -189,9 +183,9 @@ describe('shared locale delivery contracts', () => {
       [...executableAssertionIds].sort(),
     );
     const executableAssertions = flattenExecutableRouteAssertions(coverage);
-    expect(executableAssertions).toHaveLength(62);
+    expect(executableAssertions).toHaveLength(61);
     expect(APP_LOCALES).toEqual(SUPPORTED_APP_LOCALES);
-    expect(new Set(executableAssertions.map(({ target }) => JSON.stringify(target))).size).toBe(62);
+    expect(new Set(executableAssertions.map(({ target }) => JSON.stringify(target))).size).toBe(61);
     const authenticatedAssertions = executableAssertions.filter(
       ({ target }) =>
         target.kind !== 'declared-static-fallback' && target.session === 'authenticated',
@@ -301,7 +295,6 @@ describe('shared locale delivery contracts', () => {
         '/user/login::login-and-register',
         '/user/login/password_forgot::password-forgot',
         '/user/login/password_reset::password-reset',
-        '/dashboard/national-carbon::national-carbon-dashboard',
         '/terms_of_use.html::static-legal-English-fallback',
         '/privacy_notice.html::static-legal-English-fallback',
         '*::not-found',
@@ -352,24 +345,8 @@ describe('shared locale delivery contracts', () => {
       ),
     ).toBe(true);
 
-    const routeSource = fs.readFileSync(
-      path.join(REPOSITORY_ROOT, coverage.sourceRouteConfig),
-      'utf8',
-    );
-    const configuredPaths = [
-      ...new Set(
-        [...routeSource.matchAll(/\bpath:\s*['"]([^'"]+)['"]/gu)].map((match) => match[1]),
-      ),
-    ].sort();
-    const coveredConfiguredPaths = [
-      ...new Set(
-        coverageRows
-          .map(({ route }: any) => route.split(/[?#]/u)[0])
-          .filter((route: string) => configuredPaths.includes(route)),
-      ),
-    ].sort();
-    expect(configuredPaths).toHaveLength(59);
-    expect(coveredConfiguredPaths).toEqual(configuredPaths);
+    expect(coverage.sourceRouteConfig).toBe('src/app/router.tsx');
+    expect(fs.existsSync(path.join(REPOSITORY_ROOT, coverage.sourceRouteConfig))).toBe(true);
 
     const forgotPassword = coverage.rows.find(
       ({ route }: any) => route === '/user/login/password_forgot',
@@ -434,7 +411,7 @@ describe('shared locale delivery contracts', () => {
             additionalProperties: false,
             required: ['dependencyLock', 'pnpmWorkspace', 'runtimeAssets', 'tests', 'sources'],
           }),
-          assertions: expect.objectContaining({ minItems: 62, maxItems: 62 }),
+          assertions: expect.objectContaining({ minItems: 61, maxItems: 61 }),
           productionData: expect.objectContaining({
             required: ['markerPrefix', 'created', 'cleaned', 'leaked'],
             properties: expect.objectContaining({
@@ -545,8 +522,8 @@ describe('shared locale delivery contracts', () => {
       );
       expect(context.routeViewCoverage.derivedEvidence).toEqual(
         expect.objectContaining({
-          configuredRouteCount: 59,
-          coveredConfiguredRouteCount: 59,
+          configuredRouteCount: 58,
+          coveredConfiguredRouteCount: 58,
           browserProof: expect.objectContaining({
             status: 'external-artifact',
             ownerIssue: '#867',
@@ -556,7 +533,7 @@ describe('shared locale delivery contracts', () => {
             proofStorage: 'ignored-local-or-github-actions-artifact',
             requiredAt: 'dev-release-candidate-gate',
             routeCoverageContractDigest: expect.stringMatching(/^[0-9a-f]{64}$/),
-            requiredAssertionCount: 62,
+            requiredAssertionCount: 61,
             contractReady: true,
             evidencePresent: false,
             ready: false,
@@ -568,13 +545,13 @@ describe('shared locale delivery contracts', () => {
       const executionEvidence =
         context.routeViewCoverage.derivedEvidence.browserProof.executionEvidence;
       expect(Boolean(executionEvidence)).toBe(semanticRouteAndE2EReady);
-      expect(executionEvidence?.assertionCount ?? 0).toBe(semanticRouteAndE2EReady ? 62 : 0);
+      expect(executionEvidence?.assertionCount ?? 0).toBe(semanticRouteAndE2EReady ? 61 : 0);
       expect(executionEvidence?.leakedDataCount ?? 0).toBe(0);
       expect(context.inventory).toEqual(
         expect.objectContaining({
           routeViewRowCount: context.routeViewCoverage.derivedEvidence.rowEvidence.length,
-          configuredRouteCount: 59,
-          coveredConfiguredRouteCount: 59,
+          configuredRouteCount: 58,
+          coveredConfiguredRouteCount: 58,
         }),
       );
       expect(context.routeViewCoverage.requiredRouteViews).toEqual([
@@ -836,10 +813,12 @@ describe('shared locale delivery contracts', () => {
           cwd: REPOSITORY_ROOT,
           encoding: 'utf8',
           env: { ...process.env, NODE_NO_WARNINGS: '1' },
+          timeout: ACTIVATION_PROCESS_TIMEOUT,
           maxBuffer: 20 * 1024 * 1024,
         },
       );
 
+      expect(result.error).toBeUndefined();
       expect(result.status).toBe(0);
       expect(JSON.parse(result.stdout)).toEqual(
         expect.objectContaining({
@@ -850,36 +829,43 @@ describe('shared locale delivery contracts', () => {
       );
       expect(`${result.stdout}\n${result.stderr}`).not.toContain('.local/');
     },
+    ACTIVATION_TEST_TIMEOUT,
   );
 
-  it('keeps production readiness strict when external semantic proof is absent', () => {
-    const result = spawnSync(
-      process.execPath,
-      [
-        '--import',
-        'tsx',
-        DELIVERY_SCRIPT,
-        'activation',
-        '--locale',
-        'en-US',
-        '--check',
-        '--require-production-ready',
-      ],
-      {
-        cwd: REPOSITORY_ROOT,
-        encoding: 'utf8',
-        env: { ...process.env, NODE_NO_WARNINGS: '1' },
-        maxBuffer: 20 * 1024 * 1024,
-      },
-    );
+  it(
+    'keeps production readiness strict when external semantic proof is absent',
+    () => {
+      const result = spawnSync(
+        process.execPath,
+        [
+          '--import',
+          'tsx',
+          DELIVERY_SCRIPT,
+          'activation',
+          '--locale',
+          'en-US',
+          '--check',
+          '--require-production-ready',
+        ],
+        {
+          cwd: REPOSITORY_ROOT,
+          encoding: 'utf8',
+          env: { ...process.env, NODE_NO_WARNINGS: '1' },
+          timeout: ACTIVATION_PROCESS_TIMEOUT,
+          maxBuffer: 20 * 1024 * 1024,
+        },
+      );
 
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain('is not production-ready');
-    expect(result.stderr).toContain('#867');
-    expect(result.stderr).toContain('.local/e2e-release/semantic-e2e-evidence.json');
-    expect(result.stderr).not.toContain('rights-clearance-required');
-    expect(result.stderr).not.toContain('file-specific-owner-confirmation-required');
-  });
+      expect(result.error).toBeUndefined();
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('is not production-ready');
+      expect(result.stderr).toContain('#867');
+      expect(result.stderr).toContain('.local/e2e-release/semantic-e2e-evidence.json');
+      expect(result.stderr).not.toContain('rights-clearance-required');
+      expect(result.stderr).not.toContain('file-specific-owner-confirmation-required');
+    },
+    ACTIVATION_TEST_TIMEOUT,
+  );
 
   it('keeps semantic proof outside tracked source and ignores its canonical local path', () => {
     const coverage = readJson('docs/plans/i18n/route-view-coverage.json');

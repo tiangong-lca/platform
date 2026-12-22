@@ -182,6 +182,74 @@ describe('buildGroupedResultModel', () => {
     });
   });
 
+  it.each(['location', 'classification'] as const)(
+    'groups by stable %s codes across pages after switching languages',
+    (groupBy) => {
+      const rows = [
+        {
+          id: 'a',
+          lang: 'en',
+          name: 'First',
+          version: '01.00.000',
+          location: 'China',
+          locationCode: 'CN',
+          classification: 'Energy',
+          classificationCode: '01/01',
+        },
+        {
+          id: 'b',
+          lang: 'zh',
+          name: 'Second',
+          version: '01.00.000',
+          location: '中国',
+          locationCode: 'CN',
+          classification: '能源',
+          classificationCode: '01/01',
+        },
+        {
+          id: 'c',
+          lang: 'en',
+          name: 'Third',
+          version: '01.00.000',
+          location: 'China',
+          locationCode: 'CN',
+          classification: 'Energy',
+          classificationCode: '01/01',
+        },
+      ];
+      const model = buildGroupedResultModel(rows, { a: 5, b: -8, c: 3 }, { groupBy, lang: 'zh' });
+      expect(model.items).toHaveLength(1);
+      expect(model.items[0]).toMatchObject({
+        groupLabel: groupBy === 'location' ? '中国' : '能源',
+        value: 0,
+        absoluteValue: 16,
+        processCount: 3,
+        share: 1,
+      });
+    },
+  );
+
+  it('preserves small contributions and signed net values when aggregating', () => {
+    const amounts = { a: -2e-16, b: 1e-16, c: 1e-16 };
+    const rows = Object.keys(amounts).map((id) => ({
+      id,
+      name: id,
+      version: '01.00.000',
+      location: id === 'c' ? 'Y' : 'X',
+    }));
+    const model = buildGroupedResultModel(rows, amounts, { groupBy: 'location' });
+    expect(model.items[0]).toMatchObject({
+      direction: 'negative',
+      value: -1e-16,
+      normalizedValue: 1,
+      share: 0.75,
+    });
+    expect(model.items[1]).toMatchObject({
+      direction: 'positive',
+      share: 0.25,
+      cumulativeShare: 1,
+    });
+  });
   it('marks zero-valued groups as neutral and keeps normalized shares at zero', () => {
     const result = buildGroupedResultModel(
       [

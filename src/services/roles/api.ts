@@ -2,8 +2,7 @@ import { supabase } from '@/services/supabase';
 import { addTeam } from '@/services/teams/api';
 import { getUserId, getUserIdByEmail } from '@/services/users/api';
 import { FunctionRegion } from '@supabase/supabase-js';
-import type { SortOrder } from 'antd/es/table/interface';
-import { resolveTableSort } from '../general/tableSort';
+import { resolveTableSort, type SortOrder } from '../general/tableSort';
 
 const SYSTEM_TEAM_ID = '00000000-0000-0000-0000-000000000000';
 
@@ -367,6 +366,16 @@ export async function acceptTeamInvitationApi(teamId: string, userId: string) {
 }
 
 // system api
+// Read a single membership snapshot so users with independent review and
+// system roles see both destinations without additional bootstrap requests.
+export async function getSessionSystemRoles(): Promise<string[]> {
+  const { data, error } = await getMyMemberships();
+  if (error) throw error;
+  return (data ?? [])
+    .filter((row: MemberListRow) => row.team_id === SYSTEM_TEAM_ID)
+    .map((row: MemberListRow) => row.role);
+}
+
 export async function getSystemUserRoleApi() {
   try {
     const { data, error } = await getMyMemberships();

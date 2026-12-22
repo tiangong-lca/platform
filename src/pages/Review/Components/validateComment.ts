@@ -1,4 +1,4 @@
-import { showValidationIssueModal } from '@/components/ValidationIssueModal';
+import { showValidationIssueModal } from '@/services/general/validationIssueBus';
 import { normalizeLifeCycleModelSdkValidationDetails } from '@/pages/LifeCycleModels/sdkValidation';
 import { normalizeProcessSdkValidationDetails } from '@/pages/Processes/sdkValidation';
 import { buildValidationIssues, type refDataType } from '@/pages/Utils/review';

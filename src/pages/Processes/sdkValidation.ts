@@ -963,6 +963,10 @@ const toProcessSdkValidationDetail = (
     exchangeIndex,
     exchangeInternalId: exchangeContext?.exchangeInternalId,
     fieldKey,
+    language:
+      path.at(-1) === '#text' || path.at(-1) === '@xml:lang'
+        ? normalizeString(getValueAtPath(orderedJson, [...path.slice(0, -1), '@xml:lang']))
+        : undefined,
     fieldLabel: getProcessSdkIssueFieldLabel(path, orderedJson, exchangeIndex),
     fieldPath,
     formName,

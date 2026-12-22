@@ -24,9 +24,9 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-14
-lastReviewedCommit: b10e71ddb540c6721bb8a47470db6e70e78bfdaf
-lastReviewedNote: 'Platform #1665. The ordered payload preserves explicit exchange values before persistence. No change to environment selection, commands or database ownership.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
+lastReviewedNote: 'Platform #1637. The feedback reads the existing validation result and introduces no database or environment changes.'
 ---
 
 # Supabase Environment And Database Workflow

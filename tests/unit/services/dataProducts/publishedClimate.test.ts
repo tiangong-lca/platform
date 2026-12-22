@@ -5,8 +5,8 @@ import {
 } from '@/services/dataProducts/publishedClimate';
 import { queryExactPublishedLciaResults } from '@/services/dataProducts/api';
 
-jest.mock('@/services/dataProducts/api', () => ({ queryExactPublishedLciaResults: jest.fn() }));
-const query = jest.mocked(queryExactPublishedLciaResults);
+vi.mock('@/services/dataProducts/api', () => ({ queryExactPublishedLciaResults: vi.fn() }));
+const query = vi.mocked(queryExactPublishedLciaResults);
 const processes = [
   { id: 'process-a', version: '01.00.000' },
   { id: 'process-a', version: '01.00.001' },

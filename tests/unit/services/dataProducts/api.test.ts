@@ -1,17 +1,17 @@
 import { FunctionRegion } from '@supabase/supabase-js';
 
-const mockAuthGetSession = jest.fn();
-const mockAuthGetClaims = jest.fn();
-const mockFunctionsInvoke = jest.fn();
+const mockAuthGetSession = vi.fn();
+const mockAuthGetClaims = vi.fn();
+const mockFunctionsInvoke = vi.fn();
 
-jest.mock('@supabase/supabase-js', () => ({
-  ...jest.requireActual('@supabase/supabase-js'),
+vi.mock('@supabase/supabase-js', async () => ({
+  ...(await vi.importActual<any>('@supabase/supabase-js')),
   createClient: () => ({
     functions: { invoke: (...args: any[]) => mockFunctionsInvoke(...args) },
   }),
 }));
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     auth: {
@@ -53,7 +53,7 @@ describe('dataProducts api', () => {
     });
   });
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockAuthGetClaims.mockResolvedValue({ data: { claims: { sub: 'owner-a' } }, error: null });
     mockAuthGetSession.mockResolvedValue({
       data: {

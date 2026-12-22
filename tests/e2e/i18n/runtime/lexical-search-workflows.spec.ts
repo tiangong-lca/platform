@@ -192,10 +192,15 @@ async function runSearchScenario(
   await page.goto(`/#${scenario.route}`, { waitUntil: 'domcontentloaded' });
   await selectAppLocaleThroughUi(page, 'zh-CN');
 
-  const searchInput = page.getByPlaceholder(getLocaleMessage('zh-CN', 'pages.search.keyWord'), {
+  const searchInput = page.locator('[data-slot=data-table-toolbar]').getByRole('textbox', {
+    name: getLocaleMessage('zh-CN', 'pages.button.search'),
     exact: true,
   });
   await expect(searchInput).toBeVisible();
+  await expect(searchInput).toHaveAttribute(
+    'placeholder',
+    getLocaleMessage('zh-CN', 'pages.search.compactKeywords'),
+  );
   await searchInput.fill(scenario.keyword);
   await searchInput.press('Enter');
   await expect.poll(requestCount, { timeout: 30_000 }).toBeGreaterThan(0);
@@ -212,10 +217,7 @@ async function runSearchScenario(
   await expect(actionButtons.first()).toBeVisible();
   await actionButtons.first().click();
 
-  const drawer = page
-    .locator('.tg-dataset-view-drawer:visible')
-    .filter({ hasText: scenario.drawerTitle })
-    .last();
+  const drawer = page.getByRole('dialog').filter({ hasText: scenario.drawerTitle }).last();
   await expect(drawer).toBeVisible();
   await expect(drawer).toContainText(scenario.drawerTitle);
 }

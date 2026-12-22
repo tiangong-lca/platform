@@ -7,6 +7,8 @@ export type ProcessTable = VersionedDataRow & {
   name: string;
   generalComment: string;
   classification: string;
+  classificationCode?: string;
+  locationCode?: string;
   referenceYear: string;
   location: string;
   modelId: string;

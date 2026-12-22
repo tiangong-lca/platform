@@ -14,7 +14,6 @@ import {
 } from '../general/datasetClassification';
 import { normalizeDeleteCommandResult } from '@/services/supabase/data';
 import { publicEntity } from '@/services/supabase/public';
-import type { SortOrder } from 'antd/es/table/interface';
 import { getCachedClassificationData } from '../classifications/cache';
 import {
   mapDatasetUuidMentionRowsToListRows,
@@ -33,7 +32,7 @@ import {
 } from '../general/api';
 import { invokeFoundationHybridSearch } from '../general/hybridSearch';
 import { queryMappedOpenDataCatalog } from '../openDataCatalog/api';
-import { resolveTableSort } from '../general/tableSort';
+import { resolveTableSort, type SortOrder } from '../general/tableSort';
 import { genUnitGroupJsonOrdered } from './util';
 
 type UnitGroupListRpcRow = {

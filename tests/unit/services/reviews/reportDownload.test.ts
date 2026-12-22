@@ -1,6 +1,6 @@
-const mockInvoke = jest.fn();
+const mockInvoke = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     functions: {
@@ -194,8 +194,8 @@ describe('review report download service', () => {
   });
 
   it('creates one download anchor for each signed attachment', () => {
-    const anchors = [{ click: jest.fn() }, { click: jest.fn() }] as unknown as HTMLAnchorElement[];
-    const createElement = jest.fn().mockReturnValueOnce(anchors[0]).mockReturnValueOnce(anchors[1]);
+    const anchors = [{ click: vi.fn() }, { click: vi.fn() }] as unknown as HTMLAnchorElement[];
+    const createElement = vi.fn().mockReturnValueOnce(anchors[0]).mockReturnValueOnce(anchors[1]);
     const downloads = [
       {
         filename: 'report.pdf',

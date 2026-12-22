@@ -32,14 +32,23 @@ for (const locale of APP_LOCALES) {
     await selectAppLocaleThroughUi(page, locale);
     await page.goto('/#/tgdata/processes');
 
-    const tableViewport = page.locator('.responsive-data-list-viewport').first();
-    const tableBody = tableViewport.locator('.ant-table-body');
+    const tableViewport = page.locator('[data-slot="data-table"]').first();
+    const tableBody = tableViewport.locator('[data-slot="table-frame"]');
     const trigger = page.getByRole('button', {
-      name: getLocaleMessage(locale, 'app.setting.navigationmode'),
+      name: new RegExp(
+        getLocaleMessage(locale, 'pages.sidebar.collapse') +
+          '|' +
+          getLocaleMessage(locale, 'pages.sidebar.expand'),
+      ),
       exact: true,
     });
     const sidebar = page.locator('aside').filter({ has: trigger });
-    await expect(tableViewport.locator('.ant-table-tbody > tr[data-row-key]')).toHaveCount(50);
+    await expect(trigger).toHaveAttribute('aria-controls', 'dataset-sidebar');
+    await expect(sidebar.locator('nav')).toHaveAccessibleName(
+      getLocaleMessage(locale, 'menu.tgdata'),
+    );
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
+    await expect(tableViewport.locator('tbody tr')).toHaveCount(50);
     await expect(trigger).toBeVisible();
     await expect(trigger.locator('svg')).toBeVisible();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
@@ -51,8 +60,10 @@ for (const locale of APP_LOCALES) {
       const expandedTable = await bounds(tableViewport);
       const expandedBody = await bounds(tableBody);
       const triggerBounds = await bounds(trigger);
-      expect(triggerBounds.width).toBeGreaterThanOrEqual(20);
-      expect(triggerBounds.height).toBeGreaterThanOrEqual(20);
+      const expandedIcon = await bounds(trigger.locator('svg'));
+      expect(triggerBounds.y).toBeLessThan((await bounds(sidebar.locator('nav'))).y);
+      expect(triggerBounds.width).toBeGreaterThanOrEqual(32);
+      expect(triggerBounds.height).toBeGreaterThanOrEqual(32);
       await assertNoDocumentOverflow(page);
       await page.screenshot({
         path: testInfo.outputPath(`${locale}-${width}-expanded.png`),
@@ -62,9 +73,17 @@ for (const locale of APP_LOCALES) {
       await trigger.click();
       await expect(trigger).toHaveAttribute('aria-expanded', 'false');
       await expect(trigger.locator('svg')).toBeVisible();
+      await sidebar.evaluate(async (element) => {
+        await Promise.all(
+          element.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+        );
+      });
       const collapsedSidebarWidth = await sidebar.evaluate((element) =>
-        Number.parseFloat((element as HTMLElement).style.width),
+        Number.parseFloat(getComputedStyle(element).width),
       );
+      const collapsedIcon = await bounds(trigger.locator('svg'));
+      expect(Math.abs(collapsedIcon.x - expandedIcon.x)).toBeLessThanOrEqual(1);
+      expect(collapsedIcon.y).toBe(expandedIcon.y);
       const releasedWidth = expandedSidebar.width - collapsedSidebarWidth;
       expect(collapsedSidebarWidth).toBeGreaterThan(0);
       expect(releasedWidth).toBeGreaterThan(100);
@@ -122,7 +141,12 @@ for (const locale of APP_LOCALES) {
       await expect
         .poll(async () => Math.abs((await bounds(tableViewport)).width - expandedTable.width))
         .toBeLessThanOrEqual(0.1);
-      await expect(tableViewport.locator('.ant-pagination')).toBeVisible();
+      await expect(
+        tableViewport.getByRole('button', {
+          name: getLocaleMessage(locale, 'pages.table.pagination.next'),
+          exact: true,
+        }),
+      ).toBeVisible();
       await assertNoDocumentOverflow(page);
     }
 
@@ -134,6 +158,7 @@ for (const locale of APP_LOCALES) {
     await page.setViewportSize({ width: 390, height: 844 });
     const mobileTrigger = page.locator('.tg-pro-layout-mobile-menu-action');
     await expect(mobileTrigger).toBeVisible();
+    await expect(trigger).toBeHidden();
     await mobileTrigger.click();
     const mobileDrawer = page.getByRole('dialog');
     await expect(mobileDrawer).toBeVisible();

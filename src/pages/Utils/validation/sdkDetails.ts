@@ -600,6 +600,7 @@ export const normalizeSimpleDatasetSdkValidationDetails = (
       const detail: ValidationIssueSdkDetail = {
         actual,
         fieldKey,
+        language: getSimpleSdkIssueLanguage(rootPath, orderedJson, config),
         fieldLabel: getSimpleSdkIssueFieldLabel(rootPath, orderedJson, config),
         fieldPath,
         formName,

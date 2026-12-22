@@ -2,25 +2,26 @@
  * @jest-environment jsdom
  */
 import '@testing-library/jest-dom';
+import { genContactFromData, genContactJsonOrdered } from '@/services/contacts/util';
+import * as generalUtil from '@/services/general/util';
+import * as tidasSdkCore from '@tiangong-lca/tidas-sdk/core';
 
 // Mock dependencies
-jest.mock('@/services/general/util');
-jest.mock('@tiangong-lca/tidas-sdk/core');
+vi.mock('@/services/general/util');
+vi.mock('@tiangong-lca/tidas-sdk/core');
+
+const getLangJson = vi.mocked(generalUtil.getLangJson);
+const getLangList = vi.mocked(generalUtil.getLangList);
+const classificationToJsonList = vi.mocked(generalUtil.classificationToJsonList);
+const classificationToStringList = vi.mocked(generalUtil.classificationToStringList);
+const convertToUTCISOString = vi.mocked(generalUtil.convertToUTCISOString);
+const removeEmptyObjects = vi.mocked(generalUtil.removeEmptyObjects);
+const formatDateTime = vi.mocked(generalUtil.formatDateTime);
+const createTidasContact = vi.mocked(tidasSdkCore.createContact);
 
 describe('Contacts Util Service', () => {
-  const {
-    getLangJson,
-    getLangList,
-    classificationToJsonList,
-    classificationToStringList,
-    convertToUTCISOString,
-    removeEmptyObjects,
-    formatDateTime,
-  } = jest.requireMock('@/services/general/util');
-  const { createContact: createTidasContact } = jest.requireMock('@tiangong-lca/tidas-sdk/core');
-
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     // Default mock implementations
     getLangJson.mockImplementation((value: any) => value || []);
@@ -34,8 +35,6 @@ describe('Contacts Util Service', () => {
 
   describe('genContactJsonOrdered', () => {
     it('should generate properly ordered JSON for contact creation', async () => {
-      const { genContactJsonOrdered } = require('@/services/contacts/util');
-
       const testData = {
         contactInformation: {
           dataSetInformation: {
@@ -124,8 +123,6 @@ describe('Contacts Util Service', () => {
     });
 
     it('should handle minimal contact data', async () => {
-      const { genContactJsonOrdered } = require('@/services/contacts/util');
-
       const minimalData = {
         contactInformation: {
           dataSetInformation: {
@@ -144,8 +141,6 @@ describe('Contacts Util Service', () => {
     });
 
     it('should preserve all namespace attributes', async () => {
-      const { genContactJsonOrdered } = require('@/services/contacts/util');
-
       const result = genContactJsonOrdered('test-id', {
         contactInformation: { dataSetInformation: {} },
       });
@@ -161,8 +156,6 @@ describe('Contacts Util Service', () => {
     });
 
     it('should stamp current time and derive permanent dataset URI from id and version', async () => {
-      const { genContactJsonOrdered } = require('@/services/contacts/util');
-
       const result = genContactJsonOrdered('contact-777', {
         contactInformation: { dataSetInformation: {} },
         administrativeInformation: {
@@ -192,8 +185,6 @@ describe('Contacts Util Service', () => {
     });
 
     it('should convert database JSON to form format', async () => {
-      const { genContactFromData } = require('@/services/contacts/util');
-
       const dbData = {
         contactInformation: {
           dataSetInformation: {
@@ -239,8 +230,6 @@ describe('Contacts Util Service', () => {
     });
 
     it('should return undefined for null data', async () => {
-      const { genContactFromData } = require('@/services/contacts/util');
-
       const result = genContactFromData(null);
 
       expect(result).toBeUndefined();
@@ -248,8 +237,6 @@ describe('Contacts Util Service', () => {
     });
 
     it('should return undefined for undefined data', async () => {
-      const { genContactFromData } = require('@/services/contacts/util');
-
       const result = genContactFromData(undefined);
 
       expect(result).toBeUndefined();
@@ -257,8 +244,6 @@ describe('Contacts Util Service', () => {
     });
 
     it('should add default timestamp if not present', async () => {
-      const { genContactFromData } = require('@/services/contacts/util');
-
       const dataWithoutTimestamp = {
         contactInformation: {
           dataSetInformation: {
@@ -278,9 +263,7 @@ describe('Contacts Util Service', () => {
     });
 
     it('should fall back to formatDateTime when UTC conversion returns undefined', async () => {
-      const { genContactFromData } = require('@/services/contacts/util');
-
-      convertToUTCISOString.mockReturnValueOnce(undefined);
+      convertToUTCISOString.mockReturnValueOnce(undefined as any);
 
       const result = genContactFromData({
         contactInformation: {
@@ -313,8 +296,6 @@ describe('Contacts Util Service', () => {
     });
 
     it('should handle complex reference structures', async () => {
-      const { genContactFromData } = require('@/services/contacts/util');
-
       const complexData = {
         contactInformation: {
           dataSetInformation: {
@@ -381,8 +362,6 @@ describe('Contacts Util Service', () => {
     });
 
     it('should preserve permanentDataSetURI and normalize owner/reference short descriptions', async () => {
-      const { genContactFromData } = require('@/services/contacts/util');
-
       const result = genContactFromData({
         contactInformation: {
           dataSetInformation: {
@@ -426,7 +405,7 @@ describe('Contacts Util Service', () => {
         result?.administrativeInformation?.publicationAndOwnership?.['common:permanentDataSetURI'],
       ).toBe('https://lcdn.tiangong.earth/contact-permalink');
       expect(
-        result?.contactInformation?.dataSetInformation?.referenceToContact?.[
+        (result?.contactInformation?.dataSetInformation?.referenceToContact as any)?.[
           'common:shortDescription'
         ],
       ).toEqual({ '@xml:lang': 'en', '#text': 'Linked contact' });

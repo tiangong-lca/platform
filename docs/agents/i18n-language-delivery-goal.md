@@ -56,9 +56,9 @@ checkPaths:
   - .github/workflows/i18n-semantic-e2e.yml
   - .github/workflows/build.yml
   - package.json
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: 5c069cdeecb5548171f8a2f07cac84343d905faf
-lastReviewedNote: 'Platform #1661 reviewed the unchanged-version CI maintenance candidate, exact browser tool identities and same-repository history reconciliation. Full main, semantic and backmerge checks remain required.'
+lastReviewedAt: 2026-12-21
+lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
+lastReviewedNote: 'Platform #1637. Checked the English action label in the synthetic Process allocation scenario. Locale coverage is unchanged.'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md

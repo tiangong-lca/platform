@@ -84,7 +84,7 @@ export default {
   'pages.login.termsOfUse.englishFallbackLabel': 'Conditions d’utilisation (en anglais)',
   'pages.login.privacyNotice.englishFallbackLabel': 'Avis de confidentialité (en anglais)',
   'pages.login.title': 'TianGong LCA Data Platform',
-  'pages.login.subTitle': 'La plus grande plateforme ouverte de données d’ACV au monde',
+  'pages.login.subTitle': 'Données ouvertes pour l’ACV et l’empreinte carbone des produits',
   'pages.welcome.alertMessage': 'Des composants robustes, plus rapides et plus performants sont maintenant disponibles.',
   'pages.welcome.link': 'Bienvenue',
   'pages.login.passwordReset.title': 'Réinitialiser le mot de passe',

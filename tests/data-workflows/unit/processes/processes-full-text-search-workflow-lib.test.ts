@@ -103,11 +103,11 @@ describe('processes-full-text-search-workflow-lib', () => {
     const expectedPath = path.join(tempRoot, 'expected.md');
     const runtimeRecordFile = path.join(tempRoot, 'runtime.json');
     const usersFile = path.join(tempRoot, 'users.json');
-    const invoke = jest
+    const invoke = vi
       .fn()
       .mockResolvedValueOnce({ data: { id: 'created' } })
       .mockResolvedValueOnce({ data: { id: 'deleted' } });
-    const rpc = jest
+    const rpc = vi
       .fn()
       .mockResolvedValueOnce({
         data: [{ id: 'runtime-process-id', total_count: 1 }],
@@ -115,10 +115,10 @@ describe('processes-full-text-search-workflow-lib', () => {
       .mockResolvedValueOnce({
         data: [],
       });
-    const signOut = jest.fn().mockResolvedValue({});
+    const signOut = vi.fn().mockResolvedValue({});
     const supabase = {
       auth: {
-        signInWithPassword: jest.fn().mockResolvedValue({
+        signInWithPassword: vi.fn().mockResolvedValue({
           data: {
             session: { access_token: 'token-1' },
             user: { id: 'user-1' },
@@ -131,7 +131,7 @@ describe('processes-full-text-search-workflow-lib', () => {
       },
       rpc,
     };
-    const createClientImpl = jest.fn(() => supabase as any);
+    const createClientImpl = vi.fn(() => supabase as any);
 
     try {
       await writeJson(fixturePath, {
@@ -269,18 +269,18 @@ describe('processes-full-text-search-workflow-lib', () => {
     const usersFile = path.join(tempRoot, 'users.json');
     const supabase = {
       auth: {
-        signInWithPassword: jest.fn().mockResolvedValue({
+        signInWithPassword: vi.fn().mockResolvedValue({
           data: {
             session: { access_token: 'token-1' },
             user: { id: 'user-1' },
           },
         }),
-        signOut: jest.fn().mockResolvedValue({}),
+        signOut: vi.fn().mockResolvedValue({}),
       },
       functions: {
-        invoke: jest.fn().mockResolvedValue({ data: {} }),
+        invoke: vi.fn().mockResolvedValue({ data: {} }),
       },
-      rpc: jest.fn().mockResolvedValue({ data: [] }),
+      rpc: vi.fn().mockResolvedValue({ data: [] }),
     };
 
     try {
@@ -327,7 +327,7 @@ describe('processes-full-text-search-workflow-lib', () => {
           writeRuntime: false,
         },
         {
-          createClientImpl: jest.fn(() => supabase as any) as any,
+          createClientImpl: vi.fn(() => supabase as any) as any,
           generateIdFn: () => 'runtime-process-id',
           searchPollOptions: {
             timeoutMs: 0,

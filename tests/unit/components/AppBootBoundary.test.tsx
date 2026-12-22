@@ -5,9 +5,9 @@ import {
 } from '@/components/SystemMaintenance/AppBootBoundary';
 import { render, screen } from '@testing-library/react';
 
-const mockReplace = jest.fn();
+const mockReplace = vi.fn();
 
-jest.mock('@/utils/browserNavigation', () => ({
+vi.mock('@/utils/browserNavigation', () => ({
   __esModule: true,
   replaceBrowserLocation: (...args: unknown[]) => mockReplace(...args),
 }));
@@ -20,21 +20,21 @@ describe('AppBootBoundary', () => {
   const originalConsoleError = console.error;
 
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     mockReplace.mockClear();
     window.__TIANGONG_APP_MOUNTED__ = false;
     window.__TIANGONG_APP_BOOT_TIMEOUT__ = undefined;
-    console.error = jest.fn();
+    console.error = vi.fn();
   });
 
   afterEach(() => {
-    jest.runOnlyPendingTimers();
-    jest.useRealTimers();
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
     console.error = originalConsoleError;
   });
 
   it('marks a committed React tree as mounted and clears the boot timeout', () => {
-    const staleFallback = jest.fn();
+    const staleFallback = vi.fn();
     window.__TIANGONG_APP_BOOT_TIMEOUT__ = window.setTimeout(staleFallback, 15000);
 
     render(
@@ -42,7 +42,7 @@ describe('AppBootBoundary', () => {
         <div>application</div>
       </AppBootMarker>,
     );
-    jest.advanceTimersByTime(15000);
+    vi.advanceTimersByTime(15000);
 
     expect(window.__TIANGONG_APP_MOUNTED__).toBe(true);
     expect(window.__TIANGONG_APP_BOOT_TIMEOUT__).toBeUndefined();

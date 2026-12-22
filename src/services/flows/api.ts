@@ -17,7 +17,6 @@ import {
 import { normalizeDeleteCommandResult } from '@/services/supabase/data';
 import { publicEntity } from '@/services/supabase/public';
 import { FunctionRegion } from '@supabase/supabase-js';
-import type { SortOrder } from 'antd/es/table/interface';
 import { getCachedFlowCategorizationAll } from '../classifications/cache';
 import {
   mapDatasetUuidMentionRowsToListRows,
@@ -38,7 +37,7 @@ import {
   createTidasScalarValidationError,
   validateFlowTidasScalarStorage,
 } from '../general/tidasScalarStorage';
-import { resolveTableSort } from '../general/tableSort';
+import { resolveTableSort, type SortOrder } from '../general/tableSort';
 import { getILCDLocationByValues } from '../locations/api';
 import { getCachedLocationData } from '../locations/cache';
 import { addOpenDataCatalogScope, queryMappedOpenDataCatalog } from '../openDataCatalog/api';
@@ -935,8 +934,10 @@ export async function getFlowProperties(params: { id: string; version: string }[
         }
 
         const dataList = jsonToList(property?.flowProperty);
+        const reference = property?.referenceToReferenceFlowProperty;
         const refData = dataList.find(
-          (item) => item?.['@dataSetInternalID'] === property?.referenceToReferenceFlowProperty,
+          (item) =>
+            String(reference ?? '').trim() !== '' && item?.['@dataSetInternalID'] === reference,
         );
 
         return {
@@ -945,6 +946,7 @@ export async function getFlowProperties(params: { id: string; version: string }[
           name: property?.name ?? '-',
           typeOfDataSet: property?.typeOfDataSet ?? '-',
           refFlowPropertytId: refData?.referenceToFlowPropertyDataSet?.['@refObjectId'] ?? '-',
+          refFlowPropertyVersion: refData?.referenceToFlowPropertyDataSet?.['@version'],
           refFlowPropertyShortDescription:
             refData?.referenceToFlowPropertyDataSet?.['shortDescription'] ?? {},
         };

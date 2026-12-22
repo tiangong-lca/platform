@@ -80,35 +80,36 @@ test('opens the exact linked model and explains unreadable process references', 
   await page.goto('/#/tgdata/models');
   await selectAppLocaleThroughUi(page, 'en-US');
   await page
-    .locator('.responsive-data-list-viewport .ant-table-tbody > tr[data-row-key]')
+    .locator('[data-slot="data-table"] tbody tr')
     .first()
-    .getByRole('button', { name: 'profile' })
+    .getByRole('button', { name: getLocaleMessage('en-US', 'pages.button.view'), exact: true })
     .click();
-  const parentDrawer = page
-    .getByRole('dialog', {
-      name: getLocaleMessage('en-US', 'pages.flow.model.drawer.title.view'),
+  const parentView = page.locator('[data-slot="model-view-page"]');
+  await parentView.locator('.react-flow__node[data-id="power-node"]').click();
+  await parentView
+    .getByRole('button', {
+      name: getLocaleMessage('en-US', 'pages.button.model.process'),
       exact: true,
     })
-    .first();
-  await parentDrawer.locator('g.x6-node[data-cell-id="power-node"]').click();
-  await parentDrawer.getByRole('button', { name: 'profile', exact: true }).click();
-  const childDrawer = page
-    .getByRole('dialog', {
-      name: getLocaleMessage('en-US', 'pages.flow.model.drawer.title.view'),
-      exact: true,
-    })
-    .last();
-  await expect(childDrawer.locator('g.x6-node[data-cell-id="child-result"]')).toBeVisible();
+    .filter({ visible: true })
+    .click();
+  const childView = page
+    .getByRole('dialog')
+    .filter({ has: page.locator('[data-slot="model-view-header"]') });
+  await expect(childView.locator('.react-flow__node[data-id="child-result"]')).toBeVisible();
   expect(modelVersions).toEqual(['eq.01.01.023']);
-  await childDrawer.getByRole('button', { name: 'close', exact: true }).click();
-  await parentDrawer.locator('g.x6-node[data-cell-id="solar-node"]').click();
-  await parentDrawer.getByRole('button', { name: 'profile', exact: true }).click();
-  const alert = page
-    .getByRole('dialog', {
-      name: getLocaleMessage('en-US', 'pages.process.drawer.title.view'),
+  await childView
+    .getByRole('button', { name: getLocaleMessage('en-US', 'pages.button.close'), exact: true })
+    .click();
+  await parentView.locator('.react-flow__node[data-id="solar-node"]').click();
+  await parentView
+    .getByRole('button', {
+      name: getLocaleMessage('en-US', 'pages.button.model.process'),
       exact: true,
     })
-    .getByRole('alert');
+    .filter({ visible: true })
+    .click();
+  const alert = page.getByRole('dialog').getByRole('alert');
   await expect(alert).toContainText(getLocaleMessage('en-US', 'pages.datasetDetail.unavailable'));
   await expect(alert).toContainText(solar.id);
   await expect(alert).toContainText(solar.version);

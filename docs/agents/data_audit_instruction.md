@@ -18,9 +18,9 @@ checkPaths:
   - docs/agents/data_audit_instruction.md
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 731576f709b304213b717d0fcca1d9aed2d9cfa1
-lastReviewedNote: 'Platform #1647 follow-up: Covered legacy result membership, metadata dirty state, final save/review checks, stale sessions and presentation-only highlight changes.'
+lastReviewedAt: '2026-12-20'
+lastReviewedCommit: '10dbdaec24f03c1e9eaf10fc682640e01ca55817'
+lastReviewedNote: 'Platform #1637. Reviewed label and heading presentation in the review interfaces. No new review permissions or transitions.'
 ---
 
 # Audit Status Reference

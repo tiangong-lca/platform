@@ -5,13 +5,13 @@
 
 import { FunctionRegion } from '@supabase/supabase-js';
 
-const mockFrom = jest.fn();
-const mockAuthGetSession = jest.fn();
-const mockFunctionsInvoke = jest.fn();
-const mockInvokeDatasetCommand = jest.fn();
-const mockRpc = jest.fn();
+const mockFrom = vi.fn();
+const mockAuthGetSession = vi.fn();
+const mockFunctionsInvoke = vi.fn();
+const mockInvokeDatasetCommand = vi.fn();
+const mockRpc = vi.fn();
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   __esModule: true,
   supabase: {
     from: (...args: any[]) => mockFrom.apply(null, args),
@@ -25,7 +25,7 @@ jest.mock('@/services/supabase', () => ({
   },
 }));
 
-jest.mock('@/services/general/api', () => ({
+vi.mock('@/services/general/api', () => ({
   __esModule: true,
   createLegacyMutationRemovedError: (boundary: string) => ({
     message: 'Use explicit command endpoints instead',
@@ -36,42 +36,42 @@ jest.mock('@/services/general/api', () => ({
   invokeDatasetCommand: (...args: any[]) => mockInvokeDatasetCommand.apply(null, args),
 }));
 
-const mockGetLifeCyclesByIdAndVersion = jest.fn();
+const mockGetLifeCyclesByIdAndVersion = vi.fn();
 
-jest.mock('@/services/lifeCycleModels/api', () => ({
+vi.mock('@/services/lifeCycleModels/api', () => ({
   __esModule: true,
   getLifeCyclesByIdAndVersion: (...args: any[]) =>
     mockGetLifeCyclesByIdAndVersion.apply(null, args),
 }));
 
-const mockGetPendingComment = jest.fn();
-const mockGetReviewedComment = jest.fn();
-const mockGetRejectedComment = jest.fn();
+const mockGetPendingComment = vi.fn();
+const mockGetReviewedComment = vi.fn();
+const mockGetRejectedComment = vi.fn();
 
-jest.mock('@/services/comments/api', () => ({
+vi.mock('@/services/comments/api', () => ({
   __esModule: true,
   getPendingComment: (...args: any[]) => mockGetPendingComment.apply(null, args),
   getReviewedComment: (...args: any[]) => mockGetReviewedComment.apply(null, args),
   getRejectedComment: (...args: any[]) => mockGetRejectedComment.apply(null, args),
 }));
 
-const mockGetProcessDetailByIdAndVersion = jest.fn();
-const mockGenProcessName = jest.fn();
+const mockGetProcessDetailByIdAndVersion = vi.fn();
+const mockGenProcessName = vi.fn();
 
-jest.mock('@/services/processes/api', () => ({
+vi.mock('@/services/processes/api', () => ({
   __esModule: true,
   getProcessDetailByIdAndVersion: (...args: any[]) =>
     mockGetProcessDetailByIdAndVersion.apply(null, args),
 }));
 
-jest.mock('@/services/processes/util', () => ({
+vi.mock('@/services/processes/util', () => ({
   __esModule: true,
   genProcessName: (...args: any[]) => mockGenProcessName.apply(null, args),
 }));
 
-const mockGetLangText = jest.fn();
+const mockGetLangText = vi.fn();
 
-jest.mock('@/services/general/util', () => {
+vi.mock('@/services/general/util', () => {
   return {
     __esModule: true,
     getLangText: (...args: any[]) => mockGetLangText.apply(null, args),
@@ -82,12 +82,12 @@ jest.mock('@/services/general/util', () => {
   };
 });
 
-const mockGetUserId = jest.fn();
-const mockGetUsersByIds = jest.fn();
+const mockGetUserId = vi.fn();
+const mockGetUsersByIds = vi.fn();
 let realGenProcessName: (...args: any[]) => any;
 const originalCrypto = globalThis.crypto;
 
-jest.mock('@/services/users/api', () => ({
+vi.mock('@/services/users/api', () => ({
   __esModule: true,
   getUserId: (...args: any[]) => mockGetUserId.apply(null, args),
   getUsersByIds: (...args: any[]) => mockGetUsersByIds.apply(null, args),
@@ -95,8 +95,8 @@ jest.mock('@/services/users/api', () => ({
 
 import * as reviewsApi from '@/services/reviews/api';
 
-beforeAll(() => {
-  realGenProcessName = jest.requireActual('@/services/processes/util').genProcessName;
+beforeAll(async () => {
+  realGenProcessName = (await vi.importActual<any>('@/services/processes/util')).genProcessName;
 });
 
 beforeEach(() => {
@@ -146,7 +146,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  jest.useRealTimers();
+  vi.useRealTimers();
   Object.defineProperty(globalThis, 'crypto', {
     configurable: true,
     value: originalCrypto,
@@ -368,7 +368,7 @@ describe('requestReviewQualityDiagnosticApi', () => {
         message: 'Edge Function returned a non-2xx status code',
         context: {
           status: 403,
-          json: jest.fn(async () => ({
+          json: vi.fn(async () => ({
             code: 'REVIEW_ADMIN_REQUIRED',
             message: 'Review Admin role required',
           })),
@@ -395,7 +395,7 @@ describe('requestReviewQualityDiagnosticApi', () => {
       error: {
         message: 'Edge Function failed',
         context: {
-          json: jest.fn(async () => ({
+          json: vi.fn(async () => ({
             code: 'DIAGNOSTIC_FAILED',
             message: 'Diagnostic unavailable',
           })),
@@ -477,7 +477,7 @@ describe('requestReviewQualityDiagnosticApi', () => {
         message: 'Edge Function returned an invalid response body',
         context: {
           status: 502,
-          json: jest.fn(async () => {
+          json: vi.fn(async () => {
             throw new Error('invalid json');
           }),
         },

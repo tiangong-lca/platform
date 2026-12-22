@@ -1,4 +1,4 @@
-import { dispatchAntdAppAction } from '@/contexts/AntdAppContext';
+import { notifyAppFeedback } from './feedbackBus';
 import { getTeamMessage } from '@/locales/runtimeCatalogRegistry';
 import { supabase } from '@/services/supabase';
 import {
@@ -18,9 +18,7 @@ import {
 } from '@/services/taskCenter/sessionGuard';
 import { normalizeTidasPackageExportErrorMessage } from '@/services/tidasPackage/exportErrors';
 import { FunctionRegion } from '@supabase/supabase-js';
-import type { SortOrder } from 'antd/es/table/interface';
 import { getILCDClassification, getILCDFlowCategorizationAll } from '../classifications/api';
-import { genFlowName } from '../flows/util';
 import {
   classificationToString,
   genLocalizedClassification,
@@ -32,13 +30,12 @@ import {
 } from '../general/util';
 import { getILCDLocationByValues } from '../locations/api';
 import { toProcessModelVersionField } from '../processes/data';
-import { genProcessName } from '../processes/util';
 import {
   CANONICAL_CONTENT_LANGUAGE,
   TRANSLATION_SOURCE_CONTENT_LANGUAGE,
 } from './contentLanguageRegistry';
 import { getRuntimeLocale } from './runtimeLocale';
-import { resolveAllVersionsSort } from './tableSort';
+import { resolveAllVersionsSort, type SortOrder } from './tableSort';
 import { sortDataSetVersionRows } from './version';
 
 const NO_TEAM_MESSAGE_ID = 'teams.modal.noTeam.title';
@@ -1307,7 +1304,7 @@ export async function contributeSource(tableName: string, id: string, version: s
       teamId,
     });
   } else {
-    dispatchAntdAppAction(({ message }) => message.error(getNoTeamMessage()));
+    notifyAppFeedback('error', getNoTeamMessage());
   }
   return {
     error: true,
@@ -1570,6 +1567,7 @@ export async function getAllVersions(
         break;
 
       case 'flows': {
+        const { genFlowName } = await import('../flows/util');
         const locations: string[] = Array.from(
           new Set(result.data.map((i: any) => i['locationOfSupply'])),
         );
@@ -1633,6 +1631,7 @@ export async function getAllVersions(
       }
 
       case 'processes': {
+        const { genProcessName } = await import('../processes/util');
         const locations: string[] = Array.from(
           new Set(result?.data.map((i: any) => i['@location'])),
         );
@@ -1682,6 +1681,7 @@ export async function getAllVersions(
       }
 
       case 'lifecyclemodels': {
+        const { genProcessName } = await import('../processes/util');
         await getILCDClassification('LifeCycleModel', lang, ['all']).then((res) => {
           data = result.data.map((i: any) => {
             try {

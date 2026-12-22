@@ -43,10 +43,12 @@ async function fulfillTeams(route: Route, body: unknown[], status = 200): Promis
   });
 }
 
-async function closeModal(page: Page): Promise<void> {
+async function closeModal(page: Page, locale: (typeof APP_LOCALES)[number]): Promise<void> {
   const dialog = page.getByRole('dialog').filter({ visible: true });
   await expect(dialog).toHaveCount(1);
-  await dialog.locator('.tg-welcome-modal-close').click();
+  await dialog
+    .getByRole('button', { name: getLocaleMessage(locale, 'pages.button.close'), exact: true })
+    .click();
   await expect(dialog).toHaveCount(0);
 }
 
@@ -111,7 +113,7 @@ test('welcome modal exposes localized loading, empty, error, and retry states', 
             hasText: getLocaleMessage(locale, 'pages.welcome.overview.dataEcosystem.empty'),
           }),
         ).toBeVisible();
-        await closeModal(page);
+        await closeModal(page, locale);
       } finally {
         releaseModalResponse?.();
         await page.unroute(TEAM_LIST_RPC_PATTERN);
@@ -173,7 +175,7 @@ test('welcome modal exposes localized loading, empty, error, and retry states', 
             hasText: getLocaleMessage(locale, 'pages.welcome.overview.dataEcosystem.empty'),
           }),
         ).toBeVisible();
-        await closeModal(page);
+        await closeModal(page, locale);
       } finally {
         await page.unroute(TEAM_LIST_RPC_PATTERN);
       }

@@ -56,18 +56,20 @@ function normalizePath(filePath) {
 
 function shouldSkipFile(relativePath) {
   return (
-    relativePath.includes('.umi') ||
     relativePath.endsWith('typings.d.ts') ||
+    relativePath === 'main.tsx' ||
     relativePath === 'service-worker.js' ||
     relativePath.match(/\.(test|spec)\.(ts|tsx|js|jsx)$/) ||
     relativePath === 'components/index.ts' ||
-    relativePath === 'locales/en-US.ts' ||
-    relativePath === 'locales/zh-CN.ts' ||
-    relativePath.match(/^services\/.*\/data\.ts$/)
+    relativePath.match(/^locales\/(en-US|zh-CN|de-DE|fr-FR)(\.ts|\/.*\.ts)$/) ||
+    relativePath.match(/^services\/.*\/data\.ts$/) ||
+    relativePath === 'standalone/studyReport/methodProtocol.mjs'
   );
 }
 
 function getCategory(relativePath) {
+  if (relativePath.startsWith('app/')) return 'app';
+  if (relativePath.startsWith('features/')) return 'features';
   if (relativePath.startsWith('components/')) return 'components';
   if (relativePath.startsWith('services/')) return 'services';
   if (relativePath.startsWith('pages/')) return 'pages';
@@ -294,7 +296,7 @@ function parseCoverageArtifacts() {
     return {
       total,
       files,
-      source: `json; ${ignoredSyntheticAlternates} source-less Jest 30 synthetic if-alternates excluded`,
+      source: `json; ${ignoredSyntheticAlternates} source-less synthetic if-alternates excluded`,
     };
   }
 
@@ -737,6 +739,8 @@ function generateReport() {
   const allSourceFiles = getAllSourceFiles(srcDir);
 
   const categorizedFiles = {
+    app: [],
+    features: [],
     components: [],
     services: [],
     pages: [],

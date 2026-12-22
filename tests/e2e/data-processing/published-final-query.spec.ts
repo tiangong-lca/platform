@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { installDatasetListFixture } from '../dataset-lists/fixture';
 const app = process.env.RESULT_PREVIEW_BASE_URL ?? 'http://127.0.0.1:8012';
@@ -6,7 +7,7 @@ const publicationId = '22222222-2222-4222-8222-222222222222';
 const runtimeRevision = '33333333-3333-4333-8333-333333333333';
 const resultId = '44444444-4444-4444-8444-444444444444';
 const otherId = '55555555-5555-4555-8555-555555555555';
-test('original Process selects processed Results, reads pinned HDF5 pages and downloads only authorized 7z archives', async ({
+test('original Process selects processed Results, reads pinned HDF5 pages and exports only a complete pinned JSON result', async ({
   page,
   context,
 }, testInfo) => {
@@ -40,17 +41,9 @@ test('original Process selects processed Results, reads pinned HDF5 pages and do
   await installDatasetListFixture(page, { processStateCode: 100 });
   await page.route('**/auth/v1/user', (route) => route.fulfill({ json: user }));
   const requests: Record<string, any>[] = [];
-  let first = true,
-    allowZip = false,
-    changed = false;
-  await page.route('https://result-download.invalid/**', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/x-7z-compressed',
-      headers: { 'content-disposition': 'attachment; filename="result.tidas.7z"' },
-      body: 'synthetic 7z download transport only',
-    }),
-  );
+  let first = true;
+  let changed = false;
+  let incomplete = true;
   await page.route('**/functions/v1/lca_release_results**', async (route) => {
     const body = route.request().postDataJSON();
     requests.push(body);
@@ -76,26 +69,6 @@ test('original Process selects processed Results, reads pinned HDF5 pages and do
               lciaAvailable: uuid === resultId,
             })),
             nextResultKey: null,
-          },
-        },
-      });
-    }
-    if (body.mode === 'final_download') {
-      expect(body.publicationId).toBe(publicationId);
-      if (!allowZip)
-        return route.fulfill({
-          status: 404,
-          json: { ok: false, code: 'RESULT_PACKAGE_NOT_AVAILABLE' },
-        });
-      return route.fulfill({
-        json: {
-          ok: true,
-          mode: body.mode,
-          data: {
-            publicationId,
-            file: { name: 'result.tidas.7z', sha256: 'a'.repeat(64), byteSize: 100 },
-            url: 'https://result-download.invalid/frozen.7z?ephemeral=1',
-            expiresAt: new Date(Date.now() + 60000).toISOString(),
           },
         },
       });
@@ -177,12 +150,12 @@ test('original Process selects processed Results, reads pinned HDF5 pages and do
                 },
               ],
               nextCursor: body.query.cursor ? null : 'bound-final-cursor',
-              nonzeroCount: 2,
+              nonzeroCount: incomplete && body.query.limit === 1000 ? 3 : 2,
             };
     return route.fulfill({ json: { ok: true, mode: body.mode, data: { ...common, data } } });
   });
   await page.goto(`${app}/#/tgdata/processes`);
-  await page.getByRole('button', { name: 'profile', exact: true }).first().click();
+  await page.getByRole('button', { name: 'View', exact: true }).first().click();
   await page.getByRole('tab', { name: 'Calculation results', exact: true }).click();
   await expect(page.getByText('Preparing published results. Please retry shortly.')).toBeVisible();
   await expect(page.getByText('Final climate', { exact: true })).toBeVisible();
@@ -190,10 +163,11 @@ test('original Process selects processed Results, reads pinned HDF5 pages and do
   await expect(
     page.getByText('-2 frozen kg · Processed product · 01.00.000', { exact: true }),
   ).not.toBeVisible();
-  await page.getByRole('button', { name: 'Result information', exact: true }).hover();
+  await page.getByRole('button', { name: 'Result information', exact: true }).click();
   await expect(
     page.getByText('-2 frozen kg · Processed product · 01.00.000', { exact: true }),
   ).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByRole('tab', { name: /LCI results/ }).click();
   await expect(page.getByText('Processed water', { exact: true })).toBeVisible();
   await expect(
@@ -202,33 +176,62 @@ test('original Process selects processed Results, reads pinned HDF5 pages and do
       { exact: true },
     ),
   ).not.toBeVisible();
-  await page.getByLabel('Inventory display information', { exact: true }).hover();
+  await page.getByRole('button', { name: 'Inventory display information', exact: true }).click();
   await expect(
     page.getByText(
       'Zero-valued inventory entries are omitted; search and pagination select from nonzero entries.',
       { exact: true },
     ),
   ).toBeVisible();
-  await page.getByText('Processed water', { exact: true }).hover();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('cell', { name: '-3.5', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Next page', exact: true }).click();
   await expect(page.getByText('Next processed flow', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Download TIDAS 7z', exact: true }).click();
+  const exportButton = page.getByRole('button', {
+    name: 'Export current calculation result as JSON',
+  });
+  const downloads: string[] = [];
+  page.on('download', (download) => downloads.push(download.suggestedFilename()));
+  await exportButton.click();
   await expect(
-    page.getByText(
-      'A complete 7z archive is not available for this publication and your access permissions.',
-    ),
+    page.getByText('The complete result could not be exported. Please retry.'),
   ).toBeVisible();
-  allowZip = true;
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download TIDAS 7z', exact: true }).click();
-  expect((await download).suggestedFilename()).toBe('result.tidas.7z');
+  expect(downloads).toEqual([]);
+  incomplete = false;
+  const [download] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);
+  expect(downloads).toEqual([`result-${resultId}-01.00.000.json`]);
+  const file = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(file).toMatchObject({
+    schemaVersion: 'tiangong.calculation-result-export.v1',
+    publication: { id: publicationId, version: '2026.11.1' },
+    sourceProcess: { uuid: '12130000-0000-4000-8000-000000000001', version: '01.00.000' },
+    result: {
+      uuid: resultId,
+      version: '01.00.000',
+      quantitativeReference: { value: -2, unit: { name: 'frozen kg' } },
+    },
+    lcia: [{ method: { version: '03.00.001', unit: 'frozen kg CO2 eq' }, amount: 0 }],
+    lci: {
+      nonzeroCount: 2,
+      zeroValuesOmitted: true,
+      items: [
+        { name: 'Processed water', amount: -3.5 },
+        { name: 'Next processed flow', amount: -3.5 },
+      ],
+    },
+  });
   await page.getByRole('combobox', { name: 'Select a published result' }).click();
   await expect(
     page.getByRole('option', { name: `${otherId} · 01.00.000`, exact: true }),
   ).toHaveAttribute('aria-selected', 'false');
-  await page.getByRole('combobox', { name: 'Select a published result' }).press('ArrowDown');
-  await page.getByRole('combobox', { name: 'Select a published result' }).press('Enter');
+  await expect(
+    page.getByRole('option', { name: `${resultId} · 01.00.000`, exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(
+    page.getByRole('option', { name: `${otherId} · 01.00.000`, exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(page.getByText('This result has no LCIA data.')).toBeVisible();
   await expect(page.getByRole('tab', { name: 'LCIA results', exact: true })).toBeDisabled();
   await expect(page.getByRole('combobox', { name: 'Select a published result' })).toHaveAttribute(
@@ -244,6 +247,26 @@ test('original Process selects processed Results, reads pinned HDF5 pages and do
     fullPage: true,
     animations: 'disabled',
   });
+  await expect(page.getByText('Processed water', { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const selector = page.getByRole('combobox', { name: 'Select a published result' });
+  await expect(selector).toHaveText(`${otherId} · 01.00.000`);
+  await expect
+    .poll(() =>
+      selector.evaluate((el) => {
+        const text = el.querySelector('span')!;
+        return (
+          text.scrollWidth <= text.clientWidth + 1 &&
+          el.getBoundingClientRect().right <= window.innerWidth
+        );
+      }),
+    )
+    .toBe(true);
+  await page.screenshot({
+    path: testInfo.outputPath('final-result-narrow.png'),
+    animations: 'disabled',
+  });
+  await page.setViewportSize({ width: 1280, height: 720 });
   changed = true;
   await page.getByRole('button', { name: 'Next page', exact: true }).click();
   await expect(
@@ -255,9 +278,9 @@ test('original Process selects processed Results, reads pinned HDF5 pages and do
   await page.goto(
     `${app}/#/published-results?resultId=${id}&resultVersion=01.00.000&publicationId=${publicationId}`,
   );
-  await page.getByRole('button', { name: 'Result information', exact: true }).hover();
+  await page.getByRole('button', { name: 'Result information', exact: true }).click();
   await expect(page.getByText('Derived result', { exact: true })).toBeVisible();
-  await page.getByRole('tab', { name: /LCI results/ }).hover();
+  await page.keyboard.press('Escape');
   await expect(page.getByText('Processed water', { exact: true })).toBeVisible();
   expect(requests.filter((r) => r.mode === 'source_results')).toHaveLength(sourceReads);
   expect(requests.some((r) => r.mode === 'query')).toBe(false);

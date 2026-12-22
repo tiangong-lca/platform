@@ -5,6 +5,7 @@ export default {
   'component.allTeams.table.name': 'Nom de l’équipe',
   'component.allTeams.table.description': 'Description',
   'component.allTeams.table.contact': 'Contact',
+  'component.allTeams.table.sort.filteredUnavailable': 'Pour modifier le classement sans risque, effacez les critères de recherche.',
   'component.allTeams.table.rank': 'Rang',
   'component.allTeams.table.confirm': 'Confirmer les modifications du classement ?',
   'component.allTeams.table.success': 'Ordre des équipes mis à jour avec succès.',

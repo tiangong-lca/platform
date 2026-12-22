@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
-lastReviewedNote: 'Platform #1645: Reviewed validation changes adjacent to model services; proposed contribution traversal and calculation contracts remain unchanged.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
+lastReviewedNote: 'Platform #1637. Reviewed model and process display labels. Stored codes, graph identity and calculations are unchanged.'
 ---
 
 # Contribution Path Analysis Design

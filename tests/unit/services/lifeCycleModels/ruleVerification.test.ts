@@ -15,11 +15,11 @@ import {
   version,
 } from '../../../helpers/modelValidationFixture';
 
-jest.mock('@/services/general/api', () => ({ getRefData: jest.fn(), getRefDataByIds: jest.fn() }));
-jest.mock('@/services/lifeCycleModels/api', () => ({ getLifeCycleModelDetail: jest.fn() }));
+vi.mock('@/services/general/api', () => ({ getRefData: vi.fn(), getRefDataByIds: vi.fn() }));
+vi.mock('@/services/lifeCycleModels/api', () => ({ getLifeCycleModelDetail: vi.fn() }));
 // No SDK or validation helper mocks: these regressions execute the installed SDK and traversal.
-const mockRead = jest.mocked(getRefData);
-const mockModel = jest.mocked(getLifeCycleModelDetail);
+const mockRead = vi.mocked(getRefData);
+const mockModel = vi.mocked(getLifeCycleModelDetail);
 beforeEach(() => {
   mockRead.mockReset().mockImplementation(async (id, v) => ({
     success: true,

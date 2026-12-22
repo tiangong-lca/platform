@@ -48,6 +48,7 @@ jobs:
       should_release: ${{ steps.release.outputs.should_release }}
       tag_name: ${{ steps.release.outputs.tag_name }}
       publication_scope: ${{ steps.release.outputs.publication_scope }}
+      publish_desktop: ${{ steps.release.outputs.publish_desktop }}
       gate_mode: ${{ steps.proof.outputs.gate_mode || 'full' }}
       gate_reason: ${{ steps.proof.outputs.gate_reason || 'proof_reuse_not_requested' }}
       proof_run_id: ${{ steps.proof.outputs.proof_run_id }}
@@ -196,6 +197,12 @@ jobs:
 
           release_base="$(git rev-parse "${release_head}^")"
 
+          # The first SPA release defers Electron (#1637). Keep older tag recovery intact.
+          publish_desktop=false
+          if [ "${publication_scope}" = "full" ] && [ "${tag_name}" != "v0.0.183" ]; then
+            publish_desktop=true
+          fi
+          echo "publish_desktop=${publish_desktop}" >> "$GITHUB_OUTPUT"
           echo "release_base=${release_base}" >> "$GITHUB_OUTPUT"
           echo "release_head=${release_head}" >> "$GITHUB_OUTPUT"
           echo "should_release=true" >> "$GITHUB_OUTPUT"
@@ -207,6 +214,7 @@ jobs:
             echo "- head: \`${release_head}\`"
             echo "- base: \`${release_base}\`"
             echo "- package version: \`${package_version}\`"
+            echo "- Electron packaging: \`${publish_desktop}\`"
             echo "- tag publication: deferred until aggregate release proof verification"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -386,7 +394,7 @@ jobs:
       - release-qualified
       - release-tag
     if: >-
-      ${{ !cancelled() && needs.release-context.outputs.publication_scope == 'full' && needs.release-context.result == 'success' && needs.release-context.outputs.should_release == 'true' && needs.release-qualified.result == 'success' && needs.release-tag.result == 'success' }}
+      ${{ !cancelled() && needs.release-context.outputs.publication_scope == 'full' && needs.release-context.outputs.publish_desktop == 'true' && needs.release-context.result == 'success' && needs.release-context.outputs.should_release == 'true' && needs.release-qualified.result == 'success' && needs.release-tag.result == 'success' }}
     runs-on: ubuntu-latest
     outputs:
       release_id: ${{ steps.release.outputs.release_id }}
@@ -628,7 +636,7 @@ jobs:
           const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'));
           if (process.env.APP_BRAND !== 'atlas' || manifest.name !== 'ATLAS') throw new Error('Built artifact is not Atlas');
           const html = fs.readFileSync('dist/index.html', 'utf8');
-          const entries = [...html.matchAll(/src=["']\/?(umi\.[a-zA-Z0-9]+\.js)["']/g)].map(match => match[1]);
+          const entries = [...html.matchAll(/src=["']\/?(assets\/index-[^"']+\.js)["']/g)].map(match => match[1]);
           if (entries.length !== 1) throw new Error('Expected exactly one built application entry');
           const entry = entries[0];
           const entrySha256 = crypto.createHash('sha256').update(fs.readFileSync(path.join('dist', entry))).digest('hex');

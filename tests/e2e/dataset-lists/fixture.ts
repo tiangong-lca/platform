@@ -84,16 +84,36 @@ export function datasetRow(kind: Kind, index: number) {
       ? LONG_PROCESS_NAME
       : `${labels[kind]} ${String(index + 1).padStart(3, '0')}`;
   data['common:UUID'] = id;
+  // The preview reads the row version, the editor reads the document version.
+  const publication = root.administrativeInformation?.publicationAndOwnership;
+  if (publication) publication['common:dataSetVersion'] = VERSION;
   data.name = { baseName: langText(name) };
   data['common:name'] = langText(name);
   data['common:shortName'] = langText(name);
   data['common:generalComment'] = langText('用于本地界面验收的合成记录');
+  // Exercise each dataset's actual classification system. Persist only canonical values.
+  const categories: Record<Kind, [string, string][]> = {
+    process: [
+      ['C', 'Manufacturing'],
+      ['23', 'Manufacture of other non-metallic mineral products'],
+    ],
+    lifecyclemodel: [
+      ['C', 'Manufacturing'],
+      ['23', 'Manufacture of other non-metallic mineral products'],
+    ],
+    flow: [['0', 'Agriculture, forestry and fishery products']],
+    contact: [['1', 'Group of organisations, project']],
+    flowproperty: [['1', 'Technical flow properties']],
+    unitgroup: [['1', 'Technical unit groups']],
+    source: [['0', 'Images']],
+  };
   data.classificationInformation = {
     'common:classification': {
-      'common:class': [
-        { '@level': '0', '@classId': 'C', '#text': 'Manufacturing' },
-        { '@level': '1', '@classId': '23', '#text': 'Manufacture of mineral products' },
-      ],
+      'common:class': categories[kind].map(([id, label], level) => ({
+        '@level': String(level),
+        '@classId': id,
+        '#text': label,
+      })),
     },
   };
   if (kind === 'process') {
@@ -108,6 +128,15 @@ export function datasetRow(kind: Kind, index: number) {
   if (kind === 'flow') {
     info.geography = { locationOfSupply: index % 2 ? 'CN' : 'GLO' };
     root.modellingAndValidation = { LCIMethod: { typeOfDataSet: 'Product flow' } };
+  }
+  if (kind === 'source') data.publicationType = 'Article in periodical';
+  if (kind === 'flow' || kind === 'flowproperty' || kind === 'unitgroup') {
+    root.modellingAndValidation = {
+      ...root.modellingAndValidation,
+      complianceDeclarations: {
+        compliance: { 'common:approvalOfOverallCompliance': 'Fully compliant' },
+      },
+    };
   }
   return {
     id,

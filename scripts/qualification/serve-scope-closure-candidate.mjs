@@ -3,6 +3,7 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
+import { staticContentType } from '../e2e/static-content-type.mjs';
 
 const port = Number(process.env.QUALIFICATION_APP_PORT);
 if (!Number.isSafeInteger(port) || port < 1 || port > 65535) {
@@ -37,7 +38,7 @@ const server = createServer((request, response) => {
     response.writeHead(404).end();
     return;
   }
-  response.writeHead(200);
+  response.writeHead(200, { 'content-type': staticContentType(candidate) });
   createReadStream(candidate).pipe(response);
 });
 

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 // @ts-nocheck
 
 const STORAGE_KEY = 'tg_lca_task_center_v2:owner-a';
@@ -26,7 +27,7 @@ const buildWorkerJob = (workerJobId: string, status: string, overrides: any = {}
   updatedAt: '2026-03-12T12:00:10.000Z',
 });
 
-const mockWorkerJobReads = (mock: jest.Mock, jobsById: Record<string, any>) => {
+const mockWorkerJobReads = (mock: Mock, jobsById: Record<string, any>) => {
   mock.mockImplementation(async (request: any) => {
     if (request?.action === 'read') {
       const job = jobsById[request.jobId];
@@ -67,47 +68,47 @@ const storePersistedTasks = (tasks: any[], overrides: Record<string, any> = {}) 
   );
 };
 
-function loadTaskCenterModule(setupMocks?: (mocks: any) => void) {
-  jest.resetModules();
+async function loadTaskCenterModule(setupMocks?: (mocks: any) => void) {
+  vi.resetModules();
 
   const mocks = {
-    submitLcaSolve: jest.fn(),
-    requestWorkerJobsApi: jest.fn().mockResolvedValue({ data: [], error: null }),
+    submitLcaSolve: vi.fn(),
+    requestWorkerJobsApi: vi.fn().mockResolvedValue({ data: [], error: null }),
   };
 
   setupMocks?.(mocks);
 
-  jest.doMock('@/services/lca/api', () => ({
+  vi.doMock('@/services/lca/api', () => ({
     __esModule: true,
     submitLcaSolve: (...args: any[]) => mocks.submitLcaSolve(...args),
   }));
 
-  jest.doMock('@/services/workerJobs/api', () => ({
+  vi.doMock('@/services/workerJobs/api', () => ({
     __esModule: true,
     requestWorkerJobsApi: (...args: any[]) => mocks.requestWorkerJobsApi(...args),
   }));
 
-  const module = require('@/services/lca/taskCenter');
+  const module = await import('@/services/lca/taskCenter');
   module.bindLcaTaskCenterOwner('owner-a');
   return { module, mocks };
 }
 
 describe('lca task center', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-12T12:00:00.000Z'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-12T12:00:00.000Z'));
     window.localStorage.clear();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.dontMock('@/services/lca/api');
-    jest.dontMock('@/services/workerJobs/api');
+    vi.useRealTimers();
+    vi.doUnmock('@/services/lca/api');
+    vi.doUnmock('@/services/workerJobs/api');
     window.localStorage.clear();
   });
 
   it('shares an in-flight list read across concurrent refresh requests', async () => {
-    const { module, mocks } = loadTaskCenterModule();
+    const { module, mocks } = await loadTaskCenterModule();
     await flushAsync();
     mocks.requestWorkerJobsApi.mockClear();
     const pending = createDeferred();
@@ -120,7 +121,7 @@ describe('lca task center', () => {
   });
 
   it('discards a previous owner list response after switching accounts', async () => {
-    const { module, mocks } = loadTaskCenterModule();
+    const { module, mocks } = await loadTaskCenterModule();
     await flushAsync();
     const pending = createDeferred();
     mocks.requestWorkerJobsApi.mockReturnValueOnce(pending.promise);
@@ -148,7 +149,7 @@ describe('lca task center', () => {
       },
     ]);
     window.localStorage.setItem('tg_lca_task_center_v1', window.localStorage.getItem(STORAGE_KEY)!);
-    const { module, mocks } = loadTaskCenterModule();
+    const { module, mocks } = await loadTaskCenterModule();
     await flushAsync();
     expect(module.listLcaTasks()[0].id).toBe('owner-a-cache');
     expect(window.localStorage.getItem('tg_lca_task_center_v1')).toBeNull();
@@ -169,7 +170,7 @@ describe('lca task center', () => {
 
   it('ignores late submission and polling results without carrying work to the next owner', async () => {
     const submit = createDeferred();
-    const { module, mocks } = loadTaskCenterModule(({ submitLcaSolve }) =>
+    const { module, mocks } = await loadTaskCenterModule(({ submitLcaSolve }) =>
       submitLcaSolve.mockReturnValue(submit.promise),
     );
     await flushAsync();
@@ -199,7 +200,7 @@ describe('lca task center', () => {
     module.bindLcaTaskCenterOwner('owner-c');
     pendingRead.resolve({ data: buildWorkerJob('worker-b', 'running'), error: null });
     await flushAsync();
-    jest.advanceTimersByTime(5000);
+    vi.advanceTimersByTime(5000);
     await flushAsync();
     expect(module.listLcaTasks()).toEqual([]);
     expect(
@@ -208,7 +209,7 @@ describe('lca task center', () => {
   });
 
   it('keeps stable same-owner refresh identity and cancels a waiting poll on logout', async () => {
-    const { module, mocks } = loadTaskCenterModule();
+    const { module, mocks } = await loadTaskCenterModule();
     await flushAsync();
     module.bindLcaTaskCenterOwner('owner-a');
     mocks.requestWorkerJobsApi.mockResolvedValue({
@@ -233,7 +234,7 @@ describe('lca task center', () => {
     module.bindLcaTaskCenterOwner(' ');
     module.removeLcaTask('stable-job');
     module.clearFinishedLcaTasks();
-    jest.advanceTimersByTime(5000);
+    vi.advanceTimersByTime(5000);
     await flushAsync();
     expect(module.listLcaTasks()).toEqual([]);
     expect(
@@ -258,7 +259,7 @@ describe('lca task center', () => {
       },
     ]);
     const pending = createDeferred();
-    const { module, mocks } = loadTaskCenterModule(({ requestWorkerJobsApi }) =>
+    const { module, mocks } = await loadTaskCenterModule(({ requestWorkerJobsApi }) =>
       requestWorkerJobsApi.mockReturnValueOnce(pending.promise),
     );
     module.bindLcaTaskCenterOwner('owner-b');
@@ -284,7 +285,7 @@ describe('lca task center', () => {
   });
 
   it('does not submit after a synchronous owner change and does not replay work on duplicate binds', async () => {
-    const { module, mocks } = loadTaskCenterModule();
+    const { module, mocks } = await loadTaskCenterModule();
     await flushAsync();
     const unsubscribe = module.subscribeLcaTasks(() => {
       if (module.listLcaTasks().length) module.bindLcaTaskCenterOwner(null);
@@ -311,8 +312,8 @@ describe('lca task center', () => {
   it('captures the admitted owner in transport intent and invalidates it before stale requests can send', async () => {
     const pending = createDeferred();
     let captured: any;
-    const { module } = loadTaskCenterModule(({ submitLcaSolve }) =>
-      submitLcaSolve.mockImplementation((_, options) => {
+    const { module } = await loadTaskCenterModule(({ submitLcaSolve }) =>
+      submitLcaSolve.mockImplementation((_: unknown, options: any) => {
         captured = options.taskSession;
         return pending.promise;
       }),
@@ -328,7 +329,7 @@ describe('lca task center', () => {
     expect(module.listLcaTasks()).toEqual([]);
   });
 
-  it('normalizes stored tasks, skips invalid entries, and applies request/timeline fallbacks', () => {
+  it('normalizes stored tasks, skips invalid entries, and applies request/timeline fallbacks', async () => {
     storePersistedTasks(
       [
         'invalid-raw-task',
@@ -461,7 +462,7 @@ describe('lca task center', () => {
       },
     );
 
-    const { module } = loadTaskCenterModule();
+    const { module } = await loadTaskCenterModule();
     const tasks = module.listLcaTasks();
 
     expect(tasks).toHaveLength(4);
@@ -511,7 +512,7 @@ describe('lca task center', () => {
     });
 
     try {
-      const { module } = loadTaskCenterModule((next) => {
+      const { module } = await loadTaskCenterModule((next) => {
         next.submitLcaSolve.mockResolvedValue({
           mode: 'cache_hit',
           snapshot_id: 'snapshot-no-storage',
@@ -538,23 +539,23 @@ describe('lca task center', () => {
     }
   });
 
-  it('drops invalid persisted payloads when the schema version mismatches or JSON is corrupted', () => {
+  it('drops invalid persisted payloads when the schema version mismatches or JSON is corrupted', async () => {
     storePersistedTasks([], { version: 999 });
-    let loaded = loadTaskCenterModule();
+    let loaded = await loadTaskCenterModule();
 
     expect(loaded.module.listLcaTasks()).toEqual([]);
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
 
-    jest.resetModules();
-    jest.dontMock('@/services/lca/api');
+    vi.resetModules();
+    vi.doUnmock('@/services/lca/api');
     window.localStorage.setItem(STORAGE_KEY, '{bad-json');
 
-    loaded = loadTaskCenterModule();
+    loaded = await loadTaskCenterModule();
     expect(loaded.module.listLcaTasks()).toEqual([]);
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe('{bad-json');
   });
 
-  it('treats non-array persisted task payloads as empty', () => {
+  it('treats non-array persisted task payloads as empty', async () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -564,12 +565,12 @@ describe('lca task center', () => {
       }),
     );
 
-    const { module } = loadTaskCenterModule();
+    const { module } = await loadTaskCenterModule();
 
     expect(module.listLcaTasks()).toEqual([]);
   });
 
-  it('hydrates persisted tasks even when savedAt is missing', () => {
+  it('hydrates persisted tasks even when savedAt is missing', async () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -591,7 +592,7 @@ describe('lca task center', () => {
       }),
     );
 
-    const { module } = loadTaskCenterModule();
+    const { module } = await loadTaskCenterModule();
 
     expect(module.listLcaTasks()).toEqual([
       expect.objectContaining({
@@ -602,7 +603,7 @@ describe('lca task center', () => {
   });
 
   it('submits a task, handles cache hits, persists state, and notifies subscribers', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'cache_hit',
         snapshot_id: 'snapshot-cache',
@@ -611,7 +612,7 @@ describe('lca task center', () => {
       });
     });
 
-    const listener = jest.fn();
+    const listener = vi.fn();
     const unsubscribe = module.subscribeLcaTasks(listener);
 
     const task = module.submitLcaTask({
@@ -656,7 +657,7 @@ describe('lca task center', () => {
   });
 
   it('refreshes LCA tasks from canonical worker_jobs and keeps legacy job ids as domain refs', async () => {
-    const { module, mocks } = loadTaskCenterModule((next) => {
+    const { module, mocks } = await loadTaskCenterModule((next) => {
       next.requestWorkerJobsApi.mockResolvedValue({
         data: [
           {
@@ -737,7 +738,7 @@ describe('lca task center', () => {
   });
 
   it('maps canonical worker_jobs failed, solving, and fallback submitting states', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.requestWorkerJobsApi.mockResolvedValue({
         data: [
           {
@@ -878,7 +879,7 @@ describe('lca task center', () => {
         phaseTimeline: [{ phase: 'submitting', startedAt: '2026-03-12T09:30:00.000Z' }],
       },
     ]);
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.requestWorkerJobsApi.mockResolvedValue({
         data: [
           {
@@ -951,12 +952,12 @@ describe('lca task center', () => {
   });
 
   it('surfaces worker_jobs refresh API errors with explicit and fallback messages', async () => {
-    const explicit = loadTaskCenterModule((next) => {
+    const explicit = await loadTaskCenterModule((next) => {
       next.requestWorkerJobsApi.mockResolvedValue({ data: null, error: { message: 'api down' } });
     });
     await expect(explicit.module.refreshLcaTasksFromWorkerJobs()).rejects.toThrow('api down');
 
-    const fallback = loadTaskCenterModule((next) => {
+    const fallback = await loadTaskCenterModule((next) => {
       next.requestWorkerJobsApi.mockResolvedValue({ data: null, error: {} });
     });
     await expect(fallback.module.refreshLcaTasksFromWorkerJobs()).rejects.toThrow(
@@ -979,7 +980,7 @@ describe('lca task center', () => {
         phaseTimeline: [{ phase: 'completed', startedAt: '2026-03-12T09:00:00.000Z' }],
       },
     ]);
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.requestWorkerJobsApi.mockResolvedValue({
         error: null,
       });
@@ -995,9 +996,9 @@ describe('lca task center', () => {
     ]);
   });
 
-  it('notifies and unsubscribes task-center open request listeners', () => {
-    const { module } = loadTaskCenterModule();
-    const listener = jest.fn();
+  it('notifies and unsubscribes task-center open request listeners', async () => {
+    const { module } = await loadTaskCenterModule();
+    const listener = vi.fn();
     const unsubscribe = module.subscribeLcaTaskCenterOpenRequests(listener);
 
     module.requestOpenLcaTaskCenter();
@@ -1009,7 +1010,7 @@ describe('lca task center', () => {
   });
 
   it('transitions through snapshot building and solving phases before completing', async () => {
-    const { module, mocks } = loadTaskCenterModule((next) => {
+    const { module, mocks } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve
         .mockResolvedValueOnce({
           mode: 'snapshot_building',
@@ -1084,7 +1085,7 @@ describe('lca task center', () => {
   });
 
   it('marks the task failed when solving completes without a result id', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'queued',
         snapshot_id: 'snapshot-queued',
@@ -1122,7 +1123,7 @@ describe('lca task center', () => {
   });
 
   it('preserves snapshot ids on solve failure patches when worker results include them', async () => {
-    const failed = loadTaskCenterModule((next) => {
+    const failed = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'queued',
         snapshot_id: 'snapshot-solve-failed-with-result',
@@ -1153,7 +1154,7 @@ describe('lca task center', () => {
       error: 'solve_failed',
     });
 
-    const missingResult = loadTaskCenterModule((next) => {
+    const missingResult = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'queued',
         snapshot_id: 'snapshot-missing-result-with-worker',
@@ -1191,7 +1192,7 @@ describe('lca task center', () => {
 
   it('polls non-terminal worker job statuses before completing a solve task', async () => {
     const readStatuses = ['queued', 'running', 'completed'];
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'queued',
         snapshot_id: 'snapshot-delayed',
@@ -1237,14 +1238,14 @@ describe('lca task center', () => {
       message: 'Solving (solve-delayed): queued',
     });
 
-    await jest.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(1000);
     await flushAsync();
     expect(module.listLcaTasks()[0]).toMatchObject({
       state: 'running',
       message: 'Solving (solve-delayed): running',
     });
 
-    await jest.advanceTimersByTimeAsync(2000);
+    await vi.advanceTimersByTimeAsync(2000);
     await flushAsync();
     expect(module.listLcaTasks()[0]).toMatchObject({
       state: 'completed',
@@ -1254,7 +1255,7 @@ describe('lca task center', () => {
   });
 
   it('marks the task failed when worker job polling times out', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'queued',
         snapshot_id: 'snapshot-timeout',
@@ -1281,9 +1282,9 @@ describe('lca task center', () => {
     });
 
     await flushAsync();
-    await jest.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(1000);
     await flushAsync();
-    await jest.advanceTimersByTimeAsync(20 * 60 * 1000 + 1);
+    await vi.advanceTimersByTimeAsync(20 * 60 * 1000 + 1);
     await flushAsync();
 
     expect(module.listLcaTasks()[0]).toMatchObject({
@@ -1295,7 +1296,7 @@ describe('lca task center', () => {
   });
 
   it('marks the task failed when the worker job read returns no data', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'queued',
         snapshot_id: 'snapshot-missing-worker',
@@ -1324,7 +1325,7 @@ describe('lca task center', () => {
   });
 
   it('marks the task failed when worker job reads return fallback errors', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'queued',
         snapshot_id: 'snapshot-worker-error',
@@ -1353,7 +1354,7 @@ describe('lca task center', () => {
   });
 
   it('reads worker job arrays from compatibility envelopes', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'queued',
         snapshot_id: 'snapshot-array',
@@ -1387,7 +1388,7 @@ describe('lca task center', () => {
   });
 
   it('fails queued and snapshot-building submits that omit canonical worker job ids', async () => {
-    const solve = loadTaskCenterModule((next) => {
+    const solve = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'queued',
         snapshot_id: 'snapshot-no-solve-worker',
@@ -1409,7 +1410,7 @@ describe('lca task center', () => {
       message: 'Solve worker job is missing',
     });
 
-    const build = loadTaskCenterModule((next) => {
+    const build = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'snapshot_building',
         snapshot_id: 'snapshot-no-build-worker',
@@ -1465,7 +1466,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module, mocks } = loadTaskCenterModule((next) => {
+    const { module, mocks } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'cache_hit',
         snapshot_id: 'snapshot-next',
@@ -1538,7 +1539,7 @@ describe('lca task center', () => {
       snapshotId: 'snapshot-restored',
       resultId: 'result-restored-from-worker',
     });
-    const { module, mocks } = loadTaskCenterModule((next) => {
+    const { module, mocks } = await loadTaskCenterModule((next) => {
       next.requestWorkerJobsApi.mockImplementation(async (request: any) => {
         if (request?.action === 'list') {
           return {
@@ -1608,7 +1609,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.requestWorkerJobsApi.mockResolvedValue({
         data: [],
         error: null,
@@ -1646,7 +1647,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.requestWorkerJobsApi.mockImplementation(async (request: any) => {
         if (request?.action === 'list') {
           throw new Error('worker_jobs_refresh_unavailable');
@@ -1686,7 +1687,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.requestWorkerJobsApi.mockResolvedValue({
         data: [],
         error: null,
@@ -1705,7 +1706,7 @@ describe('lca task center', () => {
   });
 
   it('keeps running tasks when clearing finished items and allows explicit removal', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve
         .mockImplementationOnce(() => new Promise(() => {}))
         .mockResolvedValueOnce({
@@ -1735,7 +1736,7 @@ describe('lca task center', () => {
   });
 
   it('fails the task when snapshot building ends in a stale status', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'snapshot_building',
         snapshot_id: 'snapshot-build',
@@ -1775,7 +1776,7 @@ describe('lca task center', () => {
   });
 
   it('fails the task when solve polling ends in a failed status', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'queued',
         snapshot_id: 'snapshot-solve',
@@ -1816,7 +1817,7 @@ describe('lca task center', () => {
   });
 
   it('stops retrying after the snapshot build retry limit is reached', async () => {
-    const { module, mocks } = loadTaskCenterModule((next) => {
+    const { module, mocks } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve
         .mockResolvedValueOnce({
           mode: 'snapshot_building',
@@ -1889,7 +1890,7 @@ describe('lca task center', () => {
   });
 
   it('marks the task failed when the initial submit throws', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockRejectedValue(new Error('submit_failed'));
     });
 
@@ -1908,7 +1909,7 @@ describe('lca task center', () => {
   });
 
   it('stringifies non-Error submit failures', async () => {
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockRejectedValue('submit_as_text');
     });
 
@@ -1950,7 +1951,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module, mocks } = loadTaskCenterModule((next) => {
+    const { module, mocks } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve.mockResolvedValue({
         mode: 'cache_hit',
         snapshot_id: 'snapshot-restored',
@@ -2005,7 +2006,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       mockWorkerJobReads(next.requestWorkerJobsApi, {
         'worker-build-restored': buildWorkerJob('worker-build-restored', 'completed', {
           jobKind: 'lca.build_snapshot',
@@ -2055,7 +2056,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module, mocks } = loadTaskCenterModule((next) => {
+    const { module, mocks } = await loadTaskCenterModule((next) => {
       mockWorkerJobReads(next.requestWorkerJobsApi, {
         'worker-build-restored-stale': buildWorkerJob('worker-build-restored-stale', 'stale', {
           jobKind: 'lca.build_snapshot',
@@ -2104,7 +2105,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module, mocks } = loadTaskCenterModule((next) => {
+    const { module, mocks } = await loadTaskCenterModule((next) => {
       mockWorkerJobReads(next.requestWorkerJobsApi, {
         'worker-build-restored-submit': buildWorkerJob(
           'worker-build-restored-submit',
@@ -2169,7 +2170,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module, mocks } = loadTaskCenterModule();
+    const { module, mocks } = await loadTaskCenterModule();
 
     await flushAsync();
 
@@ -2209,7 +2210,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       mockWorkerJobReads(next.requestWorkerJobsApi, {
         'worker-restored-error': new Error('resume_boom'),
       });
@@ -2254,7 +2255,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       mockWorkerJobReads(next.requestWorkerJobsApi, {
         'worker-ended-timeline': buildWorkerJob('worker-ended-timeline', 'completed', {
           lcaJobId: 'solve-ended-timeline',
@@ -2304,7 +2305,7 @@ describe('lca task center', () => {
       },
     ]);
 
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       mockWorkerJobReads(next.requestWorkerJobsApi, {
         'worker-ended-build': buildWorkerJob('worker-ended-build', 'completed', {
           jobKind: 'lca.build_snapshot',
@@ -2360,7 +2361,7 @@ describe('lca task center', () => {
     }));
     storePersistedTasks(persistedTasks);
 
-    const { module, mocks } = loadTaskCenterModule();
+    const { module, mocks } = await loadTaskCenterModule();
 
     await flushAsync();
 
@@ -2376,7 +2377,7 @@ describe('lca task center', () => {
     const submitDeferred = createDeferred();
     const listenerMessages: string[] = [];
 
-    const { module } = loadTaskCenterModule((next) => {
+    const { module } = await loadTaskCenterModule((next) => {
       next.submitLcaSolve
         .mockImplementationOnce(() => submitDeferred.promise)
         .mockResolvedValueOnce({
@@ -2428,7 +2429,7 @@ describe('lca task center', () => {
     expect(listenerMessages).toContain('Solving (solve-status): completed');
   });
 
-  it('drops expired persisted tasks during hydration', () => {
+  it('drops expired persisted tasks during hydration', async () => {
     storePersistedTasks(
       [
         {
@@ -2449,7 +2450,7 @@ describe('lca task center', () => {
       },
     );
 
-    const { module } = loadTaskCenterModule();
+    const { module } = await loadTaskCenterModule();
 
     expect(module.listLcaTasks()).toEqual([]);
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();

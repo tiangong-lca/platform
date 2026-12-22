@@ -35,6 +35,8 @@ declare namespace Auth {
     unreadCount?: number;
     country?: string;
     access?: string;
+    canManageSystem?: boolean;
+    canReview?: boolean;
     geographic?: {
       province?: { label?: string; key?: string };
       city?: { label?: string; key?: string };

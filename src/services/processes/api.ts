@@ -25,7 +25,6 @@ import {
 } from '@/services/supabase/data';
 import { publicEntity } from '@/services/supabase/public';
 import { FunctionRegion } from '@supabase/supabase-js';
-import { SortOrder } from 'antd/es/table/interface';
 import { getCachedClassificationData } from '../classifications/cache';
 import {
   mapDatasetUuidMentionRowsToListRows,
@@ -33,7 +32,7 @@ import {
   searchDatasetJsonUuidMentionPage,
 } from '../datasetUuidMentionSearch/api';
 import { getTeamIdByUserId } from '../general/api';
-import { resolveTableSort } from '../general/tableSort';
+import { resolveTableSort, type SortOrder } from '../general/tableSort';
 import {
   createTidasScalarValidationError,
   validateProcessTidasScalarStorage,
@@ -160,13 +159,19 @@ function normalizeProcessSortDirection(orderBy: SortOrder): 'asc' | 'desc' {
   return orderBy === 'ascend' ? 'asc' : 'desc';
 }
 
-function getLocalizedProcessClassification(
-  classificationSource: any,
-  classificationData: any,
-): string {
-  return classificationToString(
-    genLocalizedClassification(jsonToList(classificationSource), classificationData ?? []),
-  );
+// Preserve source keys when rows from different UI languages are grouped together.
+function processClassification(source: unknown, classificationData: unknown[]) {
+  const path = jsonToList(source);
+  return {
+    classificationCode:
+      path
+        .map((entry) => entry?.['@classId'])
+        .filter(Boolean)
+        .join('/') || undefined,
+    classification: classificationToString(
+      genLocalizedClassification(path, classificationData ?? []),
+    ),
+  };
 }
 
 function mapProcessSearchResultRows(
@@ -193,13 +198,14 @@ function mapProcessSearchResultRows(
           dataInfo?.dataSetInformation?.['common:generalComment'] ?? {},
           lang,
         ),
-        classification: getLocalizedProcessClassification(
+        ...processClassification(
           dataInfo?.dataSetInformation?.classificationInformation?.['common:classification']?.[
             'common:class'
           ],
           classificationData,
         ),
         referenceYear: dataInfo?.time?.['common:referenceYear'] ?? '-',
+        locationCode,
         location: localizedLocation ?? locationCode ?? '-',
         version: i.version,
         typeOfDataSet:
@@ -271,10 +277,7 @@ async function mapProcessTableRows(rawRows: any[], lang: string): Promise<Proces
 
   return rawRows.map((item: any) => {
     try {
-      const classification = getLocalizedProcessClassification(
-        item['common:class'],
-        classificationData,
-      );
+      const classification = processClassification(item['common:class'], classificationData);
       let location = item['@location'];
       if (locationMap.has(location)) {
         location = locationMap.get(location);
@@ -287,7 +290,8 @@ async function mapProcessTableRows(rawRows: any[], lang: string): Promise<Proces
         lang,
         name: genProcessName(item.name ?? {}, lang) || String(item.id ?? '').trim(),
         generalComment: getLangText(item['common:generalComment'] ?? {}, lang),
-        classification,
+        ...classification,
+        locationCode: item['@location'],
         typeOfDataSet: item.typeOfDataSet ?? '-',
         referenceYear: item['common:referenceYear'] ?? '-',
         location: location ?? '-',
@@ -939,7 +943,7 @@ async function mapProcessListRows(
       const location =
         thisLocation?.['#text'] ??
         dataInfo?.geography?.locationOfOperationSupplyOrProduction?.['@location'];
-      const classification = getLocalizedProcessClassification(
+      const classification = processClassification(
         dataInfo?.dataSetInformation?.classificationInformation?.['common:classification']?.[
           'common:class'
         ],
@@ -955,7 +959,8 @@ async function mapProcessListRows(
           dataInfo?.dataSetInformation?.['common:generalComment'] ?? {},
           lang,
         ),
-        classification,
+        ...classification,
+        locationCode: dataInfo?.geography?.locationOfOperationSupplyOrProduction?.['@location'],
         referenceYear: dataInfo?.time?.['common:referenceYear'] ?? '-',
         location: location ?? '-',
         version: i.version,

@@ -20,9 +20,9 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/pages/Processes/Analysis/**
   - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-09
-lastReviewedCommit: 5b36ff221316712d43437c1c98e8f90597d4d57a
-lastReviewedNote: 'Platform #1645: Reviewed validation/report changes; proposed LCIA analysis surfaces and result-source contracts remain unchanged.'
+lastReviewedAt: 2026-12-20
+lastReviewedCommit: e66c2af541fe35228623c07d33f8dfeac22c0a5d
+lastReviewedNote: 'Platform #1637. Reviewed model and process display labels. Stored codes, graph identity and calculations are unchanged.'
 ---
 
 # LCA Analysis And Visualization Plan
@@ -70,10 +70,12 @@ The repo already exposes solver-backed LCIA results, but it still needs a stable
 
 | Use case | Preferred chart | Notes |
 | --- | --- | --- |
-| one-process impact profile | `Bar` | normalized `Radar` is optional and only valid when normalization is explicit |
+| one-process impact profile | counts and per-category values | require a documented common normalization basis before ranking unlike categories |
 | one-impact hotspot ranking | `Bar` plus optional Pareto-style cumulative view | ranking clarity matters more than novelty |
-| selected-process comparison | grouped `Bar` or `Column`; optional `Bullet` summary | keep raw values in the table |
+| selected-process comparison | labeled horizontal bars | use equal track widths within one impact category and preserve signed values |
 | path analysis | defer Sankey until a path-specific data contract exists | do not fake exact path widths |
+
+A nonzero measurement stays nonzero regardless of its display precision. Missing publication rows must be identified by process and version before presenting a comparison. With all values equal to zero, show a zero summary. Grouped analysis separates the net result from the sum of absolute contributions.
 
 ## Front-End Information Architecture
 

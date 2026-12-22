@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   DATASET_UUID_MENTION_PAGE_SIZE,
   mapDatasetUuidMentionRowsToListRows,
@@ -10,28 +11,28 @@ import {
 import { getTeamIdByUserId } from '@/services/general/api';
 import { supabase } from '@/services/supabase';
 
-jest.mock('@/services/supabase', () => ({
+vi.mock('@/services/supabase', () => ({
   supabase: {
     auth: {
-      getSession: jest.fn(),
+      getSession: vi.fn(),
     },
-    rpc: jest.fn(),
+    rpc: vi.fn(),
   },
 }));
 
-jest.mock('@/services/general/api', () => ({
-  getTeamIdByUserId: jest.fn(),
+vi.mock('@/services/general/api', () => ({
+  getTeamIdByUserId: vi.fn(),
 }));
 
 const supabaseMock = supabase as unknown as {
-  auth: { getSession: jest.Mock };
-  rpc: jest.Mock;
+  auth: { getSession: Mock };
+  rpc: Mock;
 };
-const getTeamIdByUserIdMock = getTeamIdByUserId as jest.Mock;
+const getTeamIdByUserIdMock = getTeamIdByUserId as Mock;
 
 describe('datasetUuidMentionSearch service', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     supabaseMock.auth.getSession.mockResolvedValue({
       data: { session: { user: { id: 'user-1' } } },
     });

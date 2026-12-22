@@ -1614,7 +1614,261 @@
         "tests/unit/services/lifeCycleModels/matrixCalculation/intermediateProductResults.test.ts"
       ],
       "correctionDigest": "9151516a794d32b8ac4af39e6d186d1df2649343465f06ef85fd40d4b43515ae"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "pages.login.subTitle",
+      "before": "全球最大的开放生命周期数据平台",
+      "after": "用于生命周期评价和产品碳足迹核算的开放数据",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637 reviews the Vite sign-in and welcome surfaces.",
+        "config/brands/tiangong.json supplies the localized slogan. A global size ranking has no supporting scope or date. The replacement describes the data and its use."
+      ],
+      "affectedClosure": [
+        "pages.login.subTitle",
+        "pages.welcome",
+        "config/brands/tiangong.json",
+        "src/features/auth/LoginPage.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/e2e/branding/brand-presentation.spec.ts",
+        "tests/unit/locales/brandMessages.test.ts"
+      ],
+      "correctionDigest": "aa66b611a4859625950660549fe941ab38159faffc17fbec80e7c0fc4cf05a6c"
+    },
+    {
+      "locale": "de-DE",
+      "messageId": "pages.login.subTitle",
+      "before": "Die weltweit größte offene LCA-Datenplattform",
+      "after": "Offene Daten für Ökobilanzen und den CO₂-Fußabdruck von Produkten",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637 reviews the Vite sign-in and welcome surfaces.",
+        "config/brands/tiangong.json supplies the localized slogan. A global size ranking has no supporting scope or date. The replacement describes the data and its use."
+      ],
+      "affectedClosure": [
+        "pages.login.subTitle",
+        "pages.welcome",
+        "config/brands/tiangong.json",
+        "src/features/auth/LoginPage.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/e2e/branding/brand-presentation.spec.ts",
+        "tests/unit/locales/brandMessages.test.ts"
+      ],
+      "correctionDigest": "75968c8dc8a8364672524d588ccd224f5f47fb3e71cfbc3ba43fb3bac67118ad"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "pages.welcome",
+      "before": "全球最大的开放生命周期数据平台",
+      "after": "用于生命周期评价和产品碳足迹核算的开放数据",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637 reviews the Vite sign-in and welcome surfaces.",
+        "config/brands/tiangong.json supplies the localized slogan. A global size ranking has no supporting scope or date. The replacement describes the data and its use."
+      ],
+      "affectedClosure": [
+        "pages.login.subTitle",
+        "pages.welcome",
+        "config/brands/tiangong.json",
+        "src/features/auth/LoginPage.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/e2e/branding/brand-presentation.spec.ts",
+        "tests/unit/locales/brandMessages.test.ts"
+      ],
+      "correctionDigest": "10a58bff01421ca2b94b3f085f84adfd82d10dbc6d3beb4fa80c0bceb0aca4f7"
+    },
+    {
+      "locale": "de-DE",
+      "messageId": "pages.welcome",
+      "before": "Die weltweit größte offene LCA-Datenplattform",
+      "after": "Offene Daten für Ökobilanzen und den CO₂-Fußabdruck von Produkten",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637 reviews the Vite sign-in and welcome surfaces.",
+        "config/brands/tiangong.json supplies the localized slogan. A global size ranking has no supporting scope or date. The replacement describes the data and its use."
+      ],
+      "affectedClosure": [
+        "pages.login.subTitle",
+        "pages.welcome",
+        "config/brands/tiangong.json",
+        "src/features/auth/LoginPage.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/e2e/branding/brand-presentation.spec.ts",
+        "tests/unit/locales/brandMessages.test.ts"
+      ],
+      "correctionDigest": "3e1054be443d9cb36b7265c0a6344af322c5866efda848fad60c02a0e738de99"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "pages.process.lca.page.compare.selectionHint",
+      "before": "{selectedCount, plural, other {已从 {totalCount, plural, other {# 个可用过程选项}}中选择 # 个过程。}}",
+      "after": "跨页已选 {selectedCount} 条",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637 covers cross-page process comparison.",
+        "ProcessAnalysisPage reads processTotal from the query and tracks selection across pages. Using the cached option count as the total misstates the available records."
+      ],
+      "affectedClosure": [
+        "pages.process.lca.page.compare.selectionHint",
+        "pages.process.lca.page.processes.count",
+        "src/features/datasets/processes/ProcessAnalysisPage.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/e2e/dataset-lists/spa-integrity.spec.ts",
+        "tests/unit/utils/canonicalIcuMessages.test.ts"
+      ],
+      "correctionDigest": "5bcbe16b2503ca53a212ec6c20a3348260575729bcaee30b8411eccba8a1271d"
+    },
+    {
+      "locale": "de-DE",
+      "messageId": "pages.process.lca.page.compare.selectionHint",
+      "before": "{selectedCount, plural, one {# Prozess ausgewählt ({totalCount, plural, one {# Option verfügbar} other {# Optionen verfügbar}}).} other {# Prozesse ausgewählt ({totalCount, plural, one {# Option verfügbar} other {# Optionen verfügbar}}).}}",
+      "after": "{selectedCount} seitenübergreifend ausgewählt",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637 covers cross-page process comparison.",
+        "ProcessAnalysisPage reads processTotal from the query and tracks selection across pages. Using the cached option count as the total misstates the available records."
+      ],
+      "affectedClosure": [
+        "pages.process.lca.page.compare.selectionHint",
+        "pages.process.lca.page.processes.count",
+        "src/features/datasets/processes/ProcessAnalysisPage.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/e2e/dataset-lists/spa-integrity.spec.ts",
+        "tests/unit/utils/canonicalIcuMessages.test.ts"
+      ],
+      "correctionDigest": "0ac2773582c3ede23517ea0a97efd74ae931035870ce6bf57af89107826d0419"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "pages.process.lca.page.processes.count",
+      "before": "当前查询结果共有 {count, plural, other {# 条过程记录}}可用于分析。",
+      "after": "{count, plural, other {共 # 条}}",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637 covers cross-page process comparison.",
+        "ProcessAnalysisPage reads processTotal from the query and tracks selection across pages. Using the cached option count as the total misstates the available records."
+      ],
+      "affectedClosure": [
+        "pages.process.lca.page.compare.selectionHint",
+        "pages.process.lca.page.processes.count",
+        "src/features/datasets/processes/ProcessAnalysisPage.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/e2e/dataset-lists/spa-integrity.spec.ts",
+        "tests/unit/utils/canonicalIcuMessages.test.ts"
+      ],
+      "correctionDigest": "04f55baa1ad3c6974ec29a2b115cd59d1a3b3d2de0f8a32c0a7f1f046f0d4815"
+    },
+    {
+      "locale": "de-DE",
+      "messageId": "pages.process.lca.page.processes.count",
+      "before": "{count, plural, one {Derzeit ist # Prozesszeile für die Analyse verfügbar.} other {Derzeit sind # Prozesszeilen für die Analyse verfügbar.}}",
+      "after": "{count, plural, other {# Treffer}}",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637 covers cross-page process comparison.",
+        "ProcessAnalysisPage reads processTotal from the query and tracks selection across pages. Using the cached option count as the total misstates the available records."
+      ],
+      "affectedClosure": [
+        "pages.process.lca.page.compare.selectionHint",
+        "pages.process.lca.page.processes.count",
+        "src/features/datasets/processes/ProcessAnalysisPage.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/e2e/dataset-lists/spa-integrity.spec.ts",
+        "tests/unit/utils/canonicalIcuMessages.test.ts"
+      ],
+      "correctionDigest": "f493352af372297406ef0bb9f0036c8ab1dc47f70fc8a36b660aa7ebc6c16717"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "pages.process.lca.page.description",
+      "before": "基于现有 LCA 查询接口，在当前用户数据、开放数据或全量数据范围内，对单个过程的 LCIA 概览、所选过程的影响对比、所选过程集合的分组聚合结果，以及单个过程与单个影响类别组合的贡献路径进行分析。图表便于快速阅读，表格保留精确值。",
+      "after": "选择数据范围和过程，比较影响、汇总分组或追踪贡献路径。",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637 covers cross-page process comparison.",
+        "The analysis screen offers comparison, grouping and paths. Name these actions concisely so the process controls stay visible on a narrow screen."
+      ],
+      "affectedClosure": [
+        "pages.process.lca.page.description",
+        "pages.process.lca.page.compare.selectionHint",
+        "pages.process.lca.page.processes.count",
+        "src/features/datasets/processes/ProcessAnalysisPage.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/e2e/dataset-lists/spa-integrity.spec.ts",
+        "tests/unit/utils/canonicalIcuMessages.test.ts"
+      ],
+      "correctionDigest": "d2b81b249c84ab871691d829fb798c4591bc1c879027167a410dac835a16fe71"
+    },
+    {
+      "locale": "de-DE",
+      "messageId": "pages.process.lca.page.description",
+      "before": "Über die vorhandene LCA-Abfrage-API können Sie das LCIA-Profil eines einzelnen Prozesses prüfen, ausgewählte Prozesse nach Wirkungskategorie vergleichen, ausgewählte Prozesse zu gruppierten Ergebnissen zusammenfassen oder für ein ausgewähltes Prozess-Wirkungs-Paar eine Beitragspfadanalyse in den Datenbereichen „Aktueller Benutzer“, „Open Data“ oder „Alle Daten“ durchführen. Diagramme erleichtern die schnelle Auswertung; Tabellen enthalten die exakten Werte.",
+      "after": "Prozesse vergleichen, Ergebnisse gruppieren oder Beiträge zur Wirkungskategorie verfolgen.",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637 covers cross-page process comparison.",
+        "The analysis screen offers comparison, grouping and paths. Name these actions concisely so the process controls stay visible on a narrow screen."
+      ],
+      "affectedClosure": [
+        "pages.process.lca.page.description",
+        "pages.process.lca.page.compare.selectionHint",
+        "pages.process.lca.page.processes.count",
+        "src/features/datasets/processes/ProcessAnalysisPage.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/e2e/dataset-lists/spa-integrity.spec.ts",
+        "tests/unit/utils/canonicalIcuMessages.test.ts"
+      ],
+      "correctionDigest": "15c0a39883dc561a8651acfea2ba19a09f7c6b5b6d2a6d84be362a3d95e5b8a3"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "pages.process.view.processInformation.dataSetValidUntil",
+      "before": "数据集有效期至:",
+      "after": "数据集有效期至",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637",
+        "Remove the trailing ASCII colon to match the adjacent Chinese field labels."
+      ],
+      "affectedClosure": [
+        "pages.process.view.processInformation.dataSetValidUntil",
+        "src/features/datasets/processes/ProcessFormSheet.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
+      ],
+      "correctionDigest": "d5d5362e3f1c63e3f34d3a92f753358bbf54832fdf51f486aa33ef0920cee5ca"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "pages.lifeCycleModel.information.dataSetValidUntil",
+      "before": "数据集有效期至:",
+      "after": "数据集有效期至",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1637",
+        "Remove the trailing ASCII colon to match the adjacent Chinese field labels."
+      ],
+      "affectedClosure": [
+        "pages.lifeCycleModel.information.dataSetValidUntil",
+        "src/features/datasets/lifecyclemodels/ModelMetadataSheet.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
+      ],
+      "correctionDigest": "902cd470e7a993b1890a9344c93aa6fe998f91a2ab209fb210bcc58ec365a786"
     }
   ],
-  "correctionLedgerDigest": "9d5c420c303c75ea8ea3e62f4a362346e1c06c49eba2412a81a23f5623f855f1"
+  "correctionLedgerDigest": "e9f973615fa75a3ce0012173a644ec20c53ea07aea1db96d64da9ad18cf903b9"
 }

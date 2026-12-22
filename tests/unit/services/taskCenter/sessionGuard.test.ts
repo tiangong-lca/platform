@@ -1,15 +1,16 @@
+import type { Mock } from 'vitest';
 import { supabase } from '@/services/supabase';
 import { assertTaskSession, createTaskSessionClient } from '@/services/taskCenter/sessionGuard';
-const mockCreateClient = jest.fn();
-jest.mock('@supabase/supabase-js', () => ({
+const mockCreateClient = vi.fn();
+vi.mock('@supabase/supabase-js', () => ({
   createClient: (...args: any[]) => mockCreateClient(...args),
 }));
-jest.mock('@/services/supabase/key', () => ({
+vi.mock('@/services/supabase/key', () => ({
   supabaseUrl: 'https://example.invalid',
   supabasePublishableKey: 'sb_publishable_test',
 }));
-jest.mock('@/services/supabase', () => ({ supabase: { auth: { getClaims: jest.fn() } } }));
-const getClaims = supabase.auth.getClaims as jest.Mock;
+vi.mock('@/services/supabase', () => ({ supabase: { auth: { getClaims: vi.fn() } } }));
+const getClaims = supabase.auth.getClaims as Mock;
 describe('task write intent session fence', () => {
   beforeEach(() => {
     getClaims.mockReset().mockResolvedValue({ data: { claims: { sub: 'owner-a' } }, error: null });
@@ -61,7 +62,7 @@ describe('task write intent session fence', () => {
   it('captures a stateless bearer and guards the native dispatcher after SDK async work', async () => {
     let active = true;
     const originalFetch = globalThis.fetch;
-    const nativeFetch = jest.fn().mockResolvedValue({} as Response);
+    const nativeFetch = vi.fn().mockResolvedValue({} as Response);
     globalThis.fetch = nativeFetch;
     createTaskSessionClient('token-a', { ownerId: 'owner-a', isCurrent: () => active });
     const [url, key, options] = mockCreateClient.mock.calls[mockCreateClient.mock.calls.length - 1];

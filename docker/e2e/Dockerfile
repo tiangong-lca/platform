@@ -10,8 +10,7 @@ ARG E2E_FRONTEND_ENV=main
 ENV CI=true \
     HOME=/root \
     XDG_CACHE_HOME=/root/.cache \
-    REACT_APP_ENV=${E2E_FRONTEND_ENV} \
-    UMI_ENV=prod
+    REACT_APP_ENV=${E2E_FRONTEND_ENV}
 
 WORKDIR /app
 
@@ -41,7 +40,6 @@ RUN node /tmp/verify-build-input.cjs \
     && tar -xf /tmp/tiangong-candidate.tar -C /app \
     && rm /tmp/tiangong-candidate.tar \
     && rm /tmp/verify-build-input.cjs /tmp/maintained-patches.cjs \
-    && pnpm postinstall \
     && pnpm build
 
 ENTRYPOINT ["node", "--import", "tsx", "scripts/e2e/container-runner.ts"]

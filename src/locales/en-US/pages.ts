@@ -84,7 +84,7 @@ export default {
   'pages.login.termsOfUse.englishFallbackLabel': 'Terms of Use (English)',
   'pages.login.privacyNotice.englishFallbackLabel': 'Privacy Notice (English)',
   'pages.login.title': 'TianGong LCA Data Platform',
-  'pages.login.subTitle': "World's Largest Open LCA Data Platform",
+  'pages.login.subTitle': 'Open data for life cycle assessment and product carbon footprints',
   'pages.welcome.alertMessage': 'Faster and stronger heavy-duty components have been released.',
   'pages.welcome.link': 'Welcome',
   'pages.login.passwordReset.title': 'Reset Password',

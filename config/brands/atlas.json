@@ -55,136 +55,12 @@
   },
   "theme": {
     "light": {
-      "colorPrimary": "#2F6B9A",
-      "logo": "/brands/atlas/icon.svg",
-      "tokens": {
-        "borderRadius": 4,
-        "fontFamily": "\"IBM Plex Sans\", \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
-        "controlHeight": 36,
-        "colorInfo": "#2F6B9A",
-        "colorBgLayout": "#F2F4F4",
-        "colorBgContainer": "#FFFFFF",
-        "colorText": "#183247",
-        "colorTextSecondary": "#536777",
-        "colorBorderSecondary": "#DDE4E8",
-        "colorBgElevated": "#FFFFFF"
-      },
-      "components": {
-        "Button": {
-          "primaryShadow": "none"
-        },
-        "Card": {
-          "headerFontSize": 16
-        },
-        "Table": {
-          "headerBg": "#EAF0F3",
-          "headerColor": "#183247"
-        },
-        "Tabs": {
-          "titleFontSize": 14
-        },
-        "Menu": {
-          "darkPopupBg": "#001529",
-          "darkSubMenuItemBg": "#000c17"
-        }
-      },
-      "layoutTokens": {
-        "sider": {
-          "colorMenuBackground": "#001529",
-          "colorBgMenuItemCollapsedElevated": "#001529",
-          "colorTextMenuTitle": "#FFFFFF",
-          "colorTextMenu": "rgba(255, 255, 255, 0.65)",
-          "colorTextMenuSecondary": "rgba(255, 255, 255, 0.65)",
-          "colorTextSubMenuSelected": "#FFFFFF",
-          "colorTextMenuSelected": "#FFFFFF",
-          "colorTextMenuItemHover": "#FFFFFF",
-          "colorTextMenuActive": "#FFFFFF",
-          "colorMenuItemDivider": "rgba(255, 255, 255, 0.12)",
-          "colorBgCollapsedButton": "#002140",
-          "colorTextCollapsedButton": "#FFFFFF",
-          "colorTextCollapsedButtonHover": "#FFFFFF",
-          "menuHeight": 44
-        },
-        "header": {
-          "heightLayoutHeader": 64,
-          "colorBgHeader": "#001529",
-          "colorHeaderTitle": "#FFFFFF",
-          "colorTextMenu": "rgba(255, 255, 255, 0.65)",
-          "colorTextMenuSelected": "#FFFFFF",
-          "colorTextMenuActive": "#FFFFFF",
-          "colorTextRightActionsItem": "rgba(255, 255, 255, 0.85)"
-        },
-        "pageContainer": {
-          "paddingInlinePageContainerContent": 28,
-          "paddingBlockPageContainerContent": 24
-        }
-      }
+      "colorPrimary": "#765A12",
+      "logo": "/brands/atlas/icon.svg"
     },
     "dark": {
-      "colorPrimary": "#618BBB",
-      "logo": "/brands/atlas/icon.svg",
-      "tokens": {
-        "borderRadius": 4,
-        "fontFamily": "\"IBM Plex Sans\", \"Helvetica Neue\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
-        "controlHeight": 36,
-        "colorInfo": "#618BBB",
-        "colorBgLayout": "#081522",
-        "colorBgContainer": "#102337",
-        "colorText": "#ECF1F4",
-        "colorTextSecondary": "#ADBCC9",
-        "colorBorderSecondary": "#2B4256",
-        "colorBgElevated": "#102B43"
-      },
-      "components": {
-        "Button": {
-          "primaryShadow": "none"
-        },
-        "Card": {
-          "headerFontSize": 16
-        },
-        "Table": {
-          "headerBg": "#183047",
-          "headerColor": "#ECF1F4"
-        },
-        "Tabs": {
-          "titleFontSize": 14
-        },
-        "Menu": {
-          "darkPopupBg": "#001529",
-          "darkSubMenuItemBg": "#000c17"
-        }
-      },
-      "layoutTokens": {
-        "sider": {
-          "colorMenuBackground": "#001529",
-          "colorBgMenuItemCollapsedElevated": "#001529",
-          "colorTextMenuTitle": "#FFFFFF",
-          "colorTextMenu": "rgba(255, 255, 255, 0.65)",
-          "colorTextMenuSecondary": "rgba(255, 255, 255, 0.65)",
-          "colorTextSubMenuSelected": "#FFFFFF",
-          "colorTextMenuSelected": "#FFFFFF",
-          "colorTextMenuItemHover": "#FFFFFF",
-          "colorTextMenuActive": "#FFFFFF",
-          "colorMenuItemDivider": "rgba(255, 255, 255, 0.12)",
-          "colorBgCollapsedButton": "#002140",
-          "colorTextCollapsedButton": "#FFFFFF",
-          "colorTextCollapsedButtonHover": "#FFFFFF",
-          "menuHeight": 44
-        },
-        "header": {
-          "heightLayoutHeader": 64,
-          "colorBgHeader": "#001529",
-          "colorHeaderTitle": "#FFFFFF",
-          "colorTextMenu": "rgba(255, 255, 255, 0.65)",
-          "colorTextMenuSelected": "#FFFFFF",
-          "colorTextMenuActive": "#FFFFFF",
-          "colorTextRightActionsItem": "rgba(255, 255, 255, 0.85)"
-        },
-        "pageContainer": {
-          "paddingInlinePageContainerContent": 28,
-          "paddingBlockPageContainerContent": 24
-        }
-      }
+      "colorPrimary": "#E8BC47",
+      "logo": "/brands/atlas/icon.svg"
     }
   },
   "favicon": "/brands/atlas/icon.ico",
@@ -196,8 +72,8 @@
   },
   "assets": {
     "iconDirectory": "icons/atlas",
-    "manifestThemeColor": "#2F6B9A",
-    "manifestBackgroundColor": "#06162A"
+    "manifestThemeColor": "#061629",
+    "manifestBackgroundColor": "#061629"
   },
   "desktop": {
     "appId": "earth.tiangong.atlas",
@@ -210,11 +86,7 @@
     "siderWidth": 256,
     "fixedHeader": true,
     "fixSiderbar": true,
-    "splitMenus": true,
-    "contentWidth": "Fluid",
-    "menuProps": {
-      "theme": "dark"
-    }
+    "splitMenus": true
   },
   "presentation": {
     "login": "split",
