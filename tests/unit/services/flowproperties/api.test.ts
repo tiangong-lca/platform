@@ -1348,7 +1348,7 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
       });
     });
 
-    it('should return raw result when search runs without an active session', async () => {
+    it('should return unauthorized failure when search runs without an active session', async () => {
       supabase.auth.getSession.mockResolvedValueOnce({ data: { session: null } });
 
       const result = await getFlowpropertyTablePgroongaSearch(
@@ -1361,7 +1361,53 @@ describe('FlowProperties API Service (src/services/flowproperties/api.ts)', () =
       );
 
       expect(supabase.rpc).not.toHaveBeenCalled();
-      expect(result).toEqual({});
+      expect(result).toEqual({ data: [], success: false, error: 'unauthorized' });
+    });
+
+    it('should preserve session retrieval error instead of misclassifying as unauthorized', async () => {
+      supabase.auth.getSession.mockResolvedValueOnce({
+        data: { session: null },
+        error: { message: 'refresh network error' },
+      });
+
+      const result = await getFlowpropertyTablePgroongaSearch(
+        { current: 1, pageSize: 10 },
+        'en',
+        'tg',
+        'mass',
+        {},
+        undefined,
+      );
+
+      expect(supabase.rpc).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        data: [],
+        success: false,
+        error: 'refresh network error',
+      });
+    });
+
+    it('should fall back to auth_session_error when session error message is empty', async () => {
+      supabase.auth.getSession.mockResolvedValueOnce({
+        data: { session: null },
+        error: { message: '' },
+      });
+
+      const result = await getFlowpropertyTablePgroongaSearch(
+        { current: 1, pageSize: 10 },
+        'en',
+        'tg',
+        'mass',
+        {},
+        undefined,
+      );
+
+      expect(supabase.rpc).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        data: [],
+        success: false,
+        error: 'auth_session_error',
+      });
     });
 
     it('should fallback to id-only rows when english search mapping throws', async () => {

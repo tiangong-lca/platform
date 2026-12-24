@@ -1375,8 +1375,69 @@ describe('getFlowTablePgroongaSearch', () => {
     );
 
     expect(mockRpc).not.toHaveBeenCalled();
-    expect(result).toEqual({ data: [], success: false });
+    expect(result).toEqual({ data: [], success: false, error: 'unauthorized' });
   });
+
+  it('preserves session retrieval error instead of misclassifying as unauthorized', async () => {
+    mockAuthGetSession.mockResolvedValueOnce({
+      data: { session: null },
+      error: { message: 'refresh network error' },
+    });
+
+    const result = await getFlowTablePgroongaSearch(
+      { current: 1, pageSize: 10 },
+      'en',
+      'my',
+      'steel',
+      {},
+    );
+
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      data: [],
+      success: false,
+      error: 'refresh network error',
+    });
+  });
+
+  it('falls back to auth_session_error when session error message is empty', async () => {
+    mockAuthGetSession.mockResolvedValueOnce({
+      data: { session: null },
+      error: { message: '' },
+    });
+
+    const result = await getFlowTablePgroongaSearch(
+      { current: 1, pageSize: 10 },
+      'en',
+      'my',
+      'steel',
+      {},
+    );
+
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      data: [],
+      success: false,
+      error: 'auth_session_error',
+    });
+  });
+
+  it.each(['', '   ', 'steel coil', 'CO2 (kg) "test"'])(
+    'forwards query_terms verbatim for flow query %j',
+    async (queryText) => {
+      mockRpc.mockResolvedValue({ data: [], error: null });
+
+      await getFlowTablePgroongaSearch({ current: 1, pageSize: 10 }, 'en', 'tg', queryText, {});
+
+      expect(mockRpc).toHaveBeenCalledWith(
+        'search_flows',
+        expect.objectContaining({
+          query_text: queryText,
+          query_terms: [queryText],
+        }),
+      );
+    },
+  );
 
   it('returns empty success when PGroonga search has no data', async () => {
     mockRpc.mockResolvedValue({ data: [], error: null });
@@ -1447,6 +1508,7 @@ describe('getFlowTablePgroongaSearch', () => {
       state_code_filter: 300,
       team_id_filter: null,
       this_user_id: 'user-id',
+      query_terms: ['steel'],
     });
   });
 
@@ -1813,6 +1875,7 @@ describe('getFlowTablePgroongaSearch', () => {
       state_code_filter: 300,
       team_id_filter: null,
       this_user_id: 'user-id',
+      query_terms: ['steel'],
     });
     expect(result).toEqual({
       data: [
@@ -1850,6 +1913,7 @@ describe('getFlowTablePgroongaSearch', () => {
       state_code_filter: null,
       team_id_filter: null,
       this_user_id: 'user-id',
+      query_terms: ['default-query'],
     });
   });
 

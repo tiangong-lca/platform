@@ -23,7 +23,7 @@ checkPaths:
   - tests/unit/config/protocolBabel.test.ts
   - docs/agents/browser-support-contract.md
 lastReviewedAt: 2026-12-24
-lastReviewedCommit: 693a66e2a271f6f4277e5b1e1e8d56144c3b0c27
+lastReviewedCommit: 18b7a1549c8db640ff66fa9d54ca4620027870f1
 lastReviewedNote: 'Reviewed Critical security update vite 8.3.5 -> 8.3.7 (superseding #1687 on dev) and updated packageManagerContract pin; architecture, validation gates, and testing contracts remain unchanged.'
 related:
   - ../../AGENTS.md

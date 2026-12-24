@@ -3803,7 +3803,7 @@ describe('table/search helpers', () => {
     consoleSpy.mockRestore();
   });
 
-  it('returns the raw pgroonga result when there is no session', async () => {
+  it('returns unauthorized failure for pgroonga search when there is no session', async () => {
     mockAuthGetSession.mockResolvedValueOnce(createMockNoSession());
 
     const result = await lifeCycleModelsApi.getLifeCycleModelTablePgroongaSearch(
@@ -3815,7 +3815,51 @@ describe('table/search helpers', () => {
     );
 
     expect(mockRpc).not.toHaveBeenCalled();
-    expect(result).toEqual({});
+    expect(result).toEqual({ data: [], success: false, error: 'unauthorized' });
+  });
+
+  it('preserves session retrieval error instead of misclassifying as unauthorized', async () => {
+    mockAuthGetSession.mockResolvedValueOnce({
+      data: { session: null },
+      error: { message: 'refresh network error' },
+    });
+
+    const result = await lifeCycleModelsApi.getLifeCycleModelTablePgroongaSearch(
+      { current: 1, pageSize: 10 },
+      'en',
+      'my',
+      'keyword',
+      {},
+    );
+
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      data: [],
+      success: false,
+      error: 'refresh network error',
+    });
+  });
+
+  it('falls back to auth_session_error when session error message is empty', async () => {
+    mockAuthGetSession.mockResolvedValueOnce({
+      data: { session: null },
+      error: { message: '' },
+    });
+
+    const result = await lifeCycleModelsApi.getLifeCycleModelTablePgroongaSearch(
+      { current: 1, pageSize: 10 },
+      'en',
+      'my',
+      'keyword',
+      {},
+    );
+
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      data: [],
+      success: false,
+      error: 'auth_session_error',
+    });
   });
 
   describe('getLifeCycleModelTableUuidMentionSearch', () => {
