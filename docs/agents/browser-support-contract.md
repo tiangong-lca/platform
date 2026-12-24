@@ -22,8 +22,8 @@ checkPaths:
   - pnpm-workspace.yaml
   - tests/unit/config/protocolBabel.test.ts
   - docs/agents/browser-support-contract.md
-lastReviewedAt: 2026-12-22
-lastReviewedCommit: 4f281cf080b4cf371d5e2fb7c5ed912d2669a737
+lastReviewedAt: 2026-12-24
+lastReviewedCommit: 693a66e2a271f6f4277e5b1e1e8d56144c3b0c27
 lastReviewedNote: 'Reviewed Critical security update vite 8.3.5 -> 8.3.7 (superseding #1687 on dev) and updated packageManagerContract pin; architecture, validation gates, and testing contracts remain unchanged.'
 related:
   - ../../AGENTS.md
