@@ -969,7 +969,7 @@ describe('Contacts API Service', () => {
       });
     });
 
-    it('should return the raw result when there is no session for pgroonga search', async () => {
+    it('should return unauthorized failure when there is no session for pgroonga search', async () => {
       mockAuth.mockResolvedValue({
         data: { session: null },
       });
@@ -983,7 +983,51 @@ describe('Contacts API Service', () => {
       );
 
       expect(mockRpc).not.toHaveBeenCalled();
-      expect(result).toEqual({});
+      expect(result).toEqual({ data: [], success: false, error: 'unauthorized' });
+    });
+
+    it('should preserve session retrieval error instead of misclassifying as unauthorized', async () => {
+      mockAuth.mockResolvedValueOnce({
+        data: { session: null },
+        error: { message: 'refresh network error' },
+      });
+
+      const result = await getContactTablePgroongaSearch(
+        { current: 1, pageSize: 10 },
+        'en',
+        'tg',
+        'query',
+        {},
+      );
+
+      expect(mockRpc).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        data: [],
+        success: false,
+        error: 'refresh network error',
+      });
+    });
+
+    it('should fall back to auth_session_error when session error message is empty', async () => {
+      mockAuth.mockResolvedValueOnce({
+        data: { session: null },
+        error: { message: '' },
+      });
+
+      const result = await getContactTablePgroongaSearch(
+        { current: 1, pageSize: 10 },
+        'en',
+        'tg',
+        'query',
+        {},
+      );
+
+      expect(mockRpc).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        data: [],
+        success: false,
+        error: 'auth_session_error',
+      });
     });
 
     it('should log rpc errors and return the raw rpc response', async () => {

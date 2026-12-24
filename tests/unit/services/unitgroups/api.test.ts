@@ -1616,6 +1616,65 @@ describe('getUnitGroupTablePgroongaSearch', () => {
       total: 0,
     });
   });
+
+  it('returns unauthorized failure when PGroonga search runs without a session', async () => {
+    mockAuthGetSession.mockResolvedValueOnce({ data: { session: null } } as any);
+
+    const result = await getUnitGroupTablePgroongaSearch(
+      { current: 1, pageSize: 10 },
+      'en',
+      'my',
+      'keyword',
+      {},
+    );
+
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(result).toEqual({ data: [], success: false, error: 'unauthorized' });
+  });
+
+  it('preserves session retrieval error instead of misclassifying as unauthorized', async () => {
+    mockAuthGetSession.mockResolvedValueOnce({
+      data: { session: null },
+      error: { message: 'refresh network error' },
+    } as any);
+
+    const result = await getUnitGroupTablePgroongaSearch(
+      { current: 1, pageSize: 10 },
+      'en',
+      'my',
+      'keyword',
+      {},
+    );
+
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      data: [],
+      success: false,
+      error: 'refresh network error',
+    });
+  });
+
+  it('falls back to auth_session_error when session error message is empty', async () => {
+    mockAuthGetSession.mockResolvedValueOnce({
+      data: { session: null },
+      error: { message: '' },
+    } as any);
+
+    const result = await getUnitGroupTablePgroongaSearch(
+      { current: 1, pageSize: 10 },
+      'en',
+      'my',
+      'keyword',
+      {},
+    );
+
+    expect(mockRpc).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      data: [],
+      success: false,
+      error: 'auth_session_error',
+    });
+  });
 });
 
 describe('getUnitGroupDetail', () => {
