@@ -7,6 +7,7 @@ import {
   PanelRightOpen,
   Route,
   Star,
+  X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -59,7 +60,7 @@ import {
 export interface ModelViewWorkspaceProps {
   id: string | null;
   version: string | null;
-  presentation?: 'sheet' | 'page';
+  presentation?: 'sheet' | 'page' | 'embedded';
   onClose: () => void;
 }
 
@@ -71,7 +72,9 @@ export function ModelViewWorkspace({
 }: ModelViewWorkspaceProps) {
   const intl = useIntl();
   const lang = getLang(intl.locale);
-  const [loading, setLoading] = useState(false);
+  const targetKey = id && version ? `${id}:${version}` : null;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = Boolean(targetKey) && loadedKey !== targetKey;
   const [unavailable, setUnavailable] = useState(false);
   const [processInstances, setProcessInstances] = useState<ProcessTable[]>([]);
   const [inspectModel, setInspectModel] = useState<{ id: string; version: string } | null>(null);
@@ -94,6 +97,7 @@ export function ModelViewWorkspace({
   const [inspectorOpen, setInspectorOpen] = useState(true);
 
   useEffect(() => {
+    setLoadedKey(null);
     if (!id || !version) {
       setInfoData(null);
       setProcessInstances([]);
@@ -105,7 +109,6 @@ export function ModelViewWorkspace({
       return;
     }
     let active = true;
-    setLoading(true);
     setUnavailable(false);
     setInfoData(null);
     setJsonTg({});
@@ -159,12 +162,12 @@ export function ModelViewWorkspace({
         if (active) setUnavailable(true);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setLoadedKey(targetKey);
       });
     return () => {
       active = false;
     };
-  }, [id, version]);
+  }, [id, version, targetKey]);
 
   const displayNodes = useMemo(
     () =>
@@ -184,10 +187,9 @@ export function ModelViewWorkspace({
   const refNode = nodes.find((n) => n.data.modelData.quantitativeReference === '1') ?? null;
   const selectedNode = nodes.find((n) => n.id === selectedNodeId) ?? null;
   const selectedEdge = edges.find((e) => e.id === selectedEdgeId) ?? null;
-  const titleText = getLangText(
-    infoData?.lifeCycleModelInformation?.dataSetInformation?.name?.baseName,
-    lang,
-  );
+  const titleText = loading
+    ? '-'
+    : getLangText(infoData?.lifeCycleModelInformation?.dataSetInformation?.name?.baseName, lang);
   const resultingProcesses = infoData?.lifeCycleModelInformation?.dataSetInformation
     ?.referenceToResultingProcess as TidasReferenceValue | TidasReferenceValue[] | undefined;
 
@@ -200,10 +202,12 @@ export function ModelViewWorkspace({
     defaultMessage: 'Inspector',
   });
 
-  const headerToolbar = (
+  const headerToolbar = loading ? (
+    <Skeleton aria-hidden='true' className='h-8 w-48' />
+  ) : (
     <div
       data-slot='model-view-actions'
-      className='flex shrink-0 flex-wrap items-center gap-1.5 xl:flex-nowrap'
+      className='flex max-w-full shrink-0 flex-wrap items-center gap-1.5 @max-4xl/model:order-last @max-4xl/model:w-full'
     >
       <Button
         type='button'
@@ -236,6 +240,7 @@ export function ModelViewWorkspace({
         <Package className='size-3.5' />
         <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
       </Button>
+      <span aria-hidden='true' className='bg-border mx-0.5 hidden h-5 w-px lg:inline-block' />
       <ActionTooltip label={inspectorLabel}>
         <Button
           type='button'
@@ -278,7 +283,9 @@ export function ModelViewWorkspace({
   const canvasBody = (
     <div className='flex min-h-0 flex-1'>
       <div className='relative min-w-0 flex-1 p-3'>
-        {unavailable ? (
+        {loading ? (
+          <Skeleton className='h-full min-h-[320px] w-full' />
+        ) : unavailable ? (
           <Alert variant='destructive'>
             <AlertDescription>
               <FormattedMessage
@@ -290,8 +297,6 @@ export function ModelViewWorkspace({
               </span>
             </AlertDescription>
           </Alert>
-        ) : loading ? (
-          <Skeleton className='h-full min-h-[320px] w-full' />
         ) : (
           <FlowCanvas
             nodes={displayNodes}
@@ -366,7 +371,7 @@ export function ModelViewWorkspace({
           />
         )}
       </div>
-      {inspectorOpen && (
+      {!loading && inspectorOpen && (
         <ModelInspectorPanel
           lang={lang}
           nodesCount={nodes.length}
@@ -483,11 +488,11 @@ export function ModelViewWorkspace({
                     </span>
                   )}
                 </h1>
-                <div className='text-muted-foreground flex min-w-0 items-center gap-2 overflow-hidden font-mono text-xs'>
-                  <span className='min-w-0 truncate' title={id}>
+                <div className='text-muted-foreground flex min-w-0 items-center gap-2 overflow-hidden text-xs'>
+                  <span className='min-w-0 truncate font-mono' title={id}>
                     {id}
                   </span>
-                  <Badge variant='outline' className='shrink-0'>
+                  <Badge variant='outline' className='shrink-0 font-normal tabular-nums'>
                     v{version}
                   </Badge>
                 </div>
@@ -495,6 +500,68 @@ export function ModelViewWorkspace({
             </div>
             {headerToolbar}
           </div>
+          {canvasBody}
+        </div>
+        {subDialogs}
+      </>
+    );
+  }
+
+  const embedded = presentation === 'embedded';
+  const Header = embedded ? 'div' : SheetHeader;
+  const Title = embedded ? 'h2' : SheetTitle;
+  const Description = embedded ? 'div' : SheetDescription;
+  const compactHeader = (
+    <Header
+      data-slot='model-view-header'
+      className='@container/model border-border flex shrink-0 flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-4'
+    >
+      <div className='min-w-0 flex-1'>
+        <Title className='flex min-w-0 items-center gap-2 text-lg font-semibold'>
+          <span className='max-w-full shrink-0 truncate'>
+            <FormattedMessage id='pages.flow.model.drawer.title.view' defaultMessage='View Model' />
+          </span>
+          {titleText !== '-' && (
+            <span
+              className='text-muted-foreground min-w-0 truncate text-sm font-normal'
+              title={titleText}
+            >
+              — {titleText}
+            </span>
+          )}
+        </Title>
+        <Description className='text-muted-foreground flex min-w-0 items-center gap-2 overflow-hidden text-xs'>
+          <span className='min-w-0 truncate font-mono'>{id}</span>
+          {version && (
+            <Badge variant='outline' className='shrink-0 font-normal tabular-nums'>
+              v{version}
+            </Badge>
+          )}
+        </Description>
+      </div>
+      {headerToolbar}
+      <Button
+        type='button'
+        variant='ghost'
+        size='icon-sm'
+        className='text-muted-foreground hover:text-foreground shrink-0'
+        aria-label={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+        onClick={onClose}
+      >
+        <X className='size-4' />
+      </Button>
+    </Header>
+  );
+
+  if (embedded) {
+    if (!id || !version) return null;
+    return (
+      <>
+        <div
+          data-slot='model-view-embedded'
+          className='flex min-h-0 flex-1 flex-col overflow-hidden'
+        >
+          {compactHeader}
           {canvasBody}
         </div>
         {subDialogs}
@@ -511,41 +578,10 @@ export function ModelViewWorkspace({
         }}
       >
         <SheetContent
-          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
-          className='flex h-screen w-[96vw] max-w-none flex-col gap-0 p-0 sm:max-w-none'
+          showCloseButton={false}
+          className='flex h-dvh w-[96vw] max-w-none flex-col gap-0 p-0 sm:max-w-none'
         >
-          <SheetHeader
-            data-slot='model-view-header'
-            className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-14 xl:flex-nowrap'
-          >
-            <div className='min-w-[min(100%,18rem)] flex-1 xl:min-w-0'>
-              <SheetTitle className='flex min-w-0 items-center gap-2'>
-                <span className='max-w-full shrink-0 truncate'>
-                  <FormattedMessage
-                    id='pages.flow.model.drawer.title.view'
-                    defaultMessage='View Model'
-                  />
-                </span>
-                {titleText !== '-' && (
-                  <span
-                    className='text-muted-foreground min-w-0 truncate text-sm font-normal'
-                    title={titleText}
-                  >
-                    — {titleText}
-                  </span>
-                )}
-              </SheetTitle>
-              <SheetDescription className='flex min-w-0 items-center gap-2 overflow-hidden font-mono text-xs'>
-                <span className='min-w-0 truncate'>{id}</span>
-                {version && (
-                  <Badge variant='outline' className='shrink-0'>
-                    v{version}
-                  </Badge>
-                )}
-              </SheetDescription>
-            </div>
-            {headerToolbar}
-          </SheetHeader>
+          {compactHeader}
           {canvasBody}
         </SheetContent>
       </Sheet>

@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Trash2, Upload } from 'lucide-react';
-import { useCallback, useEffect, useId, useRef, useState, type SyntheticEvent } from 'react';
+import { Trash2, Upload, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { toast } from 'sonner';
 
@@ -18,7 +18,14 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
 import {
@@ -270,6 +277,31 @@ export function TeamLogoField({
   );
 }
 
+function TeamSheetHeader({ title }: { title: ReactNode }) {
+  const intl = useIntl();
+  return (
+    <SheetHeader className='border-border flex shrink-0 flex-row items-center justify-between gap-3 border-b px-6 py-4 pr-4 text-left'>
+      <div className='min-w-0 flex-1'>
+        <SheetTitle>{title}</SheetTitle>
+        <SheetDescription className='sr-only'>{title}</SheetDescription>
+      </div>
+      <div className='flex shrink-0 items-center gap-2'>
+        <SheetClose asChild>
+          <Button
+            type='button'
+            variant='ghost'
+            size='icon-sm'
+            className='text-muted-foreground hover:text-foreground shrink-0'
+            aria-label={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+          >
+            <X className='size-4' />
+          </Button>
+        </SheetClose>
+      </div>
+    </SheetHeader>
+  );
+}
+
 export function TeamViewSheet({
   teamId,
   open,
@@ -280,21 +312,25 @@ export function TeamViewSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const intl = useIntl();
-  const [loading, setLoading] = useState(false);
+  const requestKey = open && teamId ? teamId : null;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = Boolean(requestKey) && loadedKey !== requestKey;
   const [team, setTeam] = useState<any>(null);
   const [lightLogoUrl, setLightLogoUrl] = useState('');
   const [darkLogoUrl, setDarkLogoUrl] = useState('');
 
   useEffect(() => {
-    if (!open || !teamId) return;
+    if (!requestKey) {
+      setLoadedKey(null);
+      setTeam(null);
+      return;
+    }
     let active = true;
     const load = async () => {
-      setLoading(true);
       try {
-        const result = await getTeamMessageApi(teamId);
+        const result = await getTeamMessageApi(requestKey);
         const record = result.data?.[0] ?? null;
         if (active) {
-          setTeam(record);
           const [lightThumbs, darkThumbs] = await Promise.all([
             record?.json?.lightLogo
               ? getThumbFileUrls([{ '@uri': String(record.json.lightLogo) }])
@@ -304,19 +340,20 @@ export function TeamViewSheet({
               : Promise.resolve([]),
           ]);
           if (active) {
+            setTeam(record);
             setLightLogoUrl(lightThumbs[0]?.status === 'done' ? lightThumbs[0].thumbUrl : '');
             setDarkLogoUrl(darkThumbs[0]?.status === 'done' ? darkThumbs[0].thumbUrl : '');
           }
         }
       } finally {
-        if (active) setLoading(false);
+        if (active) setLoadedKey(requestKey);
       }
     };
     void load();
     return () => {
       active = false;
     };
-  }, [open, teamId]);
+  }, [requestKey]);
 
   const titleItems: MultiLangEntry[] = Array.isArray(team?.json?.title) ? team.json.title : [];
   const descItems: MultiLangEntry[] = Array.isArray(team?.json?.description)
@@ -325,126 +362,132 @@ export function TeamViewSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='w-full overflow-y-auto sm:max-w-2xl'>
-        <SheetHeader>
-          <SheetTitle>
+      <SheetContent
+        side='right'
+        showCloseButton={false}
+        className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-2xl'
+      >
+        <TeamSheetHeader
+          title={
             <FormattedMessage
               id='component.allTeams.drawer.title.view'
               defaultMessage='View Team'
             />
-          </SheetTitle>
-        </SheetHeader>
+          }
+        />
 
-        {loading ? (
-          <div className='mt-4 flex flex-col gap-3'>
-            <Skeleton className='h-20 w-full' />
-            <Skeleton className='h-20 w-full' />
-          </div>
-        ) : (
-          <div className='mt-4 flex flex-col gap-5'>
-            <section className='rounded-lg border p-4'>
-              <h3 className='mb-2 text-base font-semibold'>
-                <FormattedMessage id='pages.team.info.title' defaultMessage='Team Name' />
-              </h3>
-              <dl className='flex flex-col gap-1.5 text-sm'>
-                {titleItems.map((entry, idx) => (
-                  <div key={`${entry['@xml:lang']}-${idx}`} className='flex gap-3'>
-                    <dt className='text-muted-foreground w-28 shrink-0 text-xs font-normal'>
-                      {getLanguageDisplayName(entry['@xml:lang'], intl.locale)}
-                    </dt>
-                    <dd className='min-w-0 leading-relaxed wrap-anywhere'>
-                      {entry['#text'] || '-'}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
+        <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4'>
+          {loading ? (
+            <div className='flex flex-col gap-3'>
+              <Skeleton className='h-20 w-full' />
+              <Skeleton className='h-20 w-full' />
+            </div>
+          ) : (
+            <div className='flex flex-col gap-5'>
+              <section className='rounded-lg border p-4'>
+                <h3 className='mb-2 text-base font-semibold'>
+                  <FormattedMessage id='pages.team.info.title' defaultMessage='Team Name' />
+                </h3>
+                <dl className='flex flex-col gap-1.5 text-sm'>
+                  {titleItems.map((entry, idx) => (
+                    <div key={`${entry['@xml:lang']}-${idx}`} className='flex gap-3'>
+                      <dt className='text-muted-foreground w-28 shrink-0 text-xs font-normal'>
+                        {getLanguageDisplayName(entry['@xml:lang'], intl.locale)}
+                      </dt>
+                      <dd className='min-w-0 leading-relaxed wrap-anywhere'>
+                        {entry['#text'] || '-'}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
 
-            <section className='rounded-lg border p-4'>
-              <h3 className='mb-2 text-base font-semibold'>
-                <FormattedMessage
-                  id='pages.team.info.description'
-                  defaultMessage='Team Description'
-                />
-              </h3>
-              <dl className='flex flex-col gap-1.5 text-sm'>
-                {descItems.map((entry, idx) => (
-                  <div key={`${entry['@xml:lang']}-${idx}`} className='flex gap-3'>
-                    <dt className='text-muted-foreground w-28 shrink-0 text-xs font-normal'>
-                      {getLanguageDisplayName(entry['@xml:lang'], intl.locale)}
-                    </dt>
-                    <dd className='min-w-0 leading-relaxed wrap-anywhere'>
-                      {entry['#text'] || '-'}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-
-            <section className='rounded-lg border p-4'>
-              <h3 className='mb-2 text-base font-semibold'>
-                <FormattedMessage
-                  id='pages.team.info.public'
-                  defaultMessage='Public team information'
-                />
-              </h3>
-              <Badge variant={team?.is_public ? 'default' : 'secondary'}>
-                {team?.is_public === true ? (
+              <section className='rounded-lg border p-4'>
+                <h3 className='mb-2 text-base font-semibold'>
                   <FormattedMessage
-                    id='component.allTeams.drawer.public'
-                    defaultMessage='Public Display'
+                    id='pages.team.info.description'
+                    defaultMessage='Team Description'
                   />
-                ) : (
-                  <FormattedMessage
-                    id='component.allTeams.drawer.notPublic'
-                    defaultMessage='Not Public Display'
-                  />
-                )}
-              </Badge>
-            </section>
+                </h3>
+                <dl className='flex flex-col gap-1.5 text-sm'>
+                  {descItems.map((entry, idx) => (
+                    <div key={`${entry['@xml:lang']}-${idx}`} className='flex gap-3'>
+                      <dt className='text-muted-foreground w-28 shrink-0 text-xs font-normal'>
+                        {getLanguageDisplayName(entry['@xml:lang'], intl.locale)}
+                      </dt>
+                      <dd className='min-w-0 leading-relaxed wrap-anywhere'>
+                        {entry['#text'] || '-'}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
 
-            <section className='grid gap-4 rounded-lg border p-4 sm:grid-cols-2'>
-              <div>
-                <div className='field-label mb-2'>
-                  <FormattedMessage id='pages.team.info.lightLogo' defaultMessage='Light Logo' />
-                </div>
-                {lightLogoUrl ? (
-                  <img
-                    src={lightLogoUrl}
-                    alt={intl.formatMessage({
-                      id: 'pages.team.info.lightLogo',
-                      defaultMessage: 'Light Logo',
-                    })}
-                    width={160}
-                    height={80}
-                    className='h-20 max-w-full rounded border bg-white object-contain p-2'
+              <section className='rounded-lg border p-4'>
+                <h3 className='mb-2 text-base font-semibold'>
+                  <FormattedMessage
+                    id='pages.team.info.public'
+                    defaultMessage='Public team information'
                   />
-                ) : (
-                  <span className='text-muted-foreground text-sm'>-</span>
-                )}
-              </div>
-              <div>
-                <div className='field-label mb-2'>
-                  <FormattedMessage id='pages.team.info.darkLogo' defaultMessage='Dark Logo' />
+                </h3>
+                <Badge variant={team?.is_public ? 'default' : 'secondary'}>
+                  {team?.is_public === true ? (
+                    <FormattedMessage
+                      id='component.allTeams.drawer.public'
+                      defaultMessage='Public Display'
+                    />
+                  ) : (
+                    <FormattedMessage
+                      id='component.allTeams.drawer.notPublic'
+                      defaultMessage='Not Public Display'
+                    />
+                  )}
+                </Badge>
+              </section>
+
+              <section className='grid gap-4 rounded-lg border p-4 sm:grid-cols-2'>
+                <div>
+                  <div className='field-label mb-2'>
+                    <FormattedMessage id='pages.team.info.lightLogo' defaultMessage='Light Logo' />
+                  </div>
+                  {lightLogoUrl ? (
+                    <img
+                      src={lightLogoUrl}
+                      alt={intl.formatMessage({
+                        id: 'pages.team.info.lightLogo',
+                        defaultMessage: 'Light Logo',
+                      })}
+                      width={160}
+                      height={80}
+                      className='h-20 max-w-full rounded border bg-white object-contain p-2'
+                    />
+                  ) : (
+                    <span className='text-muted-foreground text-sm'>-</span>
+                  )}
                 </div>
-                {darkLogoUrl ? (
-                  <img
-                    src={darkLogoUrl}
-                    alt={intl.formatMessage({
-                      id: 'pages.team.info.darkLogo',
-                      defaultMessage: 'Dark Logo',
-                    })}
-                    width={160}
-                    height={80}
-                    className='h-20 max-w-full rounded border bg-[#061629] object-contain p-2'
-                  />
-                ) : (
-                  <span className='text-muted-foreground text-sm'>-</span>
-                )}
-              </div>
-            </section>
-          </div>
-        )}
+                <div>
+                  <div className='field-label mb-2'>
+                    <FormattedMessage id='pages.team.info.darkLogo' defaultMessage='Dark Logo' />
+                  </div>
+                  {darkLogoUrl ? (
+                    <img
+                      src={darkLogoUrl}
+                      alt={intl.formatMessage({
+                        id: 'pages.team.info.darkLogo',
+                        defaultMessage: 'Dark Logo',
+                      })}
+                      width={160}
+                      height={80}
+                      className='h-20 max-w-full rounded border bg-[#061629] object-contain p-2'
+                    />
+                  ) : (
+                    <span className='text-muted-foreground text-sm'>-</span>
+                  )}
+                </div>
+              </section>
+            </div>
+          )}
+        </div>
       </SheetContent>
     </Sheet>
   );
@@ -462,7 +505,9 @@ export function TeamEditSheet({
   onSaved: () => void;
 }) {
   const intl = useIntl();
-  const [loading, setLoading] = useState(false);
+  const requestKey = open && teamId ? teamId : null;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = Boolean(requestKey) && loadedKey !== requestKey;
   const [saving, setSaving] = useState(false);
   const [isPublic, setIsPublic] = useState<boolean | undefined>(undefined);
   const [title, setTitle] = useState<MultiLangEntry[]>(emptyRequiredTeamText);
@@ -473,31 +518,35 @@ export function TeamEditSheet({
   const [initialDarkPath, setInitialDarkPath] = useState('');
 
   useEffect(() => {
-    if (!open || !teamId) return;
+    if (!requestKey) {
+      setLoadedKey(null);
+      return;
+    }
     let active = true;
     const load = async () => {
-      setLoading(true);
       try {
-        const result = await getTeamMessageApi(teamId);
-        const record = result.data?.[0];
-        if (active && record) {
-          setIsPublic(record.is_public);
-          setTitle(Array.isArray(record.json?.title) ? record.json.title : emptyRequiredTeamText());
-          setDescription(
-            Array.isArray(record.json?.description)
-              ? record.json.description
-              : emptyRequiredTeamText(),
-          );
+        const result = await getTeamMessageApi(requestKey);
+        const record = result.data?.[0] ?? {};
+        if (active) {
           const storedLight =
             typeof record.json?.lightLogo === 'string' ? record.json.lightLogo : '';
           const storedDark = typeof record.json?.darkLogo === 'string' ? record.json.darkLogo : '';
-          setInitialLightPath(storedLight);
-          setInitialDarkPath(storedDark);
           const [lightThumbs, darkThumbs] = await Promise.all([
             storedLight ? getThumbFileUrls([{ '@uri': storedLight }]) : Promise.resolve([]),
             storedDark ? getThumbFileUrls([{ '@uri': storedDark }]) : Promise.resolve([]),
           ]);
           if (active) {
+            setIsPublic(record.is_public);
+            setTitle(
+              Array.isArray(record.json?.title) ? record.json.title : emptyRequiredTeamText(),
+            );
+            setDescription(
+              Array.isArray(record.json?.description)
+                ? record.json.description
+                : emptyRequiredTeamText(),
+            );
+            setInitialLightPath(storedLight);
+            setInitialDarkPath(storedDark);
             setLightLogo({
               storedPath: storedLight,
               file: null,
@@ -511,14 +560,14 @@ export function TeamEditSheet({
           }
         }
       } finally {
-        if (active) setLoading(false);
+        if (active) setLoadedKey(requestKey);
       }
     };
     void load();
     return () => {
       active = false;
     };
-  }, [open, teamId]);
+  }, [requestKey]);
 
   const handleSave = async () => {
     if (teamId) {
@@ -597,67 +646,73 @@ export function TeamEditSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='w-full overflow-y-auto sm:max-w-2xl'>
-        <SheetHeader>
-          <SheetTitle>
+      <SheetContent
+        side='right'
+        showCloseButton={false}
+        className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-2xl'
+      >
+        <TeamSheetHeader
+          title={
             <FormattedMessage
               id='component.allTeams.drawer.title.edit'
               defaultMessage='Edit Team'
             />
-          </SheetTitle>
-        </SheetHeader>
+          }
+        />
 
-        {loading ? (
-          <div className='mt-4 flex flex-col gap-3'>
-            <Skeleton className='h-24 w-full' />
-            <Skeleton className='h-24 w-full' />
-          </div>
-        ) : (
-          <div className='mt-4 flex flex-col gap-5'>
-            <MultiLangField
-              label={intl.formatMessage({
-                id: 'component.allTeams.form.title',
-                defaultMessage: 'Team Name',
-              })}
-              value={title}
-              onChange={setTitle}
-              required
-              idPrefix='team-edit-title'
-            />
-            <MultiLangField
-              label={intl.formatMessage({
-                id: 'component.allTeams.form.description',
-                defaultMessage: 'Team Description',
-              })}
-              value={description}
-              onChange={setDescription}
-              multiline
-              required
-              idPrefix='team-edit-desc'
-            />
-            <div className='grid gap-4 sm:grid-cols-2'>
-              <TeamLogoField
-                label={intl.formatMessage({
-                  id: 'component.allTeams.form.lightLogo',
-                  defaultMessage: 'Light Logo',
-                })}
-                value={lightLogo}
-                onChange={setLightLogo}
-              />
-              <TeamLogoField
-                label={intl.formatMessage({
-                  id: 'component.allTeams.form.darkLogo',
-                  defaultMessage: 'Dark Logo',
-                })}
-                value={darkLogo}
-                onChange={setDarkLogo}
-                darkSurface
-              />
+        <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4'>
+          {loading ? (
+            <div className='flex flex-col gap-3'>
+              <Skeleton className='h-24 w-full' />
+              <Skeleton className='h-24 w-full' />
             </div>
-          </div>
-        )}
+          ) : (
+            <div className='flex flex-col gap-5'>
+              <MultiLangField
+                label={intl.formatMessage({
+                  id: 'component.allTeams.form.title',
+                  defaultMessage: 'Team Name',
+                })}
+                value={title}
+                onChange={setTitle}
+                required
+                idPrefix='team-edit-title'
+              />
+              <MultiLangField
+                label={intl.formatMessage({
+                  id: 'component.allTeams.form.description',
+                  defaultMessage: 'Team Description',
+                })}
+                value={description}
+                onChange={setDescription}
+                multiline
+                required
+                idPrefix='team-edit-desc'
+              />
+              <div className='grid gap-4 sm:grid-cols-2'>
+                <TeamLogoField
+                  label={intl.formatMessage({
+                    id: 'component.allTeams.form.lightLogo',
+                    defaultMessage: 'Light Logo',
+                  })}
+                  value={lightLogo}
+                  onChange={setLightLogo}
+                />
+                <TeamLogoField
+                  label={intl.formatMessage({
+                    id: 'component.allTeams.form.darkLogo',
+                    defaultMessage: 'Dark Logo',
+                  })}
+                  value={darkLogo}
+                  onChange={setDarkLogo}
+                  darkSurface
+                />
+              </div>
+            </div>
+          )}
+        </div>
 
-        <div className='mt-6 flex justify-end gap-2'>
+        <div className='border-border bg-background flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-6 py-3'>
           <Button variant='outline' onClick={() => onOpenChange(false)}>
             <FormattedMessage id='pages.button.cancel' defaultMessage='Cancel' />
           </Button>
@@ -685,27 +740,36 @@ export function SelectTeamsSheet({
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [loading, setLoading] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
+  const requestKey = open ? `${page}:${pageSize}:${reloadTick}` : null;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = open && loadedKey !== requestKey;
   const [saving, setSaving] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
 
-  const loadTeams = useCallback(async (nextPage: number, nextPageSize: number) => {
-    setLoading(true);
-    try {
-      const result = await getUnrankedTeams({ current: nextPage, pageSize: nextPageSize });
-      setRows(result.data as TeamTable[]);
-      setTotal(result.total);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  useEffect(() => {
+    setSelectedKeys([]);
+  }, [open, page, pageSize]);
 
   useEffect(() => {
-    if (open) {
-      setSelectedKeys([]);
-      void loadTeams(page, pageSize);
+    if (!requestKey) {
+      setLoadedKey(null);
+      return;
     }
-  }, [loadTeams, open, page, pageSize]);
+    let active = true;
+    const loadTeams = async () => {
+      const result = await getUnrankedTeams({ current: page, pageSize });
+      if (active) {
+        setRows(result.data as TeamTable[]);
+        setTotal(result.total);
+        setLoadedKey(requestKey);
+      }
+    };
+    void loadTeams();
+    return () => {
+      active = false;
+    };
+  }, [requestKey, page, pageSize]);
 
   const handleConfirm = async () => {
     if (selectedKeys.length === 0) {
@@ -779,14 +843,18 @@ export function SelectTeamsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='w-full overflow-y-auto sm:max-w-3xl'>
-        <SheetHeader>
-          <SheetTitle>
+      <SheetContent
+        side='right'
+        showCloseButton={false}
+        className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-3xl'
+      >
+        <TeamSheetHeader
+          title={
             <FormattedMessage id='component.allTeams.select.title' defaultMessage='Select Team' />
-          </SheetTitle>
-        </SheetHeader>
+          }
+        />
 
-        <div className='mt-4'>
+        <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4'>
           <DataTable
             columns={columns}
             data={rows}
@@ -802,15 +870,15 @@ export function SelectTeamsSheet({
               setPage(nextPage);
               setPageSize(nextSize);
             }}
-            onRefresh={() => void loadTeams(page, pageSize)}
+            onRefresh={() => setReloadTick((tick) => tick + 1)}
           />
         </div>
 
-        <div className='mt-6 flex justify-end gap-2'>
+        <div className='border-border bg-background flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-6 py-3'>
           <Button variant='outline' onClick={() => onOpenChange(false)}>
             <FormattedMessage id='component.allTeams.select.calcel' defaultMessage='Cancel' />
           </Button>
-          <Button disabled={saving} onClick={() => void handleConfirm()}>
+          <Button disabled={loading || saving} onClick={() => void handleConfirm()}>
             <FormattedMessage
               id='component.allTeams.select.confirm'
               defaultMessage='Add selected teams'

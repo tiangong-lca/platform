@@ -105,15 +105,85 @@ export function adjustCatalogColumns<T>(
       visible.splice(idx, 1);
     }
   }
-  return visible;
+  if (!Number.isFinite(availableRem)) {
+    return visible;
+  }
+  const bases = visible.map((column) => {
+    const meta = column.meta as DataTableColumnMeta | undefined;
+    return (
+      meta?.widthRem ??
+      Math.max(
+        meta?.minWidthRem ?? DATA_LIST_COLUMN_WIDTHS.business,
+        DATA_LIST_COLUMN_WIDTHS.namePreferred,
+      )
+    );
+  });
+  const allocated = [...bases];
+  let remaining = availableRem - bases.reduce((total, width) => total + width, 0);
+  if (remaining <= 0) {
+    return visible;
+  }
+  let active = visible.flatMap((column, index) => {
+    const id = getDataListColumnId(column);
+    const meta = column.meta as DataTableColumnMeta | undefined;
+    const weight = meta?.growWeight ?? 0;
+    const maxRem = meta?.maxWidthRem ?? Infinity;
+    return !preferred.has(id) && weight > 0 && maxRem > bases[index]
+      ? [{ index, weight, maxRem }]
+      : [];
+  });
+  while (remaining > 0.01 && active.length > 0) {
+    const budget = remaining;
+    const totalWeight = active.reduce((sum, item) => sum + item.weight, 0);
+    const clamped = active.filter(
+      (item) => (budget * item.weight) / totalWeight >= item.maxRem - allocated[item.index],
+    );
+    if (clamped.length > 0) {
+      for (const item of clamped) {
+        remaining -= item.maxRem - allocated[item.index];
+        allocated[item.index] = item.maxRem;
+      }
+      const clampedSet = new Set(clamped.map((item) => item.index));
+      active = active.filter((item) => !clampedSet.has(item.index));
+    } else {
+      for (const item of active) {
+        allocated[item.index] += (budget * item.weight) / totalWeight;
+      }
+      remaining = 0;
+    }
+  }
+  return visible.map((column, index) => {
+    const meta = column.meta as DataTableColumnMeta | undefined;
+    if (meta?.widthRem === undefined || allocated[index] <= bases[index]) {
+      return column;
+    }
+    return {
+      ...column,
+      meta: {
+        ...meta,
+        widthRem: Number(allocated[index].toFixed(2)),
+      } satisfies DataTableColumnMeta,
+    };
+  });
 }
 
-export function CatalogDisplayOptions({ prefs, update }: ReturnType<typeof useCatalogPreferences>) {
+export function CatalogDisplayOptions<T = unknown>({
+  prefs,
+  update,
+  columns,
+}: ReturnType<typeof useCatalogPreferences> & {
+  columns?: readonly ColumnDef<T, unknown>[];
+}) {
   const intl = useIntl();
   const title = intl.formatMessage({
     id: 'pages.table.displayOptions',
     defaultMessage: 'Table settings',
   });
+  const availableOptions = columns
+    ? options.filter(({ aliases }) =>
+        columns.some((column) => aliases.includes(getDataListColumnId(column))),
+      )
+    : options;
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -145,7 +215,7 @@ export function CatalogDisplayOptions({ prefs, update }: ReturnType<typeof useCa
               defaultMessage='Choose columns and widths. On smaller screens, names, versions and resized columns take priority.'
             />
           </p>
-          {options.map(({ field, widthRem, header }) => {
+          {availableOptions.map(({ field, widthRem, header }) => {
             const visible = !prefs.hidden.includes(field);
             return (
               <div key={field} className='grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3'>

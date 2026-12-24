@@ -47,18 +47,8 @@ export function FlowsPage() {
         accessorKey: 'name',
       },
       {
-        accessorKey: 'locationOfSupply',
-        cell: ({ row }) => (
-          <TruncatedCell
-            text={formatMetadataValue(row.original.locationOfSupply)}
-            fallback='—'
-            as='span'
-            className='text-foreground/85 text-sm'
-          />
-        ),
-      },
-      {
         accessorKey: 'flowType',
+        meta: { widthRem: 8.5, maxWidthRem: 14, growWeight: 1.2 },
         cell: ({ row }) => (
           <TruncatedCell
             text={formatLocalizedOption(FLOW_TYPE_OPTIONS, row.original.flowType, intl)}
@@ -76,7 +66,7 @@ export function FlowsPage() {
       },
       {
         accessorKey: 'CASNumber',
-        meta: { widthRem: 8.5 },
+        meta: { widthRem: 7.5, maxWidthRem: 12, growWeight: 0.8 },
         header: () => <FormattedMessage id='pages.flow.CASNumber' defaultMessage='CAS Number' />,
         cell: ({ row }) => (
           <TruncatedCell

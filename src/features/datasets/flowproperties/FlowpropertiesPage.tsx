@@ -40,7 +40,7 @@ export function FlowpropertiesPage() {
       },
       {
         accessorKey: 'refUnitGroup',
-        meta: { widthRem: 14.5 },
+        meta: { widthRem: 11, maxWidthRem: 24, growWeight: 2.2 },
         header: () => (
           <FormattedMessage
             id='pages.flowproperty.referenceToReferenceUnitGroup'

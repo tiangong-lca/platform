@@ -1252,13 +1252,6 @@
     {
       "api": "FormattedMessage",
       "count": 1,
-      "file": "src/features/datasets/shared/DatasetListWorkbench.tsx",
-      "expression": "scopeMeta.id",
-      "family": "appNavigation"
-    },
-    {
-      "api": "FormattedMessage",
-      "count": 1,
       "file": "src/features/datasets/shared/DatasetPickerDialog.tsx",
       "expression": "tab.id",
       "family": "appNavigation"

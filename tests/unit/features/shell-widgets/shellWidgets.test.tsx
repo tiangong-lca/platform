@@ -113,6 +113,21 @@ import {
 import { NotificationDrawer } from '@/features/shell-widgets/NotificationDrawer';
 import { UnitConvertDialog } from '@/features/shell-widgets/UnitConvertDialog';
 
+function expectWidgetSheet(title: string) {
+  const sheet = screen.getByRole('dialog', { name: title });
+  const header = sheet.querySelector<HTMLElement>('[data-slot="sheet-header"]')!;
+  expect(sheet).toHaveClass('max-w-full', 'gap-0', 'p-0', 'sm:max-w-xl');
+  expect(sheet).toHaveAccessibleDescription(title);
+  expect(header).toHaveClass('shrink-0', 'flex-row', 'border-b');
+  expect(header.querySelector('[data-slot="sheet-description"]')).toHaveClass('sr-only');
+  expect(header.nextElementSibling).toHaveClass('min-h-0', 'flex-1', 'overflow-y-auto');
+  const close = within(sheet).getByRole('button', { name: 'Close' });
+  expect(header).toContainElement(close);
+  expect(close).toHaveAttribute('data-variant', 'ghost');
+  expect(close.previousElementSibling).toHaveClass('h-5', 'w-px', 'bg-border');
+  return close.parentElement!;
+}
+
 describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitConvertDialog)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -445,6 +460,12 @@ describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitC
     await user.click(screen.getByLabelText('Task Center'));
     expect(await screen.findByText('Closure check 1')).toBeInTheDocument();
 
+    const actions = expectWidgetSheet('Task Center');
+    expect(actions).toContainElement(screen.getByRole('button', { name: 'Refresh' }));
+    expect(actions).toContainElement(screen.getByRole('button', { name: 'Clear finished' }));
+    await user.click(within(actions).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
     // Also test external open request listener
     act(() => {
       mocks.openListeners.forEach((cb) => cb());
@@ -561,6 +582,9 @@ describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitC
 
     expect(await screen.findByTestId('notification-unread-badge')).toHaveTextContent('4');
     await user.click(screen.getByLabelText('Notification Center'));
+
+    const actions = expectWidgetSheet('Notification Center');
+    expect(actions).toContainElement(screen.getByLabelText('Time range'));
 
     // Team tab: accept & reject (plus fallback title formats on reload)
     expect(await screen.findByText('Green Team')).toBeInTheDocument();

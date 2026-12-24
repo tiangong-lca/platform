@@ -331,7 +331,7 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     expect(screen.getByText('Processes')).toBeInTheDocument();
     expect(screen.getByText('Open 01.00.000')).toBeInTheDocument();
 
-    // Without defaultDataType fallback
+    // Without defaultDataType fallback and with optional columns hidden
     const loadNoDefault = vi
       .fn()
       .mockResolvedValueOnce({ data: [{ id: 'd3', version: '02.00.000', name: 'Iron' }] });
@@ -341,6 +341,29 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
       </AppIntlProvider>,
     );
     expect(await screen.findByText('02.00.000')).toBeInTheDocument();
+
+    const loadHiddenOptional = vi
+      .fn()
+      .mockResolvedValueOnce({ data: [{ id: 'd4', version: '03.00.000', name: 'Model A' }] });
+    view.rerender(
+      <AppIntlProvider initialLocale='en-US'>
+        <AllVersionsSheet
+          open
+          onOpenChange={vi.fn()}
+          datasetId='d4'
+          showLocation={false}
+          showReferenceYear={false}
+          showDataType={false}
+          loadVersions={loadHiddenOptional}
+        />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('03.00.000')).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Location' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Reference year' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('columnheader', { name: 'Type of data set' }),
+    ).not.toBeInTheDocument();
 
     // Empty versions without title or renderActions
     const loadEmpty = vi.fn().mockResolvedValueOnce({ data: [] });
@@ -409,6 +432,54 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     expect(screen.getByText('d to 01.00.137')).toBeInTheDocument();
     expect(load).toHaveBeenLastCalledWith('d', 3, 50);
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  });
+
+  it('keeps pagination outside the scrolling versions table and starts each dataset on page one', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const load = vi.fn(async (id: string, page: number) => ({
+      data: [{ id, version: page === 1 ? (id === 'a' ? '01.00.099' : '02.00.099') : '01.00.001' }],
+      total: 100,
+    }));
+    const sheet = (datasetId: string, open = true) => (
+      <AppIntlProvider initialLocale='en-US'>
+        <AllVersionsSheet
+          open={open}
+          datasetId={datasetId}
+          onOpenChange={onOpenChange}
+          loadVersions={load}
+          renderActions={(_, next) => <span>{next}</span>}
+        />
+      </AppIntlProvider>
+    );
+    const { rerender } = render(sheet('a'));
+    await screen.findByText('01.00.100');
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveClass('flex-col', 'gap-0', 'p-0', 'sm:max-w-5xl');
+    const [header, body, footer] = Array.from(dialog.children);
+    expect(header).toHaveClass('shrink-0', 'border-b');
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Close' }));
+    expect(body).toHaveClass('flex-1', 'min-h-0', 'overflow-hidden');
+    expect(body.firstElementChild).toHaveClass('border', 'flex-1', 'overflow-hidden');
+    expect(body).toContainElement(screen.getByRole('table'));
+    expect(footer).toHaveClass('shrink-0', 'border-t', 'py-3');
+    expect(footer).toContainElement(screen.getByRole('button', { name: 'Next page' }));
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    await screen.findByText('01.00.001');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    rerender(sheet('a', false));
+    rerender(sheet('a'));
+    await screen.findByText('01.00.100');
+    expect(load).toHaveBeenLastCalledWith('a', 1, 50);
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    await screen.findByText('01.00.001');
+    rerender(sheet('b'));
+    await screen.findByText('02.00.100');
+    expect(load).toHaveBeenLastCalledWith('b', 1, 50);
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    await screen.findByText('01.00.001');
+    expect(screen.getByText('02.00.100')).toBeInTheDocument();
   });
 
   it('supports TaxonomyCascader multi-level drill-down, search, pending apply, clear, and tooltip', async () => {
@@ -690,7 +761,7 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
       modifiedAt?: string;
     };
 
-    // Default synthesis (no base columns supplied, classification stripped, custom business + date + actions)
+    // Default synthesis (no base columns supplied, optional base columns omitted, classification stripped, custom business + date + actions)
     const synthesized = normalizeDataListColumns<MixedRow>(
       [
         { accessorKey: 'classification', header: 'Classification' },
@@ -704,9 +775,6 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     expect(synthesized.map((col) => getDataListColumnId(col))).toEqual([
       'index',
       'name',
-      'location',
-      'referenceYear',
-      'dataType',
       'version',
       'cas',
       'customWide',
@@ -717,20 +785,46 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
       DATA_LIST_COLUMN_WIDTHS.index,
     );
     expect((synthesized[1].meta as { widthRem?: number }).widthRem).toBeUndefined();
-    expect((synthesized[6].meta as { widthRem?: number }).widthRem).toBe(
+    expect((synthesized[3].meta as { widthRem?: number }).widthRem).toBe(
       DATA_LIST_COLUMN_WIDTHS.business,
     );
-    expect((synthesized[7].meta as { widthRem?: number }).widthRem).toBe(12.5);
-    expect((synthesized[8].meta as { widthRem?: number }).widthRem).toBe(
+    expect((synthesized[4].meta as { widthRem?: number }).widthRem).toBe(12.5);
+    expect((synthesized[5].meta as { widthRem?: number }).widthRem).toBe(
       DATA_LIST_COLUMN_WIDTHS.dateTime,
     );
-    expect((synthesized[9].meta as { widthRem?: number }).widthRem).toBe(
+    expect((synthesized[6].meta as { widthRem?: number }).widthRem).toBe(
       DATA_LIST_COLUMN_WIDTHS.actions,
     );
 
+    const declaredOptional = normalizeDataListColumns<MixedRow>(
+      [
+        { accessorKey: 'classification', header: 'Classification' },
+        { accessorKey: 'location' },
+        { accessorKey: 'referenceYear' },
+        { accessorKey: 'typeOfDataSet' },
+        { accessorKey: 'cas', header: 'CAS' },
+        { id: 'customWide', meta: { widthRem: 12.5 }, header: 'Wide', cell: () => 'W' },
+        { accessorKey: 'modifiedAt', header: 'Updated at' },
+        { id: 'option', header: 'Actions', cell: () => 'Act' },
+      ],
+      { page: 2, pageSize: 20, defaultDataType: 'Models' },
+    );
+    expect(declaredOptional.map((col) => getDataListColumnId(col))).toEqual([
+      'index',
+      'name',
+      'location',
+      'referenceYear',
+      'typeOfDataSet',
+      'version',
+      'cas',
+      'customWide',
+      'modifiedAt',
+      'option',
+    ]);
+
     const fixedView = wrap(
       <DataTable
-        columns={synthesized}
+        columns={declaredOptional}
         tableLayout='fixed'
         selectable='multiple'
         sortableColumns={['name']}
@@ -768,9 +862,26 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     expect(screen.getByText('Models')).toBeInTheDocument();
     expect(fixedView.container.querySelector('table')?.className).toContain('table-fixed');
     expect(fixedView.container.querySelectorAll('colgroup col').length).toBe(
-      synthesized.length + 1,
+      declaredOptional.length + 1,
     );
     fixedView.unmount();
+
+    // Declared empty dataType with no defaultDataType renders fallback dash
+    const noDefaultType = normalizeDataListColumns<MixedRow>([{ accessorKey: 'typeOfDataSet' }]);
+    const noDefaultView = wrap(
+      <DataTable
+        columns={noDefaultType}
+        tableLayout='fixed'
+        data={[{ id: '1', name: 'Row A', version: '01.01.000' }]}
+        total={1}
+        page={1}
+        pageSize={20}
+        onPageChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Row A')).toBeInTheDocument();
+    expect(screen.getByText('—')).toBeInTheDocument();
+    noDefaultView.unmount();
 
     // Explicit base columns + default options (no defaultDataType)
     const explicit = normalizeDataListColumns<MixedRow>([
@@ -797,5 +908,50 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     expect(screen.getByText('#1')).toBeInTheDocument();
     expect(screen.getByText('Row A')).toBeInTheDocument();
     explicitView.unmount();
+
+    // toolbarActions renders both alone and alongside onRefresh with divider
+    const aloneView = wrap(
+      <DataTable
+        columns={[{ accessorKey: 'name', header: 'Name' }]}
+        data={[{ id: '1', name: 'Alone' }]}
+        total={1}
+        page={1}
+        pageSize={20}
+        onPageChange={vi.fn()}
+        toolbarActions={<button type='button'>Create</button>}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Create' })).toBeInTheDocument();
+    aloneView.unmount();
+
+    const groupedView = wrap(
+      <DataTable
+        columns={[{ accessorKey: 'name', header: 'Name' }]}
+        data={[{ id: '1', name: 'Grouped' }]}
+        total={1}
+        page={1}
+        pageSize={20}
+        onPageChange={vi.fn()}
+        onRefresh={vi.fn()}
+        toolbarActions={<button type='button'>Create</button>}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create' })).toBeInTheDocument();
+    groupedView.unmount();
+
+    const leadingView = wrap(
+      <DataTable
+        columns={[{ accessorKey: 'name', header: 'Name' }]}
+        data={[{ id: '1', name: 'Lead' }]}
+        total={1}
+        page={1}
+        pageSize={20}
+        onPageChange={vi.fn()}
+        toolbarLeading={<span>Leading</span>}
+      />,
+    );
+    expect(screen.getByText('Leading').closest('[data-slot="data-table-toolbar"]')).not.toBeNull();
+    leadingView.unmount();
   });
 });

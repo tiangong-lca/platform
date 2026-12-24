@@ -275,6 +275,7 @@ describe('model node child workspaces', () => {
     mocks.resolve.mockImplementationOnce(() => new Promise(() => {}));
     const close = vi.fn();
     wrap({ onClose: close });
+    expect(screen.getByRole('dialog')).toHaveClass('w-full', 'max-w-full', 'sm:max-w-3xl');
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(close).toHaveBeenCalledOnce();
   });

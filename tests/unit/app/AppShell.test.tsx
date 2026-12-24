@@ -215,7 +215,8 @@ describe('AppShell, Router, and System pages', () => {
 
     renderAt('/tgdata/processes');
 
-    expect(await screen.findByRole('heading', { name: 'Processes' })).toBeInTheDocument();
+    expect(await screen.findByTestId('dataset-page-processes')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Processes' })).not.toBeInTheDocument();
     // Collapse supporting data group and sidebar
     const supportingToggle = screen.getByRole('button', { name: /Supporting Data/i });
     await user.click(supportingToggle);
@@ -223,8 +224,10 @@ describe('AppShell, Router, and System pages', () => {
 
     const collapseBtn = screen.getByRole('button', { name: /Collapse sidebar/i });
     await user.click(collapseBtn);
+    expect(screen.getByRole('heading', { name: 'Processes' })).toBeInTheDocument();
     const expandBtn = screen.getByRole('button', { name: /Expand sidebar/i });
     await user.click(expandBtn);
+    expect(screen.queryByRole('heading', { name: 'Processes' })).not.toBeInTheDocument();
 
     // Also open the mobile navigation sheet and navigate via scope + data manager + sidebar links
     const mobileMenuBtn = screen.getByRole('button', { name: /Open navigation menu/i });

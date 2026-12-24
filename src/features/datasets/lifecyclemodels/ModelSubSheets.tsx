@@ -1,4 +1,4 @@
-import { Eye, Link2, Pencil, Route, Search, Star } from 'lucide-react';
+import { Eye, Link2, Pencil, Route, Search, Star, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -487,10 +488,10 @@ export function IoPortSelectDialog({
                             className='text-sm'
                           />
                         </TableCell>
-                        <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
+                        <TableCell className='text-foreground/85 text-sm whitespace-nowrap tabular-nums'>
                           {refFlow?.['@version'] ?? '-'}
                         </TableCell>
-                        <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
+                        <TableCell className='text-foreground/85 text-sm whitespace-nowrap tabular-nums'>
                           {ex.meanAmount !== undefined ? (
                             <AlignedNumber value={ex.meanAmount} />
                           ) : (
@@ -845,7 +846,7 @@ export function ConnectableProcessesDialog({
           <Skeleton className='h-32 w-full' />
         ) : (
           <div className='overflow-x-auto rounded-md border'>
-            <Table className='min-w-[68rem] table-fixed'>
+            <Table className='min-w-[68rem] table-fixed [&_th]:font-medium'>
               <colgroup>
                 <col style={{ width: '2.5rem' }} />
                 <col style={{ width: '4.5rem' }} />
@@ -970,14 +971,14 @@ export function ConnectableProcessesDialog({
                             className='text-foreground/85 text-sm'
                           />
                         </TableCell>
-                        <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
+                        <TableCell className='text-foreground/85 text-sm whitespace-nowrap tabular-nums'>
                           {row.version}
                         </TableCell>
                         <TableCell className='max-w-0'>
                           <TruncatedCell
                             text={formatDateCell(row.modifiedAt)}
                             fallback='—'
-                            className='text-muted-foreground text-[0.8125rem] tabular-nums'
+                            className='text-foreground/70 text-sm tabular-nums'
                           />
                         </TableCell>
                       </TableRow>
@@ -1040,7 +1041,8 @@ export function ModelResultsSheet({
 }: ModelResultsSheetProps) {
   const intl = useIntl();
   const lang = getLang(intl.locale);
-  const [loading, setLoading] = useState(false);
+  const closeLabel = intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' });
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [search, setSearch] = useState({
     primary: { draft: '', applied: '' },
@@ -1080,6 +1082,16 @@ export function ModelResultsSheet({
     return storedSubmodels;
   }, [resultingProcesses, storedSubmodels]);
 
+  const targetKey = open
+    ? JSON.stringify([
+        modelId,
+        modelVersion,
+        lang,
+        effectiveSubmodels.map(({ id, version, type }) => [id, version, type]),
+      ])
+    : null;
+  const loading = open && loadedKey !== targetKey;
+
   const loadResults = useCallback(async () => {
     const primaryRefs = effectiveSubmodels
       .filter((s) => s.type === 'primary' || (!s.type && s.id === modelId))
@@ -1089,7 +1101,7 @@ export function ModelResultsSheet({
       .map((s) => ({ id: s.id, version: s.version ?? modelVersion }));
 
     const request = ++requestRef.current;
-    setLoading(true);
+    setLoadedKey(null);
     setUnavailable(false);
     setSearch({ primary: { draft: '', applied: '' }, secondary: { draft: '', applied: '' } });
     setPagination({ primary: { page: 1, pageSize: 50 }, secondary: { page: 1, pageSize: 50 } });
@@ -1114,12 +1126,15 @@ export function ModelResultsSheet({
         setSecondaryRows([]);
       }
     } finally {
-      if (request === requestRef.current) setLoading(false);
+      if (request === requestRef.current) setLoadedKey(targetKey);
     }
-  }, [effectiveSubmodels, lang, modelId, modelVersion]);
+  }, [effectiveSubmodels, lang, modelId, modelVersion, targetKey]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setLoadedKey(null);
+      return;
+    }
     void loadResults();
     return () => {
       requestRef.current += 1;
@@ -1191,16 +1206,16 @@ export function ModelResultsSheet({
             </Button>
           </form>
           <div className='overflow-x-auto rounded-md border'>
-            <Table className='min-w-[68rem] table-fixed'>
+            <Table className='min-w-[56rem] table-fixed [&_th]:font-medium'>
               <colgroup>
-                <col style={{ width: '4.5rem' }} />
+                <col style={{ width: '3.5rem' }} />
                 <col />
-                <col style={{ width: '8.5rem' }} />
-                <col style={{ width: '7rem' }} />
-                <col style={{ width: '11.5rem' }} />
-                <col style={{ width: '8.25rem' }} />
-                <col style={{ width: '10rem' }} />
-                <col style={{ width: '6.75rem' }} />
+                <col style={{ width: '7.5rem' }} />
+                <col style={{ width: '5.5rem' }} />
+                <col style={{ width: '9.5rem' }} />
+                <col style={{ width: '6.25rem' }} />
+                <col style={{ width: '7.25rem' }} />
+                <col style={{ width: '5.5rem' }} />
               </colgroup>
               <TableHeader>
                 <TableRow>
@@ -1274,14 +1289,14 @@ export function ModelResultsSheet({
                         key={`${row.id}:${row.version}`}
                         data-row-key={`${row.id}:${row.version}`}
                       >
-                        <TableCell className='text-muted-foreground text-center text-sm tabular-nums'>
+                        <TableCell className='text-foreground/70 text-center text-sm tabular-nums'>
                           {(pagination[section].page - 1) * pagination[section].pageSize + idx + 1}
                         </TableCell>
                         <TableCell className='max-w-0'>
                           <TruncatedCell
                             text={row.name}
                             description={row.generalComment}
-                            className='text-sm font-medium'
+                            className='text-sm font-normal'
                           />
                         </TableCell>
                         <TableCell className='max-w-0'>
@@ -1311,14 +1326,14 @@ export function ModelResultsSheet({
                             className='text-foreground/85 text-sm'
                           />
                         </TableCell>
-                        <TableCell className='font-mono text-[0.8125rem] whitespace-nowrap'>
+                        <TableCell className='text-foreground/85 text-sm whitespace-nowrap tabular-nums'>
                           {row.version}
                         </TableCell>
                         <TableCell className='max-w-0'>
                           <TruncatedCell
                             text={formatDateCell(row.modifiedAt)}
                             fallback='—'
-                            className='text-muted-foreground text-[0.8125rem] tabular-nums'
+                            className='text-foreground/70 text-sm tabular-nums'
                           />
                         </TableCell>
                         <TableCell className='text-right whitespace-nowrap'>
@@ -1383,17 +1398,34 @@ export function ModelResultsSheet({
           if (!next) onClose();
         }}
       >
-        <SheetContent className='w-[92vw] max-w-4xl overflow-y-auto sm:max-w-4xl'>
-          <SheetHeader>
-            <SheetTitle>
-              <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
-            </SheetTitle>
-            <SheetDescription className='font-mono text-xs'>
-              {modelId} ({modelVersion})
-            </SheetDescription>
+        <SheetContent
+          showCloseButton={false}
+          className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-5xl'
+        >
+          <SheetHeader className='border-border flex shrink-0 flex-row items-center justify-between gap-3 border-b px-6 py-4 pr-4 text-left'>
+            <div className='min-w-0 flex-1'>
+              <SheetTitle>
+                <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
+              </SheetTitle>
+              <SheetDescription className='flex min-w-0 items-center gap-2 text-xs tabular-nums'>
+                <span className='min-w-0 truncate font-mono'>{modelId}</span>
+                <span className='shrink-0'>{modelVersion}</span>
+              </SheetDescription>
+            </div>
+            <SheetClose asChild>
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon-sm'
+                className='text-muted-foreground hover:text-foreground shrink-0'
+                aria-label={closeLabel}
+              >
+                <X className='size-4' />
+              </Button>
+            </SheetClose>
           </SheetHeader>
 
-          <div className='mt-4 space-y-4'>
+          <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4'>
             {showPreviousResultNotice && (
               <Alert>
                 <AlertDescription className='text-xs'>
@@ -1405,7 +1437,9 @@ export function ModelResultsSheet({
               </Alert>
             )}
 
-            {unavailable ? (
+            {loading ? (
+              <Skeleton className='h-36 w-full' />
+            ) : unavailable ? (
               <Alert variant='destructive'>
                 <AlertDescription>
                   <FormattedMessage
@@ -1415,8 +1449,6 @@ export function ModelResultsSheet({
                   {modelId} ({modelVersion})
                 </AlertDescription>
               </Alert>
-            ) : loading ? (
-              <Skeleton className='h-36 w-full' />
             ) : (
               <>
                 {renderTable(

@@ -4,7 +4,6 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import { TruncatedCell } from '@/components/shared/TruncatedCell';
-import { Badge } from '@/components/ui/badge';
 import {
   DatasetPickerDialog,
   type DatasetPickerQueryParams,
@@ -41,7 +40,7 @@ export function SourcePickerDialog({ open, onClose, onSelect }: SourcePickerDial
       },
       {
         accessorKey: 'publicationType',
-        meta: { widthRem: 11.5 },
+        meta: { widthRem: 10, maxWidthRem: 20, growWeight: 1.8 },
         header: () => (
           <FormattedMessage id='pages.source.publicationType' defaultMessage='Publication type' />
         ),
@@ -62,9 +61,11 @@ export function SourcePickerDialog({ open, onClose, onSelect }: SourcePickerDial
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
         cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
-            {row.original.version}
-          </Badge>
+          <TruncatedCell
+            as='span'
+            text={row.original.version}
+            className='text-foreground/85 text-sm tabular-nums'
+          />
         ),
       },
       {
@@ -77,7 +78,7 @@ export function SourcePickerDialog({ open, onClose, onSelect }: SourcePickerDial
             text={formatDateCell(row.original.modifiedAt)}
             fallback='—'
             as='span'
-            className='text-muted-foreground text-[0.8125rem] tabular-nums'
+            className='text-foreground/70 text-sm tabular-nums'
           />
         ),
       },

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useLayoutEffect } from 'react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -509,6 +510,7 @@ describe('ModelMetadataEditSheet and ModelMetadataViewSheet', () => {
 describe('ModelSubSheets and ModelViewWorkspace', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.loadClassificationTaxonomy.mockResolvedValue([]);
     mocks.getProcessDetail.mockResolvedValue(sampleProcessDetail);
     mocks.getProcessDetailByIdAndVersion.mockResolvedValue({ data: [] });
     mocks.getProcessesByIdAndVersion.mockResolvedValue({
@@ -831,6 +833,58 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
     mr.unmount();
   });
 
+  it('replaces previous results on the first commit when the result references change or reopen', async () => {
+    const onClose = vi.fn();
+    const frames: string[] = [];
+    function Results({ open, product }: { open: boolean; product: string }) {
+      useLayoutEffect(() => {
+        const dialog = document.querySelector('[data-slot="sheet-content"]');
+        if (dialog)
+          frames.push(dialog.querySelector('[data-slot="skeleton"]') ? 'loading' : 'content');
+      });
+      return (
+        <ModelResultsSheet
+          open={open}
+          onClose={onClose}
+          modelId='model'
+          modelVersion='01.00.000'
+          submodels={[{ id: product, type: 'primary' }]}
+          actionType='view'
+        />
+      );
+    }
+    const sheet = (product: string, open = true) => (
+      <MemoryRouter>
+        <AppIntlProvider>
+          <Results open={open} product={product} />
+        </AppIntlProvider>
+      </MemoryRouter>
+    );
+    const { rerender } = render(sheet('a'));
+    await screen.findByText('Main Result');
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveClass('flex-col', 'gap-0', 'p-0', 'sm:max-w-5xl');
+    expect(dialog).not.toHaveClass('overflow-y-auto');
+    const [header, body] = Array.from(dialog.children);
+    expect(header).toHaveClass('shrink-0', 'border-b');
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Close' }));
+    expect(body).toHaveClass('min-h-0', 'flex-1', 'overflow-y-auto');
+    expect(body).toContainElement(screen.getByText('Main Result'));
+    frames.length = 0;
+    mocks.getProcessesByIdAndVersion.mockResolvedValueOnce({ data: [] });
+    rerender(sheet('b'));
+    expect(frames[0]).toBe('loading');
+    expect(screen.queryByText('Main Result')).toBeNull();
+    await screen.findByText('No records found');
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledOnce();
+    rerender(sheet('b', false));
+    rerender(sheet('b'));
+    expect(screen.queryByText('No records found')).toBeNull();
+    expect(screen.getByRole('dialog').querySelector('[data-slot="skeleton"]')).not.toBeNull();
+    await screen.findByText('Main Result');
+  });
+
   it('paginates primary and other result products independently, and contains result lookup failures', async () => {
     const rows = Array.from({ length: 102 }, (_, index) => ({
       id: 'result-' + index,
@@ -1010,6 +1064,57 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('new (01.00.000)');
   });
 
+  it('shows only the requested embedded model, with loading placeholders before effects run', async () => {
+    const onClose = vi.fn();
+    const frames: boolean[] = [];
+    function Preview({ id }: { id: string | null }) {
+      useLayoutEffect(() => {
+        const header = document.querySelector('[data-slot="model-view-header"]');
+        if (header) frames.push(Boolean(header.querySelector('[data-slot="skeleton"]')));
+      });
+      return (
+        <ModelViewWorkspace presentation='embedded' id={id} version='01.00.000' onClose={onClose} />
+      );
+    }
+    const preview = (id: string | null) => (
+      <MemoryRouter>
+        <AppIntlProvider>
+          <Preview id={id} />
+        </AppIntlProvider>
+      </MemoryRouter>
+    );
+    mocks.getLifeCycleModelDetail.mockImplementation(async (id, version) => ({
+      success: true,
+      data: { id, version, json: {}, json_tg: {} },
+    }));
+    const { rerender } = render(preview(null));
+    expect(document.querySelector('[data-slot="model-view-embedded"]')).toBeNull();
+    rerender(preview('first'));
+    expect(frames[0]).toBe(true);
+    const host = screen
+      .getByRole('heading', { name: 'View Model' })
+      .closest('[data-slot="model-view-embedded"]');
+    expect(host).toHaveClass('min-h-0', 'flex-1', 'overflow-hidden');
+    expect(host).not.toHaveClass('-mx-4');
+    expect(host).toHaveTextContent('first');
+    expect(host).toHaveTextContent('v01.00.000');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back to list' })).toBeNull();
+    expect(host).toContainElement(await screen.findByTestId('mock-flow-canvas'));
+    expect(screen.getByRole('button', { name: 'Inspector' })).toBeInTheDocument();
+    frames.length = 0;
+    rerender(preview('second'));
+    expect(frames[0]).toBe(true);
+    expect(screen.queryByTestId('mock-flow-canvas')).toBeNull();
+    await screen.findByTestId('mock-flow-canvas');
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledOnce();
+    rerender(preview(null));
+    rerender(preview('second'));
+    expect(screen.queryByTestId('mock-flow-canvas')).toBeNull();
+    await screen.findByTestId('mock-flow-canvas');
+  });
+
   it('loads and inspects models in ModelViewWorkspace', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
@@ -1063,7 +1168,22 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
     const { rerender } = wrap(
       <ModelViewWorkspace id='m-view' version='01.00.000' onClose={onClose} />,
     );
+    const toolbarPlaceholder = document.querySelector(
+      '[data-slot="model-view-header"] [data-slot="skeleton"]',
+    );
+    expect(toolbarPlaceholder).toHaveClass('h-8', 'w-48');
+    expect(toolbarPlaceholder).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('button', { name: 'Basic information' })).toBeNull();
     await waitFor(() => expect(screen.getByText(/Solar Supply Chain/)).toBeInTheDocument());
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveClass('h-dvh');
+    const header = dialog.querySelector('[data-slot="model-view-header"]');
+    expect(header).not.toHaveClass('pr-14');
+    expect(header).toContainElement(within(dialog).getByRole('button', { name: 'Close' }));
+    const divider = header?.querySelector('[data-slot="model-view-actions"] > span.bg-border');
+    expect(divider).toHaveClass('w-px', 'lg:inline-block');
+    expect(divider).toHaveAttribute('aria-hidden', 'true');
 
     // Header actions: Basic info, Target amount, Model Results
     await user.click(screen.getByRole('button', { name: /Basic information/i }));

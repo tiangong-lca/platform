@@ -56,9 +56,9 @@ checkPaths:
   - .github/workflows/i18n-semantic-e2e.yml
   - .github/workflows/build.yml
   - package.json
-lastReviewedAt: 2026-12-21
-lastReviewedCommit: 97193bdb0b5623ffd3eca9e7465a5509e32f8920
-lastReviewedNote: 'Platform #1637. Checked the English action label in the synthetic Process allocation scenario. Locale coverage is unchanged.'
+lastReviewedAt: 2026-12-24
+lastReviewedCommit: 4cb2fce85160c5db44dea7591c4525ed36e3c382
+lastReviewedNote: 'Platform #1694. Reviewed dataset list default columns, responsive fixed column widths, collapsed-sidebar/toolbar alignment, right-side drawer consistency, typography, and updated i18n dynamic-family/manifest artifacts; existing architecture ownership, calculation contracts, validation gates, and release rules remain unchanged.'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md

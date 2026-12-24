@@ -43,6 +43,8 @@ export interface DataTableColumnMeta {
   cellClassName?: string;
   widthRem?: number;
   minWidthRem?: number;
+  maxWidthRem?: number;
+  growWeight?: number;
 }
 
 export interface DataTableProps<TData> {
@@ -63,8 +65,10 @@ export interface DataTableProps<TData> {
   onSearch?: (keyword: string) => void;
   onRefresh?: () => void;
   onRowClick?: (row: TData) => void;
+  toolbarLeading?: ReactNode;
   toolbarStart?: ReactNode;
   toolbarEnd?: ReactNode;
+  toolbarActions?: ReactNode;
   selectable?: 'single' | 'multiple';
   selectedRowKeys?: string[];
   onSelectionChange?: (keys: string[], rows: TData[]) => void;
@@ -210,8 +214,10 @@ export function DataTable<TData>({
   onSearch,
   onRefresh,
   onRowClick,
+  toolbarLeading,
   toolbarStart,
   toolbarEnd,
+  toolbarActions,
   selectable,
   selectedRowKeys = [],
   onSelectionChange,
@@ -309,13 +315,19 @@ export function DataTable<TData>({
       data-slot='data-table'
       className={cn('responsive-data-list-table flex flex-col gap-3', className)}
     >
-      {(onSearch || toolbarStart || toolbarEnd || onRefresh) && (
+      {(toolbarLeading ||
+        onSearch ||
+        toolbarStart ||
+        toolbarEnd ||
+        toolbarActions ||
+        onRefresh) && (
         <div
           data-slot='data-table-toolbar'
           className='flex w-full shrink-0 flex-wrap items-center gap-2'
         >
+          {toolbarLeading}
           {onSearch && (
-            <div className='flex w-full min-w-0 max-w-full flex-wrap items-center gap-1.5 sm:w-auto sm:min-w-[21rem] sm:flex-1 sm:flex-nowrap'>
+            <div className='flex w-full min-w-0 max-w-full flex-wrap items-center gap-1.5 sm:w-auto sm:min-w-[16.5rem] sm:max-w-[22rem] sm:flex-1 sm:flex-nowrap'>
               {searchAddonStart}
               <div className='flex min-w-0 flex-1 items-center sm:min-w-[min(100%,13rem)]'>
                 <div className='relative min-w-0 flex-1'>
@@ -373,8 +385,8 @@ export function DataTable<TData>({
 
           {toolbarStart}
 
-          {(toolbarEnd || onRefresh) && (
-            <div className='ml-auto flex shrink-0 flex-wrap items-center gap-2'>
+          {(toolbarEnd || onRefresh || toolbarActions) && (
+            <div className='ml-auto flex shrink-0 flex-wrap items-center gap-1.5'>
               {toolbarEnd}
               {onRefresh && (
                 <ActionTooltip
@@ -396,6 +408,10 @@ export function DataTable<TData>({
                   </Button>
                 </ActionTooltip>
               )}
+              {toolbarActions && (toolbarEnd || onRefresh) && (
+                <div aria-hidden='true' className='bg-border mx-1 hidden h-5 w-px sm:block' />
+              )}
+              {toolbarActions}
             </div>
           )}
         </div>
