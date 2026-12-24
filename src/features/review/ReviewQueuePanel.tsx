@@ -43,7 +43,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -64,6 +64,7 @@ import {
   RejectReasonDialog,
   RejectionDetailsSheet,
   ReviewProgressSheet,
+  ReviewSheetHeader,
   SelectReviewerSheet,
 } from '@/features/review/ReviewDialogs';
 import { cn } from '@/lib/cn';
@@ -971,7 +972,7 @@ export function ReviewQueuePanel({
                                 : '—'
                             }
                             fallback='—'
-                            className='text-muted-foreground text-[0.8125rem] tabular-nums'
+                            className='text-foreground/70 text-sm tabular-nums'
                           />
                         </TableCell>
                         <TableCell className='max-w-0'>
@@ -982,7 +983,7 @@ export function ReviewQueuePanel({
                                 : '—'
                             }
                             fallback='—'
-                            className='text-muted-foreground text-[0.8125rem] tabular-nums'
+                            className='text-foreground/70 text-sm tabular-nums'
                           />
                         </TableCell>
                         <TableCell>{renderStatus(record)}</TableCell>
@@ -1797,27 +1798,30 @@ export function ReviewMembersTab({ userData }: { userData: { user_id: string; ro
           if (!open) setWorkloadSheet(null);
         }}
       >
-        <SheetContent className='w-full overflow-y-auto sm:max-w-5xl'>
-          <SheetHeader>
-            <SheetTitle>
-              {workloadSheet &&
-                intl.formatMessage({
-                  id: `pages.review.members.${workloadSheet.tabType}`,
-                  defaultMessage:
-                    workloadSheet.tabType === 'pending' ? 'Pending Review' : 'Reviewed',
-                })}
-            </SheetTitle>
-          </SheetHeader>
-          {workloadSheet && (
-            <div className='mt-4'>
+        <SheetContent
+          side='right'
+          showCloseButton={false}
+          className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-5xl'
+        >
+          <ReviewSheetHeader
+            title={
+              workloadSheet &&
+              intl.formatMessage({
+                id: `pages.review.members.${workloadSheet.tabType}`,
+                defaultMessage: workloadSheet.tabType === 'pending' ? 'Pending Review' : 'Reviewed',
+              })
+            }
+          />
+          <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4'>
+            {workloadSheet && (
               <ReviewQueuePanel
                 userData={workloadSheet.user}
                 tableType={workloadSheet.tabType}
                 actionFrom='reviewMember'
                 hideReviewButton
               />
-            </div>
-          )}
+            )}
+          </div>
         </SheetContent>
       </Sheet>
     </div>

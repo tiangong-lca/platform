@@ -252,7 +252,7 @@ export function ProcessesPage() {
   const extraFilter = (
     <Select value={typeOfDataSet} onValueChange={setTypeOfDataSet}>
       <SelectTrigger
-        className='h-9 w-auto min-w-[8.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[16rem]'
+        className='h-9 w-auto min-w-[7.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[14rem]'
         aria-label={intl.formatMessage({
           id: 'pages.process.view.modellingAndValidation.typeOfDataSet',
           defaultMessage: 'Dataset type',
@@ -279,13 +279,13 @@ export function ProcessesPage() {
   const headerActions =
     dataSource === 'my' ? (
       <>
-        <Button type='button' variant='outline' onClick={() => setSolveDialogOpen(true)}>
+        <Button type='button' variant='secondary' onClick={() => setSolveDialogOpen(true)}>
           <Calculator className='size-4' />
           <FormattedMessage id='pages.process.lca.toolbar.tooltip' defaultMessage='Run LCA' />
         </Button>
         <Button
           type='button'
-          variant='outline'
+          variant='secondary'
           onClick={() => navigate('/mydata/processes/analysis')}
         >
           <BarChart3 className='size-4' />

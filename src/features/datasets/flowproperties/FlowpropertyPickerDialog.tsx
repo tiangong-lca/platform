@@ -4,7 +4,6 @@ import { FormattedMessage } from 'react-intl';
 
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
-import { Badge } from '@/components/ui/badge';
 import {
   DatasetPickerDialog,
   type DatasetPickerQueryParams,
@@ -46,7 +45,7 @@ export function FlowpropertyPickerDialog({
       },
       {
         accessorKey: 'refUnitGroup',
-        meta: { widthRem: 14.5 },
+        meta: { widthRem: 11, maxWidthRem: 24, growWeight: 2.2 },
         header: () => (
           <FormattedMessage
             id='pages.flowproperty.referenceToReferenceUnitGroup'
@@ -66,9 +65,11 @@ export function FlowpropertyPickerDialog({
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
         cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
-            {row.original.version}
-          </Badge>
+          <TruncatedCell
+            as='span'
+            text={row.original.version}
+            className='text-foreground/85 text-sm tabular-nums'
+          />
         ),
       },
       {
@@ -81,7 +82,7 @@ export function FlowpropertyPickerDialog({
             text={formatDateCell(row.original.modifiedAt)}
             fallback='—'
             as='span'
-            className='text-muted-foreground text-[0.8125rem] tabular-nums'
+            className='text-foreground/70 text-sm tabular-nums'
           />
         ),
       },

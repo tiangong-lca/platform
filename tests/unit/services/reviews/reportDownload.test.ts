@@ -209,7 +209,10 @@ describe('review report download service', () => {
       },
     ];
 
-    triggerReviewReportDownloads(downloads, { createElement } as Pick<Document, 'createElement'>);
+    const targetDocument = {
+      createElement,
+    } as unknown as Parameters<typeof triggerReviewReportDownloads>[1];
+    triggerReviewReportDownloads(downloads, targetDocument);
 
     expect(createElement).toHaveBeenCalledTimes(2);
     expect(anchors[0]).toMatchObject({

@@ -40,7 +40,7 @@ export function ContactsPage() {
       },
       {
         accessorKey: 'email',
-        meta: { widthRem: 14.5 },
+        meta: { widthRem: 13, maxWidthRem: 28, growWeight: 2.5 },
         header: () => <FormattedMessage id='pages.contact.email' defaultMessage='E-mail' />,
         cell: ({ row }) => (
           <TruncatedCell

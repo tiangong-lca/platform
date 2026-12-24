@@ -1518,6 +1518,14 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
 
     await waitFor(() => expect(screen.getByTestId('node-count')).toHaveTextContent('2'));
 
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveClass('h-dvh');
+    const header = dialog.querySelector('[data-slot="model-editor-header"]');
+    expect(header).not.toHaveClass('pr-14');
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    expect(header).toContainElement(close);
+    expect(close).not.toHaveClass('absolute');
+
     // Toggle collapsible right inspector off and on
     const inspectorToggle = screen.getByRole('button', { name: /Inspector/i });
     await user.click(inspectorToggle);
@@ -1619,6 +1627,10 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     window.dispatchEvent(unloadEvent);
     expect(unloadEvent.defaultPrevented).toBe(true);
 
+    await user.click(close);
+    expect(screen.getByText('Discard unsaved changes?')).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
     await user.keyboard('{Escape}');
     expect(screen.getByText('Discard unsaved changes?')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Discard' }));
@@ -2118,6 +2130,14 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
 
     const { unmount: unmountList } = wrap(<LifeCycleModelsPage />, '/mydata/models');
     await waitFor(() => expect(screen.getByText('Battery Model')).toBeInTheDocument());
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent?.trim())).toEqual(
+      ['Index', 'Name', 'Version', 'Updated at', 'Actions'],
+    );
+    expect(screen.queryByRole('columnheader', { name: 'Location' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Reference year' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('columnheader', { name: 'Type of data set' }),
+    ).not.toBeInTheDocument();
 
     // Delete success and error adapter + Contribute action via More actions menu
     await user.click(screen.getAllByRole('button', { name: 'More actions' })[0]);

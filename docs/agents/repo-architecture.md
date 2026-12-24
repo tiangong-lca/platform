@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-22
-lastReviewedCommit: 35dc116a38af30ed80f67f39ee4d2ad24c7a8823
-lastReviewedNote: 'Platform #1637. Recorded the separate language sources for form controls and dataset values.'
+lastReviewedAt: 2026-12-24
+lastReviewedCommit: 693a66e2a271f6f4277e5b1e1e8d56144c3b0c27
+lastReviewedNote: 'Platform #1694. Reviewed dataset list default columns, responsive fixed column widths, collapsed-sidebar/toolbar alignment, right-side drawer consistency, typography, and updated i18n dynamic-family/manifest artifacts; existing architecture ownership, calculation contracts, validation gates, and release rules remain unchanged.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -154,7 +154,7 @@ Rules:
 
 ### Unified dataset lists and selection
 
-The seven dataset catalogs share `DatasetListWorkbench`, `DataTable` and `dataListColumns.tsx` across personal, team, commercial, open and example data. The default order is index, name, location, reference year, dataset type and version, followed by domain columns and actions. Classification is a filter. Missing metadata renders as a dash. The toolbar, table and pagination share the same horizontal edges. Only the table has an enclosing border. The shared table keeps the header and pagination in view while rows scroll independently. On wide desktops an inline detail panel preserves the list selection and scroll position. Narrower screens use a sheet. Models have a dedicated workspace.
+The seven dataset catalogs share `DatasetListWorkbench`, `DataTable` and `dataListColumns.tsx` across personal, team, commercial, open and example data. `dataListColumns.tsx` always orders universal columns (index, name, version) and includes optional metadata columns (location, reference year, dataset type) only for tables that declare them—Processes and mixed display lists declare all six, Flows declare flow type (without location or reference year), while Models and supporting catalogs omit absent columns—followed by domain columns and actions. Classification is a filter. Missing metadata renders as a dash. The toolbar, table and pagination share the same horizontal edges. Only the table has an enclosing border. The shared table keeps the header and pagination in view while rows scroll independently. On wide desktops an inline detail panel preserves the list selection and scroll position. Narrower screens use a sheet. Models have a dedicated workspace.
 
 The seven Open Data catalogs show all sources without a source toggle. Their requests explicitly opt into the catalog query path through `getOpenDataCatalogArgs`; the service retains fixed `all` source/publication values required by the current RPC/Hybrid protocol. This routing choice is independent of UI filter state. Callers that omit it, including reference selectors and analysis candidates, retain their existing authorization, version, count and search semantics.
 

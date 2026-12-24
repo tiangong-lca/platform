@@ -8,6 +8,7 @@ import {
   Download,
   Eye,
   RefreshCw,
+  X,
   XCircle,
 } from 'lucide-react';
 import {
@@ -45,7 +46,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -1306,6 +1314,7 @@ export function DataProcessingPage() {
   );
   const previewValueUnit =
     firstDisplayString(previewDetailPage.unit) ?? selectedPreviewImpactLocal.unit;
+  const resultTitle = t('pages.dataProcessing.resultView.title', 'Process results');
   const previewValueTitle = previewValueUnit
     ? `${t('pages.dataProcessing.preview.value', 'Value')} (${previewValueUnit})`
     : t('pages.dataProcessing.preview.value', 'Value');
@@ -2478,14 +2487,32 @@ export function DataProcessingPage() {
                         if (!open) setResultProcess(null);
                       }}
                     >
-                      <SheetContent className='w-full overflow-y-auto sm:max-w-4xl'>
-                        <SheetHeader>
-                          <SheetTitle>
-                            {t('pages.dataProcessing.resultView.title', 'Process results')}
-                          </SheetTitle>
+                      <SheetContent
+                        side='right'
+                        showCloseButton={false}
+                        className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-4xl'
+                      >
+                        <SheetHeader className='border-border flex shrink-0 flex-row items-center justify-between gap-3 border-b px-6 py-4 pr-4 text-left'>
+                          <div className='min-w-0 flex-1'>
+                            <SheetTitle>{resultTitle}</SheetTitle>
+                            <SheetDescription className='sr-only'>{resultTitle}</SheetDescription>
+                          </div>
+                          <div className='flex shrink-0 items-center gap-2'>
+                            <SheetClose asChild>
+                              <Button
+                                type='button'
+                                variant='ghost'
+                                size='icon-sm'
+                                className='text-muted-foreground hover:text-foreground shrink-0'
+                                aria-label={t('pages.button.close', 'Close')}
+                              >
+                                <X className='size-4' />
+                              </Button>
+                            </SheetClose>
+                          </div>
                         </SheetHeader>
-                        {resultProcess && selectedPreviewPackageId && (
-                          <div className='mt-4'>
+                        <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4'>
+                          {resultProcess && selectedPreviewPackageId && (
                             <CalculationBundlePanel
                               key={`${getDataProductTaskOwnerId()}:${selectedPreviewPackageId}:${resultProcess.id}:${resultProcess.version}`}
                               packageId={selectedPreviewPackageId}
@@ -2498,8 +2525,8 @@ export function DataProcessingPage() {
                               initialProcessVersion={resultProcess.version}
                               processName={resultProcess.name}
                             />
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </SheetContent>
                     </Sheet>
                   </div>

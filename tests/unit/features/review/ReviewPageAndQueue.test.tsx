@@ -54,7 +54,8 @@ vi.mock('@/services/users/api', () => ({
   getUserInfoByEmail: (...args: unknown[]) => mocks.getUserInfoByEmail(...args),
 }));
 
-vi.mock('@/features/review/ReviewDialogs', () => ({
+vi.mock('@/features/review/ReviewDialogs', async (original) => ({
+  ...(await original<typeof import('@/features/review/ReviewDialogs')>()),
   BatchReviewActions: ({ getReviewName, onFinished }: any) => (
     <button
       type='button'
@@ -547,6 +548,15 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
 
     await user.click(screen.getByRole('button', { name: '2' }));
     expect(await screen.findByText('Process Review 1')).toBeInTheDocument();
+    const workload = screen.getByRole('dialog', { name: 'Pending Review' });
+    expect(workload).toHaveAccessibleDescription('Pending Review');
+    expect(workload).toHaveClass('gap-0', 'p-0', 'max-w-full', 'sm:max-w-5xl');
+    const header = workload.querySelector('[data-slot="sheet-header"]')!;
+    expect(header).toHaveClass('shrink-0', 'border-b');
+    expect(header.querySelector('[data-slot="sheet-description"]')).toHaveClass('sr-only');
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Close' }));
+    expect(header.nextElementSibling).toHaveClass('min-h-0', 'overflow-y-auto', 'flex-1');
+    expect(header.nextElementSibling).toContainElement(screen.getByText('Process Review 1'));
     // Apply filter inside reviewer workload sheet & click View review details (hideReviewButton=true)
     const workloadDisplays = screen.getAllByLabelText('Display mode');
     await user.click(workloadDisplays[workloadDisplays.length - 1]);
@@ -555,7 +565,8 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     await user.click(screen.getByText('SaveDetail'));
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: '1' }));
-    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Add Member/i }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));

@@ -57,7 +57,7 @@ export interface ProcessViewSheetProps {
   id: string | null;
   version: string | null;
   dataScope?: LcaAnalysisDataScope;
-  presentation?: 'sheet' | 'page';
+  presentation?: 'sheet' | 'page' | 'embedded';
   initialTab?: string;
   onEdit?: (tab: string, reading: ReadingChoice) => void;
   onOpenFullPage?: (tab: string, reading: ReadingChoice) => void;
@@ -77,24 +77,27 @@ export function ProcessViewSheet({
 }: ProcessViewSheetProps) {
   const intl = useIntl();
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [loading, setLoading] = useState(false);
   const [data, setData] = useState<Record<string, any> | null>(null);
   const [published, setPublished] = useState<{ id: string; version: string }>();
   const [underReview, setUnderReview] = useState(false);
   const [readError, setReadError] = useState(false);
   const [readAttempt, setReadAttempt] = useState(0);
+  const targetKey = id && version ? `${id}:${version}:${readAttempt}` : null;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = Boolean(targetKey) && loadedKey !== targetKey;
   const [reviewLogs, setReviewLogs] = useState<ProcessReviewLog[]>([]);
 
   useEffect(() => {
     setPublished(undefined);
     if (!id || !version) {
+      setLoadedKey(null);
       setData(null);
       setReviewLogs([]);
       return;
     }
+    const key = `${id}:${version}:${readAttempt}`;
     let active = true;
     setActiveTab(initialTab);
-    setLoading(true);
     setData(null);
     setReadError(false);
     void Promise.all([
@@ -136,7 +139,7 @@ export function ProcessViewSheet({
         if (active) setReadError(true);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setLoadedKey(key);
       });
     return () => {
       active = false;
@@ -763,6 +766,7 @@ export function ProcessViewSheet({
       ]}
       open={Boolean(id && version)}
       presentation={presentation}
+      sheetWidthClass='sm:max-w-4xl'
       onOpenChange={(next) => {
         if (!next) onClose();
       }}

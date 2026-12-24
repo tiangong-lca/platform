@@ -1256,7 +1256,7 @@ export function ModelEditorWorkspace({
   const editorActions = (
     <div
       data-slot='model-editor-actions'
-      className='flex w-full min-w-0 flex-wrap items-center gap-1.5 xl:w-auto xl:flex-nowrap'
+      className='flex w-full min-w-0 flex-wrap items-center gap-1.5 max-xl:order-last xl:w-auto xl:flex-nowrap'
     >
       <Button
         type='button'
@@ -1608,15 +1608,15 @@ export function ModelEditorWorkspace({
   );
 
   const metaDescription = (
-    <div className='text-muted-foreground flex min-w-0 items-center gap-2 overflow-hidden font-mono text-xs'>
-      <span className='min-w-0 truncate' title={modelId}>
+    <div className='text-muted-foreground flex min-w-0 items-center gap-2 overflow-hidden text-xs'>
+      <span className='min-w-0 truncate font-mono' title={modelId}>
         {modelId}
       </span>
-      <Badge variant='outline' className='shrink-0'>
+      <Badge variant='outline' className='shrink-0 font-normal tabular-nums'>
         v{modelVersion}
       </Badge>
       {dirty && (
-        <Badge variant='secondary' className='min-w-0 max-w-full shrink gap-1 font-sans'>
+        <Badge variant='secondary' className='min-w-0 max-w-full shrink gap-1'>
           <span
             aria-hidden='true'
             className='bg-warning inline-block size-1.5 shrink-0 rounded-full'
@@ -1627,7 +1627,7 @@ export function ModelEditorWorkspace({
         </Badge>
       )}
       {saving && (
-        <span className='text-primary inline-flex min-w-0 items-center gap-1 font-sans'>
+        <span className='text-primary inline-flex min-w-0 items-center gap-1'>
           <Loader2 className='size-3 shrink-0 animate-spin' />
           <span className='truncate'>
             <FormattedMessage
@@ -1728,14 +1728,14 @@ export function ModelEditorWorkspace({
         }}
       >
         <SheetContent
-          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
-          className='flex h-screen w-[98vw] max-w-none flex-col gap-0 p-0 sm:max-w-none'
+          showCloseButton={false}
+          className='flex h-dvh w-[98vw] max-w-none flex-col gap-0 p-0 sm:max-w-none'
         >
           <SheetHeader
             data-slot='model-editor-header'
-            className='border-border flex flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-14 xl:flex-nowrap'
+            className='border-border flex shrink-0 flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pr-4 xl:flex-nowrap'
           >
-            <div className='min-w-[min(100%,18rem)] flex-1 xl:min-w-0'>
+            <div className='min-w-0 flex-1'>
               <SheetTitle className='flex min-w-0 items-center gap-2'>
                 <span className='max-w-full shrink-0 truncate'>
                   {state ? titleByAction[state.action] : ''}
@@ -1752,6 +1752,16 @@ export function ModelEditorWorkspace({
               {ready && <SheetDescription asChild>{metaDescription}</SheetDescription>}
             </div>
             {ready && editorActions}
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon-sm'
+              className='text-muted-foreground hover:text-foreground shrink-0'
+              aria-label={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+              onClick={requestClose}
+            >
+              <X className='size-4' />
+            </Button>
           </SheetHeader>
           {editorCanvasBody}
         </SheetContent>

@@ -1516,6 +1516,7 @@ export function ProcessFormSheet({
       })}
       open={Boolean(state)}
       presentation={presentation}
+      sheetWidthClass='sm:max-w-4xl'
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
@@ -1548,29 +1549,29 @@ export function ProcessFormSheet({
       draftRecovery={ctrl.recovery}
       onRetainDraft={ctrl.retainDraft}
       onDiscardDraft={ctrl.discardDraft}
-      headerActions={
-        <>
-          {state && (
-            <span
-              hidden
-              data-testid='process-deep-link-state'
-              data-route-mode='edit'
-              data-detail-ready={String(!ctrl.loading && !ctrl.loadError)}
-              data-auto-check-required={state?.required ? 'required' : 'optional'}
-              data-auto-check-state={state?.required ? autoCheckState : 'not-required'}
-            />
-          )}
-          <AISuggestionDialog
-            type='process'
-            originJson={genProcessJsonOrdered(ctrl.datasetId, ctrl.formData)}
-            onApply={(mergedJson) => {
-              const raw = (mergedJson as Record<string, unknown>).processDataSet;
-              if (raw) {
-                ctrl.setFormData(genProcessFromData(raw));
-              }
-            }}
+      metaBadges={
+        state && (
+          <span
+            hidden
+            data-testid='process-deep-link-state'
+            data-route-mode='edit'
+            data-detail-ready={String(!ctrl.loading && !ctrl.loadError)}
+            data-auto-check-required={state.required ? 'required' : 'optional'}
+            data-auto-check-state={state.required ? autoCheckState : 'not-required'}
           />
-        </>
+        )
+      }
+      headerActions={
+        <AISuggestionDialog
+          type='process'
+          originJson={genProcessJsonOrdered(ctrl.datasetId, ctrl.formData)}
+          onApply={(mergedJson) => {
+            const raw = (mergedJson as Record<string, unknown>).processDataSet;
+            if (raw) {
+              ctrl.setFormData(genProcessFromData(raw));
+            }
+          }}
+        />
       }
     />
   );

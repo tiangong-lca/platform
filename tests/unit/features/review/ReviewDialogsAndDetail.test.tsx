@@ -141,8 +141,8 @@ vi.mock('@/features/datasets/flows/FlowViewSheet', () => ({
   FlowViewSheet: ({ target }: any) => <div data-testid='preview-flows'>{target.id}</div>,
 }));
 vi.mock('@/features/datasets/processes/ProcessViewSheet', () => ({
-  ProcessViewSheet: ({ id, onClose }: any) => (
-    <div data-testid='preview-processes'>
+  ProcessViewSheet: ({ id, onClose, presentation }: any) => (
+    <div data-testid='preview-processes' data-presentation={presentation}>
       {id}
       <button type='button' onClick={onClose}>
         CloseProcessPreview
@@ -151,7 +151,11 @@ vi.mock('@/features/datasets/processes/ProcessViewSheet', () => ({
   ),
 }));
 vi.mock('@/features/datasets/lifecyclemodels/ModelViewWorkspace', () => ({
-  ModelViewWorkspace: ({ id }: any) => <div data-testid='preview-lifecyclemodels'>{id}</div>,
+  ModelViewWorkspace: ({ id, presentation }: any) => (
+    <div data-testid='preview-lifecyclemodels' data-presentation={presentation}>
+      {id}
+    </div>
+  ),
 }));
 
 vi.mock('@/features/datasets/processes/ProcessReviewComplianceTabs', () => ({
@@ -191,6 +195,34 @@ import {
   ReviewQualityDiagnosticDialog,
   SelectReviewerSheet,
 } from '@/features/review/ReviewDialogs';
+
+function expectReviewSheet(title: string, footerActions: string[] = []) {
+  const sheet = screen.getByRole('dialog', { name: title });
+  expect(sheet).toHaveClass('max-w-full', 'gap-0', 'p-0');
+  expect(sheet).toHaveAccessibleDescription(title);
+  const header = sheet.querySelector<HTMLElement>('[data-slot="sheet-header"]')!;
+  expect(header).toHaveClass('shrink-0', 'border-b', 'flex-row');
+  expect(header.querySelector('[data-slot="sheet-description"]')).toHaveClass('sr-only');
+  const close = within(sheet).getByRole('button', { name: 'Close' });
+  expect(header).toContainElement(close);
+  expect(close).toHaveAttribute('data-variant', 'ghost');
+  const body = header.nextElementSibling!;
+  expect(body).toHaveClass('min-h-0', 'flex-1', 'overflow-y-auto');
+  for (const name of footerActions) {
+    expect(body.nextElementSibling).toHaveClass('shrink-0', 'border-t');
+    expect(body.nextElementSibling).toContainElement(within(sheet).getByRole('button', { name }));
+  }
+  return header;
+}
+
+// Capture the committed DOM before an effect can schedule a second render.
+function captureLoadingFrame() {
+  const sheet = screen.getByRole('dialog');
+  return {
+    loading: Boolean(sheet.querySelector('[data-slot="skeleton"]')),
+    hasSubmit: Boolean(within(sheet).queryByRole('button', { name: 'Submit Review' })),
+  };
+}
 
 describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
   beforeEach(() => {
@@ -396,6 +428,7 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
       </AppIntlProvider>,
     );
     expect(await screen.findByText('rev1@test.com')).toBeInTheDocument();
+    expectReviewSheet('Assign for review', ['Cancel', 'Confirm assignment']);
     await user.click(screen.getByLabelText('Select rev1@test.com'));
     await user.click(screen.getByLabelText('Select rev1@test.com'));
     await user.click(screen.getByLabelText('Select rev1@test.com'));
@@ -411,6 +444,11 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
       { reviewer_id: 'u-missing', state_code: 1 },
     ]);
     mocks.getReviewsDetail.mockResolvedValueOnce({ deadline: 'not-a-date' });
+    const assignmentFrame = vi.fn(captureLoadingFrame);
+    mocks.getReviewMembersApi.mockImplementationOnce(async () => {
+      assignmentFrame();
+      return { data: [] };
+    });
     vSelect.rerender(
       <AppIntlProvider>
         <SelectReviewerSheet
@@ -422,6 +460,8 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
         />
       </AppIntlProvider>,
     );
+    expect(assignmentFrame).toHaveReturnedWith({ loading: true, hasSubmit: false });
+    expect(screen.getByRole('button', { name: 'Confirm assignment' })).toBeDisabled();
     expect(await screen.findByText('u-missing')).toBeInTheDocument();
     mocks.revokeReviewerApi.mockResolvedValueOnce({ data: [], error: null });
     await user.click(screen.getAllByLabelText('Revoke reviewer assignment')[0]);
@@ -508,18 +548,24 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
       </AppIntlProvider>,
     );
     expect(await screen.findByText('Direct reason')).toBeInTheDocument();
+    expectReviewSheet('Review Progress');
     expect(screen.getByText('Parsed JSON')).toBeInTheDocument();
     expect(screen.getByText('Obj msg')).toBeInTheDocument();
     expect(screen.getByText('Unknown Status')).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalled();
 
-    mocks.getCommentApi.mockResolvedValueOnce({ data: null, error: null });
+    const progressFrame = vi.fn(captureLoadingFrame);
+    mocks.getCommentApi.mockImplementationOnce(async () => {
+      progressFrame();
+      return { data: null, error: null };
+    });
     vProg.rerender(
       <AppIntlProvider>
         <ReviewProgressSheet reviewId='r-empty' onClose={onClose} />
       </AppIntlProvider>,
     );
+    expect(progressFrame).toHaveReturnedWith({ loading: true, hasSubmit: false });
     await waitFor(() => expect(mocks.getCommentApi).toHaveBeenCalledTimes(2));
 
     mocks.getCommentApi.mockRejectedValueOnce(new Error('fail'));
@@ -557,12 +603,18 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
     expect(await screen.findByText('Admin rejected')).toBeInTheDocument();
     expect(screen.getByText('Assignment revoked')).toBeInTheDocument();
     await user.keyboard('{Escape}');
-    mocks.getReviewRejectionDetails.mockResolvedValueOnce({ data: [], error: null });
+    expectReviewSheet('Rejection reasons');
+    const rejectionFrame = vi.fn(captureLoadingFrame);
+    mocks.getReviewRejectionDetails.mockImplementationOnce(async () => {
+      rejectionFrame();
+      return { data: [], error: null };
+    });
     vRejDetails.rerender(
       <AppIntlProvider>
         <RejectionDetailsSheet reviewId='r-2' onClose={onClose} />
       </AppIntlProvider>,
     );
+    expect(rejectionFrame).toHaveReturnedWith({ loading: true, hasSubmit: false });
     expect(await screen.findByText('No visible rejection reason')).toBeInTheDocument();
     mocks.getReviewRejectionDetails.mockResolvedValueOnce({ data: [], error: { message: 'err' } });
     vRejDetails.rerender(
@@ -572,6 +624,24 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
     );
     await waitFor(() => expect(mocks.getReviewRejectionDetails).toHaveBeenCalledTimes(3));
     vRejDetails.unmount();
+  });
+
+  it('closes with the localized inline button and reloads the same review on reopen', async () => {
+    const onClose = vi.fn();
+    const sheet = (reviewId: string | null) => (
+      <AppIntlProvider initialLocale='zh-CN'>
+        <RejectionDetailsSheet reviewId={reviewId} onClose={onClose} />
+      </AppIntlProvider>
+    );
+    const view = render(sheet('r-1'));
+    await screen.findByText('Admin rejected');
+    fireEvent.click(screen.getByRole('button', { name: '关闭' }));
+    expect(onClose).toHaveBeenCalledOnce();
+    view.rerender(sheet(null));
+    view.rerender(sheet('r-1'));
+    expect(screen.queryByText('Admin rejected')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
+    await screen.findByText('Admin rejected');
   });
 
   it('covers BatchReviewActions & ReviewQualityDiagnosticDialog', async () => {
@@ -862,9 +932,39 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
     await user.click(screen.getByRole('tab', { name: /Rejection reasons/i }));
     expect(screen.getByText('Old reject')).toBeInTheDocument();
     expect(screen.getByText(/"raw":"fallback"/)).toBeInTheDocument();
+    const header = expectReviewSheet('Review Process', [
+      'Reject Review',
+      'Temporary Save',
+      'Submit Review',
+    ]);
+    const viewData = within(header).getByRole('button', { name: 'View data' });
+    expect(header.querySelector('[data-slot="sheet-title"]')).not.toContainElement(viewData);
+    expect(viewData.nextElementSibling).toHaveClass('h-5', 'w-px', 'bg-border');
     // View data button opens DatasetPreviewHost
     await user.click(screen.getByRole('button', { name: /View data/i }));
-    expect(screen.getByTestId('preview-processes')).toBeInTheDocument();
+    const preview = screen.getByTestId('preview-processes');
+    expect(preview).toHaveAttribute('data-presentation', 'embedded');
+    expect(preview.parentElement).toHaveClass(
+      'flex',
+      'min-h-0',
+      'overflow-hidden',
+      'xl:col-span-7',
+    );
+    expect(header.nextElementSibling).toHaveClass(
+      'grid',
+      'grid-rows-2',
+      'overflow-hidden',
+      'xl:grid-cols-12',
+      'xl:grid-rows-1',
+    );
+    expect(preview.parentElement!.nextElementSibling).toHaveClass(
+      'overflow-y-auto',
+      'xl:col-span-5',
+    );
+    expect(header.nextElementSibling!.nextElementSibling).toContainElement(
+      screen.getByRole('button', { name: 'Submit Review' }),
+    );
+    expect(within(header).getByRole('button', { name: 'View data' })).toBe(viewData);
     fireEvent.click(screen.getByText('CloseProcessPreview'));
 
     // Temporary save (error then success)
@@ -918,7 +1018,11 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
     await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledTimes(3));
 
     // Rerender as edit mode for lifecycle model with empty comment/detail fallback -> preview lifecyclemodels + submit model
-    mocks.getLifeCycleModelDetail.mockResolvedValueOnce({ data: {} });
+    const detailFrame = vi.fn(captureLoadingFrame);
+    mocks.getLifeCycleModelDetail.mockImplementationOnce(async () => {
+      detailFrame();
+      return { data: {} };
+    });
     mocks.getCommentApi.mockResolvedValueOnce({ data: null, error: null });
     vDetail.rerender(
       <AppIntlProvider>
@@ -936,9 +1040,14 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
         />
       </AppIntlProvider>,
     );
+    expect(detailFrame).toHaveReturnedWith({ loading: true, hasSubmit: false });
+    expect(screen.queryByText('Solar Process')).not.toBeInTheDocument();
     expect(await screen.findByText('m-1')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /View data/i }));
-    expect(screen.getByTestId('preview-lifecyclemodels')).toBeInTheDocument();
+    expect(screen.getByTestId('preview-lifecyclemodels')).toHaveAttribute(
+      'data-presentation',
+      'embedded',
+    );
     await user.click(screen.getByRole('button', { name: /Submit Review/i }));
     await waitFor(() => expect(mocks.validateCommentApproval).toHaveBeenCalled());
 
@@ -1022,6 +1131,7 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
       </AppIntlProvider>,
     );
     await user.click(screen.getByRole('button', { name: /Create reviewer profile/i }));
+    expectReviewSheet('Create reviewer profile', ['Cancel', 'Validate and publish']);
     await user.click(screen.getByRole('button', { name: /Validate and publish/i }));
     expect(
       screen.getAllByText(/Complete and publish your reviewer profile/i).length,
@@ -1429,6 +1539,8 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
     expect(mocks.submitReviewCommentApi).not.toHaveBeenCalled();
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(close).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(close).toHaveBeenCalledTimes(2);
     close.mockClear();
     let finish!: (value: unknown) => void;
     mocks.saveReviewCommentDraftApi.mockImplementationOnce(() => {
@@ -1439,6 +1551,7 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
       });
     });
     fireEvent.click(screen.getByRole('button', { name: /Temporary Save/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await act(async () => {
       await mocks.capturedReject!('must not submit');
     });

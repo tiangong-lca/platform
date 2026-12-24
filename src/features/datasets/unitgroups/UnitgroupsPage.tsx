@@ -36,7 +36,7 @@ export function UnitgroupsPage() {
       },
       {
         accessorKey: 'refUnitName',
-        meta: { widthRem: 11.5 },
+        meta: { widthRem: 8.5, maxWidthRem: 18, growWeight: 1.5 },
         header: () => (
           <FormattedMessage
             id='pages.unitgroup.unit.quantitativeReference'

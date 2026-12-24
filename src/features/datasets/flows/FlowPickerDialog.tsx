@@ -4,7 +4,6 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
-import { Badge } from '@/components/ui/badge';
 import {
   DatasetPickerDialog,
   type DatasetPickerQueryParams,
@@ -40,18 +39,8 @@ export function FlowPickerDialog({ open, onClose, onSelect }: FlowPickerDialogPr
         accessorKey: 'name',
       },
       {
-        accessorKey: 'locationOfSupply',
-        cell: ({ row }) => (
-          <TruncatedCell
-            text={formatMetadataValue(row.original.locationOfSupply)}
-            fallback='—'
-            as='span'
-            className='text-foreground/85 text-sm'
-          />
-        ),
-      },
-      {
         accessorKey: 'flowType',
+        meta: { widthRem: 8.5, maxWidthRem: 14, growWeight: 1.2 },
         cell: ({ row }) => (
           <TruncatedCell
             text={formatLocalizedOption(FLOW_TYPE_OPTIONS, row.original.flowType, intl)}
@@ -65,21 +54,23 @@ export function FlowPickerDialog({ open, onClose, onSelect }: FlowPickerDialogPr
         accessorKey: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
         cell: ({ row }) => (
-          <Badge variant='outline' className='font-mono text-[0.8125rem]'>
-            {row.original.version}
-          </Badge>
+          <TruncatedCell
+            as='span'
+            text={row.original.version}
+            className='text-foreground/85 text-sm tabular-nums'
+          />
         ),
       },
       {
         accessorKey: 'CASNumber',
-        meta: { widthRem: 8.5 },
+        meta: { widthRem: 7.5, maxWidthRem: 12, growWeight: 0.8 },
         header: () => <FormattedMessage id='pages.flow.CASNumber' defaultMessage='CAS Number' />,
         cell: ({ row }) => (
           <TruncatedCell
             text={formatMetadataValue(row.original.CASNumber)}
             fallback='—'
             as='span'
-            className='text-foreground/85 font-mono text-[0.8125rem]'
+            className='text-foreground/85 text-sm tabular-nums'
           />
         ),
       },
@@ -93,7 +84,7 @@ export function FlowPickerDialog({ open, onClose, onSelect }: FlowPickerDialogPr
             text={formatDateCell(row.original.modifiedAt)}
             fallback='—'
             as='span'
-            className='text-muted-foreground text-[0.8125rem] tabular-nums'
+            className='text-foreground/70 text-sm tabular-nums'
           />
         ),
       },

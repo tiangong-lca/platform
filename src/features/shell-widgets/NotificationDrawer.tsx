@@ -1,4 +1,4 @@
-import { Bell, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Link } from 'react-router';
@@ -21,7 +21,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -359,12 +366,15 @@ export function NotificationDrawer() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side='right'
-          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
-          className='flex w-full flex-col gap-0 p-0 sm:max-w-xl'
+          showCloseButton={false}
+          className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-xl'
         >
-          <SheetHeader className='border-border border-b px-6 py-4 pr-14'>
-            <div className='flex flex-wrap items-center justify-between gap-2'>
-              <SheetTitle>{notifTitle}</SheetTitle>
+          <SheetHeader className='border-border flex shrink-0 flex-row items-center justify-between gap-3 border-b px-6 py-4 pr-4 text-left'>
+            <div className='min-w-0 flex-1'>
+              <SheetTitle className='wrap-anywhere'>{notifTitle}</SheetTitle>
+              <SheetDescription className='sr-only'>{notifTitle}</SheetDescription>
+            </div>
+            <div className='flex shrink-0 items-center gap-2'>
               <Select
                 value={String(timeFilter)}
                 onValueChange={(value) => setTimeFilter(Number(value))}
@@ -405,10 +415,25 @@ export function NotificationDrawer() {
                   </SelectItem>
                 </SelectContent>
               </Select>
+              <div className='h-5 w-px bg-border' />
+              <SheetClose asChild>
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='icon-sm'
+                  className='text-muted-foreground hover:text-foreground shrink-0'
+                  aria-label={intl.formatMessage({
+                    id: 'pages.button.close',
+                    defaultMessage: 'Close',
+                  })}
+                >
+                  <X className='size-4' />
+                </Button>
+              </SheetClose>
             </div>
           </SheetHeader>
 
-          <div className='flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-4'>
+          <div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4'>
             <Tabs
               value={activeTab}
               onValueChange={(value) => setActiveTab(value as NotificationTabKey)}

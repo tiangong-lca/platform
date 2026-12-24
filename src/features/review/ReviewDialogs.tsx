@@ -1,4 +1,12 @@
-import { CheckCircle2, ChevronDown, FlaskConical, RefreshCw, Trash2, XCircle } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  FlaskConical,
+  RefreshCw,
+  Trash2,
+  X,
+  XCircle,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 import { toast } from 'sonner';
@@ -16,7 +24,14 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -232,6 +247,37 @@ export function RejectReasonDialog({
   );
 }
 
+export function ReviewSheetHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {
+  const intl = useIntl();
+  return (
+    <SheetHeader className='border-border flex shrink-0 flex-row items-center justify-between gap-3 border-b px-6 py-4 pr-4 text-left'>
+      <div className='min-w-0 flex-1'>
+        <SheetTitle>{title}</SheetTitle>
+        <SheetDescription className='sr-only'>{title}</SheetDescription>
+      </div>
+      <div className='flex shrink-0 items-center gap-2'>
+        {children && (
+          <>
+            {children}
+            <div className='h-5 w-px bg-border' />
+          </>
+        )}
+        <SheetClose asChild>
+          <Button
+            type='button'
+            variant='ghost'
+            size='icon-sm'
+            className='text-muted-foreground hover:text-foreground shrink-0'
+            aria-label={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+          >
+            <X className='size-4' />
+          </Button>
+        </SheetClose>
+      </div>
+    </SheetHeader>
+  );
+}
+
 export interface SelectReviewerSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -254,7 +300,9 @@ export function SelectReviewerSheet({
   onSaved,
 }: SelectReviewerSheetProps) {
   const intl = useIntl();
-  const [loading, setLoading] = useState(false);
+  const requestKey = open ? `${tabType}:${reviewIds.join(',')}` : null;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = open && loadedKey !== requestKey;
   const [saving, setSaving] = useState(false);
   const [members, setMembers] = useState<TeamMemberTable[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -264,7 +312,6 @@ export function SelectReviewerSheet({
   useEffect(() => {
     if (open) {
       let active = true;
-      setLoading(true);
       setDeadline(defaultDeadlineLocalInput());
       setCurrentReviewers([]);
       setSelectedIds([]);
@@ -302,7 +349,7 @@ export function SelectReviewerSheet({
             }
           }
         } finally {
-          if (active) setLoading(false);
+          if (active) setLoadedKey(requestKey);
         }
       };
       void load();
@@ -310,8 +357,8 @@ export function SelectReviewerSheet({
         active = false;
       };
     }
-    return undefined;
-  }, [open, reviewIds, tabType]);
+    setLoadedKey(null);
+  }, [open, requestKey, reviewIds, tabType]);
 
   const toggleMember = (userId: string) => {
     setSelectedIds((prev) =>
@@ -376,199 +423,202 @@ export function SelectReviewerSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='w-full overflow-y-auto sm:max-w-3xl'>
-        <SheetHeader>
-          <SheetTitle>
-            {intl.formatMessage({
-              id: 'pages.review.drawer.title',
-              defaultMessage: 'Assign for review',
-            })}
-          </SheetTitle>
-        </SheetHeader>
+      <SheetContent
+        side='right'
+        showCloseButton={false}
+        className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-3xl'
+      >
+        <ReviewSheetHeader
+          title={intl.formatMessage({
+            id: 'pages.review.drawer.title',
+            defaultMessage: 'Assign for review',
+          })}
+        />
 
-        <div className='mt-4 flex flex-col gap-5'>
-          {loading ? (
-            <Skeleton className='h-40 w-full' />
-          ) : (
-            <>
-              {tabType === 'assigned' && currentReviewers.length > 0 && (
-                <div className='flex flex-col gap-2'>
-                  <h3 className='text-base font-semibold'>
+        <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4'>
+          <div className='flex flex-col gap-5'>
+            {loading ? (
+              <Skeleton className='h-40 w-full' />
+            ) : (
+              <>
+                {tabType === 'assigned' && currentReviewers.length > 0 && (
+                  <div className='flex flex-col gap-2'>
+                    <h3 className='text-base font-semibold'>
+                      {intl.formatMessage({
+                        id: 'pages.review.assignment.current',
+                        defaultMessage: 'Current reviewers',
+                      })}
+                    </h3>
+                    <div className='rounded-lg border'>
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>
+                              {intl.formatMessage({
+                                id: 'pages.review.members.memberName',
+                                defaultMessage: 'Member Name',
+                              })}
+                            </TableHead>
+                            <TableHead>
+                              {intl.formatMessage({
+                                id: 'pages.review.progress.table.status',
+                                defaultMessage: 'Review Status',
+                              })}
+                            </TableHead>
+                            <TableHead className='w-24'>
+                              {intl.formatMessage({
+                                id: 'pages.review.actions',
+                                defaultMessage: 'Actions',
+                              })}
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {currentReviewers.map((item) => (
+                            <TableRow key={item.reviewer_id}>
+                              <TableCell>{item.reviewer_name ?? item.reviewer_id}</TableCell>
+                              <TableCell>
+                                <Badge variant={item.state_code === 0 ? 'secondary' : 'default'}>
+                                  {item.state_code === 0
+                                    ? intl.formatMessage({
+                                        id: 'pages.review.progress.status.pending',
+                                        defaultMessage: 'Pending Review',
+                                      })
+                                    : intl.formatMessage({
+                                        id: 'pages.review.progress.status.reviewed',
+                                        defaultMessage: 'Reviewed',
+                                      })}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <Button
+                                  size='icon-sm'
+                                  variant='ghost'
+                                  disabled={item.state_code !== 0 || saving}
+                                  aria-label={intl.formatMessage({
+                                    id: 'pages.review.progress.tooltip.revoke',
+                                    defaultMessage: 'Revoke reviewer assignment',
+                                  })}
+                                  onClick={() => void handleRevoke(item.reviewer_id)}
+                                >
+                                  <Trash2 className='text-destructive size-4' />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </div>
+                )}
+
+                <div className='flex flex-wrap items-center gap-3'>
+                  <Label htmlFor='review-deadline-input'>
                     {intl.formatMessage({
-                      id: 'pages.review.assignment.current',
-                      defaultMessage: 'Current reviewers',
+                      id: 'pages.review.deadline',
+                      defaultMessage: 'Review Deadline',
                     })}
-                  </h3>
-                  <div className='rounded-lg border'>
-                    <Table>
-                      <TableHeader>
+                  </Label>
+                  <Input
+                    id='review-deadline-input'
+                    type='datetime-local'
+                    className='w-64'
+                    value={deadline}
+                    onChange={(event) => setDeadline(event.target.value)}
+                  />
+                </div>
+
+                <div className='rounded-lg border'>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className='w-10' />
+                        <TableHead>
+                          {intl.formatMessage({
+                            id: 'pages.review.members.email',
+                            defaultMessage: 'Email',
+                          })}
+                        </TableHead>
+                        <TableHead>
+                          {intl.formatMessage({
+                            id: 'pages.review.members.memberName',
+                            defaultMessage: 'Member Name',
+                          })}
+                        </TableHead>
+                        <TableHead>
+                          {intl.formatMessage({
+                            id: 'pages.review.members.role',
+                            defaultMessage: 'Role',
+                          })}
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {members.length === 0 ? (
                         <TableRow>
-                          <TableHead>
+                          <TableCell colSpan={4} className='text-muted-foreground h-20 text-center'>
                             {intl.formatMessage({
-                              id: 'pages.review.members.memberName',
-                              defaultMessage: 'Member Name',
+                              id: 'pages.table.empty',
+                              defaultMessage: 'No records found',
                             })}
-                          </TableHead>
-                          <TableHead>
-                            {intl.formatMessage({
-                              id: 'pages.review.progress.table.status',
-                              defaultMessage: 'Review Status',
-                            })}
-                          </TableHead>
-                          <TableHead className='w-24'>
-                            {intl.formatMessage({
-                              id: 'pages.review.actions',
-                              defaultMessage: 'Actions',
-                            })}
-                          </TableHead>
+                          </TableCell>
                         </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {currentReviewers.map((item) => (
-                          <TableRow key={item.reviewer_id}>
-                            <TableCell>{item.reviewer_name ?? item.reviewer_id}</TableCell>
-                            <TableCell>
-                              <Badge variant={item.state_code === 0 ? 'secondary' : 'default'}>
-                                {item.state_code === 0
+                      ) : (
+                        members.map((member) => {
+                          const isLocked = currentReviewers.some(
+                            (item) => item.reviewer_id === String(member.user_id),
+                          );
+                          const checked = selectedIds.includes(String(member.user_id));
+                          return (
+                            <TableRow key={member.user_id}>
+                              <TableCell>
+                                <Checkbox
+                                  checked={checked}
+                                  disabled={isLocked}
+                                  aria-label={`${intl.formatMessage({
+                                    id: 'pages.button.select',
+                                    defaultMessage: 'Select',
+                                  })} ${member.email}`}
+                                  onCheckedChange={() => toggleMember(String(member.user_id))}
+                                />
+                              </TableCell>
+                              <TableCell>{member.email}</TableCell>
+                              <TableCell>{member.display_name}</TableCell>
+                              <TableCell>
+                                {member.role === 'review-admin'
                                   ? intl.formatMessage({
-                                      id: 'pages.review.progress.status.pending',
-                                      defaultMessage: 'Pending Review',
+                                      id: 'pages.review.members.role.admin',
+                                      defaultMessage: 'Administrator',
                                     })
                                   : intl.formatMessage({
-                                      id: 'pages.review.progress.status.reviewed',
-                                      defaultMessage: 'Reviewed',
+                                      id: 'pages.review.members.role.member',
+                                      defaultMessage: 'Member',
                                     })}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              <Button
-                                size='icon-sm'
-                                variant='ghost'
-                                disabled={item.state_code !== 0 || saving}
-                                aria-label={intl.formatMessage({
-                                  id: 'pages.review.progress.tooltip.revoke',
-                                  defaultMessage: 'Revoke reviewer assignment',
-                                })}
-                                onClick={() => void handleRevoke(item.reviewer_id)}
-                              >
-                                <Trash2 className='text-destructive size-4' />
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })
+                      )}
+                    </TableBody>
+                  </Table>
                 </div>
-              )}
-
-              <div className='flex flex-wrap items-center gap-3'>
-                <Label htmlFor='review-deadline-input'>
-                  {intl.formatMessage({
-                    id: 'pages.review.deadline',
-                    defaultMessage: 'Review Deadline',
-                  })}
-                </Label>
-                <Input
-                  id='review-deadline-input'
-                  type='datetime-local'
-                  className='w-64'
-                  value={deadline}
-                  onChange={(event) => setDeadline(event.target.value)}
-                />
-              </div>
-
-              <div className='rounded-lg border'>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className='w-10' />
-                      <TableHead>
-                        {intl.formatMessage({
-                          id: 'pages.review.members.email',
-                          defaultMessage: 'Email',
-                        })}
-                      </TableHead>
-                      <TableHead>
-                        {intl.formatMessage({
-                          id: 'pages.review.members.memberName',
-                          defaultMessage: 'Member Name',
-                        })}
-                      </TableHead>
-                      <TableHead>
-                        {intl.formatMessage({
-                          id: 'pages.review.members.role',
-                          defaultMessage: 'Role',
-                        })}
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {members.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={4} className='text-muted-foreground h-20 text-center'>
-                          {intl.formatMessage({
-                            id: 'pages.table.empty',
-                            defaultMessage: 'No records found',
-                          })}
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      members.map((member) => {
-                        const isLocked = currentReviewers.some(
-                          (item) => item.reviewer_id === String(member.user_id),
-                        );
-                        const checked = selectedIds.includes(String(member.user_id));
-                        return (
-                          <TableRow key={member.user_id}>
-                            <TableCell>
-                              <Checkbox
-                                checked={checked}
-                                disabled={isLocked}
-                                aria-label={`${intl.formatMessage({
-                                  id: 'pages.button.select',
-                                  defaultMessage: 'Select',
-                                })} ${member.email}`}
-                                onCheckedChange={() => toggleMember(String(member.user_id))}
-                              />
-                            </TableCell>
-                            <TableCell>{member.email}</TableCell>
-                            <TableCell>{member.display_name}</TableCell>
-                            <TableCell>
-                              {member.role === 'review-admin'
-                                ? intl.formatMessage({
-                                    id: 'pages.review.members.role.admin',
-                                    defaultMessage: 'Administrator',
-                                  })
-                                : intl.formatMessage({
-                                    id: 'pages.review.members.role.member',
-                                    defaultMessage: 'Member',
-                                  })}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </>
-          )}
-
-          <div className='flex justify-end gap-2'>
-            <Button variant='outline' onClick={() => onOpenChange(false)}>
-              {intl.formatMessage({ id: 'pages.button.cancel', defaultMessage: 'Cancel' })}
-            </Button>
-            <Button
-              disabled={saving || (tabType === 'unassigned' && selectedIds.length === 0)}
-              onClick={() => void handleSave()}
-            >
-              {intl.formatMessage({
-                id: 'pages.review.assignment.confirm',
-                defaultMessage: 'Confirm assignment',
-              })}
-            </Button>
+              </>
+            )}
           </div>
+        </div>
+        <div className='border-border bg-background flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-6 py-3'>
+          <Button variant='outline' onClick={() => onOpenChange(false)}>
+            {intl.formatMessage({ id: 'pages.button.cancel', defaultMessage: 'Cancel' })}
+          </Button>
+          <Button
+            disabled={loading || saving || (tabType === 'unassigned' && selectedIds.length === 0)}
+            onClick={() => void handleSave()}
+          >
+            {intl.formatMessage({
+              id: 'pages.review.assignment.confirm',
+              defaultMessage: 'Confirm assignment',
+            })}
+          </Button>
         </div>
       </SheetContent>
     </Sheet>
@@ -583,7 +633,8 @@ export function ReviewProgressSheet({
   onClose: () => void;
 }) {
   const intl = useIntl();
-  const [loading, setLoading] = useState(false);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  const loading = Boolean(reviewId) && loadedId !== reviewId;
   const [rows, setRows] = useState<
     Array<{
       reviewer_id: string;
@@ -597,7 +648,6 @@ export function ReviewProgressSheet({
   useEffect(() => {
     if (reviewId) {
       let active = true;
-      setLoading(true);
       const load = async () => {
         try {
           const { data } = await getCommentApi(reviewId, 'assigned');
@@ -620,7 +670,7 @@ export function ReviewProgressSheet({
         } catch {
           if (active) setRows([]);
         } finally {
-          if (active) setLoading(false);
+          if (active) setLoadedId(reviewId);
         }
       };
       void load();
@@ -628,7 +678,7 @@ export function ReviewProgressSheet({
         active = false;
       };
     }
-    return undefined;
+    setLoadedId(null);
   }, [reviewId]);
 
   const statusBadge = (stateCode: number) => {
@@ -676,16 +726,18 @@ export function ReviewProgressSheet({
         if (!open) onClose();
       }}
     >
-      <SheetContent className='w-full overflow-y-auto sm:max-w-3xl'>
-        <SheetHeader>
-          <SheetTitle>
-            {intl.formatMessage({
-              id: 'pages.review.progress.drawer.title',
-              defaultMessage: 'Review Progress',
-            })}
-          </SheetTitle>
-        </SheetHeader>
-        <div className='mt-4'>
+      <SheetContent
+        side='right'
+        showCloseButton={false}
+        className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-3xl'
+      >
+        <ReviewSheetHeader
+          title={intl.formatMessage({
+            id: 'pages.review.progress.drawer.title',
+            defaultMessage: 'Review Progress',
+          })}
+        />
+        <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4'>
           {loading ? (
             <Skeleton className='h-32 w-full' />
           ) : (
@@ -765,13 +817,13 @@ export function RejectionDetailsSheet({
   onClose: () => void;
 }) {
   const intl = useIntl();
-  const [loading, setLoading] = useState(false);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  const loading = Boolean(reviewId) && loadedId !== reviewId;
   const [details, setDetails] = useState<Array<ReviewRejectionDetail & { actorName: string }>>([]);
 
   useEffect(() => {
     if (reviewId) {
       let active = true;
-      setLoading(true);
       const load = async () => {
         try {
           const result = await getReviewRejectionDetails(reviewId);
@@ -801,7 +853,7 @@ export function RejectionDetailsSheet({
         } catch {
           if (active) setDetails([]);
         } finally {
-          if (active) setLoading(false);
+          if (active) setLoadedId(reviewId);
         }
       };
       void load();
@@ -809,7 +861,7 @@ export function RejectionDetailsSheet({
         active = false;
       };
     }
-    return undefined;
+    setLoadedId(null);
   }, [intl, reviewId]);
 
   return (
@@ -819,60 +871,65 @@ export function RejectionDetailsSheet({
         if (!open) onClose();
       }}
     >
-      <SheetContent className='w-full overflow-y-auto sm:max-w-xl'>
-        <SheetHeader>
-          <SheetTitle>
-            {intl.formatMessage({
-              id: 'pages.review.rejection.drawer.title',
-              defaultMessage: 'Rejection reasons',
-            })}
-          </SheetTitle>
-        </SheetHeader>
-        <div className='mt-4 flex flex-col gap-3'>
-          {loading ? (
-            <Skeleton className='h-28 w-full' />
-          ) : details.length === 0 ? (
-            <p className='text-muted-foreground py-8 text-center text-sm'>
-              {intl.formatMessage({
-                id: 'pages.review.rejection.empty',
-                defaultMessage: 'No visible rejection reason',
-              })}
-            </p>
-          ) : (
-            details.map((item, idx) => (
-              <div
-                key={`${item.source}-${item.actor_id ?? idx}`}
-                className='flex flex-col gap-2 rounded-lg border p-3 text-sm'
-              >
-                <div className='flex flex-wrap items-center gap-2'>
-                  <Badge variant={item.source === 'review-admin' ? 'destructive' : 'secondary'}>
-                    {intl.formatMessage({
-                      id:
-                        item.source === 'review-admin'
-                          ? 'pages.review.rejection.admin'
-                          : 'pages.review.rejection.reviewer',
-                      defaultMessage: item.source === 'review-admin' ? 'Review admin' : 'Reviewer',
-                    })}
-                  </Badge>
-                  <span className='font-medium'>{item.actorName}</span>
-                  {item.reviewer_status === 'revoked' && (
-                    <Badge variant='outline'>
+      <SheetContent
+        side='right'
+        showCloseButton={false}
+        className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-xl'
+      >
+        <ReviewSheetHeader
+          title={intl.formatMessage({
+            id: 'pages.review.rejection.drawer.title',
+            defaultMessage: 'Rejection reasons',
+          })}
+        />
+        <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4'>
+          <div className='flex flex-col gap-3'>
+            {loading ? (
+              <Skeleton className='h-28 w-full' />
+            ) : details.length === 0 ? (
+              <p className='text-muted-foreground py-8 text-center text-sm'>
+                {intl.formatMessage({
+                  id: 'pages.review.rejection.empty',
+                  defaultMessage: 'No visible rejection reason',
+                })}
+              </p>
+            ) : (
+              details.map((item, idx) => (
+                <div
+                  key={`${item.source}-${item.actor_id ?? idx}`}
+                  className='flex flex-col gap-2 rounded-lg border p-3 text-sm'
+                >
+                  <div className='flex flex-wrap items-center gap-2'>
+                    <Badge variant={item.source === 'review-admin' ? 'destructive' : 'secondary'}>
                       {intl.formatMessage({
-                        id: 'pages.review.rejection.revoked',
-                        defaultMessage: 'Assignment revoked',
+                        id:
+                          item.source === 'review-admin'
+                            ? 'pages.review.rejection.admin'
+                            : 'pages.review.rejection.reviewer',
+                        defaultMessage:
+                          item.source === 'review-admin' ? 'Review admin' : 'Reviewer',
                       })}
                     </Badge>
+                    <span className='font-medium'>{item.actorName}</span>
+                    {item.reviewer_status === 'revoked' && (
+                      <Badge variant='outline'>
+                        {intl.formatMessage({
+                          id: 'pages.review.rejection.revoked',
+                          defaultMessage: 'Assignment revoked',
+                        })}
+                      </Badge>
+                    )}
+                  </div>
+                  <p className='break-words whitespace-pre-wrap'>{item.reason}</p>
+                  {item.submitted_at && (
+                    <span className='text-muted-foreground text-xs'>
+                      {formatLocaleDateTime(item.submitted_at, intl.locale)}
+                    </span>
                   )}
                 </div>
-                <p className='break-words whitespace-pre-wrap'>{item.reason}</p>
-                {item.submitted_at && (
-                  <span className='text-muted-foreground text-xs'>
-                    {formatLocaleDateTime(item.submitted_at, intl.locale)}
-                  </span>
-                )}
-              </div>
-            ))
-          )}
+              ))
+            )}
+          </div>
         </div>
       </SheetContent>
     </Sheet>

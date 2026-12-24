@@ -116,6 +116,7 @@ export function ModelNodeWorkspace({
       }}
     >
       <SheetContent
+        className='w-full max-w-full sm:max-w-3xl'
         closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
       >
         <SheetHeader>

@@ -999,6 +999,18 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     },
   );
 
+  it('opens a process inline and closes it from its preview header', async () => {
+    const onClose = vi.fn();
+    wrap(
+      <ProcessViewSheet presentation='embedded' id='p1' version='01.00.000' onClose={onClose} />,
+    );
+    const title = await screen.findByTitle('Cement Clinker; Dry kiln; Production mix');
+    expect(title.closest('[data-slot="dataset-view-embedded"]')).not.toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('renders ProcessViewSheet across all 7 tabs with review logs and fallback', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
@@ -1012,6 +1024,7 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
       />,
     );
 
+    expect(screen.getByRole('dialog')).toHaveClass('sm:max-w-4xl');
     await waitFor(() =>
       expect(screen.getByTitle('Cement Clinker; Dry kiln; Production mix')).toBeInTheDocument(),
     );
@@ -1336,11 +1349,17 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
         onSaved={vi.fn()}
       />,
     );
+    expect(screen.getByRole('dialog')).toHaveClass('sm:max-w-4xl');
+    const marker = screen.getByTestId('process-deep-link-state');
+    expect(marker).toHaveAttribute('data-detail-ready', 'false');
+    expect(screen.queryByText('Apply Mock AI')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Copy ID' })).toBeNull();
     expect(await screen.findByRole('tab', { name: 'Inputs and Outputs' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
+    expect(marker).toHaveAttribute('data-detail-ready', 'true');
+    expect(screen.getByText('Apply Mock AI')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy ID' })).toHaveTextContent(id);
   });
 

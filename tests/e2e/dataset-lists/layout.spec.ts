@@ -97,7 +97,16 @@ test('all seven catalog tables fill the viewport and retain controls across scre
       );
       const headers = await root.locator('thead th').allTextContents();
       const mobile = size.width < 768;
-      const base = ['序号', '名称', '地理位置', '参考年份', '数据集类型', '版本'];
+      const baseByKind: Record<(typeof kinds)[number], string[]> = {
+        process: ['序号', '名称', '地理位置', '参考年份', '数据集类型', '版本'],
+        flow: ['序号', '名称', '数据集类型', '版本'],
+        lifecyclemodel: ['序号', '名称', '版本'],
+        flowproperty: ['序号', '名称', '版本'],
+        unitgroup: ['序号', '名称', '版本'],
+        source: ['序号', '名称', '版本'],
+        contact: ['序号', '名称', '版本'],
+      };
+      const base = baseByKind[kind];
       if (mobile) {
         expect(headers).toEqual(['名称', '操作']);
         const first = root.locator('tbody tr[data-row-key]').first();
@@ -735,7 +744,7 @@ test('metadata stays compact while names and contextual search receive the extra
             .first()
             .locator('td')
             .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().width));
-          return cells[2] <= 144 && cells[3] <= 112 && cells[5] <= 136 && cells[6] <= 168;
+          return cells[2] <= 228 && cells[3] <= 124 && cells[5] <= 140 && cells[6] <= 156;
         })
         .toBe(true);
       const geometry = await root.evaluate((element) => {
@@ -765,8 +774,9 @@ test('metadata stays compact while names and contextual search receive the extra
       expect(Math.abs(geometry.tableWidth - geometry.bodyWidth)).toBeLessThanOrEqual(2);
       sizes.push(geometry);
     }
-    expect(sizes[1].name - sizes[0].name).toBeCloseTo(399, 0);
-    expect(sizes[1].search - sizes[0].search).toBeCloseTo(399, 0);
+    expect(sizes[1].name).toBeGreaterThan(sizes[0].name);
+    expect(sizes[1].search).toBeLessThanOrEqual(360);
+    expect(sizes[1].search).toBeGreaterThanOrEqual(sizes[0].search);
     const row = root.locator('tbody tr[data-row-key]').first();
     await page.setViewportSize({ width: 1280, height: 800 });
     // The row index hides at compact widths, but the localized dataset name remains.

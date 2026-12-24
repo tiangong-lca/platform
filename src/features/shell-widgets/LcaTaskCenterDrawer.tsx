@@ -1,4 +1,14 @@
-import { CheckCircle2, Clock, Download, Eye, Info, RefreshCw, Trash2, XCircle } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  Download,
+  Eye,
+  Info,
+  RefreshCw,
+  Trash2,
+  X,
+  XCircle,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useIntl } from 'react-intl';
 import { Link } from 'react-router';
@@ -8,7 +18,14 @@ import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { ClosureTaskDetail } from '@/features/data-processing/ClosureTaskDetail';
@@ -520,44 +537,64 @@ export function LcaTaskCenterDrawer() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side='right'
-          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
-          className='flex w-full flex-col gap-0 p-0 sm:max-w-xl'
+          showCloseButton={false}
+          className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-xl'
         >
-          <SheetHeader className='border-border border-b px-6 py-4 pr-14'>
-            <div className='flex flex-wrap items-center justify-between gap-2'>
+          <SheetHeader className='border-border flex shrink-0 flex-row items-center justify-between gap-3 border-b px-6 py-4 pr-4 text-left'>
+            <div className='min-w-0 flex-1'>
               <SheetTitle>{taskCenterTitle}</SheetTitle>
-              <div className='flex items-center gap-2'>
-                <Button
-                  size='sm'
-                  variant='outline'
-                  disabled={refreshing}
-                  onClick={() => void handleRefresh()}
-                >
-                  <RefreshCw className='size-3.5' />
+              <SheetDescription className='sr-only'>{taskCenterTitle}</SheetDescription>
+            </div>
+            <div className='flex shrink-0 items-center gap-2'>
+              <Button
+                size='sm'
+                variant='outline'
+                disabled={refreshing}
+                onClick={() => void handleRefresh()}
+              >
+                <RefreshCw className='size-3.5' />
+                <span className='max-sm:sr-only'>
                   {intl.formatMessage({
                     id: 'pages.process.lca.taskCenter.refresh',
                     defaultMessage: 'Refresh',
                   })}
-                </Button>
-                <Button
-                  size='sm'
-                  variant='outline'
-                  onClick={() => {
-                    clearFinishedLcaTasks();
-                    clearFinishedTidasPackageTasks();
-                  }}
-                >
-                  <Trash2 className='size-3.5' />
+                </span>
+              </Button>
+              <Button
+                size='sm'
+                variant='outline'
+                onClick={() => {
+                  clearFinishedLcaTasks();
+                  clearFinishedTidasPackageTasks();
+                }}
+              >
+                <Trash2 className='size-3.5' />
+                <span className='max-sm:sr-only'>
                   {intl.formatMessage({
                     id: 'pages.process.lca.taskCenter.clearFinished',
                     defaultMessage: 'Clear finished',
                   })}
+                </span>
+              </Button>
+              <div className='h-5 w-px bg-border' />
+              <SheetClose asChild>
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='icon-sm'
+                  className='text-muted-foreground hover:text-foreground shrink-0'
+                  aria-label={intl.formatMessage({
+                    id: 'pages.button.close',
+                    defaultMessage: 'Close',
+                  })}
+                >
+                  <X className='size-4' />
                 </Button>
-              </div>
+              </SheetClose>
             </div>
           </SheetHeader>
 
-          <div className='flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-4'>
+          <div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4'>
             <Tabs
               value={activeFilter}
               onValueChange={(value) => setActiveFilter(value as TaskKindFilter)}

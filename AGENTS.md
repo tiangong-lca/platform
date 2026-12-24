@@ -53,9 +53,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-22
-lastReviewedCommit: 35dc116a38af30ed80f67f39ee4d2ad24c7a8823
-lastReviewedNote: 'Platform #1682. Documented the one-version exception for SPA web publication.'
+lastReviewedAt: 2026-12-24
+lastReviewedCommit: 693a66e2a271f6f4277e5b1e1e8d56144c3b0c27
+lastReviewedNote: 'Platform #1694. Reviewed dataset list default columns, responsive fixed column widths, collapsed-sidebar/toolbar alignment, right-side drawer consistency, typography, and updated i18n dynamic-family/manifest artifacts; existing architecture ownership, calculation contracts, validation gates, and release rules remain unchanged.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

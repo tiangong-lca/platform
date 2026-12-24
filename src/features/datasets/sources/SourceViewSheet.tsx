@@ -27,14 +27,20 @@ export interface SourceViewSheetProps {
 export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProps) {
   const intl = useIntl();
   const [activeTab, setActiveTab] = useState('sourceInformation');
-  const [loading, setLoading] = useState(false);
+  const targetKey = target ? `${target.id}:${target.version}` : null;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = Boolean(targetKey) && loadedKey !== targetKey;
   const [detail, setDetail] = useState<Record<string, any> | null>(null);
 
   useEffect(() => {
-    if (!target) return;
+    if (!target) {
+      setLoadedKey(null);
+      setDetail(null);
+      return;
+    }
+    const key = `${target.id}:${target.version}`;
     let active = true;
     setActiveTab('sourceInformation');
-    setLoading(true);
     void getSourceDetail(target.id, target.version)
       .then((res) => {
         if (active) {
@@ -43,7 +49,7 @@ export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProp
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setLoadedKey(key);
       });
     return () => {
       active = false;

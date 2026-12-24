@@ -4,8 +4,8 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Copy,
   Download,
   List,
@@ -15,8 +15,11 @@ import {
   X,
 } from 'lucide-react';
 import {
+  createContext,
+  useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -46,6 +49,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ActionTooltip } from '@/components/ui/tooltip';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Sheet,
@@ -138,7 +142,7 @@ function DatasetIdentity({
           {kind === 'sheet' && <span className='sr-only'> {name}</span>}
         </span>
       )}
-      {version && <span className='shrink-0 font-mono tabular-nums'>{version}</span>}
+      {version && <span className='shrink-0 tabular-nums'>{version}</span>}
       {id && (
         <Button
           type='button'
@@ -453,6 +457,7 @@ export function DatasetFormShell({
   sheetWidthClass = 'sm:max-w-3xl',
   editing,
   nameParts,
+  metaBadges,
   title,
   nameValue,
   id,
@@ -714,12 +719,15 @@ export function DatasetFormShell({
   const identity = {
     title,
     subtitle,
+    metaBadges,
     ...(loading || loadError ? {} : { nameValue: displayName, id, version }),
   };
-  const actions = (
+  const actions = loading ? (
+    <Skeleton aria-hidden='true' className='h-8 w-44' />
+  ) : (
     <>
       {headerActions}
-      {!loading && !loadError && editing && <ReadingMenu {...editing} />}
+      {!loadError && editing && <ReadingMenu {...editing} />}
     </>
   );
   const formBody =
@@ -793,10 +801,17 @@ export function DatasetFormShell({
   );
 }
 
+interface ViewEmptyFieldsControl {
+  showEmpty: boolean;
+  reportEmptyCount: (id: string, count: number) => void;
+}
+
+const ViewEmptyFieldsContext = createContext<ViewEmptyFieldsControl | null>(null);
+
 export interface DatasetViewShellProps extends DatasetIdentityProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  presentation?: 'sheet' | 'page';
+  presentation?: 'sheet' | 'page' | 'embedded';
   sheetWidthClass?: string;
   tableName?: TidasPackageRootTable;
   activeTab: string;
@@ -833,6 +848,39 @@ export function DatasetViewShell({
   const docked = useContext(CatalogPreviewContext);
   const { primary, compare } = reading ?? { primary: getLang(intl.locale) };
   const choice = useMemo(() => ({ primary, compare }), [primary, compare]);
+  const [showEmptyFields, setShowEmptyFields] = useState(false);
+  useEffect(() => {
+    setShowEmptyFields(false);
+  }, [open, id, version]);
+  const [emptyCounts, setEmptyCounts] = useState<Record<string, number>>({});
+  const reportEmptyCount = useCallback((groupId: string, count: number) => {
+    setEmptyCounts((prev) => {
+      if (count <= 0) {
+        if (!(groupId in prev)) return prev;
+        const next = { ...prev };
+        delete next[groupId];
+        return next;
+      }
+      return { ...prev, [groupId]: count };
+    });
+  }, []);
+  const emptyFieldsControl = useMemo<ViewEmptyFieldsControl>(
+    () => ({ showEmpty: showEmptyFields, reportEmptyCount }),
+    [reportEmptyCount, showEmptyFields],
+  );
+  const totalEmptyFields = Object.values(emptyCounts).reduce((sum, count) => sum + count, 0);
+  const emptyFieldsLabel = showEmptyFields
+    ? intl.formatMessage({
+        id: 'pages.detail.hideEmptyFields',
+        defaultMessage: 'Hide empty fields',
+      })
+    : intl.formatMessage(
+        {
+          id: 'pages.detail.showEmptyFields',
+          defaultMessage: 'Show {count} empty fields',
+        },
+        { count: totalEmptyFields },
+      );
 
   const handleExport = () => {
     submitTidasPackageExportTask({
@@ -851,19 +899,13 @@ export function DatasetViewShell({
     defaultMessage: 'Open full page',
   });
 
-  const actionControls = (
+  const showEmptyToggle = totalEmptyFields > 0;
+  const hasUtilityActions = showEmptyToggle || Boolean(onOpenFullPage);
+
+  const actionControls = loading ? (
+    <Skeleton aria-hidden='true' className='h-8 w-44' />
+  ) : (
     <>
-      {onOpenFullPage && (
-        <Button
-          variant='outline'
-          size='icon-sm'
-          onClick={() => onOpenFullPage(choice)}
-          aria-label={openFullPageLabel}
-          title={openFullPageLabel}
-        >
-          <Maximize2 className='size-3.5' />
-        </Button>
-      )}
       {onEdit && (
         <Button variant='outline' size='sm' onClick={() => onEdit(activeTab, choice)}>
           <Pencil className='size-3.5' />
@@ -884,7 +926,47 @@ export function DatasetViewShell({
           </span>
         </Button>
       )}
-      {!loading && reading && <ReadingMenu {...reading} />}
+      {reading && <ReadingMenu {...reading} />}
+      {hasUtilityActions && (
+        <div data-slot='dataset-view-controls' className='group flex items-center gap-1'>
+          <span aria-hidden='true' className='bg-border mr-1 h-5 w-px group-first:hidden' />
+          {showEmptyToggle && (
+            <ActionTooltip label={emptyFieldsLabel}>
+              <Button
+                type='button'
+                variant={showEmptyFields ? 'secondary' : 'ghost'}
+                size='icon-sm'
+                className={
+                  showEmptyFields ? undefined : 'text-muted-foreground hover:text-foreground'
+                }
+                aria-pressed={showEmptyFields}
+                aria-label={emptyFieldsLabel}
+                onClick={() => setShowEmptyFields((prev) => !prev)}
+              >
+                {showEmptyFields ? (
+                  <ChevronsDownUp className='size-3.5' />
+                ) : (
+                  <ChevronsUpDown className='size-3.5' />
+                )}
+              </Button>
+            </ActionTooltip>
+          )}
+          {onOpenFullPage && (
+            <ActionTooltip label={openFullPageLabel}>
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon-sm'
+                className='text-muted-foreground hover:text-foreground'
+                onClick={() => onOpenFullPage(choice)}
+                aria-label={openFullPageLabel}
+              >
+                <Maximize2 className='size-3.5' />
+              </Button>
+            </ActionTooltip>
+          )}
+        </div>
+      )}
     </>
   );
 
@@ -902,7 +984,9 @@ export function DatasetViewShell({
     </div>
   ) : (
     <ReadingContext.Provider value={choice}>
-      <DatasetSections activeTab={activeTab} onTabChange={onTabChange} tabs={tabs} />
+      <ViewEmptyFieldsContext.Provider value={emptyFieldsControl}>
+        <DatasetSections activeTab={activeTab} onTabChange={onTabChange} tabs={tabs} />
+      </ViewEmptyFieldsContext.Provider>
     </ReadingContext.Provider>
   );
   if (presentation === 'page') {
@@ -914,6 +998,24 @@ export function DatasetViewShell({
       >
         <DatasetHeader
           kind='page'
+          identity={identity}
+          actions={actionControls}
+          onClose={() => onOpenChange(false)}
+        />
+        {tabsBody}
+      </div>
+    );
+  }
+
+  if (presentation === 'embedded') {
+    if (!open) return null;
+    return (
+      <div
+        data-slot='dataset-view-embedded'
+        className='flex min-h-0 flex-1 flex-col overflow-hidden'
+      >
+        <DatasetHeader
+          kind='preview'
           identity={identity}
           actions={actionControls}
           onClose={() => onOpenChange(false)}
@@ -1010,7 +1112,9 @@ export function ViewFieldGroups({
   groups: { title?: string; items: ViewFieldItem[] }[];
   className?: string;
 }) {
-  const [showEmpty, setShowEmpty] = useState(false);
+  const groupId = useId();
+  const emptyControl = useContext(ViewEmptyFieldsContext);
+  const showEmpty = emptyControl?.showEmpty ?? false;
   let emptyCount = 0;
   const sections = groups.map(({ title, items }, index) => {
     const visible = items.flatMap((item) => {
@@ -1061,40 +1165,12 @@ export function ViewFieldGroups({
       fields
     );
   });
-  return (
-    <div className={cn('flex min-w-0 flex-col gap-4', className)}>
-      {sections}
-      {emptyCount > 0 && (
-        <div className='border-border/60 border-t pt-2'>
-          <Button
-            variant='ghost'
-            size='xs'
-            className='text-muted-foreground hover:text-foreground -ml-2'
-            onClick={() => setShowEmpty((prev) => !prev)}
-          >
-            {showEmpty ? (
-              <>
-                <ChevronUp className='size-3.5' />
-                <FormattedMessage
-                  id='pages.detail.hideEmptyFields'
-                  defaultMessage='Hide empty fields'
-                />
-              </>
-            ) : (
-              <>
-                <ChevronDown className='size-3.5' />
-                <FormattedMessage
-                  id='pages.detail.showEmptyFields'
-                  defaultMessage='Show {count} empty fields'
-                  values={{ count: emptyCount }}
-                />
-              </>
-            )}
-          </Button>
-        </div>
-      )}
-    </div>
-  );
+  useLayoutEffect(() => {
+    if (!emptyControl) return;
+    emptyControl.reportEmptyCount(groupId, emptyCount);
+    return () => emptyControl.reportEmptyCount(groupId, 0);
+  }, [emptyControl, emptyCount, groupId]);
+  return <div className={cn('flex min-w-0 flex-col gap-4', className)}>{sections}</div>;
 }
 
 export function ViewFieldGrid({

@@ -37,14 +37,20 @@ export interface UnitgroupViewSheetProps {
 
 export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewSheetProps) {
   const [activeTab, setActiveTab] = useState('unitGroupInformation');
-  const [loading, setLoading] = useState(false);
+  const targetKey = target ? `${target.id}:${target.version}` : null;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = Boolean(targetKey) && loadedKey !== targetKey;
   const [detail, setDetail] = useState<Record<string, any> | null>(null);
 
   useEffect(() => {
-    if (!target) return;
+    if (!target) {
+      setLoadedKey(null);
+      setDetail(null);
+      return;
+    }
+    const key = `${target.id}:${target.version}`;
     let active = true;
     setActiveTab('unitGroupInformation');
-    setLoading(true);
     void getUnitGroupDetail(target.id, target.version)
       .then((res) => {
         if (active) {
@@ -54,7 +60,7 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setLoadedKey(key);
       });
     return () => {
       active = false;

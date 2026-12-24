@@ -4,28 +4,32 @@ import { FormattedMessage } from 'react-intl';
 
 import type { DataTableColumnMeta } from '@/components/shared/DataTable';
 import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/cn';
 
 export const DATA_LIST_COLUMN_WIDTHS = {
   selection: 2.5,
   index: 3.25,
-  location: 6.25,
-  referenceYear: 6.25,
-  dataType: 11.5,
-  version: 7,
-  dateTime: 8,
+  location: 7.5,
+  referenceYear: 5.75,
+  dataType: 9.5,
+  version: 6.25,
+  dateTime: 7.25,
   business: 9.5,
-  actions: 8,
+  actions: 7.5,
   nameMinimum: 14.75,
+  namePreferred: 22,
 } as const;
 
 type DataListBaseField = 'index' | 'name' | 'location' | 'referenceYear' | 'dataType' | 'version';
+
+const OPTIONAL_BASE_FIELDS = new Set<DataListBaseField>(['location', 'referenceYear', 'dataType']);
 
 export const BASE_COLUMN_SPECS: readonly {
   field: DataListBaseField;
   aliases: readonly string[];
   widthRem?: number;
+  maxWidthRem?: number;
+  growWeight?: number;
   header: () => ReactNode;
 }[] = [
   {
@@ -37,18 +41,23 @@ export const BASE_COLUMN_SPECS: readonly {
   {
     field: 'name',
     aliases: ['name', 'shortName', 'baseName'],
+    growWeight: 3,
     header: () => <FormattedMessage id='pages.table.title.name' defaultMessage='Name' />,
   },
   {
     field: 'location',
     aliases: ['location', 'locationOfSupply'],
     widthRem: DATA_LIST_COLUMN_WIDTHS.location,
+    maxWidthRem: 14,
+    growWeight: 1.5,
     header: () => <FormattedMessage id='pages.process.location' defaultMessage='Location' />,
   },
   {
     field: 'referenceYear',
     aliases: ['referenceYear'],
     widthRem: DATA_LIST_COLUMN_WIDTHS.referenceYear,
+    maxWidthRem: 7.5,
+    growWeight: 0.3,
     header: () => (
       <FormattedMessage id='pages.process.referenceYear' defaultMessage='Reference year' />
     ),
@@ -57,6 +66,8 @@ export const BASE_COLUMN_SPECS: readonly {
     field: 'dataType',
     aliases: ['dataType', 'datasetType', 'typeOfDataSet', 'flowType', 'datasetKind'],
     widthRem: DATA_LIST_COLUMN_WIDTHS.dataType,
+    maxWidthRem: 15,
+    growWeight: 1.2,
     header: () => (
       <FormattedMessage id='pages.table.filter.all.datasetType' defaultMessage='Type of data set' />
     ),
@@ -65,6 +76,8 @@ export const BASE_COLUMN_SPECS: readonly {
     field: 'version',
     aliases: ['version'],
     widthRem: DATA_LIST_COLUMN_WIDTHS.version,
+    maxWidthRem: 8.5,
+    growWeight: 0.4,
     header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
   },
 ];
@@ -100,15 +113,16 @@ function readRowField(row: unknown, aliases: readonly string[]): string | number
 
 export interface NormalizeDataListColumnsOptions<TData = unknown> {
   context?: (item: TData) => string;
-  omitEmptyFlowColumns?: boolean;
   page?: number;
   pageSize?: number;
   defaultDataType?: ReactNode;
 }
 
 /**
- * Standardize every dataset table to match the unified catalog contract:
- * 6 base columns (Index, Name [fluid >= 14.75rem], Location, Reference year, Type of data set, Version),
+ * Standardize dataset tables to match the unified catalog contract:
+ * universal columns (Index, Name [fluid >= 14.75rem], Version) are always ensured,
+ * while optional base columns (Location, Reference year, Type of data set) are included
+ * in canonical order only when declared in `columns`,
  * excluding Classification, followed by rem-sized fixed business/date columns and sticky right Actions.
  */
 export function normalizeDataListColumns<TData>(
@@ -118,148 +132,164 @@ export function normalizeDataListColumns<TData>(
   const { page = 1, pageSize = 20, defaultDataType } = options;
   const remaining = columns.filter((column) => getDataListColumnId(column) !== 'classification');
 
-  const specs = options.omitEmptyFlowColumns
-    ? BASE_COLUMN_SPECS.filter(({ field }) => field !== 'location' && field !== 'referenceYear')
-    : BASE_COLUMN_SPECS;
-  if (options.omitEmptyFlowColumns) {
-    const index = remaining.findIndex((col) => getDataListColumnId(col) === 'locationOfSupply');
-    if (index >= 0) remaining.splice(index, 1);
-  }
-  const orderedBase: ColumnDef<TData, unknown>[] = specs.map((spec) => {
+  const orderedBase = BASE_COLUMN_SPECS.flatMap<ColumnDef<TData, unknown>>((spec) => {
     const matchIndex = remaining.findIndex((column) =>
       spec.aliases.includes(getDataListColumnId(column)),
     );
+    if (matchIndex < 0 && OPTIONAL_BASE_FIELDS.has(spec.field)) {
+      return [];
+    }
     const existing = matchIndex >= 0 ? remaining.splice(matchIndex, 1)[0] : undefined;
     const existingMeta = existing?.meta as DataTableColumnMeta | undefined;
 
     if (spec.field === 'index') {
-      return {
-        ...existing,
-        id: existing ? getDataListColumnId(existing) : 'index',
-        header: existing?.header ?? spec.header,
-        meta: {
-          ...existingMeta,
-          widthRem: DATA_LIST_COLUMN_WIDTHS.index,
-          headerClassName: cn('text-center', existingMeta?.headerClassName),
-          cellClassName: cn(
-            'text-muted-foreground text-center text-sm tabular-nums',
-            existingMeta?.cellClassName,
-          ),
-        } satisfies DataTableColumnMeta,
-        cell: existing?.cell ?? (({ row }) => <span>{(page - 1) * pageSize + row.index + 1}</span>),
-      };
+      return [
+        {
+          ...existing,
+          id: existing ? getDataListColumnId(existing) : 'index',
+          header: existing?.header ?? spec.header,
+          meta: {
+            ...existingMeta,
+            widthRem: DATA_LIST_COLUMN_WIDTHS.index,
+            headerClassName: cn('text-center', existingMeta?.headerClassName),
+            cellClassName: cn(
+              'text-muted-foreground text-center text-sm tabular-nums',
+              existingMeta?.cellClassName,
+            ),
+          } satisfies DataTableColumnMeta,
+          cell:
+            existing?.cell ?? (({ row }) => <span>{(page - 1) * pageSize + row.index + 1}</span>),
+        },
+      ];
     }
 
     if (spec.field === 'name') {
-      return {
-        ...existing,
-        id: existing ? getDataListColumnId(existing) : 'name',
-        header: spec.header,
-        meta: {
-          ...existingMeta,
-          widthRem: undefined,
-          minWidthRem: DATA_LIST_COLUMN_WIDTHS.nameMinimum,
-          cellClassName: cn('max-w-0', existingMeta?.cellClassName),
-        } satisfies DataTableColumnMeta,
-        cell:
-          existing?.cell ??
-          (({ row }) => {
-            const caption = options.context?.(row.original);
-            return (
-              <>
-                <TruncatedCell
-                  text={String(readRowField(row.original, spec.aliases) ?? '')}
-                  description={String(readRowField(row.original, ['synonyms']) ?? '')}
-                  fallback='-'
-                  lines={caption ? 2 : 1}
-                  className='text-sm font-medium'
-                />
-                {caption && (
-                  <span className='text-muted-foreground mt-0.5 block text-xs whitespace-normal wrap-anywhere'>
-                    {caption}
-                  </span>
-                )}
-              </>
-            );
-          }),
-      };
+      return [
+        {
+          ...existing,
+          id: existing ? getDataListColumnId(existing) : 'name',
+          header: spec.header,
+          meta: {
+            ...existingMeta,
+            widthRem: undefined,
+            minWidthRem: DATA_LIST_COLUMN_WIDTHS.nameMinimum,
+            growWeight: existingMeta?.growWeight ?? spec.growWeight,
+            cellClassName: cn('max-w-0', existingMeta?.cellClassName),
+          } satisfies DataTableColumnMeta,
+          cell:
+            existing?.cell ??
+            (({ row }) => {
+              const caption = options.context?.(row.original);
+              return (
+                <>
+                  <TruncatedCell
+                    text={String(readRowField(row.original, spec.aliases) ?? '')}
+                    description={String(readRowField(row.original, ['synonyms']) ?? '')}
+                    fallback='-'
+                    lines={caption ? 2 : 1}
+                    className='text-sm font-normal'
+                  />
+                  {caption && (
+                    <span className='text-muted-foreground mt-0.5 block text-xs whitespace-normal wrap-anywhere'>
+                      {caption}
+                    </span>
+                  )}
+                </>
+              );
+            }),
+        },
+      ];
     }
 
     if (spec.field === 'version') {
-      return {
-        ...existing,
-        id: existing ? getDataListColumnId(existing) : 'version',
-        header: existing?.header ?? spec.header,
-        meta: {
-          ...existingMeta,
-          widthRem: DATA_LIST_COLUMN_WIDTHS.version,
-          cellClassName: cn('max-w-0 whitespace-nowrap', existingMeta?.cellClassName),
-        } satisfies DataTableColumnMeta,
-        cell:
-          existing?.cell ??
-          (({ row }) => (
-            <Badge variant='outline' className='font-mono text-[0.8125rem]'>
-              {formatMetadataValue(readRowField(row.original, spec.aliases))}
-            </Badge>
-          )),
-      };
+      return [
+        {
+          ...existing,
+          id: existing ? getDataListColumnId(existing) : 'version',
+          header: existing?.header ?? spec.header,
+          meta: {
+            ...existingMeta,
+            widthRem: existingMeta?.widthRem ?? DATA_LIST_COLUMN_WIDTHS.version,
+            maxWidthRem: existingMeta?.maxWidthRem ?? spec.maxWidthRem,
+            growWeight: existingMeta?.growWeight ?? spec.growWeight,
+            cellClassName: cn('max-w-0 whitespace-nowrap', existingMeta?.cellClassName),
+          } satisfies DataTableColumnMeta,
+          cell:
+            existing?.cell ??
+            (({ row }) => (
+              <TruncatedCell
+                as='span'
+                text={formatMetadataValue(readRowField(row.original, spec.aliases))}
+                className='text-foreground/85 text-sm tabular-nums'
+              />
+            )),
+        },
+      ];
     }
 
     if (spec.field === 'dataType') {
-      return {
-        ...existing,
-        id: existing ? getDataListColumnId(existing) : 'dataType',
+      return [
+        {
+          ...existing!,
+          id: getDataListColumnId(existing!),
+          header: spec.header,
+          meta: {
+            ...existingMeta,
+            widthRem: existingMeta?.widthRem ?? DATA_LIST_COLUMN_WIDTHS.dataType,
+            maxWidthRem: existingMeta?.maxWidthRem ?? spec.maxWidthRem,
+            growWeight: existingMeta?.growWeight ?? spec.growWeight,
+            cellClassName: cn('max-w-0', existingMeta?.cellClassName),
+          } satisfies DataTableColumnMeta,
+          cell:
+            existing!.cell ??
+            (({ row }) => {
+              const raw = readRowField(row.original, spec.aliases);
+              if (raw !== undefined) {
+                return (
+                  <TruncatedCell
+                    text={String(raw)}
+                    fallback='—'
+                    className='text-foreground/85 text-sm'
+                  />
+                );
+              }
+              return (
+                <TruncatedCell fallback='—' className='text-foreground/85 text-sm'>
+                  {defaultDataType ?? '—'}
+                </TruncatedCell>
+              );
+            }),
+        },
+      ];
+    }
+
+    return [
+      {
+        ...existing!,
+        id: getDataListColumnId(existing!),
         header: spec.header,
         meta: {
           ...existingMeta,
-          widthRem: DATA_LIST_COLUMN_WIDTHS.dataType,
-          cellClassName: cn('max-w-0', existingMeta?.cellClassName),
+          widthRem: existingMeta?.widthRem ?? spec.widthRem,
+          maxWidthRem: existingMeta?.maxWidthRem ?? spec.maxWidthRem,
+          growWeight: existingMeta?.growWeight ?? spec.growWeight,
+          cellClassName: cn(
+            'max-w-0',
+            spec.field === 'referenceYear' && 'tabular-nums',
+            existingMeta?.cellClassName,
+          ),
         } satisfies DataTableColumnMeta,
         cell:
-          existing?.cell ??
-          (({ row }) => {
-            const raw = readRowField(row.original, spec.aliases);
-            if (raw !== undefined) {
-              return (
-                <TruncatedCell
-                  text={String(raw)}
-                  fallback='—'
-                  className='text-foreground/85 text-sm'
-                />
-              );
-            }
-            return (
-              <TruncatedCell fallback='—' className='text-foreground/85 text-sm'>
-                {defaultDataType ?? '—'}
-              </TruncatedCell>
-            );
-          }),
-      };
-    }
-
-    return {
-      ...existing,
-      id: existing ? getDataListColumnId(existing) : spec.field,
-      header: spec.header,
-      meta: {
-        ...existingMeta,
-        widthRem: spec.widthRem,
-        cellClassName: cn(
-          'max-w-0',
-          spec.field === 'referenceYear' && 'tabular-nums',
-          existingMeta?.cellClassName,
-        ),
-      } satisfies DataTableColumnMeta,
-      cell:
-        existing?.cell ??
-        (({ row }) => (
-          <TruncatedCell
-            text={formatMetadataValue(readRowField(row.original, spec.aliases))}
-            fallback='—'
-            className='text-muted-foreground text-sm'
-          />
-        )),
-    };
+          existing!.cell ??
+          (({ row }) => (
+            <TruncatedCell
+              text={formatMetadataValue(readRowField(row.original, spec.aliases))}
+              fallback='—'
+              className='text-muted-foreground text-sm'
+            />
+          )),
+      },
+    ];
   });
 
   const isActionColumn = (column: ColumnDef<TData, unknown>) => {
@@ -272,16 +302,17 @@ export function normalizeDataListColumns<TData>(
     .map((column) => {
       const id = getDataListColumnId(column);
       const existingMeta = column.meta as DataTableColumnMeta | undefined;
+      const isDateColumn = DATE_COLUMN_ALIASES.has(id);
       const resolvedWidthRem =
         existingMeta?.widthRem ??
-        (DATE_COLUMN_ALIASES.has(id)
-          ? DATA_LIST_COLUMN_WIDTHS.dateTime
-          : DATA_LIST_COLUMN_WIDTHS.business);
+        (isDateColumn ? DATA_LIST_COLUMN_WIDTHS.dateTime : DATA_LIST_COLUMN_WIDTHS.business);
       return {
         ...column,
         meta: {
           ...existingMeta,
           widthRem: resolvedWidthRem,
+          maxWidthRem: existingMeta?.maxWidthRem ?? (isDateColumn ? 9.5 : undefined),
+          growWeight: existingMeta?.growWeight ?? (isDateColumn ? 0.5 : undefined),
           cellClassName: cn('max-w-0', existingMeta?.cellClassName),
         } satisfies DataTableColumnMeta,
       };
