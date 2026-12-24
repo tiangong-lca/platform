@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -103,6 +103,7 @@ vi.mock('@/pages/Utils/review', async () => {
   };
 });
 
+import { SidebarCollapsedContext } from '@/app/layout/AppShell';
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import {
   AISuggestionDialog,
@@ -630,6 +631,87 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     ).toBe(true);
   });
 
+  it('withholds form controls while loading and restores validation and draft choices once ready', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const retain = vi.fn(() => true);
+    const recovery = { pending: true, restoring: false, onRestore: vi.fn(), onDiscard: vi.fn() };
+    const form = (loading: boolean, pending: boolean) =>
+      wrap(
+        <DatasetFormShell
+          open
+          loading={loading}
+          dirty={!pending}
+          onOpenChange={onOpenChange}
+          title='Edit'
+          activeTab='info'
+          onTabChange={vi.fn()}
+          onSave={vi.fn()}
+          tabs={[{ id: 'info', label: 'Info', content: 'Form fields' }]}
+          validation={{
+            report: {
+              tabCounts: new Map([['info', 2]]),
+              groups: [],
+              byTab: new Map(),
+              summariesByTab: new Map(),
+              count: 2,
+            },
+            target: undefined,
+            present: vi.fn(),
+            reset: vi.fn(),
+            reopen: vi.fn(),
+          }}
+          draftRecovery={{ ...recovery, pending }}
+          onRetainDraft={retain}
+        />,
+      );
+    const { rerender } = render(form(true, false));
+    expect(screen.queryByRole('tab')).toBeNull();
+    rerender(form(false, true));
+    await screen.findByRole('button', { name: 'Restore changes' });
+    await user.keyboard('{Escape}');
+    await user.click(document.querySelector('[data-slot="dialog-overlay"]')!);
+    await user.click(screen.getByRole('button', { name: 'Restore changes' }));
+    expect(recovery.onRestore).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole('button', { name: 'Discard local draft' }));
+    expect(recovery.onDiscard).toHaveBeenCalledOnce();
+    rerender(form(false, false));
+    expect(screen.getByRole('tab')).toHaveTextContent('Info2');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await user.keyboard('{Escape}');
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await user.click(screen.getByRole('button', { name: 'Keep draft and leave' }));
+    expect(retain).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('embeds a closable dataset preview without a page or sheet wrapper', () => {
+    const onOpenChange = vi.fn();
+    const preview = (open: boolean) =>
+      wrap(
+        <DatasetViewShell
+          open={open}
+          presentation='embedded'
+          onOpenChange={onOpenChange}
+          title='Preview'
+          activeTab='info'
+          onTabChange={vi.fn()}
+          tabs={[{ id: 'info', label: 'Info', content: 'Embedded detail' }]}
+        />,
+      );
+    const { rerender } = render(preview(true));
+    const host = screen.getByText('Embedded detail').closest('[data-slot="dataset-view-embedded"]');
+    expect(host).toHaveClass('min-h-0', 'flex-1', 'overflow-hidden');
+    expect(host).not.toHaveClass('-mx-4');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back to list' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    rerender(preview(false));
+    expect(document.querySelector('[data-slot="dataset-view-embedded"]')).toBeNull();
+  });
+
   it('renders DatasetFormShell, DatasetViewShell, AdminAndComplianceSections, and DatasetPickerDialog', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
@@ -828,14 +910,86 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     await user.click(screen.getByRole('button', { name: 'Copy ID' }));
     expect(copy).toHaveBeenCalledWith('v-1');
     copy.mockRestore();
-    await user.click(screen.getByRole('button', { name: 'Open full page' }));
-    await user.click(screen.getByRole('button', { name: 'Edit' }));
-    await user.click(screen.getByRole('button', { name: 'Export' }));
+    const openFullPageBtn = screen.getByRole('button', { name: 'Open full page' });
+    const editBtn = screen.getByRole('button', { name: 'Edit' });
+    const exportBtn = screen.getByRole('button', { name: 'Export' });
+    const showEmptyBtn = screen.getByRole('button', { name: /Show 1 empty fields/i });
+    const viewControls = showEmptyBtn.closest('[data-slot="dataset-view-controls"]');
+    expect(viewControls).not.toBeNull();
+    expect(viewControls?.closest('[data-slot="dataset-actions"]')).not.toBeNull();
+    expect(openFullPageBtn.closest('[data-slot="dataset-view-controls"]')).toBe(viewControls);
+    expect(editBtn.closest('[data-slot="dataset-view-controls"]')).toBeNull();
+    expect(exportBtn.closest('[data-slot="dataset-view-controls"]')).toBeNull();
+    expect(
+      Boolean(editBtn.compareDocumentPosition(exportBtn) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
+    expect(
+      Boolean(exportBtn.compareDocumentPosition(viewControls!) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
+    await user.click(openFullPageBtn);
+    await user.click(editBtn);
+    await user.click(exportBtn);
+    expect(showEmptyBtn).toHaveAttribute('aria-pressed', 'false');
+    await user.click(showEmptyBtn);
+    const hideEmptyBtn = screen.getByRole('button', { name: /Hide empty fields/i });
+    expect(hideEmptyBtn).toHaveAttribute('aria-pressed', 'true');
+    await user.click(hideEmptyBtn);
+    expect(screen.getByRole('button', { name: /Show 1 empty fields/i })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
     await user.click(screen.getByRole('button', { name: /Show 1 empty fields/i }));
-    await user.click(screen.getByRole('button', { name: /Hide empty fields/i }));
+    expect(screen.getByRole('button', { name: /Hide empty fields/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    rerender(
+      wrap(
+        <DatasetViewShell
+          open
+          onOpenChange={vi.fn()}
+          title='View'
+          id='v-2'
+          version='01.00.000'
+          tableName='contacts'
+          activeTab='a'
+          onTabChange={vi.fn()}
+          onOpenFullPage={onOpenFullPage}
+          onEdit={onEditView}
+          metaBadges={<span>MetaPill</span>}
+          tabs={[
+            {
+              id: 'a',
+              label: 'Info',
+              content: (
+                <FormGrid>
+                  <ViewFieldGrid
+                    items={[
+                      { key: 'k1', label: 'Filled', value: 'Hello', span: 'full' },
+                      { key: 'k3', label: 'EmptyDash', value: '-' },
+                    ]}
+                  />
+                </FormGrid>
+              ),
+            },
+          ]}
+        />,
+      ),
+    );
+    expect(screen.getByRole('button', { name: /Show 1 empty fields/i })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
     expect(onOpenFullPage).toHaveBeenCalled();
     expect(onEditView).toHaveBeenCalled();
     expect(mocks.submitTidasPackageExportTask).toHaveBeenCalled();
+
+    // Standalone ViewFieldGrid outside DatasetViewShell renders filled fields cleanly
+    const standaloneGrid = render(
+      wrap(<ViewFieldGrid items={[{ key: 'onlyFilled', label: 'Only', value: 'Val' }]} />),
+    );
+    expect(within(standaloneGrid.container).getByText('Val')).toBeInTheDocument();
+    standaloneGrid.unmount();
 
     // Page presentation for DatasetViewShell (open & closed) + DatasetFormShell (page + dirty guard)
     const { rerender: rerenderPage, unmount: unmountPage } = render(
@@ -903,6 +1057,7 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
           open
           presentation='page'
           loading
+          headerActions={<span>PageAction</span>}
           onOpenChange={vi.fn()}
           title='Edit Page'
           activeTab='t1'
@@ -912,6 +1067,12 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
         />,
       ),
     );
+    expect(screen.queryByText('PageAction')).toBeNull();
+    const placeholder = document.querySelector(
+      '[data-slot="dataset-actions"] [data-slot="skeleton"]',
+    );
+    expect(placeholder).toHaveClass('h-8', 'w-44');
+    expect(placeholder).toHaveAttribute('aria-hidden', 'true');
     rerenderPage(
       wrap(
         <DatasetFormShell
@@ -935,12 +1096,24 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
           loading
           onOpenChange={vi.fn()}
           title='View'
+          id='v-1'
+          version='01.00.000'
+          tableName='contacts'
+          onEdit={onEditView}
+          onOpenFullPage={onOpenFullPage}
           activeTab='a'
           onTabChange={vi.fn()}
           tabs={[]}
         />,
       ),
     );
+    const loadingDialog = screen.getByRole('dialog', { name: 'View' });
+    const loadingActions = loadingDialog.querySelector('[data-slot="dataset-actions"]');
+    expect(loadingActions?.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+    expect(within(loadingDialog).queryByRole('button', { name: 'Edit' })).toBeNull();
+    expect(within(loadingDialog).queryByRole('button', { name: 'Export' })).toBeNull();
+    expect(within(loadingDialog).queryByRole('button', { name: 'Open full page' })).toBeNull();
+    expect(within(loadingDialog).queryByRole('button', { name: /empty fields/i })).toBeNull();
 
     // DatasetPickerDialog full interactions (search, invalid reference UUID, sort, page, refresh, close)
     const fetchPicker = vi.fn().mockResolvedValue({
@@ -1042,7 +1215,12 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
             allVersionsColumnsSql='id'
             domainTitle='Contacts'
             domainSubtitle='Tip'
-            columns={[{ accessorKey: 'name', header: 'Name' }]}
+            columns={[
+              { accessorKey: 'name', header: 'Name' },
+              { accessorKey: 'location', header: 'Location' },
+              { accessorKey: 'referenceYear', header: 'Reference year' },
+              { accessorKey: 'modifiedAt', header: 'Updated at' },
+            ]}
             fetchRows={fetchRows}
             loadDetailForContribute={vi.fn()}
             deleteDataset={vi.fn()}
@@ -1441,7 +1619,7 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     await user.click(screen.getByRole('button', { name: 'Create' }));
     expect(observedForms.some((s) => s?.action === 'create')).toBe(true);
 
-    // Deep link with mode=view opens the view sheet directly
+    // Deep link with mode=view opens the view sheet directly without redundant desktop heading/scope badge
     const viewDeepLink = render(
       wrap(
         <DatasetListWorkbench
@@ -1463,6 +1641,39 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
       ),
     );
     expect(await screen.findByTestId('deep-link-view')).toHaveTextContent(VALID_UUID);
+    const deepLinkScope = within(viewDeepLink.container);
+    expect(deepLinkScope.queryByRole('heading', { name: 'Contacts' })).not.toBeInTheDocument();
+    expect(deepLinkScope.queryByText('My Data')).not.toBeInTheDocument();
+    expect(deepLinkScope.getByRole('button', { name: 'Create' })).toBeInTheDocument();
+    expect(deepLinkScope.getByRole('button', { name: 'Import' })).toBeInTheDocument();
+    expect(deepLinkScope.getByRole('button', { name: 'Table settings' })).toBeInTheDocument();
+    expect(deepLinkScope.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
     viewDeepLink.unmount();
+
+    // Collapsed desktop sidebar shows inline domain heading in toolbar
+    const collapsedView = render(
+      wrap(
+        <SidebarCollapsedContext.Provider value>
+          <DatasetListWorkbench
+            tableName='contacts'
+            rootRefType='contact data set'
+            classificationCategory='Contact'
+            allVersionsColumnsSql='id'
+            domainTitle='Contacts'
+            columns={[{ accessorKey: 'name', header: 'Name' }]}
+            fetchRows={fetchRows}
+            loadDetailForContribute={loadDetailForContribute}
+            deleteDataset={deleteDataset}
+            renderFormSheet={() => null}
+            renderViewSheet={() => null}
+          />
+        </SidebarCollapsedContext.Provider>,
+        '/tgdata/contacts',
+      ),
+    );
+    const collapsedScope = within(collapsedView.container);
+    const inlineHeading = await collapsedScope.findByRole('heading', { name: 'Contacts' });
+    expect(inlineHeading.closest('[data-slot="data-table-toolbar"]')).not.toBeNull();
+    collapsedView.unmount();
   });
 });

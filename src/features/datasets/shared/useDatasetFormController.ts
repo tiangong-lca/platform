@@ -1,5 +1,5 @@
 import { useValidationReport } from './useValidationReport';
-import { useEffect, useRef, useState, type SetStateAction } from 'react';
+import { useEffect, useMemo, useRef, useState, type SetStateAction } from 'react';
 import { flushSync } from 'react-dom';
 import { useIntl } from 'react-intl';
 import { v4 } from 'uuid';
@@ -111,9 +111,12 @@ export function useDatasetFormController({
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [formData, setFormData] = useState<Record<string, any>>(() => createEmpty());
   const [datasetId, setDatasetId] = useState(() => v4());
-  const [loading, setLoading] = useState(Boolean(state));
-  const [loadError, setLoadError] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const requestKey = useMemo(() => state && { state, loadAttempt }, [state, loadAttempt]);
+  const [settledKey, setSettledKey] = useState<typeof requestKey>(null);
+  const [failed, setFailed] = useState(false);
+  const loading = Boolean(requestKey) && settledKey !== requestKey;
+  const loadError = Boolean(requestKey) && !loading && failed;
   const [editSource, setEditSource] =
     useState<Pick<NonNullable<DetailResult['data']>, 'userId' | 'stateCode'>>();
   const [loadedState, setLoadedState] = useState<DatasetFormOpenState | null>(null);
@@ -159,8 +162,7 @@ export function useDatasetFormController({
         editorEpoch.current += 1;
       };
     let active = true;
-    setLoading(true);
-    setLoadError(false);
+    setFailed(false);
     setLoadedState(null);
     setEditSource(undefined);
     setActiveTab(state.action === 'edit' && state.initialTab ? state.initialTab : defaultTab);
@@ -262,9 +264,9 @@ export function useDatasetFormController({
           );
         }
       } catch {
-        if (active) setLoadError(true);
+        if (active) setFailed(true);
       } finally {
-        if (active) setLoading(false);
+        if (active) setSettledKey(requestKey);
       }
     };
     void hydrate();
@@ -273,7 +275,7 @@ export function useDatasetFormController({
       editorEpoch.current += 1;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, loadAttempt]);
+  }, [requestKey]);
 
   const ready = Boolean(
     state && loadedState === state && !loading && !loadError && !recoveryPending && !restoringDraft,
@@ -561,7 +563,7 @@ export function useDatasetFormController({
     setFormData: changeFormData,
     datasetId,
     currentVersion,
-    loading: loading || Boolean(state && loadedState !== state && !loadError),
+    loading,
     ready,
     editSource,
     loadError,

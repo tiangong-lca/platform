@@ -41,7 +41,7 @@ export function SourcesPage() {
       },
       {
         accessorKey: 'publicationType',
-        meta: { widthRem: 11.5 },
+        meta: { widthRem: 10, maxWidthRem: 20, growWeight: 1.8 },
         header: () => (
           <FormattedMessage id='pages.source.publicationType' defaultMessage='Publication type' />
         ),

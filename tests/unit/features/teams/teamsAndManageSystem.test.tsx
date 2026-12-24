@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -112,6 +112,7 @@ import {
   AddMemberDialog,
   EMPTY_LOGO_SLOT,
   hasRequiredTeamText,
+  SelectTeamsSheet,
   TeamEditSheet,
   TeamLogoField,
   TeamViewSheet,
@@ -162,6 +163,26 @@ const sampleTeams = [
     },
   },
 ];
+
+function expectTeamSheet(title: string, footerActions: string[] = []) {
+  const sheet = screen.getByRole('dialog', { name: title });
+  expect(sheet).toHaveClass('gap-0', 'p-0', 'max-w-full');
+  expect(sheet).toHaveAccessibleDescription(title);
+  const header = sheet.querySelector('[data-slot="sheet-header"]')!;
+  expect(header).toHaveClass('shrink-0', 'flex-row', 'border-b');
+  expect(header.querySelector('[data-slot="sheet-description"]')).toHaveClass('sr-only');
+  const close = within(sheet).getByRole('button', { name: 'Close' });
+  expect(header).toContainElement(close);
+  expect(close).toHaveAttribute('data-variant', 'ghost');
+  const body = header.nextElementSibling!;
+  expect(body).toHaveClass('min-h-0', 'flex-1', 'overflow-y-auto');
+  for (const action of footerActions) {
+    const footer = body.nextElementSibling;
+    expect(footer).toHaveClass('shrink-0', 'border-t');
+    expect(footer).toContainElement(within(sheet).getByRole('button', { name: action }));
+  }
+  return close;
+}
 
 describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => {
   beforeEach(() => {
@@ -325,6 +346,99 @@ describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => 
     fireEvent.click(screen.getByRole('button', { name: /Upload/i }));
     fireEvent.click(screen.getByRole('button', { name: /Delete/i }));
     expect(onChange).toHaveBeenCalledWith(EMPTY_LOGO_SLOT);
+  });
+
+  it.each(['view', 'edit'])(
+    'hides the previous team on the first %s render after a switch',
+    async (mode) => {
+      const onOpenChange = vi.fn();
+      const sheet = (teamId: string | null) => (
+        <AppIntlProvider>
+          {mode === 'view' ? (
+            <TeamViewSheet teamId={teamId} open={Boolean(teamId)} onOpenChange={onOpenChange} />
+          ) : (
+            <TeamEditSheet
+              teamId={teamId}
+              open={Boolean(teamId)}
+              onOpenChange={onOpenChange}
+              onSaved={vi.fn()}
+            />
+          )}
+        </AppIntlProvider>
+      );
+      const view = render(sheet('team-1'));
+      const findTeam = (name: string) =>
+        mode === 'view' ? screen.findByText(name) : screen.findByDisplayValue(name);
+      await findTeam('Alpha Team');
+      const close =
+        mode === 'view'
+          ? expectTeamSheet('View Team')
+          : expectTeamSheet('Edit Team', ['Cancel', 'Save']);
+      let loadingAtRequest = false;
+      mocks.getTeamMessageApi.mockImplementationOnce(async () => {
+        loadingAtRequest = Boolean(document.querySelector('[data-slot="skeleton"]'));
+        return { data: [sampleTeams[1]] };
+      });
+      view.rerender(sheet('team-dragging'));
+      expect(loadingAtRequest).toBe(true);
+      expect(screen.queryByText('Alpha Team')).not.toBeInTheDocument();
+      expect(screen.queryByDisplayValue('Alpha Team')).not.toBeInTheDocument();
+      await findTeam('Beta Team');
+      fireEvent.click(close);
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      view.rerender(sheet(null));
+      view.rerender(sheet('team-dragging'));
+      expect(document.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
+      await findTeam('Alpha Team');
+    },
+  );
+
+  it('clears the previous edit fields and logos if the next team is unavailable', async () => {
+    const sheet = (teamId: string) => (
+      <AppIntlProvider>
+        <TeamEditSheet teamId={teamId} open onOpenChange={vi.fn()} onSaved={vi.fn()} />
+      </AppIntlProvider>
+    );
+    const view = render(sheet('team-1'));
+    await screen.findByDisplayValue('Alpha Team');
+    mocks.getTeamMessageApi.mockResolvedValueOnce({ data: [] });
+    view.rerender(sheet('unavailable'));
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
+    expect(screen.queryByDisplayValue('Alpha Team')).not.toBeInTheDocument();
+    expect(screen.queryByDisplayValue('Alpha desc')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Delete/ })).not.toBeInTheDocument();
+  });
+
+  it('loads team selection on reopen and ignores a late refresh after closing', async () => {
+    const sheet = (open: boolean) => (
+      <AppIntlProvider>
+        <SelectTeamsSheet open={open} onOpenChange={vi.fn()} onAdded={vi.fn()} />
+      </AppIntlProvider>
+    );
+    const view = render(sheet(false));
+    view.rerender(sheet(true));
+    expectTeamSheet('Select Team', ['Cancel', 'Add selected teams']);
+    expect(document.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add selected teams' })).toBeDisabled();
+    await screen.findByText('Beta Team');
+    let finish!: (result: unknown) => void;
+    let loadingAtRefresh = false;
+    mocks.getUnrankedTeams.mockImplementationOnce(() => {
+      loadingAtRefresh = Boolean(document.querySelector('[data-slot="skeleton"]'));
+      return new Promise((resolve) => {
+        finish = resolve;
+      });
+    });
+    fireEvent.click(screen.getByLabelText(/Refresh/i));
+    expect(loadingAtRefresh).toBe(true);
+    view.rerender(sheet(false));
+    view.rerender(sheet(true));
+    expect(screen.queryByText('Beta Team')).not.toBeInTheDocument();
+    await screen.findByText('Beta Team');
+    await act(async () => finish({ data: [sampleTeams[0]], total: 1 }));
+    expect(screen.queryByText('Alpha Team')).not.toBeInTheDocument();
+    expect(screen.getByText('Beta Team')).toBeInTheDocument();
   });
 
   it('covers TeamViewSheet, TeamEditSheet, and AddMemberDialog directly', async () => {
@@ -609,11 +723,11 @@ describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => 
 
     // View & Edit & Remove actions
     await user.click(screen.getAllByLabelText(/^View$/i)[0]);
-    expect(await screen.findByText('View Team')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'View Team' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
 
     await user.click(screen.getAllByLabelText(/^Edit$/i)[0]);
-    expect(await screen.findByText('Edit Team')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Edit Team' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() =>
       expect(mocks.toastSuccess).toHaveBeenCalledWith('Team updated successfully!'),

@@ -139,15 +139,6 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
         pageSize,
         defaultDataType,
         context: rowContext && ((item) => rowContext(item, rows)),
-        omitEmptyFlowColumns:
-          !!rowContext &&
-          rows.length > 0 &&
-          rows.every(
-            (item) =>
-              !('locationOfSupply' in item) ||
-              !item.locationOfSupply ||
-              item.locationOfSupply === '-',
-          ),
       }),
     [columns, defaultDataType, page, pageSize, rowContext, rows],
   );

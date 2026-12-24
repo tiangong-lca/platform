@@ -24,7 +24,7 @@ import {
   User,
   Users,
 } from 'lucide-react';
-import { Suspense, useEffect, useState } from 'react';
+import { createContext, Suspense, useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { CatalogReturnContext, useCatalogReturn } from '@/features/datasets/shared/CatalogReturn';
@@ -82,6 +82,8 @@ const OBJECT_ICON_COMPONENTS: Record<DatasetObjectKey, typeof Blocks> = {
   sources: Paperclip,
   contacts: Users,
 };
+
+export const SidebarCollapsedContext = createContext(false);
 
 function SidebarLinks({
   scope,
@@ -621,7 +623,9 @@ export function AppShell() {
             fallback={<div role='progressbar' className='bg-muted h-16 animate-pulse rounded-lg' />}
           >
             <CatalogReturnContext.Provider value={catalogReturn}>
-              <Outlet />
+              <SidebarCollapsedContext.Provider value={sidebarCollapsed}>
+                <Outlet />
+              </SidebarCollapsedContext.Provider>
             </CatalogReturnContext.Provider>
           </Suspense>
         </main>

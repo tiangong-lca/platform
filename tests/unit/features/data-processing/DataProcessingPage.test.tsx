@@ -457,6 +457,15 @@ describe('Phase 6C DataProcessingPage', () => {
     // Open Process results Sheet -> click Open Exports inside mock bundle
     await user.click(screen.getAllByRole('button', { name: /View results/i })[0]);
     expect(await screen.findByTestId('mock-bundle-results')).toBeInTheDocument();
+    const sheet = screen.getByRole('dialog', { name: 'Process results' });
+    expect(sheet).toHaveAccessibleDescription('Process results');
+    expect(sheet).toHaveClass('gap-0', 'p-0', 'max-w-full', 'sm:max-w-4xl');
+    const header = sheet.querySelector('[data-slot="sheet-header"]')!;
+    expect(header).toHaveClass('shrink-0', 'border-b');
+    expect(header.querySelector('[data-slot="sheet-description"]')).toHaveClass('sr-only');
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Close' }));
+    expect(header.nextElementSibling).toHaveClass('min-h-0', 'overflow-y-auto', 'flex-1');
+    expect(header.nextElementSibling).toContainElement(screen.getByTestId('mock-bundle-results'));
     await user.click(screen.getByText('Open Exports'));
     expect(await screen.findByTestId('mock-bundle-exports')).toBeInTheDocument();
 

@@ -53,9 +53,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-22
-lastReviewedCommit: 4f281cf080b4cf371d5e2fb7c5ed912d2669a737
-lastReviewedNote: 'Reviewed Critical security update vite 8.3.5 -> 8.3.7 (superseding #1687 on dev) and updated packageManagerContract pin; architecture, validation gates, and testing contracts remain unchanged.'
+lastReviewedAt: 2026-12-24
+lastReviewedCommit: 4cb2fce85160c5db44dea7591c4525ed36e3c382
+lastReviewedNote: 'Platform #1694. Reviewed dataset list default columns, responsive fixed column widths, collapsed-sidebar/toolbar alignment, right-side drawer consistency, typography, and updated i18n dynamic-family/manifest artifacts; existing architecture ownership, calculation contracts, validation gates, and release rules remain unchanged.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

@@ -24,9 +24,9 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-20
-lastReviewedCommit: 0b78e37a0b0a9a6b68689e4599c9784fb3b30f1d
-lastReviewedNote: 'Platform #1637. The feedback reads the existing validation result and introduces no database or environment changes.'
+lastReviewedAt: 2026-12-24
+lastReviewedCommit: 4cb2fce85160c5db44dea7591c4525ed36e3c382
+lastReviewedNote: 'Platform #1694. Reviewed dataset list default columns, responsive fixed column widths, collapsed-sidebar/toolbar alignment, right-side drawer consistency, typography, and updated i18n dynamic-family/manifest artifacts; existing architecture ownership, calculation contracts, validation gates, and release rules remain unchanged.'
 ---
 
 # Supabase Environment And Database Workflow

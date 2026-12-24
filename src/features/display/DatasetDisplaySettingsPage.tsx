@@ -197,7 +197,7 @@ export function DatasetDisplaySettingsPage() {
         id: 'version',
         header: () => <FormattedMessage id='pages.table.title.version' defaultMessage='Version' />,
         cell: ({ row }) => (
-          <span className='font-mono text-[0.8125rem]'>{row.original.version}</span>
+          <span className='text-foreground/85 text-sm tabular-nums'>{row.original.version}</span>
         ),
       },
       {

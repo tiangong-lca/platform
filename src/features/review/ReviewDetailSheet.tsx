@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ContactViewSheet } from '@/features/datasets/contacts/ContactViewSheet';
@@ -43,7 +43,7 @@ import {
   submitLinkedReferenceDecisions,
   useLinkedReferenceSelection,
 } from './LinkedReferenceDecision';
-import { RejectReasonDialog } from '@/features/review/ReviewDialogs';
+import { RejectReasonDialog, ReviewSheetHeader } from '@/features/review/ReviewDialogs';
 import { validateCommentApproval } from '@/pages/Review/Components/validateComment';
 import {
   checkReferences,
@@ -119,7 +119,7 @@ export function DatasetPreviewHost({
   onClose,
 }: {
   target: DatasetPreviewTarget | null;
-  presentation?: 'sheet' | 'page';
+  presentation?: 'sheet' | 'page' | 'embedded';
   onClose: () => void;
 }) {
   if (!target) return null;
@@ -177,7 +177,7 @@ export function ReviewDetailSheet({
 }) {
   const intl = useIntl();
   const lang = getLang(intl.locale);
-  const [loading, setLoading] = useState(false);
+  const [loadedIdentity, setLoadedIdentity] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState('validation');
   const [datasetTitle, setDatasetTitle] = useState('');
@@ -194,9 +194,11 @@ export function ReviewDetailSheet({
     target?.reviewId,
     target?.dataId,
     target?.version,
+    target?.isModel,
     target?.mode,
     target?.tabType,
   ]);
+  const loading = Boolean(target) && loadedIdentity !== targetIdentity;
   const identityRef = useRef(targetIdentity);
   identityRef.current = targetIdentity;
   const approveLinked = useLinkedReferenceSelection(target?.reviewId ?? '', lang);
@@ -215,7 +217,6 @@ export function ReviewDetailSheet({
   useEffect(() => {
     if (target) {
       let active = true;
-      setLoading(true);
       setActiveTab('validation');
       setRefIssues([]);
 
@@ -286,7 +287,7 @@ export function ReviewDetailSheet({
             setRejectedComments(rejected ?? []);
           }
         } finally {
-          if (active) setLoading(false);
+          if (active) setLoadedIdentity(targetIdentity);
         }
       };
       void load();
@@ -294,8 +295,8 @@ export function ReviewDetailSheet({
         active = false;
       };
     }
-    return undefined;
-  }, [lang, target]);
+    setLoadedIdentity(null);
+  }, [lang, target, targetIdentity]);
 
   const buildPayload = () => ({
     modellingAndValidation: {
@@ -487,60 +488,58 @@ export function ReviewDetailSheet({
         }}
       >
         <SheetContent
-          closeLabel={intl.formatMessage({ id: 'pages.button.close', defaultMessage: 'Close' })}
+          side='right'
+          showCloseButton={false}
           className={
             previewOpen
-              ? 'flex w-full flex-col gap-0 p-0 sm:max-w-[96vw] xl:max-w-[1440px]'
-              : 'w-full overflow-y-auto sm:max-w-4xl'
+              ? 'flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-[96vw] xl:max-w-[1440px]'
+              : 'flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-4xl'
           }
         >
-          <SheetHeader
-            className={previewOpen ? 'border-border border-b px-6 py-4 pr-14' : undefined}
-          >
-            <SheetTitle className='flex flex-wrap items-center justify-between gap-2'>
-              <span>
-                {target?.mode === 'edit'
-                  ? target.isModel
-                    ? intl.formatMessage({
-                        id: 'pages.review.ReviewLifeCycleModelsDetail.edit.title',
-                        defaultMessage: 'Review Model',
-                      })
-                    : intl.formatMessage({
-                        id: 'pages.review.ReviewProcessDetail.edit.title',
-                        defaultMessage: 'Review Process',
-                      })
+          <ReviewSheetHeader
+            title={
+              target?.mode === 'edit'
+                ? target.isModel
+                  ? intl.formatMessage({
+                      id: 'pages.review.ReviewLifeCycleModelsDetail.edit.title',
+                      defaultMessage: 'Review Model',
+                    })
                   : intl.formatMessage({
-                      id: 'pages.review.ReviewProcessDetail.view.title',
-                      defaultMessage: 'View Review',
-                    })}
-              </span>
-              {target && (
-                <Button
-                  size='sm'
-                  variant={previewOpen ? 'secondary' : 'outline'}
-                  onClick={() => setPreviewOpen((prev) => !prev)}
-                >
-                  <Eye className='size-3.5' />
-                  {intl.formatMessage({
-                    id: 'pages.review.actions.viewData',
-                    defaultMessage: 'View data',
-                  })}
-                </Button>
-              )}
-            </SheetTitle>
-          </SheetHeader>
+                      id: 'pages.review.ReviewProcessDetail.edit.title',
+                      defaultMessage: 'Review Process',
+                    })
+                : intl.formatMessage({
+                    id: 'pages.review.ReviewProcessDetail.view.title',
+                    defaultMessage: 'View Review',
+                  })
+            }
+          >
+            {target && (
+              <Button
+                size='sm'
+                variant={previewOpen ? 'secondary' : 'outline'}
+                onClick={() => setPreviewOpen((prev) => !prev)}
+              >
+                <Eye className='size-3.5' />
+                {intl.formatMessage({
+                  id: 'pages.review.actions.viewData',
+                  defaultMessage: 'View data',
+                })}
+              </Button>
+            )}
+          </ReviewSheetHeader>
 
           <div
             className={
               previewOpen
-                ? 'grid min-h-0 flex-1 grid-cols-1 overflow-hidden xl:grid-cols-12'
-                : 'flex flex-col'
+                ? 'grid min-h-0 flex-1 grid-cols-1 grid-rows-2 overflow-hidden xl:grid-cols-12 xl:grid-rows-1'
+                : 'min-h-0 flex-1 overflow-y-auto px-6 py-4'
             }
           >
             {previewOpen && target && (
-              <div className='border-border overflow-y-auto border-b p-5 xl:col-span-7 xl:border-r xl:border-b-0'>
+              <div className='border-border flex min-h-0 flex-col overflow-hidden border-b xl:col-span-7 xl:border-r xl:border-b-0'>
                 <DatasetPreviewHost
-                  presentation='page'
+                  presentation='embedded'
                   target={{
                     table: target.isModel ? 'lifecyclemodels' : 'processes',
                     id: target.dataId,
@@ -551,11 +550,15 @@ export function ReviewDetailSheet({
               </div>
             )}
 
-            <div className={previewOpen ? 'overflow-y-auto p-5 xl:col-span-5' : undefined}>
+            <div
+              className={
+                previewOpen ? 'min-h-0 overflow-y-auto px-6 py-4 xl:col-span-5' : undefined
+              }
+            >
               {loading ? (
-                <Skeleton className='mt-4 h-48 w-full' />
+                <Skeleton className='h-48 w-full' />
               ) : target ? (
-                <div className='mt-4 flex flex-col gap-4'>
+                <div className='flex flex-col gap-4'>
                   <div className='bg-muted/30 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs'>
                     <strong className='text-sm'>{datasetTitle}</strong>
                     <Badge variant='outline'>{target.version}</Badge>
@@ -638,41 +641,40 @@ export function ReviewDetailSheet({
                       </TabsContent>
                     )}
                   </Tabs>
-
-                  {canEdit && (
-                    <div className='flex flex-wrap justify-end gap-2 border-t pt-4'>
-                      <Button
-                        variant='destructive'
-                        disabled={submitting}
-                        onClick={() => setRejectOpen(true)}
-                      >
-                        {intl.formatMessage({
-                          id: 'pages.review.ReviewProcessDetail.assigned.reject',
-                          defaultMessage: 'Reject Review',
-                        })}
-                      </Button>
-                      <Button
-                        variant='outline'
-                        disabled={submitting}
-                        onClick={() => void handleTemporarySave()}
-                      >
-                        {intl.formatMessage({
-                          id: 'pages.button.temporarySave',
-                          defaultMessage: 'Temporary Save',
-                        })}
-                      </Button>
-                      <Button disabled={submitting} onClick={() => void handleSubmitReview()}>
-                        {intl.formatMessage({
-                          id: 'pages.review.button.submitReview',
-                          defaultMessage: 'Submit Review',
-                        })}
-                      </Button>
-                    </div>
-                  )}
                 </div>
               ) : null}
             </div>
           </div>
+          {canEdit && !loading && target && (
+            <div className='border-border bg-background flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-6 py-3'>
+              <Button
+                variant='destructive'
+                disabled={submitting}
+                onClick={() => setRejectOpen(true)}
+              >
+                {intl.formatMessage({
+                  id: 'pages.review.ReviewProcessDetail.assigned.reject',
+                  defaultMessage: 'Reject Review',
+                })}
+              </Button>
+              <Button
+                variant='outline'
+                disabled={submitting}
+                onClick={() => void handleTemporarySave()}
+              >
+                {intl.formatMessage({
+                  id: 'pages.button.temporarySave',
+                  defaultMessage: 'Temporary Save',
+                })}
+              </Button>
+              <Button disabled={submitting} onClick={() => void handleSubmitReview()}>
+                {intl.formatMessage({
+                  id: 'pages.review.button.submitReview',
+                  defaultMessage: 'Submit Review',
+                })}
+              </Button>
+            </div>
+          )}
         </SheetContent>
       </Sheet>
 
@@ -947,73 +949,77 @@ export function ReviewerProfileCard({
       />
 
       <Sheet open={editorOpen} onOpenChange={setEditorOpen}>
-        <SheetContent className='w-full overflow-y-auto sm:max-w-xl'>
-          <SheetHeader>
-            <SheetTitle>
-              {intl.formatMessage({
-                id: creatingVersion
-                  ? 'pages.review.reviewerProfile.update'
-                  : 'pages.review.reviewerProfile.create',
-                defaultMessage: creatingVersion ? 'Update profile' : 'Create profile',
-              })}
-            </SheetTitle>
-          </SheetHeader>
-          <div className='mt-4 flex flex-col gap-4'>
-            <MultiLangField
-              label={intl.formatMessage({
-                id: 'pages.contact.shortName',
-                defaultMessage: 'Short name for contact',
-              })}
-              value={shortName}
-              onChange={setShortName}
-            />
-            <MultiLangField
-              label={intl.formatMessage({
-                id: 'pages.contact.name',
-                defaultMessage: 'Name of contact',
-              })}
-              value={name}
-              onChange={setName}
-            />
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='reviewer-profile-email'>
-                {intl.formatMessage({ id: 'pages.contact.email', defaultMessage: 'E-mail' })}
-              </Label>
-              <Input
-                id='reviewer-profile-email'
-                type='email'
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            {validationError && <p className='text-destructive text-xs'>{validationError}</p>}
-            <div className='flex justify-end gap-2'>
-              <Button variant='outline' onClick={() => setEditorOpen(false)}>
-                {intl.formatMessage({ id: 'pages.button.cancel', defaultMessage: 'Cancel' })}
-              </Button>
-              <Button
-                disabled={saving}
-                onClick={() => {
-                  if (shortName.length === 0 || name.length === 0) {
-                    setValidationError(
-                      intl.formatMessage({
-                        id: 'pages.review.reviewerProfile.required',
-                        defaultMessage:
-                          'Complete and publish your reviewer profile before handling review tasks.',
-                      }),
-                    );
-                    return;
-                  }
-                  setValidationError('');
-                  setPublishConfirmOpen(true);
-                }}
-              >
-                {intl.formatMessage({
-                  id: 'pages.review.reviewerProfile.validateAndPublish',
-                  defaultMessage: 'Validate and publish',
+        <SheetContent
+          side='right'
+          showCloseButton={false}
+          className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-xl'
+        >
+          <ReviewSheetHeader
+            title={intl.formatMessage({
+              id: creatingVersion
+                ? 'pages.review.reviewerProfile.update'
+                : 'pages.review.reviewerProfile.create',
+              defaultMessage: creatingVersion ? 'Update profile' : 'Create profile',
+            })}
+          />
+          <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4'>
+            <div className='flex flex-col gap-4'>
+              <MultiLangField
+                label={intl.formatMessage({
+                  id: 'pages.contact.shortName',
+                  defaultMessage: 'Short name for contact',
                 })}
-              </Button>
+                value={shortName}
+                onChange={setShortName}
+              />
+              <MultiLangField
+                label={intl.formatMessage({
+                  id: 'pages.contact.name',
+                  defaultMessage: 'Name of contact',
+                })}
+                value={name}
+                onChange={setName}
+              />
+              <div className='flex flex-col gap-1.5'>
+                <Label htmlFor='reviewer-profile-email'>
+                  {intl.formatMessage({ id: 'pages.contact.email', defaultMessage: 'E-mail' })}
+                </Label>
+                <Input
+                  id='reviewer-profile-email'
+                  type='email'
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              {validationError && <p className='text-destructive text-xs'>{validationError}</p>}
             </div>
+          </div>
+          <div className='border-border bg-background flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-6 py-3'>
+            <Button variant='outline' onClick={() => setEditorOpen(false)}>
+              {intl.formatMessage({ id: 'pages.button.cancel', defaultMessage: 'Cancel' })}
+            </Button>
+            <Button
+              disabled={saving}
+              onClick={() => {
+                if (shortName.length === 0 || name.length === 0) {
+                  setValidationError(
+                    intl.formatMessage({
+                      id: 'pages.review.reviewerProfile.required',
+                      defaultMessage:
+                        'Complete and publish your reviewer profile before handling review tasks.',
+                    }),
+                  );
+                  return;
+                }
+                setValidationError('');
+                setPublishConfirmOpen(true);
+              }}
+            >
+              {intl.formatMessage({
+                id: 'pages.review.reviewerProfile.validateAndPublish',
+                defaultMessage: 'Validate and publish',
+              })}
+            </Button>
           </div>
         </SheetContent>
       </Sheet>

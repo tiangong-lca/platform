@@ -275,6 +275,10 @@ describe('Flows Domain', () => {
     const user = userEvent.setup();
     render(wrap(<FlowsPage />, '/mydata/flows'));
     await waitFor(() => expect(screen.getByText('Carbon dioxide')).toBeInTheDocument());
+    expect(screen.queryByRole('columnheader', { name: 'Location' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Reference year' })).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Type of data set' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'CAS Number' })).toBeInTheDocument();
 
     await user.click(screen.getByLabelText('Flow type'));
     await user.click(screen.getByRole('option', { name: 'Elementary flow' }));

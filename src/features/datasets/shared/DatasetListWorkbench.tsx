@@ -29,6 +29,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { useLocation } from 'react-router';
 import { toast } from 'sonner';
 
+import { SidebarCollapsedContext } from '@/app/layout/AppShell';
 import { useAppLocale } from '@/app/providers/AppIntlProvider';
 import {
   extractContributeDataError,
@@ -184,14 +185,6 @@ export interface DatasetListWorkbenchProps<TRow extends DatasetWorkbenchRow> {
   }) => ReactNode;
 }
 
-const SCOPE_TITLE_META: Record<DataTabKey | 'ex', { id: string; defaultMessage: string }> = {
-  ex: { id: 'menu.exampledata', defaultMessage: 'Example Data' },
-  my: { id: 'menu.mydata', defaultMessage: 'My Data' },
-  tg: { id: 'menu.tgdata', defaultMessage: 'Open Data' },
-  co: { id: 'menu.codata', defaultMessage: 'Commercial Data' },
-  te: { id: 'menu.tedata', defaultMessage: 'Team Data' },
-};
-
 export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   tableName,
   rootRefType,
@@ -230,6 +223,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   const deepLinkMode = resolveRouteViewState('dataset-drawer-mode', searchParams.get('mode'));
 
   const catalogReturn = useContext(CatalogReturnContext);
+  const sidebarCollapsed = useContext(SidebarCollapsedContext);
   const [saved] = useState(() => {
     const snapshot = catalogReturn?.read();
     return snapshot?.tid === tid ? snapshot : undefined;
@@ -494,7 +488,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     const actionsCol: ColumnDef<TRow, unknown> = {
       id: 'actions',
       meta: {
-        widthRem: narrow ? 3.5 : dataSource === 'my' ? 8 : 6,
+        widthRem: narrow ? 3.5 : dataSource === 'my' ? 7.5 : 5.5,
         headerClassName: 'text-right',
       },
       header: () => <FormattedMessage id='pages.table.title.option' defaultMessage='Actions' />,
@@ -621,10 +615,6 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
       pageSize,
       defaultDataType: domainTitle,
       context,
-      omitEmptyFlowColumns:
-        !!context &&
-        rows.length > 0 &&
-        rows.every((item) => !item.locationOfSupply || ['-', '—'].includes(item.locationOfSupply)),
     });
     if (!narrow) return normalized;
     return normalized
@@ -747,21 +737,45 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   ]);
 
   const [availableRem, setAvailableRem] = useState(Infinity);
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => {
-      setAvailableRem(
-        entry.contentRect.width / parseFloat(getComputedStyle(document.documentElement).fontSize),
-      );
-    });
-    observer.observe(tableHost.current!);
+  useLayoutEffect(() => {
+    const host = tableHost.current!;
+    const measure = (width: number) => {
+      const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      if (width > 0 && rootSize > 0) setAvailableRem(width / rootSize);
+    };
+    measure(host.getBoundingClientRect().width);
+    const observer = new ResizeObserver(([entry]) => measure(entry.contentRect.width));
+    observer.observe(host);
     return () => observer.disconnect();
   }, []);
+  const showVersionLocation = columns.some((column) =>
+    ['location', 'locationOfSupply'].includes(getDataListColumnId(column)),
+  );
+  const showVersionReferenceYear = columns.some(
+    (column) => getDataListColumnId(column) === 'referenceYear',
+  );
+  const showVersionDataType = columns.some((column) =>
+    ['dataType', 'datasetType', 'typeOfDataSet', 'flowType', 'datasetKind'].includes(
+      getDataListColumnId(column),
+    ),
+  );
   const visibleColumns = useMemo(
     () => adjustCatalogColumns(tableColumns, preferences.prefs, availableRem),
     [tableColumns, preferences.prefs, availableRem],
   );
-  const scopeMeta = SCOPE_TITLE_META[dataSource];
   const teamDisplayName = team ? getLangText(team.json?.title, lang) : '';
+  const contextBadge = teamDisplayName ? (
+    <Badge variant='secondary'>{teamDisplayName}</Badge>
+  ) : (dataSource as string) === 'ex' ? (
+    <Badge variant='secondary'>
+      <FormattedMessage id='menu.exampledata' defaultMessage='Example Data' />
+    </Badge>
+  ) : null;
+  const showTopHeader = narrow || Boolean(contextBadge) || Boolean(domainSubtitle);
+  const fullscreenLabel = intl.formatMessage({
+    id: 'pages.table.fullscreen',
+    defaultMessage: 'Fullscreen',
+  });
 
   const searchPlaceholder =
     draftMode === 'smart'
@@ -780,6 +794,13 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
             defaultMessage: 'Search keywords',
           });
 
+  const createButton =
+    dataSource === 'my' ? (
+      <Button onClick={() => triggerForm({ action: 'create' })}>
+        <Plus className='size-4' />
+        <FormattedMessage id='pages.button.create' defaultMessage='Create' />
+      </Button>
+    ) : null;
   const secondaryActions = (
     <>
       {headerActions}
@@ -795,57 +816,33 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
       className='flex h-[calc(100dvh-5.5rem)] min-h-[30rem] flex-col gap-3'
       data-testid={`dataset-page-${tableName}`}
     >
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
-          <h1 className='font-heading text-lg font-semibold'>{domainTitle}</h1>
-          <Badge variant='secondary'>
-            {teamDisplayName || (
-              <FormattedMessage id={scopeMeta.id} defaultMessage={scopeMeta.defaultMessage} />
-            )}
-          </Badge>
-          {domainSubtitle && <p className='text-muted-foreground text-xs'>{domainSubtitle}</p>}
-        </div>
+      {showTopHeader && (
+        <div className='flex flex-wrap items-center justify-between gap-2'>
+          <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
+            {narrow && <h1 className='font-heading text-lg font-semibold'>{domainTitle}</h1>}
+            {contextBadge}
+            {domainSubtitle && <p className='text-muted-foreground text-xs'>{domainSubtitle}</p>}
+          </div>
 
-        <div className='flex flex-wrap items-center gap-2'>
-          {document.fullscreenEnabled && (
-            <Button
-              type='button'
-              className='hidden sm:inline-flex'
-              variant='outline'
-              size='icon'
-              aria-pressed={fullscreen}
-              aria-label={intl.formatMessage({
-                id: 'pages.table.fullscreen',
-                defaultMessage: 'Fullscreen',
-              })}
-              onClick={toggleFullscreen}
-            >
-              {fullscreen ? <Minimize2 /> : <Maximize2 />}
-            </Button>
-          )}
           {narrow && dataSource === 'my' && (
-            <Button
-              variant='outline'
-              size='icon'
-              aria-label={intl.formatMessage({
-                id: 'pages.table.collectionActions',
-                defaultMessage: 'Dataset actions',
-              })}
-              aria-expanded={showActions}
-              onClick={() => setShowActions(!showActions)}
-            >
-              <MoreHorizontal />
-            </Button>
-          )}
-          {!narrow && secondaryActions}
-          {dataSource === 'my' && (
-            <Button onClick={() => triggerForm({ action: 'create' })}>
-              <Plus className='size-4' />
-              <FormattedMessage id='pages.button.create' defaultMessage='Create' />
-            </Button>
+            <div className='flex flex-wrap items-center gap-2'>
+              <Button
+                variant='outline'
+                size='icon'
+                aria-label={intl.formatMessage({
+                  id: 'pages.table.collectionActions',
+                  defaultMessage: 'Dataset actions',
+                })}
+                aria-expanded={showActions}
+                onClick={() => setShowActions(!showActions)}
+              >
+                <MoreHorizontal />
+              </Button>
+              {createButton}
+            </div>
           )}
         </div>
-      </div>
+      )}
       {narrow && dataSource === 'my' && (
         <div hidden={!showActions} className='flex flex-wrap items-center gap-2'>
           {secondaryActions}
@@ -861,7 +858,44 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
               '[&_th]:font-medium [&_tbody_[data-slot=truncated-cell]]:font-normal',
               '[&_tbody_.text-muted-foreground]:text-foreground/70 [&>[data-slot=table-pagination]>span]:text-foreground/70',
             )}
-            toolbarEnd={<CatalogDisplayOptions {...preferences} />}
+            toolbarLeading={
+              !narrow && sidebarCollapsed ? (
+                <div className='flex shrink-0 items-center gap-2.5'>
+                  <h1 className='font-heading text-base font-semibold whitespace-nowrap'>
+                    {domainTitle}
+                  </h1>
+                  <div aria-hidden='true' className='bg-border h-5 w-px' />
+                </div>
+              ) : undefined
+            }
+            toolbarEnd={
+              <>
+                <CatalogDisplayOptions {...preferences} columns={tableColumns} />
+                {document.fullscreenEnabled && (
+                  <ActionTooltip label={fullscreenLabel}>
+                    <Button
+                      type='button'
+                      className='hidden sm:inline-flex'
+                      variant='outline'
+                      size='icon'
+                      aria-pressed={fullscreen}
+                      aria-label={fullscreenLabel}
+                      onClick={toggleFullscreen}
+                    >
+                      {fullscreen ? <Minimize2 /> : <Maximize2 />}
+                    </Button>
+                  </ActionTooltip>
+                )}
+              </>
+            }
+            toolbarActions={
+              !narrow && (dataSource === 'my' || Boolean(headerActions)) ? (
+                <>
+                  {secondaryActions}
+                  {createButton}
+                </>
+              ) : undefined
+            }
             tableLayout='fixed'
             tableClassName={
               preferences.prefs.compact
@@ -959,7 +993,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                       id: 'pages.table.title.classification',
                       defaultMessage: 'Classification',
                     })}
-                    className='w-32 2xl:w-44'
+                    className='w-auto min-w-[5.5rem] max-w-[10rem] 2xl:max-w-[13rem]'
                   />
 
                   {extraFilter}
@@ -973,7 +1007,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                       }}
                     >
                       <SelectTrigger
-                        className='h-9 w-auto min-w-[8.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[16rem]'
+                        className='h-9 w-auto min-w-[7.5rem] max-w-[10.5rem] shrink-0 2xl:max-w-[14rem]'
                         aria-label={intl.formatMessage({
                           id: 'pages.table.filter.all.workflowStatus',
                           defaultMessage: 'All workflow statuses',
@@ -1050,6 +1084,9 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
         datasetId={versionsTarget?.id ?? ''}
         title={versionsTarget?.title}
         defaultDataType={domainTitle}
+        showLocation={showVersionLocation}
+        showReferenceYear={showVersionReferenceYear}
+        showDataType={showVersionDataType}
         loadVersions={loadVersions}
         renderActions={(item, nextVersionHint) => (
           <div className='flex items-center justify-end gap-1'>

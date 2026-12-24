@@ -1,9 +1,10 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, type ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  identity: { ownerId: 'editor', generation: 1 },
   load: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
@@ -15,6 +16,10 @@ const mocks = vi.hoisted(() => ({
   latest: vi.fn(),
   error: vi.fn(),
   warning: vi.fn(),
+}));
+vi.mock('@/services/auth/taskCenters', () => ({
+  getAdmittedSessionIdentity: () => mocks.identity,
+  subscribeTaskCenterIdentity: vi.fn(),
 }));
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: mocks.error, warning: mocks.warning },
@@ -32,6 +37,7 @@ import {
   type UseDatasetFormControllerOptions,
 } from '@/features/datasets/shared/useDatasetFormController';
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
+import { readDatasetDraft } from '@/features/datasets/shared/datasetDraftStore';
 
 const ID = '11111111-1111-4111-8111-111111111111';
 const VERSION = '01.00.000';
@@ -40,13 +46,22 @@ const detail = () => ({
   success: true,
   data: { json: { contactDataSet: { info: { name: 'saved' } } } },
 });
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
 function setup(
   state: DatasetFormOpenState | null = { action: 'edit', id: ID, version: VERSION },
   overrides: Partial<UseDatasetFormControllerOptions> = {},
+  onCommit?: (controller: ReturnType<typeof useDatasetFormController>) => void,
 ) {
   return renderHook(
-    ({ state }) =>
-      useDatasetFormController({
+    ({ state }) => {
+      const controller = useDatasetFormController({
         state,
         defaultTab: 'info',
         table: 'contacts',
@@ -62,7 +77,10 @@ function setup(
         normalizeSdkDetails: () => [],
         onSaved: mocks.saved,
         ...overrides,
-      }),
+      });
+      useLayoutEffect(() => onCommit?.(controller));
+      return controller;
+    },
     {
       initialProps: { state },
       wrapper: ({ children }: { children: ReactNode }) => (
@@ -74,6 +92,7 @@ function setup(
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.identity = { ownerId: 'editor', generation: mocks.identity.generation + 1 };
   mocks.load.mockResolvedValue(detail());
   mocks.create.mockResolvedValue({ error: null });
   mocks.update.mockResolvedValue({ error: null });
@@ -83,6 +102,43 @@ beforeEach(() => {
 });
 
 describe('dataset form persistence safeguards', () => {
+  it('starts every reopen, replacement and retry in loading state before passive effects', async () => {
+    const state = { action: 'edit', id: ID, version: VERSION } as const;
+    const frames: { loading: boolean; ready: boolean; loadError: boolean }[] = [];
+    const { result, rerender } = setup(null, {}, ({ loading, ready, loadError }) => {
+      frames.push({ loading, ready, loadError });
+    });
+    const pending = { loading: true, ready: false, loadError: false };
+    expect(frames[0]).toEqual({ loading: false, ready: false, loadError: false });
+    frames.length = 0;
+    rerender({ state });
+    expect(frames[0]).toEqual(pending);
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    rerender({ state: null });
+    expect(result.current.loading).toBe(false);
+    frames.length = 0;
+    rerender({ state });
+    expect(frames[0]).toEqual(pending);
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    frames.length = 0;
+    mocks.load.mockRejectedValueOnce(new Error('offline'));
+    rerender({ state: { ...state } });
+    expect(frames[0]).toEqual(pending);
+    await waitFor(() => expect(result.current.loadError).toBe(true));
+    expect(result.current.loading).toBe(false);
+    frames.length = 0;
+    act(() => result.current.retryLoad());
+    expect(frames[0]).toEqual(pending);
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    mocks.load.mockReturnValueOnce(new Promise(() => {}));
+    frames.length = 0;
+    act(() => result.current.retryLoad());
+    expect(frames[0]).toEqual(pending);
+    rerender({ state: null });
+    expect(result.current.loading).toBe(false);
+    expect(result.current.ready).toBe(false);
+  });
+
   it('keeps failed detail reads unavailable until an explicit successful retry', async () => {
     mocks.load.mockResolvedValueOnce({ success: false, data: null });
     const { result } = setup();
@@ -178,6 +234,149 @@ describe('dataset controller recovery and operation ownership', () => {
     await act(async () => reject(new Error('offline')));
     expect(mocks.error).not.toHaveBeenCalled();
   });
+
+  it('keeps a verified draft separate from loading and rechecks it before restoring or discarding', async () => {
+    const state = { action: 'edit', id: ID, version: VERSION } as const;
+    const { result, rerender } = setup(state);
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.updateField(['info', 'name'], 'draft'));
+    const identity = { ...mocks.identity, table: 'contacts', id: ID, version: VERSION };
+    await waitFor(() => expect(readDatasetDraft(identity)?.formData.info.name).toBe('draft'));
+    rerender({ state: null });
+    rerender({ state });
+    await waitFor(() => expect(result.current.recovery.pending).toBe(true));
+    expect(result.current.loading).toBe(false);
+    expect(result.current.ready).toBe(false);
+    mocks.load.mockResolvedValueOnce(undefined);
+    await act(async () => result.current.recovery.onRestore());
+    expect(mocks.error).toHaveBeenCalledWith(expect.stringContaining('Could not verify'));
+    expect(result.current.recovery.pending).toBe(true);
+    mocks.load.mockResolvedValueOnce({ data: { ...detail().data, id: ID, version: VERSION } });
+    await act(async () => result.current.recovery.onRestore());
+    expect(result.current.formData.info.name).toBe('draft');
+    expect(result.current.ready).toBe(true);
+    expect(result.current.retainDraft?.()).toBe(true);
+    act(() => result.current.discardDraft());
+    expect(result.current.dirty).toBe(false);
+    rerender({ state: null });
+    rerender({ state });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.formData.info.name).toBe('saved');
+  });
+
+  async function reopenDraft(changedBeforeOpening = false) {
+    const state = { action: 'edit', id: ID, version: VERSION } as const;
+    const view = setup(state);
+    await waitFor(() => expect(view.result.current.ready).toBe(true));
+    act(() => view.result.current.updateField(['info', 'name'], 'draft'));
+    expect(view.result.current.retainDraft?.()).toBe(true);
+    view.rerender({ state: null });
+    if (changedBeforeOpening) {
+      mocks.load.mockResolvedValueOnce({ data: { ...detail().data, modifiedAt: 'new revision' } });
+    }
+    view.rerender({ state });
+    await waitFor(() => expect(view.result.current.loading).toBe(false));
+    return view;
+  }
+
+  it('rejects a draft that is already outdated on the first read', async () => {
+    const { result } = await reopenDraft(true);
+    expect(result.current.ready).toBe(true);
+    expect(result.current.recovery.pending).toBe(false);
+    expect(mocks.warning).toHaveBeenCalledOnce();
+  });
+
+  it.each(['changed', 'expired'])('does not restore a %s draft after opening', async (reason) => {
+    const { result } = await reopenDraft();
+    expect(result.current.recovery.pending).toBe(true);
+    if (reason === 'expired') window.dispatchEvent(new Event('pagehide'));
+    else
+      mocks.load.mockResolvedValueOnce({ data: { ...detail().data, modifiedAt: 'new revision' } });
+    await act(async () => result.current.recovery.onRestore());
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(mocks.warning).toHaveBeenCalledOnce();
+    expect(result.current.formData.info.name).toBe('saved');
+    expect(result.current.recovery.pending).toBe(false);
+  });
+
+  it('ignores verification that finishes after closing a draft', async () => {
+    const { result, rerender } = await reopenDraft();
+    const pending = deferred<ReturnType<typeof detail>>();
+    mocks.load.mockReturnValueOnce(pending.promise);
+    let restore!: Promise<void>;
+    act(() => {
+      restore = result.current.recovery.onRestore();
+    });
+    rerender({ state: null });
+    await act(async () => {
+      pending.resolve(detail());
+      await restore;
+    });
+    expect(mocks.warning).not.toHaveBeenCalled();
+    expect(result.current.formData.info.name).toBe('saved');
+    expect(result.current.recovery.pending).toBe(false);
+  });
+
+  it('rejects unserializable drafts and ignores recovery controls from a prior opening', async () => {
+    const { result, rerender } = setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    const cyclic: Record<string, unknown> = {};
+    cyclic.self = cyclic;
+    act(() => result.current.setFormData(cyclic));
+    const prior = result.current;
+    expect(prior.retainDraft?.()).toBe(false);
+    expect(mocks.error).toHaveBeenCalledOnce();
+    await act(async () => prior.recovery.onRestore());
+    expect(mocks.load).toHaveBeenCalledOnce();
+    rerender({ state: null });
+    act(() => prior.discardDraft());
+    expect(prior.retainDraft?.()).toBe(false);
+    expect(mocks.error).toHaveBeenCalledOnce();
+  });
+
+  it('rebinds the saved record when a follow-up keeps it open and routes current validation actions', async () => {
+    const { result } = setup();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    mocks.check.mockImplementationOnce(async ({ onNavigateTab }) => {
+      onNavigateTab('issues');
+      return { errorTabs: ['issues'] };
+    });
+    await act(async () => result.current.handleCheckData());
+    expect(result.current.activeTab).toBe('issues');
+    mocks.review.mockImplementationOnce(async ({ onNavigateTab }) => {
+      onNavigateTab('review');
+      return false;
+    });
+    await act(async () => result.current.handleSubmitReview());
+    expect(result.current.activeTab).toBe('review');
+    await act(async () => result.current.handleSave(async () => false));
+    expect(mocks.load).toHaveBeenCalledTimes(2);
+    expect(result.current.ready).toBe(true);
+    expect(mocks.saved).not.toHaveBeenCalled();
+  });
+
+  it.each(['save', 'follow-up'])(
+    'ignores the %s response after the editor closes',
+    async (stage) => {
+      const { result, rerender } = setup();
+      await waitFor(() => expect(result.current.ready).toBe(true));
+      const pending = deferred<boolean>();
+      const afterSave = vi.fn(() => pending.promise);
+      if (stage === 'save') mocks.update.mockReturnValueOnce(pending.promise);
+      let saving!: Promise<void>;
+      await act(async () => {
+        saving = result.current.handleSave(afterSave);
+      });
+      expect(afterSave).toHaveBeenCalledTimes(stage === 'follow-up' ? 1 : 0);
+      rerender({ state: null });
+      await act(async () => {
+        pending.resolve(true);
+        await saving;
+      });
+      expect(mocks.saved).not.toHaveBeenCalled();
+      expect(mocks.error).not.toHaveBeenCalled();
+    },
+  );
 
   it('leaves closed editors idle and prevents concurrent commands from a stale click', async () => {
     const idle = setup(null);
