@@ -396,28 +396,39 @@ export async function getContactTablePgroongaSearch(
       (rows) => mapContactListRows(rows, lang),
     );
   }
-  let result: any = {};
   const session = await supabase.auth.getSession();
-  if (session.data.session) {
-    const teamId = await getContactTeamFilter(dataSource, tid);
-    if (dataSource === 'te' && !teamId) {
-      return Promise.resolve({
-        data: [],
-        success: true,
-      });
-    }
-
-    result = await supabase.rpc('search_contacts', {
-      query_text: queryText,
-      filter_condition: filterCondition,
-      page_size: params.pageSize ?? 10,
-      page_current: params.current ?? 1,
-      data_source: dataSource,
-      this_user_id: session.data.session.user?.id,
-      team_id_filter: teamId,
-      state_code_filter: typeof stateCode === 'number' ? stateCode : null,
+  if (session.error) {
+    return {
+      data: [],
+      success: false,
+      error: session.error.message || 'auth_session_error',
+    };
+  }
+  if (!session.data.session) {
+    return {
+      data: [],
+      success: false,
+      error: 'unauthorized',
+    };
+  }
+  const teamId = await getContactTeamFilter(dataSource, tid);
+  if (dataSource === 'te' && !teamId) {
+    return Promise.resolve({
+      data: [],
+      success: true,
     });
   }
+
+  const result: any = await supabase.rpc('search_contacts', {
+    query_text: queryText,
+    filter_condition: filterCondition,
+    page_size: params.pageSize ?? 10,
+    page_current: params.current ?? 1,
+    data_source: dataSource,
+    this_user_id: session.data.session.user?.id,
+    team_id_filter: teamId,
+    state_code_filter: typeof stateCode === 'number' ? stateCode : null,
+  });
   if (result.error) {
     console.log('error', result.error);
   }

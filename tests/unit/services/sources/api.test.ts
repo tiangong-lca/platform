@@ -1058,7 +1058,7 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
       });
     });
 
-    it('should return the raw result when no session exists for pgroonga search', async () => {
+    it('should return unauthorized failure when no session exists for pgroonga search', async () => {
       supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
 
       const result = await getSourceTablePgroongaSearch(
@@ -1070,7 +1070,51 @@ describe('Sources API Service (src/services/sources/api.ts)', () => {
       );
 
       expect(supabase.rpc).not.toHaveBeenCalled();
-      expect(result).toEqual({});
+      expect(result).toEqual({ data: [], success: false, error: 'unauthorized' });
+    });
+
+    it('should preserve session retrieval error instead of misclassifying as unauthorized', async () => {
+      supabase.auth.getSession.mockResolvedValueOnce({
+        data: { session: null },
+        error: { message: 'refresh network error' },
+      });
+
+      const result = await getSourceTablePgroongaSearch(
+        mockPaginationParams,
+        'en',
+        'tg',
+        'query',
+        mockFilterCondition,
+      );
+
+      expect(supabase.rpc).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        data: [],
+        success: false,
+        error: 'refresh network error',
+      });
+    });
+
+    it('should fall back to auth_session_error when session error message is empty', async () => {
+      supabase.auth.getSession.mockResolvedValueOnce({
+        data: { session: null },
+        error: { message: '' },
+      });
+
+      const result = await getSourceTablePgroongaSearch(
+        mockPaginationParams,
+        'en',
+        'tg',
+        'query',
+        mockFilterCondition,
+      );
+
+      expect(supabase.rpc).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        data: [],
+        success: false,
+        error: 'auth_session_error',
+      });
     });
 
     it('should skip team pgroonga searches when no team id is available', async () => {
