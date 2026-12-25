@@ -202,7 +202,7 @@ export function DisplayedDatasetsPage() {
               </span>
             );
           }
-          return <span className='font-mono text-xs tabular-nums'>{String(entry.value)}</span>;
+          return <span className='text-sm tabular-nums'>{String(entry.value)}</span>;
         },
       },
     ],

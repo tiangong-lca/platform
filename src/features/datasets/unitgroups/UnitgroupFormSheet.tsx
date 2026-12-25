@@ -415,15 +415,15 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
                             key={item['@dataSetInternalID']}
                           >
                             <TableCell>
-                              <Badge variant='outline' className='font-mono text-xs'>
+                              <Badge variant='outline' className='tabular-nums'>
                                 {item['@dataSetInternalID']}
                               </Badge>
                             </TableCell>
                             <TableCell className='font-medium'>{item.name || '-'}</TableCell>
-                            <TableCell className='font-mono text-xs'>
+                            <TableCell className='text-sm tabular-nums'>
                               {item.meanValue || '-'}
                             </TableCell>
-                            <TableCell className='max-w-xs truncate text-xs'>
+                            <TableCell className='text-muted-foreground max-w-xs truncate text-sm'>
                               {getLangText(item.generalComment, lang)}
                             </TableCell>
                             <TableCell>

@@ -111,17 +111,14 @@ export function ReferencePickerField({
                 {shortDesc && shortDesc !== '-' ? shortDesc : refId}
               </span>
               {refVersion && (
-                <Badge
-                  variant='outline'
-                  className='shrink-0 px-1.5 py-0 font-mono text-[0.6875rem]'
-                >
+                <Badge variant='outline' className='shrink-0 px-1.5 py-0 font-normal tabular-nums'>
                   {refVersion}
                 </Badge>
               )}
               {shortDesc && shortDesc !== '-' && (
                 <span
                   title={refId}
-                  className='text-muted-foreground max-w-24 shrink-0 truncate font-mono text-xs max-sm:hidden'
+                  className='text-muted-foreground max-w-24 shrink-0 truncate text-xs tabular-nums max-sm:hidden'
                 >
                   {refId}
                 </span>

@@ -695,8 +695,8 @@ export function CalculationBundlePanel({
                             {flowLabel(row.flow, '—')}
                           </span>
                         </TableCell>
-                        <TableCell className='font-mono text-xs wrap-anywhere max-[600px]:col-span-full max-[600px]:row-start-2 max-[600px]:pt-0'>
-                          <code>{row.flow.id}</code>
+                        <TableCell className='text-muted-foreground text-sm tabular-nums wrap-anywhere max-[600px]:col-span-full max-[600px]:row-start-2 max-[600px]:pt-0'>
+                          {row.flow.id}
                         </TableCell>
                         <TableCell className='max-[600px]:px-1'>
                           {row.direction === 'Input'
@@ -705,7 +705,7 @@ export function CalculationBundlePanel({
                               ? t('pages.dataProcessing.resultView.output', 'Output')
                               : row.direction}
                         </TableCell>
-                        <TableCell className='text-right font-mono text-xs whitespace-nowrap tabular-nums'>
+                        <TableCell className='text-right text-sm whitespace-nowrap tabular-nums'>
                           {formatBundleNumber(row.meanAmount)}
                         </TableCell>
                         <TableCell className='max-[600px]:px-1'>{row.unit}</TableCell>
@@ -760,7 +760,9 @@ export function CalculationBundlePanel({
                       {t('pages.dataProcessing.preview.lciaMethod', 'LCIA method')}
                     </TableHead>
                     <TableHead>{t('pages.dataProcessing.bundle.version', 'Version')}</TableHead>
-                    <TableHead>{t('pages.dataProcessing.preview.value', 'Value')}</TableHead>
+                    <TableHead className='text-right'>
+                      {t('pages.dataProcessing.preview.value', 'Value')}
+                    </TableHead>
                     <TableHead>{t('pages.dataProcessing.bundle.unit', 'Unit')}</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -787,11 +789,15 @@ export function CalculationBundlePanel({
                           <TableCell title={`${row.method.id} · ${row.method.version}`}>
                             {metadata.name === '-' ? row.method.id : metadata.name}
                           </TableCell>
-                          <TableCell className='font-mono text-xs'>{row.method.version}</TableCell>
-                          <TableCell className='font-mono text-xs tabular-nums'>
+                          <TableCell className='text-muted-foreground text-sm whitespace-nowrap tabular-nums'>
+                            {row.method.version}
+                          </TableCell>
+                          <TableCell className='text-right text-sm whitespace-nowrap tabular-nums'>
                             {formatBundleNumber(row.meanAmount)}
                           </TableCell>
-                          <TableCell>{metadata.unit}</TableCell>
+                          <TableCell className='text-muted-foreground text-sm'>
+                            {metadata.unit}
+                          </TableCell>
                         </TableRow>
                       );
                     })

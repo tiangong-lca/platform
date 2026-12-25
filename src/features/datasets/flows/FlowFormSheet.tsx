@@ -751,7 +751,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                             key={item['@dataSetInternalID']}
                           >
                             <TableCell>
-                              <Badge variant='outline' className='font-mono text-xs'>
+                              <Badge variant='outline' className='tabular-nums'>
                                 {item['@dataSetInternalID']}
                               </Badge>
                             </TableCell>
@@ -761,7 +761,7 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                                 lang,
                               )}
                             </TableCell>
-                            <TableCell className='font-mono text-xs'>
+                            <TableCell className='text-sm tabular-nums'>
                               {item.meanValue || '-'}
                             </TableCell>
                             <TableCell>

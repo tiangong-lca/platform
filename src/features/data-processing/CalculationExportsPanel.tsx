@@ -337,7 +337,7 @@ export function CalculationExportsPanel({
               <TableBody>
                 {result.files.map((file) => (
                   <TableRow key={file.fileName}>
-                    <TableCell className='font-mono text-xs'>{file.fileName}</TableCell>
+                    <TableCell className='text-sm'>{file.fileName}</TableCell>
                     <TableCell className='tabular-nums'>{file.recordCount}</TableCell>
                     <TableCell className='tabular-nums'>
                       {`${(file.byteSize / 1024 / 1024).toFixed(2)} MiB`}

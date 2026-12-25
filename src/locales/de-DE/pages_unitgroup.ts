@@ -12,7 +12,7 @@ export default {
   'pages.unitgroup.unit.quantitativeReference': 'Quantitative Referenz',
   'pages.unitgroup.unit.dataSetInternalID': 'Datensatzinterne ID',
   'pages.unitgroup.unit.meanValue': 'Mittelwert (der Einheit)',
-  'pages.unitgroup.unit.selected': 'Als Referenzeinheit ausgewählt',
+  'pages.unitgroup.unit.selected': 'Ausgewählt',
   'pages.unitgroup.unit.drawer.title.create': 'Einheit erstellen',
   'pages.unitgroup.unit.drawer.title.view': 'Einheit anzeigen',
   'pages.unitgroup.unit.drawer.title.edit': 'Einheit bearbeiten',
