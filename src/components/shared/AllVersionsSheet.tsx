@@ -106,7 +106,7 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
             <SheetDescription className='flex min-w-0 items-center gap-1.5 text-xs'>
               {title && <span className='min-w-0 truncate'>{title}</span>}
               {title && <span aria-hidden='true'>·</span>}
-              <span className='shrink-0 font-mono'>{datasetId}</span>
+              <span className='shrink-0 tabular-nums'>{datasetId}</span>
             </SheetDescription>
           </div>
           <SheetClose asChild>
@@ -134,10 +134,10 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
                 }
               >
                 <colgroup>
-                  <col style={{ width: '3.5rem' }} />
+                  <col style={{ width: '4rem' }} />
                   <col />
                   {showLocation && <col style={{ width: '7.5rem' }} />}
-                  {showReferenceYear && <col style={{ width: '5.5rem' }} />}
+                  {showReferenceYear && <col style={{ width: '7.5rem' }} />}
                   {showDataType && <col style={{ width: '9.5rem' }} />}
                   <col style={{ width: '6.25rem' }} />
                   <col style={{ width: '7.25rem' }} />

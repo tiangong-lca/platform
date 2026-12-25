@@ -492,18 +492,20 @@ export function ProcessExchangeEditor({
                         />
                       </TableCell>
                     )}
-                    <TableCell className='font-mono text-xs'>{rowId}</TableCell>
+                    <TableCell className='text-muted-foreground text-sm tabular-nums'>
+                      {rowId}
+                    </TableCell>
                     <TableCell className='max-w-[240px] truncate text-sm font-medium'>
                       {getFlowLabel(row, contentLang)}
                     </TableCell>
-                    <TableCell className='font-mono text-xs'>
+                    <TableCell className='text-sm whitespace-nowrap tabular-nums'>
                       {row.meanAmount !== undefined && row.meanAmount !== '' ? (
                         <AlignedNumber value={row.meanAmount} />
                       ) : (
                         '-'
                       )}
                     </TableCell>
-                    <TableCell className='font-mono text-xs'>
+                    <TableCell className='text-sm whitespace-nowrap tabular-nums'>
                       {row.resultingAmount !== undefined && row.resultingAmount !== '' ? (
                         <AlignedNumber value={row.resultingAmount} />
                       ) : (
@@ -515,14 +517,14 @@ export function ProcessExchangeEditor({
                     </TableCell>
                     <TableCell>
                       {row.quantitativeReference ? (
-                        <Badge variant='secondary' className='text-[0.6875rem]'>
+                        <Badge variant='secondary'>
                           {intl.formatMessage({
                             id: 'pages.process.view.exchange.quantitativeReference',
                             defaultMessage: 'Quantitative reference',
                           })}
                         </Badge>
                       ) : (
-                        <span className='text-muted-foreground text-xs'>-</span>
+                        <span className='text-muted-foreground text-sm'>-</span>
                       )}
                     </TableCell>
                     {!disabled && (
@@ -1127,7 +1129,7 @@ export function ProcessExchangeViewTable({
             ) : (
               visible.map((row, index) => (
                 <TableRow key={`vex-${row['@dataSetInternalID'] ?? 'x'}-${index}`}>
-                  <TableCell className='font-mono text-xs'>
+                  <TableCell className='text-muted-foreground text-sm tabular-nums'>
                     {row['@dataSetInternalID'] ?? index}
                   </TableCell>
                   <TableCell className='max-w-[240px] truncate text-sm font-medium'>
@@ -1137,14 +1139,14 @@ export function ProcessExchangeViewTable({
                       lang={lang}
                     />
                   </TableCell>
-                  <TableCell className='font-mono text-xs'>
+                  <TableCell className='text-sm whitespace-nowrap tabular-nums'>
                     {row.meanAmount !== undefined && row.meanAmount !== '' ? (
                       <AlignedNumber value={row.meanAmount} />
                     ) : (
                       '-'
                     )}
                   </TableCell>
-                  <TableCell className='font-mono text-xs'>
+                  <TableCell className='text-sm whitespace-nowrap tabular-nums'>
                     {row.resultingAmount !== undefined && row.resultingAmount !== '' ? (
                       <AlignedNumber value={row.resultingAmount} />
                     ) : (
@@ -1156,14 +1158,14 @@ export function ProcessExchangeViewTable({
                   </TableCell>
                   <TableCell>
                     {row.quantitativeReference ? (
-                      <Badge variant='secondary' className='text-[0.6875rem]'>
+                      <Badge variant='secondary'>
                         {intl.formatMessage({
                           id: 'pages.process.view.exchange.quantitativeReference',
                           defaultMessage: 'Quantitative reference',
                         })}
                       </Badge>
                     ) : (
-                      <span className='text-muted-foreground text-xs'>-</span>
+                      <span className='text-muted-foreground text-sm'>-</span>
                     )}
                   </TableCell>
                   <TableCell className='text-right'>

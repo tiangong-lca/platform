@@ -13,7 +13,7 @@ export default {
   'pages.unitgroup.unit.quantitativeReference': '定量参考',
   'pages.unitgroup.unit.dataSetInternalID': '数据集内部ID',
   'pages.unitgroup.unit.meanValue': '单位平均值',
-  'pages.unitgroup.unit.selected': '是否基准单位',
+  'pages.unitgroup.unit.selected': '已选',
   'pages.unitgroup.unit.drawer.title.create': '创建单位',
   'pages.unitgroup.unit.drawer.title.view': '查看单位',
   'pages.unitgroup.unit.drawer.title.edit': '编辑单位',

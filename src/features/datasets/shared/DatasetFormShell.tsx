@@ -166,13 +166,13 @@ function DatasetIdentity({
             }
           }}
         >
-          <span className='min-w-0 max-w-20 truncate font-mono select-text @2xl/record:max-w-28'>
+          <span className='min-w-0 max-w-20 truncate tabular-nums select-text @2xl/record:max-w-28'>
             {id}
           </span>
           {copied ? <Check className='text-primary size-3' /> : <Copy className='size-3' />}
         </Button>
       )}
-      {subtitle && <span className='truncate font-mono'>{subtitle}</span>}
+      {subtitle && <span className='truncate tabular-nums'>{subtitle}</span>}
       {metaBadges}
     </div>
   );

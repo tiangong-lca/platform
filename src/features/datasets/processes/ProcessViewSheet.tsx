@@ -688,11 +688,11 @@ export function ProcessViewSheet({
                 <TableBody>
                   {reviewLogs.map((log, idx) => (
                     <TableRow key={`rlog-${idx}`}>
-                      <TableCell className='text-xs'>
+                      <TableCell className='text-sm'>
                         {log.user?.display_name || log.user?.name || '-'}
                       </TableCell>
-                      <TableCell className='text-xs'>{log.action || '-'}</TableCell>
-                      <TableCell className='font-mono text-xs'>
+                      <TableCell className='text-sm'>{log.action || '-'}</TableCell>
+                      <TableCell className='text-muted-foreground text-sm whitespace-nowrap tabular-nums'>
                         {log.time ? formatLocaleDateTime(log.time, intl.locale) : '-'}
                       </TableCell>
                     </TableRow>

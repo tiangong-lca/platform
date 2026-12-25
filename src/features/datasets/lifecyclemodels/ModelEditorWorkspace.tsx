@@ -1609,7 +1609,7 @@ export function ModelEditorWorkspace({
 
   const metaDescription = (
     <div className='text-muted-foreground flex min-w-0 items-center gap-2 overflow-hidden text-xs'>
-      <span className='min-w-0 truncate font-mono' title={modelId}>
+      <span className='min-w-0 truncate tabular-nums' title={modelId}>
         {modelId}
       </span>
       <Badge variant='outline' className='shrink-0 font-normal tabular-nums'>

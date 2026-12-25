@@ -1868,7 +1868,49 @@
         "tests/unit/features/datasets/sharedDatasetWorkbench.test.tsx"
       ],
       "correctionDigest": "902cd470e7a993b1890a9344c93aa6fe998f91a2ab209fb210bcc58ec365a786"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "pages.unitgroup.unit.selected",
+      "before": "是否基准单位",
+      "after": "已选",
+      "evidence": [
+        "FlowViewSheet.tsx and UnitgroupViewSheet.tsx both render pages.unitgroup.unit.selected inside a status Badge under the Quantitative reference column header.",
+        "Replace the interrogative unit-specific label '是否基准单位' with the neutral selection status '已选' to align with en-US ('Selected') and fr-FR ('Sélectionnée') across both flow-property and unit tables."
+      ],
+      "affectedClosure": [
+        "pages.unitgroup.unit.selected",
+        "src/features/datasets/flows/FlowViewSheet.tsx",
+        "src/features/datasets/unitgroups/UnitgroupViewSheet.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/unit/features/datasets/flows.test.tsx",
+        "tests/unit/features/datasets/unitgroupsAndFlowproperties.test.tsx"
+      ],
+      "correctionDigest": "8441e2f39a0c36b4eac6e60f52e143afdcd081cc9f666441b04f6b142be22816"
+    },
+    {
+      "locale": "de-DE",
+      "messageId": "pages.unitgroup.unit.selected",
+      "before": "Als Referenzeinheit ausgewählt",
+      "after": "Ausgewählt",
+      "evidence": [
+        "FlowViewSheet.tsx and UnitgroupViewSheet.tsx both render pages.unitgroup.unit.selected inside a status Badge under the Quantitative reference column header.",
+        "Replace the unit-specific phrase 'Als Referenzeinheit ausgewählt' with the neutral status 'Ausgewählt' so the flow-property table does not reference a unit and all four locales align."
+      ],
+      "affectedClosure": [
+        "pages.unitgroup.unit.selected",
+        "src/features/datasets/flows/FlowViewSheet.tsx",
+        "src/features/datasets/unitgroups/UnitgroupViewSheet.tsx"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/unit/features/datasets/flows.test.tsx",
+        "tests/unit/features/datasets/unitgroupsAndFlowproperties.test.tsx"
+      ],
+      "correctionDigest": "55e3ee87b055d6dfa1417df2dee95abd8ff41d01d85c506869b8851a03af31af"
     }
   ],
-  "correctionLedgerDigest": "e9f973615fa75a3ce0012173a644ec20c53ea07aea1db96d64da9ad18cf903b9"
+  "correctionLedgerDigest": "0285cbf656afde9cfb0fc5b73b92f845a80a3cee78454fd3a69941750d2de08a"
 }

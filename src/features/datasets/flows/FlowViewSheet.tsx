@@ -378,7 +378,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                     ) : (
                       flowProps.map((item) => (
                         <TableRow key={item['@dataSetInternalID']}>
-                          <TableCell className='font-mono text-xs'>
+                          <TableCell className='text-muted-foreground text-sm tabular-nums'>
                             {item['@dataSetInternalID']}
                           </TableCell>
                           <TableCell className='font-medium'>
@@ -388,7 +388,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                               }
                             />
                           </TableCell>
-                          <TableCell className='font-mono text-xs'>{item.meanValue}</TableCell>
+                          <TableCell className='text-sm tabular-nums'>{item.meanValue}</TableCell>
                           <TableCell>
                             {item.quantitativeReference ? (
                               <Badge variant='default'>

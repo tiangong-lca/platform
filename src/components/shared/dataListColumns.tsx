@@ -8,9 +8,9 @@ import { cn } from '@/lib/cn';
 
 export const DATA_LIST_COLUMN_WIDTHS = {
   selection: 2.5,
-  index: 3.25,
+  index: 4,
   location: 7.5,
-  referenceYear: 5.75,
+  referenceYear: 7.5,
   dataType: 9.5,
   version: 6.25,
   dateTime: 7.25,
@@ -56,7 +56,7 @@ export const BASE_COLUMN_SPECS: readonly {
     field: 'referenceYear',
     aliases: ['referenceYear'],
     widthRem: DATA_LIST_COLUMN_WIDTHS.referenceYear,
-    maxWidthRem: 7.5,
+    maxWidthRem: 8.5,
     growWeight: 0.3,
     header: () => (
       <FormattedMessage id='pages.process.referenceYear' defaultMessage='Reference year' />

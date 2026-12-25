@@ -217,12 +217,12 @@ export function LcaCalculationEvidenceBanner({
             <TableBody>
               {resolved.matrix.by_method.map((row) => (
                 <TableRow key={`${row.method_id}:${row.method_version}`}>
-                  <TableCell className='font-mono text-xs'>
+                  <TableCell className='text-sm tabular-nums'>
                     {row.method_id} ({row.method_version})
                   </TableCell>
-                  <TableCell className='text-xs'>{row.counts.matched}</TableCell>
-                  <TableCell className='text-xs'>{row.counts.unmatched}</TableCell>
-                  <TableCell className='text-xs'>
+                  <TableCell className='text-sm tabular-nums'>{row.counts.matched}</TableCell>
+                  <TableCell className='text-sm tabular-nums'>{row.counts.unmatched}</TableCell>
+                  <TableCell className='text-sm tabular-nums'>
                     {row.counts.invalid + row.counts.unsupported_direction}
                   </TableCell>
                 </TableRow>
@@ -412,7 +412,7 @@ export function LciaResultsTable({ rows, lang }: { rows: LCIAResultTable[]; lang
                     </button>
                   </div>
                 </TableCell>
-                <TableCell className='font-mono text-xs max-sm:col-span-2 max-sm:py-0 text-muted-foreground'>
+                <TableCell className='text-muted-foreground text-sm tabular-nums max-sm:col-span-2 max-sm:py-0'>
                   <span className='field-label font-sans sm:hidden'>
                     {intl.formatMessage({
                       id: 'pages.table.title.version',
@@ -421,7 +421,7 @@ export function LciaResultsTable({ rows, lang }: { rows: LCIAResultTable[]; lang
                   </span>
                   {row.referenceToLCIAMethodDataSet['@version'] || '-'}
                 </TableCell>
-                <TableCell className='min-w-0 text-right font-mono text-sm max-sm:text-left max-sm:pr-0'>
+                <TableCell className='min-w-0 text-right text-sm tabular-nums max-sm:text-left max-sm:pr-0'>
                   {row.meanAmount === null ||
                   row.meanAmount === undefined ||
                   String(row.meanAmount).trim() === '' ||
@@ -448,7 +448,7 @@ export function LciaResultsTable({ rows, lang }: { rows: LCIAResultTable[]; lang
                     </button>
                   )}
                 </TableCell>
-                <TableCell className='text-muted-foreground text-xs whitespace-normal wrap-anywhere max-sm:pl-1 max-sm:self-center'>
+                <TableCell className='text-muted-foreground text-sm whitespace-normal wrap-anywhere max-sm:pl-1 max-sm:self-center'>
                   {resolveLangText(row.referenceQuantityDesc, lang) ||
                     intl.formatMessage({
                       id: 'pages.process.lcia.noUnit',

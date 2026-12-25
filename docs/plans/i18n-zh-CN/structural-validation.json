@@ -3,7 +3,7 @@
   "locale": "zh-CN",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "695a0dc6735d91302884008468e3de3c3a6a286789dcf8135260847ccc2394d1",
+    "auditedInputDigest": "8354ea1269e6bd5a8a0eabde5827f32c0fd0c6697ac3136e8af5d7abfaef63ba",
     "validatedMessageCount": 3849,
     "validatedModules": [
       "$entry",
@@ -41,10 +41,10 @@
     ],
     "highRiskMessageCount": 1822,
     "highRiskMessageDigest": "2819bf6f1dab76b415e1ac1f4692d1c684e91c1bd40c40d9a93bf0474b1d9979",
-    "catalogDigest": "b82d3a75014b6925a8b7e3fb6bb92eb2ad97ae09604c4feac7eb2278b9cc69f0",
-    "dossierDigest": "6e163a693437eb21eff4d9ce32f463073a1b7e8e67e792d12f07a36fe1950c1a",
+    "catalogDigest": "4fe4203beb048b26e3de7e06fcbd4e201485a9ce1df98b59ffe990442bfa1b91",
+    "dossierDigest": "cd3b5b20fc3fe373de5eeb782c8f71cb92e3934ec2da5b563b4544fb9b3b16d7",
     "typedContentDossierDigest": "cea189a77b03f66042197c8383d684813c09e3a0356684d325e62eaf73af4c99",
-    "routeEvidenceDigest": "bffca8c6790ddfbb9f033ec73f46a02e65f3cffaba9201594bebb3cd6931a560",
+    "routeEvidenceDigest": "8e7ae8723b39c55bcfaba685a4f2d6debbe5a92909ae11ec6402cf070162037d",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "abbcfd1a00b38a0e794e73ddd508f75f1ff5c29a52a4f48553b78aa0c65ef396",
         "highRiskMessageCount": 1822,
         "highRiskMessageDigest": "2819bf6f1dab76b415e1ac1f4692d1c684e91c1bd40c40d9a93bf0474b1d9979",
-        "dossierDigest": "6e163a693437eb21eff4d9ce32f463073a1b7e8e67e792d12f07a36fe1950c1a",
+        "dossierDigest": "cd3b5b20fc3fe373de5eeb782c8f71cb92e3934ec2da5b563b4544fb9b3b16d7",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "f49110564acbbbf5bd9e6a4020c419b70c93a76bf03662561e6a57dd9aefeb89"
+  "validationDigest": "fa371f25ea430efe94bc28aae2f4f988c72f9b81781feaac5e4fccc0b43dcf27"
 }

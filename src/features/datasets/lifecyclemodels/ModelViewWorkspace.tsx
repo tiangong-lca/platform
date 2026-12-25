@@ -292,7 +292,7 @@ export function ModelViewWorkspace({
                 id='pages.datasetDetail.unavailable'
                 defaultMessage='This version is unavailable.'
               />{' '}
-              <span className='font-mono'>
+              <span className='tabular-nums'>
                 {id} ({version})
               </span>
             </AlertDescription>
@@ -489,7 +489,7 @@ export function ModelViewWorkspace({
                   )}
                 </h1>
                 <div className='text-muted-foreground flex min-w-0 items-center gap-2 overflow-hidden text-xs'>
-                  <span className='min-w-0 truncate font-mono' title={id}>
+                  <span className='min-w-0 truncate tabular-nums' title={id}>
                     {id}
                   </span>
                   <Badge variant='outline' className='shrink-0 font-normal tabular-nums'>
@@ -531,7 +531,7 @@ export function ModelViewWorkspace({
           )}
         </Title>
         <Description className='text-muted-foreground flex min-w-0 items-center gap-2 overflow-hidden text-xs'>
-          <span className='min-w-0 truncate font-mono'>{id}</span>
+          <span className='min-w-0 truncate tabular-nums'>{id}</span>
           {version && (
             <Badge variant='outline' className='shrink-0 font-normal tabular-nums'>
               v{version}

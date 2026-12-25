@@ -852,7 +852,7 @@ export function ConnectableProcessesDialog({
                 <col style={{ width: '4.5rem' }} />
                 <col />
                 <col style={{ width: '8.5rem' }} />
-                <col style={{ width: '7rem' }} />
+                <col style={{ width: '7.5rem' }} />
                 <col style={{ width: '11.5rem' }} />
                 <col style={{ width: '8.25rem' }} />
                 <col style={{ width: '10rem' }} />
@@ -1208,10 +1208,10 @@ export function ModelResultsSheet({
           <div className='overflow-x-auto rounded-md border'>
             <Table className='min-w-[56rem] table-fixed [&_th]:font-medium'>
               <colgroup>
-                <col style={{ width: '3.5rem' }} />
+                <col style={{ width: '4rem' }} />
                 <col />
                 <col style={{ width: '7.5rem' }} />
-                <col style={{ width: '5.5rem' }} />
+                <col style={{ width: '7.5rem' }} />
                 <col style={{ width: '9.5rem' }} />
                 <col style={{ width: '6.25rem' }} />
                 <col style={{ width: '7.25rem' }} />
@@ -1408,7 +1408,7 @@ export function ModelResultsSheet({
                 <FormattedMessage id='pages.button.model.result' defaultMessage='Model Results' />
               </SheetTitle>
               <SheetDescription className='flex min-w-0 items-center gap-2 text-xs tabular-nums'>
-                <span className='min-w-0 truncate font-mono'>{modelId}</span>
+                <span className='min-w-0 truncate tabular-nums'>{modelId}</span>
                 <span className='shrink-0'>{modelVersion}</span>
               </SheetDescription>
             </div>
@@ -1550,14 +1550,14 @@ export function ModelInspectorPanel({
                   {genLifeCycleModelNodeName(selectedNode.data.modelData, lang)}
                 </span>
               </div>
-              <div className='text-muted-foreground flex flex-wrap items-center gap-1.5 font-mono text-xs'>
+              <div className='text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs tabular-nums'>
                 {selectedNode.data.modelData.version && (
-                  <Badge variant='outline' className='font-mono text-[0.6875rem]'>
+                  <Badge variant='outline' className='font-normal tabular-nums'>
                     v{selectedNode.data.modelData.version}
                   </Badge>
                 )}
                 {selectedNode.data.modelData.targetAmount !== undefined && (
-                  <Badge variant='secondary' className='font-mono text-[0.6875rem]'>
+                  <Badge variant='secondary' className='font-normal tabular-nums'>
                     {String(selectedNode.data.modelData.targetAmount)}
                   </Badge>
                 )}
@@ -1643,7 +1643,7 @@ export function ModelInspectorPanel({
                   defaultMessage='Connection relation'
                 />
               </span>
-              <span className='font-mono text-xs'>
+              <span className='text-xs tabular-nums'>
                 {selectedEdge.source} → {selectedEdge.target}
               </span>
             </div>

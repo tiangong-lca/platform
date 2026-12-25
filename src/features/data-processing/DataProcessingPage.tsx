@@ -2202,10 +2202,10 @@ export function DataProcessingPage() {
                                           procName
                                         )}
                                       </TableCell>
-                                      <TableCell className='font-mono text-xs'>
+                                      <TableCell className='text-muted-foreground text-sm whitespace-nowrap tabular-nums'>
                                         {stringifyCommandData(row.processVersion)}
                                       </TableCell>
-                                      <TableCell className='font-mono text-xs tabular-nums'>
+                                      <TableCell className='text-sm whitespace-nowrap tabular-nums'>
                                         {row.value === null ||
                                         row.value === undefined ||
                                         row.value === ''

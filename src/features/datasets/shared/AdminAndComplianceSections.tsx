@@ -280,7 +280,7 @@ export function ReferenceViewValue({ value }: { value?: TidasReferenceValue | nu
   return (
     <div className='flex flex-col gap-0.5'>
       <DatasetText value={value?.['common:shortDescription']} emptyText={refId} />
-      <span className='text-muted-foreground flex items-center gap-2 font-mono text-xs'>
+      <span className='text-muted-foreground flex items-center gap-2 text-xs tabular-nums'>
         {version}
         <span title={refId} className='max-w-28 truncate'>
           {refId}

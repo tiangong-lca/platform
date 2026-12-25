@@ -226,12 +226,12 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
                     ) : (
                       units.map((unit) => (
                         <TableRow key={unit['@dataSetInternalID']}>
-                          <TableCell className='font-mono text-xs'>
+                          <TableCell className='text-muted-foreground text-sm tabular-nums'>
                             {unit['@dataSetInternalID']}
                           </TableCell>
                           <TableCell className='font-medium'>{unit.name}</TableCell>
-                          <TableCell className='font-mono text-xs'>{unit.meanValue}</TableCell>
-                          <TableCell className='text-xs'>
+                          <TableCell className='text-sm tabular-nums'>{unit.meanValue}</TableCell>
+                          <TableCell className='text-muted-foreground text-sm'>
                             <DatasetText value={unit.generalComment} />
                           </TableCell>
                           <TableCell>
