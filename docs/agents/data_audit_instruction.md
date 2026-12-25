@@ -18,8 +18,8 @@ checkPaths:
   - docs/agents/data_audit_instruction.md
   - src/pages/Review/**
   - src/pages/ManageSystem/**
-lastReviewedAt: 2026-12-24
-lastReviewedCommit: 4cb2fce85160c5db44dea7591c4525ed36e3c382
+lastReviewedAt: 2026-12-25
+lastReviewedCommit: afe9fc293d9e40bf843327022aa6ad1675089ffe
 lastReviewedNote: 'Platform #1694. Reviewed dataset list default columns, responsive fixed column widths, collapsed-sidebar/toolbar alignment, right-side drawer consistency, typography, and updated i18n dynamic-family/manifest artifacts; existing architecture ownership, calculation contracts, validation gates, and release rules remain unchanged.'
 ---
 

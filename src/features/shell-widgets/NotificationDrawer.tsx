@@ -834,10 +834,10 @@ export function NotificationDrawer() {
                                 <TableCell className='max-w-0'>
                                   <TruncatedCell text={record.datasetType} />
                                 </TableCell>
-                                <TableCell className='max-w-0 font-mono text-xs'>
+                                <TableCell className='text-muted-foreground max-w-0 text-sm tabular-nums'>
                                   <TruncatedCell
                                     text={`${record.datasetId} @ ${record.datasetVersion}`}
-                                    className='font-mono text-xs'
+                                    className='text-muted-foreground text-sm tabular-nums'
                                   />
                                 </TableCell>
                                 <TableCell className='max-w-0'>
@@ -852,10 +852,10 @@ export function NotificationDrawer() {
                                     }
                                   />
                                 </TableCell>
-                                <TableCell className='max-w-0 text-xs'>
+                                <TableCell className='max-w-0 text-sm'>
                                   <TruncatedCell
                                     text={issueCodes.length > 0 ? issueCodes.join(', ') : '-'}
-                                    className='text-xs'
+                                    className='text-sm'
                                   />
                                 </TableCell>
                                 <TableCell>

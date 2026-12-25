@@ -347,7 +347,7 @@ export function FinalResultDetails({
                         defaultMessage: 'Result dataset',
                       })}
                     </dt>
-                    <dd className='font-mono break-all'>{`${result.uuid} · ${result.version}`}</dd>
+                    <dd className='tabular-nums break-all'>{`${result.uuid} · ${result.version}`}</dd>
                   </div>
                   <div>
                     <dt>
@@ -474,7 +474,7 @@ export function FinalResultDetails({
                 <TableHead>
                   {t({ id: 'pages.publishedResults.version', defaultMessage: 'Version' })}
                 </TableHead>
-                <TableHead>
+                <TableHead className='text-right'>
                   {t({ id: 'pages.publishedResults.amount', defaultMessage: 'Amount' })}
                 </TableHead>
                 <TableHead>
@@ -486,11 +486,15 @@ export function FinalResultDetails({
               {ready.impacts.map((impact) => (
                 <TableRow key={`${impact.method.id}@${impact.method.version}`}>
                   <TableCell>{impact.method.name}</TableCell>
-                  <TableCell className='font-mono text-xs'>{impact.method.version}</TableCell>
-                  <TableCell className='font-mono text-xs tabular-nums'>
+                  <TableCell className='text-muted-foreground text-sm whitespace-nowrap tabular-nums'>
+                    {impact.method.version}
+                  </TableCell>
+                  <TableCell className='text-right text-sm whitespace-nowrap tabular-nums'>
                     {String(impact.amount)}
                   </TableCell>
-                  <TableCell>{impact.method.unit}</TableCell>
+                  <TableCell className='text-muted-foreground text-sm'>
+                    {impact.method.unit}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -522,7 +526,7 @@ export function FinalResultDetails({
                       defaultMessage: 'Function type',
                     })}
                   </TableHead>
-                  <TableHead>
+                  <TableHead className='text-right'>
                     {t({ id: 'pages.publishedResults.amount', defaultMessage: 'Amount' })}
                   </TableHead>
                   <TableHead>
@@ -534,7 +538,9 @@ export function FinalResultDetails({
                 {ready.items.map((item) => (
                   <TableRow key={JSON.stringify(item.key)}>
                     <TableCell>{item.name}</TableCell>
-                    <TableCell className='font-mono text-xs'>{item.key.flowVersion}</TableCell>
+                    <TableCell className='text-muted-foreground text-sm whitespace-nowrap tabular-nums'>
+                      {item.key.flowVersion}
+                    </TableCell>
                     <TableCell>
                       {item.key.direction === 'Input'
                         ? t({ id: 'pages.publishedResults.input', defaultMessage: 'Input' })
@@ -542,10 +548,15 @@ export function FinalResultDetails({
                     </TableCell>
                     <TableCell>{item.key.location ?? '—'}</TableCell>
                     <TableCell>{item.key.functionType ?? '—'}</TableCell>
-                    <TableCell className='font-mono text-xs tabular-nums'>
+                    <TableCell className='text-right text-sm whitespace-nowrap tabular-nums'>
                       {String(item.amount)}
                     </TableCell>
-                    <TableCell title={unitTitle(item.key.unit)}>{item.key.unit.name}</TableCell>
+                    <TableCell
+                      className='text-muted-foreground text-sm'
+                      title={unitTitle(item.key.unit)}
+                    >
+                      {item.key.unit.name}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -688,7 +699,7 @@ export function FinalSourceResults({
         <div className='flex flex-wrap items-center gap-2'>
           <Select value={selected} onValueChange={setSelected}>
             <SelectTrigger
-              className='h-auto min-h-9 w-full max-w-[26rem] text-left font-mono text-xs [&>span]:whitespace-normal [&>span]:wrap-anywhere'
+              className='h-auto min-h-9 w-full max-w-[26rem] text-left text-sm tabular-nums [&>span]:whitespace-normal [&>span]:wrap-anywhere'
               aria-label={t({
                 id: 'pages.publishedResults.selectResult',
                 defaultMessage: 'Select a published result',
@@ -696,10 +707,10 @@ export function FinalSourceResults({
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className='max-w-[calc(100vw-2rem)] font-mono'>
+            <SelectContent className='max-w-[calc(100vw-2rem)]'>
               {page.results.map((r) => (
                 <SelectItem
-                  className='text-xs wrap-anywhere'
+                  className='text-sm tabular-nums wrap-anywhere'
                   key={`${r.uuid}@${r.version}`}
                   value={`${r.uuid}@${r.version}`}
                 >
@@ -912,19 +923,19 @@ export function LcaReleaseReadPanel({
               <dt className='w-40 shrink-0'>
                 {tr('pages.dataProcessing.release.runId', 'Release run ID')}
               </dt>
-              <dd className='font-mono break-all'>{release.releaseRunId}</dd>
+              <dd className='tabular-nums break-all'>{release.releaseRunId}</dd>
             </div>
             <div className='flex flex-wrap gap-2'>
               <dt className='w-40 shrink-0'>
                 {tr('pages.dataProcessing.release.manifestHash', 'Release manifest hash')}
               </dt>
-              <dd className='font-mono break-all'>{release.releaseManifestHash ?? '-'}</dd>
+              <dd className='tabular-nums break-all'>{release.releaseManifestHash ?? '-'}</dd>
             </div>
             <div className='flex flex-wrap gap-2'>
               <dt className='w-40 shrink-0'>
                 {tr('pages.dataProcessing.release.artifactSetHash', 'Artifact set hash')}
               </dt>
-              <dd className='font-mono break-all'>{release.artifactSetHash}</dd>
+              <dd className='tabular-nums break-all'>{release.artifactSetHash}</dd>
             </div>
           </dl>
         )}
@@ -942,8 +953,8 @@ export function LcaReleaseReadPanel({
                 <div className='field-label'>{label}</div>
                 {dataset ? (
                   <>
-                    <div className='mt-1 font-mono font-medium break-all'>{dataset.uuid}</div>
-                    <div className='text-muted-foreground font-mono'>{dataset.version}</div>
+                    <div className='mt-1 font-medium tabular-nums break-all'>{dataset.uuid}</div>
+                    <div className='text-muted-foreground tabular-nums'>{dataset.version}</div>
                   </>
                 ) : (
                   <div className='mt-1 font-medium'>-</div>
@@ -995,7 +1006,7 @@ export function LcaReleaseReadPanel({
                 <div className='text-muted-foreground'>
                   {`${artifact.format.toUpperCase()} · ${(artifact.byteSize / 1024 / 1024).toFixed(2)} MB`}
                 </div>
-                <div className='text-muted-foreground mt-1 font-mono break-all'>
+                <div className='text-muted-foreground mt-1 tabular-nums break-all'>
                   {artifact.sha256}
                 </div>
               </div>

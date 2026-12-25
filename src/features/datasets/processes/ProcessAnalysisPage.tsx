@@ -105,7 +105,7 @@ import { ExactImpactQueryError, queryExactImpactValues } from './queryExactImpac
 const RESULT_TABLE_CLASS =
   'max-sm:block max-sm:[&_tbody]:block max-sm:[&_tr]:grid max-sm:[&_tr]:grid-cols-[auto_minmax(0,1fr)] max-sm:[&_tr]:py-2 max-sm:[&_td:nth-child(2)]:whitespace-normal max-sm:[&_td:nth-child(2)]:wrap-anywhere';
 const RESULT_VALUE_CLASS =
-  'text-right font-mono text-sm max-sm:col-span-2 max-sm:flex max-sm:justify-between max-sm:gap-2 max-sm:py-1 max-sm:before:content-[attr(data-label)] max-sm:before:font-sans max-sm:before:text-foreground max-sm:before:font-semibold';
+  'text-right text-sm tabular-nums max-sm:col-span-2 max-sm:flex max-sm:justify-between max-sm:gap-2 max-sm:py-1 max-sm:before:content-[attr(data-label)] max-sm:before:text-foreground max-sm:before:font-semibold';
 const POSITIVE_BAR_COLOR = 'var(--primary)';
 const NEGATIVE_BAR_COLOR = 'var(--destructive)';
 
@@ -133,14 +133,14 @@ function HorizontalImpactBarChart({
               {groupedLabels && (
                 <span title={String(item.magnitude)}>
                   <span className='field-label'>{groupedLabels.absoluteValue}</span>{' '}
-                  <span className='font-mono'>
+                  <span className='tabular-nums'>
                     <AlignedNumber value={item.magnitude} /> {unit}
                   </span>
                 </span>
               )}
               <span title={String(item.value)}>
                 {groupedLabels && <span className='field-label'>{groupedLabels.netValue} </span>}
-                <span className='font-mono'>
+                <span className='tabular-nums'>
                   <AlignedNumber value={item.value} /> {unit}
                 </span>
               </span>
@@ -1179,7 +1179,7 @@ export function ProcessAnalysisPage() {
                     defaultMessage: 'Previous page',
                   })}
                 </Button>
-                <span className='text-muted-foreground font-mono text-xs'>
+                <span className='text-muted-foreground text-xs tabular-nums'>
                   {page} / {totalPages}
                 </span>
                 <Button
@@ -1313,7 +1313,7 @@ export function ProcessAnalysisPage() {
                           text={opt.name}
                           className='text-sm font-medium max-xl:whitespace-normal max-xl:wrap-anywhere max-xl:overflow-visible'
                         />
-                        <span className='text-muted-foreground mt-1 block font-mono text-xs whitespace-normal wrap-anywhere xl:hidden'>
+                        <span className='text-muted-foreground mt-1 block text-xs tabular-nums whitespace-normal wrap-anywhere xl:hidden'>
                           <span>{versionLabel(opt)}</span>
                           {[opt.location, opt.referenceYear].map((value) =>
                             value && value !== '-' ? ' · ' + value : null,
@@ -1347,7 +1347,7 @@ export function ProcessAnalysisPage() {
                           className='text-foreground/85 text-sm'
                         />
                       </TableCell>
-                      <TableCell className='font-mono text-[0.8125rem] whitespace-normal wrap-anywhere'>
+                      <TableCell className='text-sm tabular-nums whitespace-normal wrap-anywhere'>
                         {versionLabel(opt)}
                       </TableCell>
                     </TableRow>
@@ -1632,7 +1632,7 @@ export function ProcessAnalysisPage() {
                         defaultMessage: 'Compared processes',
                       })}
                     </dt>
-                    <dd className='mt-1 font-mono text-base'>{compareModel.items.length}</dd>
+                    <dd className='mt-1 text-base tabular-nums'>{compareModel.items.length}</dd>
                   </div>
                   <div>
                     <dt>
@@ -1641,7 +1641,7 @@ export function ProcessAnalysisPage() {
                         defaultMessage: 'Absolute total',
                       })}
                     </dt>
-                    <dd className='mt-1 flex flex-wrap items-baseline gap-1 font-mono text-xl font-semibold text-link'>
+                    <dd className='mt-1 flex flex-wrap items-baseline gap-1 text-xl font-semibold text-link tabular-nums'>
                       <AlignedNumber value={compareModel.totalAbsoluteValue} />{' '}
                       <span className='text-sm'>{queryMeta?.impactUnit}</span>
                     </dd>
@@ -1715,7 +1715,9 @@ export function ProcessAnalysisPage() {
                   <TableBody>
                     {compareModel.items.map((item) => (
                       <TableRow key={item.processId}>
-                        <TableCell className='font-mono text-xs'>{item.rank}</TableCell>
+                        <TableCell className='text-muted-foreground text-sm tabular-nums'>
+                          {item.rank}
+                        </TableCell>
                         <TableCell className='min-w-40 text-sm font-medium wrap-anywhere'>
                           <div className='flex items-center gap-1'>
                             <span>{item.displayName}</span>
@@ -1905,7 +1907,9 @@ export function ProcessAnalysisPage() {
                   <TableBody>
                     {groupedModel.items.map((item) => (
                       <TableRow key={item.groupKey}>
-                        <TableCell className='font-mono text-xs'>{item.rank}</TableCell>
+                        <TableCell className='text-muted-foreground text-sm tabular-nums'>
+                          {item.rank}
+                        </TableCell>
                         <TableCell className='text-sm font-medium'>{item.groupLabel}</TableCell>
                         <TableCell
                           data-label={resultLabels.processCount}
@@ -2094,7 +2098,7 @@ export function ProcessAnalysisPage() {
                         defaultMessage: 'Total impact',
                       })}
                     </div>
-                    <div className='mt-1 font-mono text-lg font-semibold wrap-anywhere'>
+                    <div className='mt-1 text-lg font-semibold tabular-nums wrap-anywhere'>
                       <AlignedNumber value={pathModel.summary.totalImpact} />{' '}
                       <span className='text-muted-foreground text-xs'>
                         {pathModel.summary.unit}
@@ -2110,7 +2114,7 @@ export function ProcessAnalysisPage() {
                         defaultMessage: 'Coverage',
                       })}
                     </div>
-                    <div className='mt-1 font-mono text-lg font-semibold wrap-anywhere'>
+                    <div className='mt-1 text-lg font-semibold tabular-nums wrap-anywhere'>
                       {formatPercent(pathModel.summary.coverageRatio)}
                     </div>
                   </CardContent>
@@ -2252,15 +2256,15 @@ export function ProcessAnalysisPage() {
                       <TableBody>
                         {pathModel.branches.map((branch) => (
                           <TableRow key={branch.key}>
-                            <TableCell className='font-mono text-xs'>{branch.rank}</TableCell>
-                            <TableCell className='text-xs'>{branch.pathLabel}</TableCell>
-                            <TableCell className='text-right font-mono text-xs'>
+                            <TableCell className='text-muted-foreground text-sm tabular-nums'>
+                              {branch.rank}
+                            </TableCell>
+                            <TableCell className='text-sm'>{branch.pathLabel}</TableCell>
+                            <TableCell className='text-right text-sm tabular-nums'>
                               <AlignedNumber value={branch.pathScore} />
                             </TableCell>
                             <TableCell>
-                              <Badge variant='outline' className='text-[0.6875rem]'>
-                                {branch.terminalReason}
-                              </Badge>
+                              <Badge variant='outline'>{branch.terminalReason}</Badge>
                             </TableCell>
                           </TableRow>
                         ))}

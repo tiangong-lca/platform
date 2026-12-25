@@ -192,7 +192,7 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
                 onValueChange={(val) => setSearchMode(val as DatasetSearchMode)}
               >
                 <SelectTrigger
-                  className='h-9 w-36 shrink-0 sm:w-40'
+                  className='h-9 w-auto min-w-[7rem] shrink-0 max-sm:max-w-[9rem] sm:max-w-[15rem]'
                   aria-label={intl.formatMessage({
                     id: 'pages.search.mode',
                     defaultMessage: 'Search mode',

@@ -24,8 +24,8 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-24
-lastReviewedCommit: 955c85dd7b72b73128d725cf130fcc194910b7ef
+lastReviewedAt: 2026-12-25
+lastReviewedCommit: afe9fc293d9e40bf843327022aa6ad1675089ffe
 lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
 ---
 

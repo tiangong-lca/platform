@@ -893,7 +893,7 @@ export function ReviewerProfileCard({
                     defaultMessage: 'Contact ID',
                   })}
                 </dt>
-                <dd className='font-mono text-xs'>{status.contact['@refObjectId']}</dd>
+                <dd className='text-sm tabular-nums'>{status.contact['@refObjectId']}</dd>
               </div>
               <div>
                 <dt>

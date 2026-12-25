@@ -53,8 +53,8 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-24
-lastReviewedCommit: 18b7a1549c8db640ff66fa9d54ca4620027870f1
+lastReviewedAt: 2026-12-25
+lastReviewedCommit: 47ccf44c82739ba89e515ca3d29ec0316830fd4f
 lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
 related:
   - .docpact/config.yaml

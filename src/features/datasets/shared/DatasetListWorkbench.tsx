@@ -928,7 +928,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                 onValueChange={(val) => setDraftMode(val as DatasetSearchMode)}
               >
                 <SelectTrigger
-                  className='h-9 w-auto min-w-[6rem] max-w-[7rem] max-sm:min-w-0 max-sm:w-22 max-sm:gap-0.5 max-sm:px-1.5 md:min-w-[7rem] md:max-w-[10rem] shrink-0 2xl:max-w-[14rem]'
+                  className='h-9 w-auto shrink-0 max-sm:w-22 max-sm:min-w-0 max-sm:gap-0.5 max-sm:px-1.5 sm:max-w-[15rem]'
                   aria-label={intl.formatMessage({
                     id: 'pages.search.mode',
                     defaultMessage: 'Search mode',
@@ -971,7 +971,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                     <ListFilter />
                     <FormattedMessage id='pages.table.refine' defaultMessage='Filters' />
                     {filterCount > 0 && (
-                      <span className='font-mono text-primary'>{filterCount}</span>
+                      <span className='text-primary tabular-nums'>{filterCount}</span>
                     )}
                     <ChevronDown className='size-3.5' />
                   </Button>
