@@ -69,11 +69,9 @@ export const buildLifeCycleModelSubmodelRecord = (
             'common:synonyms':
               modelDataSet?.lifeCycleModelInformation?.dataSetInformation?.['common:synonyms'],
             classificationInformation: {
-              'common:classification': {
-                'common:class':
-                  modelDataSet?.lifeCycleModelInformation?.dataSetInformation
-                    ?.classificationInformation?.['common:classification']?.['common:class'],
-              },
+              'common:classification':
+                modelDataSet?.lifeCycleModelInformation?.dataSetInformation
+                  ?.classificationInformation?.['common:classification'],
             },
             'common:generalComment':
               modelDataSet?.lifeCycleModelInformation?.dataSetInformation?.[

@@ -1,3 +1,4 @@
+import { formatDatasetClassifications } from '../shared/DatasetClassification';
 import { useDatasetTaxonomy } from '../shared/DatasetReferences';
 import { useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
@@ -10,8 +11,6 @@ import {
 } from '@/features/datasets/shared/AdminAndComplianceSections';
 import { DatasetViewShell, ViewFieldGroups } from '@/features/datasets/shared/DatasetFormShell';
 import {
-  formClassToTaxonomySelection,
-  formatClassificationValues,
   formatLocalizedOption,
   PUBLICATION_TYPE_OPTIONS,
 } from '@/features/datasets/shared/datasetOptions';
@@ -59,10 +58,11 @@ export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProp
   const dataInfo = detail?.sourceInformation?.dataSetInformation ?? {};
   const reading = useDatasetReading(detail);
   const taxonomy = useDatasetTaxonomy('Source', reading.lang);
-  const classValues = formClassToTaxonomySelection(
-    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
+  const classText = formatDatasetClassifications(
+    dataInfo.classificationInformation?.['common:classification'],
+    'Source',
     taxonomy ?? [],
-  ).labels;
+  );
   const digitalFiles = Array.isArray(dataInfo.referenceToDigitalFile)
     ? dataInfo.referenceToDigitalFile
     : [];
@@ -121,7 +121,7 @@ export function SourceViewSheet({ target, onClose, onEdit }: SourceViewSheetProp
                           defaultMessage='Classification'
                         />
                       ),
-                      value: formatClassificationValues(classValues),
+                      value: classText,
                       span: 'wide',
                     },
                     {

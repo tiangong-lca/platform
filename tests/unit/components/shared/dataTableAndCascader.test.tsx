@@ -1031,6 +1031,89 @@ it('reserves rows, follows visible leaf geometry, then reveals only after a slow
   expect(body.rows).toHaveLength(1);
 });
 
+it('fills viewport-stretched table frames with skeleton rows based on measured height', () => {
+  vi.useFakeTimers();
+  const callbacks = new Map<Element, () => void>();
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private callback: () => void) {}
+      observe(element: Element) {
+        callbacks.set(element, this.callback);
+      }
+      unobserve(element: Element) {
+        callbacks.delete(element);
+      }
+      disconnect() {}
+    },
+  );
+  try {
+    const data = Array.from({ length: 4 }, (_, i) => ({ id: String(i), name: 'Row ' + i }));
+    const view = (loading: boolean, rows: SampleRow[], pageSize = 50, tableClassName?: string) => (
+      <AppIntlProvider initialLocale='en-US'>
+        <DataTable
+          columns={columns}
+          data={rows}
+          page={1}
+          pageSize={pageSize}
+          total={100}
+          loading={loading}
+          skeletonDelayMs={0}
+          tableClassName={tableClassName}
+          onPageChange={vi.fn()}
+        />
+      </AppIntlProvider>
+    );
+    const { container, rerender } = render(view(true, []));
+    const frame = container.querySelector<HTMLElement>('[data-slot="table-frame"]')!;
+    const body = container.querySelector('tbody')!;
+    const thead = container.querySelector('thead')!;
+    expect(frame).toHaveClass('[&_[data-slot=table-container]]:overflow-y-hidden');
+
+    // flex-1 frame with zero height falls back to default 10 rows
+    frame.style.flexGrow = '1';
+    Object.defineProperty(frame, 'clientHeight', { value: 0, configurable: true });
+    act(() => callbacks.get(frame)?.());
+    expect(body.rows).toHaveLength(10);
+
+    // Tall desktop frame with fallback row/header heights (0 -> 41/53): ceil((820 - 41) / 53) = 15
+    Object.defineProperty(frame, 'clientHeight', { value: 820, configurable: true });
+    act(() => callbacks.get(frame)?.());
+    expect(body.rows).toHaveLength(15);
+
+    // Compact row density with measured header (40) & row height (40): ceil((820 - 40) / 40) = 20
+    vi.spyOn(thead, 'getBoundingClientRect').mockReturnValue({ height: 40 } as DOMRect);
+    const rectSpy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.tagName === 'THEAD') return { height: 40 } as DOMRect;
+        if (this.tagName === 'TR') return { height: 40 } as DOMRect;
+        return { height: 0 } as DOMRect;
+      });
+    rerender(view(true, [], 50, '[&_tbody_td]:py-1'));
+    expect(body.rows).toHaveLength(20);
+
+    // Caps at 40 rows even on ultra-tall frames
+    Object.defineProperty(frame, 'clientHeight', { value: 3000, configurable: true });
+    act(() => callbacks.get(frame)?.());
+    expect(body.rows).toHaveLength(40);
+
+    // Respects smaller lastRowCount once real data has loaded
+    rectSpy.mockRestore();
+    rerender(view(false, data, 50));
+    rerender(view(true, data, 50));
+    expect(body.rows).toHaveLength(4);
+
+    // Reverts when frame is no longer flex-growing
+    frame.style.flexGrow = '0';
+    act(() => callbacks.get(frame)?.());
+    expect(body.rows).toHaveLength(4);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
+});
+
 it('matches optional version columns, retains the previous page and resets on target change', async () => {
   vi.useFakeTimers();
   const pending = deferred<unknown>();

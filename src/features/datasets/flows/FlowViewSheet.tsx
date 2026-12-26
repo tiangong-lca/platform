@@ -1,3 +1,4 @@
+import { formatDatasetClassifications } from '../shared/DatasetClassification';
 import { useDatasetTaxonomy, useDatasetLocations } from '../shared/DatasetReferences';
 import { DatasetText, useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
@@ -79,12 +80,20 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
   const reading = useDatasetReading(detail);
   const taxonomy = useDatasetTaxonomy('Flow', reading.lang, elementary) ?? [];
   const locations = useDatasetLocations(reading.lang) ?? [];
-  const rawClass = elementary
-    ? dataInfo.classificationInformation?.['common:elementaryFlowCategorization']?.[
-        'common:category'
-      ]
-    : dataInfo.classificationInformation?.['common:classification']?.['common:class'];
-  const classValues = formClassToTaxonomySelection(rawClass, taxonomy).labels;
+  const classText = elementary
+    ? formatClassificationValues(
+        formClassToTaxonomySelection(
+          dataInfo.classificationInformation?.['common:elementaryFlowCategorization']?.[
+            'common:category'
+          ],
+          taxonomy,
+        ).labels,
+      )
+    : formatDatasetClassifications(
+        dataInfo.classificationInformation?.['common:classification'],
+        'Flow',
+        taxonomy,
+      );
   const rawProps = detail?.flowProperties?.flowProperty;
   const flowProps: FlowPropertyData[] = Array.isArray(rawProps) ? rawProps : [];
 
@@ -187,7 +196,7 @@ export function FlowViewSheet({ target, onClose, onEdit }: FlowViewSheetProps) {
                           defaultMessage='Classification'
                         />
                       ),
-                      value: formatClassificationValues(classValues),
+                      value: classText,
                       span: 'full',
                     },
                     {

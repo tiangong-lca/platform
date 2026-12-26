@@ -1,3 +1,5 @@
+import { updateBuiltInClassification } from '@/services/classifications/system';
+import { DatasetClassificationField } from '../shared/DatasetClassification';
 import { DatasetOptionItems } from '../shared/DatasetOptionItems';
 import { useDatasetTaxonomy, useDatasetLocations } from '../shared/DatasetReferences';
 import { useDatasetEditing } from '../shared/DatasetReading';
@@ -148,9 +150,11 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
       const classInfo = next.flowInformation?.dataSetInformation?.classificationInformation;
       if (classInfo) {
         next = setIn(next, ['flowInformation', 'dataSetInformation', 'classificationInformation'], {
-          'common:classification': clearClassificationSelection(
+          ...classInfo,
+          'common:classification': updateBuiltInClassification(
             classInfo['common:classification'],
-            'common:class',
+            undefined,
+            'Flow',
           ),
           'common:elementaryFlowCategorization': clearClassificationSelection(
             classInfo['common:elementaryFlowCategorization'],
@@ -165,12 +169,6 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
   const dataInfo = ctrl.formData.flowInformation.dataSetInformation;
   const geography = ctrl.formData.flowInformation?.geography ?? {};
   const technology = ctrl.formData.flowInformation?.technology ?? {};
-  const rawClassField = isElementary
-    ? dataInfo.classificationInformation?.['common:elementaryFlowCategorization']?.[
-        'common:category'
-      ]
-    : dataInfo.classificationInformation?.['common:classification']?.['common:class'];
-  const classSelection = formClassToTaxonomySelection(rawClassField, taxonomyOptions);
 
   const rawProps = ctrl.formData.flowProperties?.flowProperty;
   const flowPropList: FlowPropertyData[] = Array.isArray(rawProps) ? rawProps : [];
@@ -392,30 +390,46 @@ export function FlowFormSheet({ state, onClose, onSaved }: FlowFormSheetProps) {
                           defaultMessage='Classification'
                         />
                       </Label>
-                      <TaxonomyCascader
-                        options={taxonomyOptions}
-                        value={classSelection}
-                        onChange={(next) =>
-                          ctrl.updateField(
-                            isElementary
-                              ? [
-                                  'flowInformation',
-                                  'dataSetInformation',
-                                  'classificationInformation',
-                                  'common:elementaryFlowCategorization',
-                                  'common:category',
-                                ]
-                              : [
-                                  'flowInformation',
-                                  'dataSetInformation',
-                                  'classificationInformation',
-                                  'common:classification',
-                                  'common:class',
-                                ],
-                            taxonomySelectionToFormClass(next),
-                          )
-                        }
-                      />
+                      {isElementary ? (
+                        <TaxonomyCascader
+                          options={taxonomyOptions}
+                          value={formClassToTaxonomySelection(
+                            dataInfo.classificationInformation?.[
+                              'common:elementaryFlowCategorization'
+                            ]?.['common:category'],
+                            taxonomyOptions,
+                          )}
+                          onChange={(next) =>
+                            ctrl.updateField(
+                              [
+                                'flowInformation',
+                                'dataSetInformation',
+                                'classificationInformation',
+                                'common:elementaryFlowCategorization',
+                                'common:category',
+                              ],
+                              taxonomySelectionToFormClass(next),
+                            )
+                          }
+                        />
+                      ) : (
+                        <DatasetClassificationField
+                          dataType='Flow'
+                          options={taxonomyOptions}
+                          value={dataInfo.classificationInformation?.['common:classification']}
+                          onChange={(systems) =>
+                            ctrl.updateField(
+                              [
+                                'flowInformation',
+                                'dataSetInformation',
+                                'classificationInformation',
+                                'common:classification',
+                              ],
+                              systems,
+                            )
+                          }
+                        />
+                      )}
                     </ValidationField>
                     <ValidationField
                       name='typeOfDataSet'

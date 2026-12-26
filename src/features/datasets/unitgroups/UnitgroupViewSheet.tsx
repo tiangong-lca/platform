@@ -1,3 +1,4 @@
+import { formatDatasetClassifications } from '../shared/DatasetClassification';
 import { useDatasetTaxonomy } from '../shared/DatasetReferences';
 import { DatasetText, useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
@@ -21,10 +22,6 @@ import {
   FormSectionCard,
   ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
-import {
-  formClassToTaxonomySelection,
-  formatClassificationValues,
-} from '@/features/datasets/shared/datasetOptions';
 import { getUnitGroupDetail } from '@/services/unitgroups/api';
 import type { UnitItem } from '@/services/unitgroups/data';
 import { genUnitGroupFromData } from '@/services/unitgroups/util';
@@ -70,10 +67,11 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
   const dataInfo = detail?.unitGroupInformation?.dataSetInformation ?? {};
   const reading = useDatasetReading(detail);
   const taxonomy = useDatasetTaxonomy('UnitGroup', reading.lang);
-  const classValues = formClassToTaxonomySelection(
-    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
+  const classText = formatDatasetClassifications(
+    dataInfo.classificationInformation?.['common:classification'],
+    'UnitGroup',
     taxonomy ?? [],
-  ).labels;
+  );
   const units: UnitItem[] = Array.isArray(detail?.units?.unit) ? detail.units.unit : [];
 
   return (
@@ -133,7 +131,7 @@ export function UnitgroupViewSheet({ target, onClose, onEdit }: UnitgroupViewShe
                         defaultMessage='Classification'
                       />
                     ),
-                    value: formatClassificationValues(classValues),
+                    value: classText,
                   },
                   {
                     key: 'comment',

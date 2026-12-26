@@ -1,3 +1,4 @@
+import { classificationPath } from '@/services/classifications/system';
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import type { TaxonomyNode, TaxonomySelection } from '@/components/shared/TaxonomyCascader';
 import { getNewVersionShortDescription } from '@/pages/Utils/updateReference';
@@ -216,7 +217,7 @@ export const ALL_VERSIONS_COLUMNS_SQL = {
     id,
     json->contactDataSet->contactInformation->dataSetInformation->"common:shortName",
     json->contactDataSet->contactInformation->dataSetInformation->"common:name",
-    json->contactDataSet->contactInformation->dataSetInformation->classificationInformation->"common:classification"->"common:class",
+    json->contactDataSet->contactInformation->dataSetInformation->classificationInformation->"common:classification",
     json->contactDataSet->contactInformation->dataSetInformation->>email,
     version,
     modified_at,
@@ -226,7 +227,7 @@ export const ALL_VERSIONS_COLUMNS_SQL = {
   sources: `
     id,
     json->sourceDataSet->sourceInformation->dataSetInformation->"common:shortName",
-    json->sourceDataSet->sourceInformation->dataSetInformation->classificationInformation->"common:classification"->"common:class",
+    json->sourceDataSet->sourceInformation->dataSetInformation->classificationInformation->"common:classification",
     json->sourceDataSet->sourceInformation->dataSetInformation->>sourceCitation,
     json->sourceDataSet->sourceInformation->dataSetInformation->>publicationType,
     version,
@@ -237,7 +238,7 @@ export const ALL_VERSIONS_COLUMNS_SQL = {
   unitgroups: `
     id,
     json->unitGroupDataSet->unitGroupInformation->dataSetInformation->"common:name",
-    json->unitGroupDataSet->unitGroupInformation->dataSetInformation->classificationInformation->"common:classification"->"common:class",
+    json->unitGroupDataSet->unitGroupInformation->dataSetInformation->classificationInformation->"common:classification",
     json->unitGroupDataSet->unitGroupInformation->quantitativeReference->>referenceToReferenceUnit,
     json->unitGroupDataSet->units->unit,
     version,
@@ -248,7 +249,7 @@ export const ALL_VERSIONS_COLUMNS_SQL = {
   flowproperties: `
     id,
     json->flowPropertyDataSet->flowPropertiesInformation->dataSetInformation->"common:name",
-    json->flowPropertyDataSet->flowPropertiesInformation->dataSetInformation->classificationInformation->"common:classification"->"common:class",
+    json->flowPropertyDataSet->flowPropertiesInformation->dataSetInformation->classificationInformation->"common:classification",
     json->flowPropertyDataSet->flowPropertiesInformation->dataSetInformation->"common:generalComment",
     json->flowPropertyDataSet->flowPropertiesInformation->quantitativeReference->referenceToReferenceUnitGroup->>"@refObjectId",
     json->flowPropertyDataSet->flowPropertiesInformation->quantitativeReference->referenceToReferenceUnitGroup->"common:shortDescription",
@@ -372,11 +373,12 @@ export function findTaxonomyLabelsForValues(
 }
 
 export function formClassToTaxonomySelection(
-  raw: { id?: string[]; value?: string[] } | undefined | null,
+  raw: unknown,
   options: TaxonomyNode[],
 ): TaxonomySelection {
-  const values = Array.isArray(raw?.value) ? raw.value.filter(Boolean) : [];
-  const ids = Array.isArray(raw?.id) ? raw.id : [];
+  const path = classificationPath(raw);
+  const values = path.value.filter(Boolean);
+  const ids = Array.isArray(path.id) ? path.id : [];
   if (values.length === 0) {
     return { ids: [], values: [], labels: [] };
   }

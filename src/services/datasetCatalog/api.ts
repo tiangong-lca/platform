@@ -1,3 +1,4 @@
+import { primaryClassification, rowClassifications } from '../classifications/list';
 import { supabase } from '@/services/supabase';
 import type { OpenDataDatasetKind } from '../openDataCatalog/types';
 import type { DatasetTableParams } from '../general/datasetClassification';
@@ -79,23 +80,25 @@ export async function queryMappedDatasetCatalog<ResultRow>(
 
 /** Project raw facade JSON into the existing AllVersions localization/rendering boundary. */
 export function toDatasetVersionSelectRow(tableName: string, row: DatasetCatalogRow): any {
-  const rootNames: Record<string, [string, string]> = {
-    contacts: ['contactDataSet', 'contactInformation'],
-    sources: ['sourceDataSet', 'sourceInformation'],
-    unitgroups: ['unitGroupDataSet', 'unitGroupInformation'],
-    flowproperties: ['flowPropertyDataSet', 'flowPropertiesInformation'],
-    flows: ['flowDataSet', 'flowInformation'],
-    processes: ['processDataSet', 'processInformation'],
-    lifecyclemodels: ['lifeCycleModelDataSet', 'lifeCycleModelInformation'],
+  const rootNames: Record<string, [string, string, string]> = {
+    contacts: ['contactDataSet', 'contactInformation', 'Contact'],
+    sources: ['sourceDataSet', 'sourceInformation', 'Source'],
+    unitgroups: ['unitGroupDataSet', 'unitGroupInformation', 'UnitGroup'],
+    flowproperties: ['flowPropertyDataSet', 'flowPropertiesInformation', 'FlowProperty'],
+    flows: ['flowDataSet', 'flowInformation', 'Flow'],
+    processes: ['processDataSet', 'processInformation', 'Process'],
+    lifecyclemodels: ['lifeCycleModelDataSet', 'lifeCycleModelInformation', 'LifeCycleModel'],
   };
-  const [rootName, informationName] = rootNames[tableName] ?? [];
+  const [rootName, informationName, dataType] = rootNames[tableName] ?? [];
   const root = row.json?.[rootName];
   const info = root?.[informationName];
   const dataset = info?.dataSetInformation;
+  const systems = rowClassifications(row, dataset?.classificationInformation);
   return {
     ...row,
     ...dataset,
-    'common:class': dataset?.classificationInformation?.['common:classification']?.['common:class'],
+    'common:classification': systems,
+    'common:class': primaryClassification(systems, dataType)?.['common:class'],
     'common:referenceYear': info?.time?.['common:referenceYear'],
     '@location': info?.geography?.locationOfOperationSupplyOrProduction?.['@location'],
     locationOfSupply: info?.geography?.locationOfSupply,

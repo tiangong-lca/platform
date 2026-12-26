@@ -54,7 +54,7 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: f81d5a0afb493ad6b9f175ea695823751c3acb23
+lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
 lastReviewedNote: 'Updated Vite pin to 8.3.7, indexed CONTEXT.md, removed stale v0.0.183 and retired patches/ references, and tightened contract wording.'
 related:
   - .docpact/config.yaml

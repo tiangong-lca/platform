@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 
+import { useLoadingSurface } from '@/components/shared/useDelayedLoading';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ReviewerProfileCard } from '@/features/review/ReviewDetailSheet';
@@ -20,6 +21,7 @@ export function ReviewPage() {
   const [activeTab, setActiveTab] = useState('');
   const [diagnosticOpen, setDiagnosticOpen] = useState(false);
   const [profileStatus, setProfileStatus] = useState<ReviewerContactStatus | null>(null);
+  const [profileResolved, setProfileResolved] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState<unknown>(null);
 
@@ -51,6 +53,7 @@ export function ReviewPage() {
       return result.data;
     } finally {
       setProfileLoading(false);
+      setProfileResolved(true);
     }
   }, []);
 
@@ -64,6 +67,8 @@ export function ReviewPage() {
   const isReviewMember = userData?.role === 'review-member';
   const isAuthorized = isReviewAdmin || isReviewMember;
   const profileReady = profileStatus?.ready === true && !profileError;
+  const pageLoading = !authResolved || (isReviewMember && !profileResolved);
+  const { showSkeleton } = useLoadingSurface(pageLoading);
 
   useEffect(() => {
     if (!isAuthorized) {
@@ -72,16 +77,20 @@ export function ReviewPage() {
     }
     if (isReviewAdmin) {
       setActiveTab('unassigned');
-    } else if (!profileLoading) {
+    } else if (profileResolved && !profileLoading) {
       setActiveTab(profileReady ? 'pending' : 'reviewerProfile');
     }
-  }, [isAuthorized, isReviewAdmin, profileLoading, profileReady]);
+  }, [isAuthorized, isReviewAdmin, profileLoading, profileReady, profileResolved]);
 
-  if (!authResolved) {
+  if (pageLoading) {
     return (
-      <div className='mx-auto flex max-w-7xl flex-col gap-4'>
-        <Skeleton className='h-8 w-56' />
-        <Skeleton className='h-64 w-full' />
+      <div aria-busy='true' className='mx-auto flex max-w-7xl flex-col gap-4'>
+        {showSkeleton && (
+          <>
+            <Skeleton className='h-8 w-56' />
+            <Skeleton className='h-64 w-full' />
+          </>
+        )}
       </div>
     );
   }
@@ -154,7 +163,10 @@ export function ReviewPage() {
           </TabsContent>
         </Tabs>
       ) : (
-        <Tabs value={activeTab || 'reviewerProfile'} onValueChange={setActiveTab}>
+        <Tabs
+          value={activeTab || (profileReady ? 'pending' : 'reviewerProfile')}
+          onValueChange={setActiveTab}
+        >
           <TabsList className='h-auto flex-wrap gap-1'>
             <TabsTrigger value='pending' disabled={!profileReady}>
               {intl.formatMessage({

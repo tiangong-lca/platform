@@ -1,3 +1,4 @@
+import { DatasetClassificationField } from '../shared/DatasetClassification';
 import { useDatasetTaxonomy } from '../shared/DatasetReferences';
 import { useDatasetEditing } from '../shared/DatasetReading';
 import { ValidationField } from '@/features/datasets/shared/ValidationField';
@@ -6,7 +7,6 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { MultiLangField } from '@/components/shared/MultiLangField';
 import { ReferencePickerField } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AdminInfoFormSection } from '@/features/datasets/shared/AdminAndComplianceSections';
@@ -17,10 +17,6 @@ import {
   FormSectionCard,
 } from '@/features/datasets/shared/DatasetFormShell';
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
-import {
-  formClassToTaxonomySelection,
-  taxonomySelectionToFormClass,
-} from '@/features/datasets/shared/datasetOptions';
 import { useDatasetFormController } from '@/features/datasets/shared/useDatasetFormController';
 import { SourcePickerDialog } from '@/features/datasets/sources/SourcePickerDialog';
 import { normalizeContactSdkValidationDetails } from '@/pages/Contacts/sdkValidation';
@@ -82,10 +78,6 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
   });
 
   const dataInfo = ctrl.formData.contactInformation.dataSetInformation;
-  const classSelection = formClassToTaxonomySelection(
-    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
-    taxonomyOptions,
-  );
 
   const titleByAction = {
     create: (
@@ -205,19 +197,19 @@ export function ContactFormSheet({ state, onClose, onSaved }: ContactFormSheetPr
                         defaultMessage='Classification'
                       />
                     </Label>
-                    <TaxonomyCascader
+                    <DatasetClassificationField
+                      dataType='Contact'
                       options={taxonomyOptions}
-                      value={classSelection}
-                      onChange={(next) =>
+                      value={dataInfo.classificationInformation?.['common:classification']}
+                      onChange={(systems) =>
                         ctrl.updateField(
                           [
                             'contactInformation',
                             'dataSetInformation',
                             'classificationInformation',
                             'common:classification',
-                            'common:class',
                           ],
-                          taxonomySelectionToFormClass(next),
+                          systems,
                         )
                       }
                     />

@@ -369,7 +369,7 @@ type SectionProps = Pick<
   DatasetFormShellProps,
   'tabs' | 'activeTab' | 'onTabChange' | 'validation'
 > &
-  ReturnType<typeof useLoadingSurface> & { loading: boolean };
+  ReturnType<typeof useLoadingSurface> & { loading: boolean; pendingEndTab?: boolean };
 
 function DatasetSections({
   tabs,
@@ -377,6 +377,7 @@ function DatasetSections({
   onTabChange,
   validation,
   loading,
+  pendingEndTab = false,
   showSkeleton,
   reveal,
 }: SectionProps) {
@@ -402,7 +403,8 @@ function DatasetSections({
         />
       )
     );
-  const current = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
+  const matched = tabs.find((tab) => tab.id === activeTab);
+  const current = matched ?? (loading && pendingEndTab ? undefined : tabs[0]);
   // Reserve 12rem for navigation, 3rem for gutters and at least 57rem for fields.
   // Measure the shared host so the sidebar, a docked preview or a sheet can resize independently.
   const host = useRef<HTMLDivElement>(null);
@@ -427,7 +429,7 @@ function DatasetSections({
     // Localized labels and validation counts can change without resizing the host.
     for (const tab of nav.children) observer.observe(tab);
     return () => observer.disconnect();
-  }, [tabs.length]);
+  }, [tabs.length, loading, pendingEndTab]);
 
   useEffect(() => {
     const selected = list.current?.querySelector<HTMLElement>('[aria-selected="true"]');
@@ -452,7 +454,7 @@ function DatasetSections({
     <Tabs
       ref={host}
       orientation={vertical ? 'vertical' : 'horizontal'}
-      value={current?.id}
+      value={current?.id ?? ''}
       onValueChange={onTabChange}
       className={cn('min-h-0 min-w-0 flex-1 gap-0', vertical && 'flex-row')}
     >
@@ -490,6 +492,19 @@ function DatasetSections({
               {indicator(tab)}
             </TabsTrigger>
           ))}
+          {loading && pendingEndTab && (
+            <div
+              aria-hidden='true'
+              data-slot='pending-tab'
+              className='flex min-h-10 flex-none items-center px-2.5'
+            >
+              {showSkeleton ? (
+                <Skeleton className='h-4 w-20' />
+              ) : (
+                <span className='inline-block h-4 w-20' />
+              )}
+            </div>
+          )}
         </TabsList>
         {!vertical && overflowing && tabs.length > 1 && (
           <DropdownMenu>
@@ -527,21 +542,21 @@ function DatasetSections({
         aria-busy={loading || undefined}
         className={scrollClass}
       >
-        {tabs.map((tab) => (
-          <TabsContent
-            key={tab.id}
-            value={tab.id}
-            className={cn(bodyClass, reveal && 'surface-reveal')}
-          >
-            {loading ? (
-              pendingBody
-            ) : (
+        {loading ? (
+          <div className={bodyClass}>{pendingBody}</div>
+        ) : (
+          tabs.map((tab) => (
+            <TabsContent
+              key={tab.id}
+              value={tab.id}
+              className={cn(bodyClass, reveal && 'surface-reveal')}
+            >
               <ValidationSection validation={validation} tab={tab.id}>
                 {tab.content}
               </ValidationSection>
-            )}
-          </TabsContent>
-        ))}
+            </TabsContent>
+          ))
+        )}
       </div>
     </Tabs>
   );
@@ -943,6 +958,7 @@ export interface DatasetViewShellProps extends DatasetIdentityProps {
   onTabChange: (tabId: string) => void;
   tabs: DatasetTabSpec[];
   loading?: boolean;
+  pendingEndTab?: boolean;
   onEdit?: (tab: string, reading: ReadingChoice) => void;
   onOpenFullPage?: (reading: ReadingChoice) => void;
   reading?: DatasetReading;
@@ -963,6 +979,7 @@ export function DatasetViewShell({
   onTabChange,
   tabs,
   loading = false,
+  pendingEndTab = false,
   metaBadges,
   onEdit,
   onOpenFullPage,
@@ -1109,6 +1126,7 @@ export function DatasetViewShell({
         <DatasetSections
           {...surface}
           loading={loading}
+          pendingEndTab={pendingEndTab}
           activeTab={activeTab}
           onTabChange={onTabChange}
           tabs={tabs}
