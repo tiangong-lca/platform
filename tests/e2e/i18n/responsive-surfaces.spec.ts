@@ -296,9 +296,11 @@ async function expectCatalogToolbar(
   tableRoot: Locator,
   exerciseInteraction: boolean,
 ): Promise<void> {
+  const fullscreenEnabled = await page.evaluate(() => document.fullscreenEnabled === true);
+  const expectedOptionCount = fullscreenEnabled ? 3 : 2;
   const settingStrip = tableRoot.locator('[data-slot="data-table-toolbar"]');
   const customOptions = settingStrip.locator('button[data-size="icon"][aria-label]');
-  await expect(customOptions).toHaveCount(2);
+  await expect(customOptions).toHaveCount(expectedOptionCount);
   await expect(settingStrip).toBeVisible();
   const layout = await settingStrip.evaluate((element) => {
     const children = Array.from(element.querySelectorAll('button, input'))
@@ -330,15 +332,16 @@ async function expectCatalogToolbar(
   }
 
   if (exerciseInteraction) {
-    const option = customOptions.last();
-    await option.hover();
+    const nextOption = customOptions.nth(1);
+    const refreshOption = customOptions.last();
+    await refreshOption.hover();
     await expect(page.getByRole('tooltip').filter({ visible: true })).toContainText(/\S/u);
     await page.mouse.move(0, 0);
 
     await customOptions.first().focus();
     await page.keyboard.press('Tab');
-    await expect(option).toBeFocused();
-    const focusState = await option.evaluate((element) => {
+    await expect(nextOption).toBeFocused();
+    const focusState = await nextOption.evaluate((element) => {
       const style = getComputedStyle(element);
       return {
         focusVisible: element.matches(':focus-visible'),
@@ -353,7 +356,7 @@ async function expectCatalogToolbar(
     await expect(settings.getByRole('slider')).toHaveCount(5);
     await page.keyboard.press('Escape');
     await expect(settings).toBeHidden();
-    await option.evaluate((element) => (element as HTMLElement).blur());
+    await nextOption.evaluate((element) => (element as HTMLElement).blur());
   }
 }
 

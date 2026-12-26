@@ -58,9 +58,9 @@ checkPaths:
   - .github/workflows/i18n-semantic-e2e.yml
   - .github/workflows/build.yml
   - package.json
-lastReviewedAt: 2026-12-26
-lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
-lastReviewedNote: 'Aligned i18n language delivery goal with the pure Vite 8 + React Router 8 + Radix UI + AppIntlProvider + Vitest 4 SPA: updated checkPaths, entry-file map, and language selector contract (Globe icon + LOCALE_REGISTRY nativeLabel with same-document switching) while preserving all 4-locale governance, reference-resource, and semantic E2E contracts.'
+lastReviewedAt: 2026-12-27
+lastReviewedCommit: 2e275d445a9d2a3cff7b5d2b83dcd979eedb77b2
+lastReviewedNote: "Platform: align responsive-surfaces expectCatalogToolbar icon count and Tab target with PR #1694 fullscreen toolbar button; existing E2E and UI contracts are unchanged."
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md
