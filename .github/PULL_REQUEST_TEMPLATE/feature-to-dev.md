@@ -16,8 +16,9 @@ checkPaths:
   - .github/PULL_REQUEST_TEMPLATE/feature-to-dev.md
   - AGENTS.md
   - docs/agents/repo-validation.md
-lastReviewedAt: 2026-07-29
-lastReviewedCommit: 646652fb4ebf91bfab010f7918c576efefd206d4
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Reviewed routine Dev PR template against current Vite/Vitest delivery and routine-pr.yml contract.'
 ---
 
 ## Branch Contract

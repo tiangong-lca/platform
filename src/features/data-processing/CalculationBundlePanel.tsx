@@ -2,7 +2,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Download, RefreshCw } from 'luc
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle, EmptyState } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -293,26 +293,26 @@ export function CalculationBundlePanel({
   }
 
   if (issue) {
-    const legacy = issue.code === 'calculation_bundle_not_available';
+    if (issue.code === 'calculation_bundle_not_available') {
+      return (
+        <EmptyState>
+          {t(
+            'pages.dataProcessing.bundle.legacy',
+            'Legacy LCIA-only result set: no Calculation Bundle or directional LCI is available.',
+          )}
+        </EmptyState>
+      );
+    }
     return (
-      <div className='flex flex-col gap-2'>
-        <Alert variant={legacy ? 'default' : 'destructive'}>
-          <AlertTitle>
-            {legacy
-              ? t(
-                  'pages.dataProcessing.bundle.legacy',
-                  'Legacy LCIA-only result set: no Calculation Bundle or directional LCI is available.',
-                )
-              : issue.message}
-          </AlertTitle>
-        </Alert>
-        <div>
+      <Alert variant='destructive'>
+        <AlertTitle>{issue.message}</AlertTitle>
+        <AlertDescription className='mt-2'>
           <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
             <RefreshCw className='size-3.5' />
             {t('pages.dataProcessing.bundle.retry', 'Retry')}
           </Button>
-        </div>
-      </div>
+        </AlertDescription>
+      </Alert>
     );
   }
 
@@ -470,14 +470,12 @@ export function CalculationBundlePanel({
     }
     if (initialProcessId && !selectedProcess) {
       return (
-        <Alert>
-          <AlertTitle>
-            {t(
-              'pages.dataProcessing.resultView.processUnavailable',
-              'This process version is not included in this calculation.',
-            )}
-          </AlertTitle>
-        </Alert>
+        <EmptyState>
+          {t(
+            'pages.dataProcessing.resultView.processUnavailable',
+            'This process version is not included in this calculation.',
+          )}
+        </EmptyState>
       );
     }
     return null;

@@ -2,7 +2,14 @@ import { History, X } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { TableLoadFailure, TablePagination } from './DataTable';
+import { useLoadingSurface } from './useDelayedLoading';
+import { cn } from '@/lib/cn';
+import {
+  TableLoadFailure,
+  TablePagination,
+  TablePlaceholderRows,
+  rowRevealStyle,
+} from './DataTable';
 import { useDatasetPage, type DatasetPage } from './useDatasetPage';
 import { getNextDataSetVersionFromRows } from '@/services/general/version';
 import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
@@ -15,7 +22,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -40,6 +46,7 @@ export interface AllVersionsSheetProps<TItem extends VersionListItem> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   datasetId: string;
+  version?: string;
   title?: string;
   defaultDataType?: ReactNode;
   showLocation?: boolean;
@@ -53,6 +60,7 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
   open,
   onOpenChange,
   datasetId,
+  version = '',
   title,
   defaultDataType,
   showLocation = true,
@@ -71,7 +79,7 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
   useEffect(() => {
     setPage(1);
     setNewestHint('');
-  }, [open, datasetId]);
+  }, [open, datasetId, version]);
 
   const fetchPage = useCallback(
     () => loadVersions(datasetId, page, pageSize),
@@ -80,15 +88,21 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
   const { rows, loading, failed, total, reload } = useDatasetPage(
     fetchPage,
     open && Boolean(datasetId),
+    `${datasetId}:${version}`,
   );
+  const { showSkeleton, reveal } = useLoadingSurface(loading);
   const nextVersion = page === 1 ? getNextDataSetVersionFromRows(rows) : newestHint;
 
-  const colCount =
-    4 +
-    Number(showLocation) +
-    Number(showReferenceYear) +
-    Number(showDataType) +
-    Number(Boolean(renderActions));
+  const columns = [
+    'index',
+    'name',
+    ...(showLocation ? ['location'] : []),
+    ...(showReferenceYear ? ['referenceYear'] : []),
+    ...(showDataType ? ['dataType'] : []),
+    'version',
+    'modifiedAt',
+    ...(renderActions ? ['actions'] : []),
+  ];
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -202,19 +216,18 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
                     )}
                   </TableRow>
                 </TableHeader>
-                <TableBody>
-                  {loading ? (
-                    Array.from({ length: 3 }).map((_, idx) => (
-                      <TableRow key={`ver-sk-${idx}`}>
-                        <TableCell colSpan={colCount}>
-                          <Skeleton className='h-5 w-full' />
-                        </TableCell>
-                      </TableRow>
-                    ))
+                <TableBody aria-busy={loading || undefined}>
+                  {loading && (showSkeleton || !rows.length) ? (
+                    <TablePlaceholderRows
+                      columns={columns.map((id) => ({ id }))}
+                      count={Math.min(rows.length || 10, 12)}
+                      actionHeight='h-7'
+                      showSkeleton={showSkeleton}
+                    />
                   ) : rows.length === 0 ? (
                     <TableRow>
                       <TableCell
-                        colSpan={colCount}
+                        colSpan={columns.length}
                         className='text-muted-foreground h-20 text-center text-sm'
                       >
                         <FormattedMessage
@@ -225,7 +238,15 @@ export function AllVersionsSheet<TItem extends VersionListItem>({
                     </TableRow>
                   ) : (
                     rows.map((item, idx) => (
-                      <TableRow key={`${item.id}-${item.version}`}>
+                      <TableRow
+                        key={`${item.id}-${item.version}`}
+                        className={cn(
+                          loading &&
+                            'pointer-events-none opacity-60 transition-opacity duration-150',
+                          reveal && 'surface-reveal',
+                        )}
+                        style={reveal ? rowRevealStyle(idx) : undefined}
+                      >
                         <TableCell className='text-foreground/70 text-center text-sm tabular-nums'>
                           {(page - 1) * pageSize + idx + 1}
                         </TableCell>

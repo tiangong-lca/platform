@@ -9,9 +9,10 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
+import { useLoadingSurface } from './useDelayedLoading';
 import { TruncatedCell } from '@/components/shared/TruncatedCell';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -54,6 +55,7 @@ export interface DataTableProps<TData> {
   page: number;
   pageSize: number;
   loading?: boolean;
+  skeletonDelayMs?: number;
   failed?: boolean;
   sort?: DataTableSortState;
   sortableColumns?: readonly string[];
@@ -196,6 +198,60 @@ export function TableLoadFailure({ retry }: { retry: () => void }) {
   );
 }
 
+const skeletonWidths: Record<string, string> = {
+  index: 'mx-auto w-7',
+  version: 'w-16',
+  modifiedAt: 'w-20',
+  referenceYear: 'w-12',
+  selection: 'w-4',
+};
+
+function SkeletonCell({ id, row }: { id: string; row: number }) {
+  if (id === 'option' || id === 'actions') {
+    return (
+      <div className='flex items-center justify-end gap-2'>
+        <Skeleton className='size-5' />
+        <Skeleton className='size-5' />
+      </div>
+    );
+  }
+  const width = skeletonWidths[id] ?? ['w-4/5', 'w-3/5', 'w-11/12', 'w-2/3'][row % 4];
+  return <Skeleton className={cn('h-4 max-w-full', width)} />;
+}
+
+export function TablePlaceholderRows({
+  columns,
+  count,
+  showSkeleton,
+  actionHeight = 'h-8',
+}: {
+  columns: { id: string; className?: string }[];
+  count: number;
+  showSkeleton: boolean;
+  actionHeight?: string;
+}) {
+  return Array.from({ length: count }, (_, row) => (
+    <TableRow key={row} aria-hidden='true' className={cn(!showSkeleton && 'invisible')}>
+      {columns.map(({ id, className }) => (
+        <TableCell key={id} className={className}>
+          <div
+            className={cn(
+              'flex flex-col justify-center',
+              id === 'option' || id === 'actions' ? actionHeight : 'h-5',
+            )}
+          >
+            {showSkeleton ? <SkeletonCell id={id} row={row} /> : <div className='invisible h-4' />}
+          </div>
+        </TableCell>
+      ))}
+    </TableRow>
+  ));
+}
+
+export function rowRevealStyle(index: number) {
+  return { '--reveal-delay': `${Math.min(index, 7) * 20}ms` } as CSSProperties;
+}
+
 export function DataTable<TData>({
   columns,
   data,
@@ -203,6 +259,7 @@ export function DataTable<TData>({
   page,
   pageSize,
   loading = false,
+  skeletonDelayMs,
   failed = false,
   sort = {},
   sortableColumns = [],
@@ -230,6 +287,16 @@ export function DataTable<TData>({
   tableLayout = 'auto',
 }: DataTableProps<TData>) {
   const intl = useIntl();
+  const { showSkeleton, reveal } = useLoadingSurface(loading, skeletonDelayMs);
+  const [lastRowCount, setLastRowCount] = useState(0);
+  useEffect(() => {
+    if (!loading && data.length > 0) setLastRowCount(data.length);
+  }, [loading, data.length]);
+  const skeletonRowCount = Math.min(
+    Math.max(1, pageSize),
+    lastRowCount > 0 ? lastRowCount : 10,
+    12,
+  );
   const [draftSearch, setDraftSearch] = useState(searchValue ?? '');
   useEffect(() => {
     setDraftSearch(searchValue ?? '');
@@ -301,10 +368,12 @@ export function DataTable<TData>({
     defaultMessage: 'Search',
   });
 
+  const rows = table.getRowModel().rows;
+  const visibleColumns = table.getVisibleLeafColumns();
   const isFixedLayout = tableLayout === 'fixed';
   const fixedMinWidthRem = isFixedLayout
     ? (selectable ? 2.5 : 0) +
-      table.getVisibleLeafColumns().reduce((sum, column) => {
+      visibleColumns.reduce((sum, column) => {
         const meta = column.columnDef.meta as DataTableColumnMeta | undefined;
         return sum + (meta?.widthRem ?? meta?.minWidthRem ?? 20);
       }, 0)
@@ -404,7 +473,7 @@ export function DataTable<TData>({
                       defaultMessage: 'Refresh',
                     })}
                   >
-                    <RefreshCw className={cn('size-4', loading && 'animate-spin')} />
+                    <RefreshCw className={cn('size-4', loading && 'motion-safe:animate-spin')} />
                   </Button>
                 </ActionTooltip>
               )}
@@ -419,6 +488,7 @@ export function DataTable<TData>({
 
       <div
         data-slot='table-frame'
+        aria-busy={loading || undefined}
         className='border-border bg-card flex min-h-0 flex-col overflow-hidden rounded-lg border'
       >
         {failed && onRefresh ? (
@@ -431,7 +501,7 @@ export function DataTable<TData>({
             {isFixedLayout && (
               <colgroup>
                 {selectable && <col style={{ width: '2.5rem' }} />}
-                {table.getVisibleLeafColumns().map((column) => {
+                {visibleColumns.map((column) => {
                   const colMeta = column.columnDef.meta as DataTableColumnMeta | undefined;
                   return (
                     <col
@@ -506,25 +576,23 @@ export function DataTable<TData>({
             </TableHeader>
 
             <TableBody>
-              {loading ? (
-                Array.from({ length: Math.min(pageSize, 5) }).map((_, rowIdx) => (
-                  <TableRow key={`skeleton-${rowIdx}`}>
-                    {selectable && (
-                      <TableCell>
-                        <Skeleton className='size-4' />
-                      </TableCell>
-                    )}
-                    {columns.map((_col, colIdx) => (
-                      <TableCell key={`skeleton-${rowIdx}-${colIdx}`}>
-                        <Skeleton className='h-4 w-full max-w-[14rem]' />
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              ) : table.getRowModel().rows.length === 0 ? (
+              {loading && (showSkeleton || !rows.length) ? (
+                <TablePlaceholderRows
+                  count={skeletonRowCount}
+                  showSkeleton={showSkeleton}
+                  columns={[
+                    ...(selectable ? [{ id: 'selection' }] : []),
+                    ...visibleColumns.map((column) => ({
+                      id: column.id,
+                      className: (column.columnDef.meta as DataTableColumnMeta | undefined)
+                        ?.cellClassName,
+                    })),
+                  ]}
+                />
+              ) : rows.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={columns.length + (selectable ? 1 : 0)}
+                    colSpan={visibleColumns.length + (selectable ? 1 : 0)}
                     className='text-muted-foreground h-28 text-center text-sm'
                   >
                     {emptyText ?? (
@@ -533,14 +601,20 @@ export function DataTable<TData>({
                   </TableCell>
                 </TableRow>
               ) : (
-                table.getRowModel().rows.map((row) => {
+                rows.map((row, rowIdx) => {
                   const isSelected = selectedSet.has(row.id);
                   return (
                     <TableRow
                       key={row.id}
                       data-row-key={row.id}
                       data-state={isSelected ? 'selected' : undefined}
-                      className={cn('group', onRowClick && 'cursor-pointer')}
+                      className={cn(
+                        'group',
+                        onRowClick && 'cursor-pointer',
+                        loading && 'opacity-60 transition-opacity duration-150 pointer-events-none',
+                        reveal && 'surface-reveal',
+                      )}
+                      style={reveal ? rowRevealStyle(rowIdx) : undefined}
                       onClick={
                         onRowClick
                           ? (event) => {

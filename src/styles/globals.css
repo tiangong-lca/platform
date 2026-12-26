@@ -18,6 +18,8 @@
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
+  --skeleton-tone: color-mix(in oklab, var(--foreground) 8%, var(--card));
+  --skeleton-highlight: color-mix(in oklab, var(--foreground) 3%, var(--card));
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
@@ -63,6 +65,8 @@
   --primary-foreground: var(--brand-dark-primary-foreground);
   --link: var(--brand-dark-link);
   --card: oklch(0.205 0 0);
+  --skeleton-tone: color-mix(in oklab, var(--foreground) 14%, var(--card));
+  --skeleton-highlight: color-mix(in oklab, var(--foreground) 22%, var(--card));
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
@@ -267,6 +271,49 @@ textarea {
   fill: color-mix(in oklch, var(--muted-foreground) 32%, transparent);
 }
 
+.skeleton-surface {
+  background-color: var(--skeleton-tone);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes skeleton-sweep {
+    from {
+      background-position: 160% 0;
+    }
+    to {
+      background-position: -60% 0;
+    }
+  }
+
+  .skeleton-surface {
+    background-image: linear-gradient(
+      110deg,
+      transparent 25%,
+      var(--skeleton-highlight) 50%,
+      transparent 75%
+    );
+    background-size: 200% 100%;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    animation: skeleton-sweep 1.8s linear infinite;
+  }
+
+  @keyframes surface-reveal {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .surface-reveal {
+    /* Stagger starts without extending the 160ms swap. */
+    animation: surface-reveal calc(160ms - var(--reveal-delay, 0ms)) ease-out backwards;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -279,6 +326,18 @@ textarea {
 }
 
 @media (forced-colors: active) {
+  :root,
+  .dark {
+    --skeleton-tone: GrayText;
+    --skeleton-highlight: GrayText;
+  }
+
+  [data-slot='skeleton'] {
+    forced-color-adjust: none;
+    background-image: none;
+    animation: none;
+  }
+
   :focus-visible {
     outline: 2px solid CanvasText;
     outline-offset: 2px;
