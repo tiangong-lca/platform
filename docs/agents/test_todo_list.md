@@ -42,8 +42,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-26
-lastReviewedCommit: 515a0b529bfe1c7a7df62e0f582fb8fb40d8ebc0
+lastReviewedAt: 2026-12-27
+lastReviewedCommit: 43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540
 lastReviewedNote: 'Replaced retired Jest/Umi/AntD baseline and historical Issue logs with the active Vitest 4 full-closure baseline (265 suites, 340 tracked source files, 100% statements/branches/functions/lines, zero UI exclusions).'
 ---
 

@@ -20,8 +20,8 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - docs/agents/browser-support-contract.md
-lastReviewedAt: 2026-12-26
-lastReviewedCommit: 515a0b529bfe1c7a7df62e0f582fb8fb40d8ebc0
+lastReviewedAt: 2026-12-27
+lastReviewedCommit: 43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540
 lastReviewedNote: 'Replaced retired Umi/Babel/MFSU compilation notes with active Vite 8 + config/browserSupport.ts esbuild target contract.'
 related:
   - ../../AGENTS.md

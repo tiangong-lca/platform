@@ -21,7 +21,7 @@ checkPaths:
   - src/features/manage-system/**
   - src/pages/Review/**
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
+lastReviewedCommit: cd86827eace658f4b1ec74d571a20e21dfefe843
 lastReviewedNote: 'Updated frontmatter checkPaths to current SPA feature paths (src/features/teams/**, src/features/review/**, src/features/manage-system/**) and reviewed loading-UX changes in TeamDialogs; team roles and entry/exit rules remain unchanged.'
 ---
 

@@ -1,4 +1,16 @@
 export default {
+  'pages.review.draft.prefilledNotice': 'Ein gespeicherter Entwurf wurde vorausgefüllt. Er wurde noch nicht eingereicht.',
+  'pages.review.assignment.importProposal': 'Zuweisungsvorschlag importieren',
+  'pages.review.assignment.applyProposal': 'Vorschlag anwenden',
+  'pages.review.assignment.proposalJson': 'Zuweisungsvorschlag als JSON',
+  'pages.review.assignment.invalidJson': 'Geben Sie gültiges JSON ein.',
+  'pages.review.assignment.invalidSchema': 'Geben Sie reviewId und reviewerIds oder ein assignments-Array an. Jede Prüfer-ID muss eine UUID sein.',
+  'pages.review.assignment.reviewMismatch': 'Der Vorschlag passt zu keiner der ausgewählten Prüfaufgaben.',
+  'pages.review.assignment.noValidReviewers': 'Der Vorschlag enthält keine aktuellen Mitglieder des Prüfungsteams.',
+  'pages.review.assignment.proposalApplied': 'Ausgewählte Prüfende: {count}; passende Aufgaben: {reviews}. Prüfen Sie die Auswahl und klicken Sie zum Speichern auf „Zuweisung bestätigen“.',
+  'pages.review.assignment.unknownReviewers': 'Übersprungene unbekannte Prüfer-IDs: {count}.',
+  'pages.review.approve.unpublishedReferencesWarning': 'Noch unveröffentlichte Prüfungen verknüpfter Referenzen: {count}. Genehmigen Sie diese ebenfalls, damit der veröffentlichte Datensatz nicht auf unveröffentlichte Referenzen verweist.',
+
   'pages.review.button.submitReview': 'Prüfkommentare einreichen',
 
   'pages.review.title': 'Prüfverwaltung',

@@ -72,6 +72,7 @@ import { getReviewMembersApi } from '@/services/roles/api';
 import type { TeamMemberTable } from '@/services/teams/data';
 import { getUsersByIds } from '@/services/users/api';
 import { formatLocaleDateTime } from '@/utils/localeFormatting';
+import { parseAssignmentProposalJson } from './assignmentProposalImport';
 
 const DIAGNOSTIC_POLL_INTERVAL_MS = 3000;
 const ACTIVE_DIAGNOSTIC_STATUSES = new Set<ReviewQualityDiagnosticStatus>([
@@ -119,6 +120,7 @@ export interface RejectReasonDialogProps {
   subtitle?: ReactNode;
   confirmLabel?: string;
   placeholder?: string;
+  initialReason?: string;
   onConfirm: (reason: string) => Promise<boolean | void>;
   confirmDisabled?: boolean;
 }
@@ -130,6 +132,7 @@ export function RejectReasonDialog({
   subtitle,
   confirmLabel,
   placeholder,
+  initialReason,
   onConfirm,
   confirmDisabled = false,
 }: RejectReasonDialogProps) {
@@ -140,11 +143,9 @@ export function RejectReasonDialog({
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!open) {
-      setReason('');
-      setError('');
-    }
-  }, [open]);
+    setReason(open ? (initialReason ?? '').slice(0, 1000) : '');
+    setError('');
+  }, [open, initialReason]);
 
   const handleSubmit = async () => {
     if (pendingRef.current || confirmDisabled) return;
@@ -308,6 +309,17 @@ export function SelectReviewerSheet({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [currentReviewers, setCurrentReviewers] = useState<CurrentReviewerRow[]>([]);
   const [deadline, setDeadline] = useState(defaultDeadlineLocalInput);
+  const [importOpen, setImportOpen] = useState(false);
+  const [proposalJson, setProposalJson] = useState('');
+  const [proposalResult, setProposalResult] = useState<ReturnType<
+    typeof parseAssignmentProposalJson
+  > | null>(null);
+
+  useEffect(() => {
+    setImportOpen(false);
+    setProposalJson('');
+    setProposalResult(null);
+  }, [requestKey]);
 
   useEffect(() => {
     if (open) {
@@ -364,6 +376,35 @@ export function SelectReviewerSheet({
     setSelectedIds((prev) =>
       prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId],
     );
+  };
+
+  const applyProposal = () => {
+    const result = parseAssignmentProposalJson(proposalJson, {
+      reviewIds,
+      memberIds: members.map((member) => String(member.user_id)),
+    });
+    setProposalResult(result);
+    if (result.ok) setSelectedIds(result.selectedReviewerIds);
+  };
+
+  const proposalErrors = {
+    INVALID_JSON: intl.formatMessage({
+      id: 'pages.review.assignment.invalidJson',
+      defaultMessage: 'Enter valid JSON.',
+    }),
+    INVALID_SCHEMA: intl.formatMessage({
+      id: 'pages.review.assignment.invalidSchema',
+      defaultMessage:
+        'Use a reviewId and reviewerIds, or an assignments array. Every reviewer ID must be a UUID.',
+    }),
+    REVIEW_MISMATCH: intl.formatMessage({
+      id: 'pages.review.assignment.reviewMismatch',
+      defaultMessage: 'The proposal does not match any selected review task.',
+    }),
+    NO_VALID_REVIEWERS: intl.formatMessage({
+      id: 'pages.review.assignment.noValidReviewers',
+      defaultMessage: 'The proposal contains no current review team members.',
+    }),
   };
 
   const handleRevoke = async (reviewerId: string) => {
@@ -441,6 +482,99 @@ export function SelectReviewerSheet({
               <Skeleton className='h-40 w-full' />
             ) : (
               <>
+                {tabType === 'unassigned' && (
+                  <div className='flex flex-col gap-2'>
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      className='self-start'
+                      aria-expanded={importOpen}
+                      aria-controls='assignment-proposal-input'
+                      disabled={saving}
+                      onClick={() => setImportOpen((prev) => !prev)}
+                    >
+                      {intl.formatMessage({
+                        id: 'pages.review.assignment.importProposal',
+                        defaultMessage: 'Import assignment proposal',
+                      })}
+                    </Button>
+                    {importOpen && (
+                      <>
+                        <Label htmlFor='assignment-proposal-input'>
+                          {intl.formatMessage({
+                            id: 'pages.review.assignment.proposalJson',
+                            defaultMessage: 'Assignment proposal JSON',
+                          })}
+                        </Label>
+                        <Textarea
+                          id='assignment-proposal-input'
+                          rows={4}
+                          value={proposalJson}
+                          disabled={saving}
+                          onChange={(event) => {
+                            setProposalJson(event.target.value);
+                            setProposalResult(null);
+                          }}
+                        />
+                        <Button
+                          size='sm'
+                          variant='secondary'
+                          className='self-start'
+                          disabled={saving}
+                          onClick={applyProposal}
+                        >
+                          {intl.formatMessage({
+                            id: 'pages.review.assignment.applyProposal',
+                            defaultMessage: 'Apply proposal',
+                          })}
+                        </Button>
+                        {proposalResult && (
+                          <Alert
+                            role={proposalResult.ok ? 'status' : 'alert'}
+                            variant={
+                              !proposalResult.ok
+                                ? 'destructive'
+                                : proposalResult.unknownReviewerIds.length > 0
+                                  ? 'warning'
+                                  : 'default'
+                            }
+                          >
+                            <AlertDescription>
+                              {proposalResult.ok ? (
+                                <>
+                                  {intl.formatMessage(
+                                    {
+                                      id: 'pages.review.assignment.proposalApplied',
+                                      defaultMessage:
+                                        'Reviewers selected: {count}; matching tasks: {reviews}. Check the selection, then click Confirm assignment to save.',
+                                    },
+                                    {
+                                      count: proposalResult.selectedReviewerIds.length,
+                                      reviews: proposalResult.matchedReviewCount,
+                                    },
+                                  )}
+                                  {proposalResult.unknownReviewerIds.length > 0 && (
+                                    <span className='block'>
+                                      {intl.formatMessage(
+                                        {
+                                          id: 'pages.review.assignment.unknownReviewers',
+                                          defaultMessage: 'Unknown reviewer IDs skipped: {count}.',
+                                        },
+                                        { count: proposalResult.unknownReviewerIds.length },
+                                      )}
+                                    </span>
+                                  )}
+                                </>
+                              ) : (
+                                proposalErrors[proposalResult.code]
+                              )}
+                            </AlertDescription>
+                          </Alert>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
                 {tabType === 'assigned' && currentReviewers.length > 0 && (
                   <div className='flex flex-col gap-2'>
                     <h3 className='text-base font-semibold'>

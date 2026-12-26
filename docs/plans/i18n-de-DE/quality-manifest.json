@@ -3,12 +3,12 @@
   "locale": "de-DE",
   "source": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "sourceManifestDigest": "a3a78cf05f63749a82510d243f354923c467e036e64e7fdd585bcb3fda05293a",
-    "contextDigest": "5a75597bf5676a24c52bbf0fa353e120df8fd1703aa95900330d9d4d37c7c040"
+    "sourceManifestDigest": "6d12ee0463cf8d1cd8b1564aa358d5aab493b549af6cc7055bf09f04a6d419bf",
+    "contextDigest": "0ec2fe6ac927f379e8e136575403cf736f8216666ecd7c94b49194ca1b160b86"
   },
   "catalog": {
-    "messageCount": 3849,
-    "catalogDigest": "37da17bc76d48374feafd51d440a74fb0d8b18a6ad61d0cb4e955de18e69c29d",
+    "messageCount": 3860,
+    "catalogDigest": "ef281e332e4dfa72f71832fe2d23fcd03015f77eeabff3fa3afe6d6148c87334",
     "emptyTranslationCount": 0,
     "acceptedSourceEmptyCount": 1,
     "acceptedSourceEmptyDigest": "182ce2fe247d78a1af1027643331be2239d4e4815d2a32f5795a8f6954367560",
@@ -21,7 +21,7 @@
     "acceptedDeclaredSourceEqualityDigest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "forbiddenGlossaryMatchCount": 0,
     "forbiddenGlossaryMatchDigest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-    "suspiciousSourceEqualityRatio": 0.011691348402182385,
+    "suspiciousSourceEqualityRatio": 0.011658031088082901,
     "maxSuspiciousSourceEqualityRatio": 0.02
   },
   "automatedChecks": {
@@ -42,16 +42,16 @@
   },
   "structuralValidation": {
     "path": "docs/plans/i18n-de-DE/structural-validation.json",
-    "digest": "5189c22ecbc3b2077e4f57b855cecf66c8a0f3fbeefac0370c30f6cf28666995",
-    "validationDigest": "20636eb81b6298901950dfdd1d9948f4720511b630a3fa18e90903a48873f1bc",
+    "digest": "6c4eb5e29df028b7d00242a49a314f9d0d7ff900b0709dcbb9189311fd2298f4",
+    "validationDigest": "87aaff26849cb1dc4f1b9f88324570d5112096b801581d0f2513c94ac00acb5b",
     "laneCount": 1,
-    "validatedMessageCount": 3849,
+    "validatedMessageCount": 3860,
     "validatedModuleCount": 32,
-    "highRiskMessageCount": 1822,
-    "highRiskMessageDigest": "2819bf6f1dab76b415e1ac1f4692d1c684e91c1bd40c40d9a93bf0474b1d9979",
+    "highRiskMessageCount": 1833,
+    "highRiskMessageDigest": "35e8ffc3ba2ddb854f392f3d0dbd655ca75a7be58444ee4fa48b765d36fac234",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635",
     "blockedItems": 0,
     "semanticReviewPerformed": false
   },
-  "qualityDigest": "4d1cea07af638efc22b3cba8fc945745baa5b50861ba6b065a7e6f2705ed56ee"
+  "qualityDigest": "81af3a000583c8b24290a8e5e1dea791d697d44a30251d86793d7dd5f52e5297"
 }
