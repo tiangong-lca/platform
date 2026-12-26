@@ -4,7 +4,7 @@
   "source": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "sourceManifestDigest": "60e39b7793de48b489b85d0dec3045bd73e15a90c74e3d2356ef18f75fafb726",
-    "contextDigest": "3a1dedc244ddae4929fdee9d4f15d3987c6842d62723f09799af16f64e49312f"
+    "contextDigest": "05edeb50f21220d26b5551b356243168f2c6ac0040ae34baecc264ecc110f748"
   },
   "catalog": {
     "messageCount": 3849,
@@ -42,8 +42,8 @@
   },
   "structuralValidation": {
     "path": "docs/plans/i18n-fr-FR/structural-validation.json",
-    "digest": "80da6e11ad047b1a25b9012f66c5ed20bc29dbf4e3f7da58af0466e594b2dbc1",
-    "validationDigest": "f47b37da1b8f05f2ffb9217f0023f3db18f8881749e9001289d9692c23f68498",
+    "digest": "537a101ac74a37dbc8c27802a2fb00f8d9ae2eff0d62ec534a3bd780dafbbdd1",
+    "validationDigest": "aac944068ecd42d13d54a75aa5552bdc6f0183251b651e34ac5ce89a7106859a",
     "laneCount": 1,
     "validatedMessageCount": 3849,
     "validatedModuleCount": 32,
@@ -53,5 +53,5 @@
     "blockedItems": 0,
     "semanticReviewPerformed": false
   },
-  "qualityDigest": "eb9ec346b65b0df79f92225e748c7b050ccd8506f41ff4548302cd5534fcebef"
+  "qualityDigest": "6b0f9a219df6467329f92c3ece51dfdc8d7b12e713b51070d7cc6254b2184fd7"
 }
