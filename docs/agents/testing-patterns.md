@@ -45,7 +45,7 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
+lastReviewedCommit: cd86827eace658f4b1ec74d571a20e21dfefe843
 lastReviewedNote: 'Aligned testing patterns with Vitest 4, Vite 8, Radix/shadcn UI, and AppIntlProvider; removed dead AntD/ProComponents/Jest/Umi/patches/** rules, retired CLI flags (--runInBand/--no-coverage/--detectOpenHandles), and non-existent scripts/test paths while preserving all active E2E, i18n, release, and resource-lifecycle contracts.'
 ---
 

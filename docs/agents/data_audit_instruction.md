@@ -20,7 +20,7 @@ checkPaths:
   - src/features/review/**
   - src/features/manage-system/**
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
+lastReviewedCommit: cd86827eace658f4b1ec74d571a20e21dfefe843
 lastReviewedNote: 'Updated frontmatter checkPaths to current SPA review and system-management paths (src/features/review/**, src/features/manage-system/**) and reviewed loading-UX changes in ReviewDetailSheet; audit state codes and transition rules remain unchanged.'
 ---
 
