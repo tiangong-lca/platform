@@ -8,6 +8,7 @@ import { TablePagination } from '@/components/shared/DataTable';
 import { MultiLangDisplay, type MultiLangEntry } from '@/components/shared/MultiLangField';
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
 import { formatMetadataValue, TruncatedCell } from '@/components/shared/TruncatedCell';
+import { useLoadingSurface } from '@/components/shared/useDelayedLoading';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -39,6 +40,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/cn';
 import { PROCESS_TYPE_OF_DATASET_OPTIONS } from '@/features/datasets/processes/processOptions';
 import { formatDateCell } from '@/features/datasets/shared/datasetFormUtils';
 import { formatLocalizedOption } from '@/features/datasets/shared/datasetOptions';
@@ -1091,6 +1093,7 @@ export function ModelResultsSheet({
       ])
     : null;
   const loading = open && loadedKey !== targetKey;
+  const { showSkeleton, reveal } = useLoadingSurface(loading);
 
   const loadResults = useCallback(async () => {
     const primaryRefs = effectiveSubmodels
@@ -1425,7 +1428,10 @@ export function ModelResultsSheet({
             </SheetClose>
           </SheetHeader>
 
-          <div className='min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4'>
+          <div
+            aria-busy={loading || undefined}
+            className='min-h-0 flex-1 overflow-y-auto px-6 py-4 space-y-4'
+          >
             {showPreviousResultNotice && (
               <Alert>
                 <AlertDescription className='text-xs'>
@@ -1438,7 +1444,9 @@ export function ModelResultsSheet({
             )}
 
             {loading ? (
-              <Skeleton className='h-36 w-full' />
+              <div aria-hidden='true' className='h-36 w-full'>
+                {showSkeleton && <Skeleton className='h-36 w-full' />}
+              </div>
             ) : unavailable ? (
               <Alert variant='destructive'>
                 <AlertDescription>
@@ -1450,7 +1458,7 @@ export function ModelResultsSheet({
                 </AlertDescription>
               </Alert>
             ) : (
-              <>
+              <div className={cn('space-y-4', reveal && 'surface-reveal')}>
                 {renderTable(
                   'primary',
                   <FormattedMessage
@@ -1468,7 +1476,7 @@ export function ModelResultsSheet({
                     />,
                     secondaryRows,
                   )}
-              </>
+              </div>
             )}
           </div>
         </SheetContent>

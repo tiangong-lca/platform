@@ -1,3 +1,8 @@
+import {
+  flowClassification,
+  listClassification,
+  rowClassifications,
+} from '../classifications/list';
 import { notifyAppFeedback } from './feedbackBus';
 import { getTeamMessage } from '@/locales/runtimeCatalogRegistry';
 import { supabase } from '@/services/supabase';
@@ -20,8 +25,6 @@ import { normalizeTidasPackageExportErrorMessage } from '@/services/tidasPackage
 import { FunctionRegion } from '@supabase/supabase-js';
 import { getILCDClassification, getILCDFlowCategorizationAll } from '../classifications/api';
 import {
-  classificationToString,
-  genLocalizedClassification,
   getLangText,
   getLangValidationErrorMessage,
   jsonToList,
@@ -1439,18 +1442,13 @@ export async function getAllVersions(
         await getILCDClassification('Contact', lang, ['all']).then((res) => {
           data = result.data.map((i: any) => {
             try {
-              const classifications = jsonToList(i?.['common:class']);
-              const localizedClassification = genLocalizedClassification(
-                classifications,
-                res?.data,
-              );
-
               return {
                 key: i.id + ':' + i.version,
                 id: i.id,
                 shortName: getLangText(i?.['common:shortName'], lang),
                 name: getLangText(i?.['common:name'], lang),
-                classification: classificationToString(localizedClassification),
+                classification: listClassification(rowClassifications(i), 'Contact', res?.data)
+                  .text,
                 email: i?.email ?? '-',
                 version: i.version,
                 modifiedAt: new Date(i?.modified_at),
@@ -1471,16 +1469,11 @@ export async function getAllVersions(
         await getILCDClassification('Source', lang, ['all']).then((res) => {
           data = result?.data?.map((i: any) => {
             try {
-              const classifications = jsonToList(i['common:class']);
-              const localizedClassification = genLocalizedClassification(
-                classifications,
-                res?.data,
-              );
               return {
                 key: i.id + ':' + i.version,
                 id: i.id,
                 shortName: getLangText(i?.['common:shortName'], lang),
-                classification: classificationToString(localizedClassification),
+                classification: listClassification(rowClassifications(i), 'Source', res?.data).text,
                 sourceCitation: i?.sourceCitation ?? '-',
                 publicationType: i?.publicationType ?? '-',
                 version: i.version,
@@ -1502,11 +1495,6 @@ export async function getAllVersions(
         await getILCDClassification('UnitGroup', lang, ['all']).then((res) => {
           data = result.data.map((i: any) => {
             try {
-              const classifications = jsonToList(i?.['common:class']);
-              const localizedClassification = genLocalizedClassification(
-                classifications,
-                res?.data,
-              );
               const unitList = jsonToList(i?.unit);
               const refUnit = unitList.find(
                 (item) => item?.['@dataSetInternalID'] === i?.referenceToReferenceUnit,
@@ -1515,7 +1503,8 @@ export async function getAllVersions(
                 key: i.id + ':' + i.version,
                 id: i.id,
                 name: getLangText(i?.['common:name'], lang),
-                classification: classificationToString(localizedClassification),
+                classification: listClassification(rowClassifications(i), 'UnitGroup', res?.data)
+                  .text,
                 refUnitId: i?.referenceToReferenceUnit ?? '-',
                 refUnitName: refUnit?.name ?? '-',
                 refUnitGeneralComment: getLangText(refUnit?.generalComment, lang),
@@ -1538,16 +1527,12 @@ export async function getAllVersions(
         await getILCDClassification('FlowProperty', lang, ['all']).then((res) => {
           data = result.data.map((i: any) => {
             try {
-              const classifications = jsonToList(i?.['common:class']);
-              const localizedClassification = genLocalizedClassification(
-                classifications,
-                res?.data,
-              );
               return {
                 key: i.id + ':' + i.version,
                 id: i.id,
                 name: getLangText(i?.['common:name'], lang),
-                classification: classificationToString(localizedClassification),
+                classification: listClassification(rowClassifications(i), 'FlowProperty', res?.data)
+                  .text,
                 generalComment: getLangText(i?.['common:generalComment'], lang),
                 refUnitGroupId: i?.['@refObjectId'] ?? '-',
                 refUnitGroup: getLangText(i?.['common:shortDescription'], lang),
@@ -1585,31 +1570,12 @@ export async function getAllVersions(
                 locationOfSupply = thisLocation['#text'];
               }
 
-              let classificationData: any = {};
-              let localizedCategory: any[] = [];
-              if (i?.typeOfDataSet === 'Elementary flow') {
-                classificationData =
-                  i?.classificationInformation?.['common:elementaryFlowCategorization']?.[
-                    'common:category'
-                  ];
-                localizedCategory = res?.data?.categoryElementaryFlow;
-              } else {
-                classificationData =
-                  i?.classificationInformation?.['common:classification']?.['common:class'];
-                localizedCategory = res?.data?.category;
-              }
-              const classifications = jsonToList(classificationData);
-              const localizedClassification = genLocalizedClassification(
-                classifications,
-                localizedCategory,
-              );
-
               return {
                 key: i.id + ':' + i.version,
                 id: i.id,
                 name: genFlowName(i?.name ?? {}, lang),
                 flowType: i.typeOfDataSet ?? '-',
-                classification: classificationToString(localizedClassification),
+                classification: flowClassification(i, i?.typeOfDataSet, res?.data),
                 synonyms: getLangText(i['common:synonyms'], lang),
                 CASNumber: i.CASNumber ?? '-',
                 refFlowPropertyId: i.referenceToFlowPropertyDataSet?.['@refObjectId'] ?? '-',
@@ -1642,11 +1608,6 @@ export async function getAllVersions(
         await getILCDClassification('Process', lang, ['all']).then((res) => {
           data = result?.data?.map((i: any) => {
             try {
-              const classifications = jsonToList(i['common:class']);
-              const localizedClassification = genLocalizedClassification(
-                classifications,
-                res?.data,
-              );
               const thisLocation = locationData.find((l) => l['@value'] === i['@location']);
               let location = i['@location'];
               if (thisLocation?.['#text']) {
@@ -1659,7 +1620,8 @@ export async function getAllVersions(
                 lang: lang,
                 name: genProcessName(i.name ?? {}, lang),
                 generalComment: getLangText(i['common:generalComment'] ?? {}, lang),
-                classification: classificationToString(localizedClassification ?? {}),
+                classification: listClassification(rowClassifications(i), 'Process', res?.data, {})
+                  .text,
                 typeOfDataSet: i.typeOfDataSet ?? '-',
                 referenceYear: i['common:referenceYear'] ?? '-',
                 location: location ?? '-',
@@ -1685,17 +1647,17 @@ export async function getAllVersions(
         await getILCDClassification('LifeCycleModel', lang, ['all']).then((res) => {
           data = result.data.map((i: any) => {
             try {
-              const classifications = jsonToList(i['common:class']);
-              const localizedClassification = genLocalizedClassification(
-                classifications,
-                res?.data,
-              );
               return {
                 key: i.id,
                 id: i.id,
                 name: genProcessName(i.name ?? {}, lang),
                 generalComment: getLangText(i?.['common:generalComment'], lang),
-                classification: classificationToString(localizedClassification ?? {}),
+                classification: listClassification(
+                  rowClassifications(i),
+                  'LifeCycleModel',
+                  res?.data,
+                  {},
+                ).text,
                 version: i?.version,
                 modifiedAt: new Date(i?.modified_at),
                 teamId: i?.team_id,

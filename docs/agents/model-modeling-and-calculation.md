@@ -19,7 +19,7 @@ checkPaths:
   - src/pages/LifeCycleModels/**
   - src/features/datasets/lifecyclemodels/**
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
 lastReviewedNote: 'Added current SPA src/features/datasets/lifecyclemodels/** to frontmatter checkPaths; Lifecycle Model modeling, allocation, and product-demand semantics remain unchanged.'
 related:
   - ./util_calculate.md

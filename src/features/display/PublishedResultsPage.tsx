@@ -319,8 +319,14 @@ export function FinalResultDetails({
   const lciaImpacts = response && 'impacts' in response.data ? response.data.impacts : undefined;
   const lciData = response && 'items' in response.data ? response.data : undefined;
   const showTable = isLoading || status === 'ready';
-  const basis = overview?.data.result.quantitativeReference;
-  const canRead = overview && 'lciaAvailable' in overview.data ? overview.data : undefined;
+  const retryLoad = () => (status === 'changed' ? onRestart() : setRetry((v) => v + 1));
+
+  if (!overview) {
+    return <StatusMessage status={isLoading ? 'loading' : status} retry={retryLoad} />;
+  }
+
+  const basis = overview.data.result.quantitativeReference;
+  const lciaUnavailable = (overview.data as { lciaAvailable?: boolean }).lciaAvailable === false;
 
   const handleDownloadJson = async (selectedOverview: FinalResult) => {
     downloading.current?.abort();
@@ -377,7 +383,7 @@ export function FinalResultDetails({
           }}
         >
           <TabsList>
-            <TabsTrigger value='lcia' disabled={canRead?.lciaAvailable === false}>
+            <TabsTrigger value='lcia' disabled={lciaUnavailable}>
               {t({ id: 'pages.publishedResults.lcia', defaultMessage: 'LCIA results' })}
             </TabsTrigger>
             <TabsTrigger value='lci'>
@@ -391,7 +397,7 @@ export function FinalResultDetails({
             <RefreshCw className={cn('size-4', isLoading && 'motion-safe:animate-spin')} />
           </Button>
 
-          {ready && overview && (
+          {ready && (
             <>
               <Button
                 variant='ghost'
@@ -415,7 +421,7 @@ export function FinalResultDetails({
             </>
           )}
 
-          {overview && !['unavailable', 'changed', 'error'].includes(status) && (
+          {!['unavailable', 'changed', 'error'].includes(status) && (
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant='ghost' size='icon-sm' aria-label={infoLabel}>
@@ -482,7 +488,7 @@ export function FinalResultDetails({
         </div>
       </div>
 
-      {canRead?.lciaAvailable === false && (
+      {lciaUnavailable && (
         <Alert>
           <AlertTitle>
             {t({
@@ -548,12 +554,7 @@ export function FinalResultDetails({
         </div>
       )}
 
-      {!isLoading && (
-        <StatusMessage
-          status={status}
-          retry={status === 'changed' ? onRestart : () => setRetry((v) => v + 1)}
-        />
-      )}
+      {!isLoading && <StatusMessage status={status} retry={retryLoad} />}
 
       {showTable && kind === 'lcia' && (
         <div className='rounded-lg border'>

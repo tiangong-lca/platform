@@ -1015,4 +1015,60 @@ describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel
     expect(screen.queryByText('Model / Result Release')).not.toBeInTheDocument();
     releaseView.unmount();
   });
+
+  it('withholds LCIA tabs and headers until overview resolves for LCI-only results', async () => {
+    vi.useFakeTimers();
+    const overviewReq = deferred<unknown>();
+    const lciReq = deferred<unknown>();
+    mocks.sourceFinalResults.mockResolvedValueOnce({
+      status: 'ready',
+      page: {
+        publication: { publicationId: 'pub-1', format: 'final-v2' },
+        results: [{ uuid: 'r-lci-only', version: '01.00.000' }],
+      },
+    });
+    mocks.queryFinalResult.mockImplementation((_id, q) => {
+      if (q.kind === 'overview') return overviewReq.promise;
+      return lciReq.promise;
+    });
+    const view = render(
+      <AppIntlProvider>
+        <FinalSourceResults id='src-lci' version='01.00.000' />
+      </AppIntlProvider>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // While overview is pending, do not flash premature LCIA tab or 4-col header
+    expect(screen.queryByRole('tab', { name: /LCIA results/i })).toBeNull();
+    expect(screen.queryByText('Impact category')).toBeNull();
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(document.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+
+    // Resolve overview as LCI-only -> lands directly on LCI tab with LCIA disabled and 7-col header
+    await act(async () => {
+      overviewReq.resolve({
+        status: 'ready',
+        result: {
+          ...sampleOverview,
+          data: { lciaAvailable: false, result: { relationKind: 'direct' } },
+        },
+      });
+    });
+    expect(screen.getByRole('tab', { name: /LCIA results/i })).toBeDisabled();
+    expect(screen.getByRole('tab', { name: /LCI results/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.queryByText('Impact category')).toBeNull();
+    expect(screen.getByText('Flow')).toBeInTheDocument();
+
+    await act(async () => {
+      lciReq.resolve({ status: 'ready', result: sampleLciPage1 });
+    });
+    expect(screen.getByText('Carbon dioxide')).toBeInTheDocument();
+    view.unmount();
+  });
 });

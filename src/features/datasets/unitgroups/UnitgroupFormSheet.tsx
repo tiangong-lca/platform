@@ -1,3 +1,4 @@
+import { DatasetClassificationField } from '../shared/DatasetClassification';
 import { useDatasetTaxonomy } from '../shared/DatasetReferences';
 import { useDatasetEditing } from '../shared/DatasetReading';
 import { ValidationField, ValidationRow } from '@/features/datasets/shared/ValidationField';
@@ -6,7 +7,6 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { MultiLangField } from '@/components/shared/MultiLangField';
-import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -38,10 +38,6 @@ import {
   FormSectionCard,
 } from '@/features/datasets/shared/DatasetFormShell';
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
-import {
-  formClassToTaxonomySelection,
-  taxonomySelectionToFormClass,
-} from '@/features/datasets/shared/datasetOptions';
 import { useDatasetFormController } from '@/features/datasets/shared/useDatasetFormController';
 import {
   buildUnitgroupUnitsValidationDetails,
@@ -126,10 +122,6 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
   });
 
   const dataInfo = ctrl.formData.unitGroupInformation.dataSetInformation;
-  const classSelection = formClassToTaxonomySelection(
-    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
-    taxonomyOptions,
-  );
   const unitList: UnitItem[] = Array.isArray(ctrl.formData.units?.unit)
     ? ctrl.formData.units.unit
     : [];
@@ -269,19 +261,19 @@ export function UnitgroupFormSheet({ state, onClose, onSaved }: UnitgroupFormShe
                         defaultMessage='Classification'
                       />
                     </Label>
-                    <TaxonomyCascader
+                    <DatasetClassificationField
+                      dataType='UnitGroup'
                       options={taxonomyOptions}
-                      value={classSelection}
-                      onChange={(next) =>
+                      value={dataInfo.classificationInformation?.['common:classification']}
+                      onChange={(systems) =>
                         ctrl.updateField(
                           [
                             'unitGroupInformation',
                             'dataSetInformation',
                             'classificationInformation',
                             'common:classification',
-                            'common:class',
                           ],
-                          taxonomySelectionToFormClass(next),
+                          systems,
                         )
                       }
                     />

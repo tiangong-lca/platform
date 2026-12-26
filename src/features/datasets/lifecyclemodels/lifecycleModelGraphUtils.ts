@@ -29,7 +29,7 @@ import type { LocalizedOption } from '../shared/datasetOptions';
 export const LIFECYCLE_MODEL_ALL_VERSIONS_COLUMNS_SQL = `
   id,
   json->lifeCycleModelDataSet->lifeCycleModelInformation->dataSetInformation->name,
-  json->lifeCycleModelDataSet->lifeCycleModelInformation->dataSetInformation->classificationInformation->"common:classification"->"common:class",
+  json->lifeCycleModelDataSet->lifeCycleModelInformation->dataSetInformation->classificationInformation->"common:classification",
   json->lifeCycleModelDataSet->lifeCycleModelInformation->dataSetInformation->"common:generalComment",
   version,
   modified_at,

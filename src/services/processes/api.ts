@@ -1,3 +1,4 @@
+import { listClassification, rowClassifications } from '../classifications/list';
 import { validateDatasetRuleVerification } from '@/pages/Utils/review';
 import { readMatchedHybridRows } from '@/services/general/hybridVersions';
 import {
@@ -37,12 +38,7 @@ import {
   createTidasScalarValidationError,
   validateProcessTidasScalarStorage,
 } from '../general/tidasScalarStorage';
-import {
-  classificationToString,
-  genLocalizedClassification,
-  getLangText,
-  jsonToList,
-} from '../general/util';
+import { getLangText } from '../general/util';
 import { getCachedLocationData } from '../locations/cache';
 import { addOpenDataCatalogScope, queryMappedOpenDataCatalog } from '../openDataCatalog/api';
 import {
@@ -63,7 +59,7 @@ export type { ProcessExactSetFilters } from './exactSetFilters';
 const selectStr4Table = `
     id,
     json->processDataSet->processInformation->dataSetInformation->name,
-    json->processDataSet->processInformation->dataSetInformation->classificationInformation->"common:classification"->"common:class",
+    json->processDataSet->processInformation->dataSetInformation->classificationInformation->"common:classification",
     json->processDataSet->processInformation->dataSetInformation->"common:generalComment",
     json->processDataSet->processInformation->time->>"common:referenceYear",
     json->processDataSet->modellingAndValidation->LCIMethodAndAllocation->typeOfDataSet,
@@ -161,16 +157,14 @@ function normalizeProcessSortDirection(orderBy: SortOrder): 'asc' | 'desc' {
 
 // Preserve source keys when rows from different UI languages are grouped together.
 function processClassification(source: unknown, classificationData: unknown[]) {
-  const path = jsonToList(source);
+  const { path, text } = listClassification(source, 'Process', classificationData);
   return {
     classificationCode:
       path
         .map((entry) => entry?.['@classId'])
         .filter(Boolean)
         .join('/') || undefined,
-    classification: classificationToString(
-      genLocalizedClassification(path, classificationData ?? []),
-    ),
+    classification: text,
   };
 }
 
@@ -199,9 +193,7 @@ function mapProcessSearchResultRows(
           lang,
         ),
         ...processClassification(
-          dataInfo?.dataSetInformation?.classificationInformation?.['common:classification']?.[
-            'common:class'
-          ],
+          rowClassifications(i, dataInfo?.dataSetInformation?.classificationInformation),
           classificationData,
         ),
         referenceYear: dataInfo?.time?.['common:referenceYear'] ?? '-',
@@ -243,10 +235,10 @@ function toProcessTableSelectRow(row: ProcessListRpcRow): any {
   return {
     id: row.id,
     name: dataInfo?.dataSetInformation?.name ?? (row as any).name,
-    'common:class':
-      dataInfo?.dataSetInformation?.classificationInformation?.['common:classification']?.[
-        'common:class'
-      ] ?? (row as any)['common:class'],
+    'common:classification': rowClassifications(
+      row,
+      dataInfo?.dataSetInformation?.classificationInformation,
+    ),
     'common:generalComment':
       dataInfo?.dataSetInformation?.['common:generalComment'] ??
       (row as any)['common:generalComment'],
@@ -277,7 +269,7 @@ async function mapProcessTableRows(rawRows: any[], lang: string): Promise<Proces
 
   return rawRows.map((item: any) => {
     try {
-      const classification = processClassification(item['common:class'], classificationData);
+      const classification = processClassification(rowClassifications(item), classificationData);
       let location = item['@location'];
       if (locationMap.has(location)) {
         location = locationMap.get(location);
@@ -944,9 +936,7 @@ async function mapProcessListRows(
         thisLocation?.['#text'] ??
         dataInfo?.geography?.locationOfOperationSupplyOrProduction?.['@location'];
       const classification = processClassification(
-        dataInfo?.dataSetInformation?.classificationInformation?.['common:classification']?.[
-          'common:class'
-        ],
+        rowClassifications(i, dataInfo?.dataSetInformation?.classificationInformation),
         classificationData,
       );
 

@@ -309,3 +309,56 @@ it.each(['edit', 'view'])(
     expect(screen.getByRole('tabpanel')).not.toHaveClass('surface-reveal');
   },
 );
+
+it('reserves a delayed pending end tab without wrongly highlighting the first tab', () => {
+  vi.useFakeTimers();
+  try {
+    const view = (
+      loading: boolean,
+      resolvedTabs: typeof tabs,
+      activeTab = 'calculationResults',
+      pendingEndTab = loading,
+    ) => (
+      <IntlProvider locale='en'>
+        <DatasetViewShell
+          open
+          presentation='page'
+          title='Record'
+          tabs={resolvedTabs}
+          activeTab={activeTab}
+          loading={loading}
+          pendingEndTab={pendingEndTab}
+          onTabChange={vi.fn()}
+          onOpenChange={vi.fn()}
+        />
+      </IntlProvider>
+    );
+    const { container, rerender } = render(view(true, tabs));
+    expect(screen.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'false');
+    expect(container.querySelector('[data-slot="pending-tab"]')).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(299));
+    expect(container.querySelector('[data-slot="pending-tab"] [data-slot="skeleton"]')).toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(
+      container.querySelector('[data-slot="pending-tab"] [data-slot="skeleton"]'),
+    ).toBeVisible();
+
+    const fullTabs = [
+      ...tabs,
+      { id: 'calculationResults', label: 'Calculation results', content: <div>Final results</div> },
+    ];
+    rerender(view(false, fullTabs, 'calculationResults', false));
+    expect(container.querySelector('[data-slot="pending-tab"]')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Calculation results' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByText('Final results')).toBeVisible();
+
+    // Unknown activeTab when not loading falls back to the first tab
+    rerender(view(false, fullTabs, 'unknownTab', false));
+    expect(screen.getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
+  } finally {
+    vi.useRealTimers();
+  }
+});

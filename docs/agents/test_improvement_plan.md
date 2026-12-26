@@ -45,7 +45,7 @@ checkPaths:
   - pnpm-workspace.yaml
   - Dockerfile.app
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: f81d5a0afb493ad6b9f175ea695823751c3acb23
+lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
 lastReviewedNote: 'Removed retired Umi/AntD/ProComponents/Jest/patches references and aligned testing strategy to Vite 8 + Vitest 4 + pnpm-workspace.yaml.'
 ---
 

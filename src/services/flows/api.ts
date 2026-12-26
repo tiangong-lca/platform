@@ -1,12 +1,8 @@
+import { flowClassification, rowClassifications } from '../classifications/list';
 import { validateDatasetRuleVerification } from '@/pages/Utils/review';
 import { readMatchedHybridRows } from '@/services/general/hybridVersions';
 import { type SupportedContentLanguage } from '@/services/general/contentLanguageRegistry';
-import {
-  classificationToString,
-  genLocalizedClassification,
-  getLangText,
-  jsonToList,
-} from '../general/util';
+import { getLangText, jsonToList } from '../general/util';
 
 import { supabase } from '@/services/supabase';
 import { hasDatasetCatalogFilters, queryMappedDatasetCatalog } from '../datasetCatalog/api';
@@ -149,24 +145,6 @@ function normalizeFlowSortBy(sortBy: string): string {
 
 function normalizeFlowSortDirection(orderBy: SortOrder): 'asc' | 'desc' {
   return orderBy === 'ascend' ? 'asc' : 'desc';
-}
-
-function getLocalizedFlowClassification(
-  classificationInformation: any,
-  typeOfDataSet: string | undefined,
-  categorizationData: Awaited<ReturnType<typeof getCachedFlowCategorizationAll>> | null | undefined,
-): string {
-  const elementaryFlow = typeOfDataSet === 'Elementary flow';
-  const classificationSource = elementaryFlow
-    ? classificationInformation?.['common:elementaryFlowCategorization']?.['common:category']
-    : classificationInformation?.['common:classification']?.['common:class'];
-  const classificationTree = elementaryFlow
-    ? (categorizationData?.categoryElementaryFlow ?? [])
-    : (categorizationData?.category ?? []);
-
-  return classificationToString(
-    genLocalizedClassification(jsonToList(classificationSource), classificationTree),
-  );
 }
 
 function getOptionalTeamId(tid: string | []): string | null {
@@ -441,9 +419,11 @@ export async function getFlowTableAll(
     data: rpcResult.data?.map((i: FlowListRpcRow) => ({
       id: i.id,
       name: i.json?.flowDataSet?.flowInformation?.dataSetInformation?.name ?? (i as any).name,
-      classificationInformation:
-        i.json?.flowDataSet?.flowInformation?.dataSetInformation?.classificationInformation ??
-        (i as any).classificationInformation,
+      classificationInformation: i.json?.flowDataSet?.flowInformation?.dataSetInformation
+        ?.classificationInformation ??
+        (i as any).classificationInformation ?? {
+          'common:classification': rowClassifications(i),
+        },
       'common:synonyms':
         i.json?.flowDataSet?.flowInformation?.dataSetInformation?.['common:synonyms'] ??
         (i as any)['common:synonyms'],
@@ -490,11 +470,7 @@ export async function getFlowTableAll(
           id: i.id,
           name: genFlowName(i?.name ?? {}, lang),
           flowType: i?.typeOfDataSet ?? '-',
-          classification: getLocalizedFlowClassification(
-            i?.classificationInformation,
-            i?.typeOfDataSet,
-            categorizationData,
-          ),
+          classification: flowClassification(i, i?.typeOfDataSet, categorizationData),
           synonyms: getLangText(i?.['common:synonyms'], lang),
           CASNumber: i?.CASNumber ?? '-',
           refFlowPropertyId: i?.referenceToFlowPropertyDataSet?.['@refObjectId'] ?? '-',
@@ -634,10 +610,11 @@ export async function getFlowTablePgroongaSearch(
           id: i.id,
           name: genFlowName(dataInfo?.name ?? {}, lang),
           synonyms: getLangText(dataInfo?.['common:synonyms'] ?? {}, lang),
-          classification: getLocalizedFlowClassification(
-            dataInfo?.classificationInformation,
+          classification: flowClassification(
+            i,
             typeOfDataSet,
             categorizationData,
+            dataInfo?.classificationInformation,
           ),
           flowType: typeOfDataSet ?? '-',
           CASNumber: dataInfo?.CASNumber ?? '-',
@@ -683,10 +660,11 @@ async function mapFlowMentionRows(rows: FlowListRpcRow[], lang: string): Promise
     try {
       const typeOfDataSet = i.json?.flowDataSet?.modellingAndValidation?.LCIMethod?.typeOfDataSet;
       const dataInfo = i.json?.flowDataSet?.flowInformation?.dataSetInformation;
-      const classification = getLocalizedFlowClassification(
-        dataInfo?.classificationInformation,
+      const classification = flowClassification(
+        i,
         typeOfDataSet,
         categorizationData,
+        dataInfo?.classificationInformation,
       );
 
       return {
@@ -863,10 +841,11 @@ export async function flow_hybrid_search(
           id: i.id,
           name: genFlowName(dataInfo?.name ?? {}, lang) ?? '-',
           synonyms: getLangText(dataInfo?.['common:synonyms'] ?? {}, lang),
-          classification: getLocalizedFlowClassification(
-            dataInfo?.classificationInformation,
+          classification: flowClassification(
+            i,
             typeOfDataSet,
             categorizationData,
+            dataInfo?.classificationInformation,
           ),
           flowType: typeOfDataSet ?? '-',
           CASNumber: dataInfo?.CASNumber ?? '-',
@@ -1079,11 +1058,7 @@ export async function getFlowStateCodeByIdsAndVersions(
         id: i.id,
         version: i.version,
         stateCode: i.state_code,
-        classification: getLocalizedFlowClassification(
-          i?.classificationInformation,
-          i?.typeOfDataSet,
-          categorizationData,
-        ),
+        classification: flowClassification(i, i?.typeOfDataSet, categorizationData),
         locationOfSupply: resolveLocationOfSupply(i?.locationOfSupply, locationData),
       };
     } catch (e) {

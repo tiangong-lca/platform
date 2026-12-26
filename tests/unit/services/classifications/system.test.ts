@@ -1,5 +1,6 @@
 import {
   getClassificationSource,
+  updateBuiltInClassification,
   usesBuiltInClassification,
 } from '@/services/classifications/system';
 import {
@@ -137,3 +138,89 @@ it.each(['common:class', 'common:category'])(
     expect(clearClassificationSelection([], key)).toEqual([]);
   },
 );
+
+describe('stored classification identities', () => {
+  it.each([
+    ['Process', ['ISIC', 'ISIC Rev.5', 'ISIC Rev. 5', ' isic ']],
+    ['LifeCycleModel', ['ISIC', 'ISIC Rev.5', 'ISIC Rev. 5']],
+    ['Flow', ['CPC', 'CPC Ver.3.0', 'CPC Ver. 3.0', ' cpc ']],
+    ['Contact', ['ILCD']],
+    ['Source', ['ILCD']],
+    ['UnitGroup', ['ILCD']],
+    ['FlowProperty', ['ILCD']],
+  ] as const)('opens only the approved aliases for %s', (type, aliases) => {
+    for (const name of [undefined, ...aliases]) {
+      expect(usesBuiltInClassification({ '@name': name }, type)).toBe(true);
+      expect(usesBuiltInClassification({ '@name': name, '@classes': '../other.xml' }, type)).toBe(
+        false,
+      );
+    }
+  });
+
+  it.each([
+    ['Process', 'ISIC Rev.4'],
+    ['LifeCycleModel', 'ISIC Rev. 4'],
+    ['Process', 'ILCD'],
+    ['Process', 'Custom'],
+    ['Flow', 'CPC Ver. 2.1'],
+    ['Flow', 'ISIC'],
+    ['Contact', 'GaBiCategories'],
+    ['Source', 'Sources'],
+  ])('keeps %s / %s out of the selector', (type, name) => {
+    expect(usesBuiltInClassification({ '@name': name }, type)).toBe(false);
+  });
+});
+
+describe('immutable classification edits', () => {
+  const selection = { id: ['E'], value: ['Water'] };
+  const external = {
+    '@name': 'ILCD',
+    '@classes': '../external.xml',
+    'common:other': { note: 'Retain me' },
+    'common:class': [{ '@level': '4', '#text': 'Secondary' }],
+  };
+  const builtIn = {
+    '@name': 'ISIC Rev.5',
+    '@classes': getClassificationSource('Process').uri,
+    'common:class': { id: ['C'], value: ['Manufacturing'] },
+    'common:other': { note: 'Original' },
+  };
+
+  it('updates or clears the editable entry without dropping adjacent systems or changing the input', () => {
+    const original = Object.freeze([external, Object.freeze(builtIn), builtIn]);
+    const updated = updateBuiltInClassification(original, selection, 'Process') as unknown[];
+    expect(updated).toEqual([external, { ...builtIn, 'common:class': selection }, builtIn]);
+    expect(updated[0]).toBe(external);
+    expect(updated[2]).toBe(builtIn);
+    const cleared = updateBuiltInClassification(original, undefined, 'Process');
+    expect(updateBuiltInClassification(cleared, selection, 'Process')).toEqual(updated);
+    expect(classificationSystemsToJson(cleared, 'Process')).toEqual(
+      classificationSystemsToJson([external, builtIn], 'Process'),
+    );
+    const single = updateBuiltInClassification(builtIn, undefined, 'Process');
+    expect(classificationSystemsToJson(single, 'Process')).toBeUndefined();
+    expect(updateBuiltInClassification(single, selection, 'Process')).toEqual({
+      ...builtIn,
+      'common:class': selection,
+    });
+    expect(updateBuiltInClassification(undefined, selection, 'Process')).toEqual({
+      'common:class': selection,
+    });
+    expect(updateBuiltInClassification({}, selection, 'Process')).toEqual({
+      'common:class': selection,
+    });
+  });
+
+  it('promotes a singleton or appends a new portal-compatible system only on selection', () => {
+    for (const value of [external, [external]]) {
+      expect(updateBuiltInClassification(value, undefined, 'Process')).toBe(value);
+      expect(updateBuiltInClassification(value, selection, 'Process')).toEqual([
+        external,
+        { '@name': 'ISIC', 'common:class': selection },
+      ]);
+    }
+    expect(updateBuiltInClassification([], selection, 'Flow')).toEqual([
+      { '@name': 'CPC', 'common:class': selection },
+    ]);
+  });
+});

@@ -33,7 +33,13 @@ export function classificationClassesToJson(system: any) {
 export function classificationSystemsToJson(systems: any, dataType: string) {
   const repeated = Array.isArray(systems);
   const singletonRequiresArray = singletonClassArrayTypes.has(dataType);
-  return mapTidasRepeated(systems, (system) => {
+  // An empty form path keeps the selector's position only until save.
+  const keep = (system: any) => {
+    const classes = system?.['common:class'];
+    return !isClassificationPath(classes) || classes.value.length > 0;
+  };
+  if (!repeated && !keep(systems)) return undefined;
+  return mapTidasRepeated(repeated ? systems.filter(keep) : systems, (system) => {
     const classes = classificationClassesToJson(system);
     const requiresClassArray =
       repeated || (singletonRequiresArray && isClassificationPath(system?.['common:class']));

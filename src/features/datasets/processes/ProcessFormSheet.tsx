@@ -1,3 +1,4 @@
+import { DatasetClassificationField } from '../shared/DatasetClassification';
 import { DatasetOptionItems } from '../shared/DatasetOptionItems';
 import { useDatasetEditing } from '../shared/DatasetReading';
 import { ValidationField } from '@/features/datasets/shared/ValidationField';
@@ -10,7 +11,6 @@ import {
   ReferencePickerField,
   type TidasReferenceValue,
 } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -63,11 +63,7 @@ import {
   type DatasetTabSpec,
 } from '../shared/DatasetFormShell';
 import type { DatasetFormOpenState } from '../shared/DatasetListWorkbench';
-import {
-  formClassToTaxonomySelection,
-  taxonomySelectionToFormClass,
-  type LocalizedOption,
-} from '../shared/datasetOptions';
+import { type LocalizedOption } from '../shared/datasetOptions';
 import { useDatasetFormController, type DefaultRefSeed } from '../shared/useDatasetFormController';
 import { SourcePickerDialog } from '../sources/SourcePickerDialog';
 import { ProcessReferenceValue, useProcessReferences } from './processPresentation';
@@ -510,24 +506,19 @@ export function ProcessFormSheet({
                     lang={lang}
                     pending={classificationPending}
                   >
-                    <TaxonomyCascader
+                    <DatasetClassificationField
+                      dataType='Process'
                       options={taxonomyOptions}
-                      value={formClassToTaxonomySelection(
-                        dataInfo.classificationInformation?.['common:classification']?.[
-                          'common:class'
-                        ],
-                        taxonomyOptions,
-                      )}
-                      onChange={(sel) =>
+                      value={dataInfo.classificationInformation?.['common:classification']}
+                      onChange={(systems) =>
                         ctrl.updateField(
                           [
                             'processInformation',
                             'dataSetInformation',
                             'classificationInformation',
                             'common:classification',
-                            'common:class',
                           ],
-                          taxonomySelectionToFormClass(sel),
+                          systems,
                         )
                       }
                     />

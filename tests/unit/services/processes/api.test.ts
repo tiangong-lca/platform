@@ -5278,7 +5278,7 @@ describe('Model Result complete exact-process collection', () => {
     });
     for (const builder of builders) {
       expect(builder.select).toHaveBeenCalledWith(
-        expect.stringContaining('classificationInformation'),
+        expect.stringContaining('classificationInformation->"common:classification",'),
         { count: 'exact' },
       );
       expect(builder.order).toHaveBeenCalledWith('id', { ascending: true });
