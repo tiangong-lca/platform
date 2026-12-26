@@ -28,7 +28,7 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedCommit: f81d5a0afb493ad6b9f175ea695823751c3acb23
 lastReviewedNote: 'Fixed Vite version pin (8.3.7), aligned feature/component paths with src/features/** and src/components/shared/**, replaced retired ProForm/Form.List/ProTable/AntD/Jest references with React Hook Form/DataTable/Vitest, and aligned unavailable empty-state wording with EmptyState.'
 related:
   - ../AGENTS.md
