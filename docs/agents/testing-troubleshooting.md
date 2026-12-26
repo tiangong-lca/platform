@@ -41,8 +41,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-26
-lastReviewedCommit: cd86827eace658f4b1ec74d571a20e21dfefe843
+lastReviewedAt: 2026-12-27
+lastReviewedCommit: 43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540
 lastReviewedNote: 'Aligned troubleshooting runbook with Vitest 4 (--maxWorkers=1), Vite 8, and Radix/shadcn UI; removed retired AntD/ProLayout/Jest/patches/** rows, dead pnpm tsc:electron and i18n:de:audit commands, and deleted mock/setup file paths while retaining active E2E, release, i18n, and resource-diagnostic recovery paths.'
 ---
 
