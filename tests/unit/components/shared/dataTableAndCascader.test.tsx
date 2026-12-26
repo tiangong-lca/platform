@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { deferred } from './deferred';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ColumnDef } from '@tanstack/react-table';
 import { describe, expect, it, vi } from 'vitest';
@@ -954,4 +955,149 @@ describe('DataTable, AllVersionsSheet, and TaxonomyCascader', () => {
     expect(screen.getByText('Leading').closest('[data-slot="data-table-toolbar"]')).not.toBeNull();
     leadingView.unmount();
   });
+});
+
+it('reserves rows, follows visible leaf geometry, then reveals only after a slow load', () => {
+  vi.useFakeTimers();
+  const defs: ColumnDef<SampleRow>[] = [
+    {
+      id: 'group',
+      header: 'Group',
+      columns: [{ id: 'index', meta: { cellClassName: 'text-center' } }, ...columns],
+    },
+    ...['version', 'modifiedAt', 'referenceYear', 'option', 'actions'].map((id) => ({
+      id,
+      header: id,
+    })),
+  ];
+  const data = Array.from({ length: 16 }, (_, i) => ({ id: String(i), name: 'Row ' + i }));
+  const table = (loading: boolean, count: number, pageSize = 50, delay?: number) => (
+    <AppIntlProvider initialLocale='en-US'>
+      <DataTable
+        columns={defs}
+        data={data.slice(0, count)}
+        page={1}
+        pageSize={pageSize}
+        total={48}
+        loading={loading}
+        skeletonDelayMs={delay}
+        onRefresh={vi.fn()}
+        onPageChange={vi.fn()}
+        selectable='single'
+      />
+    </AppIntlProvider>
+  );
+  const { container, rerender } = render(table(true, 0));
+  const frame = container.querySelector('[data-slot="table-frame"]')!;
+  const body = container.querySelector('tbody')!;
+  expect(frame).toHaveAttribute('aria-busy', 'true');
+  expect(screen.getByLabelText('Refresh').querySelector('svg')).toHaveClass(
+    'motion-safe:animate-spin',
+  );
+  expect(body.rows).toHaveLength(10);
+  expect(body.rows[0]).toHaveClass('invisible');
+  expect(body.rows[0].cells).toHaveLength(8);
+  expect(body.rows[0]).toHaveAttribute('aria-hidden', 'true');
+  expect(screen.queryByText('No records found')).toBeNull();
+  act(() => vi.advanceTimersByTime(299));
+  expect(body.querySelector('[data-slot="skeleton"]')).toBeNull();
+  act(() => vi.advanceTimersByTime(1));
+  const cells = body.rows[0].cells;
+  expect(cells[1]).toHaveClass('text-center');
+  for (const [i, width] of ['w-4', 'w-7', 'w-4/5', 'w-16', 'w-20', 'w-12'].entries()) {
+    expect(cells[i].querySelector('[data-slot="skeleton"]')).toHaveClass(width);
+  }
+  expect(body.rows[1].cells[2].querySelector('[data-slot="skeleton"]')).toHaveClass('w-3/5');
+  expect(cells[6].querySelectorAll('[data-slot="skeleton"]')).toHaveLength(2);
+  expect(cells[7].querySelectorAll('[data-slot="skeleton"]')).toHaveLength(2);
+  rerender(table(false, 16));
+  expect(frame).not.toHaveAttribute('aria-busy');
+  expect(body.rows[0]).toHaveClass('surface-reveal');
+  expect(body.rows[1].style.getPropertyValue('--reveal-delay')).toBe('20ms');
+  expect(body.rows[15].style.getPropertyValue('--reveal-delay')).toBe('140ms');
+  rerender(table(true, 16));
+  expect(screen.getByText('Row 0').closest('tr')).toHaveClass('opacity-60', 'pointer-events-none');
+  act(() => vi.advanceTimersByTime(300));
+  expect(body.rows).toHaveLength(12);
+  rerender(table(false, 3));
+  rerender(table(true, 3));
+  rerender(table(false, 3));
+  expect(body.querySelector('.surface-reveal')).toBeNull();
+  rerender(table(true, 0, 10, 0));
+  expect(body.rows).toHaveLength(3);
+  rerender(table(true, 0, 2, 0));
+  expect(body.rows).toHaveLength(2);
+  rerender(table(true, 0, 0, 0));
+  expect(body.rows).toHaveLength(1);
+});
+
+it('matches optional version columns, retains the previous page and resets on target change', async () => {
+  vi.useFakeTimers();
+  const pending = deferred<unknown>();
+  const loadVersions = vi
+    .fn()
+    .mockReturnValueOnce(pending.promise)
+    .mockImplementation(() => new Promise(() => {}));
+  const sheet = (datasetId: string, full: boolean) => (
+    <AppIntlProvider initialLocale='en-US'>
+      <AllVersionsSheet
+        open
+        datasetId={datasetId}
+        loadVersions={loadVersions}
+        onOpenChange={vi.fn()}
+        showLocation={full}
+        showReferenceYear={full}
+        showDataType={full}
+        renderActions={full ? () => null : undefined}
+      />
+    </AppIntlProvider>
+  );
+  const { rerender } = render(sheet('one', true));
+  const body = document.querySelector('tbody')!;
+  expect(body.rows[0]).toHaveClass('invisible');
+  act(() => vi.advanceTimersByTime(299));
+  expect(body.querySelector('[data-slot="skeleton"]')).toBeNull();
+  act(() => vi.advanceTimersByTime(1));
+  expect(body.rows[0].cells).toHaveLength(8);
+  expect(body.rows[0].querySelectorAll('[data-slot="skeleton"]')).toHaveLength(9);
+  await act(async () =>
+    pending.resolve({ data: [{ id: 'one', version: '01.00.000', name: 'Old page' }], total: 60 }),
+  );
+  expect(body.rows[0]).toHaveClass('surface-reveal');
+  fireEvent.click(screen.getByLabelText('Next page'));
+  expect(screen.getByText('Old page').closest('tr')).toHaveClass('opacity-60');
+  expect(screen.getByText('60 · 2 / 2')).toBeVisible();
+  act(() => vi.advanceTimersByTime(300));
+  expect(body.rows).toHaveLength(1);
+  rerender(sheet('two', false));
+  expect(screen.queryByText('Old page')).toBeNull();
+  expect(body.rows[0].cells).toHaveLength(4);
+  expect(screen.getAllByRole('columnheader')).toHaveLength(4);
+});
+
+it('clears the versions sheet when the selected revision changes on the same dataset', async () => {
+  const loadVersions = vi
+    .fn()
+    .mockResolvedValueOnce({
+      data: [{ id: 'same', version: '01.00.000', name: 'Previous revision' }],
+      total: 5,
+    })
+    .mockReturnValueOnce(new Promise(() => {}));
+  const sheet = (version: string) => (
+    <AppIntlProvider initialLocale='en-US'>
+      <AllVersionsSheet
+        open
+        datasetId='same'
+        version={version}
+        loadVersions={loadVersions}
+        onOpenChange={vi.fn()}
+      />
+    </AppIntlProvider>
+  );
+  const { rerender } = render(sheet('01.00.000'));
+  await screen.findByText('Previous revision');
+  rerender(sheet('02.00.000'));
+  expect(screen.queryByText('Previous revision')).toBeNull();
+  expect(screen.getByText('0 · 1 / 1')).toBeVisible();
+  expect(loadVersions).toHaveBeenLastCalledWith('same', 1, 50);
 });

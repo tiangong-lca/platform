@@ -419,13 +419,17 @@ describe('Phase 6A Teams, AllTeamsPanel, TeamDialogs & ManageSystemPage', () => 
     const view = render(sheet(false));
     view.rerender(sheet(true));
     expectTeamSheet('Select Team', ['Cancel', 'Add selected teams']);
-    expect(document.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-slot="table-frame"]')).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
     expect(screen.getByRole('button', { name: 'Add selected teams' })).toBeDisabled();
     await screen.findByText('Beta Team');
     let finish!: (result: unknown) => void;
     let loadingAtRefresh = false;
     mocks.getUnrankedTeams.mockImplementationOnce(() => {
-      loadingAtRefresh = Boolean(document.querySelector('[data-slot="skeleton"]'));
+      loadingAtRefresh =
+        document.querySelector('[data-slot="table-frame"]')?.getAttribute('aria-busy') === 'true';
       return new Promise((resolve) => {
         finish = resolve;
       });

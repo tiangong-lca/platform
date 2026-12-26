@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { deferred } from '../../components/shared/deferred';
 
 const mocks = vi.hoisted(() => ({
   queryFinalResult: vi.fn(),
@@ -828,5 +829,161 @@ describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel
 
     createUrlSpy.mockRestore();
     revokeUrlSpy.mockRestore();
+  });
+
+  it('delays skeletons, preserves tabs and rows across refreshes, reveals settled rows, and resets on target switch', async () => {
+    vi.useFakeTimers();
+
+    // 1. FinalSourceResults slow initial load -> delayed StatusMessage skeleton -> LCIA skeleton -> reveal
+    const sourceReq1 = deferred<unknown>();
+    const lciaReq1 = deferred<unknown>();
+    mocks.sourceFinalResults.mockReturnValueOnce(sourceReq1.promise);
+    mocks.queryFinalResult.mockImplementation((_id, q) => {
+      if (q.kind === 'overview')
+        return Promise.resolve({ status: 'ready', result: sampleOverview });
+      if (q.kind === 'lcia') return lciaReq1.promise;
+      return Promise.resolve({ status: 'ready', result: sampleLciPage1 });
+    });
+
+    const sourceView = render(
+      <AppIntlProvider>
+        <FinalSourceResults id='src-1' version='01.00.000' />
+      </AppIntlProvider>,
+    );
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(0);
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(document.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+
+    await act(async () => {
+      sourceReq1.resolve({
+        status: 'ready',
+        page: {
+          publication: { publicationId: 'pub-1', format: 'final-v2' },
+          results: [{ uuid: 'r-1', version: '01.00.000' }],
+        },
+      });
+    });
+    expect(screen.getByRole('tab', { name: /LCIA results/i })).toBeInTheDocument();
+    expect(screen.getByText('Impact category')).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(0);
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(document.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+
+    await act(async () => {
+      lciaReq1.resolve({ status: 'ready', result: sampleLcia });
+    });
+    const lciaRow = screen.getByText('Climate change').closest('tr');
+    expect(lciaRow).toHaveClass('surface-reveal');
+    await act(async () => {
+      vi.advanceTimersByTime(160);
+    });
+    expect(lciaRow).not.toHaveClass('surface-reveal');
+
+    // 2. Refresh keeps static tabs + table header + previous row dimmed for <300ms
+    const sourceRefresh = deferred<unknown>();
+    const lciaRefresh = deferred<unknown>();
+    mocks.sourceFinalResults.mockReturnValueOnce(sourceRefresh.promise);
+    mocks.queryFinalResult.mockImplementation((_id, q) => {
+      if (q.kind === 'overview')
+        return Promise.resolve({ status: 'ready', result: sampleOverview });
+      if (q.kind === 'lcia') return lciaRefresh.promise;
+      return Promise.resolve({ status: 'ready', result: sampleLciPage1 });
+    });
+    fireEvent.click(screen.getByLabelText('Refresh results'));
+    expect(screen.getByRole('tab', { name: /LCIA results/i })).toBeInTheDocument();
+    expect(screen.getByText('Impact category')).toBeInTheDocument();
+    expect(screen.getByText('Climate change').closest('tr')).toHaveClass('opacity-60');
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(0);
+
+    await act(async () => {
+      sourceRefresh.resolve({
+        status: 'ready',
+        page: {
+          publication: { publicationId: 'pub-1', format: 'final-v2' },
+          results: [{ uuid: 'r-1', version: '01.00.000' }],
+        },
+      });
+    });
+    await act(async () => {
+      lciaRefresh.resolve({ status: 'ready', result: sampleLcia });
+    });
+    expect(screen.getByText('Climate change')).toBeInTheDocument();
+
+    // 3. Switch to LCI tab (slow >=300ms -> 7-col skeleton -> reveal)
+    const lciReq = deferred<unknown>();
+    mocks.queryFinalResult.mockImplementation((_id, q) => {
+      if (q.kind === 'lci') return lciReq.promise;
+      return Promise.resolve({ status: 'ready', result: sampleOverview });
+    });
+    fireEvent.mouseDown(screen.getByRole('tab', { name: /LCI results/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /LCI results/i }));
+    expect(screen.getByText('Flow')).toBeInTheDocument();
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(document.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+    await act(async () => {
+      lciReq.resolve({ status: 'ready', result: sampleLciPage1 });
+    });
+    expect(screen.getByText('Carbon dioxide').closest('tr')).toHaveClass('surface-reveal');
+
+    // 4. Switching FinalSourceResults id resets prior source immediately
+    const sourceReq2 = deferred<unknown>();
+    mocks.sourceFinalResults.mockReturnValueOnce(sourceReq2.promise);
+    sourceView.rerender(
+      <AppIntlProvider>
+        <FinalSourceResults id='src-2' version='01.00.000' />
+      </AppIntlProvider>,
+    );
+    expect(screen.queryByText('Carbon dioxide')).not.toBeInTheDocument();
+    sourceView.unmount();
+
+    // 5. LcaReleaseReadPanel delayed skeleton, reveal, refresh retain, and target switch reset
+    const releaseReq1 = deferred<unknown>();
+    mocks.getLcaRelease.mockReturnValueOnce(releaseReq1.promise);
+    const releaseView = render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel releaseRunId='run-1' />
+      </AppIntlProvider>,
+    );
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(0);
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(document.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+
+    await act(async () => {
+      releaseReq1.resolve({ data: sampleReleaseProjection, error: null });
+    });
+    expect(screen.getByText('Model / Result Release').closest('[data-slot="card"]')).toHaveClass(
+      'surface-reveal',
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(160);
+    });
+
+    const releaseRefresh = deferred<unknown>();
+    mocks.getLcaRelease.mockReturnValueOnce(releaseRefresh.promise);
+    fireEvent.click(screen.getByRole('button', { name: /Refresh/i }));
+    expect(screen.getByText('Model / Result Release').closest('[data-slot="card"]')).toHaveClass(
+      'opacity-60',
+    );
+    await act(async () => {
+      releaseRefresh.resolve({ data: sampleReleaseProjection, error: null });
+    });
+
+    const releaseReq2 = deferred<unknown>();
+    mocks.getLcaRelease.mockReturnValueOnce(releaseReq2.promise);
+    releaseView.rerender(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel releaseRunId='run-2' />
+      </AppIntlProvider>,
+    );
+    expect(screen.queryByText('Model / Result Release')).not.toBeInTheDocument();
+    releaseView.unmount();
   });
 });

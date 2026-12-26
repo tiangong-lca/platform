@@ -1,6 +1,7 @@
+import { deferred } from '../../components/shared/deferred';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { Link, MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -131,6 +132,7 @@ import {
   DatasetListWorkbench,
   type DatasetFormOpenState,
 } from '@/features/datasets/shared/DatasetListWorkbench';
+import { CatalogReturnContext } from '@/features/datasets/shared/CatalogReturn';
 import { DatasetPickerDialog } from '@/features/datasets/shared/DatasetPickerDialog';
 import {
   formatCellText,
@@ -666,7 +668,8 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
         />,
       );
     const { rerender } = render(form(true, false));
-    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.getByRole('tab')).toHaveTextContent('Info');
+    expect(screen.queryByText('Form fields')).toBeNull();
     rerender(form(false, true));
     await screen.findByRole('button', { name: 'Restore changes' });
     await user.keyboard('{Escape}');
@@ -1068,9 +1071,16 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
       ),
     );
     expect(screen.queryByText('PageAction')).toBeNull();
-    const placeholder = document.querySelector(
-      '[data-slot="dataset-actions"] [data-slot="skeleton"]',
-    );
+    expect(
+      document.querySelector('[data-slot="dataset-actions"] [data-slot="skeleton"]'),
+    ).toBeNull();
+    const placeholder = await waitFor(() => {
+      const element = document.querySelector(
+        '[data-slot="dataset-actions"] [data-slot="skeleton"]',
+      );
+      expect(element).toBeInTheDocument();
+      return element;
+    });
     expect(placeholder).toHaveClass('h-8', 'w-44');
     expect(placeholder).toHaveAttribute('aria-hidden', 'true');
     rerenderPage(
@@ -1109,7 +1119,10 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     );
     const loadingDialog = screen.getByRole('dialog', { name: 'View' });
     const loadingActions = loadingDialog.querySelector('[data-slot="dataset-actions"]');
-    expect(loadingActions?.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+    expect(loadingActions?.querySelector('[data-slot="skeleton"]')).toBeNull();
+    await waitFor(() =>
+      expect(loadingActions?.querySelector('[data-slot="skeleton"]')).toBeInTheDocument(),
+    );
     expect(within(loadingDialog).queryByRole('button', { name: 'Edit' })).toBeNull();
     expect(within(loadingDialog).queryByRole('button', { name: 'Export' })).toBeNull();
     expect(within(loadingDialog).queryByRole('button', { name: 'Open full page' })).toBeNull();
@@ -1164,6 +1177,117 @@ describe('Phase 3 Shared Dataset Utilities & Workbench', () => {
     await user.click(screen.getByRole('button', { name: 'Refresh' }));
     await user.keyboard('{Escape}');
     expect(onClosePicker).toHaveBeenCalled();
+  });
+
+  it('drops picker rows immediately when the data source changes', async () => {
+    const fetchRows = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: [{ id: VALID_UUID, name: 'Catalog item', version: '01.00.000' }],
+        total: 42,
+      })
+      .mockImplementation(() => new Promise(() => {}));
+    render(
+      wrap(
+        <DatasetPickerDialog
+          open
+          title='Picker'
+          columns={[{ accessorKey: 'name' }]}
+          fetchRows={fetchRows}
+          onClose={vi.fn()}
+          onConfirm={vi.fn()}
+        />,
+      ),
+    );
+    await screen.findByText('Catalog item');
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(screen.getByText('Catalog item').closest('tr')).toHaveClass('opacity-60');
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'My Data' }), { key: 'Enter' });
+    expect(screen.queryByText('Catalog item')).toBeNull();
+    expect(screen.queryByText('No records found')).toBeNull();
+    expect(screen.getByText('0 · 1 / 1')).toBeInTheDocument();
+  });
+
+  it('clears rows across catalog routes and remembers a safe scroll position after failed loads', async () => {
+    const pending = deferred<unknown>();
+    const fetchRows = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: [{ id: VALID_UUID, name: 'Only mine', version: '01.00.000' }],
+        total: 100,
+      })
+      .mockReturnValueOnce(pending.promise);
+    const onOpenView = vi.fn();
+    const store = { read: vi.fn(), remember: vi.fn() };
+    const view = render(
+      wrap(
+        <CatalogReturnContext.Provider value={store}>
+          <Link to='/tgdata/contacts'>Public catalog</Link>
+          <DatasetListWorkbench
+            tableName='contacts'
+            rootRefType='contact data set'
+            classificationCategory='Contact'
+            allVersionsColumnsSql='id'
+            domainTitle='Contacts'
+            columns={[{ accessorKey: 'name' }]}
+            fetchRows={fetchRows}
+            onOpenView={onOpenView}
+            loadDetailForContribute={vi.fn()}
+            deleteDataset={vi.fn()}
+            renderFormSheet={() => null}
+            renderViewSheet={() => null}
+          />
+        </CatalogReturnContext.Provider>,
+      ),
+    );
+    fireEvent.click(await screen.findByText('Only mine'));
+    expect(onOpenView).toHaveBeenCalledWith({ id: VALID_UUID, version: '01.00.000' });
+    fireEvent.click(screen.getByRole('link', { name: 'Public catalog' }));
+    await waitFor(() => expect(screen.queryByText('Only mine')).toBeNull());
+    expect(screen.queryByText('No records found')).toBeNull();
+    await act(async () => pending.resolve({ success: false }));
+    expect(screen.getByRole('alert')).toBeVisible();
+    view.unmount();
+    expect(store.remember).toHaveBeenLastCalledWith(
+      expect.objectContaining({ scrollTop: 0, scrollLeft: 0 }),
+    );
+  });
+
+  it('swaps a reader skeleton for translated fields without showing an empty-field toggle', () => {
+    vi.useFakeTimers();
+    const reader = (loading: boolean) =>
+      wrap(
+        <DatasetViewShell
+          open
+          loading={loading}
+          title='Reader'
+          activeTab='info'
+          onTabChange={vi.fn()}
+          onOpenChange={vi.fn()}
+          tabs={[
+            {
+              id: 'info',
+              label: 'Info',
+              content: (
+                <>
+                  <ViewFieldGrid items={[{ key: 'note', label: 'Note', value: 'Description' }]} />
+                  <dl>
+                    <ViewFieldRow
+                      label='Name'
+                      translation={{ value: [{ '@xml:lang': 'en', '#text': 'Translated name' }] }}
+                    />
+                  </dl>
+                </>
+              ),
+            },
+          ]}
+        />,
+      );
+    const { rerender } = render(reader(true));
+    act(() => vi.advanceTimersByTime(300));
+    rerender(reader(false));
+    expect(screen.getByText('Translated name')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /empty fields/i })).toBeNull();
   });
 
   it('keeps name, version, view and edit available on a phone, then restores desktop actions', async () => {

@@ -259,7 +259,11 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
   const [viewTarget, setViewTarget] = useState<{ id: string; version: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TRow | null>(null);
   const [contributeTarget, setContributeTarget] = useState<TRow | null>(null);
-  const [versionsTarget, setVersionsTarget] = useState<{ id: string; title: string } | null>(null);
+  const [versionsTarget, setVersionsTarget] = useState<{
+    id: string;
+    version: string;
+    title: string;
+  } | null>(null);
 
   const previewButton = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -387,7 +391,13 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
     tid,
   ]);
 
-  const { rows, total, loading, failed, reload: loadRows } = useDatasetPage(fetchPage);
+  const {
+    rows,
+    total,
+    loading,
+    failed,
+    reload: loadRows,
+  } = useDatasetPage(fetchPage, true, `${tableName}:${dataSource}:${tid}`);
 
   const handleSearch = (keyword: string) => {
     if (draftMode === 'reference' && !getReferenceLookupUuid(keyword)) {
@@ -580,6 +590,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
                   onSelect={() =>
                     setVersionsTarget({
                       id: record.id,
+                      version: record.version,
                       title: record.name || record.shortName || record.id,
                     })
                   }
@@ -1082,6 +1093,7 @@ export function DatasetListWorkbench<TRow extends DatasetWorkbenchRow>({
           if (!open) setVersionsTarget(null);
         }}
         datasetId={versionsTarget?.id ?? ''}
+        version={versionsTarget?.version}
         title={versionsTarget?.title}
         defaultDataType={domainTitle}
         showLocation={showVersionLocation}

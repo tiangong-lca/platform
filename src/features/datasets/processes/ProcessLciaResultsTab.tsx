@@ -3,6 +3,9 @@ import { Copy, Calculator, ChevronDown, ChevronRight, Download, RefreshCw } from
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 
+import { useLoadingSurface } from '@/components/shared/useDelayedLoading';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/cn';
 import AlignedNumber from '@/components/AlignedNumber';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -320,7 +323,38 @@ export function LcaProfileSummaryCard({
   );
 }
 
-export function LciaResultsTable({ rows, lang }: { rows: LCIAResultTable[]; lang: string }) {
+function ProfilePlaceholder({ showSkeleton }: { showSkeleton: boolean }) {
+  return (
+    <Card aria-hidden='true' className='min-h-44'>
+      {showSkeleton && (
+        <>
+          <CardHeader className='pb-3'>
+            <Skeleton className='h-5 w-32' />
+            <Skeleton className='h-6 w-4/5' />
+          </CardHeader>
+          <CardContent className='flex-row flex-wrap gap-x-10 gap-y-2'>
+            {['w-28', 'w-36'].map((width) => (
+              <div key={width} className='space-y-1'>
+                <Skeleton className={cn('h-5', width)} />
+                <Skeleton className='h-7 w-10' />
+              </div>
+            ))}
+          </CardContent>
+        </>
+      )}
+    </Card>
+  );
+}
+
+export function LciaResultsTable({
+  rows,
+  lang,
+  placeholder,
+}: {
+  rows: LCIAResultTable[];
+  lang: string;
+  placeholder?: 'blank' | 'skeleton';
+}) {
   const intl = useIntl();
   const copy = async (value: string) => {
     try {
@@ -374,7 +408,30 @@ export function LciaResultsTable({ rows, lang }: { rows: LCIAResultTable[]; lang
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.length === 0 ? (
+          {placeholder ? (
+            Array.from({ length: 6 }, (_, index) => (
+              <TableRow
+                key={index}
+                aria-hidden='true'
+                className={cn(placeholder === 'blank' && 'invisible')}
+              >
+                {['w-4/5', 'w-16', 'ml-auto w-24', 'w-14'].map((width, column) => (
+                  <TableCell
+                    key={width}
+                    className={cn(
+                      'h-13',
+                      column < 2 && 'max-sm:col-span-2',
+                      column === 1 && 'max-sm:h-5 max-sm:py-0',
+                    )}
+                  >
+                    {placeholder === 'skeleton' && (
+                      <Skeleton className={cn('h-4 max-w-full', width)} />
+                    )}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          ) : rows.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} className='text-muted-foreground h-16 text-center text-sm'>
                 {intl.formatMessage({
@@ -491,6 +548,8 @@ export function ProcessLciaResultsTab({
   const rows = remoteRows ?? savedRows;
   const request = useRef(0);
   const [loading, setLoading] = useState(false);
+  const { showSkeleton, reveal } = useLoadingSurface(loading);
+  const placeholder = loading && (showSkeleton || !rows.length);
   const [queryError, setQueryError] = useState<string | null>(null);
   const [solverEvidence, setSolverEvidence] = useState<unknown>(undefined);
 
@@ -592,7 +651,9 @@ export function ProcessLciaResultsTab({
             disabled={loading}
             onClick={() => void refreshRemoteResults()}
           >
-            <RefreshCw className='mr-1.5 h-3.5 w-3.5' />
+            <RefreshCw
+              className={cn('mr-1.5 h-3.5 w-3.5', loading && 'motion-safe:animate-spin')}
+            />
             {intl.formatMessage({
               id: 'pages.process.view.lciaresults.solver.reload',
               defaultMessage: 'Refresh latest calculated results',
@@ -615,15 +676,32 @@ export function ProcessLciaResultsTab({
         </Alert>
       )}
 
-      {!queryError && !loading && (
-        <>
-          <LcaCalculationEvidenceBanner
-            calculationEvidence={solverEvidence}
-            staticEvidence={remoteRows === null ? staticEvidence : null}
+      {!queryError && (
+        <div
+          aria-busy={loading || undefined}
+          className={cn(
+            'space-y-4',
+            loading && !placeholder && 'opacity-60 transition-opacity duration-150',
+            reveal && 'surface-reveal',
+          )}
+        >
+          {!placeholder && (
+            <LcaCalculationEvidenceBanner
+              calculationEvidence={solverEvidence}
+              staticEvidence={remoteRows === null ? staticEvidence : null}
+            />
+          )}
+          {placeholder ? (
+            <ProfilePlaceholder showSkeleton={showSkeleton} />
+          ) : (
+            <LcaProfileSummaryCard rows={rows} lang={lang} />
+          )}
+          <LciaResultsTable
+            rows={placeholder ? [] : rows}
+            lang={lang}
+            placeholder={placeholder ? (showSkeleton ? 'skeleton' : 'blank') : undefined}
           />
-          <LcaProfileSummaryCard rows={rows} lang={lang} />
-          <LciaResultsTable rows={rows} lang={lang} />
-        </>
+        </div>
       )}
     </div>
   );

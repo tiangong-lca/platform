@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export interface DatasetPage<T> {
   data?: T[];
@@ -7,37 +7,58 @@ export interface DatasetPage<T> {
   success?: boolean;
 }
 
-// Keep results, loading and errors tied to the same request, including locale changes.
-export function useDatasetPage<T>(fetchPage: () => Promise<DatasetPage<T>>, enabled = true) {
+export function useDatasetPage<T>(
+  fetchPage: () => Promise<DatasetPage<T>>,
+  enabled = true,
+  resetKey?: string,
+) {
   const [revision, setRevision] = useState(0);
-  const [response, setResponse] = useState<DatasetPage<T> | null>(null);
+  const request = useMemo(
+    () => ({ fetchPage, revision, resetKey }),
+    [fetchPage, revision, resetKey],
+  );
+  const [settled, setSettled] = useState<{
+    request: typeof request;
+    response: DatasetPage<T> | null;
+  } | null>(null);
+
+  // Discard out-of-scope data before it can be painted or reused on a return visit.
+  if (settled && (!enabled || settled.request.resetKey !== resetKey)) {
+    setSettled(null);
+  }
+
   useEffect(() => {
-    setResponse(null);
     if (!enabled) return;
     let current = true;
     const run = async () => {
+      let response = null;
       try {
-        const result = await fetchPage();
-        if (!current) return;
-        // Several search RPCs return a raw error or no result when the session expires.
-        setResponse(Array.isArray(result?.data) && !result.error ? result : { success: false });
+        const result = await request.fetchPage();
+        if (
+          Array.isArray(result?.data) &&
+          (result.error === undefined || result.error === null) &&
+          result.success !== false
+        ) {
+          response = result;
+        }
       } catch {
-        if (current) setResponse({ success: false });
+        // A thrown request and an unsuccessful response both invalidate the previous page.
       }
+      if (current) setSettled({ request, response });
     };
     void run();
     return () => {
       current = false;
     };
-  }, [enabled, fetchPage, revision]);
+  }, [enabled, request]);
 
-  const failed = response?.success === false;
-  const rows = failed ? [] : (response?.data ?? []);
+  const response = settled?.response;
+  const rows = response?.data ?? [];
   return {
     rows,
-    total: failed ? 0 : (response?.total ?? rows.length),
-    loading: enabled && response === null,
-    failed,
+    total: response?.total ?? rows.length,
+    loading: enabled && settled?.request !== request,
+    failed: settled?.request === request && response === null,
     reload: () => setRevision((value) => value + 1),
   };
 }

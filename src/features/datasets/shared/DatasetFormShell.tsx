@@ -40,6 +40,7 @@ import {
 } from './DatasetReading';
 import { CatalogPreviewContext } from './CatalogPreview';
 import { useUnsavedChangesGuard } from '@/app/useUnsavedChangesGuard';
+import { useLoadingSurface } from '@/components/shared/useDelayedLoading';
 import { FormLanguageContext } from '@/components/shared/MultiLangField';
 import {
   DropdownMenu,
@@ -265,12 +266,120 @@ function DatasetHeader({
   );
 }
 
+export function FormSectionCard({
+  title,
+  actions,
+  children,
+  className,
+}: {
+  title: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card
+      className={cn(
+        'gap-3 rounded-none border-0 bg-transparent p-0 shadow-none [&+&]:border-t [&+&]:pt-5',
+        className,
+      )}
+    >
+      <CardHeader className='flex flex-row items-center justify-between gap-2'>
+        <CardTitle className='text-base font-semibold'>{title}</CardTitle>
+        {actions}
+      </CardHeader>
+      <CardContent className='@container/section flex min-w-0 flex-col gap-4'>
+        {children}
+      </CardContent>
+    </Card>
+  );
+}
+
+export interface ViewFieldItem {
+  translation?: { value: unknown; field?: string };
+  key: string;
+  label: ReactNode;
+  value?: ReactNode;
+  isEmpty?: boolean;
+  span?: keyof typeof FIELD_SPAN;
+  alwaysShow?: boolean;
+}
+
+export function ViewFieldList({ children }: { children: ReactNode }) {
+  return <dl className={fieldGrid}>{children}</dl>;
+}
+
+export function ViewFieldRow({
+  label,
+  value,
+  translation,
+  span,
+}: Pick<ViewFieldItem, 'label' | 'value' | 'translation'> & { span?: keyof typeof FIELD_SPAN }) {
+  return (
+    <div
+      className={cn(
+        'group/translation min-w-0 text-sm',
+        span
+          ? ['flex flex-col gap-1.5', FIELD_SPAN[span]]
+          : 'border-border/60 grid gap-x-4 gap-y-1.5 border-b py-3 last:border-b-0 sm:grid-cols-3 sm:[&>dd]:col-span-2',
+      )}
+    >
+      {translation ? (
+        <DatasetText label={label} value={translation.value} />
+      ) : (
+        <>
+          <dt>{label}</dt>
+          <dd className='text-foreground min-w-0 leading-relaxed wrap-anywhere'>{value ?? '-'}</dd>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function DatasetBodySkeleton() {
+  return (
+    <div aria-hidden='true' className='flex flex-col gap-5'>
+      {[0, 1].map((section) => (
+        <FormSectionCard key={section} title={<Skeleton className='h-5 w-40' />}>
+          <ViewFieldList>
+            {['w-4/5', 'w-2/3', 'w-1/2', 'w-3/4'].map((width) => (
+              <ViewFieldRow
+                key={width}
+                span='md'
+                label={<Skeleton className='h-4 w-24' />}
+                value={<Skeleton className={cn('h-5', width)} />}
+              />
+            ))}
+          </ViewFieldList>
+        </FormSectionCard>
+      ))}
+    </div>
+  );
+}
+
+function LoadingActions({ showSkeleton }: { showSkeleton: boolean }) {
+  return showSkeleton ? (
+    <Skeleton className='h-8 w-44' />
+  ) : (
+    <div aria-hidden='true' className='h-8 w-44' />
+  );
+}
+
+type SectionProps = Pick<
+  DatasetFormShellProps,
+  'tabs' | 'activeTab' | 'onTabChange' | 'validation'
+> &
+  ReturnType<typeof useLoadingSurface> & { loading: boolean };
+
 function DatasetSections({
   tabs,
   activeTab,
   onTabChange,
   validation,
-}: Pick<DatasetFormShellProps, 'tabs' | 'activeTab' | 'onTabChange' | 'validation'>) {
+  loading,
+  showSkeleton,
+  reveal,
+}: SectionProps) {
   const intl = useIntl();
   const navigationLabel = intl.formatMessage({
     id: 'pages.form.sectionNavigation',
@@ -301,6 +410,7 @@ function DatasetSections({
   const [overflowing, setOverflowing] = useState(false);
   const [vertical, setVertical] = useState(false);
   useLayoutEffect(() => {
+    if (!tabs.length) return;
     const element = host.current!;
     const nav = list.current!;
     const measure = () => {
@@ -323,6 +433,21 @@ function DatasetSections({
     const selected = list.current?.querySelector<HTMLElement>('[aria-selected="true"]');
     selected?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [current?.id, vertical]);
+
+  const pendingBody = showSkeleton ? (
+    <DatasetBodySkeleton />
+  ) : (
+    <div aria-hidden='true' className='h-96' />
+  );
+  const bodyClass = 'mx-auto mt-0 flex max-w-5xl flex-col gap-5';
+  const scrollClass = 'min-h-0 min-w-0 flex-1 overflow-y-auto scroll-py-3 px-4 py-5 sm:px-6';
+  if (!tabs.length) {
+    return (
+      <div data-slot='dataset-form-scroll' aria-busy={loading || undefined} className={scrollClass}>
+        {loading && <div className={bodyClass}>{pendingBody}</div>}
+      </div>
+    );
+  }
   return (
     <Tabs
       ref={host}
@@ -399,17 +524,22 @@ function DatasetSections({
       <div
         key={current?.id}
         data-slot='dataset-form-scroll'
-        className='min-h-0 min-w-0 flex-1 overflow-y-auto scroll-py-3 px-4 py-5 sm:px-6'
+        aria-busy={loading || undefined}
+        className={scrollClass}
       >
         {tabs.map((tab) => (
           <TabsContent
             key={tab.id}
             value={tab.id}
-            className='mx-auto mt-0 flex max-w-5xl flex-col gap-5'
+            className={cn(bodyClass, reveal && 'surface-reveal')}
           >
-            <ValidationSection validation={validation} tab={tab.id}>
-              {tab.content}
-            </ValidationSection>
+            {loading ? (
+              pendingBody
+            ) : (
+              <ValidationSection validation={validation} tab={tab.id}>
+                {tab.content}
+              </ValidationSection>
+            )}
           </TabsContent>
         ))}
       </div>
@@ -697,14 +827,7 @@ export function DatasetFormShell({
     </div>
   );
 
-  const bodySkeleton = (
-    <div className='flex flex-col gap-3'>
-      <Skeleton className='h-9 w-72' />
-      <Skeleton className='h-32 w-full' />
-      <Skeleton className='h-32 w-full' />
-    </div>
-  );
-
+  const surface = useLoadingSurface(open && loading);
   const intl = useIntl();
   const { primary, compare = [], scope } = editing ?? { primary: getLang(intl.locale) };
   const selections = useMemo(
@@ -723,7 +846,7 @@ export function DatasetFormShell({
     ...(loading || loadError ? {} : { nameValue: displayName, id, version }),
   };
   const actions = loading ? (
-    <Skeleton aria-hidden='true' className='h-8 w-44' />
+    <LoadingActions showSkeleton={surface.showSkeleton} />
   ) : (
     <>
       {headerActions}
@@ -731,12 +854,14 @@ export function DatasetFormShell({
     </>
   );
   const formBody =
-    loading || loadError ? (
-      <div className='flex-1 overflow-auto p-6'>{loading ? bodySkeleton : loadFailure}</div>
+    loadError && !loading ? (
+      <div className='flex-1 overflow-auto p-6'>{loadFailure}</div>
     ) : (
       <ReadingContext.Provider value={language}>
         <FormLanguageContext.Provider value={language}>
           <DatasetSections
+            {...surface}
+            loading={loading}
             validation={validation}
             activeTab={activeTab}
             onTabChange={onTabChange}
@@ -845,6 +970,7 @@ export function DatasetViewShell({
   nameParts,
 }: DatasetViewShellProps) {
   const intl = useIntl();
+  const surface = useLoadingSurface(open && loading);
   const docked = useContext(CatalogPreviewContext);
   const { primary, compare } = reading ?? { primary: getLang(intl.locale) };
   const choice = useMemo(() => ({ primary, compare }), [primary, compare]);
@@ -903,7 +1029,7 @@ export function DatasetViewShell({
   const hasUtilityActions = showEmptyToggle || Boolean(onOpenFullPage);
 
   const actionControls = loading ? (
-    <Skeleton aria-hidden='true' className='h-8 w-44' />
+    <LoadingActions showSkeleton={surface.showSkeleton} />
   ) : (
     <>
       {onEdit && (
@@ -977,15 +1103,16 @@ export function DatasetViewShell({
     version,
     metaBadges,
   };
-  const tabsBody = loading ? (
-    <div className='flex flex-col gap-3 p-6'>
-      <Skeleton className='h-9 w-64' />
-      <Skeleton className='h-40 w-full' />
-    </div>
-  ) : (
+  const tabsBody = (
     <ReadingContext.Provider value={choice}>
       <ViewEmptyFieldsContext.Provider value={emptyFieldsControl}>
-        <DatasetSections activeTab={activeTab} onTabChange={onTabChange} tabs={tabs} />
+        <DatasetSections
+          {...surface}
+          loading={loading}
+          activeTab={activeTab}
+          onTabChange={onTabChange}
+          tabs={tabs}
+        />
       </ViewEmptyFieldsContext.Provider>
     </ReadingContext.Provider>
   );
@@ -1060,49 +1187,6 @@ export function DatasetViewShell({
       </SheetContent>
     </Sheet>
   );
-}
-
-export function FormSectionCard({
-  title,
-  actions,
-  children,
-  className,
-}: {
-  title: ReactNode;
-  actions?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <Card
-      className={cn(
-        'gap-3 rounded-none border-0 bg-transparent p-0 shadow-none [&+&]:border-t [&+&]:pt-5',
-        className,
-      )}
-    >
-      <CardHeader className='flex flex-row items-center justify-between gap-2'>
-        <CardTitle className='text-base font-semibold'>{title}</CardTitle>
-        {actions}
-      </CardHeader>
-      <CardContent className='@container/section flex min-w-0 flex-col gap-4'>
-        {children}
-      </CardContent>
-    </Card>
-  );
-}
-
-export interface ViewFieldItem {
-  translation?: { value: unknown; field?: string };
-  key: string;
-  label: ReactNode;
-  value?: ReactNode;
-  isEmpty?: boolean;
-  span?: keyof typeof FIELD_SPAN;
-  alwaysShow?: boolean;
-}
-
-export function ViewFieldList({ children }: { children: ReactNode }) {
-  return <dl className={fieldGrid}>{children}</dl>;
 }
 
 export function ViewFieldGroups({
@@ -1181,31 +1265,4 @@ export function ViewFieldGrid({
   className?: string;
 }) {
   return <ViewFieldGroups groups={[{ items }]} className={className} />;
-}
-
-export function ViewFieldRow({
-  label,
-  value,
-  translation,
-  span,
-}: Pick<ViewFieldItem, 'label' | 'value' | 'translation'> & { span?: keyof typeof FIELD_SPAN }) {
-  return (
-    <div
-      className={cn(
-        'group/translation min-w-0 text-sm',
-        span
-          ? ['flex flex-col gap-1.5', FIELD_SPAN[span]]
-          : 'border-border/60 grid gap-x-4 gap-y-1.5 border-b py-3 last:border-b-0 sm:grid-cols-3 sm:[&>dd]:col-span-2',
-      )}
-    >
-      {translation ? (
-        <DatasetText label={label} value={translation.value} />
-      ) : (
-        <>
-          <dt>{label}</dt>
-          <dd className='text-foreground min-w-0 leading-relaxed wrap-anywhere'>{value ?? '-'}</dd>
-        </>
-      )}
-    </div>
-  );
 }

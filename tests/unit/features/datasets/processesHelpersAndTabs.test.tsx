@@ -1,3 +1,4 @@
+import { deferred } from '../../components/shared/deferred';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1213,3 +1214,58 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
     expect(mocks.getLcaMethodMetaMap).not.toHaveBeenCalled();
   });
 });
+
+it.each([true, false])(
+  'keeps LCIA headers and delays refresh placeholders with saved results %s',
+  async (saved) => {
+    vi.useFakeTimers();
+    const pending = deferred<unknown>();
+    mocks.getReferenceQuantityFromMethod.mockResolvedValue(undefined);
+    mocks.queryPublishedLciaResults.mockReturnValueOnce(pending.promise);
+    const { container } = wrap(
+      <ProcessLciaResultsTab
+        lciaResults={saved ? [sampleLciaRow('old', 'Saved impact', 2)] : []}
+        lang='en'
+        processId='p1'
+        processVersion='01.00.000'
+        dataScope='open_data'
+      />,
+    );
+    const table = screen.getByRole('table');
+    const header = table.querySelector('thead');
+    const card = container.querySelector('[data-slot="card"]');
+    const button = screen.getByRole('button', { name: /Refresh latest calculated results/i });
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    expect(button.querySelector('svg')).toHaveClass('motion-safe:animate-spin');
+    expect(table.closest('[aria-busy="true"]')).toBeInTheDocument();
+    expect(screen.queryByText('No records found')).toBeNull();
+    expect(screen.queryByText('Saved impact') !== null).toBe(saved);
+    expect(table.closest('[aria-busy]')?.classList.contains('opacity-60')).toBe(saved);
+    expect(container.querySelector('[data-slot="card"]') === card).toBe(saved);
+    expect(table.querySelectorAll('tbody tr.invisible')).toHaveLength(saved ? 0 : 6);
+    act(() => vi.advanceTimersByTime(299));
+    expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(table.querySelector('thead')).toBe(header);
+    expect(table.querySelectorAll('th')).toHaveLength(4);
+    expect(table.querySelectorAll('tbody [data-slot="skeleton"]')).toHaveLength(24);
+    expect(
+      container.querySelector('[data-slot="card-header"] [data-slot="skeleton"]'),
+    ).toBeInTheDocument();
+    await act(async () =>
+      pending.resolve({
+        data: {
+          process: { processId: 'p1', processVersion: '01.00.000' },
+          rowCount: 1,
+          values: [{ impact_id: 'new', impact_name: 'Latest impact', value: 5, unit: 'kg' }],
+        },
+        error: null,
+      }),
+    );
+    expect(screen.getByText('Latest impact').closest('.surface-reveal')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toBe(table);
+    expect(button).toBeEnabled();
+  },
+);

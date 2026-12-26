@@ -1,3 +1,4 @@
+import { deferred } from '../../components/shared/deferred';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -219,7 +220,7 @@ function expectReviewSheet(title: string, footerActions: string[] = []) {
 function captureLoadingFrame() {
   const sheet = screen.getByRole('dialog');
   return {
-    loading: Boolean(sheet.querySelector('[data-slot="skeleton"]')),
+    loading: Boolean(sheet.querySelector('[data-slot="skeleton"], [aria-busy="true"]')),
     hasSubmit: Boolean(within(sheet).queryByRole('button', { name: 'Submit Review' })),
   };
 }
@@ -1071,7 +1072,8 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
         />
       </AppIntlProvider>,
     );
-    expect(await screen.findByText('p-3')).toBeInTheDocument();
+    await screen.findByTestId('validation-view');
+    expect(screen.getByText('p-3', { selector: 'strong' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalled();
     // Rerender as assigned tab (isReviewerScope=false) and then target=null (closed state)
@@ -1617,4 +1619,69 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
       finish();
     });
   });
+});
+
+it('keeps the review identity and keyboard tabs usable while deferring the field grid', async () => {
+  vi.useFakeTimers();
+  const pending = deferred<unknown>();
+  mocks.getProcessDetail.mockReturnValueOnce(pending.promise);
+  mocks.getCommentApi.mockResolvedValueOnce({ data: [] });
+  render(
+    <AppIntlProvider>
+      <ReviewDetailSheet
+        target={{
+          dataId: 'pending-id',
+          reviewId: 'pending-review',
+          version: '01.00.003',
+          mode: 'view',
+          isModel: false,
+          tabType: 'assigned',
+        }}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    </AppIntlProvider>,
+  );
+  expect(screen.getByText('pending-id')).toBeVisible();
+  expect(screen.getByText('01.00.003')).toBeVisible();
+  expect(screen.getByText('Process')).toBeVisible();
+  const tab = screen.getByRole('tab', { name: 'Compliance declarations' });
+  expect(screen.getByRole('tab', { name: 'Validation' })).toBeVisible();
+  fireEvent.keyDown(tab, { key: 'Enter' });
+  expect(tab).toHaveAttribute('aria-selected', 'true');
+  act(() => vi.advanceTimersByTime(299));
+  expect(document.querySelector('[data-slot="skeleton"]')).toBeNull();
+  expect(screen.queryByTestId('compliance-view')).toBeNull();
+  act(() => vi.advanceTimersByTime(1));
+  const panel = screen.getByRole('tabpanel');
+  expect(panel.querySelectorAll('dl')).toHaveLength(2);
+  panel.focus();
+  await act(async () => pending.resolve({ data: {} }));
+  expect(panel).toHaveFocus();
+  expect(screen.getByTestId('compliance-view').closest('.surface-reveal')).toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: 'Compliance declarations' })).toBe(tab);
+});
+
+it('reserves the reviewer card, then shows its header and paired fields until loaded', () => {
+  vi.useFakeTimers();
+  const card = (loading: boolean) => (
+    <AppIntlProvider>
+      <ReviewerProfileCard loading={loading} error={null} status={null} onRefresh={vi.fn()} />
+    </AppIntlProvider>
+  );
+  const { container, rerender } = render(card(true));
+  expect(container.querySelector('[data-slot="card"]')).toHaveAttribute('aria-busy', 'true');
+  act(() => vi.advanceTimersByTime(299));
+  expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
+  act(() => vi.advanceTimersByTime(1));
+  expect(
+    container.querySelectorAll('[data-slot="card-header"] [data-slot="skeleton"]'),
+  ).toHaveLength(2);
+  expect(
+    container.querySelectorAll('[data-slot="card-content"] [data-slot="skeleton"]'),
+  ).toHaveLength(8);
+  rerender(card(false));
+  expect(screen.getByText('Reviewer profile').closest('[data-slot="card"]')).toHaveClass(
+    'surface-reveal',
+  );
 });
