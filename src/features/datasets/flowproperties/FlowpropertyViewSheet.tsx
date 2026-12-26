@@ -1,3 +1,4 @@
+import { formatDatasetClassifications } from '../shared/DatasetClassification';
 import { useDatasetTaxonomy } from '../shared/DatasetReferences';
 import { useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
@@ -13,10 +14,6 @@ import {
   FormSectionCard,
   ViewFieldGrid,
 } from '@/features/datasets/shared/DatasetFormShell';
-import {
-  formClassToTaxonomySelection,
-  formatClassificationValues,
-} from '@/features/datasets/shared/datasetOptions';
 import { getFlowpropertyDetail } from '@/services/flowproperties/api';
 import { genFlowpropertyFromData } from '@/services/flowproperties/util';
 
@@ -65,10 +62,11 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
   const quantRef = detail?.flowPropertiesInformation?.quantitativeReference ?? {};
   const reading = useDatasetReading(detail);
   const taxonomy = useDatasetTaxonomy('FlowProperty', reading.lang);
-  const classValues = formClassToTaxonomySelection(
-    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
+  const classText = formatDatasetClassifications(
+    dataInfo.classificationInformation?.['common:classification'],
+    'FlowProperty',
     taxonomy ?? [],
-  ).labels;
+  );
 
   return (
     <DatasetViewShell
@@ -140,7 +138,7 @@ export function FlowpropertyViewSheet({ target, onClose, onEdit }: FlowpropertyV
                         defaultMessage='Classification'
                       />
                     ),
-                    value: formatClassificationValues(classValues),
+                    value: classText,
                   },
                   {
                     key: 'refUnit',

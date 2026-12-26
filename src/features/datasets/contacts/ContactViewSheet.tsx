@@ -1,3 +1,4 @@
+import { formatDatasetClassifications } from '../shared/DatasetClassification';
 import { useDatasetTaxonomy } from '../shared/DatasetReferences';
 import { useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
@@ -8,10 +9,6 @@ import {
   ReferenceViewValue,
 } from '@/features/datasets/shared/AdminAndComplianceSections';
 import { DatasetViewShell, ViewFieldGroups } from '@/features/datasets/shared/DatasetFormShell';
-import {
-  formClassToTaxonomySelection,
-  formatClassificationValues,
-} from '@/features/datasets/shared/datasetOptions';
 import { getContactDetail } from '@/services/contacts/api';
 import { genContactFromData } from '@/services/contacts/util';
 
@@ -57,10 +54,11 @@ export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetPr
   const dataInfo = detail?.contactInformation?.dataSetInformation ?? {};
   const reading = useDatasetReading(detail);
   const taxonomy = useDatasetTaxonomy('Contact', reading.lang);
-  const classValues = formClassToTaxonomySelection(
-    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
+  const classText = formatDatasetClassifications(
+    dataInfo.classificationInformation?.['common:classification'],
+    'Contact',
     taxonomy ?? [],
-  ).labels;
+  );
 
   return (
     <DatasetViewShell
@@ -130,7 +128,7 @@ export function ContactViewSheet({ target, onClose, onEdit }: ContactViewSheetPr
                           defaultMessage='Classification'
                         />
                       ),
-                      value: formatClassificationValues(classValues),
+                      value: classText,
                       span: 'full',
                     },
                   ],

@@ -1,10 +1,6 @@
+import { listClassification, rowClassifications } from '../classifications/list';
 import { validateDatasetRuleVerification } from '@/pages/Utils/review';
-import {
-  classificationToString,
-  genLocalizedClassification,
-  getLangText,
-  jsonToList,
-} from '../general/util';
+import { getLangText } from '../general/util';
 
 import { supabase } from '@/services/supabase';
 import { hasDatasetCatalogFilters, queryMappedDatasetCatalog } from '../datasetCatalog/api';
@@ -84,18 +80,17 @@ async function mapContactListRows(rows: ContactListRpcRow[], lang: string): Prom
   return rows.map((i) => {
     try {
       const dataInfo = i.json?.contactDataSet?.contactInformation?.dataSetInformation;
-      const classifications = jsonToList(
-        dataInfo?.classificationInformation?.['common:classification']?.['common:class'],
-      );
 
       return {
         key: i.id + ':' + i.version,
         id: i.id,
         shortName: getLangText(dataInfo?.['common:shortName'], lang),
         name: getLangText(dataInfo?.['common:name'], lang),
-        classification: classificationToString(
-          genLocalizedClassification(classifications, classificationData),
-        ),
+        classification: listClassification(
+          rowClassifications(i, dataInfo?.classificationInformation),
+          'Contact',
+          classificationData,
+        ).text,
         email: dataInfo?.email ?? '-',
         version: i.version,
         modifiedAt: new Date(i.modified_at ?? ''),

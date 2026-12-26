@@ -1,3 +1,4 @@
+import { formatDatasetClassifications } from '../shared/DatasetClassification';
 import { useDatasetReading, type ReadingChoice } from '../shared/DatasetReading';
 import { useEffect, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -41,7 +42,7 @@ import {
   LCI_METHOD_PRINCIPLE_OPTIONS,
   LCI_METHOD_APPROACH_OPTIONS,
 } from './processOptions';
-import { formClassToTaxonomySelection, formatLocalizedOption } from '../shared/datasetOptions';
+import { formatLocalizedOption } from '../shared/datasetOptions';
 import { ProcessExchangeViewTable } from './ProcessExchangeEditor';
 import { ProcessSourceReferencesView } from './ProcessSourceReferencesField';
 import { ProcessVariableParametersView } from './ProcessVariableParameters';
@@ -242,12 +243,12 @@ export function ProcessViewSheet({
                       lang={lang}
                       pending={classificationPending}
                     >
-                      {formClassToTaxonomySelection(
-                        dataInfo.classificationInformation?.['common:classification']?.[
-                          'common:class'
-                        ],
+                      {formatDatasetClassifications(
+                        dataInfo.classificationInformation?.['common:classification'],
+                        'Process',
                         taxonomyOptions,
-                      ).labels.join(' > ') || '—'}
+                        '—',
+                      )}
                     </ProcessReferenceValue>
                   ),
                   span: 'full',
@@ -720,39 +721,45 @@ export function ProcessViewSheet({
     },
     // Published records must use the Release reader exclusively. Never
     // substitute a legacy package or start a calculation for that selection.
-    published && published.id === id && published.version === version
-      ? {
-          id: 'calculationResults',
-          label: intl.formatMessage({
-            id: 'pages.process.view.calculationResults',
-            defaultMessage: 'Calculation results',
-          }),
-          content: (
-            <FinalSourceResults
-              key={`${id}@${version}`}
-              id={id}
-              version={version}
-              name={dataInfo.name?.baseName}
-            />
-          ),
-        }
-      : {
-          id: 'lciaResults',
-          label: intl.formatMessage({
-            id: 'pages.process.view.lciaresults',
-            defaultMessage: 'LCIA Results',
-          }),
-          content: (
-            <ProcessLciaResultsTab
-              lciaResults={lciaResults}
-              lciaOther={data?.LCIAResults?.['common:other']}
-              lang={lang}
-              processId={id ?? undefined}
-              processVersion={version ?? undefined}
-              dataScope={dataScope}
-            />
-          ),
-        },
+    // Wait until the exact version loads before rendering the result tab so
+    // published processes never flash the fallback LCIA Results label.
+    ...(Boolean(targetKey) && loadedKey === targetKey && data
+      ? [
+          published && published.id === id && published.version === version
+            ? {
+                id: 'calculationResults',
+                label: intl.formatMessage({
+                  id: 'pages.process.view.calculationResults',
+                  defaultMessage: 'Calculation results',
+                }),
+                content: (
+                  <FinalSourceResults
+                    key={`${id}@${version}`}
+                    id={id}
+                    version={version}
+                    name={dataInfo.name?.baseName}
+                  />
+                ),
+              }
+            : {
+                id: 'lciaResults',
+                label: intl.formatMessage({
+                  id: 'pages.process.view.lciaresults',
+                  defaultMessage: 'LCIA Results',
+                }),
+                content: (
+                  <ProcessLciaResultsTab
+                    lciaResults={lciaResults}
+                    lciaOther={data.LCIAResults?.['common:other']}
+                    lang={lang}
+                    processId={id!}
+                    processVersion={version!}
+                    dataScope={dataScope}
+                  />
+                ),
+              },
+        ]
+      : []),
   ];
 
   return (
@@ -821,6 +828,7 @@ export function ProcessViewSheet({
       activeTab={activeTab}
       onTabChange={setActiveTab}
       loading={loading}
+      pendingEndTab={loading}
       onEdit={
         onEdit && data && !loading && !underReview && !readError
           ? (tab, choice) => onEdit(tab === 'calculationResults' ? 'lciaResults' : tab, choice)

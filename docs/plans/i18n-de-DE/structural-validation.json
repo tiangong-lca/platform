@@ -3,7 +3,7 @@
   "locale": "de-DE",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "d9b08fc0de2ead57c00b9e2e7bdf1cb990012e38043b4244e9e606842502c9b4",
+    "auditedInputDigest": "58223b0b2f2ae792ac51a4f271721763dcc5f3929bef043f041ded492e0fa6e7",
     "validatedMessageCount": 3860,
     "validatedModules": [
       "$entry",
@@ -42,9 +42,9 @@
     "highRiskMessageCount": 1833,
     "highRiskMessageDigest": "35e8ffc3ba2ddb854f392f3d0dbd655ca75a7be58444ee4fa48b765d36fac234",
     "catalogDigest": "ef281e332e4dfa72f71832fe2d23fcd03015f77eeabff3fa3afe6d6148c87334",
-    "dossierDigest": "7372e484cd5cd00b6fb05c850980f7caaecfc6a390befd4faf9d62c56862d57c",
+    "dossierDigest": "4767c10dcd8fdd8fc0a6f0e646f05884eac089453e4f545b63158cc743c8d800",
     "typedContentDossierDigest": "3d7e2672b67b20ef5b25fd6d3bbc0bd1c5cfcf2c39d33a3fdec372de137582d3",
-    "routeEvidenceDigest": "e255bb48e7d810960e40c4e302ad993a5462461aa8369e461dfd88bcf2780a3e",
+    "routeEvidenceDigest": "022d5f5722d2bf43b5eac6394cabb5fed25c753cc87423db48ae94688b4034b0",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "1b4f3ecc1ee86f8c6b5e5ba1820e7d25cb1bc33e149a0d50755bed79ecf40563",
         "highRiskMessageCount": 1833,
         "highRiskMessageDigest": "35e8ffc3ba2ddb854f392f3d0dbd655ca75a7be58444ee4fa48b765d36fac234",
-        "dossierDigest": "7372e484cd5cd00b6fb05c850980f7caaecfc6a390befd4faf9d62c56862d57c",
+        "dossierDigest": "4767c10dcd8fdd8fc0a6f0e646f05884eac089453e4f545b63158cc743c8d800",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "0497c36208e494c801f135385f2307574edf000f3ef94286122e5d3995338493"
+  "validationDigest": "6ffaa1d8301b3e233b31e8820742618b1430e0b9c66214e82810c10bc64617db"
 }

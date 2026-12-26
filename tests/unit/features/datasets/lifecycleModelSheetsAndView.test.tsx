@@ -839,8 +839,7 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
     function Results({ open, product }: { open: boolean; product: string }) {
       useLayoutEffect(() => {
         const dialog = document.querySelector('[data-slot="sheet-content"]');
-        if (dialog)
-          frames.push(dialog.querySelector('[data-slot="skeleton"]') ? 'loading' : 'content');
+        if (dialog) frames.push(dialog.querySelector('[aria-busy="true"]') ? 'loading' : 'content');
       });
       return (
         <ModelResultsSheet
@@ -881,8 +880,45 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
     rerender(sheet('b', false));
     rerender(sheet('b'));
     expect(screen.queryByText('No records found')).toBeNull();
-    expect(screen.getByRole('dialog').querySelector('[data-slot="skeleton"]')).not.toBeNull();
+    expect(screen.getByRole('dialog').querySelector('[aria-busy="true"]')).not.toBeNull();
     await screen.findByText('Main Result');
+  });
+
+  it('delays ModelResultsSheet skeleton by 300ms and reveals results after a slow load', async () => {
+    vi.useFakeTimers();
+    try {
+      let resolveRows!: (value: unknown) => void;
+      mocks.getProcessesByIdAndVersion.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveRows = resolve;
+        }),
+      );
+      const { unmount } = wrap(
+        <ModelResultsSheet
+          open
+          onClose={vi.fn()}
+          modelId='model'
+          modelVersion='01.00.000'
+          submodels={[{ id: 'slow-a', type: 'primary' }]}
+          actionType='view'
+        />,
+      );
+      const dialog = screen.getByRole('dialog');
+      expect(dialog.querySelector('[aria-busy="true"]')).not.toBeNull();
+      expect(dialog.querySelector('[data-slot="skeleton"]')).toBeNull();
+      act(() => vi.advanceTimersByTime(300));
+      expect(dialog.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+      await act(async () => {
+        resolveRows({
+          data: [{ id: 'slow-a', version: '01.00.000', name: 'Slow Main Result' }],
+          success: true,
+        });
+      });
+      expect(screen.getByText('Slow Main Result').closest('.surface-reveal')).not.toBeNull();
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('paginates primary and other result products independently, and contains result lookup failures', async () => {
@@ -1070,7 +1106,10 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
     function Preview({ id }: { id: string | null }) {
       useLayoutEffect(() => {
         const header = document.querySelector('[data-slot="model-view-header"]');
-        if (header) frames.push(Boolean(header.querySelector('[data-slot="skeleton"]')));
+        if (header)
+          frames.push(
+            Boolean(header.querySelector('[data-slot="model-view-toolbar-placeholder"]')),
+          );
       });
       return (
         <ModelViewWorkspace presentation='embedded' id={id} version='01.00.000' onClose={onClose} />
@@ -1169,7 +1208,7 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
       <ModelViewWorkspace id='m-view' version='01.00.000' onClose={onClose} />,
     );
     const toolbarPlaceholder = document.querySelector(
-      '[data-slot="model-view-header"] [data-slot="skeleton"]',
+      '[data-slot="model-view-header"] [data-slot="model-view-toolbar-placeholder"]',
     );
     expect(toolbarPlaceholder).toHaveClass('h-8', 'w-48');
     expect(toolbarPlaceholder).toHaveAttribute('aria-hidden', 'true');
@@ -1412,5 +1451,35 @@ describe('ModelSubSheets and ModelViewWorkspace', () => {
     );
     await user.click(screen.getByRole('button', { name: /Exchange relation/i }));
     expect(onInspectEdge).toHaveBeenCalled();
+  });
+
+  it('delays ModelViewWorkspace toolbar and canvas skeletons by 300ms and reveals on slow loads', async () => {
+    vi.useFakeTimers();
+    try {
+      let resolveDetail!: (value: unknown) => void;
+      mocks.getLifeCycleModelDetail.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveDetail = resolve;
+        }),
+      );
+      const { unmount } = wrap(
+        <ModelViewWorkspace id='m-slow' version='01.00.000' onClose={vi.fn()} />,
+      );
+      const dialog = screen.getByRole('dialog');
+      expect(dialog.querySelector('[aria-busy="true"]')).not.toBeNull();
+      expect(dialog.querySelector('[data-slot="skeleton"]')).toBeNull();
+      act(() => vi.advanceTimersByTime(300));
+      expect(dialog.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(2);
+      await act(async () => {
+        resolveDetail({
+          success: true,
+          data: { id: 'm-slow', version: '01.00.000', json: {}, json_tg: {} },
+        });
+      });
+      expect(screen.getByTestId('mock-flow-canvas').closest('.surface-reveal')).not.toBeNull();
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

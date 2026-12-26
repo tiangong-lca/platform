@@ -1,3 +1,4 @@
+import { DatasetClassificationField } from '../shared/DatasetClassification';
 import { DatasetOptionItems } from '../shared/DatasetOptionItems';
 import { useDatasetTaxonomy } from '../shared/DatasetReferences';
 import { useDatasetEditing } from '../shared/DatasetReading';
@@ -8,7 +9,6 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { FileAssetUploader } from '@/components/shared/FileAssetUploader';
 import { MultiLangField } from '@/components/shared/MultiLangField';
 import { ReferencePickerField } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -21,11 +21,7 @@ import {
   FormSectionCard,
 } from '@/features/datasets/shared/DatasetFormShell';
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
-import {
-  formClassToTaxonomySelection,
-  PUBLICATION_TYPE_OPTIONS,
-  taxonomySelectionToFormClass,
-} from '@/features/datasets/shared/datasetOptions';
+import { PUBLICATION_TYPE_OPTIONS } from '@/features/datasets/shared/datasetOptions';
 import { useDatasetFormController } from '@/features/datasets/shared/useDatasetFormController';
 import { normalizeSourceSdkValidationDetails } from '@/pages/Sources/sdkValidation';
 import { initVersion } from '@/services/general/data';
@@ -85,10 +81,6 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
   });
 
   const dataInfo = ctrl.formData.sourceInformation.dataSetInformation;
-  const classSelection = formClassToTaxonomySelection(
-    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
-    taxonomyOptions,
-  );
   const digitalFiles = Array.isArray(dataInfo.referenceToDigitalFile)
     ? dataInfo.referenceToDigitalFile
     : [];
@@ -179,19 +171,19 @@ export function SourceFormSheet({ state, onClose, onSaved }: SourceFormSheetProp
                         defaultMessage='Classification'
                       />
                     </Label>
-                    <TaxonomyCascader
+                    <DatasetClassificationField
+                      dataType='Source'
                       options={taxonomyOptions}
-                      value={classSelection}
-                      onChange={(next) =>
+                      value={dataInfo.classificationInformation?.['common:classification']}
+                      onChange={(systems) =>
                         ctrl.updateField(
                           [
                             'sourceInformation',
                             'dataSetInformation',
                             'classificationInformation',
                             'common:classification',
-                            'common:class',
                           ],
-                          taxonomySelectionToFormClass(next),
+                          systems,
                         )
                       }
                     />

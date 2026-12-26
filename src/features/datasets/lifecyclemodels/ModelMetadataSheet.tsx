@@ -1,3 +1,7 @@
+import {
+  DatasetClassificationField,
+  formatDatasetClassifications,
+} from '../shared/DatasetClassification';
 import { DatasetOptionItems } from '../shared/DatasetOptionItems';
 import { useDatasetTaxonomy } from '../shared/DatasetReferences';
 import { useDatasetEditing, useDatasetReading } from '../shared/DatasetReading';
@@ -11,7 +15,6 @@ import {
   ReferencePickerField,
   type TidasReferenceValue,
 } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -42,13 +45,7 @@ import {
   type DatasetTabSpec,
 } from '../shared/DatasetFormShell';
 import { setIn } from '../shared/datasetFormUtils';
-import {
-  formClassToTaxonomySelection,
-  formatClassificationValues,
-  refreshReferenceToLatest,
-  taxonomySelectionToFormClass,
-  formatLocalizedOption,
-} from '../shared/datasetOptions';
+import { refreshReferenceToLatest, formatLocalizedOption } from '../shared/datasetOptions';
 import { SourcePickerDialog } from '../sources/SourcePickerDialog';
 import {
   LIFECYCLE_MODEL_COPYRIGHT_OPTIONS,
@@ -142,16 +139,6 @@ function ModelMetadataDraft({
   const comm = admin['common:commissionerAndGoal'] ?? {};
   const entry = admin.dataEntryBy ?? {};
   const pub = admin.publicationAndOwnership ?? {};
-  const classSelection = formClassToTaxonomySelection(
-    getIn(value, [
-      'lifeCycleModelInformation',
-      'dataSetInformation',
-      'classificationInformation',
-      'common:classification',
-      'common:class',
-    ]) as { id?: string[]; value?: string[] } | undefined,
-    taxonomyOptions,
-  );
 
   const tabs: DatasetTabSpec[] = [
     {
@@ -275,19 +262,19 @@ function ModelMetadataDraft({
                     defaultMessage='Classification'
                   />
                 </Label>
-                <TaxonomyCascader
+                <DatasetClassificationField
+                  dataType='LifeCycleModel'
                   options={taxonomyOptions}
-                  value={classSelection}
-                  onChange={(next) =>
+                  value={dataInfo.classificationInformation?.['common:classification']}
+                  onChange={(systems) =>
                     updateField(
                       [
                         'lifeCycleModelInformation',
                         'dataSetInformation',
                         'classificationInformation',
                         'common:classification',
-                        'common:class',
                       ],
-                      taxonomySelectionToFormClass(next),
+                      systems,
                     )
                   }
                 />
@@ -786,15 +773,10 @@ export function ModelMetadataViewSheet({
   const reading = useDatasetReading(data);
   const lang = reading.lang;
   const taxonomy = useDatasetTaxonomy('LifeCycleModel', lang);
-  const classValue = getIn(data ?? {}, [
-    'lifeCycleModelInformation',
-    'dataSetInformation',
-    'classificationInformation',
-    'common:classification',
-    'common:class',
-  ]) as { id?: string[]; value?: string[] } | undefined;
-  const classText = formatClassificationValues(
-    formClassToTaxonomySelection(classValue, taxonomy ?? []).labels,
+  const classText = formatDatasetClassifications(
+    dataInfo.classificationInformation?.['common:classification'],
+    'LifeCycleModel',
+    taxonomy ?? [],
   );
 
   const tabs: DatasetTabSpec[] = [

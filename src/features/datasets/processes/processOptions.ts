@@ -11,7 +11,7 @@ import type { LocalizedOption } from '../shared/datasetOptions';
 export const PROCESS_ALL_VERSIONS_COLUMNS_SQL = `
   id,
   json->processDataSet->processInformation->dataSetInformation->name,
-  json->processDataSet->processInformation->dataSetInformation->classificationInformation->"common:classification"->"common:class",
+  json->processDataSet->processInformation->dataSetInformation->classificationInformation->"common:classification",
   json->processDataSet->processInformation->dataSetInformation->"common:generalComment",
   json->processDataSet->processInformation->time->>"common:referenceYear",
   json->processDataSet->modellingAndValidation->LCIMethodAndAllocation->typeOfDataSet,

@@ -21,7 +21,7 @@ checkPaths:
   - src/features/datasets/processes/ProcessAnalysisPage.tsx
   - src/features/shell-widgets/LcaTaskCenterDrawer.tsx
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
 lastReviewedNote: 'Updated frontmatter checkPaths to current SPA feature paths (ProcessAnalysisPage.tsx and LcaTaskCenterDrawer.tsx) and reviewed recent loading-UX/empty-state UI updates; proposed contribution-path design scope remains unchanged.'
 ---
 

@@ -22,7 +22,7 @@ checkPaths:
   - src/features/shell-widgets/LcaTaskCenterDrawer.tsx
   - src/features/datasets/processes/ProcessAnalysisPage.tsx
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
 lastReviewedNote: 'Updated frontmatter checkPaths to current SPA paths (LcaTaskCenterDrawer.tsx, ProcessAnalysisPage.tsx) and reviewed recent loading-UX/empty-state UI updates; matrix calculation and submodel generation semantics remain unchanged.'
 ---
 

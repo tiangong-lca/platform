@@ -1,10 +1,6 @@
+import { listClassification, rowClassifications } from '../classifications/list';
 import { validateDatasetRuleVerification } from '@/pages/Utils/review';
-import {
-  classificationToString,
-  genLocalizedClassification,
-  getLangText,
-  jsonToList,
-} from '../general/util';
+import { getLangText, jsonToList } from '../general/util';
 
 import { supabase } from '@/services/supabase';
 import { hasDatasetCatalogFilters, queryMappedDatasetCatalog } from '../datasetCatalog/api';
@@ -86,11 +82,11 @@ async function mapUnitGroupListRows(rows: UnitGroupListRpcRow[], lang: string): 
     try {
       const dataSet = i.json?.unitGroupDataSet;
       const dataInfo = dataSet?.unitGroupInformation;
-      const classifications = jsonToList(
-        dataInfo?.dataSetInformation?.classificationInformation?.['common:classification']?.[
-          'common:class'
-        ],
-      );
+      const classification = listClassification(
+        rowClassifications(i, dataInfo?.dataSetInformation?.classificationInformation),
+        'UnitGroup',
+        classificationData,
+      ).text;
       const refUnitId = dataInfo?.quantitativeReference?.referenceToReferenceUnit ?? '-';
       const unitList = jsonToList(dataSet?.units?.unit);
       const refUnit = unitList.find((item) => item?.['@dataSetInternalID'] === refUnitId);
@@ -99,9 +95,7 @@ async function mapUnitGroupListRows(rows: UnitGroupListRpcRow[], lang: string): 
         key: i.id + ':' + i.version,
         id: i.id,
         name: getLangText(dataInfo?.dataSetInformation?.['common:name'], lang),
-        classification: classificationToString(
-          genLocalizedClassification(classifications, classificationData),
-        ),
+        classification,
         refUnitId,
         refUnitName: refUnit?.name ?? '-',
         refUnitGeneralComment: getLangText(refUnit?.generalComment, lang),

@@ -1,4 +1,7 @@
-import { getClassificationSource } from '@/services/classifications/system';
+import {
+  getClassificationSource,
+  updateBuiltInClassification,
+} from '@/services/classifications/system';
 import * as schemas from '@tiangong-lca/tidas-sdk/schemas';
 import { genContactFromData, genContactJsonOrdered } from '@/services/contacts/util';
 import {
@@ -270,3 +273,61 @@ it('serializes a newly selected one-level Process classification as an array', (
     { '@level': '0', '@classId': 'A', '#text': 'Agriculture, forestry and fishing' },
   ]);
 });
+
+it.each(datasets)(
+  'edits one %s system without rewriting imported metadata',
+  (kind, information, read, write) => {
+    const type = kind[0].toUpperCase() + kind.slice(1);
+    const source = getClassificationSource(type);
+    const external = {
+      '@name': 'Custom',
+      '@classes': '../external.xml',
+      'common:class': [
+        {
+          '@level': '4',
+          '@classId': 'x',
+          '#text': 'External',
+          'common:other': { imported: 'yes' },
+        },
+      ],
+      'common:other': { source: 'keep this' },
+    };
+    const builtIn = {
+      '@name': source.resourceId === 'isic' ? 'ISIC Rev.5' : source.name,
+      '@classes': source.uri,
+      'common:class': [{ '@level': '0', '@classId': 'A', '#text': 'Alpha' }],
+      'common:other': { source: 'original' },
+    };
+    const selection = { id: ['B'], value: ['Beta'] };
+    const updated = [{ '@level': '0', '@classId': 'B', '#text': 'Beta' }];
+    const serialize = (systems: unknown) => {
+      const form = read({
+        [information]: {
+          dataSetInformation: { classificationInformation: { 'common:classification': systems } },
+        },
+      }) as any;
+      const info = form[information].dataSetInformation.classificationInformation;
+      info['common:classification'] = updateBuiltInClassification(
+        info['common:classification'],
+        selection,
+        type,
+      );
+      const saved = write('00000000-0000-4000-8000-000000000001', form) as any;
+      return saved[kind + 'DataSet'][information].dataSetInformation.classificationInformation[
+        'common:classification'
+      ];
+    };
+    expect(serialize([external, builtIn, builtIn])).toEqual([
+      external,
+      { ...builtIn, 'common:class': updated },
+      builtIn,
+    ]);
+    const newSystem = {
+      '@name':
+        source.resourceId === 'ilcd-classification' ? 'ILCD' : source.resourceId.toUpperCase(),
+      'common:class': updated,
+    };
+    expect(serialize(external)).toEqual([external, newSystem]);
+    expect(serialize([external])).toEqual([external, newSystem]);
+  },
+);
