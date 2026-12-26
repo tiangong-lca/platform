@@ -30,6 +30,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -199,6 +200,11 @@ export function ReviewQueuePanel({
 
   const [expandedRowIds, setExpandedRowIds] = useState<string[]>([]);
   const [subRows, setSubRows] = useState<Record<string, RootReviewReferenceProgress[]>>({});
+  const [referenceProgress, setReferenceProgress] = useState<
+    Record<string, RootReviewReferenceProgress[]>
+  >({});
+  const [unpublishedReferenceCount, setUnpublishedReferenceCount] = useState(0);
+  const [approving, setApproving] = useState(false);
   const [subLoading, setSubLoading] = useState<Record<string, boolean>>({});
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const reviewNamesRef = useRef<Record<string, string>>({});
@@ -216,6 +222,7 @@ export function ReviewQueuePanel({
     reviewId: string;
     targetTable: ReviewSubmitDatasetTable;
     role: 'admin' | 'reviewer';
+    expandable?: boolean;
     version?: string;
     approveCount?: number;
     rejectCount?: number;
@@ -328,6 +335,7 @@ export function ReviewQueuePanel({
   useEffect(() => {
     setExpandedRowIds([]);
     setSubRows({});
+    setReferenceProgress({});
     setSelectedIds([]);
   }, [actionFrom, displayMode, keyword, tableType, targetTable, userData.user_id]);
 
@@ -335,9 +343,35 @@ export function ReviewQueuePanel({
     void loadData();
   }, [loadData, reloadTick]);
 
+  useEffect(() => {
+    setUnpublishedReferenceCount(0);
+    if (approveTarget?.role !== 'admin' || !approveTarget.expandable) return;
+    const cached = referenceProgress[approveTarget.reviewId];
+    if (cached) {
+      setUnpublishedReferenceCount(cached.filter((item) => item.state_code !== 2).length);
+      return;
+    }
+    let active = true;
+    const load = async () => {
+      try {
+        const result = await getRootReviewReferenceProgress(approveTarget.reviewId);
+        if (active && !result.error) {
+          setUnpublishedReferenceCount(result.data.filter((item) => item.state_code !== 2).length);
+        }
+      } catch {
+        // This reminder is informational; a failed read must not block approval.
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [approveTarget, referenceProgress]);
+
   const reload = (retainFailedIds: string[] = []) => {
     setExpandedRowIds([]);
     setSubRows({});
+    setReferenceProgress({});
     setSelectedIds(retainFailedIds);
     setReloadTick((prev) => prev + 1);
   };
@@ -354,6 +388,7 @@ export function ReviewQueuePanel({
     try {
       const res = await getRootReviewReferenceProgress(record.id);
       if (res.error) throw res.error;
+      setReferenceProgress((prev) => ({ ...prev, [record.id]: res.data }));
       let matching = res.data.filter((item) => isReferenceMatchingReviewTab(item, tableType));
       if (tableType === 'in-progress' || tableType === 'assigned') {
         const assigned = matching.filter((item) => item.reviewer_count > 0);
@@ -414,6 +449,7 @@ export function ReviewQueuePanel({
 
   const executeApprove = async () => {
     const current = approveTarget!;
+    setApproving(true);
     try {
       const result =
         current.role === 'admin'
@@ -435,6 +471,9 @@ export function ReviewQueuePanel({
           defaultMessage: 'Unable to submit the review decision.',
         }),
       );
+    } finally {
+      setApproving(false);
+      setApproveTarget(null);
     }
   };
 
@@ -1080,6 +1119,7 @@ export function ReviewQueuePanel({
                                         reviewId: record.id,
                                         targetTable: resolvedTable,
                                         role: 'admin',
+                                        expandable: isExpandableRootReview(record),
                                         version: dataVersion,
                                         approveCount: record.approveOpinionCount,
                                         rejectCount: record.rejectOpinionCount ?? 0,
@@ -1373,33 +1413,61 @@ export function ReviewQueuePanel({
         onSaved={() => reload()}
       />
 
-      <ConfirmDialog
+      <Dialog
         open={Boolean(approveTarget)}
         onOpenChange={(open) => {
-          if (!open) setApproveTarget(null);
+          if (!open && !approving) setApproveTarget(null);
         }}
-        title={intl.formatMessage({
-          id: 'pages.review.simpleDecision.approveConfirm',
-          defaultMessage: 'Confirm approval?',
-        })}
-        description={
-          approveTarget?.role === 'admin'
-            ? intl.formatMessage(
-                {
-                  id: 'pages.review.simpleDecision.approveSummary',
-                  defaultMessage:
-                    'Version {version}; approve opinions: {approve}; reject opinions: {reject}.',
-                },
-                {
-                  version: approveTarget.version ?? '-',
-                  approve: approveTarget.approveCount,
-                  reject: approveTarget.rejectCount,
-                },
-              )
-            : undefined
-        }
-        onConfirm={executeApprove}
-      />
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {intl.formatMessage({
+                id: 'pages.review.simpleDecision.approveConfirm',
+                defaultMessage: 'Confirm approval?',
+              })}
+            </DialogTitle>
+            {approveTarget?.role === 'admin' && (
+              <DialogDescription>
+                {intl.formatMessage(
+                  {
+                    id: 'pages.review.simpleDecision.approveSummary',
+                    defaultMessage:
+                      'Version {version}; approve opinions: {approve}; reject opinions: {reject}.',
+                  },
+                  {
+                    version: approveTarget.version ?? '-',
+                    approve: approveTarget.approveCount,
+                    reject: approveTarget.rejectCount,
+                  },
+                )}
+              </DialogDescription>
+            )}
+          </DialogHeader>
+          {unpublishedReferenceCount > 0 && (
+            <Alert variant='warning'>
+              <AlertTitle>
+                {intl.formatMessage(
+                  {
+                    id: 'pages.review.approve.unpublishedReferencesWarning',
+                    defaultMessage:
+                      'Unpublished linked reference reviews: {count}. Approve them as well so the published dataset does not point to unpublished references.',
+                  },
+                  { count: unpublishedReferenceCount },
+                )}
+              </AlertTitle>
+            </Alert>
+          )}
+          <DialogFooter>
+            <Button variant='outline' disabled={approving} onClick={() => setApproveTarget(null)}>
+              {intl.formatMessage({ id: 'pages.button.cancel', defaultMessage: 'Cancel' })}
+            </Button>
+            <Button disabled={approving} onClick={() => void executeApprove()}>
+              {intl.formatMessage({ id: 'pages.button.confirm', defaultMessage: 'Confirm' })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <RejectReasonDialog
         open={Boolean(rejectTarget)}

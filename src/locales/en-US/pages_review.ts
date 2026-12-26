@@ -1,4 +1,16 @@
 export default {
+  'pages.review.draft.prefilledNotice': 'A saved draft has been prefilled. It has not been submitted yet.',
+  'pages.review.assignment.importProposal': 'Import assignment proposal',
+  'pages.review.assignment.applyProposal': 'Apply proposal',
+  'pages.review.assignment.proposalJson': 'Assignment proposal JSON',
+  'pages.review.assignment.invalidJson': 'Enter valid JSON.',
+  'pages.review.assignment.invalidSchema': 'Use a reviewId and reviewerIds, or an assignments array. Every reviewer ID must be a UUID.',
+  'pages.review.assignment.reviewMismatch': 'The proposal does not match any selected review task.',
+  'pages.review.assignment.noValidReviewers': 'The proposal contains no current review team members.',
+  'pages.review.assignment.proposalApplied': 'Reviewers selected: {count}; matching tasks: {reviews}. Check the selection, then click Confirm assignment to save.',
+  'pages.review.assignment.unknownReviewers': 'Unknown reviewer IDs skipped: {count}.',
+  'pages.review.approve.unpublishedReferencesWarning': 'Unpublished linked reference reviews: {count}. Approve them as well so the published dataset does not point to unpublished references.',
+
   'pages.review.button.submitReview': 'Submit Review',
 
   'pages.review.title': 'Review Management',

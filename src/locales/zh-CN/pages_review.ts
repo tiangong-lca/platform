@@ -1,4 +1,16 @@
 export default {
+  'pages.review.draft.prefilledNotice': '已预填保存的草稿，尚未提交审核意见。',
+  'pages.review.assignment.importProposal': '导入分配提案',
+  'pages.review.assignment.applyProposal': '应用提案',
+  'pages.review.assignment.proposalJson': '分配提案 JSON',
+  'pages.review.assignment.invalidJson': '请输入有效的 JSON。',
+  'pages.review.assignment.invalidSchema': '请提供 reviewId 和 reviewerIds，或 assignments 数组。每个审核员 ID 都必须为 UUID。',
+  'pages.review.assignment.reviewMismatch': '提案与当前选中的审核任务均不匹配。',
+  'pages.review.assignment.noValidReviewers': '提案中没有当前审核团队的成员。',
+  'pages.review.assignment.proposalApplied': '已根据 {reviews} 个匹配任务勾选 {count} 名审核员。请核对后点击“确认分配”保存。',
+  'pages.review.assignment.unknownReviewers': '已跳过 {count} 个未知审核员 ID。',
+  'pages.review.approve.unpublishedReferencesWarning': '仍有 {count} 个关联引用审核尚未发布。请一并审核通过，以免已发布的数据集引用未发布的数据。',
+
   'pages.review.button.submitReview': '提交审核意见',
 
   'pages.review.title': '审核管理',

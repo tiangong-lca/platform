@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -166,7 +166,9 @@ import {
   isExpandableRootReview,
   isReferenceMatchingReviewTab,
   isReviewTargetTableCompatible,
+  ReviewQueuePanel,
 } from '@/features/review/ReviewQueuePanel';
+import { deferred } from '../../components/shared/deferred';
 
 const sampleReviewRows = [
   {
@@ -328,6 +330,157 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     mocks.delRoleApi.mockResolvedValue({ error: null });
     mocks.getUserInfoByEmail.mockResolvedValue({ success: true, user: { id: 'new-u' } });
     mocks.addReviewMemberApi.mockResolvedValue({ success: true, error: null });
+  });
+
+  it.each([
+    { targetTable: 'processes', cached: false },
+    { targetTable: 'lifecyclemodels', cached: false },
+    { targetTable: 'processes', cached: true },
+  ])(
+    'warns about all unpublished references for $targetTable (cached=$cached) without approving automatically',
+    async ({ targetTable, cached }) => {
+      const user = userEvent.setup();
+      mocks.getReviewsTableDataOfReviewAdmin.mockResolvedValue({
+        data: [{ ...sampleReviewRows[0], targetTable }],
+        success: true,
+        total: 1,
+      });
+      mocks.getRootReviewReferenceProgress.mockResolvedValue({
+        data: [
+          {
+            reference_review_id: 'published',
+            target_table: 'flows',
+            state_code: 2,
+            reviewer_count: 1,
+          },
+          { reference_review_id: 'ref-2', target_table: 'flows', state_code: 1, reviewer_count: 1 },
+          {
+            reference_review_id: 'source-report',
+            target_table: 'sources',
+            state_code: 20,
+            reviewer_count: 1,
+          },
+          {
+            reference_review_id: 'unassigned',
+            target_table: 'contacts',
+            state_code: 0,
+            reviewer_count: 0,
+          },
+          {
+            reference_review_id: 'rejected',
+            target_table: 'contacts',
+            state_code: -1,
+            reviewer_count: 0,
+          },
+        ],
+        error: null,
+      });
+      render(
+        <AppIntlProvider>
+          <ReviewQueuePanel
+            userData={{ user_id: 'admin-1', role: 'review-admin' }}
+            tableType='in-progress'
+          />
+        </AppIntlProvider>,
+      );
+      await screen.findByText('Process Review 1');
+      if (cached) {
+        await user.click(screen.getByLabelText('Relation paths Process Review 1'));
+      }
+      await user.click(screen.getAllByLabelText('Approve')[0]);
+      const dialog = screen.getByRole('dialog', { name: 'Confirm approval?' });
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+        'Unpublished linked reference reviews: 4. Approve them as well so the published dataset does not point to unpublished references.',
+      );
+      expect(mocks.getRootReviewReferenceProgress).toHaveBeenCalledExactlyOnceWith('rev-1');
+      expect(mocks.approveReviewApi).not.toHaveBeenCalled();
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(mocks.approveReviewApi).not.toHaveBeenCalled();
+      await user.click(screen.getAllByLabelText('Approve')[0]);
+      await screen.findByRole('alert');
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+      await waitFor(() =>
+        expect(mocks.approveReviewApi).toHaveBeenCalledExactlyOnceWith('rev-1', targetTable),
+      );
+    },
+  );
+
+  it.each(['published', 'empty', 'rpc-error', 'rejection'] as const)(
+    'keeps final approval available when reference lookup is %s',
+    async (outcome) => {
+      const user = userEvent.setup();
+      mocks.getReviewsTableDataOfReviewAdmin.mockResolvedValue({
+        data: [sampleReviewRows[0]],
+        success: true,
+        total: 1,
+      });
+      if (outcome === 'rejection')
+        mocks.getRootReviewReferenceProgress.mockRejectedValue(new Error('offline'));
+      else
+        mocks.getRootReviewReferenceProgress.mockResolvedValue({
+          data: outcome === 'published' ? [{ state_code: 2 }] : [],
+          error: outcome === 'rpc-error' ? new Error('unavailable') : null,
+        });
+      render(
+        <AppIntlProvider>
+          <ReviewQueuePanel
+            userData={{ user_id: 'admin-1', role: 'review-admin' }}
+            tableType='in-progress'
+          />
+        </AppIntlProvider>,
+      );
+      await screen.findByText('Process Review 1');
+      await user.click(screen.getByLabelText('Approve'));
+      expect(mocks.getRootReviewReferenceProgress).toHaveBeenCalledWith('rev-1');
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled();
+      expect(mocks.approveReviewApi).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Confirm' }));
+      await waitFor(() =>
+        expect(mocks.approveReviewApi).toHaveBeenCalledExactlyOnceWith('rev-1', 'processes'),
+      );
+    },
+  );
+
+  it('discards a late reference response after cancellation and task switching', async () => {
+    const user = userEvent.setup();
+    const pending = deferred<{ data: { state_code: number }[]; error: null }>();
+    mocks.getReviewsTableDataOfReviewAdmin.mockResolvedValue({
+      data: [
+        sampleReviewRows[0],
+        { ...sampleReviewRows[0], id: 'other', name: 'Other root', targetTable: 'lifecyclemodels' },
+      ],
+      success: true,
+      total: 2,
+    });
+    mocks.getRootReviewReferenceProgress
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValue({ data: [], error: null });
+    render(
+      <AppIntlProvider>
+        <ReviewQueuePanel
+          userData={{ user_id: 'admin-1', role: 'review-admin' }}
+          tableType='in-progress'
+        />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Process Review 1');
+    await user.click(screen.getAllByLabelText('Approve')[0]);
+    await user.keyboard('{Escape}');
+    await user.click(screen.getAllByLabelText('Approve')[1]);
+    await act(async () => pending.resolve({ data: [{ state_code: 20 }], error: null }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(mocks.approveReviewApi).not.toHaveBeenCalled();
+    const decision = deferred<{ data: unknown[]; error: null }>();
+    mocks.approveReviewApi.mockReturnValueOnce(decision.promise);
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: 'Confirm approval?' })).toBeInTheDocument();
+    await act(async () => decision.resolve({ data: [], error: null }));
+    expect(mocks.approveReviewApi).toHaveBeenCalledExactlyOnceWith('other', 'lifecyclemodels');
   });
 
   it('covers pure helper functions and unauthorized role handling', async () => {

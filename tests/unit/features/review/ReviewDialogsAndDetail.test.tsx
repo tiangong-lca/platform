@@ -378,6 +378,311 @@ describe('Phase 6D ReviewDialogs & ReviewDetailSheet', () => {
     mocks.activateReviewerContact.mockResolvedValue({ data: { ok: true }, error: null });
   });
 
+  it('prefills the reject reason on opening, caps it, and clears edits and errors on reopening', async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn().mockResolvedValue(false);
+    const onOpenChange = vi.fn();
+    const dialog = (open: boolean, initialReason?: string) => (
+      <AppIntlProvider>
+        <RejectReasonDialog
+          open={open}
+          initialReason={initialReason}
+          onOpenChange={onOpenChange}
+          onConfirm={onConfirm}
+        />
+      </AppIntlProvider>
+    );
+    const view = render(dialog(false, 'Saved reason'));
+    view.rerender(dialog(true, 'Saved reason'));
+    expect(screen.getByLabelText('Reject Reason')).toHaveValue('Saved reason');
+    expect(onConfirm).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Reject Reason'), {
+      target: { value: '  Human correction  ' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Confirm Reject' }));
+    expect(onConfirm).toHaveBeenCalledWith('Human correction');
+    fireEvent.change(screen.getByLabelText('Reject Reason'), { target: { value: '' } });
+    await user.click(screen.getByRole('button', { name: 'Confirm Reject' }));
+    expect(screen.getByText('Please enter the reject reason!')).toBeInTheDocument();
+    view.rerender(dialog(false, 'Saved reason'));
+    view.rerender(dialog(true, 'Saved reason'));
+    expect(screen.getByLabelText('Reject Reason')).toHaveValue('Saved reason');
+    expect(screen.queryByText('Please enter the reject reason!')).not.toBeInTheDocument();
+    view.rerender(dialog(false));
+    view.rerender(dialog(true, 'x'.repeat(1005)));
+    expect(screen.getByLabelText('Reject Reason')).toHaveValue('x'.repeat(1000));
+    view.rerender(dialog(false));
+    view.rerender(dialog(true));
+    expect(screen.getByLabelText('Reject Reason')).toHaveValue('');
+  });
+
+  it.each([
+    {
+      name: 'comment message',
+      json: { comment: { message: '  Saved reason  ' } },
+      reason: 'Saved reason',
+      saved: true,
+    },
+    {
+      name: 'legacy reason',
+      json: { reason: '  Legacy reason  ' },
+      reason: 'Legacy reason',
+      saved: true,
+    },
+    {
+      name: 'blank message fallback',
+      json: { comment: { message: '  ' }, reason: 'Fallback reason' },
+      reason: 'Fallback reason',
+      saved: true,
+    },
+    {
+      name: 'invalid message fallback',
+      json: { comment: { message: 42 }, reason: 'Fallback reason' },
+      reason: 'Fallback reason',
+      saved: true,
+    },
+    {
+      name: 'capped reason',
+      json: { comment: { message: `  ${'x'.repeat(1005)}  ` } },
+      reason: 'x'.repeat(1000),
+      saved: true,
+    },
+    {
+      name: 'validation only',
+      json: {
+        modellingAndValidation: {
+          validation: { review: [{ 'common:typeOfReview': 'Independent external review' }] },
+        },
+      },
+      reason: '',
+      saved: true,
+    },
+    {
+      name: 'compliance only',
+      json: {
+        modellingAndValidation: {
+          complianceDeclarations: {
+            compliance: [{ 'common:approvalOfOverallCompliance': 'Fully compliant' }],
+          },
+        },
+      },
+      reason: '',
+      saved: true,
+    },
+    {
+      name: 'empty review',
+      json: { modellingAndValidation: { validation: { review: [{}] } } },
+      reason: '',
+      saved: false,
+    },
+    {
+      name: 'blank reason and empty compliance',
+      json: {
+        reason: '  ',
+        modellingAndValidation: { complianceDeclarations: { compliance: [{}] } },
+      },
+      reason: '',
+      saved: false,
+    },
+    { name: 'invalid reason', json: { reason: 10 }, reason: '', saved: false },
+    { name: 'empty pending assignment', json: null, reason: '', saved: false },
+  ])(
+    'preserves pending reviewer drafts on temporary save: $name',
+    async ({ json, reason, saved }) => {
+      const user = userEvent.setup();
+      mocks.getCommentApi.mockResolvedValue({ data: [{ state_code: 0, json }], error: null });
+      render(
+        <AppIntlProvider>
+          <ReviewDetailSheet
+            target={{
+              reviewId: 'draft-1',
+              dataId: 'p-1',
+              version: '01.00.000',
+              isModel: false,
+              mode: 'edit',
+              tabType: 'review',
+            }}
+            onClose={vi.fn()}
+            onSaved={vi.fn()}
+          />
+        </AppIntlProvider>,
+      );
+      await screen.findByText('Solar Process');
+      const notice = screen.queryByText(
+        'A saved draft has been prefilled. It has not been submitted yet.',
+      );
+      expect(Boolean(notice)).toBe(saved);
+      expect(mocks.saveReviewCommentDraftApi).not.toHaveBeenCalled();
+      expect(mocks.submitReviewCommentApi).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Temporary Save' }));
+      await waitFor(() => expect(mocks.saveReviewCommentDraftApi).toHaveBeenCalledOnce());
+      const payload = mocks.saveReviewCommentDraftApi.mock.calls[0][1];
+      expect(payload).toHaveProperty('modellingAndValidation');
+      expect(payload).toEqual({
+        modellingAndValidation: expect.any(Object),
+        ...(reason ? { comment: { message: reason } } : {}),
+      });
+      await user.click(screen.getByRole('button', { name: 'Reject Review' }));
+      expect(await screen.findByLabelText('Reject Reason')).toHaveValue(reason);
+      expect(mocks.submitReviewCommentApi).not.toHaveBeenCalled();
+    },
+  );
+
+  it('submits formal approval without the draft reject reason and resets draft data for another task', async () => {
+    const user = userEvent.setup();
+    mocks.getCommentApi.mockResolvedValueOnce({
+      data: [{ state_code: 0, json: { comment: { message: 'Draft reject reason' } } }],
+      error: null,
+    });
+    const target = {
+      reviewId: 'draft-1',
+      dataId: 'p-1',
+      version: '01.00.000',
+      isModel: false,
+      mode: 'edit' as const,
+      tabType: 'review' as const,
+    };
+    const detail = (reviewId: string) => (
+      <AppIntlProvider>
+        <ReviewDetailSheet target={{ ...target, reviewId }} onClose={vi.fn()} onSaved={vi.fn()} />
+      </AppIntlProvider>
+    );
+    const view = render(detail('draft-1'));
+    await screen.findByText('Solar Process');
+    await user.click(screen.getByRole('button', { name: 'Submit Review' }));
+    await waitFor(() => expect(mocks.submitReviewCommentApi).toHaveBeenCalledOnce());
+    expect(mocks.submitReviewCommentApi.mock.calls[0][1]).toEqual({
+      modellingAndValidation: expect.any(Object),
+    });
+    mocks.getCommentApi.mockResolvedValueOnce({
+      data: [
+        { state_code: 1, json: { reason: 'Submitted opinion' } },
+        { state_code: 0, json: {} },
+      ],
+      error: null,
+    });
+    view.rerender(detail('draft-2'));
+    await screen.findByText('Solar Process');
+    expect(
+      screen.queryByText('A saved draft has been prefilled. It has not been submitted yet.'),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reject Review' }));
+    expect(await screen.findByLabelText('Reject Reason')).toHaveValue('');
+  });
+
+  it('imports assignment proposals into local selections and writes only after human confirmation', async () => {
+    const user = userEvent.setup();
+    const first = '11111111-1111-4111-8111-111111111111';
+    const second = '22222222-2222-4222-8222-222222222222';
+    const unknown = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    mocks.getReviewMembersApi.mockResolvedValue({
+      data: [
+        { user_id: first, email: 'first@test.com', display_name: 'First', role: 'review-member' },
+        {
+          user_id: second,
+          email: 'second@test.com',
+          display_name: 'Second',
+          role: 'review-member',
+        },
+      ],
+    });
+    const onSaved = vi.fn();
+    const onOpenChange = vi.fn();
+    const sheet = (
+      open: boolean,
+      tabType: 'unassigned' | 'assigned' = 'unassigned',
+      reviewIds = ['r-1', 'r-2'],
+    ) => (
+      <AppIntlProvider>
+        <SelectReviewerSheet
+          open={open}
+          tabType={tabType}
+          reviewIds={reviewIds}
+          onOpenChange={onOpenChange}
+          onSaved={onSaved}
+        />
+      </AppIntlProvider>
+    );
+    const view = render(sheet(true));
+    await screen.findByText('first@test.com');
+    expect(screen.queryByLabelText('Assignment proposal JSON')).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText('Select first@test.com'));
+    await user.click(screen.getByRole('button', { name: 'Import assignment proposal' }));
+    expect(screen.getByRole('button', { name: 'Import assignment proposal' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    const apply = async (raw: string) => {
+      fireEvent.change(screen.getByLabelText('Assignment proposal JSON'), {
+        target: { value: raw },
+      });
+      await user.click(screen.getByRole('button', { name: 'Apply proposal' }));
+    };
+    for (const [raw, message] of [
+      ['{', 'Enter valid JSON.'],
+      [
+        '{}',
+        'Use a reviewId and reviewerIds, or an assignments array. Every reviewer ID must be a UUID.',
+      ],
+      [
+        JSON.stringify({ reviewId: 'other', reviewerIds: [first] }),
+        'The proposal does not match any selected review task.',
+      ],
+      [
+        JSON.stringify({ reviewerIds: [unknown] }),
+        'The proposal contains no current review team members.',
+      ],
+    ]) {
+      await apply(raw);
+      expect(screen.getByRole('alert')).toHaveTextContent(message);
+      expect(screen.getByLabelText('Select first@test.com')).toBeChecked();
+    }
+    await apply(
+      JSON.stringify({
+        assignments: [
+          { reviewId: 'r-1', reviewerIds: [second, unknown] },
+          { reviewId: 'r-2', reviewerIds: [second] },
+        ],
+      }),
+    );
+    expect(screen.getByLabelText('Select first@test.com')).not.toBeChecked();
+    expect(screen.getByLabelText('Select second@test.com')).toBeChecked();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Reviewers selected: 1; matching tasks: 2.',
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Unknown reviewer IDs skipped: 1.');
+    expect(screen.getByRole('status')).toHaveClass('border-warning/40');
+    await apply(JSON.stringify({ reviewerIds: [first, second] }));
+    expect(screen.getByRole('status')).not.toHaveClass('border-warning/40');
+    expect(screen.getByLabelText('Select first@test.com')).toBeChecked();
+    expect(screen.queryByText(/Unknown reviewer IDs skipped/)).not.toBeInTheDocument();
+    expect(mocks.assignReviewersApi).not.toHaveBeenCalled();
+    expect(onSaved).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Confirm assignment' }));
+    await waitFor(() =>
+      expect(mocks.assignReviewersApi).toHaveBeenCalledExactlyOnceWith(
+        ['r-1', 'r-2'],
+        [first, second],
+        expect.any(String),
+      ),
+    );
+    expect(onSaved).toHaveBeenCalledOnce();
+    view.rerender(sheet(false));
+    view.rerender(sheet(true));
+    await screen.findByText('first@test.com');
+    expect(screen.queryByLabelText('Assignment proposal JSON')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Import assignment proposal' }));
+    expect(screen.getByLabelText('Assignment proposal JSON')).toHaveValue('');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Import assignment proposal' }));
+    expect(screen.queryByLabelText('Assignment proposal JSON')).not.toBeInTheDocument();
+    view.rerender(sheet(true, 'assigned', ['r-1']));
+    await screen.findByText('Current reviewers');
+    expect(
+      screen.queryByRole('button', { name: 'Import assignment proposal' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('covers RejectReasonDialog, SelectReviewerSheet, ReviewProgressSheet, and RejectionDetailsSheet', async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn().mockResolvedValue(true);

@@ -186,6 +186,8 @@ export function ReviewDetailSheet({
   const [datasetTitle, setDatasetTitle] = useState('');
   const [reviews, setReviews] = useState<ProcessReviewItem[]>([]);
   const [compliances, setCompliances] = useState<ProcessComplianceItem[]>([]);
+  const [draftRejectReason, setDraftRejectReason] = useState('');
+  const [hasSavedDraft, setHasSavedDraft] = useState(false);
   const [rejectedComments, setRejectedComments] = useState<any[]>([]);
   const [refIssues, setRefIssues] = useState<Array<{ id: string; version: string }>>([]);
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -223,6 +225,8 @@ export function ReviewDetailSheet({
       let active = true;
       setActiveTab('validation');
       setRefIssues([]);
+      setDraftRejectReason('');
+      setHasSavedDraft(false);
 
       const load = async () => {
         try {
@@ -246,12 +250,23 @@ export function ReviewDetailSheet({
           const commentReviews: ProcessReviewItem[] = [];
           const commentCompliances: ProcessComplianceItem[] = [];
           let seeded = false;
+          let savedReason = '';
+          let savedDraft = false;
           (commentRes.data ?? []).forEach((item: any) => {
             const rItems = jsonToList(item?.json?.modellingAndValidation?.validation?.review);
             if (rItems.length) commentReviews.push(...rItems);
             const cItems = jsonToList(
               item?.json?.modellingAndValidation?.complianceDeclarations?.compliance,
             );
+            if (target.tabType === 'review' && target.mode === 'edit' && item?.state_code === 0) {
+              const reason = [item?.json?.comment?.message, item?.json?.reason].find(
+                (value) => typeof value === 'string' && value.trim(),
+              );
+              if (typeof reason === 'string') savedReason = reason.trim().slice(0, 1000);
+              if (hasMeaningfulItems(rItems) || hasMeaningfulItems(cItems) || savedReason) {
+                savedDraft = true;
+              }
+            }
             if (hasMeaningfulItems(cItems)) {
               commentCompliances.push(...cItems);
             } else if (target.tabType === 'review' && target.mode === 'edit' && !seeded) {
@@ -288,6 +303,8 @@ export function ReviewDetailSheet({
             setDatasetTitle(baseName && baseName !== '-' ? baseName : target.dataId);
             setReviews(mergedReviews as ProcessReviewItem[]);
             setCompliances(mergedCompliances as ProcessComplianceItem[]);
+            setDraftRejectReason(savedReason);
+            setHasSavedDraft(savedDraft);
             setRejectedComments(rejected ?? []);
           }
         } finally {
@@ -315,7 +332,11 @@ export function ReviewDetailSheet({
     const current = target!;
     setSubmitting(true);
     try {
-      const result = await saveReviewCommentDraftApi(current.reviewId, buildPayload());
+      const reason = draftRejectReason.trim();
+      const result = await saveReviewCommentDraftApi(current.reviewId, {
+        ...buildPayload(),
+        ...(reason ? { comment: { message: reason } } : {}),
+      });
       if (result.error) throw result.error;
       if (!isCurrentTarget()) return;
       toast.success(
@@ -594,6 +615,18 @@ export function ReviewDetailSheet({
                     </Alert>
                   )}
 
+                  {canEdit && !loading && hasSavedDraft && (
+                    <Alert>
+                      <AlertTitle>
+                        {intl.formatMessage({
+                          id: 'pages.review.draft.prefilledNotice',
+                          defaultMessage:
+                            'A saved draft has been prefilled. It has not been submitted yet.',
+                        })}
+                      </AlertTitle>
+                    </Alert>
+                  )}
+
                   <Tabs
                     aria-busy={loading || undefined}
                     value={activeTab}
@@ -696,6 +729,7 @@ export function ReviewDetailSheet({
 
       <RejectReasonDialog
         open={rejectOpen}
+        initialReason={draftRejectReason}
         onOpenChange={setRejectOpen}
         onConfirm={handleReject}
         confirmDisabled={rejectLinked.loading}

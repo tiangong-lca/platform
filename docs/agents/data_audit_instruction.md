@@ -20,7 +20,7 @@ checkPaths:
   - src/features/review/**
   - src/features/manage-system/**
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
 lastReviewedNote: 'Updated frontmatter checkPaths to current SPA review and system-management paths (src/features/review/**, src/features/manage-system/**) and reviewed loading-UX changes in ReviewDetailSheet; audit state codes and transition rules remain unchanged.'
 ---
 
@@ -90,6 +90,8 @@ New reviews use `review_kind = root | reference`. Migrated legacy source rows re
 | Review Admin finally approves | after at least one current assigned Review Member has submitted an approval, `comments.state_code -> 2`, `reviews.state_code -> 2`, and only the exact review target moves `20 -> 100` |
 
 Review Member outcomes are advisory. Review Admin final approval requires at least one current assigned Review Member Comment in state `1`; pending opinions do not delay final approval. Draft, rejected, revoked and unassigned opinions do not satisfy this requirement. The single-item UI, batch eligibility and database finalization enforce the same rule. Review Admin may reject before every Review Member has completed. A Root Review may be approved while its Reference Reviews are still pending; this does not approve or release those references. Conversely, a Reference Review continues independently when its only Root Review is rejected.
+
+Review CLI-to-Web handoff UX (#1717): `ReviewDetailSheet` surfaces a saved-draft alert banner when an existing comment draft is loaded, preserves `comment.message` (`draftRejectReason`) across Temporary Save without sending it on Approve, and prefills `RejectReasonDialog` via `initialReason`. In `SelectReviewerSheet` (`tabType === 'unassigned'` only), Review Admins can optionally import a single-review or batch assignment proposal JSON (`assignmentProposalImport.ts`) to pre-select matching reviewers without auto-submitting assignment. In `ReviewQueuePanel`, the admin root approval confirmation displays a non-blocking warning whenever linked reference reviews remain unpublished (`state_code !== 2`, including reviewer report `Source` records in `state_code = 20`).
 
 ## Batch Decision Boundary
 
