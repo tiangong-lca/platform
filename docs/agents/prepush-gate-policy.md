@@ -45,7 +45,7 @@ checkPaths:
   - scripts/reference-data/**
   - .github/workflows/**
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
+lastReviewedCommit: 515a0b529bfe1c7a7df62e0f582fb8fb40d8ebc0
 lastReviewedNote: 'Removed retired Umi/SelectLang/Jest/patches/v0.0.183 notes and aligned pre-push gate policy with active Vitest 4 + AppIntlProvider runtime.'
 ---
 
