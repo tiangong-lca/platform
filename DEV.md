@@ -52,7 +52,7 @@ checkPaths:
   - .nvmrc
 lastReviewedAt: 2026-12-27
 lastReviewedCommit: 2e275d445a9d2a3cff7b5d2b83dcd979eedb77b2
-lastReviewedNote: "Platform: align responsive-surfaces expectCatalogToolbar icon count and Tab target with PR #1694 fullscreen toolbar button; existing E2E and UI contracts are unchanged."
+lastReviewedNote: 'Platform: align responsive-surfaces expectCatalogToolbar icon count and Tab target with PR #1694 fullscreen toolbar button; existing E2E and UI contracts are unchanged.'
 ---
 
 # Development Bootstrap
