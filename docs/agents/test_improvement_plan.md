@@ -45,8 +45,8 @@ checkPaths:
   - pnpm-workspace.yaml
   - Dockerfile.app
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540
-lastReviewedNote: 'Removed retired Umi/AntD/ProComponents/Jest/patches references and aligned testing strategy to Vite 8 + Vitest 4 + pnpm-workspace.yaml.'
+lastReviewedCommit: 2e275d445a9d2a3cff7b5d2b83dcd979eedb77b2
+lastReviewedNote: 'Platform: align responsive-surfaces expectCatalogToolbar icon count and Tab target with PR #1694 fullscreen toolbar button; existing E2E and UI contracts are unchanged.'
 ---
 
 # Testing Strategy
