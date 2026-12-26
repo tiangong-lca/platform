@@ -319,7 +319,7 @@ describe('Phase 6C CalculationExportsPanel & CalculationBundlePanel', () => {
   it('covers CalculationBundlePanel full, results, exports, errors, legacy, CSV/JSON export, LCI filter/paging, and downloads', async () => {
     const user = userEvent.setup();
 
-    // 1. Legacy unavailable + generic error + retry
+    // 1. Legacy unavailable (empty state without Retry) + generic error with Retry
     mocks.getCalculationBundle.mockResolvedValueOnce({
       data: null,
       error: { code: 'calculation_bundle_not_available', message: 'legacy' },
@@ -330,12 +330,17 @@ describe('Phase 6C CalculationExportsPanel & CalculationBundlePanel', () => {
       </AppIntlProvider>,
     );
     expect(await screen.findByText(/Legacy LCIA-only result set/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Retry/i })).not.toBeInTheDocument();
 
     mocks.getCalculationBundle.mockResolvedValueOnce({
       data: null,
       error: null,
     });
-    await user.click(screen.getByRole('button', { name: /Retry/i }));
+    view1.rerender(
+      <AppIntlProvider>
+        <CalculationBundlePanel packageId='pkg-2' />
+      </AppIntlProvider>,
+    );
     expect(await screen.findByText('Calculation Bundle is unavailable.')).toBeInTheDocument();
 
     mocks.getCalculationBundle.mockRejectedValueOnce('raw-bundle-err');

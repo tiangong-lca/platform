@@ -25,7 +25,7 @@ import { useIntl } from 'react-intl';
 import { useLocation, useNavigate } from 'react-router';
 
 import { TablePagination } from '@/components/shared/DataTable';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle, EmptyState } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -2545,14 +2545,12 @@ export function DataProcessingPage() {
                   onReviewCalculation={() => handleTabChange('builds')}
                 />
               ) : (
-                <Alert>
-                  <AlertTitle>
-                    {t(
-                      'pages.dataProcessing.workspace.selectVersion',
-                      'Open a completed calculation in Results before exporting.',
-                    )}
-                  </AlertTitle>
-                </Alert>
+                <EmptyState>
+                  {t(
+                    'pages.dataProcessing.workspace.selectVersion',
+                    'Open a completed calculation in Results before exporting.',
+                  )}
+                </EmptyState>
               ),
             )}
           </TabsContent>

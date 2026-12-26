@@ -539,7 +539,7 @@ describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel
     ).toBeInTheDocument();
     viewLegacyNoProp.unmount();
 
-    // Empty results -> unavailable, status !== ready -> error, rejected promise -> error
+    // Empty results -> unavailable (empty state without Retry), status !== ready -> error with Retry
     mocks.sourceFinalResults.mockResolvedValueOnce({
       status: 'ready',
       page: { publication: { publicationId: 'pub-1', format: 'final-v2' }, results: [] },
@@ -552,16 +552,37 @@ describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel
     expect(
       await screen.findByText('No published results are available for this exact version.'),
     ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+
     mocks.sourceFinalResults.mockResolvedValueOnce({ status: 'unavailable' });
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    viewEmpty.rerender(
+      <AppIntlProvider>
+        <FinalSourceResults id='src-2' version='01.00.000' />
+      </AppIntlProvider>,
+    );
     expect(
       await screen.findByText('No published results are available for this exact version.'),
     ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+
     mocks.sourceFinalResults.mockRejectedValueOnce(new Error('net'));
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    viewEmpty.rerender(
+      <AppIntlProvider>
+        <FinalSourceResults id='src-3' version='01.00.000' />
+      </AppIntlProvider>,
+    );
     expect(
       await screen.findByText('Published results could not be loaded. Please retry.'),
     ).toBeInTheDocument();
+    mocks.sourceFinalResults.mockResolvedValueOnce({
+      status: 'ready',
+      page: {
+        publication: { publicationId: 'pub-1', format: 'final-v2' },
+        results: [{ uuid: 'r-retry', version: '01.00.000' }],
+      },
+    });
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Climate change')).toBeInTheDocument();
     viewEmpty.unmount();
   });
 
@@ -636,7 +657,7 @@ describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel
     expect(screen.getByText('Pending')).toBeInTheDocument();
     procView.unmount();
 
-    // releaseRunId -> publication_not_found empty state -> retry -> generic error
+    // releaseRunId -> publication_not_found empty state (without Retry) -> generic error with Retry
     mocks.getLcaRelease.mockResolvedValueOnce({
       data: null,
       error: { code: 'publication_not_found', message: 'not found' },
@@ -649,9 +670,17 @@ describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel
     expect(
       await screen.findByText(/No canonical Model \/ Result Release is available/i),
     ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Retry/i })).not.toBeInTheDocument();
+
     mocks.getLcaRelease.mockResolvedValueOnce({ data: null, error: null });
-    await user.click(screen.getByRole('button', { name: /Retry/i }));
+    runView.rerender(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel releaseRunId='run-y' />
+      </AppIntlProvider>,
+    );
     expect(await screen.findByText('Release metadata is unavailable.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Retry/i }));
+    expect(await screen.findByText('Model / Result Release')).toBeInTheDocument();
     runView.unmount();
   });
 

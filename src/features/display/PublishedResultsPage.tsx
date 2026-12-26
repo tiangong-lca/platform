@@ -16,7 +16,7 @@ import { useLocation } from 'react-router';
 import { brandProfile } from '@/../config/brandProfile';
 import { rowRevealStyle } from '@/components/shared/DataTable';
 import { useLoadingSurface } from '@/components/shared/useDelayedLoading';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle, EmptyState } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -148,6 +148,17 @@ function StatusMessage({ status, retry }: { status: QueryStatus; retry: () => vo
   }
   if (status === 'ready') return null;
 
+  if (status === 'unavailable') {
+    return (
+      <EmptyState>
+        {t({
+          id: 'pages.publishedResults.unavailable',
+          defaultMessage: 'No published results are available for this exact version.',
+        })}
+      </EmptyState>
+    );
+  }
+
   const title =
     status === 'preparing'
       ? t({
@@ -160,15 +171,10 @@ function StatusMessage({ status, retry }: { status: QueryStatus; retry: () => vo
             defaultMessage:
               'The publication or result reader changed. Reload the result selection.',
           })
-        : status === 'unavailable'
-          ? t({
-              id: 'pages.publishedResults.unavailable',
-              defaultMessage: 'No published results are available for this exact version.',
-            })
-          : t({
-              id: 'pages.publishedResults.error',
-              defaultMessage: 'Published results could not be loaded. Please retry.',
-            });
+        : t({
+            id: 'pages.publishedResults.error',
+            defaultMessage: 'Published results could not be loaded. Please retry.',
+          });
 
   return (
     <Alert variant={status === 'error' ? 'destructive' : 'default'}>
@@ -545,11 +551,7 @@ export function FinalResultDetails({
       {!isLoading && (
         <StatusMessage
           status={status}
-          retry={
-            status === 'changed' || status === 'unavailable'
-              ? onRestart
-              : () => setRetry((v) => v + 1)
-          }
+          retry={status === 'changed' ? onRestart : () => setRetry((v) => v + 1)}
         />
       )}
 
@@ -1013,25 +1015,26 @@ export function LcaReleaseReadPanel({
   if (issue) {
     const isEmpty =
       issue.code === 'publication_not_found' || issue.code === 'release_process_not_found';
+    if (isEmpty) {
+      return (
+        <EmptyState>
+          {tr(
+            'pages.dataProcessing.release.empty',
+            'No canonical Model / Result Release is available for this Process. Legacy LCIA results remain separate.',
+          )}
+        </EmptyState>
+      );
+    }
     return (
-      <div className='flex flex-col gap-2'>
-        <Alert variant={isEmpty ? 'default' : 'destructive'}>
-          <AlertTitle>
-            {isEmpty
-              ? tr(
-                  'pages.dataProcessing.release.empty',
-                  'No canonical Model / Result Release is available for this Process. Legacy LCIA results remain separate.',
-                )
-              : issue.message}
-          </AlertTitle>
-        </Alert>
-        <div>
+      <Alert variant='destructive'>
+        <AlertTitle>{issue.message}</AlertTitle>
+        <AlertDescription className='mt-2'>
           <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
             <RefreshCw className='size-3.5' />
             {tr('pages.dataProcessing.release.retry', 'Retry')}
           </Button>
-        </div>
-      </div>
+        </AlertDescription>
+      </Alert>
     );
   }
 
