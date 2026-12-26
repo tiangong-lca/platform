@@ -1,3 +1,4 @@
+import { DatasetClassificationField } from '../shared/DatasetClassification';
 import { useDatasetTaxonomy } from '../shared/DatasetReferences';
 import { useDatasetEditing } from '../shared/DatasetReading';
 import { ValidationField } from '@/features/datasets/shared/ValidationField';
@@ -6,7 +7,6 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { MultiLangField } from '@/components/shared/MultiLangField';
 import { ReferencePickerField } from '@/components/shared/ReferencePickerField';
-import { TaxonomyCascader } from '@/components/shared/TaxonomyCascader';
 import { Label } from '@/components/ui/label';
 import {
   AdminInfoFormSection,
@@ -19,10 +19,6 @@ import {
   FormSectionCard,
 } from '@/features/datasets/shared/DatasetFormShell';
 import type { DatasetFormOpenState } from '@/features/datasets/shared/DatasetListWorkbench';
-import {
-  formClassToTaxonomySelection,
-  taxonomySelectionToFormClass,
-} from '@/features/datasets/shared/datasetOptions';
 import { useDatasetFormController } from '@/features/datasets/shared/useDatasetFormController';
 import { SourcePickerDialog } from '@/features/datasets/sources/SourcePickerDialog';
 import { UnitgroupPickerDialog } from '@/features/datasets/unitgroups/UnitgroupPickerDialog';
@@ -104,10 +100,6 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
   const dataSourceRef =
     ctrl.formData.modellingAndValidation?.dataSourcesTreatmentAndRepresentativeness
       ?.referenceToDataSource;
-  const classSelection = formClassToTaxonomySelection(
-    dataInfo.classificationInformation?.['common:classification']?.['common:class'],
-    taxonomyOptions,
-  );
 
   const titleByAction = {
     create: (
@@ -228,19 +220,19 @@ export function FlowpropertyFormSheet({ state, onClose, onSaved }: FlowpropertyF
                       defaultMessage='Classification'
                     />
                   </Label>
-                  <TaxonomyCascader
+                  <DatasetClassificationField
+                    dataType='FlowProperty'
                     options={taxonomyOptions}
-                    value={classSelection}
-                    onChange={(next) =>
+                    value={dataInfo.classificationInformation?.['common:classification']}
+                    onChange={(systems) =>
                       ctrl.updateField(
                         [
                           'flowPropertiesInformation',
                           'dataSetInformation',
                           'classificationInformation',
                           'common:classification',
-                          'common:class',
                         ],
-                        taxonomySelectionToFormClass(next),
+                        systems,
                       )
                     }
                   />

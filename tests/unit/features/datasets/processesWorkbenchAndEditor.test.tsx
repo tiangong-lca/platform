@@ -999,6 +999,40 @@ describe('ProcessFormSheet, ProcessViewSheet, and ProcessesPage', () => {
     },
   );
 
+  it('withholds the result tab while loading so published processes never flash LCIA Results', async () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    const version = '01.00.000';
+    let resolveDetail!: (value: unknown) => void;
+    mocks.getProcessDetail.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveDetail = resolve;
+      }),
+    );
+    wrap(
+      <ProcessViewSheet
+        id={id}
+        version={version}
+        initialTab='calculationResults'
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('tab', { name: 'LCIA Results' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Calculation results' })).toBeNull();
+    expect(document.querySelector('[data-slot="pending-tab"]')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Process information' })).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
+    resolveDetail({
+      data: { id, version, stateCode: 100, json: sampleRawProcess },
+      success: true,
+    });
+    const resultTab = await screen.findByRole('tab', { name: 'Calculation results' });
+    expect(resultTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('tab', { name: 'LCIA Results' })).toBeNull();
+    expect(document.querySelector('[data-slot="pending-tab"]')).toBeNull();
+  });
+
   it('opens a process inline and closes it from its preview header', async () => {
     const onClose = vi.fn();
     wrap(

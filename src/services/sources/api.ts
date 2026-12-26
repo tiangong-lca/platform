@@ -1,10 +1,6 @@
+import { listClassification, rowClassifications } from '../classifications/list';
 import { validateDatasetRuleVerification } from '@/pages/Utils/review';
-import {
-  classificationToString,
-  genLocalizedClassification,
-  getLangText,
-  jsonToList,
-} from '../general/util';
+import { getLangText } from '../general/util';
 
 import { supabase } from '@/services/supabase';
 import { hasDatasetCatalogFilters, queryMappedDatasetCatalog } from '../datasetCatalog/api';
@@ -85,16 +81,15 @@ async function mapSourceListRows(rows: SourceListRpcRow[], lang: string): Promis
   return rows.map((i) => {
     try {
       const dataInfo = i.json?.sourceDataSet?.sourceInformation?.dataSetInformation;
-      const classifications = jsonToList(
-        dataInfo?.classificationInformation?.['common:classification']?.['common:class'],
-      );
       return {
         key: i.id + ':' + i.version,
         id: i.id,
         shortName: getLangText(dataInfo?.['common:shortName'], lang),
-        classification: classificationToString(
-          genLocalizedClassification(classifications, classificationData),
-        ),
+        classification: listClassification(
+          rowClassifications(i, dataInfo?.classificationInformation),
+          'Source',
+          classificationData,
+        ).text,
         sourceCitation: dataInfo?.sourceCitation ?? '-',
         publicationType: dataInfo?.publicationType ?? '-',
         version: i.version,

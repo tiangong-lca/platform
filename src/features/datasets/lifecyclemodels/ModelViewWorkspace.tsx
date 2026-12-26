@@ -19,6 +19,7 @@ import {
   type FlowProcessNode,
 } from '@/components/flow-canvas/xflowCodec';
 import type { TidasReferenceValue } from '@/components/shared/ReferencePickerField';
+import { useLoadingSurface } from '@/components/shared/useDelayedLoading';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,7 @@ import {
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ActionTooltip } from '@/components/ui/tooltip';
+import { cn } from '@/lib/cn';
 import { getLang, getLangText } from '@/services/general/util';
 import { getLifeCycleModelDetail } from '@/services/lifeCycleModels/api';
 import type {
@@ -75,6 +77,7 @@ export function ModelViewWorkspace({
   const targetKey = id && version ? `${id}:${version}` : null;
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const loading = Boolean(targetKey) && loadedKey !== targetKey;
+  const { showSkeleton, reveal } = useLoadingSurface(loading);
   const [unavailable, setUnavailable] = useState(false);
   const [processInstances, setProcessInstances] = useState<ProcessTable[]>([]);
   const [inspectModel, setInspectModel] = useState<{ id: string; version: string } | null>(null);
@@ -203,7 +206,9 @@ export function ModelViewWorkspace({
   });
 
   const headerToolbar = loading ? (
-    <Skeleton aria-hidden='true' className='h-8 w-48' />
+    <div data-slot='model-view-toolbar-placeholder' aria-hidden='true' className='h-8 w-48'>
+      {showSkeleton && <Skeleton className='h-8 w-48' />}
+    </div>
   ) : (
     <div
       data-slot='model-view-actions'
@@ -282,9 +287,11 @@ export function ModelViewWorkspace({
 
   const canvasBody = (
     <div className='flex min-h-0 flex-1'>
-      <div className='relative min-w-0 flex-1 p-3'>
+      <div aria-busy={loading || undefined} className='relative min-w-0 flex-1 p-3'>
         {loading ? (
-          <Skeleton className='h-full min-h-[320px] w-full' />
+          <div aria-hidden='true' className='h-full min-h-[320px] w-full'>
+            {showSkeleton && <Skeleton className='h-full min-h-[320px] w-full' />}
+          </div>
         ) : unavailable ? (
           <Alert variant='destructive'>
             <AlertDescription>
@@ -298,77 +305,79 @@ export function ModelViewWorkspace({
             </AlertDescription>
           </Alert>
         ) : (
-          <FlowCanvas
-            nodes={displayNodes}
-            edges={displayEdges}
-            readOnly
-            onNodeClick={(node) => {
-              setSelectedNodeId(node.id);
-              setSelectedEdgeId(null);
-              setInspectorOpen(true);
-            }}
-            onEdgeClick={(edge) => {
-              setSelectedEdgeId(edge.id);
-              setSelectedNodeId(null);
-              setInspectorOpen(true);
-            }}
-            toolbarExtra={
-              <>
-                {selectedNode && (
-                  <>
+          <div className={cn('h-full', reveal && 'surface-reveal')}>
+            <FlowCanvas
+              nodes={displayNodes}
+              edges={displayEdges}
+              readOnly
+              onNodeClick={(node) => {
+                setSelectedNodeId(node.id);
+                setSelectedEdgeId(null);
+                setInspectorOpen(true);
+              }}
+              onEdgeClick={(edge) => {
+                setSelectedEdgeId(edge.id);
+                setSelectedNodeId(null);
+                setInspectorOpen(true);
+              }}
+              toolbarExtra={
+                <>
+                  {selectedNode && (
+                    <>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='h-7 px-2 text-xs lg:hidden'
+                        onClick={handleInspectSelectedProcess}
+                      >
+                        <Eye className='size-3.5' />
+                        <FormattedMessage
+                          id='pages.button.model.process'
+                          defaultMessage='Process information'
+                        />
+                      </Button>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='h-7 px-2 text-xs lg:hidden'
+                        onClick={() => setInspectPortDir('Input')}
+                      >
+                        <Route className='size-3.5' />
+                        <FormattedMessage id='pages.button.input' defaultMessage='Input' />
+                      </Button>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='h-7 px-2 text-xs lg:hidden'
+                        onClick={() => setInspectPortDir('Output')}
+                      >
+                        <Route className='size-3.5' />
+                        <FormattedMessage id='pages.button.output' defaultMessage='Output' />
+                      </Button>
+                    </>
+                  )}
+                  {selectedEdge && (
                     <Button
                       type='button'
                       variant='ghost'
                       size='sm'
                       className='h-7 px-2 text-xs lg:hidden'
-                      onClick={handleInspectSelectedProcess}
+                      onClick={handleInspectSelectedEdge}
                     >
                       <Eye className='size-3.5' />
                       <FormattedMessage
-                        id='pages.button.model.process'
-                        defaultMessage='Process information'
+                        id='pages.button.model.exchange'
+                        defaultMessage='Exchange relation'
                       />
                     </Button>
-                    <Button
-                      type='button'
-                      variant='ghost'
-                      size='sm'
-                      className='h-7 px-2 text-xs lg:hidden'
-                      onClick={() => setInspectPortDir('Input')}
-                    >
-                      <Route className='size-3.5' />
-                      <FormattedMessage id='pages.button.input' defaultMessage='Input' />
-                    </Button>
-                    <Button
-                      type='button'
-                      variant='ghost'
-                      size='sm'
-                      className='h-7 px-2 text-xs lg:hidden'
-                      onClick={() => setInspectPortDir('Output')}
-                    >
-                      <Route className='size-3.5' />
-                      <FormattedMessage id='pages.button.output' defaultMessage='Output' />
-                    </Button>
-                  </>
-                )}
-                {selectedEdge && (
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='sm'
-                    className='h-7 px-2 text-xs lg:hidden'
-                    onClick={handleInspectSelectedEdge}
-                  >
-                    <Eye className='size-3.5' />
-                    <FormattedMessage
-                      id='pages.button.model.exchange'
-                      defaultMessage='Exchange relation'
-                    />
-                  </Button>
-                )}
-              </>
-            }
-          />
+                  )}
+                </>
+              }
+            />
+          </div>
         )}
       </div>
       {!loading && inspectorOpen && (

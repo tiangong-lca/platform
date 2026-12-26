@@ -28,7 +28,7 @@ checkPaths:
   - .github/workflows/ci.yml
   - .github/workflows/build.yml
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
 lastReviewedNote: 'Updated frontmatter checkPaths to current SPA LCIA/display paths (ProcessLciaResultsTab.tsx, CalculationBundlePanel.tsx, PublishedResultsPage.tsx) and reviewed delayed loading skeleton and EmptyState empty-result presentation changes; LCIA bundle hashes, calculation semantics, and evidence trust contracts remain unchanged.'
 ---
 

@@ -9,7 +9,14 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { useLoadingSurface } from './useDelayedLoading';
@@ -231,7 +238,12 @@ export function TablePlaceholderRows({
   actionHeight?: string;
 }) {
   return Array.from({ length: count }, (_, row) => (
-    <TableRow key={row} aria-hidden='true' className={cn(!showSkeleton && 'invisible')}>
+    <TableRow
+      key={row}
+      aria-hidden='true'
+      data-placeholder-row='true'
+      className={cn(!showSkeleton && 'invisible')}
+    >
       {columns.map(({ id, className }) => (
         <TableCell key={id} className={className}>
           <div
@@ -287,16 +299,40 @@ export function DataTable<TData>({
   tableLayout = 'auto',
 }: DataTableProps<TData>) {
   const intl = useIntl();
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [viewportRows, setViewportRows] = useState<number | null>(null);
   const { showSkeleton, reveal } = useLoadingSurface(loading, skeletonDelayMs);
   const [lastRowCount, setLastRowCount] = useState(0);
   useEffect(() => {
     if (!loading && data.length > 0) setLastRowCount(data.length);
   }, [loading, data.length]);
-  const skeletonRowCount = Math.min(
-    Math.max(1, pageSize),
-    lastRowCount > 0 ? lastRowCount : 10,
-    12,
-  );
+  useLayoutEffect(() => {
+    const frame = frameRef.current!;
+    const measure = () => {
+      const flexGrow = parseFloat(getComputedStyle(frame).flexGrow);
+      const headerHeight =
+        frame.querySelector<HTMLElement>('thead')?.getBoundingClientRect().height || 41;
+      const bodyHeight = frame.clientHeight - headerHeight;
+      if (!(flexGrow > 0) || bodyHeight <= 0) {
+        setViewportRows(null);
+        return;
+      }
+      const rowHeight =
+        frame
+          .querySelector<HTMLElement>('tbody tr[data-row-key], tbody tr[data-placeholder-row]')
+          ?.getBoundingClientRect().height || 53;
+      setViewportRows(Math.min(40, Math.max(1, Math.ceil(bodyHeight / rowHeight))));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [tableClassName, loading]);
+  const safePageSize = Math.max(1, pageSize);
+  const skeletonRowCount =
+    viewportRows !== null
+      ? Math.min(safePageSize, lastRowCount > 0 ? lastRowCount : safePageSize, viewportRows)
+      : Math.min(safePageSize, lastRowCount > 0 ? lastRowCount : 10, 12);
   const [draftSearch, setDraftSearch] = useState(searchValue ?? '');
   useEffect(() => {
     setDraftSearch(searchValue ?? '');
@@ -369,6 +405,7 @@ export function DataTable<TData>({
   });
 
   const rows = table.getRowModel().rows;
+  const showingPlaceholder = loading && (showSkeleton || !rows.length);
   const visibleColumns = table.getVisibleLeafColumns();
   const isFixedLayout = tableLayout === 'fixed';
   const fixedMinWidthRem = isFixedLayout
@@ -487,9 +524,13 @@ export function DataTable<TData>({
       )}
 
       <div
+        ref={frameRef}
         data-slot='table-frame'
         aria-busy={loading || undefined}
-        className='border-border bg-card flex min-h-0 flex-col overflow-hidden rounded-lg border'
+        className={cn(
+          'border-border bg-card flex min-h-0 flex-col overflow-hidden rounded-lg border',
+          showingPlaceholder && '[&_[data-slot=table-container]]:overflow-y-hidden',
+        )}
       >
         {failed && onRefresh ? (
           <TableLoadFailure retry={onRefresh} />
@@ -576,7 +617,7 @@ export function DataTable<TData>({
             </TableHeader>
 
             <TableBody>
-              {loading && (showSkeleton || !rows.length) ? (
+              {showingPlaceholder ? (
                 <TablePlaceholderRows
                   count={skeletonRowCount}
                   showSkeleton={showSkeleton}

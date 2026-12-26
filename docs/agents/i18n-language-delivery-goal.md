@@ -59,7 +59,7 @@ checkPaths:
   - .github/workflows/build.yml
   - package.json
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
 lastReviewedNote: 'Aligned i18n language delivery goal with the pure Vite 8 + React Router 8 + Radix UI + AppIntlProvider + Vitest 4 SPA: updated checkPaths, entry-file map, and language selector contract (Globe icon + LOCALE_REGISTRY nativeLabel with same-document switching) while preserving all 4-locale governance, reference-resource, and semantic E2E contracts.'
 baselineObservedAt: 2026-07-18
 related:

@@ -1,7 +1,7 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-26"
-lastReviewedCommit: "f81d5a0afb493ad6b9f175ea695823751c3acb23"
+lastReviewedCommit: "515a0b529bfe1c7a7df62e0f582fb8fb40d8ebc0"
 lastReviewedNote: 'Cleaned retired Umi/Jest/AntD/patches dead paths, fixed src/App.tsx case, deduplicated vite.config.mts, and added CONTEXT.md governance coverage.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.

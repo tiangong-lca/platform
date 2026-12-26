@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { deferred } from '../../components/shared/deferred';
 
 const mocks = vi.hoisted(() => ({
   getReviewUserRoleApi: vi.fn(),
@@ -690,5 +691,42 @@ describe('Phase 6D ReviewPage, ReviewQueuePanel & ReviewMembersTab', () => {
     expect(await screen.findByText(/Request failed/i)).toBeInTheDocument();
 
     vReady.unmount();
+  });
+
+  it('waits for review-member profile readiness with a delayed skeleton before rendering tabs', async () => {
+    vi.useFakeTimers();
+    try {
+      const profileReq = deferred<{ data: { status: string; ready: boolean }; error: null }>();
+      mocks.getReviewUserRoleApi.mockResolvedValueOnce({
+        user_id: 'mem-2',
+        role: 'review-member',
+      });
+      mocks.getReviewerContactStatus.mockReturnValueOnce(profileReq.promise);
+      const { container, unmount } = render(
+        <AppIntlProvider>
+          <ReviewPage />
+        </AppIntlProvider>,
+      );
+      await act(async () => {
+        await Promise.resolve();
+      });
+      // Still waiting for profile status -> stays busy, never flashes Reviewer profile or disabled tabs
+      expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+      expect(screen.queryByRole('tab', { name: /Reviewer profile/i })).toBeNull();
+      expect(screen.queryByRole('tab', { name: /Pending Review Tasks/i })).toBeNull();
+      expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
+      act(() => vi.advanceTimersByTime(300));
+      expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBe(2);
+
+      await act(async () => {
+        profileReq.resolve({ data: { status: 'ready', ready: true }, error: null });
+      });
+      const pendingTab = screen.getByRole('tab', { name: /Pending Review Tasks/i });
+      expect(pendingTab).not.toBeDisabled();
+      expect(pendingTab).toHaveAttribute('aria-selected', 'true');
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

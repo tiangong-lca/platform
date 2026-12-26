@@ -1,3 +1,4 @@
+import { listClassification, rowClassifications } from '../classifications/list';
 import { validateLifeCycleModelPlan } from './ruleVerification';
 import {
   attachLangNormalizationMetadata,
@@ -25,12 +26,7 @@ import {
 } from '../datasetUuidMentionSearch/api';
 import { getTeamIdByUserId } from '../general/api';
 import { resolveTableSort, type SortOrder } from '../general/tableSort';
-import {
-  classificationToString,
-  genLocalizedClassification,
-  getLangText,
-  jsonToList,
-} from '../general/util';
+import { getLangText, jsonToList } from '../general/util';
 import { addOpenDataCatalogScope, queryMappedOpenDataCatalog } from '../openDataCatalog/api';
 import { genProcessName } from '../processes/util';
 import { SINGLE_PRIMARY_RESULT_POLICY } from './data';
@@ -128,17 +124,6 @@ function normalizeLifeCycleModelSortDirection(orderBy: SortOrder): 'asc' | 'desc
   return orderBy === 'ascend' ? 'asc' : 'desc';
 }
 
-function getLocalizedLifeCycleModelClassification(
-  classificationSource: any,
-  classificationData: any,
-  fallback?: any,
-): string {
-  return classificationToString(
-    genLocalizedClassification(jsonToList(classificationSource), classificationData ?? []) ??
-      fallback,
-  );
-}
-
 function mapLifeCycleModelSearchResultRows(
   rows: LifeCycleModelListRpcRow[],
   lang: string,
@@ -156,12 +141,11 @@ function mapLifeCycleModelSearchResultRows(
           dataInfo?.dataSetInformation?.['common:generalComment'] ?? {},
           lang,
         ),
-        classification: getLocalizedLifeCycleModelClassification(
-          dataInfo?.dataSetInformation?.classificationInformation?.['common:classification']?.[
-            'common:class'
-          ],
+        classification: listClassification(
+          rowClassifications(i, dataInfo?.dataSetInformation?.classificationInformation),
+          'LifeCycleModel',
           classificationData,
-        ),
+        ).text,
         version: i?.version ?? '',
         modifiedAt: new Date(i?.modified_at ?? 0),
         teamId: i?.team_id ?? '',
@@ -1267,10 +1251,11 @@ export async function getLifeCycleModelTableAll(
       name:
         i.json?.lifeCycleModelDataSet?.lifeCycleModelInformation?.dataSetInformation?.name ??
         (i as any).name,
-      'common:class':
+      'common:classification': rowClassifications(
+        i,
         i.json?.lifeCycleModelDataSet?.lifeCycleModelInformation?.dataSetInformation
-          ?.classificationInformation?.['common:classification']?.['common:class'] ??
-        (i as any)['common:class'],
+          ?.classificationInformation,
+      ),
       'common:generalComment':
         i.json?.lifeCycleModelDataSet?.lifeCycleModelInformation?.dataSetInformation?.[
           'common:generalComment'
@@ -1301,11 +1286,12 @@ export async function getLifeCycleModelTableAll(
           id: i.id,
           name: genProcessName(i.name ?? {}, lang),
           generalComment: getLangText(i?.['common:generalComment'], lang),
-          classification: getLocalizedLifeCycleModelClassification(
-            i['common:class'],
+          classification: listClassification(
+            i['common:classification'],
+            'LifeCycleModel',
             classificationData,
             {},
-          ),
+          ).text,
           version: i?.version,
           modifiedAt: new Date(i?.modified_at),
           teamId: i?.team_id,
@@ -1449,12 +1435,11 @@ async function mapLifeCycleModelMentionRows(
           dataInfo?.dataSetInformation?.['common:generalComment'] ?? {},
           lang,
         ),
-        classification: getLocalizedLifeCycleModelClassification(
-          dataInfo?.dataSetInformation?.classificationInformation?.['common:classification']?.[
-            'common:class'
-          ],
+        classification: listClassification(
+          rowClassifications(i, dataInfo?.dataSetInformation?.classificationInformation),
+          'LifeCycleModel',
           classificationData,
-        ),
+        ).text,
         version: i?.version ?? '',
         modifiedAt: new Date(i?.modified_at ?? 0),
         teamId: i?.team_id ?? '',
