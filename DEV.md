@@ -50,9 +50,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: 47ccf44c82739ba89e515ca3d29ec0316830fd4f
-lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: 974578e9d8cde761aa2e27aef2a11944e9e35e16
+lastReviewedNote: 'Platform #1710 adds fail-closed opt-in isolated local Linux runner routing via CI_LOCAL_PLATFORMS in routine-pr.yml and release-readiness.yml; existing prepush:gate, dependency-pr, release-gate, and testing contracts remain unchanged.'
 ---
 
 # Development Bootstrap
