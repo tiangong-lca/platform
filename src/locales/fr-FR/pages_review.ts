@@ -1,4 +1,16 @@
 export default {
+  'pages.review.draft.prefilledNotice': 'Un brouillon enregistré a été prérempli. Il n’a pas encore été soumis.',
+  'pages.review.assignment.importProposal': 'Importer une proposition d’affectation',
+  'pages.review.assignment.applyProposal': 'Appliquer la proposition',
+  'pages.review.assignment.proposalJson': 'Proposition d’affectation JSON',
+  'pages.review.assignment.invalidJson': 'Saisissez un JSON valide.',
+  'pages.review.assignment.invalidSchema': 'Fournissez reviewId et reviewerIds, ou un tableau assignments. Chaque identifiant de réviseur doit être un UUID.',
+  'pages.review.assignment.reviewMismatch': 'La proposition ne correspond à aucune des tâches de revue sélectionnées.',
+  'pages.review.assignment.noValidReviewers': 'La proposition ne contient aucun membre actuel de l’équipe de revue.',
+  'pages.review.assignment.proposalApplied': 'Réviseurs sélectionnés : {count} ; tâches correspondantes : {reviews}. Vérifiez la sélection et cliquez sur « Confirmer l’affectation » pour enregistrer.',
+  'pages.review.assignment.unknownReviewers': 'Identifiants de réviseurs inconnus ignorés : {count}.',
+  'pages.review.approve.unpublishedReferencesWarning': 'Revues de références liées encore non publiées : {count}. Approuvez-les également afin que le jeu de données publié ne renvoie pas à des références non publiées.',
+
   'pages.review.button.submitReview': 'Soumettre la revue',
 
   'pages.review.title': 'Gestion des revues',

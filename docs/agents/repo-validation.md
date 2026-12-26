@@ -51,7 +51,7 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: 515a0b529bfe1c7a7df62e0f582fb8fb40d8ebc0
+lastReviewedCommit: cd86827eace658f4b1ec74d571a20e21dfefe843
 lastReviewedNote: 'Resolved Vite (8.3.7), TIDAS SDK (0.9.0), Vitest (4.1.12), jsdom (30.0.1), Supabase (^2.120.0), and pnpm/setup (v3.2.0) version contradictions; removed retired Jest/Umi/Mako/Webpack/Babel/patches/** sections, Sparkplug/512MB Jest benchmarks, historical #1008/#1035 prose, dead CLI scripts, and deleted test paths while preserving all active validation gates and E2E/release contracts.'
 related:
   - ../AGENTS.md

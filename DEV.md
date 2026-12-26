@@ -51,7 +51,7 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: 515a0b529bfe1c7a7df62e0f582fb8fb40d8ebc0
+lastReviewedCommit: cd86827eace658f4b1ec74d571a20e21dfefe843
 lastReviewedNote: 'Updated Vite pin to 8.3.7, removed dead scripts (tsc:electron, i18n:de:*) and retired Umi/Jest/patches/v0.0.183 notes, and verified canonical commands against package.json.'
 ---
 
