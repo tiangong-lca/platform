@@ -18,9 +18,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/study-report.yml
   - tests/unit/config/studyReportWorkflow.test.ts
-lastReviewedAt: 2026-12-08
-lastReviewedCommit: 0c942719cf4057f37d047010f1c14eef7b3b98e9
-lastReviewedNote: 'Platform #1637: reviewed untouched src/standalone/studyReport/**, vendor/study-renderer/**, and study-report.yml updated from Jest flags to Vitest (pnpm test:ci --maxWorkers=1); offline renderer protocol and package proof remain unchanged.'
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Updated focused protocol test command in Proof to Vitest (--maxWorkers=1) matching study-report.yml; offline renderer protocol, view3 schema, and package proof remain unchanged.'
 related:
   - repo-architecture.md
   - repo-validation.md
@@ -66,7 +66,7 @@ The dedicated `study-report.yml` PR workflow qualifies relevant renderer, packag
 
 ## Proof
 
-- `pnpm test:ci --runInBand --runTestsByPath tests/unit/standalone/studyReport.test.ts tests/unit/standalone/studyMethodReport.test.ts` checks strict schema, precision, escaping, historical state and deterministic HTML.
+- `pnpm test:ci --maxWorkers=1 tests/unit/standalone/studyReport.test.ts tests/unit/standalone/studyMethodReport.test.ts` checks strict schema, precision, escaping, historical state and deterministic HTML.
 - `node --test --test-concurrency=1 scripts/study-report/print.test.mjs` requires the locally available Poppler `pdftotext`/`pdfinfo`, extracts actual Chromium PDFs with filtered/closed and JavaScript-disabled input, checks every catalog ID/scalar field, all58 unit identities/all82 reference-quantity fields in the fixed fixture, cross-browser print media and unchanged interactive state. The fixed-fixture pagination bound catches pathological table fragmentation; it never truncates report content. PDF/text/proof files remain ignored in `.local/study-report/print`.
 - `pnpm study-report:test:package` checks reproducible archives, complete file identities and an actual independent Node consumer outside the source directory.
 - `pnpm study-report:test:browser` opens actual packed method HTML in fresh online/offline desktop/mobile Chromium contexts, with empty author narratives/tables so all mandatory20/25/58 disclosures must remain. It observes request/API attempts, CSP violations, sockets and service workers, and exercises native chapter/filter/order/evidence controls, horizontal-table containment, maximal accepted unbroken tokens, literal script/image/URL text and exact catalog values. Its default CI lane also requires all58 catalog rows and expanded evidence under print media despite an active one-fact filter, then verifies unchanged interaction state. Focused protocol tests separately preserve all32 author tables plus remaining facts and generic numeric presentation semantics. Set `STUDY_REPORT_BROWSERS=chromium,firefox,webkit` for the explicit local three-engine matrix; the default CI stays Chromium. All engines qualify native chapter/filter/order/evidence controls; narrow horizontal scrolling qualifies native ArrowRight in Chromium/Firefox and horizontal wheel in WebKit. This does not claim universal native horizontal-keyboard gestures. The offline lane loads the exact packed HTML through a local intercepted document, blocks every other request from context creation, then enables native offline mode before all controls. A script-free same-engine baseline separately identifies browser-managed favicon checks; only the exact baseline event is recorded when CSP blocks it before any request. All other CSP events, unexpected requests and API attempts fail. This qualifies offline reading behavior without claiming browser file-handler compatibility. Proof/screenshots remain ignored under `.local/study-report`; this test is separate from routine pre-push, production browser tests and release qualification.

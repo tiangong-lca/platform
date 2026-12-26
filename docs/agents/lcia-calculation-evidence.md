@@ -19,17 +19,17 @@ checkPaths:
   - scripts/validate-lcia-cache.cjs
   - src/services/lciaMethods/**
   - src/components/LCIACacheMonitor/**
-  - src/pages/Processes/Components/lcaCalculationEvidenceNotice.tsx
+  - src/features/datasets/processes/ProcessLciaResultsTab.tsx
   - src/services/lca/**
   - src/services/lcaReleases/**
-  - src/pages/DataProcessing/CalculationBundlePanel.tsx
-  - src/components/LcaReleaseReadPanel/**
+  - src/features/data-processing/CalculationBundlePanel.tsx
+  - src/features/display/PublishedResultsPage.tsx
   - src/services/processes/api.ts
   - .github/workflows/ci.yml
   - .github/workflows/build.yml
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: afe9fc293d9e40bf843327022aa6ad1675089ffe
-lastReviewedNote: 'Platform #1694. Reviewed dataset list default columns, responsive fixed column widths, collapsed-sidebar/toolbar alignment, right-side drawer consistency, typography, and updated i18n dynamic-family/manifest artifacts; existing architecture ownership, calculation contracts, validation gates, and release rules remain unchanged.'
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Updated frontmatter checkPaths to current SPA LCIA/display paths (ProcessLciaResultsTab.tsx, CalculationBundlePanel.tsx, PublishedResultsPage.tsx) and reviewed delayed loading skeleton and EmptyState empty-result presentation changes; LCIA bundle hashes, calculation semantics, and evidence trust contracts remain unchanged.'
 ---
 
 # LCIA Method Bundle and Calculation Evidence Contract

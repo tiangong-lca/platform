@@ -15,9 +15,9 @@ whenToUpdate:
   - when the default local work loop changes
   - when the owning doc pointers become stale
 checkPaths:
-  - patches/**
   - DEV.md
   - AGENTS.md
+  - CONTEXT.md
   - .docpact/config.yaml
   - package.json
   - .oxlintrc.json
@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: 974578e9d8cde761aa2e27aef2a11944e9e35e16
-lastReviewedNote: 'Platform #1710 adds fail-closed opt-in isolated local Linux runner routing via CI_LOCAL_PLATFORMS in routine-pr.yml and release-readiness.yml; existing prepush:gate, dependency-pr, release-gate, and testing contracts remain unchanged.'
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Updated Vite pin to 8.3.7, removed dead scripts (tsc:electron, i18n:de:*) and retired Umi/Jest/patches/v0.0.183 notes, and verified canonical commands against package.json.'
 ---
 
 # Development Bootstrap
@@ -131,7 +131,7 @@ The direct development browser harness uses `@playwright/test` `1.65.2`. Install
 pnpm exec playwright install chromium firefox webkit
 ```
 
-Hermetic browser qualification does not use host browser binaries, host `node_modules`, Umi/MFSU caches, or the parent workspace. It requires the repo Node.js `24` launcher plus Git and a running Docker engine; the idempotent installer owns the pinned Playwright image and all E2E-specific runtime dependencies:
+Hermetic browser qualification does not use host browser binaries, host `node_modules`, or the parent workspace. It requires the repo Node.js `24` launcher plus Git and a running Docker engine; the idempotent installer owns the pinned Playwright image and all E2E-specific runtime dependencies:
 
 ```bash
 pnpm e2e:env:install
@@ -166,7 +166,6 @@ If no push will occur and a standalone handoff needs final evidence, run `pnpm d
 | verify the deploy bundle routing | `pnpm edgeone:bundle:check` |
 | lint + typecheck | `pnpm lint` |
 | native TypeScript 7 web typecheck | `pnpm tsc` |
-| native TypeScript 7 Electron typecheck | `pnpm tsc:electron` |
 | shared CI-style test runner | `pnpm test` |
 | direct/focused semantic localization E2E development | `pnpm e2e:dev <Playwright arguments>` (`pnpm test:e2e:i18n` remains the CI-compatible alias) |
 | scope-closure adapter unit proof | `pnpm test:qualification:scope-closure:unit` |
@@ -205,9 +204,6 @@ If no push will occur and a standalone handoff needs final evidence, run `pnpm d
 | qualify the semantic release harness locally without production access | `pnpm e2e:qualify --proof .local/e2e-release/qualification-proof.json` |
 | verify an external qualification proof | `pnpm release:proof:verify --proof <path>` |
 | manually qualify a business PR/ref in GitHub | `gh workflow run i18n-semantic-e2e.yml --repo tiangong-lca/platform --ref <workflow-branch> -f ref=<business-pr-branch-or-sha>` |
-| enforce active German runtime assembly | `pnpm i18n:de:audit` |
-| validate the historical Issue #606 snapshot only | `pnpm i18n:de:delta:review:check` |
-| validate the historical Issue #601 Pilot only | `pnpm i18n:de:pilot` |
 | build | `pnpm build` |
 | local full test gate | `pnpm prepush:gate` |
 | compact agent/CI full gate with complete retained logs | `pnpm prepush:gate:agent` |
@@ -217,7 +213,7 @@ If no push will occur and a standalone handoff needs final evidence, run `pnpm d
 
 The repository has one TypeScript track: the direct `typescript` dependency is exact-pinned to `7.0.2`, and every compiler entry uses that package. There is no TypeScript 6 alias or `tsc6` fallback. Repository-owned source analysis uses `scripts/typescript-native-parser.mjs`; that file and `scripts/typescript-native-parser.d.mts` are the only places allowed to import `typescript/unstable/*`. Run the adapter contract tests after every TypeScript upgrade.
 
-The TIDAS consumer is exact-pinned to released `@tiangong-lca/tidas-sdk` `0.9.0`. The focused installed-package contract launches Node outside the Jest module mapper, exercises all seven dataset factories, and verifies `validateEnhanced`, its normalized failure envelope, singleton/ordered Process review acceptance, and required Process general-comment validation; keep that proof with dependency/toolchain upgrades so the SDK mock cannot hide a package incompatibility.
+The TIDAS consumer is exact-pinned to released `@tiangong-lca/tidas-sdk` `0.9.0`. The focused installed-package contract (`tests/unit/config/installedTidasSdkContract.test.ts` -> `tests/package-contracts/installedTidasSdk.contract.test.mjs`) launches Node outside Vitest mocks, exercises all seven dataset factories, and verifies `validateEnhanced`, its normalized failure envelope, singleton/ordered Process review acceptance, and required Process general-comment validation; keep that proof with dependency/toolchain upgrades so service mocks cannot hide a package incompatibility.
 
 Both application and release-E2E Node container sources retain exact Node `24.19.0` tags plus immutable multi-architecture digests. The E2E environment contract and candidate manifest additionally bind the pinned Node image reference; never replace either digest with a movable tag-only source.
 
@@ -225,19 +221,21 @@ Every owned GitHub Actions pnpm bootstrap uses the repository-reviewed, peeled e
 
 `pnpm lint` runs Oxlint, Prettier verification, and the native TypeScript 7 web typecheck. Oxlint owns unused and deprecated API correctness; the repo-local `tiangong/no-invalid-this` plugin preserves the legacy strict-context rule that Oxlint does not yet provide natively. Prettier owns formatting only and does not organize imports.
 
-The qualified production bundle is built with Vite `8.3.5` (`pnpm build`) plus native TypeScript 7 checking (`pnpm tsc`).
+The qualified production bundle is built with Vite `8.3.7` (`pnpm build`) plus native TypeScript 7 checking (`pnpm tsc`).
 
-The UI dependency track is pinned to React/React DOM `19.3.1`, Vite `8.3.5`, Tailwind CSS `4.3.5`, `radix-ui` `1.6.7`, React Router `8.5.3`, `@xyflow/react` `13.0.3`, `recharts` `3.11.3`, and `sonner` `2.0.8`. Umi, Ant Design, ProComponents, `@antv/x6`, and Jest are retired from runtime and tests.
+The UI dependency track is pinned to React/React DOM `19.3.1`, Vite `8.3.7`, Tailwind CSS `4.3.5`, `radix-ui` `1.6.7`, React Router `8.5.3`, `@xyflow/react` `13.0.3`, `recharts` `3.11.3`, and `sonner` `2.0.8`. Umi, Ant Design, ProComponents, `@antv/x6`, and Jest are retired from runtime and tests.
 
-The test runner is Vitest `4.1.12` (`@vitest/coverage-v8` `4.1.12`, `@testing-library/jest-dom` `^7.0.1`, `jsdom`, and `npm-check-updates` `^23.1.0`). `pnpm test` executes the complete Vitest inventory; `pnpm test:coverage && pnpm test:coverage:assert-full` enforces 100.00% statements/branches/functions/lines across all tracked `src/` files. The pre-push receipt contract builds one reusable seed and gives every test its own copied repository and bare remote; never share mutable Git state between cases.
+The test runner is Vitest `4.1.12` (`@vitest/coverage-v8` `4.1.12`, `@testing-library/jest-dom` `^7.0.1`, `jsdom` `30.0.1`, and `npm-check-updates` `^23.1.0`). `pnpm test` executes the complete Vitest inventory; `pnpm test:coverage && pnpm test:coverage:assert-full` enforces 100.00% statements/branches/functions/lines across the `vitest.config.mts` included `src/` inventory (zero UI exclusions; explicit narrow exclusions for `src/main.tsx`, `src/service-worker.js`, `src/services/**/data.ts`, `src/locales/**`, and `src/standalone/studyReport/{index.ts,methodProtocol.mjs}`). The pre-push receipt contract builds one reusable seed and gives every test its own copied repository and bare remote; never share mutable Git state between cases.
 
 For the normal deterministic flow, select browser evidence before `release:to-dev`, while the relevant business/fix PR is still open. When the change risk warrants it, dispatch `i18n-semantic-e2e.yml` for that PR branch or exact SHA; it always runs the credential-free hermetic qualification, including the complete Chromium route/view matrix and Firefox/WebKit critical scenarios, so a failure can be fixed on the same PR. The bounded ordinary dependency PR job also runs canonical synthetic qualification; its source/resource/artifact boundary lives in [dependency maintenance](docs/agents/dependency-maintenance.md). Browser proof remains separate from release proof.
 
-`release:to-dev --apply` changes only `package.json.version` plus bounded Docpact review metadata and requires `pnpm-lock.yaml` to remain byte-identical. Its generated candidate push runs Docpact plus `release:static-preflight`; it does not run browsers and never writes proof into the branch. The exact resulting Release PR into `dev` runs the reusable non-browser Release Gate—static contracts and the full Jest gate—then emits an external proof bound to both branch bases, candidate head/tree/version, PR, run, attempt, and artifact. The immutable promotion push, main promotion PR, and normal version-changing main publication verify candidate identity and that proof without running browser E2E. A direct main hotfix is explicitly marker-bound to its tracked Issue, current main base, and exact PR head, must preserve package version, and runs one clean-runner static/full gate on that head. Canonical E2E discovery still recursively includes nested spec directories whenever manual qualification is invoked; unknown simulator requests, external origins, and production writes fail that qualification.
+`release:to-dev --apply` changes only `package.json.version` plus bounded Docpact review metadata and requires `pnpm-lock.yaml` to remain byte-identical. Its generated candidate push runs Docpact plus `release:static-preflight`; it does not run browsers and never writes proof into the branch. The exact resulting Release PR into `dev` runs the reusable non-browser Release Gate—static contracts and the full Vitest gate—then emits an external proof bound to both branch bases, candidate head/tree/version, PR, run, attempt, and artifact. The immutable promotion push, main promotion PR, and normal version-changing main publication verify candidate identity and that proof without running browser E2E. A direct main hotfix is explicitly marker-bound to its tracked Issue, current main base, and exact PR head, must preserve package version, and runs one clean-runner static/full gate on that head. Canonical E2E discovery still recursively includes nested spec directories whenever manual qualification is invoked; unknown simulator requests, external origins, and production writes fail that qualification.
 
 Qualification builds with the fixed non-production profile in `docker/e2e/qualification.env`; it never reads or connects to the deployment target in `.env` or `origin/main:.env`. Its identity covers behavior-affecting source, public assets, config, shared E2E helpers, Git entry mode/type, runtime contracts, and the browser environment contract. Deployment-only `.env` and root release-version metadata are excluded. Manual GitHub qualification always executes and stores proof only as a 30-day Actions artifact; local proof lives under ignored `.local/e2e-release/**`. Source branches contain no qualification receipt, semantic evidence record, digest compatibility file, or proof hash update.
 
 After explicit user authorization, an operator runs the complete authenticated closure from a clean committed candidate. The runtime-only users file must be mode `0600`; `--role` selects a credential entry but does not impose a global business-role requirement:
+
+> **Current blocker (`--write-verified-evidence`)**: `tests/e2e/i18n/evidence-reporter.ts` still binds deleted pre-SPA source/test paths (such as `src/components/RightContent/index.tsx` and retired unit tests), which currently blocks verified-evidence generation until the reporter and validator path lists are realigned with the Vite SPA.
 
 ```bash
 chmod 600 .env.users.local
@@ -254,9 +252,7 @@ The authenticated production-data closure remains an explicit local operator dia
 
 ## Preferred Release PR Flow
 
-For `v0.0.183`, keep the normal release flow for both sites. Expect `publish_desktop=false` in the release context and no Electron draft or assets. Before cutting the next version, confirm desktop support or explicitly review its release scope.
-
-Use these commands for every normal versioned release. They replace manual package-version editing, release branch/commit/push assembly, and direct PR creation.
+Use these commands for every normal versioned release. They replace manual package-version editing, release branch/commit/push assembly, and direct PR creation. Note that `.github/workflows/build.yml` explicitly sets `publish_desktop=false` only for `v0.0.183`; for other `publication_scope=full` tags it still sets `publish_desktop=true` and invokes `pnpm tsc:electron` / `electron-builder` (currently absent from `package.json`), which remains an unresolved desktop-packaging blocker until desktop builds are requalified or explicitly gated off in `build.yml`.
 
 1. Preview the version-to-`dev` plan without changing Git or GitHub:
 
@@ -292,7 +288,7 @@ Both release commands default to read-only planning when `--apply` is omitted. `
 
 ## Command Rules
 
-- `pnpm start` and `pnpm start:dev` are equivalent. Both select `.env.development*` when Umi has preloaded exact main-file defaults; a distinct explicit `SUPABASE_URL` or `SUPABASE_PUBLISHABLE_KEY` supplied by the shell/build remains higher priority per key
+- `pnpm start` and `pnpm start:dev` are equivalent. Both select `.env.development*` through `config/supabaseEnv.ts` (replacing runtime values that exactly equal main-file `.env` defaults); a distinct explicit `SUPABASE_URL` or `SUPABASE_PUBLISHABLE_KEY` supplied by the shell/build remains higher priority per key
 - Edge mirror refresh accepts only a full reviewed commit SHA, records the resolved source in `docker/volumes/functions/.source-revision.json`, deletes stale mirror files, and must be rerun once with no resulting tracked change before handoff
 - documentation capture is a separate local operator workflow: this repository supplies only `config/docs-capture/profile.v1.json`, stable semantic locators, and its exact UI runtime
 - the generic Playwright engine, private credential pointer, dynamic loopback origin, access report, and screenshot outputs are owned by the workspace docs-impact tooling; they must not be copied into this repository or its release-E2E surfaces
@@ -318,7 +314,7 @@ Both release commands default to read-only planning when `--apply` is omitted. `
 - use `pnpm test:workflows --processes:create --frontend-url <url> --supabase-url <url> --supabase-publishable-key <key>` for one live data workflow script; use `--processes:all` or `--teams:all` when a full workflow suite is needed
 - run `pnpm test:api:smoke <workflow-args>` only with a target Supabase environment and configured test users; inspect its summary because child workflow failures are reported without making the command exit non-zero
 - ordinary local pushes run the Husky pre-push hook, which runs `pnpm docpact:gate` first and `pnpm prepush:gate` last; main-semantic pushes additionally run static `release:preflight`. No-update and raw deletion-only pushes skip gates, normal exact-branch `HEAD` refspecs are accepted, and every other ineligible checked ref shape fails before Docpact/full tests. Only the deterministic release commands may select the exact release-candidate or immutable-promotion profile, which validates its generated branch/state/path identity and runs Docpact plus static preflight without the full gate
-- exact marker-bound Release PRs targeting `dev` run the reusable clean-runner non-browser Release Gate: static contracts plus the complete Jest gate. Promotion PRs targeting `main` and normal version-changing post-merge publication verify the resulting exact proof and unchanged-tree merge chain. A marked unchanged-version main hotfix runs one exact-head clean-runner static/full gate instead; none of these paths run or require browser E2E
+- exact marker-bound Release PRs targeting `dev` run the reusable clean-runner non-browser Release Gate: static contracts plus the complete Vitest gate. Promotion PRs targeting `main` and normal version-changing post-merge publication verify the resulting exact proof and unchanged-tree merge chain. A marked unchanged-version main hotfix runs one exact-head clean-runner static/full gate instead; none of these paths run or require browser E2E
 - the hook keeps an already-active exact Node.js 24.19.0 from `PATH`, including a CI `setup-node` runtime; it sources local NVM and runs `nvm use 24.19.0` only when the active Node is absent or has another version
 - treat `pnpm prepush:gate` as the authoritative local test gate
 - during normal delivery, use `pnpm push:checked <normal-git-push-args>` and do not run the full gate manually immediately before its ordinary hook repeats it; focused proof belongs in the edit loop and the hook owns the final committed checkpoint
@@ -327,8 +323,7 @@ Both release commands default to read-only planning when `--apply` is omitted. `
 - treat `src/services/referenceResources/reference-resource-manifest.json` plus `src/services/referenceResources/data/**` as the editable source of truth for classification and location reference data; run `pnpm reference-data:write` after an approved source, overlay, or review change and commit the resulting content-addressed assets and generated manifest together
 - use `pnpm reference-data:check` for read-only reproducibility proof; the command is also part of `pnpm prepush:gate`
 - production-effective workflows additionally run `pnpm reference-data:production:check`; the normal development/pre-push gate intentionally reports but does not waive unresolved rights-clearance blockers
-- `pnpm i18n:de:audit` uses the same tracked automated activation boundary as every active registry locale; `i18n:de:pilot`, review, and delta commands validate only their frozen Issue #601/#602/#606 snapshots and are never active-release or full-gate inputs
-- active locale commands and clean-runner proof must pass with `.local/**confirmation*` absent; historical reviewer forms and identity remain outside Git and GitHub
+- active locale commands and clean-runner proof use `pnpm i18n:audit`, `pnpm i18n:platform:audit`, `pnpm i18n:hardcoding:audit`, `pnpm i18n:corrections:check`, and `pnpm i18n:locale:all:check` and must pass with `.local/**confirmation*` absent; historical reviewer forms and identity remain outside Git and GitHub
 - a successful managed push leaves no retry receipt; only a non-zero transport result after both hook gates passed activates the ignored, one-hour, exact-intent receipt used by argument-free `pnpm push:retry`
 - a raw `git push` still runs the hook but cannot create that bounded recovery receipt; never invoke `git push --no-verify` or `HUSKY=0` manually
 - run coverage commands and `pnpm prepush:gate` serially; do not add broad test/coverage runs around a full gate that already contains coverage
@@ -336,13 +331,13 @@ Both release commands default to read-only planning when `--apply` is omitted. `
 ## If You Need More Than This File
 
 - repo rules, branch facts, and minimal execution summary: `AGENTS.md`
+- bilingual LCA domain terminology glossary: `CONTEXT.md`
 - path and doc routing: `.docpact/config.yaml`
 - minimum proof: `docs/agents/repo-validation.md`
-- frontend mental model: `docs/agents/repo-architecture.md`
-- branding, packaging, and local-stack surfaces: `docs/agents/repo-architecture.md`
+- frontend mental model, branding, packaging, and local-stack surfaces: `docs/agents/repo-architecture.md`
 - narrow source docs: the owning file under `docs/agents/**`
 - additional governed source docs only after the core contract surface is insufficient: `README*`, testing references, rollout notes, PR templates, and proposal docs
 
-## Maintained dependency patches
+## Dependency Policy and Overrides
 
-Keep patches in `patches/` through the exact-version `patchedDependencies` entry in `pnpm-workspace.yaml` and its generated lock hash. Use the pinned pnpm extraction/commit procedure in [dependency maintenance](docs/agents/dependency-maintenance.md); installed modules are never an editable source. A normal frozen install applies patches and fails on incompatible or unused entries. Preserve the unpatched baseline and verify graph identity before the final checked push.
+Dependency `allowBuilds`, transitive `overrides`, and `minimumReleaseAgeExclude` entries live in `pnpm-workspace.yaml` (see [dependency maintenance](docs/agents/dependency-maintenance.md) for acceptance and monitoring rules). Preserve the isolated pnpm linker, commit lockfile updates intentionally, and verify graph identity before the final checked push.

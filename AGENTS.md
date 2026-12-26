@@ -15,8 +15,8 @@ whenToUpdate:
   - when a command, environment rule, or repo boundary becomes inaccurate
   - when the current documentation system becomes redundant or ambiguous
 checkPaths:
-  - patches/**
   - AGENTS.md
+  - CONTEXT.md
   - DEV.md
   - README.md
   - README_CN.md
@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-26
-lastReviewedCommit: 974578e9d8cde761aa2e27aef2a11944e9e35e16
-lastReviewedNote: 'Platform #1710 adds fail-closed opt-in isolated local Linux runner routing via CI_LOCAL_PLATFORMS in routine-pr.yml and release-readiness.yml; existing prepush:gate, dependency-pr, release-gate, and testing contracts remain unchanged.'
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Updated Vite pin to 8.3.7, indexed CONTEXT.md, removed stale v0.0.183 and retired patches/ references, and tightened contract wording.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
@@ -91,6 +91,7 @@ Required principles:
 | Document | Owns | Does not own |
 | --- | --- | --- |
 | `AGENTS.md` | repo contract, documentation principles, branch and delivery rules, hard boundaries | deep implementation details, large reference material |
+| `CONTEXT.md` | bilingual LCA authoring domain terminology and user-facing copy glossary | runtime architecture, commands, or branch policy |
 | `DEV.md` | local bootstrap and the shortest repeatable work loop | repo contract, branch policy, proof matrix |
 | `.docpact/config.yaml` | machine-readable repo facts, routing intents, lint rules, governed-doc inventory | prose explanations and narrative summaries |
 | `docs/agents/repo-validation.md` | minimum proof by change type and PR validation note shape | bootstrap, business logic details |
@@ -134,10 +135,10 @@ Do not start from additional governed source docs, proposal docs, or README-leve
 - path-level ownership, routing intents, governed-doc inventory, and lint rules live in `.docpact/config.yaml`
 - app-shell support, branding/package surfaces, and local-stack path mapping live in `docs/agents/repo-architecture.md`
 - the compiler/tooling track is TypeScript `7.0.2` only: `pnpm tsc` checks the web project; there is no TypeScript 6 compatibility alias or `tsc6` command
-- the UI runtime is one exact React `19.3.1`, React DOM `19.3.1`, Vite `8.3.5`, Tailwind CSS `4.3.5`, Radix UI (`radix-ui` `1.6.7` / shadcn/ui), React Router `8.5.3`, `@xyflow/react` `13.0.3`, and `recharts` `3.11.3` pure SPA stack. Umi, Ant Design, ProComponents, `@antv/x6`, and Jest are retired from runtime and tests; `NationalCarbonDashboard` and Electron desktop packaging are explicitly deferred while `electron/` source remains preserved on disk
+- the UI runtime is one exact React `19.3.1`, React DOM `19.3.1`, Vite `8.3.7`, Tailwind CSS `4.3.5`, Radix UI (`radix-ui` `1.6.7` / shadcn/ui), React Router `8.5.3`, `@xyflow/react` `13.0.3`, and `recharts` `3.11.3` pure SPA stack. Umi, Ant Design, ProComponents, `@antv/x6`, and Jest are retired from runtime and tests; `NationalCarbonDashboard` and Electron desktop packaging remain deferred while `electron/` source is preserved on disk
 - `scripts/typescript-native-parser.mjs` plus its `scripts/typescript-native-parser.d.mts` declaration are the sole allowed `typescript/unstable/*` import boundary; repository source-analysis consumers import that adapter, and a TypeScript upgrade must preserve its focused AST/traversal/diagnostic contract tests
 - Oxlint owns JavaScript/TypeScript correctness, including unused and deprecated API diagnostics. The repo-local `tiangong/no-invalid-this` Oxlint plugin preserves the one legacy rule that Oxlint does not yet implement natively. Prettier remains the formatter but no longer organizes imports; do not reintroduce ESLint, a standalone deprecated-API scanner, or a Compiler-API formatting plugin
-- Vitest `4.1.12` with `@vitest/coverage-v8` runs the full unit/component/service/contract test inventory (`pnpm test`, `pnpm test:coverage`, and `pnpm test:coverage:assert-full` enforcing 100% statements/branches/functions/lines across all tracked `src/` files with zero UI exclusions). The pre-push receipt suite builds one reusable seed and copies an isolated repository and bare remote for every test case
+- Vitest `4.1.12` with `@vitest/coverage-v8` runs the full unit/component/service/contract test inventory (`pnpm test`, `pnpm test:coverage`, and `pnpm test:coverage:assert-full` enforcing 100% statements/branches/functions/lines across the `vitest.config.mts` included `src/` inventory, with zero UI exclusions and explicit narrow exclusions for `src/main.tsx`, `src/service-worker.js`, `src/services/**/data.ts`, `src/locales/**`, and `src/standalone/studyReport/{index.ts,methodProtocol.mjs}`). The pre-push receipt suite builds one reusable seed and copies an isolated repository and bare remote for every test case
 - locale identity and runtime adapters live in `src/services/general/localeRegistry.ts` and `src/app/providers/AppIntlProvider.tsx`; shared topology, canonical-message ownership, and dynamic-message audit rules live in `docs/plans/i18n-de-DE/manifest.json` plus the owning audit commands documented in `docs/agents/repo-validation.md`
 - the reusable autonomous Goal for adding or backfilling one product language lives in `docs/agents/i18n-language-delivery-goal.md`; it separates UI/content/reference-resource capabilities, audits every active registry locale, requires official-first classification/location localization, and keeps country/region variants outside the single-language product contract
 - browser support and compilation follow `docs/agents/browser-support-contract.md`; `config/browserSupport.ts` freezes official version inventories and conservative esbuild targets forwarded into `vite.config.mts` (`build.target`). Actual browser qualification remains separate from configuration and engine emulation.
@@ -149,11 +150,10 @@ Do not start from additional governed source docs, proposal docs, or README-leve
 - the unified-German historical review record lives in `docs/plans/i18n-de-DE/README.md`; Pilot/catalog/delta confirmations validate only their frozen snapshots, while current `de-DE` copy is governed by the tracked baseline and automated correction overlay in `docs/plans/i18n/corrections.json` plus the shared context/quality/activation gate
 - repo-local documentation maintenance is enforced locally by the pre-push docpact gate; `.github/workflows/ai-doc-lint.yml` is manual-dispatch fallback
 - dataset-validation adapters and shared localized validation helpers live in `src/features/datasets/shared/**` and `src/services/**`
-- `tests/package-contracts/installedTidasSdk.contract.test.mjs` resolves the real installed `@tiangong-lca/tidas-sdk` `0.9.0` package directly under Node and protects all seven dataset factories, the normalized `validateEnhanced` error envelope, singleton/ordered Process review acceptance, and required Process general-comment validation
+- `tests/unit/config/installedTidasSdkContract.test.ts` (running `tests/package-contracts/installedTidasSdk.contract.test.mjs`) resolves the real installed `@tiangong-lca/tidas-sdk` `0.9.0` package directly under Node and protects all seven dataset factories, the normalized `validateEnhanced` error envelope, singleton/ordered Process review acceptance, and required Process general-comment validation
 - data workflow result fixture relationships live in `tests/data-workflows/fixtures/result/README.md`; proof selection stays in `docs/agents/repo-validation.md`
 - run full coverage and `pnpm prepush:gate` serially; for ordinary delivery, use focused proof during iteration and let the push hook own the one full gate after the final controlled tracked change. Run manual hermetic browser qualification on the open business PR before merge or release-to-dev when the change risk warrants it, so a failure can be fixed on that same PR. Deterministic release/promotion pushes use only their repo-owned restricted profiles because the exact dev Release PR owns the non-browser release gate. The hook skips no-update and raw deletion-only pushes, accepts `HEAD` only as the current exact branch source, and rejects other ineligible checked ref shapes before any expensive gate.
-- maintained dependency patches use the native pnpm exact-version mechanism in `patches/` when needed; dependency maintenance owns their source, retirement and consumer-proof contract
-- new dependencies require human approval
+- dependency overrides and build-script approvals live in `pnpm-workspace.yaml`; new dependencies require human approval
 - the application host's crawler and response boundary is `public/robots.txt`, `public/404.html`, `public/edgeone.json`, plus `<meta name="robots" content="noindex" />` in `index.html`; the host is noindex by design while crawling stays allowed, and unknown paths must answer 404 rather than the application shell. In the pinned CLI's generated `.edgeone/routes.json`, `scripts/edgeone` adds the exact OAuth consent bridge route before the terminal `public/404.html` response with status 404. Both deploy workflows stage and verify this table before deployment.
 - production-writing E2E requires a host without `CI` or `GITHUB_ACTIONS`; only after that check may the controller clear image-inherited CI markers for the local container. Authenticated mode plus two write guards remain mandatory: `E2E_ALLOW_PRODUCTION_DATA=true` and `E2E_PRODUCTION_WRITE_CONFIRMATION=I_AUTHORIZE_ONE_CODEX_E2E_PRODUCTION_PROCESS`; verified tracked evidence additionally requires `E2E_WRITE_VERIFIED_EVIDENCE=true`. Before create it writes an intent ledger, and before delete it verifies the production row's UUID, authenticated owner, and all five multilingual fields across every registry authoring language, then proves `created=cleaned` and `leaked=0`
 
@@ -163,7 +163,7 @@ Keep these entry-level facts in `AGENTS.md`. Use `DEV.md` and `docs/agents/repo-
 
 - package manager: repository-pinned `pnpm` `11.24.0`; install with `pnpm install --frozen-lockfile`
 - Node baseline: exact `24.19.0` via `.nvmrc`; use `nvm install` and `nvm use`
-- UI baseline: exact React `19.3.1`, Vite `8.3.5`, Tailwind CSS `4.3.5`, `radix-ui` `1.6.7`, `@xyflow/react` `13.0.3`, `recharts` `3.11.3`, and Vitest `4.1.12`
+- UI baseline: exact React `19.3.1`, Vite `8.3.7`, Tailwind CSS `4.3.5`, `radix-ui` `1.6.7`, `@xyflow/react` `13.0.3`, `recharts` `3.11.3`, and Vitest `4.1.12`
 - shared dev environment: `pnpm start` (`pnpm start:dev` is equivalent); `vite.config.mts` calls `applySupabaseFrontendEnv` to resolve `.env.development*` (or `qualification` when `E2E_QUALIFICATION=true`) while retaining distinct explicit per-key build overrides
 - explicit main-environment run: `pnpm start:main`
 - default lint gate: `pnpm lint` (Oxlint correctness, Prettier formatting, and native TypeScript 7 web typecheck)
@@ -232,7 +232,7 @@ Route those tasks to:
 - marker-bound version PRs targeting `dev` run the non-browser Release Gate against their exact base/head and retain proof only after the complete gate succeeds; their restricted local push runs Docpact and static preflight, while browser E2E remains a separate manual business-PR-stage decision
 - promotion PRs targeting `main` verify the exact dev proof and tree-identical promotion; the deterministic promotion push also runs only Docpact and static preflight. A marked direct main hotfix instead proves exact base/head, unchanged version, static readiness, and the full non-browser gate
 - canonical version-changing `main` pushes reuse that dev proof only when the exact dev and main two-parent merges, main/dev bases, candidate tree/version, successful job, run attempt, and unexpired artifact payload all match; any direct, squash, rebase, ambiguous, expired, unavailable, or mismatched case fails before publication and requires a new dev candidate
-- canonical `main` branch pushes create or verify the matching `v*` tag only after proof verification, then deploy TianGong and Atlas web bundles from the same exact qualified release commit and build TianGong draft Electron releases in the same workflow run. The first SPA release, `v0.0.183`, delivers both sites without an Electron draft or installers, including on recovery
+- canonical `main` branch pushes create or verify the matching `v*` tag only after proof verification, then deploy TianGong and Atlas web bundles from the same exact qualified release commit. `.github/workflows/build.yml` explicitly skips Electron packaging for `v0.0.183` (`publish_desktop=false`) and currently still enables `publish_desktop=true` for other `publication_scope=full` releases, which remains blocked on the workflow's unmigrated `pnpm tsc:electron` / `electron-builder` calls until desktop packaging is either requalified or explicitly gated off in `build.yml`
 - canonical `main` branch pushes whose `package.json` is unchanged and whose matching `v*` tag already points to an older `main` commit skip release instead of requiring a version bump
 - manual `v*` tag pushes and `workflow_dispatch` runs for an existing `v*` tag whose target commit is already on `main` remain supported for recovery/backfill releases and always run the full reusable Release Gate
 - recovery dispatch uses the reviewed workflow on `main`; `publication_scope=atlas-web` additionally requires the current Main version's existing tag and exact expected SHA, preserves that tag, and skips TianGong/desktop publication. Atlas binds `APP_BRAND=atlas` to exact project `makers-dtpthotshhpt` / `atlas-lca-platform`; the release workflow owns the SDK, archive and receipt boundary

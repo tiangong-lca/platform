@@ -14,7 +14,7 @@ referenceDataLocalization: official-first-version-locked
 languageExtensibilityContract: registry-manifest-derived-no-business-hardcoding
 issueSplitContract: platform-reference-resources-page-e2e
 humanCheckpoint: final-online-release-only
-selectorContract: umi-native-flag-and-native-label
+selectorContract: registry-driven-native-label-and-same-document-switch
 whenToUse:
   - when adding one canonical product language to TianGong Next
   - when backfilling missing capabilities for any already-active product language
@@ -26,21 +26,23 @@ whenToUpdate:
   - when the production-effective action or allowed human checkpoint changes
 checkPaths:
   - docs/agents/i18n-language-delivery-goal.md
-  - config/routes.ts
+  - src/app/router.tsx
+  - src/app/layout/AppShell.tsx
+  - src/app/providers/AppIntlProvider.tsx
   - src/services/general/localeRegistry.ts
   - src/services/general/contentLanguageRegistry.ts
   - src/services/general/localeCapabilities.ts
   - src/services/general/data.ts
   - src/services/general/util.ts
   - src/components/LangTextItem/**
+  - src/components/shared/MultiLangField.tsx
   - src/services/classifications/**
   - src/services/locations/**
   - src/services/referenceResources/**
   - src/components/ClassificationCacheMonitor/**
   - src/components/LocationCacheMonitor/**
-  - src/components/RightContent/index.tsx
-  - src/pages/Welcome.tsx
-  - src/pages/User/Login/Components/LoginTopActions.tsx
+  - src/features/system/WelcomePage.tsx
+  - src/features/auth/AuthChrome.tsx
   - src/locales/*/pages_home.ts
   - src/services/general/runtimeLocale.ts
   - public/classifications/**
@@ -56,9 +58,9 @@ checkPaths:
   - .github/workflows/i18n-semantic-e2e.yml
   - .github/workflows/build.yml
   - package.json
-lastReviewedAt: 2026-12-24
-lastReviewedCommit: 4cb2fce85160c5db44dea7591c4525ed36e3c382
-lastReviewedNote: 'Platform #1694. Reviewed dataset list default columns, responsive fixed column widths, collapsed-sidebar/toolbar alignment, right-side drawer consistency, typography, and updated i18n dynamic-family/manifest artifacts; existing architecture ownership, calculation contracts, validation gates, and release rules remain unchanged.'
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Aligned i18n language delivery goal with the pure Vite 8 + React Router 8 + Radix UI + AppIntlProvider + Vitest 4 SPA: updated checkPaths, entry-file map, and language selector contract (Globe icon + LOCALE_REGISTRY nativeLabel with same-document switching) while preserving all 4-locale governance, reference-resource, and semantic E2E contracts.'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md
@@ -74,7 +76,7 @@ related:
 
 本 Goal 用于把一种新语言完整交付到 TianGong Next，或补齐任一已激活语言尚未交付的能力：从 locale 契约、内容语言读写、上下文建模、全量界面翻译、分类/地点参考数据、路由/静态视图及其全部 URL 状态、已有语言质量修订、运行时接入、测试、`dev` 集成，一直推进到 `main`、生产发布和根 workspace 精确指针集成。
 
-本文件是可复用模板，不是已经实例化的某一种语言任务。调用时必须提供目标语言英文名、中文名、原生菜单名和 canonical locale；与 canonical locale 对应的 Umi 原生国旗及其最终菜单呈现由执行者在只读 C0 预检中从当前框架 locale metadata 核验。其余可从仓库、框架和 workflow 唯一推导的字段也由执行者填写。仍有输入占位时不得开始写操作。
+本文件是可复用模板，不是已经实例化的某一种语言任务。调用时必须提供目标语言英文名、中文名、原生菜单名和 canonical locale；选择器菜单呈现（`Globe` 图标 + `LOCALE_REGISTRY` 中的 `nativeLabel`）与其余可从仓库、框架和 workflow 唯一推导的字段由执行者在只读 C0 预检中核验填写。仍有输入占位时不得开始写操作。
 
 本版本采用以下执行原则：
 
@@ -103,14 +105,10 @@ related:
 | --- | --- | --- |
 | 产品语言英文名 | `<TARGET_LANGUAGE_EN>` | 例如 `French` |
 | 产品语言中文名 | `<TARGET_LANGUAGE_ZH>` | 例如 `法语` |
-| 菜单原生名称 | `<TARGET_LANGUAGE_NATIVE>` | 例如 `Français`；不附加国家名或地区限定 |
-| Umi 原生国旗 | `<TARGET_FLAG_EMOJI>` | 例如 `🇫🇷`；由 canonical locale 对应的 Umi locale metadata 提供 |
-| 预期菜单项 | `<TARGET_FLAG_EMOJI> <TARGET_LANGUAGE_NATIVE>` | 例如 `🇫🇷 Français`；国旗只作视觉识别，不建立地区变体 |
+| 菜单原生名称 | `<TARGET_LANGUAGE_NATIVE>` | 例如 `Français`；不附加国家名或地区限定，由 `LOCALE_REGISTRY` 驱动渲染 |
 | 唯一规范 locale | `<CANONICAL_LOCALE>` | BCP 47，例如 `fr-FR` |
 | 基础语言码 | `<LANGUAGE_CODE>` | 例如 `fr` |
-| Ant Design adapter | `<ANTD_LOCALE_ADAPTER>` | 例如 `fr_FR`；只是框架适配器 |
-| Day.js adapter | `<DAYJS_LOCALE_ADAPTER>` | 例如 `fr`；只是框架适配器 |
-| Intl locale | `<INTL_LOCALE>` | 通常等于规范 locale |
+| Legacy metadata / Day.js / Intl adapters | `<LOCALE_ADAPTERS>` | `localeRegistry.ts` 中 `adapters` 保留 `antDesign`/`dayjs`/`intl`/`report` 字段以兼容审计与导入报告边界，只是元数据/适配器 |
 | 输入别名 | `<LOCALE_ALIASES>` | `xx`、常见 `xx-*`、underscore/POSIX 形式全部归一到规范 locale |
 | 书写方向 | `<WRITING_DIRECTION>` | `ltr` 或 `rtl` |
 | 地区策略 | `single-standard` | 只维护一种产品语言，不建立国家/地区变体包 |
@@ -214,7 +212,7 @@ related:
 - 所有输入占位已经实例化；
 - canonical locale 可由 `Intl.getCanonicalLocales` 解析；
 - locale/alias 不与现有语言 registry 冲突；
-- Ant Design、Day.js 和 Intl adapter 在当前依赖中可解析，或已有明确显式适配方案；
+- `localeRegistry.ts` 中的 `Intl` / `dayjs` / `report` 等 adapter 元数据在当前依赖中可解析，或已有明确显式适配方案；
 - 目标基础语言码是否属于当前 TIDAS/ILCD language enum 已由实际 SDK/schema 验证，而不是从 UI fallback 推断；
 - 全部现有 registry locale 的能力矩阵已经生成，`missing`、`declared-fallback` 和硬编码热点有明确 owner Issue；
 - CPC、ISIC、ILCD classification、ILCD flow categorization、ILCD locations 等必需参考资源已锁定精确 edition/source URL/license/retrievedAt/structure digest；无法确认版本的旧文件不能直接进入翻译阶段；
@@ -320,7 +318,7 @@ C0 不做翻译评审，也不请求翻译确认。技术事实能够从仓库�
 - 配置、静态 metadata、服务返回映射和 fallback 文案；
 - 只在错误、loading、媒体不可用、窄屏或特定交互状态出现的内容。
 
-用户可见的组件内 `en`/`zh` 双语 map（例如观察基线 `Welcome.tsx` 的本地内容结构）不得继续被当作完整实现。优先迁移到标准 locale catalog；若因结构原因保留在组件外部的 typed content source，也必须由 canonical locale registry 驱动、包含目标 locale、接受 exact topology/context audit，并禁止用未声明的 English/Chinese fallback 掩盖缺失。语言切换、刷新或直接打开带 query 的 URL 都必须保持相同 view state，只改变语言，不得退回 overview 或丢失参数。
+用户可见的组件内 `en`/`zh` 双语 map（例如历史 `Welcome` 组件的本地内容结构）不得继续被当作完整实现。优先迁移到标准 locale catalog；若因结构原因保留在组件外部的 typed content source，也必须由 canonical locale registry 驱动、包含目标 locale、接受 exact topology/context audit，并禁止用未声明的 English/Chinese fallback 掩盖缺失。语言切换、刷新或直接打开带 query 的 URL 都必须保持相同 view state，只改变语言，不得退回 overview 或丢失参数。
 
 ### 2.6 参考数据本地化与来源合同
 
@@ -486,35 +484,34 @@ glossary、style rule、context override、dynamic family 或 source semantics �
 ### 5.2 必查入口
 
 - `src/locales/<locale>.ts` 与同名 leaf modules；
-- `config/routes.ts`、redirect、页面内 `history.push`/link 和 URL 参数解析；
-- `src/pages/Welcome.tsx`、`src/locales/*/pages_home.ts`，以及 route-view matrix 发现的其他 route/static view；
-- `src/services/general/runtimeLocale.ts`；
-- `src/services/general/localeRegistry.ts`、`src/services/general/data.ts`、`src/services/general/util.ts`；
-- `src/components/LangTextItem/**` 及所有调用点；
-- `src/services/classifications/**`、`src/services/locations/**`；
+- `src/app/router.tsx`、`src/app/navigation.ts`、redirect、页面内路由导航和 URL 参数解析；
+- `src/features/system/WelcomePage.tsx`、`src/locales/*/pages_home.ts`，以及 route-view matrix 发现的其他 route/static view；
+- `src/app/providers/AppIntlProvider.tsx`、`src/services/general/runtimeLocale.ts`；
+- `src/services/general/localeRegistry.ts`、`src/services/general/contentLanguageRegistry.ts`、`src/services/general/localeCapabilities.ts`、`src/services/general/data.ts`、`src/services/general/util.ts`；
+- `src/components/shared/MultiLangField.tsx`、`src/components/LangTextItem/defaults.ts` 及所有调用点；
+- `src/services/classifications/**`、`src/services/locations/**`、`src/services/referenceResources/**`；
 - `src/components/ClassificationCacheMonitor/**`、`src/components/LocationCacheMonitor/**`；
 - `public/classifications/**`、`public/locations/**` 及其生成器/Manifest；
-- `src/components/RightContent/index.tsx` 与 `src/global.less`；
-- `config/config.ts`、`config/defaultSettings.ts`；
-- `src/app.tsx`；
+- `src/app/layout/AppShell.tsx`、`src/features/auth/AuthChrome.tsx`、`src/styles/globals.css`；
+- `vite.config.mts`、`src/App.tsx`；
 - `src/services/general/api.ts`、`src/services/general/util.ts`；
-- `src/components/ImportTidasPackage/index.tsx`；
-- `src/pages/User/Login/**`；
+- `src/components/ImportTidasPackage/reportContent.ts`、`src/features/display/DataTransferPage.tsx`、`src/features/shell-widgets/LcaTaskCenterDrawer.tsx`；
+- `src/features/auth/**`、`src/features/oauth/**`；
 - `scripts/i18n/**`、`tests/helpers/i18n/**`、locale/runtime/selector/login/import-report/route-view tests。
 
 ### 5.3 Typed registries、资源 Manifest 与派生能力
 
 不能把 UI locale、TIDAS 内容语言和参考资源文件压成一个 `dataLanguage` 字段。共享事实分为三个 source of truth：
 
-1. `LOCALE_REGISTRY`：canonical UI locale、native label、aliases、writing direction、Ant Design/Day.js/Intl adapter、环境和 selector adapter；
+1. `LOCALE_REGISTRY`：canonical UI locale、native label、aliases、writing direction、Intl/dayjs/report 等 adapter 元数据和环境配置；
 2. `CONTENT_LANGUAGE_REGISTRY`：基础语言码、TIDAS/ILCD enum 支持、读取优先级、编辑能力、服务查询能力和显式 fallback；
 3. `REFERENCE_RESOURCE_MANIFEST`：分类/地点 resource ID、edition、基础结构、各语言 overlay、来源/授权/digest/coverage 和缓存资产。
 
 当前实现中第三项的可编辑 source of truth 是 `src/services/referenceResources/reference-resource-manifest.json` 与 `src/services/referenceResources/data/**`；`src/services/referenceResources/generatedManifest.ts`、`public/classifications/*.gz` 和 `public/locations/*.gz` 都是确定性派生物。任何参考资源变更必须运行 `pnpm reference-data:write` 后以 `pnpm reference-data:check` 复核，禁止手改派生文件；任何 production-effective workflow 还必须通过 `pnpm reference-data:production:check`，不能用非生产结构闭包检查替代版权与 native delivery readiness。
 
-`LOCALE_CAPABILITY_MATRIX` 由三者连接计算，不在第四处复制布尔值。`SupportedAppLocale`、`SupportedContentLanguage`、选择器顺序、`LangTextItem` options/labels、alias normalization、文档链接、格式化、服务查询、分类/地点 resolver、缓存预热文件列表和参数化测试都必须从这些 source of truth 派生。
+`LOCALE_CAPABILITY_MATRIX` 由三者连接计算，不在第四处复制布尔值。`SupportedAppLocale`、`SupportedContentLanguage`、选择器顺序、`MultiLangField` options/labels、alias normalization、文档链接、格式化、服务查询、分类/地点 resolver、缓存预热文件列表和参数化测试都必须从这些 source of truth 派生。
 
-选择器国旗继续由 Umi locale metadata 所有，不在 registry 中复制第二份自定义图片或 emoji 映射。语言展示名称由 registry/Intl 统一解析，不允许在详情组件中使用 `en ? English : zh ? 简体中文 : '-'`。不得继续复制 `if (locale === 'de-DE')`、`lang === 'zh'`、`'en' | 'zh'`、固定语言 options 或固定资源文件数组；只有 registry/resolver/boundary adapter 中的精确受控映射可以出现语言码。
+语言选择器由 `LOCALE_REGISTRY` 直接驱动（`Globe` 图标 + `entry.nativeLabel`），不在业务组件中复制第二份语言数组或自定义国旗映射。语言展示名称由 registry/Intl 统一解析，不允许在详情组件中使用 `en ? English : zh ? 简体中文 : '-'`。不得继续复制 `if (locale === 'de-DE')`、`lang === 'zh'`、`'en' | 'zh'`、固定语言 options 或固定资源文件数组；只有 registry/resolver/boundary adapter 中的精确受控映射可以出现语言码。
 
 ### 5.4 通用化审计和工具
 
@@ -561,20 +558,15 @@ CI 必须包含反硬编码门禁：扫描业务代码中的 locale/language 二
 
 迁移不删除或伪造历史人工证据，也不为新修订创建新的人工确认。若该技术迁移失败，记录为 validation architecture blocker；不得退回人工 delta 审批来绕过。
 
-### 5.6 Umi 原生国旗选择器
+### 5.6 统一语言选择器与同文档切换
 
-所有 locale 选项统一遵循以下合同：
+所有 locale 选择器入口（`src/app/layout/AppShell.tsx` 顶栏与 `src/features/auth/AuthChrome.tsx` 登录/找回密码页顶栏）统一遵循以下合同：
 
-- 复用 `UmiSelectLang` 的原生 locale 数据和渲染，保留其 `icon` 国旗；
-- 共享 Header 的 Umi `SelectLang` 必须使用 `reload={false}`，在当前 document 内更新 locale，而不是以整页 reload 掩盖挂载态刷新或旧请求竞态；
-- 浏览器自动选择、手选偏好、英文默认及旧版缓存兼容遵循 `docs/agents/repo-architecture.md` 的浏览器入口合同；新增语言必须覆盖有序浏览器候选及地区别名、手选后重开、自动选择不持久化，以及存储 getter/写入被禁止时的当前页切换；
-- 菜单项精确显示“国旗 + 语言原生名称”，例如当前基线的 `🇨🇳 简体中文`、`🇺🇸 English`、`🇩🇪 Deutsch`；
-- label 不附加国家名或地区限定；必要时只规范化 label，不删除或替换 Umi `icon`；
-- 国旗由 canonical locale 的 Umi metadata 决定，只是视觉标识，不表示建立同一语言的国家/地区变体；
-- 不用自定义 PNG、SVG、CSS 伪元素、地球图标或第二套 emoji 映射替代框架原生国旗；
-- 登录后共享 Header 直接使用原生 Umi/ProLayout action 行为，不增加改变 hover frame 高度的外层 action wrapper；
-- 登录流程入口允许使用局部、可访问的紧凑 action frame；已登录 Welcome 使用其现有认证上下文；两者都不得改变下拉菜单的原生 locale icon/label 数据；
-- 在匿名登录流程和代表性已登录共享 Header/Welcome 中验证真实可见菜单、图标对齐、hover frame、键盘交互、同 document identity/URL 保持，以及延迟旧 locale 参考资源响应不能覆盖当前 locale。
+- 直接遍历 `LOCALE_REGISTRY` 渲染 Radix `DropdownMenu`，触发按钮显示 `Globe` 图标与当前语言的 `nativeLabel`；
+- 通过 `AppIntlProvider`（`useAppLocale().setLocale`）在当前 document 内切换 locale，不触发整页 reload，避免掩盖挂载态刷新或旧请求竞态；
+- 浏览器自动选择、手选偏好（`tiangong_manual_locale`）、英文默认及旧版 `umi_locale` 缓存兼容遵循 `docs/agents/repo-architecture.md` 的浏览器入口合同；新增语言必须覆盖有序浏览器候选及地区别名、手选后重开、自动选择不持久化，以及存储 getter/写入被禁止时的当前页切换；
+- 菜单项精确显示 `entry.nativeLabel`（如 `简体中文`、`English`、`Deutsch`、`Français`），不附加国家名或地区限定，也不在业务组件中复制自定义图片/国旗映射；
+- 在匿名登录流程和代表性已登录共享 Header/Welcome 中验证真实可见菜单、对齐、键盘交互、同 document identity/URL 保持，以及延迟旧 locale 参考资源响应不能覆盖当前 locale。
 
 ### 5.7 fallback contract
 
@@ -594,13 +586,13 @@ fallback 必须按 capability 声明，不能由一个全局 `dataLanguage` 代�
 
 ### 5.8 路由/视图清单与静态文案所有权
 
-locale inventory 和 route-view inventory 必须交叉校验：前者证明标准消息包结构完整，后者证明真实可达界面没有漏译。工具应从 `config/routes.ts` 开始，继续追踪 redirect、页面中的 link/`history.push`、`URLSearchParams`/hash/path 分支以及 modal/tab/drawer 入口，并对每个状态收集第 2.5 节规定的所有文案来源。
+locale inventory 和 route-view inventory 必须交叉校验：前者证明标准消息包结构完整，后者证明真实可达界面没有漏译。工具应从 `src/app/router.tsx` 开始，继续追踪 redirect、页面中的导航链接、`URLSearchParams`/hash/path 分支以及 modal/tab/drawer/sheet 入口，并对每个状态收集第 2.5 节规定的所有文案来源。
 
 `/welcome` 与 `/welcome?view=carbon-footprint` 即使复用同一组件，也必须是两个独立 coverage rows，并记录 `authenticated-session-required`；这只保证已登录状态下的翻译覆盖，不授予匿名访问。只验证 `pages.welcome.*` key parity 不足以证明完成：组件本地 content map、媒体状态、动作文案和辅助技术文本也必须进入同一审计。新增语言实现完成后，任何用户在满足既有 access context 后可达的静态状态都不得出现未声明的 English/Chinese fallback 或只在目标 locale 下缺失的内容分支。
 
 ### 5.9 RTL 条件合同
 
-若目标语言为 RTL，自动把以下内容纳入 scope：document `dir`、Ant Design direction、logical CSS、浮层 portal、表格/菜单/弹窗/抽屉、数字与技术 token 的 bidi、图标镜像规则、明暗主题和窄屏 visual smoke。若为 LTR，记录 `not applicable`，不做无关改造。
+若目标语言为 RTL，自动把以下内容纳入 scope：document `dir`、Radix `DirectionProvider`、logical CSS、浮层 portal、表格/菜单/弹窗/抽屉、数字与技术 token 的 bidi、图标镜像规则、明暗主题和窄屏 visual smoke。若为 LTR，记录 `not applicable`，不做无关改造。
 
 ### 5.10 语言硬编码门禁
 
@@ -629,7 +621,7 @@ locale inventory 和 route-view inventory 必须交叉校验：前者证明标�
 
 完整已登录 candidate-local + production-backend 闭包只能在用户明确授权的本地 operator session 中运行。该 session 从运行时提供凭据并设置 `E2E_AUTHENTICATED=true`；两个 production-write guard 分别是 `E2E_ALLOW_PRODUCTION_DATA=true` 和 `E2E_PRODUCTION_WRITE_CONFIRMATION=I_AUTHORIZE_ONE_CODEX_E2E_PRODUCTION_PROCESS`，生成 verified external evidence 还必须单独设置 `E2E_WRITE_VERIFIED_EVIDENCE=true`。执行者同时验证前端为 fresh loopback candidate、浏览器实际只访问 tracked production backend。不得把凭据、这些 opt-in 或写权限迁移到任何 semantic E2E GitHub Actions event。
 
-route-view matrix 的每一 row 必须拥有稳定 `executableAssertionId`。观察合同共 58 个 assertion ID；每个 ID 除 live route scenario 外，还必须闭合其 `executableTarget.requiredScenarios` 声明的匿名保护、fallback/refresh、状态机、authoring、响应式、持久化或参考数据刷新场景。Chromium 执行完整 route/view 矩阵，登录/语言选择器、团队内容语言录入和流程数据生命周期等关键场景在 Chromium、Firefox、WebKit 三种引擎中执行。locale 和可编辑内容语言集合必须从 `LOCALE_REGISTRY` 与 `CONTENT_LANGUAGE_REGISTRY` 动态派生；新增 registry locale 会自动扩大期望集合并使旧证据失效，不得人工修改旧证据继续使用。
+route-view matrix 的每一 row 必须拥有稳定 `executableAssertionId`。所需 assertion ID 集合由 `docs/plans/i18n/route-view-coverage.json` 与 `docs/plans/i18n/semantic-e2e-evidence.schema.json` 共同约束（当前合同为 61 个稳定 assertion ID，不以 prose 硬编码固定数量）；每个 ID 除 live route scenario 外，还必须闭合其 `executableTarget.requiredScenarios` 声明的匿名保护、fallback/refresh、状态机、authoring、响应式、持久化或参考数据刷新场景。Chromium 执行完整 route/view 矩阵，登录/语言选择器、团队内容语言录入和流程数据生命周期等关键场景在 Chromium、Firefox、WebKit 三种引擎中执行。locale 和可编辑内容语言集合必须从 `LOCALE_REGISTRY` 与 `CONTENT_LANGUAGE_REGISTRY` 动态派生；新增 registry locale 会自动扩大期望集合并使旧证据失效，不得人工修改旧证据继续使用。
 
 生产写入只允许随机 UUID 且 marker 以 `codex-e2e` 开头的数据。任何 create 之前必须先持久化 ignored intent ledger，绑定精确 `id + table + version + marker + createAttempted`。任何 delete 之前必须按 UUID 读取 production row，并同时验证 `common:UUID` 的确切 ILCD 路径、当前 authenticated owner，以及 `baseName`、`treatmentStandardsRoutes`、`mixAndLocationTypes`、`functionalUnitFlowProperties`、`generalComment` 五个确切字段路径中每个 registry authoring language 的 `@xml:lang`/exact-marker 配对；散落在其他位置的 marker 不构成 attestation。任一不符都拒绝删除，禁止扩大查询或模糊清理。只有完成上述 row attestation 后才能逐个删除 exact-ID versions，并验证 `created=cleaned`、`leaked=0`；前一次 ledger 未清零时不得创建下一条。截图、trace、video、持久化 auth state 和任何 credential-bearing artifact 全部禁用。
 
@@ -721,7 +713,7 @@ browser proof 不进入 Git。手动 workflow 使用行为输入与浏览器环�
 5. 去重键按阶段补齐，最终为 `(activeLocaleSet, issueSet, sourceSha, catalogDigest, referenceDigest, deliveryTree, version, rootTargetSha)`。
 6. 优先级为 `merged delivery > canonical open PR > 同 Issue remote branch > new work`；同一版本只能有一个 release owner。
 7. 根据当前 branch contract 确认 feature base、routine PR target、promote 和 root integration 路径。
-8. 检查当前 Node、lockfile、Ant Design、Umi、Day.js；按 workspace 规则只查询一次当前版本官方 adapter 文档。
+8. 检查当前 Node、lockfile、Vite、React、Radix UI 和 `react-intl`；按 workspace 规则核验当前版本官方 adapter 文档。
 9. pin source SHA、全部 active locale 的 catalog/内容能力 inventory，以及参考资源 edition/source/structure inventory，不让浮动 `origin/dev` 反复重写基线。
 10. 创建或复用并交叉链接“语言平台化、分类资源本地化、页面清扫与 E2E”三个 Issue，按 Project workflow 分类；实现开始时更新相应状态，不请求人工开始确认。
 
@@ -735,7 +727,7 @@ browser proof 不进入 Git。手动 workflow 使用行为输入与浏览器环�
 4. 在阶段 C/E 可能产生任何 German 修订前，完成第 5.5 节的验证边界迁移：历史 checker 只验证 frozen snapshot，post-baseline active German 走自动 correction overlay/gate。
 5. 更新 `AGENTS.md`、`docs/agents/repo-validation.md`、scripts 和 tests，使当前 active German copy 不再因为 correction 变化要求新的 private human confirmation。
 6. 证明 registry 中全部 active locale 的 context/quality/capability/reference-data/activation 命令都可参数化执行且不读取 `.local/**confirmation*`；历史 checker 只能在 frozen-snapshot 模式中使用。
-7. 不修改 prepush receipt、Jest/coverage worker 或 hook，除非有独立最小复现证明当前实现失败。
+7. 不修改 prepush receipt、Vitest/coverage runner 或 hook，除非有独立最小复现证明当前实现失败。
 8. 默认零新增 npm dependency；若实现需要未在 Goal 启动时精确批准的新依赖，按 repo 治理报告外部阻塞，不临时增加第二个人工确认点。
 9. 若启动时已精确批准依赖，按 workspace 规则核验与当前技术栈兼容的最新稳定版本，并在最终 diff 中证明只增加批准清单内的 package/version。
 
@@ -788,16 +780,16 @@ browser proof 不进入 Git。手动 workflow 使用行为输入与浏览器环�
 ### 阶段 F：运行时激活
 
 1. 增加顶层 locale entry 和所有 leaf modules，镜像当前规范 topology/spread order；同时接入 route-view matrix 中所有非标准 catalog content source。
-2. 将目标语言加入对应 registries/Manifest，接入 Umi、Ant Design、Day.js、Intl、storage、内容读写、service runtime 和参考资源 resolver。
+2. 将目标语言加入对应 registries/Manifest，接入 `AppIntlProvider`、`react-intl`、storage、内容读写、service runtime 和参考资源 resolver。
 3. 所有 `xx`/`xx-*`/underscore/POSIX aliases 归一到唯一 canonical locale。
 4. 接入 docs/legal/content/service/classification/location/import/export/environment fallback contract。
-5. 所有共享 selector 复用 Umi 原生 locale icon，按“国旗 + native label”显示；只规范化 label/顺序/支持范围，不删除 icon 或引入自定义国旗实现。
+5. 所有共享 selector 由 `LOCALE_REGISTRY` 驱动（`Globe` 图标 + `nativeLabel`），不引入硬编码选项或自定义国旗实现。
 6. 验证浏览器首选、旧缓存迁移、切换、刷新、未知 locale fallback。
 7. 在有效会话下，对直接打开和语言切换后的 `/welcome`、`/welcome?view=carbon-footprint` 及所有发现的受保护静态 view 验证 URL/view state 保持、文案切换和零未声明 fallback；匿名访问同一入口只验证跳登录且不渲染受保护内容。
 8. RTL 时完成 direction、logical layout、portal 和 bidi 接入。
 9. 只有 capability matrix 中 required cells 全部达到目标状态，且全部 active locale 的共用 gates 通过，才允许激活；在 activation manifest 记录精确 CI-safe structure/capability/reference-data/route-view/focused clean commands。
 
-阶段输出：运行时可用的新语言、明确 fallback、Umi 原生国旗 selector、现有语言无回归。
+阶段输出：运行时可用的新语言、明确 fallback、统一 registry 驱动语言选择器、现有语言无回归。
 
 ### 阶段 G：迭代期精准验证
 
@@ -814,15 +806,15 @@ browser proof 不进入 Git。手动 workflow 使用行为输入与浏览器环�
 - 匿名登录流程和一个代表性已登录 shared Header browser smoke；匿名访问 `/`、`/welcome`、`/welcome?view=carbon-footprint` 及代表性未匹配/大小写变体路径时，必须逐项证明跳转 canonical login 且未挂载受保护内容；
 - 在有效会话下，对 Welcome overview 与 carbon-footprint guide 验证标题、正文、动作、步骤/schema、modal、媒体 loading/error/fallback、语言切换及带 query 刷新；
 - 对 route-view matrix 发现的其他静态页面执行同级 focused browser proof，不能只验证示例 URL；浏览器矩阵从 registry 遍历全部 active locale，而不是只测本次目标语言；
-- 以 `pnpm test:e2e:i18n` 执行 `playwright.config.ts` 与 `tests/e2e/i18n/**`：Chromium 覆盖全部 58 个稳定 assertion ID，Chromium/Firefox/WebKit 共同覆盖关键登录/selector、team authoring 和 process lifecycle 场景；除全局 candidate rendered probe 外，每个新登录 page/context 必须通过共享 route-ready marker 完成有界等待，保留 `failOnFlakyTests`，禁止 fixed sleep、全局 action timeout 放宽或重跑碰运气；
+- 以 `pnpm test:e2e:i18n` 执行 `playwright.config.ts` 与 `tests/e2e/i18n/**`：Chromium 覆盖由 `route-view-coverage.json` 声明的全部稳定 assertion ID（当前 61 个），Chromium/Firefox/WebKit 共同覆盖关键登录/selector、team authoring 和 process lifecycle 场景；除全局 candidate rendered probe 外，每个新登录 page/context 必须通过共享 route-ready marker 完成有界等待，保留 `failOnFlakyTests`，禁止 fixed sleep、全局 action timeout 放宽或重跑碰运气；
 - 除 `dependency-maintenance.md` 所述受限依赖 PR job 外，日常 PR/`dev` push 不自动触发 semantic browser E2E；按风险在业务 PR 仍开放时通过 `workflow_dispatch` 对其分支或 exact SHA 运行无生产凭据、无写入的 hermetic qualification，覆盖 Chromium 全矩阵及 Firefox/WebKit 关键场景；该证明不参与 release proof；完整已登录 proof 只允许明确授权的本地 operator session，并对 local `pnpm start:main` candidate + production backend 设置 authenticated mode、两个 production-write guards 和 verified-evidence opt-in；
 - 生产数据仅创建 UUID-scoped `codex-e2e` tuple；create 前写 intent ledger，delete 前验证 production row UUID、authenticated owner 和五个 multilingual fields × 全部 registry authoring languages 的 exact marker closure，随后精确清理并证明 `created=cleaned`、`leaked=0`；禁止 screenshot/trace/video/auth artifact；
-- Header 的 Umi `SelectLang` 以 `reload={false}` 在同 document 内切换；验证 document identity/URL 保持、mounted reference label 刷新，以及延迟旧 locale 响应不会覆盖当前 locale；
+- Header 语言选择器通过 `AppIntlProvider` 在同 document 内切换；验证 document identity/URL 保持、mounted reference label 刷新，以及延迟旧 locale 响应不会覆盖当前 locale；
 - semantic evidence 必须绑定 route contract、contract-declared assertion-ID/required-scenario closure、registry locale/browser 集合及 source/test digests；新增 registry locale、可执行依赖 lock 或任一其他绑定输入变化后旧证据自动失效；仅根应用 release version metadata 变化且原始 evidence lock 可从记录 commit 验真、确定性依赖投影完全相同时不失效；
 - 只有真实角色条件分支才扩大角色 smoke；共享路径不重复 Member/Reviewer/Admin；
-- 原生国旗 selector、长文案、明暗主题、窄屏和 RTL 条件 visual smoke。
+- 语言选择器、长文案、明暗主题、窄屏和 RTL 条件 visual smoke。
 
-Umi/Jest/coverage/build 共享 `.umi-test`，必须串行。只读上下文研究和互斥 leaf module 翻译可并行。
+只读上下文研究和互斥 leaf module 翻译可并行。
 
 阶段输出：focused proof、完整 route-view browser smoke、自动质量问题清零。
 
@@ -919,7 +911,7 @@ pnpm push:retry
 4. 若需要 tracked 修复或新 patch，回到受影响检查点并为新的线上候选再次执行阶段 J。
 5. tag 一旦创建不可移动或复用。
 6. 验证 Web 生产部署、当前 release matrix、Electron/其他资产以及 Draft/Published 实际状态。
-7. 在生产对全部 active locale 执行语言选择、内容语言读写/显示、分类/地点显示、持久化、formatting、fallback 和 Umi 原生国旗 selector smoke；匿名态验证登录流程及受保护入口跳转 canonical login，已登录态按冻结的 route-view matrix 逐项验证 route/static view，至少包含 `/` redirect、`/welcome` overview、`/welcome?view=carbon-footprint` guide 及其关键正常/加载/失败/fallback 状态。
+7. 在生产对全部 active locale 执行语言选择、内容语言读写/显示、分类/地点显示、持久化、formatting、fallback 和共享语言选择器 smoke；匿名态验证登录流程及受保护入口跳转 canonical login，已登录态按冻结的 route-view matrix 逐项验证 route/static view，至少包含 `/` redirect、`/welcome` overview、`/welcome?view=carbon-footprint` guide 及其关键正常/加载/失败/fallback 状态。
 8. 生产关键回归时暂停根集成；有批准 runbook 就按预先定义流程执行并验证，没有 runbook 则交给 rollback owner，不自行猜测平台操作。
 9. 生产通过后，检查现有 root integration batch，复用已包含 exact Next main SHA 的 PR。
 10. 根 repo 只 pin Next `main` 精确发布 SHA，完成 pointer validation、PR/merge、Project 收口。
@@ -975,16 +967,15 @@ pnpm push:retry
 - 不在 registries/Manifest/adapter allowlist 外写语言码判断、固定语言数组、固定资源 map 或缓存文件表。
 - 不只检查目标语言；所有 active locale 必须经过同一 catalog、capability、reference-resource、页面和 activation 审计。
 - 不因当前 UI catalog audit 干净而跳过 English/Chinese/German/French 或未来语言的其他能力审计。
-- 不把 planned browser assertion、匿名重定向或手工编辑的 JSON 当作 semantic execution evidence；必须通过 58 个稳定 ID 的 digest/closure 校验。
+- 不把 planned browser assertion、匿名重定向或手工编辑的 JSON 当作 semantic execution evidence；必须通过 `route-view-coverage.json` / `semantic-e2e-evidence.schema.json` 声明的全部稳定 assertion ID（当前 61 个）的 digest/closure 校验。
 - 不给任何 semantic E2E GitHub Actions event（包括 `workflow_dispatch`）注入生产凭据或授权生产写入；完整写入测试只在明确授权的本地 operator session 中设置 `E2E_AUTHENTICATED=true`、两个 production-write guards 和独立 verified-evidence opt-in。
 - 不在 create intent ledger 持久化之前写生产，不创建非 `codex-e2e` 或非 UUID-scoped 测试数据，不在 delete 前缺少 production row UUID + authenticated owner + 五字段全 registry authoring-language exact marker 校验时删除，不按名称模糊清理，不在 `leaked>0` 时继续创建，也不保存/上传 screenshot、trace、video 或 auth state。
 - 不手工跑 `prepush:gate` 后立即让 push hook 再跑一遍。
 - 不在成功门禁后的 transport failure 中重跑测试。
-- 不并发执行共享 `.umi-test` 的 Umi/Jest/coverage/build。
 - 不在冻结前反复 bump version。
 - 不创建竞争版本 PR、release owner 或 root integration PR。
-- 不删除或用 CSS 隐藏 Umi locale icon，也不以自定义图片、SVG、地球图标或第二套 emoji 映射替代原生国旗。
-- 不只断言 locale key 或 label 就宣称选择器完成；必须验证真实可见的“国旗 + 原生名称”、稳定顺序和 action frame 对齐。
+- 不在语言选择器中硬编码选项或引入自定义国旗/地区变体映射，也不破坏同 document 语言切换。
+- 不只断言 locale key 或 label 就宣称选择器完成；必须验证真实可见的语言菜单、稳定顺序、对齐和键盘交互。
 - 不只 smoke 一个 selector 入口；至少覆盖匿名登录流程和代表性已登录共享路径。
 - 不硬编码历史 German 消息、模块、Pilot 或资产数量。
 - 不移动 immutable tag、不 force-push protected branch、不破坏用户本地内容。
@@ -1066,17 +1057,17 @@ pnpm push:retry
 ### 11.4 运行时与 UI
 
 - [ ] 一个 canonical locale/消息包，所有 aliases 正确归一，无国家变体。
-- [ ] Ant Design、Day.js、Intl、storage、content、service、reference-resource 和 environment adapter 正确。
+- [ ] `AppIntlProvider`、`react-intl`、storage、content、service、reference-resource 和 environment adapter 正确。
 - [ ] docs/legal/content/service/classification/location/import/export fallback contract 全部通过。
 - [ ] 内容语言下拉和详情语言名称由 registry 派生，所有声明可编辑语言均可录入/显示，不再出现非中英文即 `-`。
-- [ ] selector 在所有共享入口保留 Umi 原生国旗，并精确显示“国旗 + native label”；无国家/地区限定文本、地球 fallback 或自定义图片/SVG/emoji 映射。
-- [ ] 登录后 Header 使用原生 Umi/ProLayout action 行为及 `SelectLang reload={false}`；匿名登录流程和已登录 Welcome 的 action frame 与相邻图标等高、对齐且可键盘操作，同 document identity/URL 保持，延迟旧 locale 参考资源响应不会覆盖当前 locale。
+- [ ] selector 在所有共享入口（`AppShell` 与 `AuthChrome`）由 `LOCALE_REGISTRY` 驱动，精确显示 `Globe` 图标 + `nativeLabel`，无国家/地区限定文本或硬编码语言分支。
+- [ ] 登录后 Header 与匿名登录页通过 `AppIntlProvider` 在同 document 内切换语言，action frame 与相邻图标等高、对齐且可键盘操作，同 document identity/URL 保持，延迟旧 locale 参考资源响应不会覆盖当前 locale。
 - [ ] 切换、刷新、浏览器首选、旧缓存、未知 locale fallback 正确。
 - [ ] 有效会话下直接打开或切换语言后，所有受保护静态视图的 path/query/view state 保持不变；Welcome overview 与 carbon-footprint guide 的正常、加载、失败/fallback 和关键交互均显示目标语言；匿名访问这些入口只到 canonical login。
 - [ ] 明暗主题、窄屏、长文本和 RTL 条件矩阵通过。
 - [ ] 既有 locale 行为无回归，自动修订项达到预期。
 - [ ] `pnpm test:e2e:i18n` 使用 `@playwright/test` `1.65.2`、`playwright.config.ts` 和 `tests/e2e/i18n/**`，local `pnpm start:main` candidate 指向 production backend 且 Playwright base URL 只允许 loopback。
-- [ ] 58 个稳定 route/view assertion ID 及其 target-declared required scenarios 全部闭合；Chromium 完成全矩阵，登录/selector、team authoring 和 process lifecycle 关键场景在 Chromium/Firefox/WebKit 通过。
+- [ ] `route-view-coverage.json` 与 `semantic-e2e-evidence.schema.json` 声明的全部稳定 route/view assertion ID（当前 61 个）及其 target-declared required scenarios 全部闭合；Chromium 完成全矩阵，登录/selector、team authoring 和 process lifecycle 关键场景在 Chromium/Firefox/WebKit 通过。
 - [ ] locale/content-language 循环从 registries 派生；新增语言无需改业务硬编码，并会自动使旧 semantic evidence 失效。
 - [ ] 除 `dependency-maintenance.md` 所述受限依赖 PR job 外，日常 PR/普通 `dev` push 不自动触发浏览器矩阵；按风险在仍开放的业务 PR 上通过 `workflow_dispatch` 手动运行无凭据、无生产写的 hermetic qualification，覆盖 Chromium 全矩阵及 Firefox/WebKit 关键场景；exact dev Release PR 只运行非浏览器 static/full gate，main-target PR 与正常 post-merge main 仅验证 release proof；完整 authenticated closure 只在明确授权的本地 operator session 中以 authenticated mode、两个 production-write guards 和 verified-evidence opt-in 执行。
 - [ ] 只创建 UUID-scoped `codex-e2e` 数据；create 前已写 intent ledger，delete 前已验证 production row UUID、authenticated owner 及五个 multilingual fields × 全 registry authoring languages exact markers，精确删除后 `created=cleaned`、`leaked=0`；没有 screenshot/trace/video/auth artifact。
@@ -1151,7 +1142,7 @@ pnpm push:retry
 - 什么变化会使本地 full gate失效？什么变化会使最终发布确认失效？
 - 同 SHA release job 失败为什么不需要重新确认？
 - 如何从 C0–C9 续跑而不重译？
-- Umi 原生国旗 selector、single-standard locale、fallback 和 RTL 如何验收？
+- 统一 registry 驱动语言选择器、single-standard locale、fallback 和 RTL 如何验收？
 - 为什么同版官方译本优先，而旧版或相关分类只能作为 crosswalk/术语证据？
 - 没有官方译本时为什么必须项目翻译，而不是 English fallback？
 - 如何证明所有既有 active locale 与目标语言使用同一 capability/reference/page 检查标准？
@@ -1159,9 +1150,9 @@ pnpm push:retry
 - 如何阻止下一种语言再次引入固定 union、下拉数组、文件 map、缓存列表和语言特判？
 - 为什么新增 registry locale 会自动扩大 Playwright 期望集合并使旧 semantic evidence 失效？
 - 为什么除 `dependency-maintenance.md` 所述受限依赖 PR job 外，日常 PR/`dev` push 不自动运行 semantic browser E2E，而是在业务 PR 仍开放时按风险通过 `workflow_dispatch` 手动运行无凭据、无写入、预构建候选的 hermetic qualification；为什么 release stages 不消费该证明，同时 authenticated closure 必须留在明确授权的本地 operator session，并使用 authenticated mode、两个 production-write guards 与独立 evidence opt-in？
-- 58 个 assertion ID、Chromium 全矩阵、三浏览器关键场景和 digest/ledger closure 如何共同防止 prose-only 或伪造浏览器证据？
+- 受控合同声明的全部稳定 assertion ID（当前 61 个）、Chromium 全矩阵、三浏览器关键场景和 digest/ledger closure 如何共同防止 prose-only 或伪造浏览器证据？
 - 为什么生产测试数据只能是 UUID-scoped `codex-e2e` tuple，必须 create 前写 intent、delete 前验证 UUID/owner/五字段全语言 markers，并且最终 `created=cleaned`、`leaked=0`？
-- `SelectLang reload={false}` 如何让 same-document locale refresh 与旧请求 race 成为可验证合同，而不是由整页 reload 掩盖？
+- `AppIntlProvider` 同文档切换如何让 same-document locale refresh 与旧请求 race 成为可验证合同，而不是由整页 reload 掩盖？
 - 三个 Issue 如何分工、依赖并共同组成最终候选？
 - 生产通过后为什么无需再次确认 root integration？
 

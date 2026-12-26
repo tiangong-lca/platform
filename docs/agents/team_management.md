@@ -16,12 +16,13 @@ whenToUpdate:
   - when the owning UI paths move
 checkPaths:
   - docs/agents/team_management.md
-  - src/pages/Teams/**
+  - src/features/teams/**
+  - src/features/review/**
+  - src/features/manage-system/**
   - src/pages/Review/**
-  - src/pages/ManageSystem/**
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: afe9fc293d9e40bf843327022aa6ad1675089ffe
-lastReviewedNote: 'Platform #1694. Reviewed dataset list default columns, responsive fixed column widths, collapsed-sidebar/toolbar alignment, right-side drawer consistency, typography, and updated i18n dynamic-family/manifest artifacts; existing architecture ownership, calculation contracts, validation gates, and release rules remain unchanged.'
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Updated frontmatter checkPaths to current SPA feature paths (src/features/teams/**, src/features/review/**, src/features/manage-system/**) and reviewed loading-UX changes in TeamDialogs; team roles and entry/exit rules remain unchanged.'
 ---
 
 # Team Management Reference
