@@ -24,9 +24,9 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-27
-lastReviewedCommit: 2e275d445a9d2a3cff7b5d2b83dcd979eedb77b2
-lastReviewedNote: "Platform: align responsive-surfaces expectCatalogToolbar icon count and Tab target with PR #1694 fullscreen toolbar button; existing E2E and UI contracts are unchanged."
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
+lastReviewedNote: 'Replaced retired Umi env reference with Vite supabaseEnv wording and condensed historical #1008/#1042 exception logs while keeping active backend pairing contracts.'
 ---
 
 # Supabase Environment And Database Workflow

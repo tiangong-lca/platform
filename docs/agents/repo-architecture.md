@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 2e275d445a9d2a3cff7b5d2b83dcd979eedb77b2
-lastReviewedNote: "Platform: align responsive-surfaces expectCatalogToolbar icon count and Tab target with PR #1694 fullscreen toolbar button; existing E2E and UI contracts are unchanged."
+lastReviewedCommit: 43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540
+lastReviewedNote: 'Fixed Vite version pin (8.3.7), aligned feature/component paths with src/features/** and src/components/shared/**, replaced retired ProForm/Form.List/ProTable/AntD/Jest references with React Hook Form/DataTable/Vitest, and aligned unavailable empty-state wording with EmptyState.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
