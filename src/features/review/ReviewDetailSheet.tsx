@@ -4,6 +4,9 @@ import { useIntl } from 'react-intl';
 import { toast } from 'sonner';
 import { v4 as uuidv4 } from 'uuid';
 
+import { useLoadingSurface } from '@/components/shared/useDelayedLoading';
+import { DatasetBodySkeleton } from '@/features/datasets/shared/DatasetFormShell';
+import { cn } from '@/lib/cn';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { MultiLangField, type MultiLangEntry } from '@/components/shared/MultiLangField';
 import { Alert, AlertTitle } from '@/components/ui/alert';
@@ -199,6 +202,7 @@ export function ReviewDetailSheet({
     target?.tabType,
   ]);
   const loading = Boolean(target) && loadedIdentity !== targetIdentity;
+  const { showSkeleton, reveal } = useLoadingSurface(loading);
   const identityRef = useRef(targetIdentity);
   identityRef.current = targetIdentity;
   const approveLinked = useLinkedReferenceSelection(target?.reviewId ?? '', lang);
@@ -473,6 +477,12 @@ export function ReviewDetailSheet({
     }
   };
 
+  const pendingPanel = showSkeleton ? (
+    <DatasetBodySkeleton />
+  ) : (
+    <div aria-hidden='true' className='h-96' />
+  );
+  const panelClass = cn('mt-3', reveal && 'surface-reveal');
   const canEdit =
     Boolean(target) &&
     target!.tabType === 'review' &&
@@ -555,12 +565,10 @@ export function ReviewDetailSheet({
                 previewOpen ? 'min-h-0 overflow-y-auto px-6 py-4 xl:col-span-5' : undefined
               }
             >
-              {loading ? (
-                <Skeleton className='h-48 w-full' />
-              ) : target ? (
+              {target ? (
                 <div className='flex flex-col gap-4'>
                   <div className='bg-muted/30 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs'>
-                    <strong className='text-sm'>{datasetTitle}</strong>
+                    <strong className='text-sm'>{loading ? target.dataId : datasetTitle}</strong>
                     <Badge variant='outline'>{target.version}</Badge>
                     <Badge variant='secondary'>
                       {target.isModel
@@ -575,7 +583,7 @@ export function ReviewDetailSheet({
                     </Badge>
                   </div>
 
-                  {refIssues.length > 0 && (
+                  {!loading && refIssues.length > 0 && (
                     <Alert variant='destructive'>
                       <AlertTitle>
                         {intl.formatMessage({
@@ -586,7 +594,11 @@ export function ReviewDetailSheet({
                     </Alert>
                   )}
 
-                  <Tabs value={activeTab} onValueChange={setActiveTab}>
+                  <Tabs
+                    aria-busy={loading || undefined}
+                    value={activeTab}
+                    onValueChange={setActiveTab}
+                  >
                     <TabsList>
                       <TabsTrigger value='validation'>
                         {intl.formatMessage({
@@ -600,7 +612,7 @@ export function ReviewDetailSheet({
                           defaultMessage: 'Compliance declarations',
                         })}
                       </TabsTrigger>
-                      {rejectedComments.length > 0 && (
+                      {!loading && rejectedComments.length > 0 && (
                         <TabsTrigger value='rejected'>
                           {intl.formatMessage({
                             id: 'pages.review.rejection.drawer.title',
@@ -610,16 +622,20 @@ export function ReviewDetailSheet({
                       )}
                     </TabsList>
 
-                    <TabsContent value='validation' className='mt-3'>
-                      {canEdit ? (
+                    <TabsContent value='validation' className={panelClass}>
+                      {loading ? (
+                        pendingPanel
+                      ) : canEdit ? (
                         <ValidationReviewFormSection reviews={reviews} onChange={setReviews} />
                       ) : (
                         <ValidationReviewViewSection reviews={reviews} lang={lang} />
                       )}
                     </TabsContent>
 
-                    <TabsContent value='complianceDeclarations' className='mt-3'>
-                      {canEdit ? (
+                    <TabsContent value='complianceDeclarations' className={panelClass}>
+                      {loading ? (
+                        pendingPanel
+                      ) : canEdit ? (
                         <ProcessComplianceFormSection
                           compliances={compliances}
                           onChange={setCompliances}
@@ -629,7 +645,7 @@ export function ReviewDetailSheet({
                       )}
                     </TabsContent>
 
-                    {rejectedComments.length > 0 && (
+                    {!loading && rejectedComments.length > 0 && (
                       <TabsContent value='rejected' className='mt-3'>
                         <div className='flex flex-col gap-2'>
                           {rejectedComments.map((item, idx) => (
@@ -818,7 +834,28 @@ export function ReviewerProfileCard({
     }
   };
 
-  if (loading) return <Skeleton className='h-36 w-full' />;
+  const { showSkeleton, reveal } = useLoadingSurface(loading);
+  if (loading)
+    return (
+      <Card aria-busy='true' className='min-h-60'>
+        {showSkeleton && (
+          <>
+            <CardHeader className='flex-row items-center justify-between gap-2'>
+              <Skeleton className='h-5 w-36' />
+              <Skeleton className='h-8 w-28' />
+            </CardHeader>
+            <CardContent className='grid gap-4 sm:grid-cols-2'>
+              {['w-1/2', 'w-4/5', 'w-1/3', 'w-2/3'].map((width) => (
+                <div key={width} className='space-y-1.5'>
+                  <Skeleton className='h-4 w-24' />
+                  <Skeleton className={cn('h-5', width)} />
+                </div>
+              ))}
+            </CardContent>
+          </>
+        )}
+      </Card>
+    );
   if (error) {
     return (
       <Alert variant='destructive'>
@@ -842,7 +879,7 @@ export function ReviewerProfileCard({
 
   return (
     <>
-      <Card>
+      <Card className={cn(reveal && 'surface-reveal')}>
         <CardHeader className='flex flex-row items-center justify-between gap-2'>
           <CardTitle>
             {intl.formatMessage({

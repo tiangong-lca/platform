@@ -24,9 +24,10 @@ checkPaths:
   - src/services/locations/**
   - src/components/ClassificationCacheMonitor/**
   - src/components/LocationCacheMonitor/**
-  - src/app.tsx
-lastReviewedAt: 2026-07-19
-lastReviewedCommit: a3c63306da7f6e4665158aeb0744f578c0e32050
+  - src/app/layout/AppShell.tsx
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Updated preload path from retired src/app.tsx to src/app/layout/AppShell.tsx and verified reference-resource contract against current pipeline.'
 ---
 
 # Classification And Location Bundle Reference
@@ -46,7 +47,7 @@ lastReviewedCommit: a3c63306da7f6e4665158aeb0744f578c0e32050
 - deterministic generator and validator: `scripts/reference-data/reference-resource-pipeline.mjs`
 - generated typed runtime projection: `src/services/referenceResources/generatedManifest.ts`
 - runtime resolver: `src/services/referenceResources/manifest.ts` and `resolver.ts`
-- preload path: `src/app.tsx`, `src/components/ClassificationCacheMonitor/**`, `src/components/CacheMonitor/useResourceCacheMonitor.ts`
+- preload path: `src/app/layout/AppShell.tsx`, `src/components/ClassificationCacheMonitor/**`, `src/components/CacheMonitor/useResourceCacheMonitor.ts`
 - on-demand read path: `src/services/classifications/util.ts`
 - file selection logic: `src/services/classifications/api.ts`
 - session-level tree cache: `src/services/classifications/cache.ts`

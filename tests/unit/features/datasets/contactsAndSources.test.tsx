@@ -231,7 +231,7 @@ describe('Contacts and Sources Domains', () => {
 
   it('exercises ContactsPage, ContactFormSheet (create/edit/copy/createVersion), ContactViewSheet, and ContactPickerDialog', async () => {
     const user = userEvent.setup();
-    render(wrap(<ContactsPage />, '/mydata/contacts'));
+    const { unmount: unmountContactsPage } = render(wrap(<ContactsPage />, '/mydata/contacts'));
     await waitFor(() => expect(screen.getByText('TG')).toBeInTheDocument());
 
     // Trigger normal, smart, reference searches, and Contribute detail loader
@@ -248,7 +248,8 @@ describe('Contacts and Sources Domains', () => {
     await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(searchInput);
-    await user.type(searchInput, UUID_1);
+    await user.click(searchInput);
+    await user.paste(UUID_1);
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getContactTableUuidMentionSearch).toHaveBeenCalled());
 
@@ -256,6 +257,7 @@ describe('Contacts and Sources Domains', () => {
     await user.click(screen.getByRole('button', { name: 'More actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    unmountContactsPage();
 
     // Form create (with imported JSON + all field inputs, cascader, ref pickers, updateLatest, admin preceding picker)
     const onSaved = vi.fn();
@@ -414,7 +416,8 @@ describe('Contacts and Sources Domains', () => {
     await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(pSearch);
-    await user.type(pSearch, UUID_1);
+    await user.click(pSearch);
+    await user.paste(UUID_1);
     await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
     await user.click(screen.getByLabelText(`Select row ${UUID_1}:01.01.000`));
     mocks.getContactDetail.mockResolvedValueOnce({ data: null });
@@ -424,7 +427,7 @@ describe('Contacts and Sources Domains', () => {
 
   it('exercises SourcesPage, SourceFormSheet, SourceViewSheet, and SourcePickerDialog', async () => {
     const user = userEvent.setup();
-    render(wrap(<SourcesPage />, '/mydata/sources'));
+    const { unmount: unmountSourcesPage } = render(wrap(<SourcesPage />, '/mydata/sources'));
     await waitFor(() => expect(screen.getByText('ISO 14040')).toBeInTheDocument());
 
     const searchInput = screen.getByRole('textbox', { name: 'Search' });
@@ -440,13 +443,15 @@ describe('Contacts and Sources Domains', () => {
     await user.click(screen.getByLabelText('Search mode'));
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(searchInput);
-    await user.type(searchInput, UUID_1);
+    await user.click(searchInput);
+    await user.paste(UUID_1);
     await user.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(mocks.getSourceTableUuidMentionSearch).toHaveBeenCalled());
 
     await user.click(screen.getByRole('button', { name: 'More actions' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Contribute to team' }));
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    unmountSourcesPage();
 
     const onSaved = vi.fn();
     const onCloseForm = vi.fn();
@@ -594,7 +599,8 @@ describe('Contacts and Sources Domains', () => {
     await user.click(screen.getAllByLabelText('Search mode').at(-1)!);
     await user.click(screen.getByRole('option', { name: 'Reference Lookup' }));
     await user.clear(pSearch);
-    await user.type(pSearch, UUID_1);
+    await user.click(pSearch);
+    await user.paste(UUID_1);
     await user.click(screen.getAllByRole('button', { name: 'Search' }).at(-1)!);
     await user.click(screen.getByLabelText(`Select row ${UUID_1}:01.01.000`));
     mocks.getSourceDetail.mockResolvedValueOnce({ data: null });

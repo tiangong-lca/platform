@@ -255,3 +255,57 @@ describe('dataset editor navigation confirmation', () => {
     expect(review).not.toHaveBeenCalled();
   });
 });
+
+it.each(['edit', 'view'])(
+  'keeps %s navigation and field geometry stable across slow and fast loads',
+  (mode) => {
+    vi.useFakeTimers();
+    const shell = (loading: boolean) => {
+      const props = {
+        open: true,
+        presentation: 'page' as const,
+        title: 'Record',
+        tabs,
+        activeTab: 'details',
+        loading,
+        onTabChange: vi.fn(),
+        onOpenChange: vi.fn(),
+      };
+      return (
+        <IntlProvider locale='en'>
+          {mode === 'edit' ? (
+            <DatasetFormShell {...props} onSave={vi.fn()} />
+          ) : (
+            <DatasetViewShell {...props} />
+          )}
+        </IntlProvider>
+      );
+    };
+    const { container, rerender } = render(shell(true));
+    const tab = screen.getByRole('tab', { name: 'Details' });
+    const scroll = container.querySelector('[data-slot="dataset-form-scroll"]')!;
+    expect(scroll).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByText('Dataset fields')).toBeNull();
+    expect(container.querySelector('[data-slot="dataset-actions"] > div')).toHaveClass(
+      'h-8',
+      'w-44',
+    );
+    act(() => vi.advanceTimersByTime(299));
+    expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(scroll.querySelectorAll('[data-slot="card-header"]')).toHaveLength(2);
+    expect(scroll.querySelectorAll('dl.dataset-field-grid')).toHaveLength(2);
+    expect(scroll.querySelectorAll('dt [data-slot="skeleton"]')).toHaveLength(8);
+    expect(
+      container.querySelector('[data-slot="dataset-actions"] [data-slot="skeleton"]'),
+    ).toBeVisible();
+    rerender(shell(false));
+    expect(screen.getByRole('tab')).toBe(tab);
+    expect(scroll).not.toHaveAttribute('aria-busy');
+    expect(screen.getByRole('tabpanel')).toHaveClass('surface-reveal');
+    expect(screen.getByText('Dataset fields')).toBeVisible();
+    rerender(shell(true));
+    rerender(shell(false));
+    expect(screen.getByRole('tabpanel')).not.toHaveClass('surface-reveal');
+  },
+);

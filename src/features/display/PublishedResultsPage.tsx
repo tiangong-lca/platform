@@ -14,7 +14,9 @@ import { useIntl } from 'react-intl';
 import { useLocation } from 'react-router';
 
 import { brandProfile } from '@/../config/brandProfile';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { rowRevealStyle } from '@/components/shared/DataTable';
+import { useLoadingSurface } from '@/components/shared/useDelayedLoading';
+import { Alert, AlertDescription, AlertTitle, EmptyState } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -37,6 +39,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/cn';
 import {
   createLcaReleaseArtifactDownload,
   getCurrentLcaRelease,
@@ -94,17 +97,67 @@ function triggerDownload(url: string, filename: string): void {
   link.remove();
 }
 
+const LCIA_SKELETON_WIDTHS = ['w-4/5', 'w-16', 'ml-auto w-24', 'w-14'];
+const LCI_SKELETON_WIDTHS = ['w-4/5', 'w-16', 'w-14', 'w-16', 'w-20', 'ml-auto w-20', 'w-14'];
+
+function ResultTablePlaceholderRows({
+  widths,
+  showSkeleton,
+}: {
+  widths: string[];
+  showSkeleton: boolean;
+}) {
+  return Array.from({ length: 6 }, (_, row) => (
+    <TableRow key={row} aria-hidden='true' className={cn(!showSkeleton && 'invisible')}>
+      {widths.map((width, col) => (
+        <TableCell key={col} className='h-11'>
+          {showSkeleton ? (
+            <Skeleton className={cn('h-4 max-w-full', width)} />
+          ) : (
+            <div className='h-4' />
+          )}
+        </TableCell>
+      ))}
+    </TableRow>
+  ));
+}
+
 function StatusMessage({ status, retry }: { status: QueryStatus; retry: () => void }) {
   const { formatMessage: t } = useIntl();
+  const { showSkeleton } = useLoadingSurface(status === 'loading');
   if (status === 'loading') {
     return (
-      <div className='flex flex-col gap-2 py-4'>
-        <Skeleton className='h-8 w-full' />
-        <Skeleton className='h-24 w-full' />
+      <div aria-busy='true' className='flex min-h-64 flex-col gap-4'>
+        {showSkeleton && (
+          <>
+            <div className='flex items-center justify-between gap-2'>
+              <Skeleton className='h-9 w-48' />
+              <Skeleton className='size-8' />
+            </div>
+            <div className='rounded-lg border'>
+              <Table className='min-w-[22rem]'>
+                <TableBody>
+                  <ResultTablePlaceholderRows widths={LCIA_SKELETON_WIDTHS} showSkeleton />
+                </TableBody>
+              </Table>
+            </div>
+          </>
+        )}
       </div>
     );
   }
   if (status === 'ready') return null;
+
+  if (status === 'unavailable') {
+    return (
+      <EmptyState>
+        {t({
+          id: 'pages.publishedResults.unavailable',
+          defaultMessage: 'No published results are available for this exact version.',
+        })}
+      </EmptyState>
+    );
+  }
 
   const title =
     status === 'preparing'
@@ -118,15 +171,10 @@ function StatusMessage({ status, retry }: { status: QueryStatus; retry: () => vo
             defaultMessage:
               'The publication or result reader changed. Reload the result selection.',
           })
-        : status === 'unavailable'
-          ? t({
-              id: 'pages.publishedResults.unavailable',
-              defaultMessage: 'No published results are available for this exact version.',
-            })
-          : t({
-              id: 'pages.publishedResults.error',
-              defaultMessage: 'Published results could not be loaded. Please retry.',
-            });
+        : t({
+            id: 'pages.publishedResults.error',
+            defaultMessage: 'Published results could not be loaded. Please retry.',
+          });
 
   return (
     <Alert variant={status === 'error' ? 'destructive' : 'default'}>
@@ -145,14 +193,18 @@ export function FinalResultDetails({
   publicationId,
   onRestart,
   source,
+  reloading = false,
+  reloadToken = 0,
 }: {
   result: FinalIdentity;
   publicationId: string;
   onRestart: () => void;
   source?: FinalIdentity & { name?: unknown };
+  reloading?: boolean;
+  reloadToken?: number;
 }) {
   const { formatMessage: t } = useIntl();
-  const [overview, setOverview] = useState<FinalResult>();
+  const [overviewState, setOverviewState] = useState<{ token: number; value: FinalResult }>();
   const [response, setResponse] = useState<FinalResult>();
   const [kind, setKind] = useState<'lci' | 'lcia'>('lcia');
   const [pageIndex, setPageIndex] = useState(0);
@@ -161,10 +213,21 @@ export function FinalResultDetails({
   const [filter, setFilter] = useState('');
   const [status, setStatus] = useState<QueryStatus>('loading');
   const [retry, setRetry] = useState(0);
+  const [appliedReloadToken, setAppliedReloadToken] = useState(reloadToken);
   const pins = useRef<FinalPins>({ publicationId });
   const downloading = useRef<AbortController | undefined>(undefined);
   const [downloadStatus, setDownloadStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [exportProgress, setExportProgress] = useState('');
+
+  if (appliedReloadToken !== reloadToken) {
+    setAppliedReloadToken(reloadToken);
+    setKind('lcia');
+    setPageIndex(0);
+    setPageCursors([null]);
+    setDraftFilter('');
+    setFilter('');
+    setStatus('loading');
+  }
 
   const cursor = pageCursors[pageIndex];
   const resetPages = () => {
@@ -174,13 +237,19 @@ export function FinalResultDetails({
 
   useEffect(() => () => downloading.current?.abort(), []);
 
+  const overview = overviewState?.value;
+  const needsOverview = !overviewState || overviewState.token !== reloadToken;
+
   useEffect(() => {
+    if (reloading) return;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
     let attempts = 0;
     setStatus('loading');
-    setResponse(undefined);
-    const query = !overview
+    if (needsOverview) {
+      pins.current = { publicationId };
+    }
+    const query = needsOverview
       ? { kind: 'overview' as const }
       : kind === 'lcia'
         ? { kind }
@@ -195,8 +264,9 @@ export function FinalResultDetails({
           pins.current,
         );
         if (!controller.signal.aborted) {
-          setStatus(outcome.status);
           if (outcome.status === 'preparing') {
+            setStatus('preparing');
+            setResponse(undefined);
             pins.current = outcome.pins;
             if (++attempts < 4) timer = setTimeout(() => void load(), 2000);
           } else if (outcome.status === 'ready') {
@@ -204,18 +274,25 @@ export function FinalResultDetails({
               publicationId: outcome.result.publicationId,
               runtimeRevision: outcome.result.runtimeRevision,
             };
-            if (!overview) {
-              setOverview(outcome.result);
+            if (needsOverview) {
+              setOverviewState({ token: reloadToken, value: outcome.result });
               if ('lciaAvailable' in outcome.result.data && !outcome.result.data.lciaAvailable) {
                 setKind('lci');
               }
             } else {
               setResponse(outcome.result);
+              setStatus('ready');
             }
+          } else {
+            setResponse(undefined);
+            setStatus(outcome.status);
           }
         }
       } catch {
-        if (!controller.signal.aborted) setStatus('error');
+        if (!controller.signal.aborted) {
+          setResponse(undefined);
+          setStatus('error');
+        }
       }
     };
     void load();
@@ -223,9 +300,25 @@ export function FinalResultDetails({
       controller.abort();
       clearTimeout(timer);
     };
-  }, [result.uuid, result.version, publicationId, overview, kind, cursor, filter, retry]);
+  }, [
+    result.uuid,
+    result.version,
+    publicationId,
+    needsOverview,
+    reloadToken,
+    reloading,
+    kind,
+    cursor,
+    filter,
+    retry,
+  ]);
 
-  const ready = status === 'ready' ? response?.data : undefined;
+  const isLoading = reloading || status === 'loading';
+  const { showSkeleton, reveal } = useLoadingSurface(isLoading);
+  const ready = !isLoading && status === 'ready' ? response?.data : undefined;
+  const lciaImpacts = response && 'impacts' in response.data ? response.data.impacts : undefined;
+  const lciData = response && 'items' in response.data ? response.data : undefined;
+  const showTable = isLoading || status === 'ready';
   const basis = overview?.data.result.quantitativeReference;
   const canRead = overview && 'lciaAvailable' in overview.data ? overview.data : undefined;
 
@@ -278,6 +371,7 @@ export function FinalResultDetails({
         <Tabs
           value={kind}
           onValueChange={(next) => {
+            setStatus('loading');
             setKind(next as 'lci' | 'lcia');
             resetPages();
           }}
@@ -294,7 +388,7 @@ export function FinalResultDetails({
 
         <div className='flex items-center gap-1'>
           <Button variant='ghost' size='icon-sm' aria-label={refreshLabel} onClick={onRestart}>
-            <RefreshCw className='size-4' />
+            <RefreshCw className={cn('size-4', isLoading && 'motion-safe:animate-spin')} />
           </Button>
 
           {ready && overview && (
@@ -454,16 +548,14 @@ export function FinalResultDetails({
         </div>
       )}
 
-      <StatusMessage
-        status={status}
-        retry={
-          status === 'changed' || status === 'unavailable'
-            ? onRestart
-            : () => setRetry((v) => v + 1)
-        }
-      />
+      {!isLoading && (
+        <StatusMessage
+          status={status}
+          retry={status === 'changed' ? onRestart : () => setRetry((v) => v + 1)}
+        />
+      )}
 
-      {ready && 'impacts' in ready && (
+      {showTable && kind === 'lcia' && (
         <div className='rounded-lg border'>
           <Table className='min-w-[22rem]'>
             <TableHeader>
@@ -482,27 +574,41 @@ export function FinalResultDetails({
                 </TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {ready.impacts.map((impact) => (
-                <TableRow key={`${impact.method.id}@${impact.method.version}`}>
-                  <TableCell>{impact.method.name}</TableCell>
-                  <TableCell className='text-muted-foreground text-sm whitespace-nowrap tabular-nums'>
-                    {impact.method.version}
-                  </TableCell>
-                  <TableCell className='text-right text-sm whitespace-nowrap tabular-nums'>
-                    {String(impact.amount)}
-                  </TableCell>
-                  <TableCell className='text-muted-foreground text-sm'>
-                    {impact.method.unit}
-                  </TableCell>
-                </TableRow>
-              ))}
+            <TableBody aria-busy={isLoading || undefined}>
+              {isLoading && (showSkeleton || !lciaImpacts) ? (
+                <ResultTablePlaceholderRows
+                  widths={LCIA_SKELETON_WIDTHS}
+                  showSkeleton={showSkeleton}
+                />
+              ) : (
+                lciaImpacts!.map((impact, idx) => (
+                  <TableRow
+                    key={`${impact.method.id}@${impact.method.version}`}
+                    className={cn(
+                      isLoading && 'pointer-events-none opacity-60 transition-opacity duration-150',
+                      reveal && 'surface-reveal',
+                    )}
+                    style={reveal ? rowRevealStyle(idx) : undefined}
+                  >
+                    <TableCell>{impact.method.name}</TableCell>
+                    <TableCell className='text-muted-foreground text-sm whitespace-nowrap tabular-nums'>
+                      {impact.method.version}
+                    </TableCell>
+                    <TableCell className='text-right text-sm whitespace-nowrap tabular-nums'>
+                      {String(impact.amount)}
+                    </TableCell>
+                    <TableCell className='text-muted-foreground text-sm'>
+                      {impact.method.unit}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </div>
       )}
 
-      {ready && 'items' in ready && (
+      {showTable && kind === 'lci' && (
         <>
           <div className='rounded-lg border'>
             <Table className='min-w-[37rem]'>
@@ -534,42 +640,57 @@ export function FinalResultDetails({
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
-                {ready.items.map((item) => (
-                  <TableRow key={JSON.stringify(item.key)}>
-                    <TableCell>{item.name}</TableCell>
-                    <TableCell className='text-muted-foreground text-sm whitespace-nowrap tabular-nums'>
-                      {item.key.flowVersion}
-                    </TableCell>
-                    <TableCell>
-                      {item.key.direction === 'Input'
-                        ? t({ id: 'pages.publishedResults.input', defaultMessage: 'Input' })
-                        : t({ id: 'pages.publishedResults.output', defaultMessage: 'Output' })}
-                    </TableCell>
-                    <TableCell>{item.key.location ?? '—'}</TableCell>
-                    <TableCell>{item.key.functionType ?? '—'}</TableCell>
-                    <TableCell className='text-right text-sm whitespace-nowrap tabular-nums'>
-                      {String(item.amount)}
-                    </TableCell>
-                    <TableCell
-                      className='text-muted-foreground text-sm'
-                      title={unitTitle(item.key.unit)}
+              <TableBody aria-busy={isLoading || undefined}>
+                {isLoading && (showSkeleton || !lciData) ? (
+                  <ResultTablePlaceholderRows
+                    widths={LCI_SKELETON_WIDTHS}
+                    showSkeleton={showSkeleton}
+                  />
+                ) : (
+                  lciData!.items.map((item, idx) => (
+                    <TableRow
+                      key={JSON.stringify(item.key)}
+                      className={cn(
+                        isLoading &&
+                          'pointer-events-none opacity-60 transition-opacity duration-150',
+                        reveal && 'surface-reveal',
+                      )}
+                      style={reveal ? rowRevealStyle(idx) : undefined}
                     >
-                      {item.key.unit.name}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                      <TableCell>{item.name}</TableCell>
+                      <TableCell className='text-muted-foreground text-sm whitespace-nowrap tabular-nums'>
+                        {item.key.flowVersion}
+                      </TableCell>
+                      <TableCell>
+                        {item.key.direction === 'Input'
+                          ? t({ id: 'pages.publishedResults.input', defaultMessage: 'Input' })
+                          : t({ id: 'pages.publishedResults.output', defaultMessage: 'Output' })}
+                      </TableCell>
+                      <TableCell>{item.key.location ?? '—'}</TableCell>
+                      <TableCell>{item.key.functionType ?? '—'}</TableCell>
+                      <TableCell className='text-right text-sm whitespace-nowrap tabular-nums'>
+                        {String(item.amount)}
+                      </TableCell>
+                      <TableCell
+                        className='text-muted-foreground text-sm'
+                        title={unitTitle(item.key.unit)}
+                      >
+                        {item.key.unit.name}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </div>
 
-          {(pageIndex > 0 || ready.nextCursor) && (
+          {lciData && (pageIndex > 0 || lciData.nextCursor) && (
             <div className='flex items-center justify-end gap-2 text-xs'>
               <span className='text-muted-foreground tabular-nums'>{pageIndex + 1}</span>
               <Button
                 variant='outline'
                 size='icon-sm'
-                disabled={pageIndex === 0}
+                disabled={isLoading || pageIndex === 0}
                 aria-label={t({
                   id: 'pages.table.pagination.previous',
                   defaultMessage: 'Previous page',
@@ -581,7 +702,7 @@ export function FinalResultDetails({
               <Button
                 variant='outline'
                 size='icon-sm'
-                disabled={!ready.nextCursor}
+                disabled={isLoading || !lciData.nextCursor}
                 aria-label={t({
                   id: 'pages.publishedResults.next',
                   defaultMessage: 'Next page',
@@ -590,8 +711,8 @@ export function FinalResultDetails({
                   const nextIndex = pageIndex + 1;
                   if (nextIndex < pageCursors.length) {
                     setPageIndex(nextIndex);
-                  } else if (ready.nextCursor) {
-                    setPageCursors([...pageCursors, ready.nextCursor]);
+                  } else {
+                    setPageCursors([...pageCursors, lciData.nextCursor!]);
                     setPageIndex(nextIndex);
                   }
                 }}
@@ -629,15 +750,23 @@ export function FinalSourceResults({
   name?: unknown;
 }) {
   const { formatMessage: t } = useIntl();
+  const sourceKey = `${id}:${version}`;
+  const [appliedKey, setAppliedKey] = useState(sourceKey);
   const [page, setPage] = useState<SourceFinalResults>();
   const [selected, setSelected] = useState<string>();
   const [status, setStatus] = useState<QueryStatus>('loading');
   const [retry, setRetry] = useState(0);
   const [continuation, setContinuation] = useState<{ publicationId: string; afterKey: string }>();
 
-  const restart = () => {
+  if (appliedKey !== sourceKey) {
+    setAppliedKey(sourceKey);
     setPage(undefined);
     setSelected(undefined);
+    setContinuation(undefined);
+    setStatus('loading');
+  }
+
+  const restart = () => {
     setContinuation(undefined);
     setStatus('loading');
     setRetry((v) => v + 1);
@@ -679,7 +808,9 @@ export function FinalSourceResults({
     return () => controller.abort();
   }, [id, version, continuation, retry]);
 
-  if (status !== 'ready') return <StatusMessage status={status} retry={restart} />;
+  if (status !== 'ready' && !(status === 'loading' && page)) {
+    return <StatusMessage status={status} retry={restart} />;
+  }
   if (page?.publication?.format === 'legacy-four-zip.v1') {
     return legacy ? (
       <>{legacy(page.publication.publicationId)}</>
@@ -724,6 +855,7 @@ export function FinalSourceResults({
             <Button
               variant='outline'
               size='sm'
+              disabled={status === 'loading'}
               onClick={() =>
                 setContinuation({
                   publicationId: page.publication!.publicationId,
@@ -747,6 +879,8 @@ export function FinalSourceResults({
           source={{ uuid: id, version, name }}
           publicationId={page.publication.publicationId}
           onRestart={restart}
+          reloading={status === 'loading'}
+          reloadToken={retry}
         />
       )}
     </div>
@@ -777,6 +911,8 @@ export function LcaReleaseReadPanel({
   const intl = useIntl();
   const tr = (id: string, defaultMessage: string) => intl.formatMessage({ id, defaultMessage });
 
+  const targetKey = `${releaseRunId ?? ''}:${processId ?? ''}:${processVersion ?? ''}`;
+  const [appliedTargetKey, setAppliedTargetKey] = useState(targetKey);
   const [release, setRelease] = useState<LcaReleaseProjection | null>(null);
   const [issue, setIssue] = useState<{ code: string; message: string } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -784,15 +920,23 @@ export function LcaReleaseReadPanel({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
 
+  if (appliedTargetKey !== targetKey) {
+    setAppliedTargetKey(targetKey);
+    setRelease(null);
+    setIssue(null);
+  }
+
+  const { showSkeleton, reveal } = useLoadingSurface(loading);
+
   useEffect(() => {
     let active = true;
     const load = async () => {
       setLoading(true);
       setIssue(null);
-      setRelease(null);
       const result = await fetchReleaseProjection(releaseRunId, processId, processVersion);
       if (active) {
         if (result.error || !result.data) {
+          setRelease(null);
           setIssue({
             code: result.error?.code ?? 'release_unavailable',
             message: result.error?.message ?? 'Release metadata is unavailable.',
@@ -839,32 +983,58 @@ export function LcaReleaseReadPanel({
     setDownloadId(null);
   };
 
-  if (loading) {
-    return <Skeleton className='h-40 w-full' />;
+  if (loading && (showSkeleton || !release)) {
+    return (
+      <Card aria-busy='true' className='min-h-48'>
+        {showSkeleton && (
+          <>
+            <CardHeader className='flex flex-row items-center justify-between gap-2'>
+              <Skeleton className='h-5 w-44' />
+              <Skeleton className='h-8 w-24' />
+            </CardHeader>
+            <CardContent className='flex flex-col gap-4'>
+              <div className='grid gap-3 rounded-lg border p-3 sm:grid-cols-3'>
+                {['w-24', 'w-20', 'w-28'].map((width) => (
+                  <div key={width} className='space-y-1.5'>
+                    <Skeleton className='h-3.5 w-20' />
+                    <Skeleton className={cn('h-4', width)} />
+                  </div>
+                ))}
+              </div>
+              <div className='grid gap-3 sm:grid-cols-2'>
+                <Skeleton className='h-24 w-full' />
+                <Skeleton className='h-24 w-full' />
+              </div>
+            </CardContent>
+          </>
+        )}
+      </Card>
+    );
   }
 
   if (issue) {
     const isEmpty =
       issue.code === 'publication_not_found' || issue.code === 'release_process_not_found';
+    if (isEmpty) {
+      return (
+        <EmptyState>
+          {tr(
+            'pages.dataProcessing.release.empty',
+            'No canonical Model / Result Release is available for this Process. Legacy LCIA results remain separate.',
+          )}
+        </EmptyState>
+      );
+    }
     return (
-      <div className='flex flex-col gap-2'>
-        <Alert variant={isEmpty ? 'default' : 'destructive'}>
-          <AlertTitle>
-            {isEmpty
-              ? tr(
-                  'pages.dataProcessing.release.empty',
-                  'No canonical Model / Result Release is available for this Process. Legacy LCIA results remain separate.',
-                )
-              : issue.message}
-          </AlertTitle>
-        </Alert>
-        <div>
+      <Alert variant='destructive'>
+        <AlertTitle>{issue.message}</AlertTitle>
+        <AlertDescription className='mt-2'>
           <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
             <RefreshCw className='size-3.5' />
             {tr('pages.dataProcessing.release.retry', 'Retry')}
           </Button>
-        </div>
-      </div>
+        </AlertDescription>
+      </Alert>
     );
   }
 
@@ -879,11 +1049,17 @@ export function LcaReleaseReadPanel({
   const resultProcess = datasetForRole(release.datasets, 'result_process');
 
   return (
-    <Card>
+    <Card
+      aria-busy={loading || undefined}
+      className={cn(
+        loading && 'pointer-events-none opacity-60 transition-opacity duration-150',
+        reveal && 'surface-reveal',
+      )}
+    >
       <CardHeader className='flex flex-row items-center justify-between gap-2'>
         <CardTitle className='text-base'>{title}</CardTitle>
         <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
-          <RefreshCw className='size-3.5' />
+          <RefreshCw className={cn('size-3.5', loading && 'motion-safe:animate-spin')} />
           {tr('pages.dataProcessing.release.refresh', 'Refresh')}
         </Button>
       </CardHeader>
@@ -1063,10 +1239,11 @@ export function PublishedResultsPage() {
         </CardHeader>
         <CardContent>
           <FinalResultDetails
-            key={`${search}/${revision}`}
+            key={search}
             result={link.result}
             publicationId={link.publicationId}
             onRestart={() => setRevision((v) => v + 1)}
+            reloadToken={revision}
           />
         </CardContent>
       </Card>

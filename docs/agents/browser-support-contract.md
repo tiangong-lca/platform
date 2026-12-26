@@ -8,23 +8,21 @@ owner: next
 language: en
 whenToUse:
   - when selecting supported browser versions or updating their frozen snapshot
-  - when changing Umi, Babel, CSS, polyfill or minifier targets
+  - when changing Vite, CSS, or esbuild compilation targets
   - when qualifying the shared web and Electron renderer bundle
 whenToUpdate:
   - when the rolling support policy, exact version snapshot or qualification boundary changes
   - when a compiler consumer or browser compatibility data changes
 checkPaths:
   - config/browserSupport.ts
-  - config/plugins/babelTargets.ts
-  - config/config.ts
+  - vite.config.mts
   - package.json
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
-  - tests/unit/config/protocolBabel.test.ts
   - docs/agents/browser-support-contract.md
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: 47ccf44c82739ba89e515ca3d29ec0316830fd4f
-lastReviewedNote: 'Reviewed Critical security update vite 8.3.5 -> 8.3.7 (superseding #1687 on dev) and updated packageManagerContract pin; architecture, validation gates, and testing contracts remain unchanged.'
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: f81d5a0afb493ad6b9f175ea695823751c3acb23
+lastReviewedNote: 'Replaced retired Umi/Babel/MFSU compilation notes with active Vite 8 + config/browserSupport.ts esbuild target contract.'
 related:
   - ../../AGENTS.md
   - repo-architecture.md
@@ -46,22 +44,14 @@ Older clients may continue to work. Do not add a blanket user-agent gate or sile
 
 ## Shared artifact and compilation
 
-Both web brands and the Electron renderer consume the same SPA configuration. Preserve the existing Electron version and project its embedded Chromium into the shared Chrome compilation floor when it is older than the web support floor. This conservative floor does not enlarge the formal web support promise. Apple OS patch identities and browser data compatibility buckets are distinct; the iOS target may conservatively include an earlier WebKit bucket where the dataset has coarser version granularity.
+Both web brands (`tiangong` and `atlas`) consume the same Vite SPA configuration (`vite.config.mts`). `config/browserSupport.ts` already projects Electron's embedded Chromium major (`44.12.1` -> Chromium `152`) into `browserTargets.chrome` (`Math.min(chrome.webCompilerFloor, electronChromiumMajor)` = `chrome152`) alongside the Edge, Firefox, Safari, iOS, and `es2020` targets forwarded into Vite `build.target` for both brands. This conservative floor does not enlarge the formal web support promise. Apple OS patch identities and browser data compatibility buckets are distinct; the iOS target may conservatively include an earlier WebKit bucket where the dataset has coarser version granularity.
 
-`config/config.ts` supplies the derived engine map to Umi. The registered local `babelTargets` plugin forwards the effective map through `modifyBabelPresetOpts` into the existing nested `presetEnv.targets`, preserving all other preset options. It rejects conflicting targets or forced legacy transforms. Umi's source/TS/extra Babel loaders must consume this hook in development and production; top-level loader targets alone are insufficient proof. The separate normal MFSU development dependency build omits that Umi hook, so its supported `mfsu.chainWebpack` callback forwards the same map into the existing Umi preset tuples of its three Babel rules, preserving their identities, other options and cache policy. Qualify that fallback against actual installed MFSU configuration, not a reconstructed main-app rule. No filename exception is required when the effective targets already omit the broad function-name transform. Vendored protocol sources, declarations, licenses and manifests remain immutable inputs.
-
-Umi's generated polyfill feature and PostCSS derive their targets from the same reviewed map. Pin and qualify the browser-data packages actually loaded by those consumers; empty or newer-only expansion of a supported floor is a defect, not an implicit policy change. The JS/CSS esbuild minifiers receive an explicit derived browser list including iOS while retaining Umi's existing conservative `es2015` emit floor. Keep JavaScript syntax transforms, polyfills, CSS compatibility and minifier behavior separately observable. Cache flags and the existing publisher are outside this change.
-
-The standalone report renderer has its own packaging contract. A passing raw renderer build does not prove SPA compilation, and an SPA test does not replace offline report qualification. Existing Electron/native platform release requirements remain in force.
+The standalone report renderer has its own packaging contract (`docs/agents/study-report-renderer-contract.md`). A passing raw renderer build does not prove SPA compilation, and an SPA test does not replace offline report qualification.
 
 ## Required evidence
 
-The validation guide owns command selection and existing aggregate/release gates. Installed-toolchain tests must check actual effective Babel plugin selection and nested targets, real Umi loader construction in both modes, generated polyfill imports, Browserslist/PostCSS floor expansion, explicit minifier inputs and the Electron mapping. When retiring an exception, compare the exact six contained modules and unrelated controls with and without it under the final target policy, including raw source maps.
-
-For source/target/dependency adoption, preserve source-bound baseline/candidate data for both brands, ordered module/plugin settings, generated polyfills, complete raw artifact inventories and explained deltas. Candidate repeat and ordinary-production outputs must match exactly; baseline output equality is not expected after a global target change. Use the existing canonical semantic qualification and scoped brand and standalone report checks rather than treating the timing or a tiny compiler fixture as semantic proof.
+The validation guide owns command selection and existing aggregate/release gates. For browser-policy or bundler-target updates, prove source-bound both-brand (`pnpm build:tiangong`, `pnpm build:atlas`) baseline-vs-candidate comparisons and deterministic repeat-build equality, canonical semantic/brand/Study qualification, and actual floor/current browser runs when policy changes warrant browser proof.
 
 Actual floor/current browser runs must bind official binary/version provenance, the served candidate bytes, harness identity, scenarios and failures. Patched Playwright Firefox/WebKit and mobile viewport emulation are complementary tests; they do not prove vendor Firefox, branded Safari or an actual iPhone/iPad. A different Safari major or mobile simulator patch cannot be silently substituted for the promised minimum. Record every unavailable device/platform pair explicitly and obtain the necessary resources or an explicit scope decision before claiming complete policy qualification.
 
-For a later targets-only refresh on the same Umi version, stop the dev server, run `pnpm exec max mfsu remove`, then restart normally. Umi's federation snapshot key does not include imported targets, so restarting alone can reuse the preceding dependency output. The supported command removes the current MFSU cache snapshot without changing cache policy or requiring a broad node_modules/cache deletion. The Umi version change in this adoption independently invalidates its prior snapshot.
-
-The delivery Issue owns the current acceptance matrix and evidence links. No unrun browser, live backend behavior, scientific result, old-host support or production permission may be inferred from configuration or a passing subset. The approved policy is not permission to enable Babel caching or change the publishing path.
+The delivery Issue owns the current acceptance matrix and evidence links. No unrun browser, live backend behavior, scientific result, old-host support or production permission may be inferred from configuration or a passing subset.

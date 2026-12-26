@@ -52,3 +52,16 @@ export function AlertDescription({ className, ...props }: React.ComponentProps<'
     />
   );
 }
+
+export function EmptyState({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot='empty-state'
+      className={cn(
+        'border-border bg-muted/20 text-muted-foreground flex min-h-36 items-center justify-center rounded-lg border border-dashed px-6 py-8 text-center text-sm',
+        className,
+      )}
+      {...props}
+    />
+  );
+}

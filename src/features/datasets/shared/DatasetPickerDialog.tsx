@@ -103,7 +103,7 @@ export function DatasetPickerDialog<TRow extends { id: string; version: string }
       }),
     [fetchRows, submitted, lang, page, pageSize, scope, sort],
   );
-  const { rows, total, loading, failed, reload } = useDatasetPage(fetchPage, open);
+  const { rows, total, loading, failed, reload } = useDatasetPage(fetchPage, open, scope);
 
   const handleSearch = (nextKeyword: string) => {
     if (searchMode === 'reference' && !getReferenceLookupUuid(nextKeyword)) {

@@ -17,9 +17,10 @@ checkPaths:
   - src/services/lifeCycleModels/**
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: afe9fc293d9e40bf843327022aa6ad1675089ffe
-lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
+  - src/features/datasets/lifecyclemodels/**
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Added current SPA src/features/datasets/lifecyclemodels/** to frontmatter checkPaths; Lifecycle Model modeling, allocation, and product-demand semantics remain unchanged.'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md

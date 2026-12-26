@@ -753,6 +753,8 @@ export function SelectTeamsSheet({
 
   useEffect(() => {
     if (!requestKey) {
+      setRows([]);
+      setTotal(0);
       setLoadedKey(null);
       return;
     }

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -55,6 +56,7 @@ describe('Phase 2 shadcn/Radix UI primitives', () => {
         <Switch aria-label='Enable feature' onCheckedChange={onSwitch} />
         <Progress value={42} />
         <Progress value={null} />
+        <Skeleton data-testid='visible' aria-hidden={false} />
         <Skeleton data-testid='sk' className='h-4 w-12' />
         <ScrollArea className='h-12 w-24'>
           <div>Scrollable content</div>
@@ -87,7 +89,10 @@ describe('Phase 2 shadcn/Radix UI primitives', () => {
     expect(screen.getByPlaceholderText('Notes')).toBeInTheDocument();
     await user.click(screen.getByRole('switch', { name: 'Enable feature' }));
     expect(onSwitch).toHaveBeenCalledWith(true);
-    expect(screen.getByTestId('sk')).toBeInTheDocument();
+    expect(screen.getByTestId('sk')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('sk')).toHaveClass('skeleton-surface', 'h-4', 'w-12');
+    expect(screen.getByTestId('sk')).not.toHaveClass('animate-pulse');
+    expect(screen.getByTestId('visible')).toHaveAttribute('aria-hidden', 'false');
     expect(screen.getByText('Cell')).toBeInTheDocument();
     expect(screen.getAllByText('Tooltip copy').length).toBeGreaterThan(0);
   });
@@ -201,4 +206,41 @@ describe('Phase 2 shadcn/Radix UI primitives', () => {
     fireEvent.scroll(wrapper);
     expect(wrapper.getAttribute('data-scroll-right')).toBeNull();
   });
+});
+
+it('keeps the flat skeleton and visible content as the default without motion permission', () => {
+  const css = readFileSync('src/styles/globals.css', 'utf8');
+  const style = document.createElement('style');
+  style.textContent = css.slice(
+    css.indexOf('.skeleton-surface {'),
+    css.indexOf('@supports (grid-template-rows: subgrid)'),
+  );
+  document.head.append(style);
+  try {
+    const rules = Array.from(style.sheet!.cssRules);
+    const media = (feature: string) =>
+      rules.find(
+        (rule) => rule instanceof CSSMediaRule && rule.conditionText === feature,
+      ) as CSSMediaRule;
+    const motion = media('(prefers-reduced-motion: no-preference)');
+    expect(motion.cssText).toContain('skeleton-sweep');
+    expect(motion.cssText).toContain('background-attachment: fixed');
+    expect(motion.cssText).toContain('surface-reveal');
+    expect(motion.cssText).toContain('opacity: 0');
+    expect(motion.cssText).toContain('opacity: 1');
+    expect(motion.cssText).not.toContain('transform:');
+    const base = rules
+      .filter((rule) => rule !== motion)
+      .map((rule) => rule.cssText)
+      .join('');
+    expect(base).toContain('background-color: var(--skeleton-tone)');
+    expect(base).not.toContain('surface-reveal');
+    expect(base).not.toContain('skeleton-sweep');
+    const forced = media('(forced-colors: active)');
+    expect(forced.cssText).toContain('--skeleton-tone: GrayText');
+    expect(forced.cssText).toContain('--skeleton-highlight: GrayText');
+    expect(forced.cssText).toContain('forced-color-adjust: none');
+  } finally {
+    style.remove();
+  }
 });

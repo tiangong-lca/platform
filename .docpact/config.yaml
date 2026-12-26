@@ -1,8 +1,8 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-25"
-lastReviewedCommit: "47ccf44c82739ba89e515ca3d29ec0316830fd4f"
-lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
+lastReviewedAt: "2026-12-26"
+lastReviewedCommit: "f81d5a0afb493ad6b9f175ea695823751c3acb23"
+lastReviewedNote: 'Cleaned retired Umi/Jest/AntD/patches dead paths, fixed src/App.tsx case, deduplicated vite.config.mts, and added CONTEXT.md governance coverage.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.
@@ -42,6 +42,7 @@ ownership:
       paths:
         include:
           - AGENTS.md
+          - CONTEXT.md
           - DEV.md
           - README.md
           - README_CN.md
@@ -80,7 +81,6 @@ ownership:
           - pnpm-workspace.yaml
           - patches/**
           - .nvmrc
-          - jest.config.cjs
           - Dockerfile.app
           - .husky/pre-commit
           - .husky/pre-push
@@ -88,8 +88,6 @@ ownership:
           - .github/dependabot.yml
           - scripts/docpact
           - scripts/docpact-gate.js
-          - scripts/test-runner.cjs
-          - scripts/jest-sequencer.cjs
           - scripts/oxlint-plugin-tiangong.mjs
           - scripts/typescript-native-parser.*
           - scripts/test-coverage-report.js
@@ -106,6 +104,7 @@ ownership:
 coverage:
   include:
     - AGENTS.md
+    - CONTEXT.md
     - DEV.md
     - README.md
     - README_CN.md
@@ -168,7 +167,6 @@ coverage:
     - pnpm-workspace.yaml
     - patches/**
     - .nvmrc
-    - jest.config.cjs
     - Dockerfile.app
     - .husky/pre-commit
     - .husky/pre-push
@@ -178,8 +176,6 @@ coverage:
     - scripts/edgeone/**
     - scripts/docpact
     - scripts/docpact-gate.js
-    - scripts/test-runner.cjs
-    - scripts/jest-sequencer.cjs
     - scripts/oxlint-plugin-tiangong.mjs
     - scripts/typescript-native-parser.*
     - scripts/test-coverage-report.js
@@ -224,17 +220,14 @@ routing:
       paths:
         - index.html
         - vite.config.mts
-        - config/routes.ts
         - src/App.tsx
         - src/main.tsx
         - src/app/**
-        - src/app.tsx
         - src/features/**
         - src/pages/**
         - src/components/**
         - src/lib/**
         - src/styles/**
-        - src/wrappers/**
         - src/locales/**
         - src/services/general/localeRegistry.ts
         - src/services/general/publicRoutePolicy.ts
@@ -253,21 +246,18 @@ routing:
         - docker/**
     oauth-authorization:
       paths:
-        - config/routes.ts
         - src/app/router.tsx
         - public/edgeone.json
         - public/oauth-consent-bridge.*
         - src/features/oauth/**
-        - src/features/account/OAuthConnectionsSection.tsx
-        - src/pages/OAuth/**
-        - src/pages/Account/OAuthConnections.tsx
+        - src/features/account/AccountPage.tsx
         - src/services/auth/oauth.ts
         - src/services/general/publicRoutePolicy.ts
         - tests/**/*OAuth*.test.*
         - tests/unit/config/oauthConsentBridge.test.ts
     ai-suggestion:
       paths:
-        - src/components/AISuggestion/**
+        - src/features/datasets/shared/AISuggestionDialog.tsx
         - src/services/general/aiSuggestion.ts
         - src/services/general/api.ts
         - tests/unit/services/general/aiSuggestion.test.ts
@@ -286,20 +276,19 @@ routing:
         - jsconfig.json
         - tsconfig.json
         - tsconfig.electron.json
+        - vitest.config.mts
+        - vitest.data-workflows.config.mts
         - playwright.config.ts
         - playwright.dataset-lists.config.ts
         - playwright.result-preview.config.ts
         - config/docs-capture/**
         - .nvmrc
-        - jest.config.cjs
         - Dockerfile.app
         - .husky/pre-commit
         - .husky/pre-push
         - .github/workflows/**
         - scripts/docpact
         - scripts/docpact-gate.js
-        - scripts/test-runner.cjs
-        - scripts/jest-sequencer.cjs
         - scripts/oxlint-plugin-tiangong.mjs
         - scripts/typescript-native-parser.*
         - scripts/test-coverage-report.js
@@ -325,12 +314,15 @@ routing:
     repo-docs:
       paths:
         - AGENTS.md
+        - CONTEXT.md
         - DEV.md
         - README.md
         - README_CN.md
         - .docpact/**
         - docs/agents/repo-validation.md
+        - docs/agents/dependency-maintenance.md
         - docs/agents/repo-architecture.md
+        - docs/agents/browser-support-contract.md
         - docs/agents/i18n-language-delivery-goal.md
         - docs/agents/supabase-branching.md
         - docs/agents/test_todo_list.md
@@ -345,6 +337,7 @@ routing:
         - docs/agents/model-modeling-and-calculation.md
         - docs/plans/model-product-demand.md
         - docs/agents/lcia-calculation-evidence.md
+        - docs/agents/study-report-renderer-contract.md
         - docs/agents/team_management.md
         - docs/agents/data_audit_instruction.md
         - docs/plans/i18n/**
@@ -365,19 +358,18 @@ routing:
         - jsconfig.json
         - tsconfig.json
         - tsconfig.electron.json
+        - vitest.config.mts
+        - vitest.data-workflows.config.mts
         - playwright.config.ts
         - playwright.dataset-lists.config.ts
         - playwright.result-preview.config.ts
         - .nvmrc
-        - jest.config.cjs
         - Dockerfile.app
         - .husky/pre-commit
         - .husky/pre-push
         - .github/workflows/**
         - scripts/docpact
         - scripts/docpact-gate.js
-        - scripts/test-runner.cjs
-        - scripts/jest-sequencer.cjs
         - scripts/oxlint-plugin-tiangong.mjs
         - scripts/typescript-native-parser.*
         - scripts/prepush-gate-receipt.cjs
@@ -409,24 +401,27 @@ routing:
       paths:
         - src/services/lifeCycleModels/**
         - src/services/lca/**
-        - src/components/LcaTaskCenter/**
-        - src/pages/Processes/Analysis/**
+        - src/features/shell-widgets/LcaTaskCenterDrawer.tsx
+        - src/features/datasets/processes/ProcessAnalysisPage.tsx
+        - src/features/datasets/lifecyclemodels/**
+        - src/components/flow-canvas/**
         - docs/agents/contribution-path-analysis-design.md
         - docs/agents/lca-analysis-visualization-plan.md
     calculation-release-ui:
       paths:
         - src/services/lcaReleases/**
-        - src/components/LcaReleaseReadPanel/**
-        - src/pages/DataProcessing/CalculationBundlePanel.tsx
+        - src/features/display/PublishedResultsPage.tsx
+        - src/features/data-processing/**
         - docs/agents/lcia-calculation-evidence.md
     team-and-review-management:
       paths:
-        - src/pages/Review/**
-        - src/pages/Processes/Components/edit.tsx
+        - src/features/review/**
+        - src/pages/Review/Components/validateComment.ts
+        - src/features/datasets/processes/ProcessFormSheet.tsx
         - src/pages/Utils/review.tsx
         - src/services/reviews/**
-        - src/pages/ManageSystem/**
-        - src/pages/Teams/**
+        - src/features/manage-system/**
+        - src/features/teams/**
         - docs/agents/data_audit_instruction.md
         - docs/agents/team_management.md
         - docs/agents/supabase-branching.md
@@ -454,6 +449,7 @@ routing:
 docInventory:
   include:
     - AGENTS.md
+    - CONTEXT.md
     - DEV.md
     - README.md
     - README_CN.md
@@ -461,6 +457,7 @@ docInventory:
     - docs/agents/repo-validation.md
     - docs/agents/dependency-maintenance.md
     - docs/agents/repo-architecture.md
+    - docs/agents/browser-support-contract.md
     - docs/agents/i18n-language-delivery-goal.md
     - docs/agents/supabase-branching.md
     - docs/agents/test_todo_list.md
@@ -475,6 +472,7 @@ docInventory:
     - docs/agents/model-modeling-and-calculation.md
     - docs/plans/model-product-demand.md
     - docs/agents/lcia-calculation-evidence.md
+    - docs/agents/study-report-renderer-contract.md
     - docs/agents/team_management.md
     - docs/agents/data_audit_instruction.md
     - .github/PULL_REQUEST_TEMPLATE/feature-to-dev.md
@@ -542,6 +540,8 @@ rules:
         kind: maintained-dependency-patch
       - path: AGENTS.md
         kind: doc-contract
+      - path: CONTEXT.md
+        kind: domain-terminology-glossary
       - path: DEV.md
         kind: doc-entry
       - path: .docpact/**
@@ -632,12 +632,8 @@ rules:
         kind: locale-runtime
       - path: src/features/auth/AuthChrome.tsx
         kind: locale-selector
-      - path: src/components/shared/LangTextInput.tsx
+      - path: src/components/shared/MultiLangField.tsx
         kind: content-language-ui
-      - path: src/components/RightContent/index.tsx
-        kind: locale-selector
-      - path: src/pages/User/Login/Components/LoginTopActions.tsx
-        kind: locale-selector
       - path: src/services/general/runtimeLocale.ts
         kind: locale-runtime
       - path: src/services/general/localeRegistry.ts
@@ -694,18 +690,12 @@ rules:
         kind: browser-policy
       - path: vite.config.mts
         kind: compiler-policy
-      - path: config/plugins/babelTargets.ts
-        kind: compiler-policy
-      - path: config/config.ts
-        kind: compiler-policy
       - path: package.json
         kind: compiler-dependency
       - path: pnpm-lock.yaml
         kind: compiler-dependency
       - path: pnpm-workspace.yaml
         kind: compiler-dependency
-      - path: tests/unit/config/protocolBabel.test.ts
-        kind: compiler-proof
       - path: docs/agents/browser-support-contract.md
         kind: domain-doc
     requiredDocs:
@@ -738,35 +728,13 @@ rules:
         kind: shared-ui
       - path: src/styles/**
         kind: app-runtime
-      - path: config/routes.ts
-        kind: route-tree
-      - path: config/config.ts
-        kind: app-config
-      # Retain the retired path to govern its deletion in the adoption diff.
-      - path: config/protocolBabel.ts
-        kind: retired-compiler-config
       - path: config/browserSupport.ts
         kind: browser-policy
-      - path: vite.config.mts
-        kind: compiler-policy
-      - path: config/plugins/babelTargets.ts
-        kind: compiler-policy
       - path: config/defaultSettings.ts
         kind: app-config
-      # Retain the retired path to govern its deletion in the adoption diff.
-      - path: config/oneapi.json
-        kind: retired-app-config
-      - path: config/proxy.ts
-        kind: app-config
-      - path: src/app.tsx
-        kind: app-runtime
       - path: src/access.ts
         kind: app-runtime
       - path: src/contexts/**
-        kind: app-runtime
-      - path: src/global.less
-        kind: app-runtime
-      - path: src/global.tsx
         kind: app-runtime
       - path: src/manifest.json
         kind: app-runtime
@@ -774,18 +742,11 @@ rules:
         kind: page-ui
       - path: src/components/**
         kind: shared-ui
-      - path: src/wrappers/**
-        kind: app-runtime
       - path: src/locales/**
         kind: ui-locale
       - path: public/tutorials/**
         kind: tutorial-static-resource
-      # Retain the retired path to govern its deletion in the adoption diff.
-      - path: src/requestErrorConfig.ts
-        kind: retired-app-runtime
       - path: src/service-worker.js
-        kind: app-runtime
-      - path: src/style/**
         kind: app-runtime
       - path: src/typings.d.ts
         kind: app-runtime
@@ -795,8 +756,6 @@ rules:
         kind: app-runtime
       - path: src/utils/localeFormatting.ts
         kind: ui-locale
-      - path: src/utils/reviewSubmitGateGuidance.ts
-        kind: app-runtime
       - path: src/utils/ruleVerification.ts
         kind: app-runtime
     requiredDocs:
@@ -835,8 +794,6 @@ rules:
     scope: repo
     repo: next
     triggers:
-      - path: config/routes.ts
-        kind: oauth-route
       - path: src/app/router.tsx
         kind: oauth-route
       - path: public/edgeone.json
@@ -845,11 +802,7 @@ rules:
         kind: oauth-hash-bridge
       - path: src/features/oauth/**
         kind: oauth-consent-ui
-      - path: src/features/account/OAuthConnectionsSection.tsx
-        kind: oauth-grant-ui
-      - path: src/pages/OAuth/**
-        kind: oauth-consent-ui
-      - path: src/pages/Account/OAuthConnections.tsx
+      - path: src/features/account/AccountPage.tsx
         kind: oauth-grant-ui
       - path: src/services/auth/oauth.ts
         kind: oauth-client-service
@@ -898,8 +851,6 @@ rules:
       - path: config/brandPalette.ts
         kind: app-branding
       - path: config/brandProfile.ts
-        kind: app-branding
-      - path: config/brandAssets.ts
         kind: app-branding
       - path: config/brands/**
         kind: app-branding
@@ -1005,8 +956,6 @@ rules:
         kind: gate-policy
       - path: docs/agents/test_improvement_plan.md
         kind: testing-strategy
-      - path: jest.config.cjs
-        kind: test-gate
       - path: Dockerfile.app
         kind: container-build
       - path: .husky/pre-commit
@@ -1018,10 +967,6 @@ rules:
       - path: scripts/docpact
         kind: local-automation
       - path: scripts/docpact-gate.js
-        kind: test-gate
-      - path: scripts/test-runner.cjs
-        kind: test-gate
-      - path: scripts/jest-sequencer.cjs
         kind: test-gate
       - path: scripts/oxlint-plugin-tiangong.mjs
         kind: lint-gate
@@ -1125,14 +1070,8 @@ rules:
         kind: release-read-service
       - path: src/features/data-processing/**
         kind: calculation-bundle-ui
-      - path: src/features/display/LcaReleaseReadPanel.tsx
-        kind: release-read-ui
       - path: src/features/display/PublishedResultsPage.tsx
         kind: release-read-ui
-      - path: src/components/LcaReleaseReadPanel/**
-        kind: release-read-ui
-      - path: src/pages/DataProcessing/CalculationBundlePanel.tsx
-        kind: calculation-bundle-ui
     requiredDocs:
       - path: .docpact/config.yaml
         mode: review_or_update
@@ -1175,10 +1114,6 @@ rules:
         kind: domain-ui
       - path: src/features/shell-widgets/LcaTaskCenterDrawer.tsx
         kind: domain-ui
-      - path: src/components/LcaTaskCenter/**
-        kind: domain-ui
-      - path: src/pages/Processes/Analysis/**
-        kind: domain-ui
       - path: docs/agents/util_calculate.md
         kind: domain-doc
       - path: docs/agents/model-modeling-and-calculation.md
@@ -1215,11 +1150,7 @@ rules:
         kind: domain-ui
       - path: src/features/teams/**
         kind: domain-ui
-      - path: src/pages/Review/**
-        kind: domain-ui
-      - path: src/pages/ManageSystem/**
-        kind: domain-ui
-      - path: src/pages/Teams/**
+      - path: src/pages/Review/Components/validateComment.ts
         kind: domain-ui
       - path: docs/agents/team_management.md
         kind: domain-doc

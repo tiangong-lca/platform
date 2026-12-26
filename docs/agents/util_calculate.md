@@ -19,11 +19,11 @@ checkPaths:
   - src/services/lifeCycleModels/**
   - src/services/lifeCycleModels/matrixCalculation/**
   - src/services/lciaMethods/**
-  - src/components/LcaTaskCenter/**
-  - src/pages/Processes/Analysis/**
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: afe9fc293d9e40bf843327022aa6ad1675089ffe
-lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
+  - src/features/shell-widgets/LcaTaskCenterDrawer.tsx
+  - src/features/datasets/processes/ProcessAnalysisPage.tsx
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Updated frontmatter checkPaths to current SPA paths (LcaTaskCenterDrawer.tsx, ProcessAnalysisPage.tsx) and reviewed recent loading-UX/empty-state UI updates; matrix calculation and submodel generation semantics remain unchanged.'
 ---
 
 # Lifecycle Model Calculation Reference

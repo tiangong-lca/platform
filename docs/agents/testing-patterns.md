@@ -15,7 +15,6 @@ whenToUpdate:
   - when helper ownership or recommended commands change
   - when the current pattern guidance becomes misleading
 checkPaths:
-  - patches/**
   - docs/agents/testing-patterns.md
   - docs/agents/repo-validation.md
   - docs/agents/testing-troubleshooting.md
@@ -45,9 +44,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: 47ccf44c82739ba89e515ca3d29ec0316830fd4f
-lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: f81d5a0afb493ad6b9f175ea695823751c3acb23
+lastReviewedNote: 'Aligned testing patterns with Vitest 4, Vite 8, Radix/shadcn UI, and AppIntlProvider; removed dead AntD/ProComponents/Jest/Umi/patches/** rules, retired CLI flags (--runInBand/--no-coverage/--detectOpenHandles), and non-existent scripts/test paths while preserving all active E2E, i18n, release, and resource-lifecycle contracts.'
 ---
 
 # Testing Patterns Reference
@@ -69,10 +68,8 @@ lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unaut
 - keep test setup close to the behavior being proved
 - prefer existing helpers over one-off fixtures
 - do not add snapshots when explicit assertions are clearer
-- component tests that mock Ant Design feedback must expose the v6 `App.useApp()` contract; do not let test setup fall back to static `message`, `Modal`, or `notification` APIs. Shared mocks consume `Descriptions.items` and `Select.options` only, so removed member-style APIs cannot remain hidden in tests
 - render the real editor with the shared providers for form submission tests. Exercise failed reads, dirty navigation, stale saves, restore and explicit discard. Verify the exact payload and displayed content after reopening.
 - browser assertions use localized roles and the current public `data-slot` attributes. For Radix tooltips check the visible popup and the linked accessible description. For a lazy route wait for the destination surface as well as the URL before navigating back. Preserve exact request, version, locale, accessibility and readback checks when a component changes.
-- keep `tests/e2e/i18n/pro-components-surface-registry.ts` as the one-to-one inventory for shipped Pro Components JSX instances. Every instance belongs to exactly one family with live evidence paths; generated `.umi*` trees are excluded, and representative toolbar, nested-table, selector, form, layout, and overlay states extend existing Playwright declarations so the qualification case count does not drift
 - make mocks for stateful hooks preserve the identity of returned API objects across parent rerenders; update methods on the stable object instead of returning a fresh placeholder on each render
 - pair shared hook mocks with a direct rerender regression that proves both object identity and the callable API the consumer relies on
 - when mount and user actions can call the same async loader, guard the in-flight request outside render-state closures and prove that an action fired before the first response does not start a second request or let a later empty response overwrite valid data
@@ -93,7 +90,7 @@ lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unaut
 - test release-orchestration commands with temporary Git repositories plus fake `gh`/`pnpm`/Docpact executables: assert one JSON stdout document, exact remote/base/head/version identities, independent candidate and cumulative `main`-to-`dev` path evaluation, bounded review-only fixed-point behavior, branch-sensitive checked-push delegation, idempotent PR reuse, and stable fail-closed drift codes without creating real GitHub resources; additionally run a real Docpact canary in an isolated exact-`dev` clone to prove the current governed-document closure and metadata-only mutation boundary
 - keep semantic E2E specs anywhere below `tests/e2e/i18n/**`; qualification discovery must recurse through nested directories, exclude only the dedicated harness-control spec, and fail closed when the discovered, executed, or designed-skip totals drift
 - when testing Vite environment selection, assert the exact selected input and explicit override precedence. Use the qualification environment for simulated browser checks.
-- when a Table/ProTable dependency upgrade appears to change the first request in one browser, first compare the page unit request and service fallback. If both intentionally use the same default, correct the browser fixture to that one exact RPC body; add `defaultSortOrder` only when the product truly owns a different initial order
+- when a table or query dependency upgrade appears to change the first request in one browser, first compare the page unit request and service fallback. If both intentionally use the same default, correct the browser fixture to that one exact RPC body; add an explicit UI default sort only when the product truly owns a different initial order
 - when a browser assertion compares several rectangles inside an opening Drawer, Modal, or responsive toolbar, read all rectangles in one in-page evaluation and poll the complete invariant. Sort by rendered coordinates when the contract is visual order; sequential locator `boundingBox()` calls can sample different animation frames, and DOM order is not a horizontal-layout contract
 - for tooltip readability, collect visibility, expected text, panel and rendered text rectangles, clipping boundaries and active animations in one browser observation. Require positive geometry and the complete invariant to hold after motion settles; containment inequalities alone also accept zero-size rectangles. Run the same check immediately before and after a viewport screenshot, and exercise browser negative controls for collapsed, hidden, clipped and moving states without fixed sleeps or weakened interaction assertions
 - when a hidden navigation group is rendered as a composed page title, declare the ordered catalog message IDs and separator in the route target and assert the complete exact localized title. Keep exact route/query, access, locale and page-owned message checks; do not replace them with broad substring matching or unhide product menus for a test
@@ -126,7 +123,7 @@ Validation-specific rule:
 Toolchain-specific rule:
 
 - keep TypeScript `7.0.2` as the only direct compiler/API implementation; command-contract tests must reject a TS6 alias, a `tsc6`/compat command, or a non-repository compiler entrypoint
-- for an upgraded package that Jest maps to a test double, launch a child Node test through normal package resolution and assert the real installed manifest plus representative runtime behavior. The TIDAS SDK contract must cover all seven dataset factories, `validateEnhanced`, the normalized failure envelope, and required Process general-comment validation at the exact version pinned by package.json
+- for an upgraded package that Vitest aliases to a test double, launch a child Node test through normal package resolution and assert the real installed manifest plus representative runtime behavior. The TIDAS SDK contract must cover all seven dataset factories, `validateEnhanced`, the normalized failure envelope, and required Process general-comment validation at the exact version pinned by `package.json`
 - keep every `typescript/unstable/*` import inside `scripts/typescript-native-parser.mjs` and `scripts/typescript-native-parser.d.mts`. Adapter proof must cover source replacement without stale AST state, traversal and parent/text ranges, TSX guards, syntactic diagnostics, JSON parsing, and clean process exit
 - use Oxlint for unused and deprecated API correctness and Prettier for formatting only. Keep the focused repo-local `tiangong/no-invalid-this` rule until Oxlint provides a native equivalent, and prove it rejects module-level `this`. Tests must reject reintroducing ESLint, the standalone deprecated scanner, or a Prettier organize-imports plugin
 
@@ -144,7 +141,7 @@ Special cases:
 - data workflow fixture pattern: keep each `tests/data-workflows/fixtures/result/**` expected-result file aligned with its same-scope `fixtures/data/**` payload, workflow lib default path, and unit proof; the fixture relationship map lives in `tests/data-workflows/fixtures/result/README.md`
 - strict command-contract pattern: type the complete client payload, assert its exact serialized shape at the service boundary, and preserve versioned dataset identities as `{ id, version }` rather than weakening tests to identifier-only fixtures
 - canonical async-task pattern: create multiple local projections for one backend worker/package identity, resolve queue and poll promises out of order, and assert one retained task, one poller, backend timestamps, and error delivery to the retained identity
-- escalate to E2E only when browser-only behavior cannot be proved in Jest
+- escalate to E2E only when browser-only behavior cannot be proved in Vitest / jsdom
 
 ## Component Pattern
 
@@ -183,7 +180,7 @@ Browser semantic E2E pattern:
 - a dirty credential-free qualification diagnostic must compile `REACT_APP_ENV=qualification`, serve that candidate on loopback, and run Playwright with `E2E_EXTERNAL_SERVER=true`; do not combine qualification simulator flags with the `start:main` bundle because its real backend target must be rejected by readiness
 - use `pnpm e2e:release` for exact committed browser qualification: require a clean commit, export only the Next candidate, build/serve the production bundle inside the digest-pinned image, and never mount the parent workspace, Git metadata, host dependencies, or browser profiles
 - normal release orchestration keeps browser qualification earlier and separate: run the manual hermetic workflow on the open business PR when change risk warrants it, then `release:to-dev --apply` uses a restricted structural/static push and the exact generated Release PR into `dev` runs one non-browser Release Gate before merge
-- local proof uses `e2e:qualification:key`, `e2e:qualify -- --proof <ignored-path>`, and `release:proof:verify -- --proof <path>`; qualification builds with its fixed `.invalid` backend profile, root version-only and deployment `.env` changes preserve the key, while source, qualification config, shared helpers, Git mode/type, or browser-environment changes invalidate it
+- local proof uses `pnpm e2e:qualification:key`, `pnpm e2e:qualify --proof <ignored-path>`, and `pnpm release:proof:verify --proof <path>`; qualification builds with its fixed `.invalid` backend profile, root version-only and deployment `.env` changes preserve the key, while source, qualification config, shared helpers, Git mode/type, or browser-environment changes invalidate it
 - release-workflow unit fixtures must prove release-to-dev and promotion invoke only their exact restricted push profiles, never invoke browser qualification or write tracked proof, and still cover composed-candidate preflight failure, unexpected untracked files, immutable promotion identity, main-baseline binding, direct ancestry, tree-identical promotion, changed-tree rejection, and the rule that no failed preflight path reaches push or PR creation
 - publication-workflow contract tests must prove normal main pushes fail closed on an invalid dev proof without selecting a full-gate fallback, while explicit tag/dispatch recovery selects one full aggregate; every tag, draft, web, Electron, and verification job still names each direct prerequisite and requires its result to be `success`
 - Atlas workflow tests execute the actual inline Node/Python blocks against isolated SDK doubles and ZIP fixtures; assert exact-ID binding, source/brand/hash failure before creation, hidden routes and receipt persistence before failed waits. Keep the real package's SDK ZIP compatibility probe separate and credential-free, and never treat successful mocks as proof of live account permission.
@@ -197,17 +194,15 @@ Browser semantic E2E pattern:
 - keep every semantic E2E GitHub Actions invocation credential-free and read-only; `workflow_dispatch` runs the hermetic content-addressed qualification for an operator-selected open business PR or exact SHA, while the bounded ordinary dependency PR job runs the same qualification and other routine dev/release events do not trigger or require it; host `CI` or `GITHUB_ACTIONS` must fail production-data mode before Docker, and only an accepted local operator run may clear the image-inherited markers inside the container while still requiring `E2E_AUTHENTICATED=true` plus the two write guards (`E2E_ALLOW_PRODUCTION_DATA=true` and the exact one-process confirmation token); verified evidence is a separate explicit opt-in
 - write an ignored UUID-scoped `codex-e2e` intent ledger before create; before delete, fetch the exact production row and verify its exact ILCD UUID path, authenticated owner, and per-language marker pairs at all five exact multilingual field paths
 - delete only verified exact-ID row versions and fail unless `created=cleaned` and `leaked=0`; an absent or unverifiable attempted row is not successful cleanup evidence
-- keep Header Umi `SelectLang` at `reload={false}` and prove locale switching within the same document: URL/document identity persist, mounted locale state refreshes, and a delayed old-locale reference response cannot overwrite the current selection
+- keep the shared Header language switcher on same-document switching through `AppIntlProvider` (no full page reload) and prove locale switching within the same document: URL/document identity persist, mounted locale state refreshes, and a delayed old-locale reference response cannot overwrite the current selection
 - stage deliberately stale IndexedDB/localStorage fixtures on a same-origin static document before navigating to the tested deep link, and send menu-dismissal keys to the visible menu/trigger rather than ambient page focus; Firefox may retry one exact navigation only after its known cancellation failed to commit that target
 - disable screenshot, trace, video, and persisted/uploaded auth state; evidence contains only non-secret assertion results and content digests
 - treat adding a registry locale or changing a bound route/source/test, raw `pnpm-lock.yaml`, or `pnpm-workspace.yaml` install policy as evidence invalidation, not as a request to reuse the old result; a root `package.json.version`-only release may reuse dependency identity because pnpm does not encode that version in its lockfile
-- when the user explicitly authorizes skipping E2E for an additive production request-guard expansion, bind only `tests/e2e/i18n/production-request-guard.ts` and its paired `tests/unit/e2e/productionRequestGuard.test.ts` proof to exact old/new digest pairs under `reviewed-read-only-request-guard-expansion`, require focused unit proof for every added read-only endpoint, and fail closed on any later digest drift
-- when a release owner explicitly authorizes skipping the full authenticated E2E rerun for a promotion, record one owner-Issue-bound `user-authorized-release-candidate-e2e-skip` identity covering the complete `config`, `src`, `tests/unit`, and package manifest trees; require the full pre-push gate, permit it only for source and unit-test bindings, and fail closed on any candidate-tree drift
 
 Dataset search submission pattern:
 
-- keep Checkbox mocks controlled by their `checked` prop so tests exercise mutual exclusion like native Ant Design
-- cover the native clear event (`onSearch` with `source: clear`) separately from Search/Enter; clearing must not publish draft mode
+- keep Checkbox/Switch mocks controlled by their `checked` prop so tests exercise mutual exclusion like native Radix/shadcn controls
+- cover clearing the search input separately from Search/Enter; clearing must only edit draft state and never publish draft mode automatically
 - hold replacement reloads while resolving earlier requests to prove accepted submissions invalidate stale results synchronously, rather than relying on the next request's epoch increment
 - pair request mode/keyword/page observations with visible result identity and test each selector tab's independent draft and accepted query
 
@@ -242,8 +237,7 @@ Gate-bootstrap pattern:
 
 - when a hook supports both `PATH` and a version manager, test the already-correct active runtime while the version-manager fallback is deliberately unusable; the hook must not replace a compatible runner-provided runtime
 - test no-update, deletion-only, `HEAD`-source, tag, and multi-ref push shapes explicitly: deletion/no-update must not spend the gate budget, an exact `HEAD` branch push may proceed, and every other ineligible checked update must fail before either gate
-- bind compiler, linter, formatter, Jest, sequencer, runner, and native-parser inputs into the gate checkpoint. A committed drift in any bound input must change the digest and invalidate an existing transport receipt
-- when a long in-band coverage run reproducibly crashes the native runtime, isolate any operational suite that imports no `src/**`, then qualify the smallest useful fixed worker pool with a documented per-worker idle-memory recycle boundary on the affected platform; lock the exact selection/exclusion and worker contract in the isolated suite, and let the single coordinator retain the global 100% source threshold across worker replacements
+- bind compiler, linter, formatter, Vitest, coverage-report, and native-parser inputs into the gate checkpoint. A committed drift in any bound input must change the digest and invalidate an existing transport receipt
 
 ## Focused Command Shapes
 
@@ -251,26 +245,23 @@ Canonical baseline and proof ownership stays with `DEV.md` and `docs/agents/repo
 
 | Need | Command shape |
 | --- | --- |
-| focused unit or component run | `pnpm test:ci tests/unit/<scope>/ --runInBand --testTimeout=10000 --no-coverage` |
-| focused integration run | `pnpm test:ci tests/integration/<feature>/ --runInBand --testTimeout=20000 --no-coverage` |
-| TypeScript 7/Oxlint command, installed SDK, and adapter contract | `pnpm test:ci tests/unit/config/toolchainCommandContract.test.ts tests/unit/config/installedTidasSdkContract.test.ts tests/unit/scripts/typescriptNativeParser.test.ts --runInBand --no-coverage` |
-| slow-first and receipt-fixture contract | `pnpm test:ci tests/unit/scripts/slowJestSequencer.test.ts tests/unit/scripts/prepushGateReceipt.test.ts --runInBand --no-coverage` |
+| focused unit or component run | `pnpm test:ci tests/unit/<scope>/ --maxWorkers=1 --testTimeout=10000` |
+| focused feature / route-surface run | `pnpm test:ci tests/unit/features/<feature>/ --maxWorkers=1 --testTimeout=20000` |
+| TypeScript 7/Oxlint, package-manager, installed SDK, and parser contracts | `pnpm test:ci tests/unit/config/packageManagerContract.test.ts tests/unit/config/installedTidasSdkContract.test.ts tests/unit/scripts/typescriptNativeParser.test.ts --maxWorkers=1` |
+| pre-push receipt and release-workflow contracts | `pnpm test:ci tests/unit/scripts/prepushGateReceipt.test.ts tests/unit/scripts/releaseWorkflow.test.ts --maxWorkers=1` |
 | focused semantic localization browser proof | `pnpm e2e:dev <Playwright arguments>` |
 | exact-candidate release browser proof | `pnpm e2e:env:doctor` then `pnpm e2e:release <release options>` |
-| open-handle debug | `pnpm test:ci <file> --runInBand --detectOpenHandles --no-coverage` |
-| active German runtime assembly | `pnpm i18n:de:audit` |
+| isolate hanging or slow tests | `pnpm test:ci <file> --maxWorkers=1 --reporter=verbose` |
+| active locale audit | `pnpm i18n:locale:audit --locale <canonical-locale>` |
 | active locale context and quality | `pnpm i18n:context:check --locale <canonical-locale>` then `pnpm i18n:locale:quality:check --locale <canonical-locale>` |
 | one-shot canonical locale summaries | `pnpm i18n:locale:artifacts:write` then `pnpm i18n:locale:artifacts:idempotence`; the isolated idempotence clone must reproduce generator-required remote refs such as `origin/main` |
 | canonical semantic evidence format | `pnpm i18n:evidence:canonical:check --path <artifact>` |
 | language platform and hardcoding | `pnpm i18n:platform:audit` then `pnpm i18n:hardcoding:audit` |
 | all-active-locale activation | `pnpm i18n:locale:all:check` |
 | existing-translation correction overlay | `pnpm i18n:corrections:check` |
-| historical Issue #606 snapshot only | `pnpm i18n:de:delta:review:check` |
 | final managed push | `pnpm push:checked <normal-git-push-args>` |
 | receipt-bound transport retry | `pnpm push:retry` |
-| compact agent full gate | `pnpm prepush:gate:agent` (full logs under `.local/test-logs/**`) |
-
-- run Umi-generating focused tests, coverage commands, and `pnpm prepush:gate` serially because they share `.umi-test`; finish focused diagnosis before the one final full gate
+| compact agent full gate | `pnpm prepush:gate:agent` (set `TIANGONG_TEST_LOG_DIR` to emit `vitest.json`) |
 
 ## Skip And TODO Policy
 
@@ -295,11 +286,11 @@ Inline release-admission guards stay workflow-owned. Focused tests extract the e
 
 Run affected React form suites with `CI=true` so the existing act-warning guard matches release CI. Wait for the classification pending state to clear and the expected location option to render. Await the actual Form interaction with async `act` when assertions inspect the form store after promise-driven updates. A synchronous DOM-presence assertion does not prove resource loading has completed. Keep warnings fatal; do not add arbitrary sleeps or suppressions.
 
-## Installed Portal lifecycle contracts
+## Installed package and resource lifecycle contracts
 
-Run real package lifecycle contracts in isolated Node children with development/production React and actual unique IDs; Jest's test-mode ID substitution cannot establish multi-Portal ordering. Observe effect commit separately from render, keep a non-replayed sibling beside the replayed StrictMode subtree, and make a reparent discriminator change which subtree wins. At least one assertion preserves callback dispatch order. Check both event-listener removals and process/window disposal, propagate cleanup/receipt failure to exit status, and label in-memory negative controls explicitly. Native keyboard/default-container/focus and ESM bundle execution remain separate browser evidence.
+Run real installed-package contracts (`tests/unit/config/installedTidasSdkContract.test.ts`, `tests/unit/config/installedSupabaseContract.test.ts`, and `tests/package-contracts/**`) in isolated Node children outside Vitest aliases so normal package resolution exercises the actual locked packages. Propagate cleanup/receipt failure to exit status and label in-memory negative controls explicitly.
 
-Image-input tests should bind declared patch bytes before cache lookup, then cover both dependency and candidate contexts and every manifest consumer, including the Git-free evidence reporter. Use a patch-free control and explicit path/hash/index/schema failures. Resource observer fixtures canonicalize their owned temporary root before deriving paths so macOS aliases do not replace the intended ownership assertions with an unrelated setup failure.
+Image-input tests bind declared patch metadata (currently empty/patch-free in `pnpm-workspace.yaml`) before cache lookup, covering both dependency and candidate contexts and every manifest consumer, including the Git-free evidence reporter. Resource observer fixtures canonicalize their owned temporary root before deriving paths so macOS aliases do not replace the intended ownership assertions with an unrelated setup failure.
 
 Passive mobile diagnostics use five fixed schema-2 detail slots and one optional unawaited frame under the original record/byte caps. Normal cancellation is explicit evidence, never a reason to wait or retry the product action. Observe only selected DOM predicates and window composition counts with unknown prehistory; preserve exact original rejection identity and independent cleanup. The owning wire/lifecycle contract is in [dependency maintenance](dependency-maintenance.md#bounded-mobile-navigation-diagnostics).
 

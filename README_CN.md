@@ -1,26 +1,3 @@
----
-title: TianGong LCA Data Platform Landing (Chinese)
-docType: landing
-scope: repo
-status: active
-authoritative: false
-owner: next
-language: zh-CN
-whenToUse:
-  - when you need the Chinese public-facing repo landing summary
-  - when checking whether the high-level product overview still matches the current repo contract
-whenToUpdate:
-  - when the Chinese repo landing summary changes
-  - when linked docs-site entrypoints or deployment references change
-checkPaths:
-  - README.md
-  - README_CN.md
-  - AGENTS.md
-lastReviewedAt: 2026-11-29
-lastReviewedCommit: 140920df29c0fdbf3fab934b44e3f184a0aba494
-lastReviewedNote: 'Platform #1603：修复 README/README_CN 中失效的旧版 docs.tiangong.earth 文档链接，并补充天工 LCA 数据库门户与知识库入口链接。'
----
-
 # 天工LCA数据平台
 
 [English](https://github.com/tiangong-lca/platform/blob/main/README.md) | [中文](https://github.com/tiangong-lca/platform/blob/main/README_CN.md)

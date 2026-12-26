@@ -15,7 +15,6 @@ whenToUpdate:
   - when protected-branch policy changes
   - when the rollout contract becomes inaccurate
 checkPaths:
-  - patches/**
   - docs/agents/prepush-gate-policy.md
   - docs/agents/repo-validation.md
   - .husky/pre-push
@@ -45,9 +44,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: 47ccf44c82739ba89e515ca3d29ec0316830fd4f
-lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: f81d5a0afb493ad6b9f175ea695823751c3acb23
+lastReviewedNote: 'Removed retired Umi/SelectLang/Jest/patches/v0.0.183 notes and aligned pre-push gate policy with active Vitest 4 + AppIntlProvider runtime.'
 ---
 
 # Pre-Push Gate Policy
@@ -130,7 +129,7 @@ Normal formal publication has separate TianGong and Atlas jobs, both downstream 
 
 Atlas uses isolated runner tooling `@edgeone/makers-sdk@0.1.0`, pinned independently of the application manifest/lock, with exact-ID project/name verification before build and immediately before production deployment. The existing pinned CLI only generates the reviewed routing table. Archive construction preserves `.edgeone/assets`, `.edgeone/routes.json` and adjacent `edgeone.json`, verifies every ZIP entry against the source, and rejects symlinks; ordinary SDK directory mode must not be used because it excludes a root `.edgeone` directory. SDK archive mode uploads the verified ZIP unchanged. Record the created deployment ID before waiting, require the same project/environment/ID and terminal `Success`, and preserve sanitized receipts even on failure. Waiting errors do not authorize an automatic second creation. A public `release-manifest.json` binds brand, exact source/tag, destination, entry hash and workflow run for production verification.
 
-The dispatch default `publication_scope=full` preserves full release recovery. For `v0.0.183`, full scope includes both web deployments and omits the Electron draft, packaging and asset verification. The version exception does not change the release gate or tag checks. Explicit `atlas-web` is restricted to Main dispatch, an exact expected tag SHA and Main's current package version. It requires a real existing stable version tag contained in Main, runs the same fresh full recovery gate, verifies the existing tag, and excludes TianGong web and all Electron mutation jobs. Recovery uses current reviewed inline workflow logic with the old tag's application checkout; it must not silently require new helper files unavailable at that old source. It does not move tags or accept an older-version Atlas rollback. Execution commands live in `DEV.md`.
+The dispatch default `publication_scope=full` preserves full release recovery: `.github/workflows/build.yml` explicitly sets `publish_desktop=false` for `v0.0.183`, while newer `publication_scope=full` tags currently still set `publish_desktop=true` and hit the unresolved `pnpm tsc:electron` / `electron-builder` packaging blocker until desktop builds are requalified or explicitly gated off in `build.yml`. Explicit `atlas-web` is restricted to Main dispatch, an exact expected tag SHA and Main's current package version. It requires a real existing stable version tag contained in Main, runs the same fresh full recovery gate, verifies the existing tag, and excludes TianGong web and all Electron mutation jobs. Recovery uses current reviewed inline workflow logic with the old tag's application checkout; it must not silently require new helper files unavailable at that old source. It does not move tags or accept an older-version Atlas rollback. Execution commands live in `DEV.md`.
 
 ## Adoption Conditions
 
@@ -143,7 +142,7 @@ The dispatch default `publication_scope=full` preserves full release recovery. F
 - semantic E2E keeps its local candidate frontend on a loopback URL, derives locales from registries, disables screenshot/trace/video/auth artifacts, and keeps every semantic E2E GitHub Actions run credential-free/read-only
 - docs-impact capture remains on-demand and isolated from semantic E2E; workspace tooling owns its external absolute mode-`0600` account file, mandatory run-scoped origin, non-auth mutation guard, and explicit next-docs output roots, while Next owns only the source-bound profile consumed from the exact rendered commit
 - an authorized local production-data run is rejected before Docker when host `CI` or `GITHUB_ACTIONS` is set; after the local check passes, the controller clears only those image-inherited markers at container runtime and still requires `E2E_AUTHENTICATED=true`, `E2E_ALLOW_PRODUCTION_DATA=true`, and the exact one-process confirmation token; `E2E_WRITE_VERIFIED_EVIDENCE=true` separately opts into tracked evidence. It writes its intent ledger before create; cleanup verifies the production row UUID, authenticated owner, and all five multilingual-field markers across registry authoring languages before exact-ID deletion, then proves `created=cleaned` and `leaked=0`
-- Header Umi `SelectLang` remains `reload={false}` so same-document locale refresh and delayed old-response race behavior stay browser-verifiable
+- shared Header and Login language switching use `AppIntlProvider` in place without document reload so same-document locale refresh and delayed old-response race behavior stay browser-verifiable
 - historical German review commands may remain explicit compatibility gates, but active locale/context/quality/correction/activation and `pnpm prepush:gate` must never read ignored confirmation files
 
 ## Short Rule Summary
@@ -166,7 +165,7 @@ The dispatch default `publication_scope=full` preserves full release recovery. F
 - run the lightweight docpact gate before the full local test gate so governed-doc review failures surface early
 - before a `dev -> main` promotion, require the dev Release PR non-browser proof; the main-target PR and post-merge workflow accept it only for structurally matching unchanged-tree merges and fail closed instead of rerunning the complete gate. Treat an explicitly marked, unchanged-version main hotfix as a separate exact-head full-gate path, never as a promotion-proof fallback
 - protect the actual local and release gates
-- keep one logical full-suite qualification for each canonical release candidate: the exact dev Release PR runs it and emits the proof; normal promotion/main paths never fall back to another aggregate run when proof identity cannot be established. The aggregate command runs the receipt suite once in an isolated no-coverage Jest process and every remaining suite once through a coverage-enabled coordinator with the qualified coverage-worker profile from [repo validation](repo-validation.md) and a `512MB` per-worker idle-memory recycle boundary, so do not precede it with a second standalone `test:ci` or coverage run
+- keep one logical full-suite qualification for each canonical release candidate: the exact dev Release PR runs `pnpm prepush:gate` once and emits the proof; normal promotion/main paths never fall back to another aggregate run when proof identity cannot be established, so do not precede it with a second standalone `test:ci` or coverage run
 - keep the Vitest statement, function and line thresholds at 100%. Run the repository branch assertion after V8 coverage. Only synthetic alternates without a source span may be removed.
 - preserve the Vitest test report under the job-specific log directory for artifact upload
 - avoid spending GitHub Actions minutes on ordinary push-triggered test jobs

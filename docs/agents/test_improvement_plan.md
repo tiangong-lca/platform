@@ -15,7 +15,6 @@ whenToUpdate:
   - when reopen conditions for strategy work change
   - when this strategy no longer matches the maintained testing model
 checkPaths:
-  - patches/**
   - docs/agents/test_improvement_plan.md
   - docs/agents/test_todo_list.md
   - docs/agents/repo-validation.md
@@ -45,9 +44,9 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: 47ccf44c82739ba89e515ca3d29ec0316830fd4f
-lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: f81d5a0afb493ad6b9f175ea695823751c3acb23
+lastReviewedNote: 'Removed retired Umi/AntD/ProComponents/Jest/patches references and aligned testing strategy to Vite 8 + Vitest 4 + pnpm-workspace.yaml.'
 ---
 
 # Testing Strategy
@@ -58,9 +57,9 @@ lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unaut
 
 - current strategy is maintenance, not expansion for its own sake
 - full closure already exists; the job is to preserve it while the codebase changes
-- dependency installation is a governed proof input: the repository pins Node `24.19.0`, pnpm `11.24.0`, and TypeScript `7.0.2`, requires a frozen lock, keeps isolated linking with only the reviewed Umi/Babel public-hoist patterns, collapses Umi fallback metadata to one exact React 19 / antd 6 / ProComponents 3 generation through narrow overrides, decides every lifecycle build explicitly, and validates clean-install plus dependency-identity drift through focused contracts before the final gate
+- dependency installation is a governed proof input: the repository pins Node `24.19.0`, pnpm `11.24.0`, TypeScript `7.0.2`, Vite `8.3.7`, React `19.3.1`, and Vitest `4.1.12`, requires a frozen lock, keeps isolated linking (`pnpm-workspace.yaml`), decides every lifecycle build explicitly via `allowBuilds`, and validates clean-install plus dependency-identity drift through focused contracts before the final gate
 - CI bootstrap provenance is part of the same proof: every owned `pnpm/setup` invocation uses the reviewed peeled executable v3.2.0 commit SHA rather than an annotated-tag object or movable major tag
-- the released TIDAS SDK consumer is protected by a child Node contract outside Jest's module mapper; it resolves the real installed package at the exact version pinned by package.json and exercises all seven dataset factories plus the normalized `validateEnhanced` error envelope so mocked application suites cannot hide a package incompatibility
+- the released TIDAS SDK consumer is protected by a child Node contract (`tests/unit/config/installedTidasSdkContract.test.ts` -> `tests/package-contracts/installedTidasSdk.contract.test.mjs`) outside Vitest module mocks; it resolves the real installed package at the exact version pinned by `package.json` (`0.9.0`) and exercises all seven dataset factories plus the normalized `validateEnhanced` error envelope so mocked application suites cannot hide a package incompatibility
 - add integration-test expansion only when it reduces real product risk
 - validation-heavy surfaces such as process-editor SDK guidance, multilingual field checks, and review jump targets should prefer behavior-level tests over snapshot growth
 - shared validation adapters and helper modules should stay unit-heavy; do not expand wrapper-only branch testing unless the user-visible contract actually changes
@@ -71,7 +70,7 @@ lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unaut
 - exact committed browser qualification treats environment setup as productized test infrastructure: a pinned-image installer, read-only doctor, archived clean candidate, one cached production build, ordered pre-fixture checks, phase-coded diagnostics, and exact one-hour continuation remove repeated environment exploration without weakening browser or cleanup evidence
 - semantic-harness qualification is content-addressed credential-free proof run manually on the open business PR before `release:to-dev` when risk warrants it; it builds against a fixed `.invalid` backend profile and intercepts every backend request, so deployment-target `.env` is not part of the semantic identity. Canonical discovery recursively includes nested `tests/e2e/i18n/**` specs and pins the complete executed/designed-skip closure, while the key also covers shared helpers plus Git mode/type. `release:to-dev --apply` and every later release stage run no browser and write no browser proof
 - browser/UI race repair remains a focused loop (`e2e:dev` with one project/spec/grep plus explicit readiness states); only after focused repeat stability should an operator spend the complete release matrix, and no blanket retry or fixed sleep may substitute for first-attempt release proof
-- Jest/jsdom dependency upgrades keep browser globals platform-owned: navigation mutations cross one explicit `Location` boundary, SSR/storage/event-target branches accept explicit inputs, and tests never delete or redefine `window`/`location`
+- Vitest/jsdom dependency upgrades keep browser globals platform-owned: navigation mutations cross one explicit `Location` boundary (`src/utils/browserNavigation.ts`), SSR/storage/event-target branches accept explicit inputs, and tests never delete or redefine `window`/`location`
 - Vitest V8 and the repository report enforce the full mapped-branch contract. Preserve critical journey tests for exact identity, stale responses, draft retention and aggregate results even when the coverage gate is green.
 - prove locale changes in the same document with retained queries, active draft identities, graph history and rejection of previous-language responses
 - clean-runner localization tests should prove that active locale and full-gate commands pass with private confirmation files absent; generated private fixtures remain limited to historical German compatibility-checker tests
@@ -92,7 +91,7 @@ lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unaut
 - every touched behavior ships with matching proof
 - current-state queue data belongs in `test_todo_list.md`
 - make strategy changes explicit
-- keep focused Umi-generating tests, coverage, and full gates serial; shared generated state makes parallel execution invalid evidence
+- keep full coverage runs and `pnpm prepush:gate` serial; overlapping full runs contend on shared coverage/report outputs and CPU budgets
 - keep data workflow fixture relationships explicit so expected-result Markdown remains reviewable instead of becoming an opaque snapshot set
 - keep semantic localization browser evidence credential-free and non-visual: screenshots, traces, videos, and persisted auth artifacts are disabled; the workspace-owned docs-impact capture engine is the only documentation-image surface and never changes those release-E2E defaults
 - dead branches should be removed instead of defended by artificial tests

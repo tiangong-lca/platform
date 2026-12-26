@@ -18,11 +18,11 @@ checkPaths:
   - docs/agents/lca-analysis-visualization-plan.md
   - docs/agents/contribution-path-analysis-design.md
   - docs/agents/util_calculate.md
-  - src/pages/Processes/Analysis/**
-  - src/components/LcaTaskCenter/**
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: afe9fc293d9e40bf843327022aa6ad1675089ffe
-lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
+  - src/features/datasets/processes/ProcessAnalysisPage.tsx
+  - src/features/shell-widgets/LcaTaskCenterDrawer.tsx
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Updated frontmatter checkPaths to current SPA feature paths and refreshed UI language baseline to Tailwind CSS v4 + Radix/shadcn + Recharts; proposed analysis scope and chart rules remain unchanged.'
 ---
 
 # LCA Analysis And Visualization Plan
@@ -45,7 +45,7 @@ The repo already exposes solver-backed LCIA results, but it still needs a stable
 | current result APIs | `process_all_impacts` and `processes_one_impact` already exist |
 | current UI anchor | process detail drawer already renders solver-backed LCIA results in a table |
 | technical boundary | current all-unit baseline is sufficient for profiles, hotspots, ranking, and comparison, but not for real path analysis by itself |
-| UI language | Ant Design Pro layout, cards, drawers, tables, tabs, light/dark theme |
+| UI language | Tailwind CSS v4 + Radix/shadcn layout, cards, sheets, tables, tabs, Recharts, light/dark theme |
 | dependency constraint | chart-library changes require approval |
 
 ## Design Rules

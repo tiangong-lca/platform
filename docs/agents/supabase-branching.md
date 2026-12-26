@@ -24,9 +24,9 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-25
-lastReviewedCommit: afe9fc293d9e40bf843327022aa6ad1675089ffe
-lastReviewedNote: 'Platform #1699 aligns session.error and unauthenticated unauthorized failure handling across 6 get*TablePgroongaSearch services, forwards query_terms in flows/api.ts, and adds regression tests; existing RPC signatures, Open Data bypass, testing gates, and release rules remain unchanged.'
+lastReviewedAt: 2026-12-26
+lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
+lastReviewedNote: 'Replaced retired Umi env reference with Vite supabaseEnv wording and condensed historical #1008/#1042 exception logs while keeping active backend pairing contracts.'
 ---
 
 # Supabase Environment And Database Workflow
@@ -65,7 +65,7 @@ Rules:
 
 - routine feature and fix work starts from Git `dev` and targets `dev`
 - do not infer the working trunk from GitHub default-branch UI alone
-- explicit `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` values supplied by the build environment override repository env-file defaults. For `REACT_APP_ENV=dev`, a runtime value that exactly equals the selected main-file default is treated as Umi's preloaded `.env` value and replaced by the corresponding `.env.development*` value; a distinct per-key runtime value remains explicit. Selected files otherwise remain fallback configuration, not an immutable deployment target
+- explicit `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` values supplied by the build environment override repository env-file defaults. For `REACT_APP_ENV=dev`, `config/supabaseEnv.ts` replaces a runtime value that exactly equals the selected main-file `.env` default with the corresponding `.env.development*` value while preserving any distinct per-key shell/build override. Selected files otherwise remain fallback configuration, not an immutable deployment target
 - closed semantic qualification builds with `REACT_APP_ENV=qualification` and `docker/e2e/qualification.env`; this fixed `.invalid` target is intercepted completely and is never a production or deployable backend identity
 - do not create ad-hoc Supabase clients outside `src/services/**`
 - OAuth consent and grant management use the shared Supabase client under `src/services/auth/oauth.ts`. Next owns the `/oauth/consent` bridge/page, the bounded byte-preserved opaque authorization-handle boundary, getClaims-based session check, safe callback navigation, and user grant list/revoke presentation. Connected Applications contains no API-key history or compatibility provisioning action, and account password/email changes use only Supabase Auth with no Cognito bridge. `database-engine` owns OAuth server configuration and client-capability enforcement; environment operators register separate exact redirect URIs and client IDs for Dev and production
@@ -102,17 +102,11 @@ Unavailable or invalid filtered RPC/Edge responses remain explicit failures. Do 
 
 ## Common Scenarios
 
-### Scoped online-backend exception: Next #1008
+### Process/Flow matched-version Hybrid Search & self-hosted pairing
 
-The user explicitly approved a single exception for workspace #963: implement against the currently running Main backend before the normal candidate commits complete formal Git promotion. Database `470e66157fc0b363c3360ba952f75280cfa1ff73` (only two additive search migrations) and Edge `08b19d7b841395e5d16096ff5258d7ac405c9b6f` (three search functions) were deployed and read back; [the coordination evidence](https://github.com/tiangong-lca/workspace/issues/963#issuecomment-5508734216) records exact artifacts, ACLs, tests and rollback.
+The Process/Flow Hybrid services keep the current user JWT and data-source/state scope, request the fixed 200-candidate matched mode (`version_scope: matched`), and reject an old backend that does not acknowledge that contract. Process forwards the selected dataset type; Flow forwards only normalized type, input-direction, and classification filters. Public `tg`/`co` views preserve an optional institution team, while `te` resolves the current user's team and fails closed to an acknowledged empty result when none is available. Next does not authorize those filters and does not retry silently against a latest-only API; Edge validates the request and `database-engine` owns visibility, adaptive exact/HNSW routing, and threshold fallback.
 
-This permits this delivery's exact generated mirror and consumer contract; it is not a standing waiver of the review/promote-first rule below. The shared Dev environment is not redirected to Production. Routine frontend merge/release still needs the matching backend contract in its selected environment; formal review, promotion and root integration remain tracked separately.
-
-Release follow-up: the Edge authentication/order corrections at `5d0dd0078a438513d8d2484d2c211def7a0d0cda` are included in Main merge `cb2b34210366bdc1f7ca93a23863d6b2a9931c02` and deployed to Dev/Main before this consumer release. That release pinned the reviewed source. The paired `data.sql` is generated only from the exact Database migration rebuild described in `docker/README.md`; it includes the API/private/archive boundaries and static capability catalogs needed by those functions, without copying production data. Existing self-hosted database volumes must use Database-owned migrations, not replay the fresh-install snapshot.
-
-Current self-hosted pairing for Next #1042 uses reviewed Edge `ceff9c4893e6fa9ab2b6e163c57b9d6428cbde37` and Database `fc743392d4ce256b5de1f6409a8ab7e90ec30614` (migration head `20260909120000`). Matched V2 entrypoints forward visibility/team and Process-type context; omitted/latest requests retain legacy RPC arguments and Edge fallback as qualified by Edge #407/PR408 and #409/PR410, integrated through workspace #1021/#1022 / PR1023. The generated initializer preserves three constrained executors, the source default-function ACL, fresh queue storage and its Database-owned fence; it does not translate PG17 administrative-only memberships into PG15 runtime membership. The generator and pinned PG15/Auth restore procedure are owned by `docker/README.md`. Existing volumes still use Database migrations.
-
-The Process/Flow Hybrid services keep the current user JWT and data-source/state scope, request the fixed 200-candidate matched mode, and reject an old backend that does not acknowledge that contract. Process forwards the selected dataset type; Flow forwards only normalized type, input-direction, and classification filters. Public `tg`/`co` views preserve an optional institution team, while `te` resolves the current user's team and fails closed to an acknowledged empty result when none is available. Next does not authorize those filters and does not retry silently against a latest-only API; Edge validates the request and `database-engine` owns visibility, adaptive exact/HNSW routing, and threshold fallback.
+Self-hosted snapshots (`docker/volumes/db/init/data.sql` + `docker/volumes/functions/**`) must pair reviewed, promoted Database and Edge commits; existing self-hosted database volumes must apply Database-owned migrations rather than replaying fresh-install initializers (see `docker/README.md`).
 
 | Scenario | Correct workflow |
 | --- | --- |

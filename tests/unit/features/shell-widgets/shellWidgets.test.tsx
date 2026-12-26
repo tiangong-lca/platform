@@ -1,3 +1,4 @@
+import { deferred } from '../../components/shared/deferred';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
@@ -566,6 +567,66 @@ describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitC
     vHidden.unmount();
     Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
     vEmpty.unmount();
+  });
+
+  it('keeps each notification header mounted, reserves four rows and dims previous pages', async () => {
+    vi.useFakeTimers();
+    render(
+      <AppIntlProvider>
+        <MemoryRouter>
+          <NotificationDrawer />
+        </MemoryRouter>
+      </AppIntlProvider>,
+    );
+    for (const [tab, api, count, rows] of [
+      [
+        'Team',
+        mocks.getTeamInvitationStatusApi,
+        3,
+        { team_id: 't', user_id: 'u', teamTitle: 'Team A', role: 'is_invited' },
+      ],
+      ['Data', mocks.getNotifyReviews, 5, [{ id: 'd', name: 'Record A', stateCode: 2, json: {} }]],
+      ['Issue', mocks.getNotifications, 5, [{ id: 'i', datasetType: 'Issue A', json: {} }]],
+    ] as const) {
+      const pending = deferred<unknown>();
+      api.mockReturnValueOnce(pending.promise);
+      if (tab === 'Team') fireEvent.click(screen.getByLabelText('Notification Center'));
+      else
+        fireEvent.keyDown(screen.getByRole('tab', { name: new RegExp(tab + ' Notifications') }), {
+          key: 'Enter',
+        });
+      const table = screen.getByRole('table');
+      const body = table.querySelector('tbody')!;
+      const header = table.querySelector('thead');
+      expect(body).toHaveAttribute('aria-busy', 'true');
+      expect(body.querySelectorAll('tr.invisible')).toHaveLength(4);
+      expect(table.querySelectorAll('col')).toHaveLength(count);
+      expect(table.querySelectorAll('th')).toHaveLength(count);
+      expect(screen.queryByText('No records found')).toBeNull();
+      act(() => vi.advanceTimersByTime(299));
+      expect(table.querySelector('[data-slot="skeleton"]')).toBeNull();
+      act(() => vi.advanceTimersByTime(1));
+      expect(table.querySelectorAll('tbody [data-slot="skeleton"]')).toHaveLength(count * 4);
+      await act(async () => pending.resolve({ success: true, total: 20, data: rows }));
+      expect(screen.getByRole('table').querySelector('thead')).toBe(header);
+      expect(body).toHaveClass('surface-reveal');
+      expect(body.rows).toHaveLength(1);
+      const next = deferred<unknown>();
+      api.mockReturnValueOnce(next.promise);
+      if (tab === 'Team') {
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+        });
+      } else {
+        fireEvent.click(screen.getByLabelText('Next page'));
+      }
+      expect(body).toHaveClass('opacity-60');
+      expect(body.rows).toHaveLength(1);
+      await act(async () => next.resolve({ success: tab === 'Team', total: 20, data: rows }));
+      expect(body).not.toHaveClass('surface-reveal');
+      expect(body).not.toHaveAttribute('aria-busy');
+      expect(body.rows).toHaveLength(1);
+    }
   });
 
   it('covers NotificationDrawer across Team, Data, and Issue tabs, pagination, rejection modal, and time filter', async () => {
