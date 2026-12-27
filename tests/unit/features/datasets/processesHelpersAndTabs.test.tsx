@@ -1,3 +1,4 @@
+import { serviceEvidence } from '../../services/lciaMethods/evidenceFixture';
 import { deferred } from '../../components/shared/deferred';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -45,8 +46,6 @@ const mocks = vi.hoisted(() => ({
   queryLcaResults: vi.fn(),
   getReferenceQuantityFromMethod: vi.fn(),
   getLcaMethodMetaMap: vi.fn(),
-  resolveServiceLciaStatus: vi.fn(),
-  parseStaticLciaReport: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({
@@ -91,15 +90,6 @@ vi.mock('@/pages/Processes/Components/lcaAnalysisShared', async (orig) => {
   return {
     ...actual,
     getLcaMethodMetaMap: (...a: unknown[]) => mocks.getLcaMethodMetaMap(...a),
-  };
-});
-
-vi.mock('@/services/lciaMethods/evidence', async (orig) => {
-  const actual = await orig<typeof import('@/services/lciaMethods/evidence')>();
-  return {
-    ...actual,
-    resolveServiceLciaStatus: (...a: unknown[]) => mocks.resolveServiceLciaStatus(...a),
-    parseStaticLciaReport: (...a: unknown[]) => mocks.parseStaticLciaReport(...a),
   };
 });
 
@@ -830,10 +820,9 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
     vi.clearAllMocks();
     mocks.getReferenceQuantityFromMethod.mockResolvedValue(undefined);
     mocks.getLcaMethodMetaMap.mockResolvedValue(new Map());
-    mocks.parseStaticLciaReport.mockReturnValue(null);
   });
 
-  it('renders evidence banner for static complete/incomplete and service evidence with downloads', async () => {
+  it('offers only an evidence download on success and alerts on failed or unverified results', async () => {
     const user = userEvent.setup();
     const origCreateObjectURL = URL.createObjectURL;
     const origRevokeObjectURL = URL.revokeObjectURL;
@@ -843,7 +832,7 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
 
     const staticReport: LciaStaticCalculationReport = {
       schema_version: 'lcia.frontend_calculation_report.v1',
-      calculation_status: 'incomplete_coverage',
+      calculation_status: 'complete',
       source: {
         schema_version: 'lcia.method_factor_source.static_cache_bundle.v1',
         source_kind: 'static_cache_bundle',
@@ -854,42 +843,6 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
         factor_manifest_sha256: STATIC_LCIA_CACHE_MANIFEST.factor_manifest_sha256,
         observed_list_sha256: STATIC_LCIA_CACHE_MANIFEST.files.list.sha256,
         observed_factor_sha256: STATIC_LCIA_CACHE_MANIFEST.files.factors.sha256,
-      },
-      method_factor_coverage: {
-        schema_version: 'lcia.method_factor_coverage.matrix.v1',
-        source_snapshot_sha256: STATIC_LCIA_CACHE_MANIFEST.source_snapshot_sha256,
-        method_manifest_sha256: STATIC_LCIA_CACHE_MANIFEST.method_manifest_sha256,
-        method_identity_manifest_sha256: STATIC_LCIA_CACHE_MANIFEST.method_identity_manifest_sha256,
-        factor_manifest_sha256: STATIC_LCIA_CACHE_MANIFEST.factor_manifest_sha256,
-        count_unit: 'exchange_method_pair',
-        key_dimensions: ['method_id', 'method_version', 'flow_uuid', 'direction'],
-        coverage_status: 'incomplete_coverage',
-        missing_factor_semantics: 'incomplete_coverage_not_zero',
-        counts: { matched: 5, unmatched: 2, invalid: 1, unsupported_direction: 0 },
-        by_method: [
-          {
-            method_id: 'm1',
-            method_version: '01.00.000',
-            artifact_locator_id: 'm1',
-            counts: { matched: 5, unmatched: 2, invalid: 1, unsupported_direction: 0 },
-          },
-        ],
-        uncharacterized_evidence: null,
-        uncharacterized_exchanges: [
-          {
-            method_id: 'm1',
-            method_version: '01.00.000',
-            artifact_locator_id: 'm1',
-            flow_uuid: 'f1',
-            flow_version: '01.00.000',
-            direction: 'OUTPUT',
-            exchange_id: '1',
-            amount: '1',
-            amount_source: 'meanAmount',
-            resulting_amount: '1',
-            reason: 'missing_factor',
-          },
-        ],
       },
       failure_reason: null,
     };
@@ -903,33 +856,48 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
       </AppIntlProvider>,
     );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.queryByText(/missing characterization factors/i)).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Review evidence/i }));
-    expect(screen.getByText('m1 (01.00.000)')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Download evidence JSON/i }));
-    await user.click(screen.getByRole('button', { name: /Download 1 gap record/i }));
-    expect(clickSpy).toHaveBeenCalledTimes(2);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Download evidence JSON' }));
+    expect(clickSpy).toHaveBeenCalledOnce();
 
-    // Service evidence status = complete
-    mocks.resolveServiceLciaStatus.mockReturnValue({
-      status: 'complete',
-      evidence: null,
-      matrix: null,
-      reason: null,
-    });
     rerender(
       <AppIntlProvider>
-        <LcaCalculationEvidenceBanner calculationEvidence={{ ok: true }} />
+        <LcaCalculationEvidenceBanner calculationEvidence={serviceEvidence} />
       </AppIntlProvider>,
     );
-    expect(screen.getByText(/coverage is complete/i)).toBeInTheDocument();
-    mocks.resolveServiceLciaStatus.mockReturnValue({ status: 'method_source_drift', matrix: null });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Download evidence JSON' }));
+    expect(clickSpy).toHaveBeenCalledTimes(2);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+
+    rerender(
+      <AppIntlProvider>
+        <LcaCalculationEvidenceBanner
+          staticEvidence={{
+            ...staticReport,
+            calculation_status: 'calculation_failure',
+            failure_reason: 'unavailable',
+          }}
+        />
+      </AppIntlProvider>,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(/calculation evidence is unavailable/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(/failed attempt/i);
+    expect(screen.getByRole('alert')).toContainElement(
+      screen.getByRole('button', { name: 'Download evidence JSON' }),
+    );
+
     rerender(
       <AppIntlProvider>
         <LcaCalculationEvidenceBanner calculationEvidence={{ ok: false }} />
       </AppIntlProvider>,
     );
     expect(screen.getByRole('alert')).toHaveTextContent(/method source could not be verified/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(/bundle or evidence does not match/i);
+    expect(screen.getByRole('alert')).toContainElement(
+      screen.getByRole('button', { name: 'Download evidence JSON' }),
+    );
 
     URL.createObjectURL = origCreateObjectURL;
     URL.revokeObjectURL = origRevokeObjectURL;
@@ -1050,12 +1018,6 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
     ).toBeInTheDocument();
 
     // Solver query path: success, LcaFunctionInvokeError, Error, string throw
-    mocks.resolveServiceLciaStatus.mockReturnValue({
-      status: 'complete',
-      evidence: null,
-      matrix: null,
-      reason: null,
-    });
     mocks.queryLcaResults
       .mockResolvedValueOnce({
         data: {
@@ -1063,7 +1025,7 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
             { impact_id: 'imp-2', impact_name: 'Acidification', unit: 'mol H+', value: 3.5 },
           ],
         },
-        meta: { calculation_evidence: { v: 2 } },
+        meta: { calculation_evidence: serviceEvidence },
       })
       .mockResolvedValueOnce({ data: {}, meta: {} })
       .mockRejectedValueOnce(new LcaFunctionInvokeError('solver invoke boom'))
@@ -1088,6 +1050,9 @@ describe('ProcessLciaResultsTab and Evidence Banner', () => {
 
     await user.click(reloadBtn);
     await waitFor(() => expect(mocks.queryLcaResults).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /method source could not be verified/i,
+    );
 
     await user.click(reloadBtn);
     await waitFor(() => expect(screen.getByText(/solver invoke boom/i)).toBeInTheDocument());

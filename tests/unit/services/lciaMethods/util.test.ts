@@ -1551,7 +1551,18 @@ describe('LCIA Methods Utility Functions', () => {
 
       const result = await LCIAResultCalculationWithEvidence([]);
 
-      expect(result.report.failure_reason).toBe('method_list_cache_read_failed');
+      expect(result).toEqual({
+        results: [],
+        report: {
+          schema_version: 'lcia.frontend_calculation_report.v1',
+          calculation_status: 'calculation_failure',
+          failure_reason: 'method_list_cache_read_failed',
+          source: expect.objectContaining({
+            observed_list_sha256: null,
+            observed_factor_sha256: STATIC_LCIA_CACHE_MANIFEST.files.factors.sha256,
+          }),
+        },
+      });
     });
 
     it.each([

@@ -5,12 +5,12 @@
     "repository": "tiangong-lca/platform",
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "sourceManifestPath": "docs/plans/i18n-de-DE/manifest.json",
-    "sourceManifestDigest": "6d12ee0463cf8d1cd8b1564aa358d5aab493b549af6cc7055bf09f04a6d419bf",
-    "auditedInputDigest": "58223b0b2f2ae792ac51a4f271721763dcc5f3929bef043f041ded492e0fa6e7"
+    "sourceManifestDigest": "5d32ccdb75e080a939c9523f088f1ddf3ac70c1144899c6cc483b3db59854d03",
+    "auditedInputDigest": "74de511b04929ac3ffd43d8802f50cbe8d29cd98776e12a18d834b43e2af2f17"
   },
   "inventory": {
-    "sourceMessageCount": 3860,
-    "localeMessageCount": 3860,
+    "sourceMessageCount": 3841,
+    "localeMessageCount": 3841,
     "leafModuleCount": 31,
     "dynamicFamilyCount": 28,
     "dynamicCallsiteCount": 47,
@@ -44,36 +44,36 @@
       "preserved tokens and layout/RTL/dark risks",
       "candidate/rationale/risk/validation"
     ],
-    "messageCount": 3860,
-    "completeCount": 3860,
+    "messageCount": 3841,
+    "completeCount": 3841,
     "blockedCount": 0,
-    "dossierDigest": "85355b06cfffa9bb2a0aa4322a0abc5845b229e90e0e8fcec3e2be79534d54aa",
-    "catalogDigest": "003289b1b105ad6bd180cc75ba475bf8bce974e858f7e4f8d8c376a8dcb961e6",
+    "dossierDigest": "99d1b1687b06ec04f3a27e6c03de0848eac9bd49ced583d2149933a013ec4d7f",
+    "catalogDigest": "ce75535272ff7414113130c5ab8f723407671c2fc3d812ca5aca9b1f30729a59",
     "moduleCount": 32,
     "moduleDigest": "3b4f2df2201d552cc6e09b75bcebf64a30ac3511d401d79c50d4eb6e806195d3",
     "roleCounts": {
-      "error-or-validation": 443,
+      "error-or-validation": 442,
       "explanatory-copy": 132,
       "field-guidance": 70,
-      "label-or-body-copy": 1011,
+      "label-or-body-copy": 1004,
       "navigation-or-tab": 265,
-      "reserved-catalog-copy": 940,
+      "reserved-catalog-copy": 937,
       "status-or-empty-state": 140,
-      "success-notification": 202,
+      "success-notification": 194,
       "title-or-heading": 267,
       "user-action": 390
     },
     "stateCounts": {
       "destructive-or-rejecting-action": 69,
-      "failure-or-invalid-input": 443,
+      "failure-or-invalid-input": 442,
       "interactive-ready": 632,
-      "retained-not-currently-reachable": 1200,
-      "successful-completion": 202,
-      "visible": 1314
+      "retained-not-currently-reachable": 1197,
+      "successful-completion": 194,
+      "visible": 1307
     },
-    "riskCounts": { "high": 1833, "low": 1564, "medium": 463 },
-    "highRiskMessageCount": 1833,
-    "highRiskMessageDigest": "35e8ffc3ba2ddb854f392f3d0dbd655ca75a7be58444ee4fa48b765d36fac234"
+    "riskCounts": { "high": 1828, "low": 1560, "medium": 453 },
+    "highRiskMessageCount": 1828,
+    "highRiskMessageDigest": "60e947ca287ac9e0b578e6cfdd4535b8950c02d4898d2fbf026c9357745456cf"
   },
   "typedContentDossiers": {
     "sourcePath": "src/components/ImportTidasPackage/reportContent.ts",
@@ -94,7 +94,7 @@
   },
   "usageIndex": {
     "source": "docs/plans/i18n-de-DE/manifest.json messages[*].references/moduleOwnership/dynamicFamilies",
-    "literalReferenceCount": 2585,
+    "literalReferenceCount": 2578,
     "dynamicCallsiteCount": 47,
     "glossaryRuleScope": "full target catalog at the automated quality gate",
     "onDemandCommand": "pnpm i18n:context:dossier --locale fr-FR --message <MESSAGE_ID>"
@@ -144,7 +144,7 @@
         "focusedVariantCount": 0
       },
       "sourceFileCount": 38,
-      "sourceEvidenceDigest": "464325e03a524cac37718d2c49213139c06b4f27f463e89fefb56ff90a546935",
+      "sourceEvidenceDigest": "f022a5287909f458a4e12a3ccca4f832ea65d37154f2529a19ed7e60d8693bdd",
       "rowEvidence": [
         {
           "executableAssertionId": "rv.root.redirect-to-welcome",
@@ -561,7 +561,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "a4273ac991df8a5c78acf96ed39f44185fda9986a8588a25954ec20828a029d5",
-          "focusedTestDigest": "bfd84a015bfb761fb23ddd2bf50bdfd502e3ba5466eb27d987bce718f32dd4f5",
+          "focusedTestDigest": "a5f14c8d42ae355ef61b88afa142c4c790e5bc41154a79e8bfe019c08913aeb0",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "ed9345a373db3e6efce58a342dd94a3edf5b048a3dcea5a9e0e199d908e12db2",
           "derivedMessageCount": 54,
@@ -579,7 +579,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "a4273ac991df8a5c78acf96ed39f44185fda9986a8588a25954ec20828a029d5",
-          "focusedTestDigest": "bfd84a015bfb761fb23ddd2bf50bdfd502e3ba5466eb27d987bce718f32dd4f5",
+          "focusedTestDigest": "a5f14c8d42ae355ef61b88afa142c4c790e5bc41154a79e8bfe019c08913aeb0",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "ed9345a373db3e6efce58a342dd94a3edf5b048a3dcea5a9e0e199d908e12db2",
           "derivedMessageCount": 54,
@@ -597,7 +597,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "a4273ac991df8a5c78acf96ed39f44185fda9986a8588a25954ec20828a029d5",
-          "focusedTestDigest": "bfd84a015bfb761fb23ddd2bf50bdfd502e3ba5466eb27d987bce718f32dd4f5",
+          "focusedTestDigest": "a5f14c8d42ae355ef61b88afa142c4c790e5bc41154a79e8bfe019c08913aeb0",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "ed9345a373db3e6efce58a342dd94a3edf5b048a3dcea5a9e0e199d908e12db2",
           "derivedMessageCount": 54,
@@ -615,7 +615,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "a4273ac991df8a5c78acf96ed39f44185fda9986a8588a25954ec20828a029d5",
-          "focusedTestDigest": "bfd84a015bfb761fb23ddd2bf50bdfd502e3ba5466eb27d987bce718f32dd4f5",
+          "focusedTestDigest": "a5f14c8d42ae355ef61b88afa142c4c790e5bc41154a79e8bfe019c08913aeb0",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "ed9345a373db3e6efce58a342dd94a3edf5b048a3dcea5a9e0e199d908e12db2",
           "derivedMessageCount": 54,
@@ -633,7 +633,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "a4273ac991df8a5c78acf96ed39f44185fda9986a8588a25954ec20828a029d5",
-          "focusedTestDigest": "bfd84a015bfb761fb23ddd2bf50bdfd502e3ba5466eb27d987bce718f32dd4f5",
+          "focusedTestDigest": "a5f14c8d42ae355ef61b88afa142c4c790e5bc41154a79e8bfe019c08913aeb0",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "ed9345a373db3e6efce58a342dd94a3edf5b048a3dcea5a9e0e199d908e12db2",
           "derivedMessageCount": 54,
@@ -650,8 +650,8 @@
           "route": "/mydata/processes/analysis",
           "viewState": "process-analysis",
           "requiredEvidenceScope": "internal-localization",
-          "sourceDigest": "58aefabf59e5efabdf69e66de8afb706f1892076cc83e2c1f3189b8fe43a7f7a",
-          "focusedTestDigest": "75a19a4c75ea2141c798144ed34b90b777ebbf3902c151c004ce571dccc3e189",
+          "sourceDigest": "4445fbd7a5540a4ec0b4dd17bf47ee2ab0492273c211249d58642eddf413ecba",
+          "focusedTestDigest": "05704b76b28b95825ba1da36292af2df9d1919acca521c17cbc41ede97d6f729",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "f7b326587866bee12f9e0a6d67dee8be5598517d97ef97a682dad9816f3c16a3",
           "derivedMessageCount": 120,
@@ -687,7 +687,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "5305a7d17b06ff201cf2d64b425132a09eddffb604fb8d262d2685186fc51738",
-          "focusedTestDigest": "ba8778d0546a462ebad28df368ddd454a35abe13042f2748ca749f2b8f339985",
+          "focusedTestDigest": "dbda9ef3a28988a7d2dcbd464fb1a8fac87b7ed20c3918df0ee027b9a17edc06",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "c1a717241a2262686b0800ebe4da4f59e4dd2e5f00f5e7a036a58f36a79d5b53",
           "derivedMessageCount": 67,
@@ -705,7 +705,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "5305a7d17b06ff201cf2d64b425132a09eddffb604fb8d262d2685186fc51738",
-          "focusedTestDigest": "ba8778d0546a462ebad28df368ddd454a35abe13042f2748ca749f2b8f339985",
+          "focusedTestDigest": "dbda9ef3a28988a7d2dcbd464fb1a8fac87b7ed20c3918df0ee027b9a17edc06",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "c1a717241a2262686b0800ebe4da4f59e4dd2e5f00f5e7a036a58f36a79d5b53",
           "derivedMessageCount": 67,
@@ -723,7 +723,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "5305a7d17b06ff201cf2d64b425132a09eddffb604fb8d262d2685186fc51738",
-          "focusedTestDigest": "ba8778d0546a462ebad28df368ddd454a35abe13042f2748ca749f2b8f339985",
+          "focusedTestDigest": "dbda9ef3a28988a7d2dcbd464fb1a8fac87b7ed20c3918df0ee027b9a17edc06",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "c1a717241a2262686b0800ebe4da4f59e4dd2e5f00f5e7a036a58f36a79d5b53",
           "derivedMessageCount": 67,
@@ -741,7 +741,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "5305a7d17b06ff201cf2d64b425132a09eddffb604fb8d262d2685186fc51738",
-          "focusedTestDigest": "ba8778d0546a462ebad28df368ddd454a35abe13042f2748ca749f2b8f339985",
+          "focusedTestDigest": "dbda9ef3a28988a7d2dcbd464fb1a8fac87b7ed20c3918df0ee027b9a17edc06",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "c1a717241a2262686b0800ebe4da4f59e4dd2e5f00f5e7a036a58f36a79d5b53",
           "derivedMessageCount": 67,
@@ -759,7 +759,7 @@
           "viewState": "dataset-list-and-drawers",
           "requiredEvidenceScope": "internal-localization",
           "sourceDigest": "5305a7d17b06ff201cf2d64b425132a09eddffb604fb8d262d2685186fc51738",
-          "focusedTestDigest": "ba8778d0546a462ebad28df368ddd454a35abe13042f2748ca749f2b8f339985",
+          "focusedTestDigest": "dbda9ef3a28988a7d2dcbd464fb1a8fac87b7ed20c3918df0ee027b9a17edc06",
           "plannedBrowserAssertionCount": 1,
           "plannedBrowserAssertionDigest": "c1a717241a2262686b0800ebe4da4f59e4dd2e5f00f5e7a036a58f36a79d5b53",
           "derivedMessageCount": 67,
@@ -1328,7 +1328,7 @@
           "unownedVisibleLiteralCount": 0
         }
       ],
-      "rowEvidenceDigest": "34acfb5858027308597f1fda5f8b8ec4475f0bc662574007913bcb2de4ae7807",
+      "rowEvidenceDigest": "9c36de8025fbddc1070b089703f1466e59791370cdbc3abb2018a41dd17d11ab",
       "blockedDerivedStateCount": 0,
       "unownedVisibleLiteralCount": 0
     }
@@ -1345,12 +1345,12 @@
     "scripts/i18n/audit-language-platform.mjs": "fb56ca510bedb29cf78c5783829d622360eccda9f89e2cce53b30cad6d3ba255",
     "scripts/i18n/language-hardcoding-allowlist.json": "2452b6d6812264a16b6685e23d902a6de3bd100a0f2aa38fce7e59360174fde2",
     "src/components/ImportTidasPackage/reportContent.ts": "3b08a703edbbfd6312f863c6b70aae4289fe411d077d1d37b576b37eeb856c3c",
-    "docs/plans/i18n-de-DE/dynamic-families.json": "1d8b5f8a9ad26708368d924db07a77e85f815afd4b244abe90feae78d911ce89",
+    "docs/plans/i18n-de-DE/dynamic-families.json": "ae6cc4fbaa12f8cdad940c3ff96b7b9db3be7d9d562f5b4fb06bfcd1fafd3768",
     "docs/plans/i18n/route-view-coverage.json": "f86b724211eb14669491863ad6696474f2eb556c8f3dcf63e9d367a7383a2964",
     "docs/plans/i18n/fallback-contract.json": "94c88648a2bc4fa2b3e3dd2b1db476db5a182e8a5dd9dce2140f6faf2cceabe5",
     "docs/plans/i18n-fr-FR/glossary.json": "057cb494f02d980106469f6a16befc102d26db5ac362b9777cd5f97c7729c91b",
     "docs/plans/i18n-fr-FR/style-guide.md": "3b651e352a50676ed7f6609dcad88145dbd6a9ad81177ad261526b59d7bf4db4"
   },
   "blockedContext": [],
-  "contextDigest": "860783e8d4ae6da79e3f744e87bfad4ebd17dbd586cdc655dc3ce7fe15e3606c"
+  "contextDigest": "346d1645540a25abaf79fee1b2f4489d9aa9505f69e68cb964a2caf7c823d8c6"
 }

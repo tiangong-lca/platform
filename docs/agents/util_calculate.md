@@ -21,9 +21,9 @@ checkPaths:
   - src/services/lciaMethods/**
   - src/features/shell-widgets/LcaTaskCenterDrawer.tsx
   - src/features/datasets/processes/ProcessAnalysisPage.tsx
-lastReviewedAt: 2026-12-26
-lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
-lastReviewedNote: 'Updated frontmatter checkPaths to current SPA paths (LcaTaskCenterDrawer.tsx, ProcessAnalysisPage.tsx) and reviewed recent loading-UX/empty-state UI updates; matrix calculation and submodel generation semantics remain unchanged.'
+lastReviewedAt: 2026-12-27
+lastReviewedCommit: 0cad57f4f16aead3c852ffef4e61db922cae0a46
+lastReviewedNote: 'Removed the Model save notice for sparse LCIA results and updated the generation return shape for #1728.'
 ---
 
 # Lifecycle Model Calculation Reference
@@ -68,7 +68,7 @@ lastReviewedNote: 'Updated frontmatter checkPaths to current SPA paths (LcaTaskC
 | Field | Value |
 | --- | --- |
 | function | `genLifeCycleModelProcesses(id, modelNodes, lifeCycleModelJsonOrdered, oldSubmodels)` |
-| primary output | `{ lifeCycleModelProcesses, up2DownEdges, lciaIncomplete }` |
+| primary output | `{ lifeCycleModelProcesses, up2DownEdges }` |
 | side effects | writes `@multiplicationFactor` per `processInstance[*]` into `lifeCycleModelJsonOrdered` |
 
 On editor load, `viewCompatibility.ts` restores a missing reference-node target from the unique canonical instance multiplier and the exact referenced Process revision's reference exchange quantity (`target = multiplier × reference quantity`). It preserves explicit targets, performs no persistence, and leaves missing, ambiguous, non-positive or non-finite evidence for the existing calculation validation to reject. Calculation failures provide cancel/close back to retained edits; `INVALID_TARGET_AMOUNT` also opens the target-quantity editor without retrying the save.
@@ -90,6 +90,8 @@ For an existing Model, the editor loads the exact guarded bundle revision. `mode
 | 7 | `api.ts` | persistence plan, bundle save (unchanged schema), save-status mapping: authoritative rejection → `SAVE_REJECTED`; transport failures or unparseable response bodies → `SAVE_STATUS_UNKNOWN` (never a definite rejection without evidence) |
 
 ## Result policy
+
+Each generated result Process stores its own LCIA values and [calculation report](./lcia-calculation-evidence.md#static-reports). A flow can contribute to a subset of impact categories. This does not change the Model save outcome or trigger a warning.
 
 New Model revisions use `single-primary-v1`. The matrix worker solves only the primary result scenario and retains the complete product-system graph for allocation and export. Untagged revisions continue to assemble their historical product results. The result dataset type follows the exact-version non-reference exchanges at the net boundary.
 

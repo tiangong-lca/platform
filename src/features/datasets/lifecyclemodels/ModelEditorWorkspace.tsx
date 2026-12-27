@@ -873,15 +873,6 @@ export function ModelEditorWorkspace({
             defaultMessage: 'The model and calculation results have been saved.',
           }),
         );
-        if (result.calculationNotice === 'LCIA_INCOMPLETE') {
-          toast.warning(
-            intl.formatMessage({
-              id: 'pages.lifecyclemodel.calculation.status.lciaIncomplete',
-              defaultMessage:
-                'The inventory calculation completed, but impact assessment factors are incomplete. Some impact results are unavailable.',
-            }),
-          );
-        }
         navigationGuard.release();
         onSaved();
         return { ok: true, savedId, savedVersion: savedVer };

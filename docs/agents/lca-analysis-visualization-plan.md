@@ -20,8 +20,8 @@ checkPaths:
   - docs/agents/util_calculate.md
   - src/features/datasets/processes/ProcessAnalysisPage.tsx
   - src/features/shell-widgets/LcaTaskCenterDrawer.tsx
-lastReviewedAt: 2026-12-26
-lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
+lastReviewedAt: 2026-12-27
+lastReviewedCommit: 0cad57f4f16aead3c852ffef4e61db922cae0a46
 lastReviewedNote: 'Updated frontmatter checkPaths to current SPA feature paths and refreshed UI language baseline to Tailwind CSS v4 + Radix/shadcn + Recharts; proposed analysis scope and chart rules remain unchanged.'
 ---
 

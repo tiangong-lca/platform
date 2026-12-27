@@ -13,7 +13,7 @@ whenToUse:
 whenToUpdate:
   - when the static LCIA bundle changes
   - when Worker calculation evidence schemas change
-  - when LCIA gap semantics or publication gates change
+  - when LCIA calculation status or publication gates change
 checkPaths:
   - public/lciamethods/cache_manifest.json
   - scripts/validate-lcia-cache.cjs
@@ -27,9 +27,9 @@ checkPaths:
   - src/services/processes/api.ts
   - .github/workflows/ci.yml
   - .github/workflows/build.yml
-lastReviewedAt: 2026-12-26
-lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
-lastReviewedNote: 'Updated frontmatter checkPaths to current SPA LCIA/display paths (ProcessLciaResultsTab.tsx, CalculationBundlePanel.tsx, PublishedResultsPage.tsx) and reviewed delayed loading skeleton and EmptyState empty-result presentation changes; LCIA bundle hashes, calculation semantics, and evidence trust contracts remain unchanged.'
+lastReviewedAt: 2026-12-27
+lastReviewedCommit: 0cad57f4f16aead3c852ffef4e61db922cae0a46
+lastReviewedNote: 'Documented sparse characterization, report normalization and source verification for #1728.'
 ---
 
 # LCIA Method Bundle and Calculation Evidence Contract
@@ -54,25 +54,26 @@ Calculations and evidence use the canonical method ID. Artifact URLs use the loc
 
 ## Calculation semantics
 
-Coverage is counted per exchange × LCIA method using the key dimensions `method_id`, `method_version`, `flow_uuid`, exact Flow version, and `direction`. The existing evidence matrix retains its compatibility shape.
+An elementary flow contributes only to applicable impact categories. For example, CO₂ can contribute to climate change without contributing to acidification. A successful calculation can therefore have results for only some methods, or no applicable methods at all.
 
-- Calculation and gap evidence use the effective `resultingAmount`. Older unparameterized records with only a mean use `meanAmount`. An unparameterized amount conflict fails the calculation and identifies the source exchange. Parsers retain older mean-based evidence.
-- A missing factor is incomplete coverage, never an implicit zero.
-- An explicit finite zero factor remains a valid numeric result.
+- Use the effective `resultingAmount`. Older unparameterized records with only a mean use `meanAmount`. An unparameterized amount conflict returns `calculation_failure` and identifies the source exchange.
+- Skip exchanges without a Flow UUID, a supported direction or a finite amount. A variable-dependent exchange requires its own effective result.
+- Apply only factors matching the exact Flow version and direction. A method without applicable factors produces no row. An explicit finite zero factor produces a numeric result.
 - Nonregional calculation selects exactly one source default per exact method/Flow version/direction. `public/lciamethods/nonregional_defaults.json` is the byte-identical prepared mapping from Worker #416 (`e30917446e0f36cb399a6566dab2837cac3b11b86ead73abb1294eec774e40d4`), bound to this immutable bundle and Data commit `5bf698d92fa495356d4d93118b7836caf974ee57`. Worker owns its XML verification/generator. Regional alternatives are never added together; unexplained duplicate families fail source integrity.
-- Exchange location is optional and does not select regional factors in this nonregional profile. Missing exact-version factors do not clear other method totals or block calculation. Source quality and scientific eligibility remain separate concerns.
-- Non-finite exchange amounts and factors are invalid evidence.
-- A list/factor hash mismatch, unknown method identity, or unavailable SHA-256 implementation returns no trusted numeric result.
+- Exchange location is optional and does not select regional factors in this profile.
+- Reject a mismatched list, file hash, unknown method ID, non-finite factor or inconsistent default as `method_source_drift`. Both failure statuses discard all numeric results.
 
-Frontend-generated evidence is stored in `LCIAResults/common:other` under the TianGong LCIA evidence extension. The process ordered/unordered transformations must preserve this field.
+## Static reports
 
-## Worker evidence v2
+Process ordered and unordered transformations preserve the TianGong LCIA evidence extension in `LCIAResults/common:other`. A `lcia.frontend_calculation_report.v1` report contains only the schema version, calculation status, source and failure reason. Verify the source schema, bundle version and all pinned manifest hashes before interpreting the status.
 
-Only `lca.calculation_evidence.v2` can establish service-result completeness. Its `lcia_method_factor_source` must be `lca.method_factor_source.snapshot.v2` and must match the pinned bundle path, raw manifest hash, bundle version, source snapshot, method manifest, method identity manifest, factor manifest, and method count.
+A `complete` report requires matching observed list and factor SHA-256 hashes and a null failure reason. Apply the same checks to the historical sparse-result status before normalizing it to `complete`. Ignore any historical pair matrix. A failure or drift report requires a nonblank reason and may record unavailable or mismatched observations for diagnosis.
 
-`lcia_factor_coverage` is the single embedded truth source and uses `lcia.method_factor_coverage.matrix.v1`. It must include source, method, factor, and method-identity hashes; `count_unit=exchange_method_pair`; the four key dimensions; global counts; exactly one unique row for each of the 25 reviewed method identities; the same non-empty exchange observation count in every method row; and an evidence artifact when any pair is unmatched, invalid, or unsupported. Every count and derived aggregate must be a non-negative JavaScript safe integer. Global counts must equal the sum of method rows, and the global pair total must equal the per-method pair total times 25. A parallel coverage matrix, a missing identity hash, or any mismatch fails closed. Version 1 evidence remains displayable as legacy evidence but can never be labeled complete.
+## Worker evidence and display
 
-Frontend inline gap evidence uses `lcia-uncharacterized-jsonl:v1`; Worker v2 evidence must use the external artifact format `lcia-uncharacterized-jsonl:v2`. Raw Worker/S3 artifact URLs are not trusted browser download links. Until Edge provides an authenticated or signed projection, the UI hides the production URL, shows immutable artifact hash/count, and permits downloading the evidence JSON. Explicit development loopback URLs may remain clickable. The UI retains localized failure and source-mismatch notices, but does not render an incomplete-coverage banner, gap counter, or replacement warning. Exchange × method gaps describe characterization coverage and are retained as evidence; their presence alone is not a calculation exception. This display rule does not alter evidence validation, numeric handling, or the backend coverage status.
+Normalize only `schema_version`, `scope_manifest_sha256` and `lcia_method_factor_source`. Ignore historical pair counts and artifacts in both service versions. Only `lca.calculation_evidence.v2` with a valid scope digest and a verified `lca.method_factor_source.snapshot.v2` resolves to `complete`. Check the pinned bundle path, raw manifest hash, bundle version, source snapshot, method manifest, method identity manifest, factor manifest and method count. Missing, invalid and v1 evidence resolve to `method_source_drift`.
+
+A successful result offers only **Download evidence JSON**. Calculation failure and source drift show a localized destructive alert with the same download action. Process-scope coverage in Calculation Bundles is independent of method provenance.
 
 Result-query state is not evidence state. A pending or failed Edge query shows only its calculation/query status and must not substitute absent response evidence with static Process evidence or label the transport failure as method-source drift. After a numerical service response succeeds, the returned calculation evidence is still mandatory and is validated fail closed; a successful response without valid evidence remains a genuine trust failure.
 

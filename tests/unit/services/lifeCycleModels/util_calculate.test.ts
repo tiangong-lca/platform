@@ -503,15 +503,15 @@ describe('genLifeCycleModelProcesses (matrix calculation)', () => {
       },
     ];
 
-    const { lifeCycleModelProcesses, up2DownEdges, lciaIncomplete } =
-      await genLifeCycleModelProcesses(
-        'model-123',
-        createIndexedModelNodes() as any,
-        data,
-        oldSubmodels,
-      );
+    const calculation = await genLifeCycleModelProcesses(
+      'model-123',
+      createIndexedModelNodes() as any,
+      data,
+      oldSubmodels,
+    );
 
-    expect(lciaIncomplete).toBe(false);
+    expect(Object.keys(calculation).sort()).toEqual(['lifeCycleModelProcesses', 'up2DownEdges']);
+    const { lifeCycleModelProcesses, up2DownEdges } = calculation;
     expect(lifeCycleModelProcesses).toHaveLength(6);
 
     const primary = lifeCycleModelProcesses.find((item) => item?.modelInfo?.type === 'primary');
