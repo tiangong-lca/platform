@@ -43,8 +43,8 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 2e275d445a9d2a3cff7b5d2b83dcd979eedb77b2
-lastReviewedNote: 'Platform: align responsive-surfaces expectCatalogToolbar icon count and Tab target with PR #1694 fullscreen toolbar button; existing E2E and UI contracts are unchanged.'
+lastReviewedCommit: b8b57da112cb13887dc5d9d82b98e149d0c94e35
+lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
 ---
 
 # Testing Execution State

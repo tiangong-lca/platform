@@ -48,7 +48,6 @@ jobs:
       should_release: ${{ steps.release.outputs.should_release }}
       tag_name: ${{ steps.release.outputs.tag_name }}
       publication_scope: ${{ steps.release.outputs.publication_scope }}
-      publish_desktop: ${{ steps.release.outputs.publish_desktop }}
       gate_mode: ${{ steps.proof.outputs.gate_mode || 'full' }}
       gate_reason: ${{ steps.proof.outputs.gate_reason || 'proof_reuse_not_requested' }}
       proof_run_id: ${{ steps.proof.outputs.proof_run_id }}
@@ -191,18 +190,12 @@ jobs:
             echo "should_release=false" >> "$GITHUB_OUTPUT"
             echo "tag_name=${tag_name}" >> "$GITHUB_OUTPUT"
             echo "release_head=${release_head}" >> "$GITHUB_OUTPUT"
-            echo "::notice::Release target ${tag_name} points to ${release_head}, which is not on origin/main. Skipping web deploy and Electron release."
+            echo "::notice::Release target ${tag_name} points to ${release_head}, which is not on origin/main. Skipping web deploy."
             exit 0
           fi
 
           release_base="$(git rev-parse "${release_head}^")"
 
-          # The first SPA release defers Electron (#1637). Keep older tag recovery intact.
-          publish_desktop=false
-          if [ "${publication_scope}" = "full" ] && [ "${tag_name}" != "v0.0.183" ]; then
-            publish_desktop=true
-          fi
-          echo "publish_desktop=${publish_desktop}" >> "$GITHUB_OUTPUT"
           echo "release_base=${release_base}" >> "$GITHUB_OUTPUT"
           echo "release_head=${release_head}" >> "$GITHUB_OUTPUT"
           echo "should_release=true" >> "$GITHUB_OUTPUT"
@@ -214,7 +207,6 @@ jobs:
             echo "- head: \`${release_head}\`"
             echo "- base: \`${release_base}\`"
             echo "- package version: \`${package_version}\`"
-            echo "- Electron packaging: \`${publish_desktop}\`"
             echo "- tag publication: deferred until aggregate release proof verification"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -386,80 +378,6 @@ jobs:
             dist-study-report/package/manifest.json
           if-no-files-found: error
           retention-days: 30
-
-  release-draft:
-    name: Prepare Unique Draft Release
-    needs:
-      - release-context
-      - release-qualified
-      - release-tag
-    if: >-
-      ${{ !cancelled() && needs.release-context.outputs.publication_scope == 'full' && needs.release-context.outputs.publish_desktop == 'true' && needs.release-context.result == 'success' && needs.release-context.outputs.should_release == 'true' && needs.release-qualified.result == 'success' && needs.release-tag.result == 'success' }}
-    runs-on: ubuntu-latest
-    outputs:
-      release_id: ${{ steps.release.outputs.release_id }}
-
-    steps:
-      - name: Ensure exactly one draft release
-        id: release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_HEAD: ${{ needs.release-context.outputs.release_head }}
-          TAG_NAME: ${{ needs.release-context.outputs.tag_name }}
-        run: |
-          set -euo pipefail
-
-          releases_json="$(
-            gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" | jq -s 'add'
-          )"
-          release_count="$(jq --arg tag "${TAG_NAME}" '[.[] | select(.tag_name == $tag)] | length' <<< "${releases_json}")"
-
-          if [ "${release_count}" -gt 1 ]; then
-            echo "::error::Found ${release_count} releases for ${TAG_NAME}; refusing parallel publication into an ambiguous release."
-            exit 1
-          fi
-
-          if [ "${release_count}" -eq 0 ]; then
-            release_id="$(
-              gh api --method POST "repos/${GITHUB_REPOSITORY}/releases" \
-                -f tag_name="${TAG_NAME}" \
-                -f target_commitish="${RELEASE_HEAD}" \
-                -f name="${TAG_NAME#v}" \
-                -F draft=true \
-                -F prerelease=false \
-                --jq '.id'
-            )"
-            echo "Created draft release ${release_id} for ${TAG_NAME}."
-          else
-            release_id="$(jq -r --arg tag "${TAG_NAME}" '[.[] | select(.tag_name == $tag)][0].id' <<< "${releases_json}")"
-            echo "Reusing draft release ${release_id} for ${TAG_NAME}."
-          fi
-
-          release_json="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${release_id}")"
-          actual_tag="$(jq -r '.tag_name' <<< "${release_json}")"
-          actual_target="$(jq -r '.target_commitish' <<< "${release_json}")"
-          is_draft="$(jq -r '.draft' <<< "${release_json}")"
-
-          if [ "${actual_tag}" != "${TAG_NAME}" ]; then
-            echo "::error::Release ${release_id} uses tag ${actual_tag}, expected ${TAG_NAME}."
-            exit 1
-          fi
-          if [ "${actual_target}" != "${RELEASE_HEAD}" ]; then
-            echo "::error::Release ${release_id} targets ${actual_target}, expected ${RELEASE_HEAD}."
-            exit 1
-          fi
-          if [ "${is_draft}" != "true" ]; then
-            echo "::error::Release ${release_id} is not a draft; refusing draft publication."
-            exit 1
-          fi
-
-          echo "release_id=${release_id}" >> "$GITHUB_OUTPUT"
-          {
-            echo "### Prepared Electron release"
-            echo "- tag: \`${TAG_NAME}\`"
-            echo "- head: \`${RELEASE_HEAD}\`"
-            echo "- draft release id: \`${release_id}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
 
   web-deploy:
     name: Build and Deploy Web App
@@ -729,151 +647,3 @@ jobs:
           path: ${{ runner.temp }}/atlas-publication/*.json
           if-no-files-found: warn
           retention-days: 30
-
-  release:
-    needs:
-      - release-context
-      - release-qualified
-      - release-draft
-      - release-tag
-    if: >-
-      ${{ !cancelled() && needs.release-context.outputs.publication_scope == 'full' && needs.release-context.result == 'success' && needs.release-context.outputs.should_release == 'true' && needs.release-qualified.result == 'success' && needs.release-draft.result == 'success' && needs.release-tag.result == 'success' }}
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        include:
-          - os: ubuntu-latest
-            arch: x64
-          - os: windows-latest
-            arch: x64
-          - os: macos-latest
-            arch: arm64
-          - os: ubuntu-24.04-arm
-            arch: arm64
-
-    steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.release-context.outputs.release_head }}
-
-      - name: Set up pnpm and Node.js
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          version: 11.24.0
-          runtime: node@24.19.0
-          cache: true
-          install: false
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Restore Electron download cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ runner.temp }}/electron-cache
-            ${{ runner.temp }}/electron-builder-cache
-          key: electron-cache-v1-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
-
-      - name: Build/release Electron app
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ELECTRON_CACHE: ${{ runner.temp }}/electron-cache
-          ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/electron-builder-cache
-        run: |
-          pnpm build
-          pnpm tsc:electron
-          pnpm exec electron-builder --config electron-builder.json --publish always --${{ matrix.arch }}
-
-  verify-release:
-    name: Verify Unique Complete Electron Release
-    needs:
-      - release-context
-      - release-draft
-      - release
-    if: >-
-      ${{ !cancelled() && needs.release-context.outputs.publication_scope == 'full' && needs.release-context.result == 'success' && needs.release-context.outputs.should_release == 'true' && needs.release-draft.result == 'success' && needs.release.result == 'success' }}
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Verify release identity and assets
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PREPARED_RELEASE_ID: ${{ needs.release-draft.outputs.release_id }}
-          RELEASE_HEAD: ${{ needs.release-context.outputs.release_head }}
-          TAG_NAME: ${{ needs.release-context.outputs.tag_name }}
-        run: |
-          set -euo pipefail
-
-          releases_json="$(
-            gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" | jq -s 'add'
-          )"
-          release_count="$(jq --arg tag "${TAG_NAME}" '[.[] | select(.tag_name == $tag)] | length' <<< "${releases_json}")"
-          if [ "${release_count}" -ne 1 ]; then
-            echo "::error::Expected exactly one release for ${TAG_NAME}, found ${release_count}."
-            exit 1
-          fi
-          observed_release_id="$(jq -r --arg tag "${TAG_NAME}" '[.[] | select(.tag_name == $tag)][0].id' <<< "${releases_json}")"
-          if [ "${observed_release_id}" != "${PREPARED_RELEASE_ID}" ]; then
-            echo "::error::Release identity changed from ${PREPARED_RELEASE_ID} to ${observed_release_id}."
-            exit 1
-          fi
-
-          release_json="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${PREPARED_RELEASE_ID}")"
-          actual_tag="$(jq -r '.tag_name' <<< "${release_json}")"
-          actual_target="$(jq -r '.target_commitish' <<< "${release_json}")"
-          is_draft="$(jq -r '.draft' <<< "${release_json}")"
-          asset_count="$(jq '.assets | length' <<< "${release_json}")"
-
-          if [ "${actual_tag}" != "${TAG_NAME}" ]; then
-            echo "::error::Release uses tag ${actual_tag}, expected ${TAG_NAME}."
-            exit 1
-          fi
-          if [ "${actual_target}" != "${RELEASE_HEAD}" ]; then
-            echo "::error::Release targets ${actual_target}, expected ${RELEASE_HEAD}."
-            exit 1
-          fi
-          if [ "${is_draft}" != "true" ]; then
-            echo "::error::Release ${PREPARED_RELEASE_ID} is not a draft."
-            exit 1
-          fi
-          if [ "${asset_count}" -ne 12 ]; then
-            echo "::error::Expected 12 release assets, found ${asset_count}."
-            jq -r '.assets[].name' <<< "${release_json}"
-            exit 1
-          fi
-
-          version="${TAG_NAME#v}"
-          expected_assets=(
-            "TianGong-LCA-${version}-arm64.dmg"
-            "TianGong-LCA-${version}-arm64.dmg.blockmap"
-            "TianGong-LCA-Setup-${version}.exe"
-            "TianGong-LCA-Setup-${version}.exe.blockmap"
-            "latest-linux-arm64.yml"
-            "latest-linux.yml"
-            "latest-mac.yml"
-            "latest.yml"
-            "tiangong-lca-next-${version}.aarch64.rpm"
-            "tiangong-lca-next-${version}.x86_64.rpm"
-            "tiangong-lca-next_${version}_amd64.deb"
-            "tiangong-lca-next_${version}_arm64.deb"
-          )
-
-          for asset_name in "${expected_assets[@]}"; do
-            if ! jq -e --arg name "${asset_name}" '.assets[] | select(.name == $name and .state == "uploaded" and .size > 0)' <<< "${release_json}" >/dev/null; then
-              echo "::error::Missing, empty, or incomplete release asset: ${asset_name}."
-              exit 1
-            fi
-          done
-
-          {
-            echo "### Verified Electron release"
-            echo "- tag: \`${TAG_NAME}\`"
-            echo "- head: \`${RELEASE_HEAD}\`"
-            echo "- unique draft release id: \`${PREPARED_RELEASE_ID}\`"
-            echo "- assets: \`${asset_count}/12\`"
-            echo
-            jq -r '.assets | sort_by(.name)[] | "- `\(.name)` (\(.size) bytes)"' <<< "${release_json}"
-          } >> "$GITHUB_STEP_SUMMARY"

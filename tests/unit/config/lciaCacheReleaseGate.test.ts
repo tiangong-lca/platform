@@ -104,18 +104,14 @@ describe('Publication workflow gates', () => {
     );
     expect(releaseQualification).toContain('Normal main pushes never rerun candidate acceptance');
 
-    const webDeploy = workflow.slice(
-      workflow.indexOf('  web-deploy:'),
-      workflow.indexOf('  release:', workflow.indexOf('  web-deploy:')),
-    );
-    const electronRelease = workflow.slice(
-      workflow.indexOf('  release:', workflow.indexOf('  web-deploy:')),
-      workflow.indexOf('  verify-release:'),
-    );
+    const webDeploy = job(workflow, 'web-deploy');
     expect(webDeploy).toMatch(/needs:[\s\S]*- release-qualified/);
     expect(webDeploy).toMatch(/needs:[\s\S]*- release-tag/);
-    expect(electronRelease).toMatch(/needs:[\s\S]*- release-qualified/);
-    expect(electronRelease).toMatch(/needs:[\s\S]*- release-tag/);
+    expect(workflow).not.toContain('  release-draft:');
+    expect(workflow).not.toContain('  release:');
+    expect(workflow).not.toContain('  verify-release:');
+    expect(workflow).not.toContain('electron-builder');
+    expect(workflow).not.toContain('tsc:electron');
   });
 
   it('keeps the local pre-push gate aligned with the release gate', () => {
@@ -155,24 +151,9 @@ describe('Publication workflow gates', () => {
     const releaseWorkflow = read('.github/workflows/build.yml');
     expect(releaseWorkflow).not.toContain('  release-semantic-e2e:');
 
-    const publicationJobs = [
-      releaseWorkflow.slice(
-        releaseWorkflow.indexOf('  release-draft:'),
-        releaseWorkflow.indexOf('  web-deploy:'),
-      ),
-      releaseWorkflow.slice(
-        releaseWorkflow.indexOf('  web-deploy:'),
-        releaseWorkflow.indexOf('  release:', releaseWorkflow.indexOf('  web-deploy:')),
-      ),
-      releaseWorkflow.slice(
-        releaseWorkflow.indexOf('  release:', releaseWorkflow.indexOf('  web-deploy:')),
-        releaseWorkflow.indexOf('  verify-release:'),
-      ),
-    ];
-    for (const publicationJob of publicationJobs) {
-      expect(publicationJob).toMatch(/needs:[\s\S]*- release-qualified/);
-      expect(publicationJob).toMatch(/needs:[\s\S]*- release-tag/);
-    }
+    const webDeployJob = job(releaseWorkflow, 'web-deploy');
+    expect(webDeployJob).toMatch(/needs:[\s\S]*- release-qualified/);
+    expect(webDeployJob).toMatch(/needs:[\s\S]*- release-tag/);
   });
 
   it('reuses proof for promotions and freshly gates exact marked main hotfixes', () => {
@@ -209,10 +190,7 @@ describe('Publication workflow gates', () => {
       workflow.indexOf('  release-context:'),
       workflow.indexOf('  release-gate:'),
     );
-    const releaseTag = workflow.slice(
-      workflow.indexOf('  release-tag:'),
-      workflow.indexOf('  release-draft:'),
-    );
+    const releaseTag = job(workflow, 'release-tag', 'study-report-renderer');
 
     expect(releaseContext).not.toContain('git tag "${tag_name}"');
     expect(releaseContext).not.toContain('git push origin "refs/tags/${tag_name}"');
@@ -222,20 +200,18 @@ describe('Publication workflow gates', () => {
     expect(releaseTag).toContain('git push origin "refs/tags/${TAG_NAME}"');
   });
 
-  it('gates desktop drafts separately from release tags, renderer and both web deployments', () => {
+  it('keeps release tags, renderer and both web deployments free of retired Electron jobs', () => {
     const workflow = read('.github/workflows/build.yml');
-    expect(job(workflow, 'release-context', 'release-gate')).toContain(
-      'publish_desktop: ${{ steps.release.outputs.publish_desktop }}',
-    );
-    expect(job(workflow, 'release-draft', 'web-deploy')).toContain(
-      "needs.release-context.outputs.publish_desktop == 'true'",
-    );
+    expect(workflow).not.toContain('publish_desktop');
+    expect(workflow).not.toContain('release-draft');
+    expect(workflow).not.toContain('verify-release');
     for (const source of [
-      job(workflow, 'release-tag', 'release-draft'),
-      job(workflow, 'web-deploy', 'release'),
+      job(workflow, 'release-tag', 'study-report-renderer'),
+      job(workflow, 'study-report-renderer', 'web-deploy'),
+      job(workflow, 'web-deploy'),
     ]) {
-      expect(source).not.toContain('publish_desktop');
-      expect(source).not.toContain('needs.release-draft');
+      expect(source).not.toContain('electron-builder');
+      expect(source).not.toContain('tsc:electron');
     }
   });
 
@@ -243,24 +219,16 @@ describe('Publication workflow gates', () => {
     const workflow = read('.github/workflows/build.yml');
     const publicationJobs = [
       {
-        source: job(workflow, 'release-tag', 'release-draft'),
+        source: job(workflow, 'release-tag', 'study-report-renderer'),
         required: ['release-context', 'release-qualified'],
       },
       {
-        source: job(workflow, 'release-draft', 'web-deploy'),
+        source: job(workflow, 'study-report-renderer', 'web-deploy'),
+        required: ['release-context', 'release-qualified'],
+      },
+      {
+        source: job(workflow, 'web-deploy'),
         required: ['release-context', 'release-qualified', 'release-tag'],
-      },
-      {
-        source: job(workflow, 'web-deploy', 'release'),
-        required: ['release-context', 'release-qualified', 'release-tag'],
-      },
-      {
-        source: job(workflow, 'release', 'verify-release'),
-        required: ['release-context', 'release-qualified', 'release-draft', 'release-tag'],
-      },
-      {
-        source: job(workflow, 'verify-release'),
-        required: ['release-context', 'release-draft', 'release'],
       },
     ];
 

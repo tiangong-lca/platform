@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-27"
-lastReviewedCommit: "2e275d445a9d2a3cff7b5d2b83dcd979eedb77b2"
-lastReviewedNote: 'Aligned responsive-surfaces catalog toolbar icon count and Tab focus assertion with PR #1694 desktop fullscreen button.'
+lastReviewedCommit: "b8b57da112cb13887dc5d9d82b98e149d0c94e35"
+lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.
