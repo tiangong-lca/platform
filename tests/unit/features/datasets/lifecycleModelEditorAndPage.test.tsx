@@ -1727,12 +1727,12 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     expect(mocks.toastError).toHaveBeenCalledWith('Please select a node as reference');
 
     // Create save success -> switches to edit mode
+    mocks.toastWarning.mockClear();
     mocks.createLifeCycleModel.mockResolvedValueOnce({
       ok: true,
       modelId: 'imp-1',
       version: '01.00.000',
       bundleRevision: 'rev-new',
-      calculationNotice: 'LCIA_INCOMPLETE',
       lifecycleModel: {
         id: 'imp-1',
         version: '01.00.000',
@@ -1741,7 +1741,12 @@ describe('ModelEditorWorkspace and LifeCycleModelsPage', () => {
     });
     await user.click(screen.getByRole('button', { name: /^Save$/i }));
     await waitFor(() => expect(mocks.createLifeCycleModel).toHaveBeenCalled());
-    expect(mocks.toastWarning).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(mocks.toastSuccess).toHaveBeenCalledWith(
+        'The model and calculation results have been saved.',
+      ),
+    );
+    expect(mocks.toastWarning).not.toHaveBeenCalled();
 
     // Switch to createVersion without newVersion + empty detail + failed detail, then with newVersion
     mocks.getLifeCycleModelDetail.mockResolvedValueOnce({

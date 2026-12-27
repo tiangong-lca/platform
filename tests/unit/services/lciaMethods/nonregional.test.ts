@@ -70,6 +70,7 @@ it.each([{}, { location: 'DE' }])(
       factors,
       ...proof,
     });
+    expect(result.report.calculation_status).toBe('complete');
     expect(result.results.find((row) => row.key === acidification)?.meanAmount).toBe('3.02');
     expect(result.results.find((row) => row.key === climate)?.meanAmount).toBe('1');
   },
@@ -89,6 +90,7 @@ it.each(['02.00.000', '', undefined])(
       factors,
       ...proof,
     });
+    expect(result.report.calculation_status).toBe('complete');
     expect(result.results.find((row) => row.key === acidification)).toBeUndefined();
     expect(result.results.find((row) => row.key === climate)?.meanAmount).toBe('1');
   },

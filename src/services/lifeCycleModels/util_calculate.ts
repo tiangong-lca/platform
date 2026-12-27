@@ -364,8 +364,6 @@ export async function genLifeCycleModelProcesses(
       : undefined;
   };
 
-  const lciaIncompleteFlags: boolean[] = [];
-
   const lifeCycleModelProcesses = await Promise.all(
     groups.map(async (group) => {
       const isPrimary = group.type === 'primary';
@@ -390,10 +388,6 @@ export async function genLifeCycleModelProcesses(
       assertNotCancelled();
       const lciaCalculation = await LCIAResultCalculationWithEvidence(newExchanges);
       assertNotCancelled();
-      lciaIncompleteFlags.push(
-        (lciaCalculation.report as any)?.method_factor_coverage?.coverage_status ===
-          'incomplete_coverage',
-      );
 
       const refProcesses = group.refProcesses.map((refProcess) =>
         removeEmptyObjects({
@@ -468,6 +462,5 @@ export async function genLifeCycleModelProcesses(
   return {
     lifeCycleModelProcesses: [...lifeCycleModelProcesses, ...allocatedProcesses],
     up2DownEdges,
-    lciaIncomplete: lciaIncompleteFlags.some(Boolean),
   };
 }

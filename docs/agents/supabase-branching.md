@@ -24,8 +24,8 @@ checkPaths:
   - playwright.dataset-lists.config.ts
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-26
-lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
+lastReviewedAt: 2026-12-27
+lastReviewedCommit: 0cad57f4f16aead3c852ffef4e61db922cae0a46
 lastReviewedNote: 'Replaced retired Umi env reference with Vite supabaseEnv wording and condensed historical #1008/#1042 exception logs while keeping active backend pairing contracts.'
 ---
 

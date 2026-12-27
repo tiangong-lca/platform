@@ -207,15 +207,12 @@ type LifeCycleModelCalculationOutcome =
       ok: true;
       lifeCycleModelProcesses: any[];
       up2DownEdges: Up2DownEdge[];
-      lciaIncomplete: boolean;
     }
   | { ok: false; error: LifeCycleModelMutationResult };
 
 /**
- * zh-CN: 运行本地矩阵计算并归一化取消/失败结果；成功时返回聚合结果与 LCIA
- * 覆盖状态。
- * en-US: Run the local matrix calculation and normalize cancellation/failure;
- * on success return the aggregates and the LCIA coverage state.
+ * zh-CN: 运行本地矩阵计算并归一化取消或失败结果。
+ * en-US: Run the local matrix calculation and normalize cancellation or failure.
  */
 async function runLifeCycleModelCalculation(input: {
   modelId: string;
@@ -226,17 +223,16 @@ async function runLifeCycleModelCalculation(input: {
   operation?: CalculationOperation;
 }): Promise<LifeCycleModelCalculationOutcome> {
   try {
-    const { lifeCycleModelProcesses, up2DownEdges, lciaIncomplete } =
-      await genLifeCycleModelProcesses(
-        input.modelId,
-        input.nodes,
-        input.lifeCycleModelJsonOrdered,
-        input.oldSubmodels,
-        ...(input.resultPolicy || input.operation
-          ? [{ ...(input.resultPolicy && { primaryOnly: true }), operation: input.operation }]
-          : []),
-      );
-    return { ok: true, lifeCycleModelProcesses, up2DownEdges, lciaIncomplete: !!lciaIncomplete };
+    const { lifeCycleModelProcesses, up2DownEdges } = await genLifeCycleModelProcesses(
+      input.modelId,
+      input.nodes,
+      input.lifeCycleModelJsonOrdered,
+      input.oldSubmodels,
+      ...(input.resultPolicy || input.operation
+        ? [{ ...(input.resultPolicy && { primaryOnly: true }), operation: input.operation }]
+        : []),
+    );
+    return { ok: true, lifeCycleModelProcesses, up2DownEdges };
   } catch (error) {
     const calculationError = buildCalculationMutationError(error);
     if (calculationError) {
@@ -371,18 +367,6 @@ async function parseFunctionInvokeError(error: any): Promise<LifeCycleModelMutat
     error?.message ?? 'Lifecycle model bundle request failed',
     error,
   );
-}
-
-/**
- * zh-CN: 把 LCIA 覆盖状态附加到成功结果（LCIA_INCOMPLETE 通知）。
- * en-US: Attach the LCIA coverage state to a successful result (LCIA_INCOMPLETE notice).
- */
-function attachCalculationNotice(
-  result: LifeCycleModelMutationResult,
-  lciaIncomplete: boolean,
-): LifeCycleModelMutationResult {
-  if (!result.ok || !lciaIncomplete) return result;
-  return { ...result, calculationNotice: 'LCIA_INCOMPLETE' };
 }
 
 async function invokeLifecycleModelBundleFunction(
@@ -839,11 +823,7 @@ export async function createLifeCycleModel(
       };
     }
   }
-  return attachLangNormalizationMetadata(
-    attachCalculationNotice(result, calculation.lciaIncomplete),
-    langMetadata,
-    options,
-  );
+  return attachLangNormalizationMetadata(result, langMetadata, options);
 }
 
 export async function updateLifeCycleModel(
@@ -1072,11 +1052,7 @@ export async function updateLifeCycleModel(
   const result = options?.guardedSave
     ? await saveGuardedModel(plan, options.guardedSave.revision)
     : await invokeLifecycleModelBundleFunction('save_lifecycle_model_bundle', plan);
-  return attachLangNormalizationMetadata(
-    attachCalculationNotice(result, calculation.lciaIncomplete),
-    langMetadata,
-    options,
-  );
+  return attachLangNormalizationMetadata(result, langMetadata, options);
 }
 
 export async function updateLifeCycleModelJsonApi(

@@ -590,7 +590,7 @@ export function ProcessAnalysisPage() {
         const metaMap = await getLcaMethodMetaMap(values.map((v) => v.impact_id));
         if (!isCurrent()) return;
         setProfileRows(buildMergedLcaRows([], values, metaMap));
-        setProfileEvidence(res.meta?.calculation_evidence);
+        setProfileEvidence(res.meta?.calculation_evidence ?? null);
         setQueryMeta({
           snapshotId: res.snapshot_id,
           resultId: res.result_id,
@@ -1416,7 +1416,11 @@ export function ProcessAnalysisPage() {
 
       {queryMeta && (
         <div data-testid='analysis-query-evidence' className='space-y-2'>
-          <LcaCalculationEvidenceBanner calculationEvidence={queryMeta.calculationEvidence} />
+          {'calculationEvidence' in queryMeta && (
+            <LcaCalculationEvidenceBanner
+              calculationEvidence={queryMeta.calculationEvidence ?? null}
+            />
+          )}
           <details className='border-border bg-muted/25 rounded-lg border px-4 py-2 text-sm'>
             <summary className='cursor-pointer text-sm font-semibold'>
               {intl.formatMessage({

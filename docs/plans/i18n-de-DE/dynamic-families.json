@@ -347,9 +347,6 @@
       },
       "keys": [
         "pages.process.lca.evidence.reason.calculation_evidence_missing_or_invalid",
-        "pages.process.lca.evidence.reason.conflicting_parallel_method_coverage_source",
-        "pages.process.lca.evidence.reason.legacy_calculation_evidence_v1_is_not_method_complete",
-        "pages.process.lca.evidence.reason.method_level_coverage_missing_or_source_mismatch",
         "pages.process.lca.evidence.reason.unknown"
       ]
     },
@@ -367,15 +364,13 @@
       ]
     },
     "lcaEvidenceStatus": {
-      "proof": "ResolvedEvidence.status is the finite LciaCalculationStatus union normalized before presentation.",
+      "proof": "Only calculation failures and method source drift have localized status labels.",
       "unknownHandling": {
         "kind": "closedWorld",
         "proof": "The typed status union and resolver bound the producer; a new computed boundary or expression changes the exact callsite registry."
       },
       "keys": [
         "pages.process.lca.evidence.status.calculation_failure",
-        "pages.process.lca.evidence.status.complete",
-        "pages.process.lca.evidence.status.incomplete_coverage",
         "pages.process.lca.evidence.status.method_source_drift"
       ]
     },
@@ -867,20 +862,16 @@
       ]
     },
     "lcaEvidenceBanner": {
-      "proof": "EVIDENCE_TITLE_KEYS and EVIDENCE_DETAIL_KEYS are exhaustive Records over the four-value LciaCalculationStatus union.",
+      "proof": "EVIDENCE_TITLE_KEYS and EVIDENCE_DETAIL_KEYS cover calculation_failure and method_source_drift.",
       "unknownHandling": {
         "kind": "closedWorld",
-        "proof": "LciaCalculationStatus is a closed four-value TypeScript union normalized before rendering."
+        "proof": "The banner returns the download button for complete results before looking up alert messages."
       },
       "keys": [
-        "pages.process.lca.evidence.complete.detail",
-        "pages.process.lca.evidence.complete.title",
         "pages.process.lca.evidence.drift.detail",
         "pages.process.lca.evidence.drift.title",
         "pages.process.lca.evidence.failure.detail",
-        "pages.process.lca.evidence.failure.title",
-        "pages.process.lca.evidence.incomplete.detail",
-        "pages.process.lca.evidence.incomplete.title"
+        "pages.process.lca.evidence.failure.title"
       ]
     },
     "reviewBatchReasons": {

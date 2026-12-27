@@ -369,24 +369,22 @@ export const LCIAResultCalculationWithEvidence = async (
   try {
     if (!listEntry) {
       console.error('Failed to load LCIA methods list');
-      return await buildStaticCalculationFailure(exchangeDataSource, 'method_list_unavailable', {
+      return buildStaticCalculationFailure('calculation_failure', 'method_list_unavailable', {
         factorSha256: factorEntry?.sha256,
       });
     }
 
     if (!factorEntry) {
       console.warn(`Failed to cache file: ${flowFactorsFile}`);
-      return await buildStaticCalculationFailure(exchangeDataSource, 'factor_map_unavailable', {
+      return buildStaticCalculationFailure('calculation_failure', 'factor_map_unavailable', {
         listSha256: listEntry.sha256,
       });
     }
 
     if (!listEntry?.data) {
-      return await buildStaticCalculationFailure(
-        exchangeDataSource,
-        'method_list_cache_read_failed',
-        { factorSha256: factorEntry?.sha256 },
-      );
+      return buildStaticCalculationFailure('calculation_failure', 'method_list_cache_read_failed', {
+        factorSha256: factorEntry?.sha256,
+      });
     }
     if (
       !factorEntry?.data ||
@@ -394,11 +392,10 @@ export const LCIAResultCalculationWithEvidence = async (
       Object.keys(factorEntry.data).length === 0
     ) {
       console.warn(`No characterisation factors found in file: ${flowFactorsFile}`);
-      return await buildStaticCalculationFailure(
-        exchangeDataSource,
-        'factor_map_empty_or_invalid',
-        { listSha256: listEntry.sha256, factorSha256: factorEntry.sha256 },
-      );
+      return buildStaticCalculationFailure('calculation_failure', 'factor_map_empty_or_invalid', {
+        listSha256: listEntry.sha256,
+        factorSha256: factorEntry.sha256,
+      });
     }
 
     return await calculateStaticLcia({
@@ -410,8 +407,8 @@ export const LCIAResultCalculationWithEvidence = async (
     });
   } catch (fileError) {
     console.error(`Error processing file ${flowFactorsFile}:`, fileError);
-    return await buildStaticCalculationFailure(
-      exchangeDataSource,
+    return buildStaticCalculationFailure(
+      'calculation_failure',
       fileError instanceof Error ? fileError.message : String(fileError),
       { listSha256: listEntry?.sha256, factorSha256: factorEntry?.sha256 },
     );

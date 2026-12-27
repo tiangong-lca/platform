@@ -4833,7 +4833,6 @@ describe('calculation mutation mapping', () => {
       mockGenLifeCycleModelProcesses.mockResolvedValueOnce({
         lifeCycleModelProcesses: [],
         up2DownEdges: [],
-        lciaIncomplete: false,
       });
       mockFrom.mockReturnValue(createQueryBuilder({ data: [{ submodels: [] }], error: null }));
       let edited = false;
@@ -4857,7 +4856,6 @@ describe('calculation mutation mapping', () => {
     mockGenLifeCycleModelProcesses.mockResolvedValueOnce({
       lifeCycleModelProcesses: [],
       up2DownEdges: [],
-      lciaIncomplete: false,
     });
 
     const result = await lifeCycleModelsApi.createLifeCycleModel(
@@ -4906,7 +4904,7 @@ describe('calculation mutation mapping', () => {
     },
   );
 
-  it('attaches the LCIA_INCOMPLETE notice only to successful saves with incomplete coverage', async () => {
+  it('preserves save results, server rejections and discarded calculations', async () => {
     const rawJson = buildLifecycleModelJsonOrdered();
     mockFrom.mockReturnValueOnce(
       createQueryBuilder({
@@ -4918,7 +4916,6 @@ describe('calculation mutation mapping', () => {
     mockGenLifeCycleModelProcesses.mockResolvedValueOnce({
       lifeCycleModelProcesses: [],
       up2DownEdges: [],
-      lciaIncomplete: true,
     });
     mockGetProcessDetailByIdsAndVersion.mockResolvedValueOnce({ data: [] });
     const edgePayload = buildSaveResult();
@@ -4930,17 +4927,12 @@ describe('calculation mutation mapping', () => {
       model: { nodes: [], edges: [] },
     });
 
-    expect(result).toMatchObject({
-      ok: true,
-      calculationNotice: 'LCIA_INCOMPLETE',
-    });
+    expect(result).toMatchObject(edgePayload);
 
-    // 失败结果不附加通知
     mockFrom.mockReturnValueOnce(createQueryBuilder({ data: [{ submodels: [] }], error: null }));
     mockGenLifeCycleModelProcesses.mockResolvedValueOnce({
       lifeCycleModelProcesses: [],
       up2DownEdges: [],
-      lciaIncomplete: true,
     });
     mockFunctionsInvoke.mockResolvedValueOnce(
       createMockEdgeFunctionResponse({ ok: false, code: 'SAVE_REJECTED', message: 'no' }),
@@ -4952,14 +4944,12 @@ describe('calculation mutation mapping', () => {
       model: { nodes: [], edges: [] },
     });
     expect(failedResult).toMatchObject({ ok: false, code: 'SAVE_REJECTED' });
-    expect(failedResult.calculationNotice).toBeUndefined();
 
     // update 的 RESULT_DISCARDED 分支
     mockFrom.mockReturnValueOnce(createQueryBuilder({ data: [{ submodels: [] }], error: null }));
     mockGenLifeCycleModelProcesses.mockResolvedValueOnce({
       lifeCycleModelProcesses: [],
       up2DownEdges: [],
-      lciaIncomplete: false,
     });
     const discarded = await lifeCycleModelsApi.updateLifeCycleModel(
       { id: sampleModelId, version: sampleVersion, model: { nodes: [], edges: [] } },

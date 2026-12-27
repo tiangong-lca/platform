@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { serviceEvidence } from '../../services/lciaMethods/evidenceFixture';
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
 import * as exactQueries from '@/features/datasets/processes/queryExactImpactValues';
 import { ProcessAnalysisPage } from '@/features/datasets/processes/ProcessAnalysisPage';
@@ -83,19 +84,6 @@ vi.mock('@/pages/Processes/Components/lcaAnalysisShared', async (orig) => {
     ...actual,
     loadImpactOptions: (...a: unknown[]) => mocks.loadImpactOptions(...a),
     getLcaMethodMetaMap: (...a: unknown[]) => mocks.getLcaMethodMetaMap(...a),
-  };
-});
-
-vi.mock('@/services/lciaMethods/evidence', async (orig) => {
-  const actual = await orig<typeof import('@/services/lciaMethods/evidence')>();
-  return {
-    ...actual,
-    resolveServiceLciaStatus: () => ({
-      status: 'complete',
-      evidence: null,
-      matrix: null,
-      reason: null,
-    }),
   };
 });
 
@@ -221,7 +209,7 @@ function exactImpactResponse(
       process_id: processId,
       values: [{ impact_id: impactId, impact_version: '01.00.000', unit: 'kg CO2 eq', value }],
     },
-    meta: { computed_at: '2026-12-12' },
+    meta: { computed_at: '2026-12-12', calculation_evidence: serviceEvidence },
   };
 }
 function mockExactQueries(impactId = 'imp-1', snapshotId = 'snapshot', resultId = 'result') {
@@ -261,6 +249,24 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     });
   });
 
+  it('shows source drift after a numerical solver response omits its evidence', async () => {
+    const user = userEvent.setup();
+    mocks.queryLcaResults.mockResolvedValueOnce({
+      data: {
+        values: [
+          { impact_id: 'imp-1', impact_name: 'Climate change', unit: 'kg CO2 eq', value: 0 },
+        ],
+      },
+    });
+    wrap();
+    await screen.findByRole('checkbox', { name: /Select Electricity/ });
+    await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /method source could not be verified/i,
+    );
+    expect(screen.getByRole('button', { name: 'Download evidence JSON' })).toBeInTheDocument();
+  });
+
   it('runs Profile, Compare, Grouped, and Contribution Path analyses with Recharts visualizations', async () => {
     const user = userEvent.setup();
     wrap();
@@ -293,12 +299,14 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
           { impact_id: 'imp-2', impact_name: 'Carbon Credit', unit: 'kg CO2 eq', value: -5 },
         ],
       },
-      meta: { calculation_evidence: { schema_version: 'v2' } },
+      meta: { calculation_evidence: serviceEvidence },
     });
     await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
     await waitFor(() => expect(mocks.queryLcaResults).toHaveBeenCalledTimes(1));
     await user.click(screen.getByRole('button', { name: /Load LCIA profile/i }));
     expect(await screen.findByRole('row', { name: /Carbon Credit/ })).toHaveTextContent('-5');
+    expect(screen.getByRole('button', { name: 'Download evidence JSON' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByTestId('compare-impact-bars')).not.toBeInTheDocument();
     expect(screen.queryByText('Largest positive category')).not.toBeInTheDocument();
     mocks.queryLcaResults.mockResolvedValueOnce({
@@ -323,14 +331,21 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     await user.click(screen.getByRole('button', { name: /Run analysis/i }));
     await waitFor(() => expect(mocks.queryLcaResults).toHaveBeenCalledTimes(6));
     expect(await screen.findByTestId('compare-impact-bars')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download evidence JSON' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
     // 3. Grouped tab binds the same exact result across every selected process.
     await user.click(screen.getByRole('tab', { name: /Grouped results/i }));
     await user.click(screen.getByRole('combobox', { name: 'Group by' }));
     await user.click(await screen.findByRole('option', { name: /Team/i }));
     mockExactQueries('imp-no-unit');
+    mocks.queryLcaResults.mockImplementationOnce(async ({ process_id }) => ({
+      ...exactImpactResponse(process_id, 12, 'imp-no-unit'),
+      meta: { computed_at: '2026-12-12' },
+    }));
     await user.click(screen.getByRole('button', { name: /Run grouped analysis/i }));
     expect(await screen.findByTestId('grouped-impact-bars')).toHaveTextContent('Grid Team');
+    expect(screen.getByRole('alert')).toHaveTextContent(/method source could not be verified/i);
 
     // 4. Contribution path tab (cache_hit -> Recharts Sankey + BarChart + branches; also non-numeric fallback options)
     await user.click(screen.getByRole('tab', { name: /Contribution path/i }));
@@ -422,6 +437,10 @@ describe('ProcessAnalysisPage (pure React Recharts)', () => {
     expect(screen.queryByText(/No LCIA results available/)).not.toBeInTheDocument();
     expect(screen.queryByText('unknown')).not.toBeInTheDocument();
     expect(screen.getByTestId('analysis-query-evidence')).toHaveTextContent('snap');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Download evidence JSON' }),
+    ).not.toBeInTheDocument();
     expect(mocks.getLcaMethodMetaMap).not.toHaveBeenCalled();
 
     await user.click(loadProfile);

@@ -335,7 +335,6 @@ export default {
   'pages.lifecyclemodel.calculation.status.saveInFlight': '保存已提交，无法取消。请等待保存结果。',
   'pages.lifecyclemodel.calculation.status.saveSucceeded': '模型及计算结果已保存。',
   'pages.lifecyclemodel.calculation.status.previousResult': '以下为上次已保存的结果，不代表当前编辑中的模型。',
-  'pages.lifecyclemodel.calculation.status.lciaIncomplete': '清单计算已完成，但影响评价因子不完整。部分影响结果暂不可用。',
   'pages.lifecyclemodel.calculation.location.process': '过程：{processName}',
   'pages.lifecyclemodel.calculation.location.flow': '流：{flowName}',
   'pages.lifecyclemodel.calculation.location.nodeFallback': '节点 {index}',
