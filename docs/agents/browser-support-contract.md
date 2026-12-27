@@ -21,7 +21,7 @@ checkPaths:
   - pnpm-workspace.yaml
   - docs/agents/browser-support-contract.md
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 174342c4be1d4a77a9254a983993040b202d1010
+lastReviewedCommit: 75aede58a15d1ffd38ebb1125bf19700069e7d40
 lastReviewedNote: 'Replaced retired Umi/Babel/MFSU compilation notes with active Vite 8 + config/browserSupport.ts esbuild target contract.'
 related:
   - ../../AGENTS.md
