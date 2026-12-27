@@ -42,7 +42,7 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 174342c4be1d4a77a9254a983993040b202d1010
+lastReviewedCommit: 75aede58a15d1ffd38ebb1125bf19700069e7d40
 lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
 ---
 

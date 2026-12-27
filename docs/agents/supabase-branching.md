@@ -25,7 +25,7 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 0cad57f4f16aead3c852ffef4e61db922cae0a46
+lastReviewedCommit: ad9cf1f0b30a7f9dfdc948355b0acc6ef549eb73
 lastReviewedNote: 'Replaced retired Umi env reference with Vite supabaseEnv wording and condensed historical #1008/#1042 exception logs while keeping active backend pairing contracts.'
 ---
 

@@ -464,7 +464,8 @@ export async function fetchCalculationBundleRecords<T>(
     .map((line) => JSON.parse(line) as T);
 }
 
-export type CalculationExportFormat = 'parquet' | 'csv' | 'lcia_xlsx' | 'lcia_csv' | 'audit';
+export type CalculationExportFormat =
+  'parquet' | 'csv' | 'lcia_xlsx' | 'lcia_csv' | 'matrix_report_xlsx' | 'audit';
 export type CalculationExportFile = CalculationBundleSignedDownload & {
   fileName: string;
   recordCount: number;
@@ -542,6 +543,8 @@ export async function fetchFreshCalculationExportBlob(
     if (
       fresh.error ||
       !fresh.data ||
+      fresh.data.packageId !== projection.packageId ||
+      fresh.data.format !== projection.format ||
       fresh.data.workerJobId !== projection.workerJobId ||
       fresh.data.bundleContentHash !== projection.bundleContentHash ||
       fresh.data.sourceManifestSha256 !== projection.sourceManifestSha256 ||
