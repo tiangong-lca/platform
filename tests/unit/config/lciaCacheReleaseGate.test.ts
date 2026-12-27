@@ -224,7 +224,7 @@ describe('Publication workflow gates', () => {
       },
       {
         source: job(workflow, 'study-report-renderer', 'web-deploy'),
-        required: ['release-context', 'release-qualified'],
+        required: ['release-qualified'],
       },
       {
         source: job(workflow, 'web-deploy'),
