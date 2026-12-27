@@ -369,8 +369,8 @@ describe('Atlas release admission and publication boundaries', () => {
     expect(jobSource('atlas-web-deploy')).toContain(`      ATLAS_PROJECT_ID: ${PROJECT_ID}\n`);
   });
 
-  it('restricts TianGong and desktop publication to full scope while Atlas accepts backfill', () => {
-    for (const name of ['web-deploy', 'release-draft', 'release', 'verify-release'])
+  it('restricts TianGong and renderer publication to full scope while Atlas accepts backfill', () => {
+    for (const name of ['study-report-renderer', 'web-deploy'])
       expect(jobSource(name)).toContain(
         "needs.release-context.outputs.publication_scope == 'full'",
       );

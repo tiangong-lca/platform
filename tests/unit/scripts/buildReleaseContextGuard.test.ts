@@ -176,7 +176,7 @@ describe('build.yml release-context canonical admission (executed workflow guard
     expect(outputs.release_head).toBe(headSha);
     expect(outputs.release_base).toBe(baseSha);
     expect(outputs.publication_scope).toBe('full');
-    expect(outputs.publish_desktop).toBe('true');
+    expect(outputs.publish_desktop).toBeUndefined();
   });
 
   function dispatch(overrides: Record<string, string> = {}) {
@@ -190,7 +190,7 @@ describe('build.yml release-context canonical admission (executed workflow guard
     });
   }
 
-  it('keeps both sites and excludes Electron for the SPA release on push and recovery', () => {
+  it('admits the SPA release tag on push and recovery without desktop packaging output', () => {
     git('push', '-q', 'origin', `${spaSha}:refs/heads/main`);
     const push = runGuard({ GITHUB_SHA: spaSha, PUSH_BEFORE_SHA: headSha });
     git('tag', 'v0.0.183', spaSha);
@@ -207,8 +207,8 @@ describe('build.yml release-context canonical admission (executed workflow guard
         tag_name: 'v0.0.183',
         release_head: spaSha,
         publication_scope: 'full',
-        publish_desktop: 'false',
       });
+      expect(outputs.publish_desktop).toBeUndefined();
     }
   });
 
@@ -218,7 +218,7 @@ describe('build.yml release-context canonical admission (executed workflow guard
     expect(status).toBe(0);
     expect(outputs.should_release).toBe('true');
     expect(outputs.publication_scope).toBe('atlas-web');
-    expect(outputs.publish_desktop).toBe('false');
+    expect(outputs.publish_desktop).toBeUndefined();
     expect(outputs.tag_name).toBe('v0.0.103');
     expect(outputs.release_head).toBe(headSha);
     expect(outputs.release_head).not.toBe(workflowHotfixSha);
@@ -237,7 +237,7 @@ describe('build.yml release-context canonical admission (executed workflow guard
     expect(outputs.publication_scope).toBe('full');
     expect(outputs.release_head).toBe(baseSha);
     expect(outputs.tag_name).toBe('v0.0.102');
-    expect(outputs.publish_desktop).toBe('true');
+    expect(outputs.publish_desktop).toBeUndefined();
   });
 
   it('skips a main workflow hotfix whose unchanged version is already tagged at the older commit', () => {
