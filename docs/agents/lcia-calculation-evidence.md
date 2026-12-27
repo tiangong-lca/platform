@@ -23,13 +23,14 @@ checkPaths:
   - src/services/lca/**
   - src/services/lcaReleases/**
   - src/features/data-processing/CalculationBundlePanel.tsx
+  - src/features/data-processing/CalculationExportsPanel.tsx
   - src/features/display/PublishedResultsPage.tsx
   - src/services/processes/api.ts
   - .github/workflows/ci.yml
   - .github/workflows/build.yml
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 0cad57f4f16aead3c852ffef4e61db922cae0a46
-lastReviewedNote: 'Documented sparse characterization, report normalization and source verification for #1728.'
+lastReviewedCommit: ad9cf1f0b30a7f9dfdc948355b0acc6ef549eb73
+lastReviewedNote: 'Documented the on-demand matrix calculation report for #1733.'
 ---
 
 # LCIA Method Bundle and Calculation Evidence Contract
@@ -101,6 +102,8 @@ Next is never a publication authority. It cannot approve, publish, supersede, or
 Keeping BAFU flow properties and unit groups private is compatible with this contract. A later publication review must name exact FP/UG IDs and versions, the reviewed bundle manifest hash, method source evidence, conversion decisions, and affected method coverage. Factor presence alone is not evidence that an FP/UG is suitable for public release.
 
 New Calculation Bundles are ready independently of optional export jobs. The export panel defaults to Parquet and only an explicit Generate action enqueues. Status polling continues only for queued/running/waiting/stale work; terminal states and read failures stop polling. Refresh reads status without retrying. CSV is independently gzipped and bounded per file (250,000 rows, 64 MiB serialized CSV); audit files reuse canonical evidence. Pages contain at most 20 member links plus an export manifest. Each download refreshes authorization and rechecks the same Worker job, package, Bundle hash, source manifest hash and file hash/size/media type before saving verified bytes. Package/format changes discard stale in-flight responses.
+
+The on-demand `matrix_report_xlsx` export provides `matrix-report.xlsx` and a separate export manifest. The workbook documents the matrix calculation in eight sheets using only numeric values. For `N <= 10,000` processes, it displays `A` and `I-A` as sparse two-dimensional matrices.
 
 Data Processing opens process results from the result list using an exact process ID and version, with LCIA shown first. A requested version absent from the bundle never falls back to another process. Method labels and units come from the reviewed exact-version catalog and alias mapping. Process and flow names use the existing authenticated-readable dataset service with explicit versions, a panel-scoped bounded cache, and at most six concurrent reads per batch. The reference flow and inventory labels use localized base names. Each inventory row displays its full exact flow UUID independently of name resolution. Interactive LCI metadata reads cover the visible 25-row page plus the reference flow. Unresolved names show a loading placeholder until the exact-version read settles. Explicit CSV exports resolve names for the entire selected process with bounded concurrency. Both result tabs export CSV and raw JSON independently of inventory paging and filters. Missing names retain exact identifiers and allow retry without changing result values; the displayed dataset reference quantity is not a new normalization of those values. Exports reads the bundle-wide coverage evidence alongside bundle hashes and audit downloads. The single-process results view skips this evidence. The single-process drawer shows the reference flow, reference quantity and tab-specific read failures. Closure status translations and the new-calculation affordance preserve existing execution gating.
 

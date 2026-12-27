@@ -164,7 +164,7 @@ export function CalculationExportsPanel({
           }}
         >
           <SelectTrigger
-            className='w-44'
+            className='h-auto min-h-9 w-auto min-w-44 max-w-full text-left [&>span]:whitespace-normal [&>span]:wrap-anywhere'
             aria-label={intl.formatMessage({
               id: 'pages.dataProcessing.exports.format',
               defaultMessage: 'Export format',
@@ -182,6 +182,12 @@ export function CalculationExportsPanel({
             </SelectItem>
             <SelectItem value='lcia_xlsx'>LCIA XLSX</SelectItem>
             <SelectItem value='lcia_csv'>LCIA CSV</SelectItem>
+            <SelectItem value='matrix_report_xlsx'>
+              {intl.formatMessage({
+                id: 'pages.dataProcessing.exports.matrixReportXlsx',
+                defaultMessage: 'Matrix calculation report (XLSX)',
+              })}
+            </SelectItem>
             <SelectItem value='audit'>
               {intl.formatMessage({
                 id: 'pages.dataProcessing.exports.audit',
@@ -202,7 +208,12 @@ export function CalculationExportsPanel({
           })}
         </Button>
 
-        <Button size='sm' variant='outline' onClick={() => setReload((value) => value + 1)}>
+        <Button
+          size='sm'
+          variant='outline'
+          disabled={busy}
+          onClick={() => setReload((value) => value + 1)}
+        >
           <RefreshCw className='size-3.5' />
           {intl.formatMessage({
             id: 'pages.dataProcessing.exports.refresh',
@@ -297,7 +308,7 @@ export function CalculationExportsPanel({
                 {
                   id: 'pages.dataProcessing.workspace.fileCount',
                   defaultMessage:
-                    '{count} files. Download files individually; the manifest describes the complete export.',
+                    '{count, plural, one {# file.} other {# files. Download files individually.}} The manifest describes the complete export.',
                 },
                 { count: result.totalFiles },
               )}
