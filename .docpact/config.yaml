@@ -1,8 +1,8 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-27"
-lastReviewedCommit: "43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540"
-lastReviewedNote: 'Cleaned retired Umi/Jest/AntD/patches dead paths, fixed src/App.tsx case, deduplicated vite.config.mts, and added CONTEXT.md governance coverage.'
+lastReviewedCommit: "174342c4be1d4a77a9254a983993040b202d1010"
+lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.

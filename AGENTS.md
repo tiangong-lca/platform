@@ -54,8 +54,8 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540
-lastReviewedNote: 'Updated Vite pin to 8.3.7, indexed CONTEXT.md, removed stale v0.0.183 and retired patches/ references, and tightened contract wording.'
+lastReviewedCommit: 174342c4be1d4a77a9254a983993040b202d1010
+lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md

@@ -51,8 +51,8 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540
-lastReviewedNote: 'Updated Vite pin to 8.3.7, removed dead scripts (tsc:electron, i18n:de:*) and retired Umi/Jest/patches/v0.0.183 notes, and verified canonical commands against package.json.'
+lastReviewedCommit: 174342c4be1d4a77a9254a983993040b202d1010
+lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
 ---
 
 # Development Bootstrap

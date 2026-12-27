@@ -359,7 +359,6 @@ export type LifeCycleModelCalculationMetadata = {
     exchangeInternalId?: string;
     edgeId?: string;
   }>;
-  calculationNotice?: 'LCIA_INCOMPLETE';
 };
 
 export type ModelBundleOperation = {

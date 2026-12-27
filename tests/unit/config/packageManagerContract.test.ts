@@ -283,16 +283,14 @@ describe('pnpm package-manager contract', () => {
     ).toThrow('summary does not match its path vectors');
   });
 
-  it('keeps the Electron 44 publication matrix on supported 64-bit targets', () => {
+  it('keeps legacy Electron sources clean and excludes retired Electron jobs from Build/release', () => {
     const electronSources = ['electron/main.ts'].map(read).join('\n');
     const buildWorkflow = read('.github/workflows/build.yml');
 
     expect(electronSources).not.toMatch(
       /\b(?:clipboard|isUnityRunning|select-client-certificate|openAsHidden|wasOpenedAsHidden|restoreState)\b/u,
     );
-    expect(buildWorkflow).toContain('os: macos-latest');
-    expect(buildWorkflow).toContain('os: ubuntu-24.04-arm');
-    expect(buildWorkflow).not.toMatch(/\b(?:ia32|armv7l)\b/u);
+    expect(buildWorkflow).not.toMatch(/\b(?:ia32|armv7l|electron-builder|tsc:electron)\b/u);
   });
 
   it('contains no Ant Design 5 patch or split ProComponents import path', () => {

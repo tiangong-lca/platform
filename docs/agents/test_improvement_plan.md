@@ -45,8 +45,8 @@ checkPaths:
   - pnpm-workspace.yaml
   - Dockerfile.app
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540
-lastReviewedNote: 'Removed retired Umi/AntD/ProComponents/Jest/patches references and aligned testing strategy to Vite 8 + Vitest 4 + pnpm-workspace.yaml.'
+lastReviewedCommit: 174342c4be1d4a77a9254a983993040b202d1010
+lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
 ---
 
 # Testing Strategy

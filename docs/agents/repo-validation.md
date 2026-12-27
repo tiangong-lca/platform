@@ -51,8 +51,8 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540
-lastReviewedNote: 'Resolved Vite (8.3.7), TIDAS SDK (0.9.0), Vitest (4.1.12), jsdom (30.0.1), Supabase (^2.120.0), and pnpm/setup (v3.2.0) version contradictions; removed retired Jest/Umi/Mako/Webpack/Babel/patches/** sections, Sparkplug/512MB Jest benchmarks, historical #1008/#1035 prose, dead CLI scripts, and deleted test paths while preserving all active validation gates and E2E/release contracts.'
+lastReviewedCommit: 174342c4be1d4a77a9254a983993040b202d1010
+lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml

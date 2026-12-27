@@ -60,6 +60,96 @@
       "messageId": "pages.account.apiKey.currentPassword.tooltip",
       "issue": "https://github.com/linancn/tiangong-lca-next/issues/991",
       "reason": "The OAuth-only account surface removes the retired user API-key presentation."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.complete.title",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.complete.detail",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.incomplete.title",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.incomplete.detail",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.download.gaps",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.download.artifact",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.matrix.missing",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.status.complete",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.status.incomplete_coverage",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.gaps",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.review",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.method",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.matched",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.missing",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.invalid.short",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.reason.legacy_calculation_evidence_v1_is_not_method_complete",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.reason.conflicting_parallel_method_coverage_source",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
+    },
+    {
+      "messageId": "pages.process.lca.evidence.reason.method_level_coverage_missing_or_source_mismatch",
+      "issue": "https://github.com/tiangong-lca/platform/issues/1728",
+      "reason": "A flow contributes only to applicable impact categories. Pair counts cannot establish LCIA completeness."
     }
   ],
   "corrections": [
@@ -1912,5 +2002,5 @@
       "correctionDigest": "55e3ee87b055d6dfa1417df2dee95abd8ff41d01d85c506869b8851a03af31af"
     }
   ],
-  "correctionLedgerDigest": "0285cbf656afde9cfb0fc5b73b92f845a80a3cee78454fd3a69941750d2de08a"
+  "correctionLedgerDigest": "850c6cbb6077c6322e5e279b38e1aab2464ffbb10b3d5ce9d7eb66bfcb4620f9"
 }

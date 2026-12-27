@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { Copy, Calculator, ChevronDown, ChevronRight, Download, RefreshCw } from 'lucide-react';
+import { Copy, Calculator, Download, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 
@@ -49,15 +49,12 @@ function downloadTextFile(filename: string, text: string, mimeType: string) {
   URL.revokeObjectURL(url);
 }
 
-const EVIDENCE_TITLE_KEYS: Record<LciaCalculationStatus, { id: string; defaultMessage: string }> = {
-  complete: {
-    id: 'pages.process.lca.evidence.complete.title',
-    defaultMessage: 'LCIA factor coverage is complete',
-  },
-  incomplete_coverage: {
-    id: 'pages.process.lca.evidence.incomplete.title',
-    defaultMessage: 'LCIA result has missing characterization factors',
-  },
+type EvidenceAlertMessages = Record<
+  Exclude<LciaCalculationStatus, 'complete'>,
+  { id: string; defaultMessage: string }
+>;
+
+const EVIDENCE_TITLE_KEYS: EvidenceAlertMessages = {
   calculation_failure: {
     id: 'pages.process.lca.evidence.failure.title',
     defaultMessage: 'LCIA calculation evidence is unavailable',
@@ -68,28 +65,17 @@ const EVIDENCE_TITLE_KEYS: Record<LciaCalculationStatus, { id: string; defaultMe
   },
 };
 
-const EVIDENCE_DETAIL_KEYS: Record<LciaCalculationStatus, { id: string; defaultMessage: string }> =
-  {
-    complete: {
-      id: 'pages.process.lca.evidence.complete.detail',
-      defaultMessage:
-        'Every requested exchange-method pair has a reviewed characterization factor.',
-    },
-    incomplete_coverage: {
-      id: 'pages.process.lca.evidence.incomplete.detail',
-      defaultMessage:
-        'Missing or invalid factors are reported as gaps and are never treated as zero.',
-    },
-    calculation_failure: {
-      id: 'pages.process.lca.evidence.failure.detail',
-      defaultMessage: 'No calculated values from this failed attempt should be treated as trusted.',
-    },
-    method_source_drift: {
-      id: 'pages.process.lca.evidence.drift.detail',
-      defaultMessage:
-        'The result is fail-closed because its method bundle or evidence does not match.',
-    },
-  };
+const EVIDENCE_DETAIL_KEYS: EvidenceAlertMessages = {
+  calculation_failure: {
+    id: 'pages.process.lca.evidence.failure.detail',
+    defaultMessage: 'No calculated values from this failed attempt should be treated as trusted.',
+  },
+  method_source_drift: {
+    id: 'pages.process.lca.evidence.drift.detail',
+    defaultMessage:
+      'The result is fail-closed because its method bundle or evidence does not match.',
+  },
+};
 
 export function LcaCalculationEvidenceBanner({
   calculationEvidence,
@@ -99,22 +85,19 @@ export function LcaCalculationEvidenceBanner({
   staticEvidence?: LciaStaticCalculationReport | null;
 }) {
   const intl = useIntl();
-  const [expanded, setExpanded] = useState(false);
 
   const resolved = useMemo(() => {
     if (staticEvidence) {
       return {
         status: staticEvidence.calculation_status,
-        matrix: staticEvidence.method_factor_coverage,
         payload: staticEvidence,
       };
     }
     if (calculationEvidence !== undefined) {
-      const serviceStatus = resolveServiceLciaStatus(calculationEvidence, undefined);
+      const serviceStatus = resolveServiceLciaStatus(calculationEvidence);
       return {
         status: serviceStatus.status,
-        matrix: serviceStatus.matrix,
-        payload: calculationEvidence,
+        payload: serviceStatus.evidence ?? calculationEvidence,
       };
     }
     return null;
@@ -122,127 +105,33 @@ export function LcaCalculationEvidenceBanner({
 
   if (!resolved) return null;
 
-  const controls = (
-    <div className='space-y-2 text-xs'>
-      <div className='flex flex-wrap items-center gap-2'>
-        <Button
-          type='button'
-          variant='outline'
-          size='xs'
-          aria-expanded={expanded}
-          onClick={() => setExpanded((prev) => !prev)}
-        >
-          {expanded ? (
-            <ChevronDown className='mr-1 h-3 w-3' />
-          ) : (
-            <ChevronRight className='mr-1 h-3 w-3' />
-          )}
-          {intl.formatMessage({
-            id: 'pages.process.lca.evidence.review',
-            defaultMessage: 'Review evidence',
-          })}
-        </Button>
-        <Button
-          type='button'
-          variant='outline'
-          size='xs'
-          onClick={() =>
-            downloadTextFile(
-              'lcia-calculation-evidence.json',
-              `${JSON.stringify(resolved.payload, null, 2)}\n`,
-              'application/json',
-            )
-          }
-        >
-          <Download className='mr-1 h-3 w-3' />
-          {intl.formatMessage({
-            id: 'pages.process.lca.evidence.download.json',
-            defaultMessage: 'Download evidence JSON',
-          })}
-        </Button>
-        {resolved.matrix?.uncharacterized_exchanges &&
-          resolved.matrix.uncharacterized_exchanges.length > 0 && (
-            <Button
-              type='button'
-              variant='outline'
-              size='xs'
-              onClick={() =>
-                downloadTextFile(
-                  'lcia-uncharacterized.jsonl',
-                  `${resolved.matrix!.uncharacterized_exchanges!.map((g) => JSON.stringify(g)).join('\n')}\n`,
-                  'application/x-ndjson',
-                )
-              }
-            >
-              {intl.formatMessage(
-                {
-                  id: 'pages.process.lca.evidence.download.gaps',
-                  defaultMessage:
-                    'Download {count, plural, one {# gap record} other {# gap records}}',
-                },
-                { count: resolved.matrix.uncharacterized_exchanges.length },
-              )}
-            </Button>
-          )}
-      </div>
-
-      {expanded && resolved.matrix && (
-        <div className='mt-2 max-h-56 overflow-auto rounded border bg-background'>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.process.lca.evidence.method',
-                    defaultMessage: 'Method',
-                  })}
-                </TableHead>
-                <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.process.lca.evidence.matched',
-                    defaultMessage: 'Matched pairs',
-                  })}
-                </TableHead>
-                <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.process.lca.evidence.missing',
-                    defaultMessage: 'Missing pairs',
-                  })}
-                </TableHead>
-                <TableHead>
-                  {intl.formatMessage({
-                    id: 'pages.process.lca.evidence.invalid.short',
-                    defaultMessage: 'Invalid',
-                  })}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {resolved.matrix.by_method.map((row) => (
-                <TableRow key={`${row.method_id}:${row.method_version}`}>
-                  <TableCell className='text-sm tabular-nums'>
-                    {row.method_id} ({row.method_version})
-                  </TableCell>
-                  <TableCell className='text-sm tabular-nums'>{row.counts.matched}</TableCell>
-                  <TableCell className='text-sm tabular-nums'>{row.counts.unmatched}</TableCell>
-                  <TableCell className='text-sm tabular-nums'>
-                    {row.counts.invalid + row.counts.unsupported_direction}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </div>
+  const download = (
+    <Button
+      type='button'
+      variant='outline'
+      size='xs'
+      onClick={() =>
+        downloadTextFile(
+          'lcia-calculation-evidence.json',
+          `${JSON.stringify(resolved.payload, null, 2)}\n`,
+          'application/json',
+        )
+      }
+    >
+      <Download className='mr-1 h-3 w-3' />
+      {intl.formatMessage({
+        id: 'pages.process.lca.evidence.download.json',
+        defaultMessage: 'Download evidence JSON',
+      })}
+    </Button>
   );
-  if (resolved.status === 'incomplete_coverage') return controls;
+  if (resolved.status === 'complete') return download;
   return (
-    <Alert variant={resolved.status === 'complete' ? 'default' : 'destructive'}>
+    <Alert variant='destructive'>
       <AlertTitle>{intl.formatMessage(EVIDENCE_TITLE_KEYS[resolved.status])}</AlertTitle>
       <AlertDescription className='mt-1 space-y-2 text-xs'>
         <p>{intl.formatMessage(EVIDENCE_DETAIL_KEYS[resolved.status])}</p>
-        {controls}
+        {download}
       </AlertDescription>
     </Alert>
   );

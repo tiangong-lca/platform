@@ -338,7 +338,6 @@ export default {
   'pages.lifecyclemodel.calculation.status.saveInFlight': 'The save has already been submitted and cannot be cancelled. Wait for the save result.',
   'pages.lifecyclemodel.calculation.status.saveSucceeded': 'The model and calculation results have been saved.',
   'pages.lifecyclemodel.calculation.status.previousResult': 'The results below were saved previously and do not represent the model currently being edited.',
-  'pages.lifecyclemodel.calculation.status.lciaIncomplete': 'The inventory calculation completed, but impact assessment factors are incomplete. Some impact results are unavailable.',
   'pages.lifecyclemodel.calculation.location.process': 'Process: {processName}',
   'pages.lifecyclemodel.calculation.location.flow': 'Flow: {flowName}',
   'pages.lifecyclemodel.calculation.location.nodeFallback': 'Node {index}',

@@ -296,18 +296,23 @@ async function expectCatalogToolbar(
   tableRoot: Locator,
   exerciseInteraction: boolean,
 ): Promise<void> {
+  const fullscreenEnabled = await page.evaluate(() => document.fullscreenEnabled === true);
+  const expectedOptionCount = fullscreenEnabled ? 3 : 2;
   const settingStrip = tableRoot.locator('[data-slot="data-table-toolbar"]');
   const customOptions = settingStrip.locator('button[data-size="icon"][aria-label]');
-  await expect(customOptions).toHaveCount(2);
+  await expect(customOptions).toHaveCount(expectedOptionCount);
   await expect(settingStrip).toBeVisible();
   const layout = await settingStrip.evaluate((element) => {
+    const stripRect = element.getBoundingClientRect();
     const children = Array.from(element.querySelectorAll('button, input'))
       .map((child) => child.getBoundingClientRect())
       .filter((rect) => rect.width > 0 && rect.height > 0)
       .map((rect) => ({
+        bottom: rect.bottom,
         centerY: rect.top + rect.height / 2,
         left: rect.left,
         right: rect.right,
+        top: rect.top,
       }));
     const style = getComputedStyle(element);
     return {
@@ -315,30 +320,54 @@ async function expectCatalogToolbar(
       clientWidth: element.clientWidth,
       flexDirection: style.flexDirection,
       scrollWidth: element.scrollWidth,
+      stripLeft: stripRect.left,
+      stripRight: stripRect.right,
     };
   });
 
   expect(layout.children.length).toBeGreaterThanOrEqual(6);
   expect(layout.flexDirection).toBe('row');
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth + 1);
-  const centerYs = layout.children.map(({ centerY }) => centerY);
-  expect(Math.max(...centerYs) - Math.min(...centerYs)).toBeLessThanOrEqual(1);
-  for (let index = 1; index < layout.children.length; index += 1) {
-    expect(layout.children[index].left).toBeGreaterThanOrEqual(
-      layout.children[index - 1].right - 1,
-    );
+  // Desktop catalog toolbars include merged actions (#1694) and flex-wrap cleanly into at most
+  // two non-overlapping rows at 1440px across long locales.
+  const rows: Array<typeof layout.children> = [];
+  for (const child of layout.children) {
+    expect(child.left).toBeGreaterThanOrEqual(layout.stripLeft - 1);
+    expect(child.right).toBeLessThanOrEqual(layout.stripRight + 1);
+    const existingRow = rows.find((row) => Math.abs(row[0].centerY - child.centerY) <= 4);
+    if (existingRow) {
+      existingRow.push(child);
+    } else {
+      rows.push([child]);
+    }
+  }
+  rows.sort((a, b) => a[0].centerY - b[0].centerY);
+  expect(rows.length).toBeLessThanOrEqual(2);
+  for (let rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+    const row = rows[rowIndex].sort((a, b) => a.left - b.left);
+    const centerYs = row.map(({ centerY }) => centerY);
+    expect(Math.max(...centerYs) - Math.min(...centerYs)).toBeLessThanOrEqual(1);
+    for (let index = 1; index < row.length; index += 1) {
+      expect(row[index].left).toBeGreaterThanOrEqual(row[index - 1].right - 1);
+    }
+    if (rowIndex > 0) {
+      const prevMaxBottom = Math.max(...rows[rowIndex - 1].map(({ bottom }) => bottom));
+      const nextMinTop = Math.min(...row.map(({ top }) => top));
+      expect(nextMinTop).toBeGreaterThanOrEqual(prevMaxBottom - 1);
+    }
   }
 
   if (exerciseInteraction) {
-    const option = customOptions.last();
-    await option.hover();
+    const nextOption = customOptions.nth(1);
+    const refreshOption = customOptions.last();
+    await refreshOption.hover();
     await expect(page.getByRole('tooltip').filter({ visible: true })).toContainText(/\S/u);
     await page.mouse.move(0, 0);
 
     await customOptions.first().focus();
     await page.keyboard.press('Tab');
-    await expect(option).toBeFocused();
-    const focusState = await option.evaluate((element) => {
+    await expect(nextOption).toBeFocused();
+    const focusState = await nextOption.evaluate((element) => {
       const style = getComputedStyle(element);
       return {
         focusVisible: element.matches(':focus-visible'),
@@ -353,7 +382,7 @@ async function expectCatalogToolbar(
     await expect(settings.getByRole('slider')).toHaveCount(5);
     await page.keyboard.press('Escape');
     await expect(settings).toBeHidden();
-    await option.evaluate((element) => (element as HTMLElement).blur());
+    await nextOption.evaluate((element) => (element as HTMLElement).blur());
   }
 }
 

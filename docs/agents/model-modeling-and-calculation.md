@@ -18,9 +18,9 @@ checkPaths:
   - src/services/processes/allocation.ts
   - src/pages/LifeCycleModels/**
   - src/features/datasets/lifecyclemodels/**
-lastReviewedAt: 2026-12-26
-lastReviewedCommit: 74d8bede546792e0472856dfc3497efd82fbea3f
-lastReviewedNote: 'Added current SPA src/features/datasets/lifecyclemodels/** to frontmatter checkPaths; Lifecycle Model modeling, allocation, and product-demand semantics remain unchanged.'
+lastReviewedAt: 2026-12-27
+lastReviewedCommit: 0cad57f4f16aead3c852ffef4e61db922cae0a46
+lastReviewedNote: '说明基本流按适用的影响类别参与表征，更新 #1728 对应的结果解释。'
 related:
   - ./util_calculate.md
   - ../plans/model-product-demand.md
@@ -192,7 +192,7 @@ LCIA 将基本流清单与选定影响评价方法的表征因子相乘。设 `C
 h = C g
 ```
 
-例如，某基本流排放为 20 kg，某影响类别的表征因子为每 kg 排放 3 单位影响，则该交换贡献 60 单位影响。评价结果同时记录方法版本、单位和因子覆盖情况，供结果解释使用。
+例如，某基本流排放为 20 kg，某影响类别的表征因子为每 kg 排放 3 单位影响，则该交换贡献 60 单位影响。同一基本流只参与有适用表征因子的影响类别。例如，二氧化碳排放可以计入气候变化而不计入酸化。评价结果保留方法版本和单位，供结果解释使用。
 
 ## 8. 主产品结果与其他产品结果
 

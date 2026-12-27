@@ -28,8 +28,8 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: 43eeb6232e5fcbb54c6b4c5d85bc2e904d0ec540
-lastReviewedNote: 'Fixed Vite version pin (8.3.7), aligned feature/component paths with src/features/** and src/components/shared/**, replaced retired ProForm/Form.List/ProTable/AntD/Jest references with React Hook Form/DataTable/Vitest, and aligned unavailable empty-state wording with EmptyState.'
+lastReviewedCommit: 174342c4be1d4a77a9254a983993040b202d1010
+lastReviewedNote: 'Updated the shared Process evidence boundary and retired the replay matrix description for #1728.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -196,7 +196,7 @@ Classification options and search results reveal the full localized hierarchy on
 
 Model Results is an exact referenced Process set, not an open catalog query. `getProcessesByIdAndVersion` deduplicates exact ID/version references, reads every readable batch and backend page, rejects unexpected identities or incomplete responses, then applies keyword/classification matching to that complete set before native UI paging. Main and subproduct tables use the base columns and independent toolbar filters; the one-row main result hides redundant pagination, while only the subproduct table fills the remaining Drawer height. These presentation queries do not recalculate or mutate the stored Model/Process results.
 
-Process Analysis keeps exact process/version selections across pages. Changing inputs invalidates displayed results and outstanding responses. The solver's ID-only multi-process endpoint cannot prove a selected revision. Comparison and grouping use exact per-process queries with at most four concurrent reads after the first response binds the snapshot. Mixed result identities, scaled single solves, inconsistent units, absent factors and non-finite values fail the comparison. Open-data comparisons use version-qualified published results. The saved result carries its unit and evidence.
+Process Analysis keeps exact process/version selections across pages. Changing inputs invalidates displayed results and outstanding responses. The solver's ID-only multi-process endpoint cannot prove a selected revision. Comparison and grouping use exact per-process queries with at most four concurrent reads after the first response binds the snapshot. Mixed result identities, scaled single solves, inconsistent units, missing requested impact results and non-finite values fail the comparison. Open-data comparisons use version-qualified published results. The saved result carries its unit and evidence.
 
 ### Editor safety and recovery
 
@@ -310,7 +310,7 @@ The public release read path is:
 
 `src/features/data-processing/DataProcessingPage.tsx -> src/features/display/PublishedResultsPage.tsx (LcaReleaseReadPanel) -> src/services/lcaReleases/api.ts -> public current-release projection`
 
-Data Processing uses the paginated result list as the entry to an exact process/version result drawer. `src/services/lcaReleases/presentation.ts` enriches names through existing exact-version reads and resolves method names/units from the reviewed catalog; missing metadata leaves identifiers and values intact. The drawer defaults to LCIA and shows the dataset reference quantity, with LCI and collapsed technical evidence alongside it. Incomplete characterization coverage alone has no warning banner; genuine query, calculation and provenance failures retain their existing states.
+Data Processing uses the paginated result list as the entry to an exact process/version result drawer. `src/services/lcaReleases/presentation.ts` enriches names through existing exact-version reads and resolves method names/units from the reviewed catalog; missing metadata leaves identifiers and values intact. The drawer defaults to LCIA and shows the dataset reference quantity, with LCI and collapsed technical evidence alongside it. Query, calculation and provenance failures retain their separate states.
 
 Next owns read orchestration, release dataset identity display, directional LCI/LCIA rendering, integrity checks before parsing preview shards or saving downloads, and fresh signed-download requests. The product download surface groups LCIA XLSX/CSV as result files, LCI Parquet/CSV as advanced data, and the manifest plus whole-bundle ZIP as audit evidence. Canonical `.ndjson.gz` shards remain available to the preview reader but are not enumerated as ordinary downloads. Verified downloads are saved through a local Blob instead of a cross-origin download anchor. The Calculation Bundle read requires the current user session. A public release projection may be anonymous only after Database and Edge expose it as the current published release. Next never approves or publishes a release, receives a service-role credential, or treats a private storage locator as public data.
 
@@ -360,11 +360,11 @@ LifecycleModel graph saves merge stored instance metadata by internal ID before 
 
 The committed SDK version is pinned by `package.json` and `pnpm-lock.yaml`; `tests/package-contracts/installedTidasSdk.contract.test.mjs` and `tests/unit/config/installedTidasSdkContract.test.ts` verify the installed package independently of Vitest aliases/mocks. Candidate package qualification does not constitute registry publication or final dependency adoption.
 
-Worker #320 replay coverage: service calculation evidence may carry matrix v2 with a `lcia-coverage-replay-snapshot:v1` descriptor. Its count is the exact logical gap count, while the locator/hash bind compressed snapshot replay inputs. Legacy matrix v1 and browser static calculation retain their original JSONL contracts. The UI never labels or links a replay snapshot as a downloadable gap JSONL. Terminal snapshot-build errors follow the existing error state and clear pending polling; production raw artifact URLs remain unavailable as browser downloads.
-
 Result preview (`DataProcessingPage.tsx`) uses the shared data-list pagination defaults through the native Table pagination API. Server offsets and limits remain authoritative; changing page size resets the offset. A preview read does not announce command success. Unavailable result previews retain a localized retryable alert (`result-preview.spec.ts`), with raw reasons and warnings in collapsed technical evidence and numeric zero preserved as a result; separately, empty/unavailable published-result and calculation-bundle states (`PublishedResultsPage.tsx`, `CalculationBundlePanel.tsx`) render the shared `EmptyState` without a misleading retry button while genuine request errors retain Retry. Snapshot evidence prefers the current summary or snapshotSource identity, retaining the earlier snapshotBuilder field as a fallback.
 
 ## Frozen LCIA display metadata
+
+`src/services/lciaMethods/evidence.ts` validates static reports and Worker method sources for the shared Process evidence banner. The [LCIA evidence contract](./lcia-calculation-evidence.md) defines accepted inputs, historical normalization and display states.
 
 Private solver and published `process_all_impacts` rows retain optional `impact_version` through normalization. A result keeps its frozen numeric value, revision and unit; labels may be localized only from matching method ID/revision metadata. Saved rows for the same method are replaced by the returned solver rows without collapsing distinct revisions. Missing revisions remain unknown and do not block display. Historical saved results with no unit may use the exact static revision to fill that unit; explicit frozen units, including an empty unit, are never overwritten by this enrichment. These are result-display rules and do not change calculation eligibility or data-quality policy.
 

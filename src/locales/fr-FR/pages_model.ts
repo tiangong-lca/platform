@@ -338,7 +338,6 @@ export default {
   'pages.lifecyclemodel.calculation.status.saveInFlight': "L'enregistrement a déjà été soumis et ne peut pas être annulé. Attendez le résultat de l'enregistrement.",
   'pages.lifecyclemodel.calculation.status.saveSucceeded': 'Le modèle et les résultats du calcul ont été enregistrés.',
   'pages.lifecyclemodel.calculation.status.previousResult': "Les résultats ci-dessous ont été enregistrés précédemment et ne représentent pas le modèle en cours d'édition.",
-  'pages.lifecyclemodel.calculation.status.lciaIncomplete': "Le calcul de l'inventaire est terminé, mais les facteurs d'évaluation des impacts sont incomplets. Certains résultats d'impact ne sont pas disponibles.",
   'pages.lifecyclemodel.calculation.location.process': 'Procédé : {processName}',
   'pages.lifecyclemodel.calculation.location.flow': 'Flux : {flowName}',
   'pages.lifecyclemodel.calculation.location.nodeFallback': 'Nœud {index}',
