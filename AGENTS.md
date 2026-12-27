@@ -54,7 +54,7 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-27
-lastReviewedCommit: ad9cf1f0b30a7f9dfdc948355b0acc6ef549eb73
+lastReviewedCommit: 75aede58a15d1ffd38ebb1125bf19700069e7d40
 lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
 related:
   - .docpact/config.yaml
