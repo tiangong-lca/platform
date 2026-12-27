@@ -17,6 +17,7 @@ vi.mock('@/services/supabase', () => ({
 }));
 
 import {
+  type CalculationExportProjection,
   getCalculationExport,
   requestCalculationExport,
   fetchFreshCalculationExportBlob,
@@ -117,6 +118,103 @@ describe('lcaReleases api', () => {
       { action: 'request_calculation_export', packageId: 'package-1', format: 'parquet' },
     ]);
   });
+
+  function matrixExportFixture() {
+    const format = 'matrix_report_xlsx';
+    const packageId = 'package-1';
+    const workbook = {
+      fileName: 'matrix-report.xlsx',
+      mediaType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      signedDownloadUrl: 'https://download.example/matrix-report.xlsx',
+      signedDownloadExpiresInSeconds: 900,
+      sha256: '01'.repeat(32),
+      byteSize: 1,
+      recordCount: 2,
+    };
+    const manifest = {
+      ...workbook,
+      fileName: 'export-manifest.json',
+      mediaType: 'application/json',
+      signedDownloadUrl: 'https://download.example/export-manifest.json',
+      recordCount: 1,
+    };
+    const completed: CalculationExportProjection = {
+      packageId,
+      format,
+      workerJobId: 'matrix-job',
+      bundleContentHash: 'bundle-1',
+      sourceManifestSha256: 'manifest-1',
+      status: 'completed',
+      progress: 1,
+      errorCode: null,
+      errorMessage: null,
+      nextAction: null,
+      result: { files: [workbook], manifest, totalFiles: 1, offset: 0, nextOffset: null },
+    };
+    return { completed, workbook, manifest };
+  }
+
+  it('requests the matrix export and refreshes its workbook and manifest links by format', async () => {
+    const { completed, workbook, manifest } = matrixExportFixture();
+    const { packageId, format } = completed;
+    mockFunctionsInvoke
+      .mockResolvedValueOnce({ data: { ok: true, data: { status: 'queued' } }, error: null })
+      .mockResolvedValue({ data: { ok: true, data: completed }, error: null });
+    setCryptoDigest(1);
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      arrayBuffer: async () => new Uint8Array([1]).buffer,
+    });
+
+    await requestCalculationExport(packageId, format);
+    const { data } = await getCalculationExport(packageId, format);
+    if (!data?.result) throw new Error('Expected a completed matrix export');
+    for (const file of [workbook, manifest]) {
+      const stale = { ...file, signedDownloadUrl: 'https://download.example/expired' };
+      await expect(fetchFreshCalculationExportBlob(data, stale)).resolves.toMatchObject({
+        type: file.mediaType,
+        size: file.byteSize,
+      });
+      expect(global.fetch).toHaveBeenLastCalledWith(file.signedDownloadUrl, {
+        credentials: 'omit',
+      });
+    }
+    const read = { action: 'get_calculation_export', packageId, format, offset: 0 };
+    expect(mockFunctionsInvoke.mock.calls.map((call) => call[1].body)).toEqual([
+      { action: 'request_calculation_export', packageId, format },
+      read,
+      read,
+      read,
+    ]);
+  });
+
+  it.each([{ packageId: 'package-2' }, { format: 'lcia_xlsx' }])(
+    'rejects a changed binding %j for workbook and manifest on first read and after a 403',
+    async (change) => {
+      const { completed, workbook, manifest } = matrixExportFixture();
+      mockFunctionsInvoke.mockResolvedValue({
+        data: { ok: true, data: { ...completed, ...change } },
+        error: null,
+      });
+      for (const file of [workbook, manifest]) {
+        global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 403 });
+        await expect(fetchFreshCalculationExportBlob(completed, file)).rejects.toThrow(
+          'binding changed',
+        );
+        expect(global.fetch).not.toHaveBeenCalled();
+
+        mockFunctionsInvoke.mockResolvedValueOnce({
+          data: { ok: true, data: completed },
+          error: null,
+        });
+        await expect(fetchFreshCalculationExportBlob(completed, file)).rejects.toThrow(
+          'binding changed',
+        );
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        expect(global.fetch).toHaveBeenCalledWith(file.signedDownloadUrl, { credentials: 'omit' });
+      }
+    },
+  );
 
   it('refreshes only the same export binding and verifies downloaded bytes', async () => {
     setCryptoDigest(1);

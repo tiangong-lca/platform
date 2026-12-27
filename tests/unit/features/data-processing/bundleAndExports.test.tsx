@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { deferred } from '../../components/shared/deferred';
 
 const mocks = vi.hoisted(() => ({
   getCalculationExport: vi.fn(),
@@ -171,6 +172,148 @@ describe('Phase 6C CalculationExportsPanel & CalculationBundlePanel', () => {
     );
   });
 
+  it('generates the matrix report only on request and saves the workbook and manifest separately', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppIntlProvider>
+        <CalculationExportsPanel packageId='pkg-1' />
+      </AppIntlProvider>,
+    );
+
+    const format = screen.getByLabelText('Export format');
+    expect(format).toHaveTextContent('Parquet');
+    expect(format).toHaveClass(
+      'h-auto min-h-9 w-auto min-w-44 max-w-full text-left',
+      '[&>span]:whitespace-normal [&>span]:wrap-anywhere',
+    );
+    expect(mocks.getCalculationExport).toHaveBeenCalledWith('pkg-1', 'parquet', 0);
+    await user.click(format);
+    const label = 'Matrix calculation report (XLSX)';
+    await user.click(await screen.findByRole('option', { name: label }));
+    expect(format).toHaveTextContent(label);
+    expect(mocks.getCalculationExport).toHaveBeenLastCalledWith('pkg-1', 'matrix_report_xlsx', 0);
+    expect(mocks.requestCalculationExport).not.toHaveBeenCalled();
+
+    const workbook = { fileName: 'matrix-report.xlsx', recordCount: 2, byteSize: 1024 };
+    const manifest = { fileName: 'export-manifest.json', recordCount: 1, byteSize: 256 };
+    const completed = {
+      packageId: 'pkg-1',
+      format: 'matrix_report_xlsx',
+      status: 'completed',
+      result: { files: [workbook], manifest, totalFiles: 1, offset: 0, nextOffset: null },
+    };
+    mocks.getCalculationExport.mockResolvedValueOnce({ data: completed, error: null });
+    await user.click(screen.getByRole('button', { name: 'Generate export' }));
+    expect(mocks.requestCalculationExport).toHaveBeenCalledWith('pkg-1', 'matrix_report_xlsx');
+
+    expect(await screen.findByText(/^1 file\./)).toBeInTheDocument();
+    await user.click(await screen.findByLabelText('Download matrix-report.xlsx'));
+    await user.click(screen.getByRole('button', { name: 'Download export manifest' }));
+    expect(mocks.fetchFreshCalculationExportBlob.mock.calls).toEqual([
+      [completed, workbook],
+      [completed, manifest],
+    ]);
+    expect(clickSpy.mock.contexts).toMatchObject([
+      { download: 'matrix-report.xlsx' },
+      { download: 'export-manifest.json' },
+    ]);
+  });
+
+  it.each([
+    ['de-DE', 1, /^1 Datei\./],
+    ['de-DE', 2, /^2 Dateien\./],
+    ['fr-FR', 1, /^1 fichier\./],
+    ['fr-FR', 2, /^2 fichiers\./],
+    ['zh-CN', 1, /^共 1 个文件。/],
+    ['zh-CN', 2, /^共 2 个文件，可逐个下载。/],
+  ] as const)('renders the %s export file count for %i', async (locale, totalFiles, expected) => {
+    mocks.getCalculationExport.mockResolvedValueOnce({
+      data: { status: 'completed', result: { totalFiles, files: [], manifest: {} } },
+      error: null,
+    });
+    render(
+      <AppIntlProvider initialLocale={locale}>
+        <CalculationExportsPanel packageId='pkg-1' />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText(expected)).toBeInTheDocument();
+  });
+
+  it('blocks refresh until the pending export request is acknowledged', async () => {
+    const user = userEvent.setup();
+    const queued = { data: { status: 'queued', progress: null }, error: null };
+    const request = deferred<typeof queued>();
+    mocks.requestCalculationExport.mockReturnValueOnce(request.promise);
+    render(
+      <AppIntlProvider>
+        <CalculationExportsPanel packageId='pkg-1' />
+      </AppIntlProvider>,
+    );
+
+    const generate = screen.getByRole('button', { name: 'Generate export' });
+    const refresh = screen.getByRole('button', { name: 'Refresh export status' });
+    await waitFor(() => expect(generate).toBeEnabled());
+    expect(refresh).toBeEnabled();
+    await user.click(generate);
+    expect(refresh).toBeDisabled();
+    await user.click(refresh);
+    expect(mocks.getCalculationExport).toHaveBeenCalledTimes(1);
+
+    mocks.getCalculationExport.mockResolvedValueOnce(queued);
+    await act(async () => request.resolve(queued));
+    expect(screen.getByText('Export in progress')).toBeInTheDocument();
+    expect(mocks.getCalculationExport).toHaveBeenCalledTimes(2);
+    expect(refresh).toBeEnabled();
+    expect(generate).toBeDisabled();
+  });
+
+  it.each(['success', 'failure'])(
+    'ignores late status, generation and download %s after switching packages',
+    async (outcome) => {
+      const user = userEvent.setup();
+      const queued = { data: { status: 'queued', progress: null }, error: null };
+      const read = deferred<typeof queued>();
+      const request = deferred<typeof queued>();
+      const download = deferred<Blob>();
+      const result = { totalFiles: 1, files: [], manifest: { fileName: 'manifest.json' } };
+      mocks.getCalculationExport
+        .mockReturnValueOnce(read.promise)
+        .mockResolvedValueOnce({ data: { status: 'not_requested' }, error: null })
+        .mockResolvedValueOnce({ data: { status: 'completed', result }, error: null });
+      mocks.requestCalculationExport.mockReturnValueOnce(request.promise);
+      mocks.fetchFreshCalculationExportBlob.mockReturnValueOnce(download.promise);
+      const panel = (packageId: string) => (
+        <AppIntlProvider>
+          <CalculationExportsPanel packageId={packageId} />
+        </AppIntlProvider>
+      );
+
+      const { rerender } = render(panel('loading'));
+      rerender(panel('generating'));
+      const generate = screen.getByRole('button', { name: 'Generate export' });
+      await waitFor(() => expect(generate).toBeEnabled());
+      await user.click(generate);
+      rerender(panel('downloading'));
+      await user.click(await screen.findByRole('button', { name: 'Download export manifest' }));
+      rerender(panel('current'));
+      await waitFor(() => expect(generate).toBeEnabled());
+
+      await act(async () => {
+        if (outcome === 'success') {
+          read.resolve(queued);
+          request.resolve(queued);
+          download.resolve(new Blob());
+        } else {
+          for (const pending of [read, request, download]) pending.reject(new Error('stale error'));
+        }
+      });
+      expect(generate).toBeEnabled();
+      expect(screen.queryByText('stale error')).not.toBeInTheDocument();
+      expect(mocks.getCalculationExport).toHaveBeenCalledTimes(4);
+      expect(clickSpy).not.toHaveBeenCalled();
+    },
+  );
+
   it('covers CalculationExportsPanel across not_requested, generate, polling, ready downloads, pagination, terminal, and errors', async () => {
     const user = userEvent.setup();
     const realSetTimeout = globalThis.setTimeout;
@@ -248,6 +391,7 @@ describe('Phase 6C CalculationExportsPanel & CalculationBundlePanel', () => {
     });
     pollFn?.();
     expect(await screen.findByText('part-0.parquet')).toBeInTheDocument();
+    expect(screen.getByText(/^25 files\./)).toBeInTheDocument();
 
     // Download manifest & file (success + error)
     await user.click(screen.getByRole('button', { name: /Download export manifest/i }));
