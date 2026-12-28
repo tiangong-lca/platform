@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   CheckCircle2,
   Clock,
   Download,
@@ -28,6 +29,12 @@ import {
 } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ActionTooltip } from '@/components/ui/tooltip';
+import { effectiveClosureTaskStatus } from '@/features/data-processing/dataProcessingHelpers';
+import {
+  closureDisplayStatus,
+  closureCertificateStatus,
+  formatDataProductPhaseLabel,
+} from '@/pages/DataProcessing/resultPresentation';
 import { ClosureTaskDetail } from '@/features/data-processing/ClosureTaskDetail';
 import { TidasImportReportButton } from '@/features/display/DataTransferPage';
 import {
@@ -106,6 +113,7 @@ function itemProgressPercent(item: TaskCenterItem): number {
 
 export function LcaTaskCenterDrawer() {
   const intl = useIntl();
+  const t = (id: string, defaultMessage: string) => intl.formatMessage({ id, defaultMessage });
   const [open, setOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<TaskKindFilter>('all');
   const [refreshing, setRefreshing] = useState(false);
@@ -389,7 +397,6 @@ export function LcaTaskCenterDrawer() {
   };
 
   const packageErrorText = (task: TidasPackageBackgroundTask) => {
-    if (!task.error) return undefined;
     if (
       task.kind === 'tidas_package_export' &&
       classifyTidasPackageExportError(task.error) === TIDAS_PACKAGE_EXPORT_TOO_LARGE_ERROR
@@ -451,7 +458,7 @@ export function LcaTaskCenterDrawer() {
           defaultMessage: 'Failed',
         });
       default:
-        return phase;
+        return formatDataProductPhaseLabel(phase, t);
     }
   };
 
@@ -538,7 +545,7 @@ export function LcaTaskCenterDrawer() {
         <SheetContent
           side='right'
           showCloseButton={false}
-          className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-xl'
+          className='flex w-full max-w-full flex-col gap-0 p-0 sm:max-w-2xl'
         >
           <SheetHeader className='border-border flex shrink-0 flex-row items-center justify-between gap-3 border-b px-6 py-4 pr-4 text-left'>
             <div className='min-w-0 flex-1'>
@@ -665,45 +672,57 @@ export function LcaTaskCenterDrawer() {
                         : {}),
                     }).toString()}`;
                     const pct = taskSummaryProgressPercent(task);
+                    const effectiveStatus = isClosureCheck
+                      ? effectiveClosureTaskStatus(task)
+                      : task.workerStatus;
+                    const success = effectiveStatus === 'passed' || effectiveStatus === 'completed';
+                    const failure = effectiveStatus === 'failed' || effectiveStatus === 'cancelled';
+                    const blocked = effectiveStatus === 'blocked';
+                    const shortId = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(task.id)
+                      ? `${task.id.slice(0, 8)}…`
+                      : task.id;
                     return (
                       <div key={itemKey} className='flex flex-col gap-3 p-4 text-sm'>
-                        <div className='grid gap-3 md:grid-cols-[1.4fr_0.7fr_1fr_auto] md:items-center'>
-                          <div className='flex flex-col gap-1'>
-                            <div className='flex flex-wrap items-center gap-1.5'>
-                              <strong className='font-medium'>{task.title}</strong>
-                              <Badge
-                                variant={
-                                  task.runState === 'failed'
+                        <div className='flex items-start justify-between gap-3'>
+                          <div className='min-w-0 flex-1 flex flex-wrap items-center gap-1.5'>
+                            <strong className='min-w-0 font-medium break-words'>
+                              {task.title}
+                            </strong>
+                            <Badge
+                              variant={
+                                success
+                                  ? 'default'
+                                  : failure
                                     ? 'destructive'
-                                    : task.runState === 'succeeded'
-                                      ? 'default'
+                                    : blocked
+                                      ? 'outline'
                                       : 'secondary'
-                                }
-                              >
-                                {task.workerStatus}
-                              </Badge>
-                              {task.domainValidity !== 'none' && (
-                                <Badge variant='outline'>{`Certificate: ${task.domainValidity}`}</Badge>
+                              }
+                              className={
+                                blocked
+                                  ? 'border-warning/50 bg-warning-subtle text-warning'
+                                  : undefined
+                              }
+                            >
+                              {success ? (
+                                <CheckCircle2 className='size-3' />
+                              ) : failure ? (
+                                <XCircle className='size-3' />
+                              ) : blocked ? (
+                                <AlertTriangle className='size-3' />
+                              ) : (
+                                <Clock className='size-3' />
                               )}
-                            </div>
-                            <span className='text-muted-foreground text-xs'>
-                              {task.progressLabel ?? `Worker job ${task.id}`}
-                            </span>
-                            {task.runState === 'failed' && task.errorSummary && (
-                              <span className='text-destructive text-xs'>{task.errorSummary}</span>
+                              {closureDisplayStatus(effectiveStatus, t)}
+                            </Badge>
+                            {task.domainValidity !== 'none' && (
+                              <Badge variant='outline' className='max-w-full whitespace-normal'>
+                                {t('pages.dataProcessing.closure.certificate', 'Certificate')}:{' '}
+                                {closureCertificateStatus(task.domainValidity, effectiveStatus, t)}
+                              </Badge>
                             )}
                           </div>
-                          <span className='text-muted-foreground text-xs tabular-nums'>
-                            {formatLocaleDateTime(task.updatedAt, intl.locale)}
-                          </span>
-                          <div className='flex flex-col gap-1'>
-                            <span className='text-xs'>{formatPhaseLabel(task.phase)}</span>
-                            <div className='flex items-center gap-2'>
-                              <Progress value={pct} className='flex-1' />
-                              <span className='w-9 text-right text-xs tabular-nums'>{`${pct}%`}</span>
-                            </div>
-                          </div>
-                          <div className='flex items-center gap-1.5'>
+                          <div className='flex shrink-0 items-center gap-1.5'>
                             {isClosureCheck && (
                               <Button
                                 size='icon-sm'
@@ -738,12 +757,36 @@ export function LcaTaskCenterDrawer() {
                             </Button>
                           </div>
                         </div>
+                        <div className='flex min-w-0 flex-col gap-2'>
+                          <span className='text-xs break-words'>
+                            {formatPhaseLabel(task.phase)}
+                          </span>
+                          <div className='flex items-center gap-2'>
+                            <Progress value={pct} className='min-w-0 flex-1' />
+                            <span className='whitespace-nowrap text-xs tabular-nums'>{pct}%</span>
+                          </div>
+                          <div className='text-muted-foreground flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs'>
+                            <span className='min-w-0 break-words' title={task.id}>
+                              {task.progressLabel ??
+                                `${t('pages.dataProcessing.closure.workerJobId', 'Worker job ID')}: ${shortId}`}
+                            </span>
+                            <time className='whitespace-nowrap tabular-nums'>
+                              {formatLocaleDateTime(task.updatedAt, intl.locale)}
+                            </time>
+                          </div>
+                          {failure && task.errorSummary && (
+                            <p className='text-destructive text-xs break-words'>
+                              {task.errorSummary}
+                            </p>
+                          )}
+                        </div>
                         {expanded && isClosureCheck && (
                           <div className='bg-muted/30 rounded-lg border p-3'>
                             {closureCheckId ? (
                               <ClosureTaskDetail
                                 canDownloadReport={task.capabilities.canDownloadReport}
                                 closureCheckId={closureCheckId}
+                                closureTask={task}
                                 errorSummary={task.errorSummary}
                                 refreshSignal={`${task.workerStatus}:${task.updatedAt}`}
                               />
@@ -770,42 +813,29 @@ export function LcaTaskCenterDrawer() {
                     const showDiagnostics = diagnosticsKey === key;
                     return (
                       <div key={key} className='flex flex-col gap-3 p-4 text-sm'>
-                        <div className='grid gap-3 md:grid-cols-[1.4fr_0.7fr_1fr_auto] md:items-center'>
-                          <div className='flex flex-col gap-1'>
-                            <div className='flex flex-wrap items-center gap-1.5'>
-                              <strong className='font-medium'>{itemTitle(item)}</strong>
-                              {renderStatusBadge(
-                                item.task.state,
-                                item.kind === 'package' ? item.task.importOutcome : undefined,
-                              )}
-                              <Button
-                                size='icon-sm'
-                                variant='ghost'
-                                aria-label={intl.formatMessage({
-                                  id: 'pages.process.lca.taskCenter.diagnostics',
-                                  defaultMessage: 'Diagnostics',
-                                })}
-                                aria-expanded={showDiagnostics}
-                                onClick={() => setDiagnosticsKey(showDiagnostics ? null : key)}
-                              >
-                                <Info className='text-muted-foreground size-3.5' />
-                              </Button>
-                            </div>
-                            <span className='text-muted-foreground text-xs'>
-                              {`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.updated', defaultMessage: 'Updated' })} ${formatLocaleDateTime(item.task.updatedAt, intl.locale)}`}
-                            </span>
+                        <div className='flex items-start justify-between gap-3'>
+                          <div className='min-w-0 flex-1 flex flex-wrap items-center gap-1.5'>
+                            <strong className='min-w-0 font-medium break-words'>
+                              {itemTitle(item)}
+                            </strong>
+                            {renderStatusBadge(
+                              item.task.state,
+                              item.kind === 'package' ? item.task.importOutcome : undefined,
+                            )}
+                            <Button
+                              size='icon-sm'
+                              variant='ghost'
+                              aria-label={intl.formatMessage({
+                                id: 'pages.process.lca.taskCenter.diagnostics',
+                                defaultMessage: 'Diagnostics',
+                              })}
+                              aria-expanded={showDiagnostics}
+                              onClick={() => setDiagnosticsKey(showDiagnostics ? null : key)}
+                            >
+                              <Info className='text-muted-foreground size-3.5' />
+                            </Button>
                           </div>
-                          <span className='text-xs tabular-nums'>
-                            {`${intl.formatMessage({ id: 'pages.process.lca.taskCenter.elapsedPrefix', defaultMessage: 'Elapsed' })} ${formatTaskDuration(getTaskElapsedMs(item))}`}
-                          </span>
-                          <div className='flex flex-col gap-1'>
-                            <span className='text-xs'>{formatPhaseLabel(item.task.phase)}</span>
-                            <div className='flex items-center gap-2'>
-                              <Progress value={pct} className='flex-1' />
-                              <span className='w-9 text-right text-xs tabular-nums'>{`${pct}%`}</span>
-                            </div>
-                          </div>
-                          <div className='flex items-center gap-1.5'>
+                          <div className='flex shrink-0 items-center gap-1.5'>
                             <Button
                               size='icon-sm'
                               variant='ghost'
@@ -845,6 +875,29 @@ export function LcaTaskCenterDrawer() {
                           </div>
                         </div>
 
+                        <div className='flex min-w-0 flex-col gap-2'>
+                          <span className='text-xs break-words'>
+                            {formatPhaseLabel(item.task.phase)}
+                          </span>
+                          <div className='flex items-center gap-2'>
+                            <Progress value={pct} className='min-w-0 flex-1' />
+                            <span className='whitespace-nowrap text-xs tabular-nums'>{pct}%</span>
+                          </div>
+                          <div className='text-muted-foreground flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs'>
+                            <span>{`${t('pages.process.lca.taskCenter.elapsedPrefix', 'Elapsed')} ${formatTaskDuration(getTaskElapsedMs(item))}`}</span>
+                            <time className='whitespace-nowrap tabular-nums'>
+                              {formatLocaleDateTime(item.task.updatedAt, intl.locale)}
+                            </time>
+                          </div>
+                          {item.task.state === 'failed' && item.task.error && (
+                            <p className='text-destructive text-xs break-words'>
+                              {item.kind === 'package'
+                                ? packageErrorText(item.task)
+                                : item.task.error}
+                            </p>
+                          )}
+                        </div>
+
                         {showDiagnostics && (
                           <pre className='bg-muted max-h-48 overflow-auto rounded-lg p-3 font-mono text-xs'>
                             {JSON.stringify(
@@ -877,11 +930,6 @@ export function LcaTaskCenterDrawer() {
                                     })}
                                   </p>
                                 )}
-                                {item.task.state === 'failed' && item.task.error && (
-                                  <p className='text-destructive wrap-anywhere'>
-                                    {item.task.error}
-                                  </p>
-                                )}
                               </>
                             ) : (
                               <>
@@ -905,9 +953,6 @@ export function LcaTaskCenterDrawer() {
                                       <span>{`${intl.formatMessage({ id: 'component.tidasPackage.taskCenter.detail.blockedRootCount', defaultMessage: 'Blocked root groups' })}: ${item.task.importSummary.blocked_root_count}`}</span>
                                     </div>
                                   )}
-                                {item.task.state === 'failed' && packageErrorText(item.task) && (
-                                  <p className='text-destructive'>{packageErrorText(item.task)}</p>
-                                )}
                               </>
                             )}
                           </div>

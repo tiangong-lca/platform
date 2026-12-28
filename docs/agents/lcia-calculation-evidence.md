@@ -28,8 +28,8 @@ checkPaths:
   - src/services/processes/api.ts
   - .github/workflows/ci.yml
   - .github/workflows/build.yml
-lastReviewedAt: 2026-12-27
-lastReviewedCommit: ad9cf1f0b30a7f9dfdc948355b0acc6ef549eb73
+lastReviewedAt: 2026-12-28
+lastReviewedCommit: 2d3d43bc9838af3cf334c5d16670f15ac7edcecf
 lastReviewedNote: 'Documented the on-demand matrix calculation report for #1733.'
 ---
 

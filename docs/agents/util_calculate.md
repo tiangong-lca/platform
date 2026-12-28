@@ -21,8 +21,8 @@ checkPaths:
   - src/services/lciaMethods/**
   - src/features/shell-widgets/LcaTaskCenterDrawer.tsx
   - src/features/datasets/processes/ProcessAnalysisPage.tsx
-lastReviewedAt: 2026-12-27
-lastReviewedCommit: 0cad57f4f16aead3c852ffef4e61db922cae0a46
+lastReviewedAt: 2026-12-28
+lastReviewedCommit: 2d3d43bc9838af3cf334c5d16670f15ac7edcecf
 lastReviewedNote: 'Removed the Model save notice for sparse LCIA results and updated the generation return shape for #1728.'
 ---
 
