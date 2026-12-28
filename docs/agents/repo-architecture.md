@@ -28,7 +28,7 @@ checkPaths:
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
 lastReviewedAt: 2026-12-28
-lastReviewedCommit: 2d3d43bc9838af3cf334c5d16670f15ac7edcecf
+lastReviewedCommit: 09657f1e2cbc878b61e7431903373e41503949c5
 lastReviewedNote: 'Updated the shared Process evidence boundary and retired the replay matrix description for #1728.'
 related:
   - ../AGENTS.md
