@@ -70,8 +70,10 @@ import {
   buildImpactCategoryOptions,
   CLOSURE_ERROR_DESCRIPTORS,
   closureCheckNeedsPolling,
-  closureCheckPollIntervalMs,
-  closureCheckPollMaxAttempts,
+  closureCheckPollDelayMs,
+  effectiveClosureRunStatus,
+  effectiveClosureTaskStatus,
+  effectiveClosureProgress,
   commandSummaryRows,
   createSubmittedBuildTask,
   firstDisplayString,
@@ -80,7 +82,6 @@ import {
   formatBundleNumber,
   formatTimestamp,
   isRecord,
-  isTerminalTaskStatus,
   newIdempotencyToken,
   normalizeStatus,
   numberField,
@@ -97,11 +98,11 @@ import {
   stateCodeCountsFromScope,
   statusToneFromValue,
   stringifyCommandData,
-  SUBMITTED_BUILD_PENDING_PHASE,
   summarizeSnapshotCoverage,
   summarizeSnapshotMatrix,
   unknownArray,
   type CommandAction,
+  type CommandSummaryRow,
   type ImpactCategoryOption,
   type LciaMethodListPayload,
   type LciaResultPackageOption,
@@ -110,7 +111,14 @@ import { ResultSetDirectory } from '@/features/data-processing/ResultSetDirector
 import { LcaReleaseReadPanel } from '@/features/display/PublishedResultsPage';
 import { AccessDeniedPage } from '@/features/system/AccessDeniedPage';
 import { cn } from '@/lib/cn';
-import { closureDisplayStatus } from '@/pages/DataProcessing/resultPresentation';
+import {
+  closureDisplayStatus,
+  closureCertificateStatus,
+  formatDataProductPhaseLabel,
+  closureIssueDisplayTitle,
+  splitClosureIssueSummary,
+} from '@/pages/DataProcessing/resultPresentation';
+import { formatLocaleDateTime } from '@/utils/localeFormatting';
 import { deriveResultSetWorkflowSummary } from '@/pages/DataProcessing/resultSetWorkflow';
 import {
   createClosureCheck,
@@ -139,11 +147,14 @@ import {
 } from '@/services/dataProducts/taskCenter';
 import { resolveRouteViewState } from '@/services/general/routeViewState';
 import { getSystemUserRoleApi } from '@/services/roles/api';
-import { taskProgressPercent, type TaskSummaryV2 } from '@/services/taskCenter/types';
+import { taskProgressPercent } from '@/services/taskCenter/types';
 
 type CommandStatus = {
   kind: 'success' | 'error';
-  message: ReactNode;
+  title: string;
+  rows?: CommandSummaryRow[];
+  action?: CommandAction;
+  closureCheckId?: string;
 };
 
 const PREVIEW_PAGE_SIZE = 50;
@@ -265,7 +276,7 @@ export function DataProcessingPage() {
     promise: ReturnType<typeof getClosureCheck>;
   } | null>(null);
   const mountedRef = useRef(true);
-  const previousClosureTaskStatusRef = useRef<TaskSummaryV2['workerStatus'] | undefined>(undefined);
+  const previousClosureTaskStatusRef = useRef<string | undefined>(undefined);
   const closurePollAttemptRef = useRef<{ closureCheckId?: string; count: number }>({ count: 0 });
   const recoveryInFlightRef = useRef(false);
   const [recoveryLoading, setRecoveryLoading] = useState(false);
@@ -545,10 +556,16 @@ export function DataProcessingPage() {
     }
   }, [closureCheck?.closureCheckId, impactCategoryOptions, isAuthorized, selectedClosureCheckId]);
 
+  const closureRunStatus = closureCheck
+    ? effectiveClosureRunStatus(closureCheck, closureTask)
+    : undefined;
+  const closureProgress = closureCheck ? effectiveClosureProgress(closureCheck, closureTask) : {};
+  const closureTaskRef = useRef(closureTask);
+  closureTaskRef.current = closureTask;
   const closurePollingKey = closureCheck
     ? [
         closureCheck.closureCheckId,
-        closureCheck.runStatus,
+        closureRunStatus,
         ...(closureCheck.artifacts?.map(
           (artifact) => `${artifact.artifactRole}:${artifact.artifactState}`,
         ) ?? []),
@@ -557,41 +574,88 @@ export function DataProcessingPage() {
 
   useEffect(() => {
     const closureCheckId = closureCheck?.closureCheckId;
-    if (!closureCheckId || !closureCheckNeedsPolling(closureCheck)) return;
+    if (!closureCheckId) return;
     let active = true;
+    let inFlight = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const poll = async () => {
-      closurePollAttemptRef.current.count += 1;
-      await refreshClosureCheck(closureCheckId);
+    const clearTimer = () => clearTimeout(timer);
+    const schedule = (refresh: () => void) => {
       if (
         active &&
-        activeClosureCheckIdRef.current === closureCheckId &&
-        closureCheckNeedsPolling(closureCheckRef.current) &&
-        closurePollAttemptRef.current.count < closureCheckPollMaxAttempts
+        document.visibilityState !== 'hidden' &&
+        closureCheckNeedsPolling(closureCheckRef.current, closureTaskRef.current)
       ) {
-        timer = setTimeout(() => void poll(), closureCheckPollIntervalMs);
+        timer = setTimeout(refresh, closureCheckPollDelayMs(closurePollAttemptRef.current.count));
       }
     };
-    timer = setTimeout(() => void poll(), closureCheckPollIntervalMs);
+    async function poll() {
+      clearTimer();
+      if (!active || inFlight || document.visibilityState === 'hidden') return;
+      inFlight = true;
+      closurePollAttemptRef.current.count += 1;
+      try {
+        await refreshClosureCheck(closureCheckId!);
+      } catch {
+        // Keep polling after transient request errors.
+      } finally {
+        inFlight = false;
+        schedule(() => void poll());
+      }
+    }
+    const onVisible = () => {
+      clearTimer();
+      if (
+        document.visibilityState !== 'hidden' &&
+        closureCheckNeedsPolling(closureCheckRef.current, closureTaskRef.current)
+      ) {
+        void poll();
+      }
+    };
+    schedule(() => void poll());
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       active = false;
-      if (timer) clearTimeout(timer);
+      clearTimer();
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [closurePollingKey, refreshClosureCheck]);
 
   useEffect(() => {
-    const status = closureTask?.workerStatus;
-    const previousStatus = previousClosureTaskStatusRef.current;
-    previousClosureTaskStatusRef.current = status;
+    const taskKey = closureTask
+      ? `${closureTask.domainStatus}:${closureTask.workerStatus}:${closureTask.phase}:${closureTask.progressFraction}`
+      : undefined;
+    const previousKey = previousClosureTaskStatusRef.current;
+    previousClosureTaskStatusRef.current = taskKey;
     if (
       closureCheck?.closureCheckId &&
-      isTerminalTaskStatus(status) &&
-      status !== previousStatus &&
-      closureCheckNeedsPolling(closureCheck)
+      taskKey &&
+      taskKey !== previousKey &&
+      document.visibilityState !== 'hidden'
     ) {
       void refreshClosureCheck(closureCheck.closureCheckId);
     }
-  }, [closureCheck, closureTask?.workerStatus, refreshClosureCheck]);
+  }, [
+    closureCheck?.closureCheckId,
+    closureTask?.workerStatus,
+    closureTask?.domainStatus,
+    closureTask?.phase,
+    closureTask?.progressFraction,
+    refreshClosureCheck,
+  ]);
+
+  useEffect(() => {
+    if (
+      commandStatus?.kind === 'success' &&
+      commandStatus.action === 'createClosureCheck' &&
+      commandStatus.closureCheckId === closureCheck?.closureCheckId &&
+      closureRunStatus &&
+      ['passed', 'blocked', 'failed', 'cancelled'].includes(closureRunStatus)
+    ) {
+      setCommandStatus(null);
+    }
+  }, [commandStatus, closureCheck?.closureCheckId, closureRunStatus]);
 
   const loadClosureIssues = useCallback(async (closureCheckId: string, afterIssueId?: string) => {
     setClosureIssuesLoading(true);
@@ -646,10 +710,10 @@ export function DataProcessingPage() {
       closureTasks
         .filter((task) => Boolean(task.closureCheckId))
         .map((task) => ({
-          label: `${formatTimestamp(task.updatedAt)} · ${closureDisplayStatus(task.domainStatus ?? task.workerStatus, t)}`,
+          label: `${formatLocaleDateTime(task.updatedAt, locale)} · ${closureDisplayStatus(effectiveClosureTaskStatus(task), t)}`,
           value: task.closureCheckId as string,
         })),
-    [closureTasks, t],
+    [closureTasks, t, locale],
   );
 
   useEffect(() => {
@@ -669,7 +733,7 @@ export function DataProcessingPage() {
         : undefined;
       setCommandStatus({
         kind: 'error',
-        message: descriptor
+        title: descriptor
           ? t(descriptor.id, descriptor.defaultMessage)
           : (result.error.message ?? t('pages.dataProcessing.command.failed', 'Command failed')),
       });
@@ -709,20 +773,13 @@ export function DataProcessingPage() {
     const rows = commandSummaryRows(action, result.data, t);
     setCommandStatus({
       kind: 'success',
-      message: (
-        <div className='flex flex-col gap-1'>
-          <strong>{t(id, fallback)}</strong>
-          {rows.length > 0 && (
-            <div className='flex flex-wrap gap-x-4 gap-y-1 text-xs'>
-              {rows.map((row) => (
-                <span key={`${row.label}:${row.value}`}>
-                  {row.label}: <code className='font-mono'>{row.value}</code>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      ),
+      title: t(id, fallback),
+      rows,
+      action,
+      closureCheckId:
+        action === 'createClosureCheck' && isRecord(result.data)
+          ? firstString(result.data.closureCheckId, result.data.closure_check_id, result.data.id)
+          : undefined,
     });
   };
 
@@ -744,7 +801,7 @@ export function DataProcessingPage() {
       if (mountedRef.current && commandSequence === commandSequenceRef.current && isCurrent()) {
         setCommandStatus({
           kind: 'error',
-          message: error instanceof Error ? error.message : String(error),
+          title: error instanceof Error ? error.message : String(error),
         });
       }
       return null;
@@ -878,7 +935,7 @@ export function DataProcessingPage() {
       if (lciaMethodSet.length === 0) {
         setCommandStatus({
           kind: 'error',
-          message: t(
+          title: t(
             'pages.dataProcessing.validation.methodCatalogUnavailable',
             'The reviewed LCIA method catalog is unavailable.',
           ),
@@ -897,7 +954,7 @@ export function DataProcessingPage() {
       ) {
         setCommandStatus({
           kind: 'error',
-          message: t(
+          title: t(
             'pages.dataProcessing.closure.buildRequiresValidCertificate',
             'Run a complete data check for the current selection before generating a result set.',
           ),
@@ -939,7 +996,7 @@ export function DataProcessingPage() {
         if (lciaMethods.length === 0) {
           setCommandStatus({
             kind: 'error',
-            message: t(
+            title: t(
               'pages.dataProcessing.validation.methodCatalogUnavailable',
               'The reviewed LCIA method catalog is unavailable.',
             ),
@@ -970,7 +1027,7 @@ export function DataProcessingPage() {
             if (summary.error || !summary.data) {
               setCommandStatus({
                 kind: 'error',
-                message:
+                title:
                   summary.error?.message ??
                   t('pages.dataProcessing.command.failed', 'Command failed'),
               });
@@ -1080,12 +1137,12 @@ export function DataProcessingPage() {
                   isRecord(result.data?.summary) && result.data.summary.defaultImpactCategory,
                 ),
           );
-          if (result.error) setCommandStatus({ kind: 'error', message: result.error.message });
+          if (result.error) setCommandStatus({ kind: 'error', title: result.error.message });
         }
       })
       .catch((error) => {
         if (active && generation === previewReadGeneration.current) {
-          setCommandStatus({ kind: 'error', message: String(error) });
+          setCommandStatus({ kind: 'error', title: String(error) });
         }
       })
       .finally(() => {
@@ -1187,8 +1244,26 @@ export function DataProcessingPage() {
 
   const renderCommandStatus = () =>
     commandStatus ? (
-      <Alert variant={commandStatus.kind === 'error' ? 'destructive' : 'default'}>
-        <AlertTitle>{commandStatus.message}</AlertTitle>
+      <Alert variant={commandStatus.kind === 'error' ? 'destructive' : 'success'} className='pr-12'>
+        <AlertTitle>{commandStatus.title}</AlertTitle>
+        {commandStatus.rows && commandStatus.rows.length > 0 && (
+          <AlertDescription className='mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs'>
+            {commandStatus.rows.map((row) => (
+              <span key={`${row.label}:${row.value}`} className='min-w-0 break-words'>
+                {row.label}: <code className='font-mono break-all'>{row.value}</code>
+              </span>
+            ))}
+          </AlertDescription>
+        )}
+        <Button
+          variant='ghost'
+          size='icon-sm'
+          className='absolute top-1.5 right-1.5'
+          aria-label={t('pages.button.close', 'Close')}
+          onClick={() => setCommandStatus(null)}
+        >
+          <X className='size-4' />
+        </Button>
       </Alert>
     ) : null;
 
@@ -1532,13 +1607,11 @@ export function DataProcessingPage() {
                       </div>
                     </div>
 
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>
+                    <section className='border-border flex flex-col gap-4 border-t pt-5'>
+                      <div className='flex flex-wrap items-center justify-between gap-3'>
+                        <h3 className='text-base font-semibold'>
                           {t('pages.dataProcessing.closure.title', 'Data completeness preflight')}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className='flex flex-col gap-3'>
+                        </h3>
                         {deepLink.resultSetId && closureTaskOptions.length > 0 && (
                           <div className='flex flex-wrap items-center gap-2'>
                             <Label htmlFor='closure-history'>
@@ -1555,7 +1628,7 @@ export function DataProcessingPage() {
                             >
                               <SelectTrigger
                                 id='closure-history'
-                                className='w-72'
+                                className='w-full min-w-0 sm:w-80'
                                 aria-label={t(
                                   'pages.dataProcessing.closure.history',
                                   'Check history',
@@ -1573,289 +1646,365 @@ export function DataProcessingPage() {
                             </Select>
                           </div>
                         )}
-
-                        {!closureCheck ? (
-                          <Alert>
-                            <AlertTitle>
-                              {t(
-                                'pages.dataProcessing.closure.notChecked',
-                                'Check data completeness before generation.',
-                              )}
-                            </AlertTitle>
-                          </Alert>
-                        ) : (
-                          <dl className='grid gap-4 [&_dd]:mt-1.5 rounded-lg border p-3 text-sm sm:grid-cols-2'>
-                            <div>
-                              <dt>{t('pages.dataProcessing.closure.status', 'Check status')}</dt>
-                              <dd className='font-medium'>
-                                {closureDisplayStatus(closureCheck.runStatus, t)}
-                              </dd>
-                            </div>
-                            <div>
-                              <dt>
-                                {t('pages.dataProcessing.closure.certificate', 'Certificate')}
-                              </dt>
-                              <dd>{closureDisplayStatus(closureCheck.certificateValidity, t)}</dd>
-                            </div>
-                            <div>
-                              <dt>
-                                {t(
-                                  'pages.dataProcessing.closure.completeness',
-                                  'Scan completeness',
-                                )}
-                              </dt>
-                              <dd>{closureDisplayStatus(closureCheck.scanCompleteness, t)}</dd>
-                            </div>
-                            <div>
-                              <dt>{t('pages.dataProcessing.closure.issues', 'Issues')}</dt>
-                              <dd>
-                                {intl.formatMessage(
-                                  {
-                                    id: 'pages.dataProcessing.resultView.blockers',
-                                    defaultMessage: '{count} blocking issues',
-                                  },
-                                  { count: closureCheck.blockerCodes?.length ?? 0 },
-                                )}
-                              </dd>
-                            </div>
-                          </dl>
-                        )}
-
-                        {closureCheck && closureSelectionKey !== currentSelectionKey && (
-                          <Alert variant='destructive'>
-                            <AlertTitle>
-                              {t(
-                                'pages.dataProcessing.closure.scopeMismatch',
-                                'The current selection differs from this check. Run a new check before generating.',
-                              )}
-                            </AlertTitle>
-                          </Alert>
-                        )}
-
-                        {closureCheck?.runStatus === 'failed' ? (
-                          <Alert variant='destructive'>
-                            <AlertTitle>
-                              {t(
-                                'pages.dataProcessing.closure.executionFailed',
-                                'Data completeness check failed to run',
-                              )}
-                            </AlertTitle>
-                            <AlertDescription className='mt-1 flex flex-col gap-1 text-xs'>
-                              <span>
-                                {closureTask?.errorSummary ??
-                                  t(
-                                    'pages.dataProcessing.closure.executionFailedFallback',
-                                    'The check did not complete. Retry it; if it fails again, contact an administrator with the identifiers below.',
-                                  )}
-                              </span>
-                              {closureCheck.workerJob?.errorCode && (
-                                <span>{`${t('pages.dataProcessing.closure.errorCode', 'Error code')}: ${closureCheck.workerJob.errorCode}`}</span>
-                              )}
-                              {closureCheck.workerJob?.jobId && (
-                                <span>{`${t('pages.dataProcessing.closure.workerJobId', 'Worker job ID')}: ${closureCheck.workerJob.jobId}`}</span>
-                              )}
-                            </AlertDescription>
-                          </Alert>
-                        ) : closureCheck?.runStatus === 'cancelled' ? (
-                          <Alert>
-                            <AlertTitle>
-                              {t(
-                                'pages.dataProcessing.closure.executionCancelled',
-                                'Data completeness check was cancelled. Run a new check to continue.',
-                              )}
-                            </AlertTitle>
-                          </Alert>
-                        ) : closureCheck &&
-                          ['queued', 'running'].includes(closureCheck.runStatus) ? (
-                          <Alert>
-                            <AlertTitle>
-                              {t(
-                                'pages.dataProcessing.closure.executionPending',
-                                'The check is still running. Closure issues will be available after it completes.',
-                              )}
-                            </AlertTitle>
-                          </Alert>
-                        ) : null}
-
-                        {closureCheck && ['passed', 'blocked'].includes(closureCheck.runStatus) && (
-                          <div className='flex flex-col gap-2' data-testid='closure-issues'>
-                            <strong className='text-sm'>
-                              {t('pages.dataProcessing.closure.issueList', 'Closure issues')}
-                            </strong>
-                            {closureIssuesError && (
-                              <Alert variant='destructive'>
-                                <AlertTitle>{closureIssuesError}</AlertTitle>
-                              </Alert>
+                      </div>
+                      {!closureCheck ? (
+                        <Alert>
+                          <AlertTitle>
+                            {t(
+                              'pages.dataProcessing.closure.notChecked',
+                              'Check data completeness before generation.',
                             )}
-                            {!closureIssuesLoading &&
-                              !closureIssuesError &&
-                              closureIssues.length === 0 && (
-                                <p className='text-muted-foreground text-xs'>
-                                  {t(
-                                    'pages.dataProcessing.closure.issuesEmpty',
-                                    'No closure issues found.',
-                                  )}
-                                </p>
+                          </AlertTitle>
+                        </Alert>
+                      ) : (
+                        <dl className='grid gap-4 rounded-lg border bg-muted/25 p-4 text-sm sm:grid-cols-2 lg:grid-cols-4'>
+                          <div>
+                            <dt className='text-muted-foreground text-xs font-medium'>
+                              {t('pages.dataProcessing.closure.status', 'Check status')}
+                            </dt>
+                            <dd className='mt-1.5 font-semibold'>
+                              <Badge
+                                variant={
+                                  closureRunStatus === 'passed'
+                                    ? 'default'
+                                    : closureRunStatus === 'failed' ||
+                                        closureRunStatus === 'cancelled'
+                                      ? 'destructive'
+                                      : closureRunStatus === 'blocked'
+                                        ? 'warning'
+                                        : 'secondary'
+                                }
+                              >
+                                {closureDisplayStatus(closureRunStatus, t)}
+                              </Badge>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className='text-muted-foreground text-xs font-medium'>
+                              {t('pages.dataProcessing.closure.certificate', 'Certificate')}
+                            </dt>
+                            <dd className='mt-1.5 font-semibold'>
+                              <Badge
+                                variant={
+                                  closureCheck.certificateValidity === 'valid'
+                                    ? 'success'
+                                    : 'outline'
+                                }
+                              >
+                                {closureCertificateStatus(
+                                  closureCheck.certificateValidity,
+                                  closureRunStatus,
+                                  t,
+                                )}
+                              </Badge>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className='text-muted-foreground text-xs font-medium'>
+                              {t('pages.dataProcessing.closure.completeness', 'Scan completeness')}
+                            </dt>
+                            <dd className='mt-1.5 font-semibold'>
+                              {closureDisplayStatus(closureCheck.scanCompleteness, t)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className='text-muted-foreground text-xs font-medium'>
+                              {t('pages.dataProcessing.closure.issues', 'Issues')}
+                            </dt>
+                            <dd className='mt-1.5 font-semibold'>
+                              {intl.formatMessage(
+                                {
+                                  id: 'pages.dataProcessing.resultView.blockers',
+                                  defaultMessage: '{count} blocking issues',
+                                },
+                                { count: closureCheck.blockerCodes?.length ?? 0 },
                               )}
-                            {closureIssues.map((issue) => {
-                              const isMatrix =
-                                issue.code === 'matrix_readiness_singular_risk_medium';
-                              const expanded = Boolean(expandedIssues[issue.issueId]);
-                              return (
-                                <div
-                                  key={issue.issueId}
-                                  data-testid={`closure-issue-${issue.issueId}`}
-                                  className='flex flex-col gap-1.5 rounded-lg border p-3 text-xs'
-                                >
-                                  <div>
-                                    <strong className='text-sm'>
-                                      {isMatrix
-                                        ? t(
-                                            'pages.dataProcessing.resultView.matrixReview',
-                                            'Review calculation matrix stability',
-                                          )
-                                        : issue.title}
-                                    </strong>
-                                    <span className='text-muted-foreground'>
-                                      {` · ${closureDisplayStatus(issue.severity, t)}`}
-                                    </span>
-                                  </div>
-                                  {isMatrix ? (
-                                    <p>
-                                      {t(
-                                        'pages.dataProcessing.resultView.matrixReviewDetail',
-                                        'The preflight detected a medium matrix singularity risk. Review process connections and the issue report; follow the check status before starting calculation.',
-                                      )}
-                                    </p>
-                                  ) : (
-                                    <>
-                                      {issue.summary && <p>{issue.summary}</p>}
-                                      {issue.suggestedAction && (
-                                        <p className='text-muted-foreground'>
-                                          {issue.suggestedAction}
-                                        </p>
-                                      )}
-                                    </>
-                                  )}
-                                  <div>
-                                    <Button
-                                      size='xs'
-                                      variant='ghost'
-                                      onClick={() =>
-                                        setExpandedIssues((prev) => ({
-                                          ...prev,
-                                          [issue.issueId]: !expanded,
-                                        }))
-                                      }
-                                    >
-                                      {t(
-                                        'pages.dataProcessing.workspace.evidence',
-                                        'Technical evidence',
-                                      )}
-                                      <ChevronDown
-                                        className={cn(
-                                          'size-3 transition-transform',
-                                          expanded && 'rotate-180',
-                                        )}
-                                      />
-                                    </Button>
-                                  </div>
-                                  {expanded && (
-                                    <div className='bg-muted/40 flex flex-col gap-1 rounded p-2'>
-                                      <code className='font-mono'>{issue.code}</code>
-                                      {isMatrix && (
-                                        <>
-                                          <span>{issue.summary}</span>
-                                          <span>{issue.suggestedAction}</span>
-                                        </>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })}
-                            {closureIssuesAfterIssueId && (
-                              <div>
-                                <Button
-                                  size='sm'
-                                  variant='outline'
-                                  disabled={closureIssuesLoading}
-                                  onClick={() =>
-                                    void loadClosureIssues(
-                                      closureCheck.closureCheckId,
-                                      closureIssuesAfterIssueId,
-                                    )
-                                  }
-                                >
-                                  {t(
-                                    'pages.dataProcessing.closure.loadMoreIssues',
-                                    'Load more issues',
-                                  )}
-                                </Button>
+                            </dd>
+                          </div>
+                        </dl>
+                      )}
+
+                      <div className='flex flex-wrap items-center gap-3'>
+                        <Button
+                          variant='outline'
+                          size='sm'
+                          disabled={
+                            recoveryLoading ||
+                            submittingAction === 'createClosureCheck' ||
+                            Boolean(deepLink.resultSetId && !selectedResultSet)
+                          }
+                          onClick={() => void handleRecoverClosureCheck()}
+                        >
+                          {t(
+                            'pages.dataProcessing.action.checkCompleteness',
+                            'Check data completeness',
+                          )}
+                        </Button>
+                        <Button
+                          size='sm'
+                          disabled={
+                            submittingAction === 'createBuild' ||
+                            Boolean(deepLink.resultSetId && !selectedResultSet) ||
+                            closurePrerequisiteUnavailable ||
+                            closureCheck?.runStatus !== 'passed' ||
+                            closureCheck?.certificateValidity !== 'valid' ||
+                            closureCheck?.scanCompleteness !== 'complete' ||
+                            closureSelectionKey !== currentSelectionKey
+                          }
+                          onClick={() => void handleCreateBuild()}
+                        >
+                          {packageOptions.length > 0
+                            ? t(
+                                'pages.dataProcessing.resultView.recalculate',
+                                'Start a new calculation with this check',
+                              )
+                            : deepLink.resultSetId
+                              ? t(
+                                  'pages.dataProcessing.action.calculateFromCheck',
+                                  'Use this check to start calculation',
+                                )
+                              : t('pages.dataProcessing.action.createBuild', 'Generate result set')}
+                        </Button>
+                      </div>
+                      {closureCheck && closureSelectionKey !== currentSelectionKey && (
+                        <Alert variant='destructive'>
+                          <AlertTitle>
+                            {t(
+                              'pages.dataProcessing.closure.scopeMismatch',
+                              'The current selection differs from this check. Run a new check before generating.',
+                            )}
+                          </AlertTitle>
+                        </Alert>
+                      )}
+
+                      {closureCheck && closureRunStatus === 'failed' ? (
+                        <Alert variant='destructive'>
+                          <AlertTitle>
+                            {t(
+                              'pages.dataProcessing.closure.executionFailed',
+                              'Data completeness check failed to run',
+                            )}
+                          </AlertTitle>
+                          <AlertDescription className='mt-1 flex flex-col gap-1 text-xs'>
+                            <span>
+                              {closureTask?.errorSummary ??
+                                t(
+                                  'pages.dataProcessing.closure.executionFailedFallback',
+                                  'The check did not complete. Retry it; if it fails again, contact an administrator with the identifiers below.',
+                                )}
+                            </span>
+                            {closureCheck.workerJob?.errorCode && (
+                              <span>{`${t('pages.dataProcessing.closure.errorCode', 'Error code')}: ${closureCheck.workerJob.errorCode}`}</span>
+                            )}
+                            {closureCheck.workerJob?.jobId && (
+                              <span>{`${t('pages.dataProcessing.closure.workerJobId', 'Worker job ID')}: ${closureCheck.workerJob.jobId}`}</span>
+                            )}
+                          </AlertDescription>
+                        </Alert>
+                      ) : closureRunStatus === 'cancelled' ? (
+                        <Alert>
+                          <AlertTitle>
+                            {t(
+                              'pages.dataProcessing.closure.executionCancelled',
+                              'Data completeness check was cancelled. Run a new check to continue.',
+                            )}
+                          </AlertTitle>
+                        </Alert>
+                      ) : closureCheck && ['queued', 'running'].includes(closureRunStatus!) ? (
+                        <Alert>
+                          <AlertTitle>
+                            {t(
+                              'pages.dataProcessing.closure.executionPending',
+                              'The check is still running. Closure issues will be available after it completes.',
+                            )}
+                          </AlertTitle>
+                          <AlertDescription className='mt-2 flex flex-col gap-2'>
+                            {closureProgress.phase && (
+                              <span className='text-xs'>
+                                {formatDataProductPhaseLabel(closureProgress.phase, t)}
+                              </span>
+                            )}
+                            {closureProgress.percent !== undefined && (
+                              <div className='flex min-w-0 items-center gap-3'>
+                                <Progress
+                                  value={closureProgress.percent}
+                                  className='min-w-0 flex-1'
+                                />
+                                <span className='whitespace-nowrap text-xs tabular-nums'>
+                                  {closureProgress.percent}%
+                                </span>
                               </div>
                             )}
-                          </div>
-                        )}
+                          </AlertDescription>
+                        </Alert>
+                      ) : null}
 
-                        {closureCheck && (
-                          <ClosureArtifactList
-                            canDownloadReport
-                            closureCheck={closureCheck}
-                            onDownloadError={(messageText) =>
-                              setCommandStatus({ kind: 'error', message: messageText })
-                            }
-                            onRerun={() => void handleRecoverClosureCheck()}
-                            rerunDisabled={recoveryLoading}
-                            rerunLoading={recoveryLoading}
-                          />
-                        )}
-
-                        <div>
-                          <Button
-                            variant='outline'
-                            size='sm'
-                            disabled={
-                              recoveryLoading ||
-                              submittingAction === 'createClosureCheck' ||
-                              Boolean(deepLink.resultSetId && !selectedResultSet)
-                            }
-                            onClick={() => void handleRecoverClosureCheck()}
-                          >
-                            {t(
-                              'pages.dataProcessing.action.checkCompleteness',
-                              'Check data completeness',
+                      {closureCheck && ['passed', 'blocked'].includes(closureCheck.runStatus) && (
+                        <div className='flex flex-col gap-2' data-testid='closure-issues'>
+                          <strong className='text-sm'>
+                            {t('pages.dataProcessing.closure.issueList', 'Closure issues')}
+                          </strong>
+                          {closureIssuesError && (
+                            <Alert variant='destructive'>
+                              <AlertTitle>{closureIssuesError}</AlertTitle>
+                            </Alert>
+                          )}
+                          {!closureIssuesLoading &&
+                            !closureIssuesError &&
+                            closureIssues.length === 0 && (
+                              <p className='text-muted-foreground text-xs'>
+                                {t(
+                                  'pages.dataProcessing.closure.issuesEmpty',
+                                  'No closure issues found.',
+                                )}
+                              </p>
                             )}
-                          </Button>
+                          {closureIssues.map((issue) => {
+                            const isMatrix = issue.code === 'matrix_readiness_singular_risk_medium';
+                            const expanded = Boolean(expandedIssues[issue.issueId]);
+                            const summary = splitClosureIssueSummary(issue.summary);
+                            return (
+                              <div
+                                key={issue.issueId}
+                                data-testid={`closure-issue-${issue.issueId}`}
+                                className='flex flex-col gap-1.5 rounded-lg border p-3 text-xs'
+                              >
+                                <div className='flex min-w-0 flex-wrap items-center gap-2'>
+                                  <strong className='min-w-0 text-sm break-words'>
+                                    {closureIssueDisplayTitle(issue, t)}
+                                  </strong>
+                                  <Badge
+                                    variant={
+                                      issue.severity === 'blocker'
+                                        ? 'destructive'
+                                        : issue.severity === 'warning'
+                                          ? 'warning'
+                                          : 'secondary'
+                                    }
+                                  >
+                                    {closureDisplayStatus(issue.severity, t)}
+                                  </Badge>
+                                  {issue.occurrenceCount > 0 && (
+                                    <span className='text-muted-foreground'>
+                                      {intl.formatMessage(
+                                        {
+                                          id: 'pages.dataProcessing.closure.issue.occurrences',
+                                          defaultMessage:
+                                            '{count, plural, one {# occurrence} other {# occurrences}}',
+                                        },
+                                        { count: issue.occurrenceCount },
+                                      )}
+                                    </span>
+                                  )}
+                                  {issue.affectedRootCount > 0 && (
+                                    <span className='text-muted-foreground'>
+                                      {intl.formatMessage(
+                                        {
+                                          id: 'pages.dataProcessing.closure.issue.affectedRoots',
+                                          defaultMessage:
+                                            '{count, plural, one {# affected root} other {# affected roots}}',
+                                        },
+                                        { count: issue.affectedRootCount },
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
+                                {isMatrix ? (
+                                  <p>
+                                    {t(
+                                      'pages.dataProcessing.resultView.matrixReviewDetail',
+                                      'The preflight detected a medium matrix singularity risk. Review process connections and the issue report; follow the check status before starting calculation.',
+                                    )}
+                                  </p>
+                                ) : (
+                                  <>
+                                    {summary.text && <p className='break-words'>{summary.text}</p>}
+                                    {issue.suggestedAction && (
+                                      <p className='text-muted-foreground'>
+                                        {issue.suggestedAction}
+                                      </p>
+                                    )}
+                                  </>
+                                )}
+                                <div>
+                                  <Button
+                                    size='xs'
+                                    variant='ghost'
+                                    className='-ml-2'
+                                    onClick={() =>
+                                      setExpandedIssues((prev) => ({
+                                        ...prev,
+                                        [issue.issueId]: !expanded,
+                                      }))
+                                    }
+                                  >
+                                    {t(
+                                      'pages.dataProcessing.workspace.evidence',
+                                      'Technical evidence',
+                                    )}
+                                    <ChevronDown
+                                      className={cn(
+                                        'size-3 transition-transform',
+                                        expanded && 'rotate-180',
+                                      )}
+                                    />
+                                  </Button>
+                                </div>
+                                {expanded && (
+                                  <div className='bg-muted/40 flex flex-col gap-1 rounded p-2'>
+                                    <code className='font-mono'>{issue.code}</code>
+                                    {summary.evidence && (
+                                      <pre className='max-h-64 overflow-auto whitespace-pre-wrap break-all'>
+                                        {summary.evidence}
+                                      </pre>
+                                    )}
+                                    {isMatrix && (
+                                      <>
+                                        <span>{summary.text}</span>
+                                        <span>{issue.suggestedAction}</span>
+                                      </>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                          {closureIssuesAfterIssueId && (
+                            <div>
+                              <Button
+                                size='sm'
+                                variant='outline'
+                                disabled={closureIssuesLoading}
+                                onClick={() =>
+                                  void loadClosureIssues(
+                                    closureCheck.closureCheckId,
+                                    closureIssuesAfterIssueId,
+                                  )
+                                }
+                              >
+                                {t(
+                                  'pages.dataProcessing.closure.loadMoreIssues',
+                                  'Load more issues',
+                                )}
+                              </Button>
+                            </div>
+                          )}
                         </div>
-                      </CardContent>
-                    </Card>
+                      )}
 
-                    <div>
-                      <Button
-                        disabled={
-                          submittingAction === 'createBuild' ||
-                          Boolean(deepLink.resultSetId && !selectedResultSet) ||
-                          closurePrerequisiteUnavailable ||
-                          closureCheck?.runStatus !== 'passed' ||
-                          closureCheck?.certificateValidity !== 'valid' ||
-                          closureCheck?.scanCompleteness !== 'complete' ||
-                          closureSelectionKey !== currentSelectionKey
-                        }
-                        onClick={() => void handleCreateBuild()}
-                      >
-                        {packageOptions.length > 0
-                          ? t(
-                              'pages.dataProcessing.resultView.recalculate',
-                              'Start a new calculation with this check',
-                            )
-                          : deepLink.resultSetId
-                            ? t(
-                                'pages.dataProcessing.action.calculateFromCheck',
-                                'Use this check to start calculation',
-                              )
-                            : t('pages.dataProcessing.action.createBuild', 'Generate result set')}
-                      </Button>
-                    </div>
+                      {closureCheck && (
+                        <ClosureArtifactList
+                          canDownloadReport
+                          closureCheck={closureCheck}
+                          onDownloadError={(messageText) =>
+                            setCommandStatus({ kind: 'error', title: messageText })
+                          }
+                          onRerun={() => void handleRecoverClosureCheck()}
+                          rerunDisabled={recoveryLoading}
+                          rerunLoading={recoveryLoading}
+                        />
+                      )}
+                    </section>
                   </CardContent>
                 </Card>
 
@@ -1927,13 +2076,7 @@ export function DataProcessingPage() {
                                   'pages.dataProcessing.jobs.pendingResultSet',
                                   'Result set generation',
                                 );
-                              const phaseLabel =
-                                job.phase === SUBMITTED_BUILD_PENDING_PHASE
-                                  ? t(
-                                      'pages.dataProcessing.jobs.waitingForWorker',
-                                      'Waiting for worker processing',
-                                    )
-                                  : null;
+                              const phaseLabel = formatDataProductPhaseLabel(job.phase, t);
                               const previewPackageLabel = t(
                                 'pages.dataProcessing.action.previewPackage',
                                 'Preview result set',
@@ -1963,8 +2106,8 @@ export function DataProcessingPage() {
                                   <TableCell className='tabular-nums'>
                                     {packageInputs ?? '-'}
                                   </TableCell>
-                                  <TableCell className='text-xs tabular-nums'>
-                                    {formatTimestamp(job.updatedAt)}
+                                  <TableCell className='whitespace-nowrap text-xs tabular-nums'>
+                                    {formatLocaleDateTime(job.updatedAt, locale)}
                                   </TableCell>
                                   <TableCell>
                                     {packageOption && (

@@ -36,6 +36,16 @@
       "file": "src/pages/DataProcessing/resultSetWorkflow.ts",
       "name": "translate",
       "defaultArgumentIndex": 1
+    },
+    {
+      "file": "src/features/shell-widgets/LcaTaskCenterDrawer.tsx",
+      "name": "t",
+      "defaultArgumentIndex": 1
+    },
+    {
+      "file": "src/pages/DataProcessing/resultPresentation.ts",
+      "name": "t",
+      "defaultArgumentIndex": 1
     }
   ],
   "families": {
@@ -1137,7 +1147,7 @@
     },
     {
       "api": "formatMessage",
-      "count": 1,
+      "count": 2,
       "file": "src/features/data-processing/ClosureTaskDetail.tsx",
       "expression": "id",
       "family": "dataProcessing"
@@ -1372,6 +1382,13 @@
       "file": "src/features/datasets/lifecyclemodels/ModelEditorWorkspace.tsx",
       "expression": "resolveModelReviewRefreshMessageId(refreshed.code)",
       "family": "modelReviewRefresh"
+    },
+    {
+      "api": "formatMessage",
+      "count": 1,
+      "file": "src/features/shell-widgets/LcaTaskCenterDrawer.tsx",
+      "expression": "id",
+      "family": "dataProcessing"
     }
   ]
 }
