@@ -38,7 +38,22 @@ permissions:
 jobs:
   release-gate:
     name: Release Gate
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{
+        (
+          github.repository == 'tiangong-lca/platform' &&
+          github.repository_id == '805297890' &&
+          github.repository_owner_id == '327771381' &&
+          github.actor != 'dependabot[bot]' &&
+          (
+            (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]') ||
+            github.event_name == 'push' ||
+            github.event_name == 'workflow_dispatch'
+          ) &&
+          contains(format(',{0},', vars.CI_LOCAL_PLATFORMS), ',linux-x64,')
+        ) && fromJSON(format('["self-hosted","tg-platform-linux-x64","tg-run-{0}-{1}"]', github.run_id, github.run_attempt))
+        || 'ubuntu-latest'
+      }}
 
     steps:
       - name: Check out Git repository
@@ -52,28 +67,27 @@ jobs:
         with:
           version: 11.24.0
           runtime: node@24.19.0
-          cache: true
+          cache: ${{ runner.environment == 'github-hosted' }}
           install: false
 
       - name: Fetch main
         run: git fetch --force origin +refs/heads/main:refs/remotes/origin/main
 
-      - name: Install stable Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Restore cached docpact 0.1.9 binary
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cargo/bin/docpact
-          key: docpact-bin-${{ runner.os }}-${{ runner.arch }}-0.1.9
-
-      - name: Install docpact
+      - name: Install verified prebuilt docpact 0.1.9
         run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.cargo/bin"
           if [ -x "$HOME/.cargo/bin/docpact" ] && [ "$("$HOME/.cargo/bin/docpact" --version)" = "docpact 0.1.9" ]; then
-            echo "Using cached docpact 0.1.9"
-          else
-            cargo install docpact --version 0.1.9 --locked --force
+            echo "Using preinstalled docpact 0.1.9"
+            exit 0
           fi
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -fsSL https://github.com/tiangong-lca/release-workflows/releases/download/docpact-v0.1.9/docpact-0.1.9-linux-x64.tar.gz -o "$tmp/docpact.tar.gz"
+          printf '%s  %s\n' "7ec345b88ab6aa7b2954c664770a602ba4697c3ab6b2b9483eb4496f7f7f7465" "$tmp/docpact.tar.gz" | sha256sum --check --strict
+          tar -xzf "$tmp/docpact.tar.gz" -C "$HOME/.cargo/bin" docpact
+          chmod +x "$HOME/.cargo/bin/docpact"
+          test "$("$HOME/.cargo/bin/docpact" --version)" = "docpact 0.1.9"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

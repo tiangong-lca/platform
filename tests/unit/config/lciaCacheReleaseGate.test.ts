@@ -57,6 +57,24 @@ describe('Publication workflow gates', () => {
     expect(releaseGate).toContain(
       'uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0',
     );
+    expect(releaseGate).toContain("cache: ${{ runner.environment == 'github-hosted' }}");
+    expect(releaseGate).toContain(
+      "contains(format(',{0},', vars.CI_LOCAL_PLATFORMS), ',linux-x64,')",
+    );
+    expect(releaseGate).toContain('tg-platform-linux-x64');
+    for (const docWorkflow of [
+      read('.github/workflows/ai-doc-lint.yml'),
+      releaseGate,
+      read('.github/workflows/release-readiness.yml'),
+    ]) {
+      expect(docWorkflow).toContain('docpact-v0.1.9/docpact-0.1.9-linux-x64.tar.gz');
+      expect(docWorkflow).toContain(
+        '7ec345b88ab6aa7b2954c664770a602ba4697c3ab6b2b9483eb4496f7f7f7465',
+      );
+      expect(docWorkflow).not.toContain('cargo install docpact');
+      expect(docWorkflow).not.toContain('dtolnay/rust-toolchain');
+    }
+    expect(read('.github/workflows/ai-doc-lint.yml')).not.toContain('pnpm install');
     expect(releaseGate).toContain('run: pnpm install --frozen-lockfile');
     expect(releaseGate).toContain('run: pnpm lcia-cache:verify');
     expect(releaseGate).toContain('run: pnpm release:static-preflight');
