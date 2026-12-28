@@ -42,36 +42,24 @@ jobs:
       - name: Fetch branches
         run: git fetch --force origin '+refs/heads/*:refs/remotes/origin/*'
 
-      - name: Set up pnpm and Node.js
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          version: 11.24.0
-          runtime: node@24.19.0
-          cache: true
-          install: false
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Install stable Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Restore cached docpact 0.1.9 binary
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cargo/bin/docpact
-          key: docpact-bin-${{ runner.os }}-${{ runner.arch }}-0.1.9
-
-      - name: Install docpact
+      - name: Install verified prebuilt docpact 0.1.9
         run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.cargo/bin"
           if [ -x "$HOME/.cargo/bin/docpact" ] && [ "$("$HOME/.cargo/bin/docpact" --version)" = "docpact 0.1.9" ]; then
-            echo "Using cached docpact 0.1.9"
-          else
-            cargo install docpact --version 0.1.9 --locked --force
+            echo "Using preinstalled docpact 0.1.9"
+            exit 0
           fi
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -fsSL https://github.com/tiangong-lca/release-workflows/releases/download/docpact-v0.1.9/docpact-0.1.9-linux-x64.tar.gz -o "$tmp/docpact.tar.gz"
+          printf '%s  %s\n' "7ec345b88ab6aa7b2954c664770a602ba4697c3ab6b2b9483eb4496f7f7f7465" "$tmp/docpact.tar.gz" | sha256sum --check --strict
+          tar -xzf "$tmp/docpact.tar.gz" -C "$HOME/.cargo/bin" docpact
+          chmod +x "$HOME/.cargo/bin/docpact"
+          test "$("$HOME/.cargo/bin/docpact" --version)" = "docpact 0.1.9"
 
       - name: Run local docpact gate
         if: ${{ github.event_name != 'push' }}
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base_ref || 'origin/dev' }}
-        run: pnpm docpact:gate --base "$BASE_REF"
+        run: node scripts/docpact-gate.js --base "$BASE_REF"

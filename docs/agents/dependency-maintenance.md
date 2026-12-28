@@ -20,9 +20,9 @@ checkPaths:
   - scripts/e2e/resource-command.cjs
   - scripts/e2e/release-e2e.cjs
   - scripts/qualification/supabase-browser-resources.cjs
-lastReviewedAt: 2026-12-26
-lastReviewedCommit: c155c9e3f315ef06d4500a38ebfb0f14fbbf5f9f
-lastReviewedNote: 'Removed retired patches/ (Umi/AntD/Portal/Axios/MockJS/Hono/URI/cache/minimatch/glob) and pre-SPA native fixture prose, aligned action pins (setup-node v7.2.0, pnpm/setup v3.2.0) and current Supabase/Vitest stack, and retained active Dependabot, dependency-pr.yml, hotfix semantic opt-in, resource receipt v2, and SPA batch-allocation/mobile-navigation diagnostic contracts.'
+lastReviewedAt: 2026-12-29
+lastReviewedCommit: 17a6a12d7a1810e17e7e4f975396829793f2789e
+lastReviewedNote: 'Routed trusted internal dependency-gate runs in dependency-pr.yml to isolated Linux runners via CI_LOCAL_PLATFORMS with Fail-Closed ubuntu-latest fallback for Dependabot and external PRs; disabled cloud pnpm cache on self-hosted runners.'
 related:
   - ../../AGENTS.md
   - repo-validation.md

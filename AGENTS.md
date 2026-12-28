@@ -53,9 +53,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-28
-lastReviewedCommit: 09657f1e2cbc878b61e7431903373e41503949c5
-lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
+lastReviewedAt: 2026-12-29
+lastReviewedCommit: 17a6a12d7a1810e17e7e4f975396829793f2789e
+lastReviewedNote: 'Switched ai-doc-lint, release-gate, and release-readiness to SHA256-verified prebuilt docpact 0.1.9 and routed trusted release-gate and dependency-gate jobs via CI_LOCAL_PLATFORMS with Fail-Closed GitHub fallback.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
