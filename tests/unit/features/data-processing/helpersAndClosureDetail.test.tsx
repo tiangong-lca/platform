@@ -31,6 +31,10 @@ import {
   buildImpactCategoryOptions,
   closureArtifactLifecycleState,
   closureCheckNeedsPolling,
+  effectiveClosureRunStatus,
+  effectiveClosureTaskStatus,
+  effectiveClosureProgress,
+  closureCheckPollDelayMs,
   commandSummaryRows,
   createSubmittedBuildTask,
   firstDisplayString,
@@ -652,7 +656,7 @@ describe('Phase 6C dataProcessingHelpers, ClosureTaskDetail & ResultSetDirectory
         <ClosureTaskDetail closureCheckId='cc-13' canDownloadReport />
       </AppIntlProvider>,
     );
-    expect(await screen.findByText('0 blockers')).toBeInTheDocument();
+    expect(await screen.findByText('0 blocking issues')).toBeInTheDocument();
 
     timeoutSpy.mockRestore();
     detailView.unmount();
@@ -790,5 +794,249 @@ describe('Phase 6C dataProcessingHelpers, ClosureTaskDetail & ResultSetDirectory
       </AppIntlProvider>,
     );
     expect(screen.getByText('No records found')).toBeInTheDocument();
+  });
+});
+
+describe('closure worker status and adaptive polling', () => {
+  it('prioritizes terminal domain state, worker failures, and observable progress', () => {
+    for (const runStatus of ['passed', 'blocked', 'failed', 'cancelled'] as const) {
+      expect(
+        effectiveClosureRunStatus({ runStatus, workerJob: { status: 'running' } as any }),
+      ).toBe(runStatus);
+      expect(effectiveClosureTaskStatus({ domainStatus: runStatus, workerStatus: 'running' })).toBe(
+        runStatus,
+      );
+    }
+    for (const workerStatus of ['running', 'waiting', 'failed', 'cancelled'] as const) {
+      const expected = workerStatus === 'waiting' ? 'running' : workerStatus;
+      expect(
+        effectiveClosureRunStatus({
+          runStatus: 'queued',
+          workerJob: { status: workerStatus } as any,
+        }),
+      ).toBe(expected);
+      expect(effectiveClosureRunStatus({ runStatus: 'queued' }, { workerStatus })).toBe(expected);
+    }
+    expect(
+      effectiveClosureRunStatus(
+        { runStatus: 'queued', workerJob: { status: 'cancelled' } as any },
+        { workerStatus: 'failed' },
+      ),
+    ).toBe('failed');
+    expect(effectiveClosureRunStatus({ runStatus: 'running' })).toBe('running');
+    expect(
+      effectiveClosureRunStatus({
+        runStatus: 'queued',
+        workerJob: { progressFraction: 0.1 } as any,
+      }),
+    ).toBe('running');
+    expect(
+      effectiveClosureRunStatus(
+        { runStatus: 'queued' },
+        { workerStatus: 'queued', progressFraction: 0.2 },
+      ),
+    ).toBe('running');
+    expect(
+      effectiveClosureRunStatus(
+        { runStatus: 'queued', workerJob: { progressFraction: 0 } as any },
+        { workerStatus: 'queued', progressFraction: 0.5 },
+      ),
+    ).toBe('queued');
+    expect(effectiveClosureRunStatus({ runStatus: 'queued' })).toBe('queued');
+    expect(effectiveClosureTaskStatus({ domainStatus: 'queued', workerStatus: 'running' })).toBe(
+      'running',
+    );
+    expect(effectiveClosureTaskStatus({ workerStatus: 'waiting' })).toBe('waiting');
+    expect(effectiveClosureProgress({})).toEqual({ phase: undefined, percent: undefined });
+    expect(effectiveClosureProgress({}, { phase: 'load_scope', progressFraction: 0.456 })).toEqual({
+      phase: 'load_scope',
+      percent: 46,
+    });
+    for (const [fraction, percent] of [
+      [-1, 0],
+      [0, 0],
+      [0.5, 50],
+      [2, 100],
+    ]) {
+      expect(
+        effectiveClosureProgress(
+          { workerJob: { phase: 'validate_documents', progressFraction: fraction } as any },
+          { phase: 'load_scope', progressFraction: 0.1 },
+        ),
+      ).toEqual({ phase: 'validate_documents', percent });
+    }
+    expect(
+      closureCheckNeedsPolling({ runStatus: 'queued', workerJob: { status: 'failed' } } as any),
+    ).toBe(false);
+    expect(
+      closureCheckNeedsPolling({
+        runStatus: 'queued',
+        workerJob: { status: 'cancelled' },
+        artifacts: [{ artifactState: 'pending' }],
+      } as any),
+    ).toBe(true);
+    expect(
+      closureCheckNeedsPolling({ runStatus: 'queued' } as any, { workerStatus: 'cancelled' }),
+    ).toBe(false);
+    expect(closureCheckPollDelayMs(0)).toBe(2000);
+    expect(closureCheckPollDelayMs(14)).toBe(2000);
+    expect(closureCheckPollDelayMs(15)).toBe(5000);
+    expect(closureCheckPollDelayMs(1000)).toBe(5000);
+  });
+
+  it('keeps a queued worker running beyond 30 reads, pauses hidden timers, resumes immediately and deduplicates focus', async () => {
+    vi.useFakeTimers();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const summary = {
+      closureCheckId: 'cc-long',
+      runStatus: 'queued',
+      certificateValidity: 'unavailable',
+      scanCompleteness: 'incomplete',
+      workerJob: { status: 'running', phase: 'validate_documents', progressFraction: 0.5 },
+      artifacts: [],
+    };
+    mocks.getClosureCheck.mockReset().mockResolvedValue({ data: summary, error: null });
+    const view = render(
+      <AppIntlProvider initialLocale='en-US'>
+        <ClosureTaskDetail closureCheckId='cc-long' canDownloadReport />
+      </AppIntlProvider>,
+    );
+    try {
+      await act(async () => {});
+      expect(screen.getByText('Running')).toBeInTheDocument();
+      expect(screen.getByText('Pending')).toBeInTheDocument();
+      expect(screen.getByText(/Validating datasets/)).toBeInTheDocument();
+      for (let index = 0; index < 35; index++)
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(index < 14 ? 2000 : 5000);
+        });
+      expect(mocks.getClosureCheck.mock.calls.length).toBeGreaterThan(30);
+      const beforeSignal = mocks.getClosureCheck.mock.calls.length;
+      view.rerender(
+        <AppIntlProvider initialLocale='en-US'>
+          <ClosureTaskDetail
+            closureCheckId='cc-long'
+            canDownloadReport
+            refreshSignal='running:new'
+          />
+        </AppIntlProvider>,
+      );
+      await act(async () => {});
+      expect(mocks.getClosureCheck).toHaveBeenCalledTimes(beforeSignal + 1);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+      expect(mocks.getClosureCheck).toHaveBeenCalledTimes(beforeSignal + 1);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3000);
+      });
+      expect(mocks.getClosureCheck).toHaveBeenCalledTimes(beforeSignal + 2);
+      visibility.mockReturnValue('hidden');
+      act(() => document.dispatchEvent(new Event('visibilitychange')));
+      const hiddenCount = mocks.getClosureCheck.mock.calls.length;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60000);
+      });
+      act(() => window.dispatchEvent(new Event('focus')));
+      expect(mocks.getClosureCheck).toHaveBeenCalledTimes(hiddenCount);
+      visibility.mockReturnValue('visible');
+      let finish!: (value: any) => void;
+      mocks.getClosureCheck.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      );
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new Event('focus'));
+      });
+      expect(mocks.getClosureCheck).toHaveBeenCalledTimes(hiddenCount + 1);
+      await act(async () => {
+        finish({ data: { ...summary, workerJob: { status: 'failed' } }, error: null });
+      });
+      expect(screen.getByText('Data completeness check failed to run')).toBeInTheDocument();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(20000);
+      });
+      act(() => window.dispatchEvent(new Event('focus')));
+      expect(mocks.getClosureCheck).toHaveBeenCalledTimes(hiddenCount + 1);
+      mocks.getClosureCheck.mockResolvedValueOnce({
+        data: { ...summary, workerJob: { jobId: 'j-long' } },
+        error: null,
+      });
+      view.rerender(
+        <AppIntlProvider initialLocale='en-US'>
+          <ClosureTaskDetail
+            closureCheckId='cc-long'
+            canDownloadReport
+            closureTask={{
+              workerStatus: 'running',
+              phase: 'discover_reference_graph',
+              progressFraction: 0.42,
+            }}
+            refreshSignal='running:task-fallback'
+          />
+        </AppIntlProvider>,
+      );
+      await act(async () => {});
+      expect(screen.getByText('Running')).toBeInTheDocument();
+      expect(screen.getByText(/Discovering references · 42%/)).toBeInTheDocument();
+      view.rerender(
+        <AppIntlProvider initialLocale='en-US'>
+          <ClosureTaskDetail
+            closureCheckId='cc-long'
+            canDownloadReport
+            closureTask={{ workerStatus: 'cancelled' }}
+            refreshSignal='cancelled:task-fallback'
+          />
+        </AppIntlProvider>,
+      );
+      await act(async () => {});
+      expect(screen.getByText(/Data completeness check was cancelled/)).toBeInTheDocument();
+    } finally {
+      view.unmount();
+      visibility.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it('waits until visible on mount and ignores success and rejection after switching or unmounting', async () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    mocks.getClosureCheck.mockReset();
+    const view = render(
+      <AppIntlProvider>
+        <ClosureTaskDetail closureCheckId='old' canDownloadReport />
+      </AppIntlProvider>,
+    );
+    expect(mocks.getClosureCheck).not.toHaveBeenCalled();
+    let resolveOld!: (value: any) => void;
+    mocks.getClosureCheck.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveOld = resolve;
+        }),
+    );
+    visibility.mockReturnValue('visible');
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    let rejectNew!: (value: any) => void;
+    mocks.getClosureCheck.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectNew = reject;
+        }),
+    );
+    view.rerender(
+      <AppIntlProvider>
+        <ClosureTaskDetail closureCheckId='new' canDownloadReport />
+      </AppIntlProvider>,
+    );
+    await act(async () => {
+      resolveOld({ data: { closureCheckId: 'old', runStatus: 'running' }, error: null });
+    });
+    expect(screen.queryByTestId('closure-task-detail-old')).not.toBeInTheDocument();
+    view.unmount();
+    await act(async () => rejectNew(new Error('stale')));
+    visibility.mockRestore();
   });
 });

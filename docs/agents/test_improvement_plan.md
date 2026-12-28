@@ -44,8 +44,8 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-27
-lastReviewedCommit: 75aede58a15d1ffd38ebb1125bf19700069e7d40
+lastReviewedAt: 2026-12-28
+lastReviewedCommit: 2d3d43bc9838af3cf334c5d16670f15ac7edcecf
 lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
 ---
 

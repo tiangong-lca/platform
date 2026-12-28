@@ -398,12 +398,64 @@ export function parseImpactCategoryOptionLabel(label?: string) {
   };
 }
 
-export function closureCheckNeedsPolling(closureCheck: ClosureCheckSummaryV1 | null): boolean {
+export function effectiveClosureRunStatus(
+  closureCheck: Pick<ClosureCheckSummaryV1, 'runStatus' | 'workerJob'>,
+  closureTask?: Pick<TaskSummaryV2, 'workerStatus' | 'phase' | 'progressFraction'>,
+): ClosureCheckSummaryV1['runStatus'] {
+  if (['passed', 'blocked', 'failed', 'cancelled'].includes(closureCheck.runStatus)) {
+    return closureCheck.runStatus;
+  }
+  const statuses = [closureCheck.workerJob?.status, closureTask?.workerStatus];
+  if (statuses.includes('failed')) return 'failed';
+  if (statuses.includes('cancelled')) return 'cancelled';
+  if (
+    closureCheck.runStatus === 'running' ||
+    statuses.some((status) => status === 'running' || status === 'waiting') ||
+    (closureCheck.workerJob?.progressFraction ?? closureTask?.progressFraction ?? 0) > 0
+  )
+    return 'running';
+  return 'queued';
+}
+
+export function effectiveClosureTaskStatus(
+  task: Pick<TaskSummaryV2, 'domainStatus' | 'workerStatus'>,
+): string {
+  if (
+    task.domainStatus &&
+    ['passed', 'blocked', 'failed', 'cancelled'].includes(task.domainStatus)
+  ) {
+    return task.domainStatus;
+  }
+  return task.workerStatus;
+}
+
+export function effectiveClosureProgress(
+  closureCheck: Pick<ClosureCheckSummaryV1, 'workerJob'>,
+  closureTask?: Pick<TaskSummaryV2, 'phase' | 'progressFraction'>,
+): { phase?: string; percent?: number } {
+  const fraction = closureCheck.workerJob?.progressFraction ?? closureTask?.progressFraction;
+  return {
+    phase: closureCheck.workerJob?.phase ?? closureTask?.phase,
+    percent:
+      typeof fraction === 'number'
+        ? Math.max(0, Math.min(100, Math.round(fraction * 100)))
+        : undefined,
+  };
+}
+
+export function closureCheckNeedsPolling(
+  closureCheck: ClosureCheckSummaryV1 | null,
+  closureTask?: Pick<TaskSummaryV2, 'workerStatus' | 'phase' | 'progressFraction'>,
+): boolean {
   return Boolean(
     closureCheck &&
-    (['queued', 'running'].includes(closureCheck.runStatus) ||
+    (['queued', 'running'].includes(effectiveClosureRunStatus(closureCheck, closureTask)) ||
       closureCheck.artifacts?.some((artifact) => artifact.artifactState === 'pending')),
   );
+}
+
+export function closureCheckPollDelayMs(attemptCount: number): number {
+  return attemptCount < 15 ? closureCheckPollIntervalMs : 5_000;
 }
 
 export function closureArtifactLifecycleState(

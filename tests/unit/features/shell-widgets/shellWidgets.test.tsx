@@ -117,7 +117,12 @@ import { UnitConvertDialog } from '@/features/shell-widgets/UnitConvertDialog';
 function expectWidgetSheet(title: string) {
   const sheet = screen.getByRole('dialog', { name: title });
   const header = sheet.querySelector<HTMLElement>('[data-slot="sheet-header"]')!;
-  expect(sheet).toHaveClass('max-w-full', 'gap-0', 'p-0', 'sm:max-w-xl');
+  expect(sheet).toHaveClass(
+    'max-w-full',
+    'gap-0',
+    'p-0',
+    title === 'Task Center' ? 'sm:max-w-2xl' : 'sm:max-w-xl',
+  );
   expect(sheet).toHaveAccessibleDescription(title);
   expect(header).toHaveClass('shrink-0', 'flex-row', 'border-b');
   expect(header.querySelector('[data-slot="sheet-description"]')).toHaveClass('sr-only');
@@ -798,5 +803,66 @@ describe('Phase 6D Shell Widgets (LcaTaskCenterDrawer, NotificationDrawer, UnitC
     fireEvent.change(screen.getByLabelText('Value'), { target: { value: '10' } });
     await user.keyboard('{Escape}');
     vEmpty.unmount();
+  });
+  it('uses semantic data-product badges, localized phases and a compact nonwrapping metadata footer', async () => {
+    mocks.lcaTasks = [];
+    mocks.pkgTasks = [];
+    mocks.dpTasks = [
+      {
+        ...mocks.dpTasks[0],
+        id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+        title: 'Running check',
+        domainStatus: 'queued',
+        workerStatus: 'running',
+        domainValidity: 'pending',
+        phase: 'validate_documents',
+        progressFraction: 0.25,
+      },
+      {
+        ...mocks.dpTasks[0],
+        id: 'blocked-check',
+        title: 'Blocked check',
+        domainStatus: 'blocked',
+        workerStatus: 'completed',
+        domainValidity: 'none',
+      },
+      {
+        ...mocks.dpTasks[0],
+        id: 'passed-check',
+        title: 'Passed check',
+        domainStatus: 'passed',
+        workerStatus: 'completed',
+        domainValidity: 'valid',
+        progressLabel: '3 / 3',
+      },
+      {
+        ...mocks.dpTasks[0],
+        id: 'cancelled-check',
+        title: 'Cancelled check',
+        workerStatus: 'cancelled',
+        domainValidity: 'none',
+      },
+    ];
+    const view = render(
+      <AppIntlProvider initialLocale='en-US'>
+        <MemoryRouter>
+          <LcaTaskCenterDrawer />
+        </MemoryRouter>
+      </AppIntlProvider>,
+    );
+    await userEvent.setup().click(screen.getByLabelText('Task Center'));
+    expect(screen.getByText('Certificate: Pending')).toBeInTheDocument();
+    expect(screen.getByText('Validating datasets')).toBeInTheDocument();
+    expect(screen.getByText('Worker job ID: aaaaaaaa…')).toHaveAttribute(
+      'title',
+      'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+    );
+    expect(screen.getByText('Blocked')).toHaveClass('border-warning/50', 'text-warning');
+    expect(screen.getByText('Passed')).toBeInTheDocument();
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
+    expect(screen.getByText('3 / 3')).toBeInTheDocument();
+    for (const time of screen.getByRole('dialog').querySelectorAll('time'))
+      expect(time).toHaveClass('whitespace-nowrap', 'tabular-nums');
+    view.unmount();
   });
 });

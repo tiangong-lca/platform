@@ -91,6 +91,7 @@ vi.mock('@/features/display/PublishedResultsPage', () => ({
 }));
 
 import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import { formatLocaleDateTime } from '@/utils/localeFormatting';
 import { DataProcessingPage } from '@/features/data-processing/DataProcessingPage';
 
 const sampleResultSets = [
@@ -416,7 +417,9 @@ describe('Phase 6C DataProcessingPage', () => {
       error: null,
     });
     await user.click(screen.getByRole('button', { name: /Check data completeness/i }));
-    expect(await screen.findByText('Data completeness check submitted')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText('Data completeness check submitted')).not.toBeInTheDocument(),
+    );
 
     // Select coverage mode subset -> shows scope mismatch -> switch back to global_eligible
     await user.click(screen.getByLabelText('Coverage mode'));
@@ -833,7 +836,11 @@ describe('Phase 6C DataProcessingPage', () => {
     });
     mocks.listClosureCheckIssues.mockResolvedValueOnce({ data: null, error: null });
     await user.click(screen.getByLabelText('Check history'));
-    await user.click(await screen.findByRole('option', { name: /09:00/i }));
+    await user.click(
+      await screen.findByRole('option', {
+        name: `${formatLocaleDateTime('2026-05-01T09:00:00Z', 'en-US')} · Completed`,
+      }),
+    );
     expect(await screen.findByText('Unable to load issues.')).toBeInTheDocument();
 
     // Trigger artifact rerun: closure_evidence_unavailable, non-Error throw, Error throw, null error fallback, summary error
@@ -1130,5 +1137,197 @@ describe('Phase 6C DataProcessingPage', () => {
         expect.objectContaining({ rowOffset: 20, rowLimit: 20 }),
       ),
     );
+  });
+  it('shows live worker phase/progress, refreshes feed transitions and polls beyond the old limit with visibility/focus recovery', async () => {
+    mocks.tasks = [];
+    const summary = {
+      closureCheckId: 'cc-live',
+      runStatus: 'queued',
+      certificateValidity: 'unavailable',
+      scanCompleteness: 'incomplete',
+      workerJob: { jobId: 'job-live' },
+      artifacts: [],
+    };
+    mocks.getClosureCheck.mockReset().mockResolvedValue({ data: summary, error: null });
+    const view = renderPage('/data-processing?closureCheckId=cc-live&tab=builds');
+    await screen.findByText('Pending');
+    vi.useFakeTimers();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    try {
+      act(() => {
+        mocks.tasks = [
+          {
+            ...sampleTasks[0],
+            jobId: 'job-live',
+            closureCheckId: 'cc-live',
+            domainStatus: 'queued',
+            workerStatus: 'running',
+            phase: 'validate_documents',
+            progressFraction: 0.45,
+          },
+        ];
+        mocks.listeners.forEach((fn) => fn());
+      });
+      await act(async () => {});
+      expect(screen.getByText('Validating datasets')).toBeInTheDocument();
+      expect(screen.getByRole('progressbar', { value: { now: 45 } })).toBeInTheDocument();
+      expect(screen.getByText('45%')).toBeInTheDocument();
+      const afterRunning = mocks.getClosureCheck.mock.calls.length;
+      act(() => {
+        mocks.tasks = mocks.tasks.map((t) => ({
+          ...t,
+          phase: 'validate_lcia_readiness',
+          progressFraction: 0.6,
+        }));
+        mocks.listeners.forEach((fn) => fn());
+      });
+      await act(async () => {});
+      expect(mocks.getClosureCheck.mock.calls.length).toBeGreaterThan(afterRunning);
+      expect(screen.getByText('Checking calculation readiness')).toBeInTheDocument();
+      for (let index = 0; index < 35; index++)
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(5000);
+        });
+      expect(mocks.getClosureCheck.mock.calls.length).toBeGreaterThan(30);
+      visibility.mockReturnValue('hidden');
+      act(() => document.dispatchEvent(new Event('visibilitychange')));
+      const hiddenCount = mocks.getClosureCheck.mock.calls.length;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60000);
+      });
+      act(() => window.dispatchEvent(new Event('focus')));
+      expect(mocks.getClosureCheck).toHaveBeenCalledTimes(hiddenCount);
+      visibility.mockReturnValue('visible');
+      let finish!: (value: any) => void;
+      mocks.getClosureCheck.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      );
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new Event('focus'));
+      });
+      expect(mocks.getClosureCheck).toHaveBeenCalledTimes(hiddenCount + 1);
+      // Verify transient poll rejection does not stall subsequent polling, then resolve terminal state
+      let rejectPoll!: (reason?: unknown) => void;
+      mocks.getClosureCheck.mockImplementationOnce(
+        () =>
+          new Promise((_resolve, reject) => {
+            rejectPoll = reject;
+          }),
+      );
+      await act(async () => {
+        finish({ data: summary, error: null });
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      await act(async () => {
+        rejectPoll(new Error('transient poll failure'));
+      });
+      mocks.getClosureCheck.mockResolvedValueOnce({
+        data: { ...summary, workerJob: { status: 'failed' } },
+        error: null,
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect(screen.getByText('Data completeness check failed to run')).toBeInTheDocument();
+      const terminalCount = mocks.getClosureCheck.mock.calls.length;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(20000);
+      });
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new Event('focus'));
+      });
+      expect(mocks.getClosureCheck).toHaveBeenCalledTimes(terminalCount);
+    } finally {
+      view.unmount();
+      visibility.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps diagnostic JSON in evidence, highlights blocked checks and provides dismissible command feedback', async () => {
+    const user = userEvent.setup();
+    mocks.tasks = [];
+    mocks.getClosureCheck.mockResolvedValue({
+      data: {
+        closureCheckId: 'cc-polish',
+        runStatus: 'blocked',
+        certificateValidity: 'unavailable',
+        scanCompleteness: 'complete',
+        artifacts: [],
+      },
+      error: null,
+    });
+    mocks.listClosureCheckIssues.mockResolvedValue({
+      data: {
+        issues: [
+          {
+            issueId: 'evidence-1',
+            code: 'reference_target_missing',
+            title: 'Raw title',
+            severity: 'info',
+            summary: 'A referenced dataset is missing. Evidence: {"missing":2}',
+            occurrenceCount: 2,
+            affectedRootCount: 1,
+          },
+        ],
+      },
+      error: null,
+    });
+    const view = renderPage('/data-processing?closureCheckId=cc-polish&tab=builds');
+    const issue = await screen.findByTestId('closure-issue-evidence-1');
+    expect(issue).toHaveTextContent('Referenced dataset missing');
+    expect(issue).toHaveTextContent('2 occurrences');
+    expect(issue).toHaveTextContent('1 affected root');
+    expect(issue).not.toHaveTextContent('"missing"');
+    await user.click(screen.getByRole('button', { name: 'Technical evidence' }));
+    expect(issue).toHaveTextContent('"missing": 2');
+    await user.click(screen.getByRole('button', { name: 'Trigger Artifact Error' }));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('artifact err')).not.toBeInTheDocument();
+    mocks.createClosureCheck.mockResolvedValueOnce({
+      data: { closureCheckId: 'cc-polish-new', workerJobId: 'worker-polish-new' },
+      error: null,
+    });
+    mocks.getClosureCheck.mockResolvedValue({
+      data: {
+        closureCheckId: 'cc-polish-new',
+        runStatus: 'queued',
+        certificateValidity: 'unavailable',
+        scanCompleteness: 'incomplete',
+        artifacts: [],
+      },
+      error: null,
+    });
+    await user.click(screen.getByRole('button', { name: 'Check data completeness' }));
+    expect(await screen.findByText('Data completeness check submitted')).toBeInTheDocument();
+    const alert = screen.getByText('Data completeness check submitted').closest('[role="alert"]')!;
+    expect(alert.querySelector('[data-slot="alert-title"]')).not.toHaveTextContent(
+      'worker-polish-new',
+    );
+    expect(alert.querySelector('[data-slot="alert-description"]')).toHaveTextContent(
+      'worker-polish-new',
+    );
+    mocks.getClosureCheck.mockResolvedValueOnce({
+      data: {
+        closureCheckId: 'cc-polish-new',
+        runStatus: 'blocked',
+        certificateValidity: 'unavailable',
+        scanCompleteness: 'complete',
+        artifacts: [],
+      },
+      error: null,
+    });
+    act(() => window.dispatchEvent(new Event('focus')));
+    await waitFor(() =>
+      expect(screen.queryByText('Data completeness check submitted')).not.toBeInTheDocument(),
+    );
+    view.unmount();
   });
 });
