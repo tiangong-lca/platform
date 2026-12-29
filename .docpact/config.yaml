@@ -1,7 +1,7 @@
 version: 1
 layout: repo
 lastReviewedAt: "2026-12-29"
-lastReviewedCommit: "2c560e05ae798e48377e4cc66181e5b1e2fc2d95"
+lastReviewedCommit: "76ef5611c3f9fc1d62768233acfb90f6efba27a1"
 lastReviewedNote: 'Switched ai-doc-lint, release-gate, and release-readiness to SHA256-verified prebuilt docpact 0.1.9 (removing pnpm install and Rust compilation from ai-doc-lint) and routed trusted release-gate and dependency-gate jobs to isolated Linux runners via CI_LOCAL_PLATFORMS with Fail-Closed GitHub fallback.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
