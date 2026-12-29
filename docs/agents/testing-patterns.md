@@ -45,7 +45,7 @@ checkPaths:
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
 lastReviewedAt: 2026-12-29
-lastReviewedCommit: 2c560e05ae798e48377e4cc66181e5b1e2fc2d95
+lastReviewedCommit: 76ef5611c3f9fc1d62768233acfb90f6efba27a1
 lastReviewedNote: 'Reviewed testing patterns reference against workflow contract test updates for release-gate, dependency-pr, and prebuilt docpact 0.1.9.'
 ---
 
