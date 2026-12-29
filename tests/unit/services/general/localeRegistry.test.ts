@@ -49,8 +49,8 @@ describe('localeRegistry', () => {
           contentLanguage: 'fr',
         },
         fallbacks: {
-          documentationLocale: 'en-US',
-          documentationUrl: 'https://docs.tiangong.earth/en',
+          documentationLocale: 'fr-FR',
+          documentationUrl: 'https://docs.tiangong.earth/fr',
           legalLocale: 'en-US',
         },
         environment: {

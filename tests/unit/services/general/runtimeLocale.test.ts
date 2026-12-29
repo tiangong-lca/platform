@@ -424,14 +424,14 @@ describe('runtimeLocale', () => {
     ).toBe('de-DE');
   });
 
-  it('routes German, French, and English app locales to English docs without fake routes', () => {
+  it('routes every supported app locale to its matching docs.tiangong.earth locale path', () => {
     expect(getDocumentationUrl()).toBe('https://docs.tiangong.earth/en');
-    expect(getDocumentationUrl('de-DE')).toBe('https://docs.tiangong.earth/en');
-    expect(getDocumentationUrl('de-CH')).toBe('https://docs.tiangong.earth/en');
+    expect(getDocumentationUrl('de-DE')).toBe('https://docs.tiangong.earth/de');
+    expect(getDocumentationUrl('de-CH')).toBe('https://docs.tiangong.earth/de');
     expect(getDocumentationUrl('en-US')).toBe('https://docs.tiangong.earth/en');
-    expect(getDocumentationUrl('zh-CN')).toBe('https://docs.tiangong.earth');
-    expect(getDocumentationUrl('fr-FR')).toBe('https://docs.tiangong.earth/en');
-    expect(getDocumentationUrl('fr-CA')).toBe('https://docs.tiangong.earth/en');
-    expect(getDocumentationUrl('fr_FR.UTF-8')).toBe('https://docs.tiangong.earth/en');
+    expect(getDocumentationUrl('zh-CN')).toBe('https://docs.tiangong.earth/zh');
+    expect(getDocumentationUrl('fr-FR')).toBe('https://docs.tiangong.earth/fr');
+    expect(getDocumentationUrl('fr-CA')).toBe('https://docs.tiangong.earth/fr');
+    expect(getDocumentationUrl('fr_FR.UTF-8')).toBe('https://docs.tiangong.earth/fr');
   });
 });

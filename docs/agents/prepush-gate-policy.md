@@ -45,7 +45,7 @@ checkPaths:
   - scripts/reference-data/**
   - .github/workflows/**
 lastReviewedAt: 2026-12-29
-lastReviewedCommit: 76ef5611c3f9fc1d62768233acfb90f6efba27a1
+lastReviewedCommit: 945061288f7f1a0e643bb5bdc1a302285d8c0fef
 lastReviewedNote: 'Reviewed pre-push gate policy against self-hosted release-gate/dependency-gate routing and prebuilt docpact 0.1.9; local prepush:gate contract remains unchanged.'
 ---
 

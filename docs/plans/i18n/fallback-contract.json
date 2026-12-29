@@ -53,9 +53,9 @@
       "surface": "documentation",
       "requestedLocale": "zh-CN",
       "resolvedLocale": "zh-CN",
-      "urlOrPayload": "https://docs.tiangong.earth",
+      "urlOrPayload": "https://docs.tiangong.earth/zh",
       "userDisclosure": false,
-      "forbiddenBehavior": "Do not redirect to a nonexistent locale segment.",
+      "forbiddenBehavior": "Do not omit the /zh locale segment or redirect to a nonexistent locale segment.",
       "test": "runtimeLocale getDocumentationUrl"
     },
     {
@@ -70,20 +70,20 @@
     {
       "surface": "documentation",
       "requestedLocale": "de-DE",
-      "resolvedLocale": "en-US",
-      "urlOrPayload": "https://docs.tiangong.earth/en",
-      "userDisclosure": true,
-      "forbiddenBehavior": "Do not invent /de.",
-      "test": "RightContent and LoginTopActions English fallback"
+      "resolvedLocale": "de-DE",
+      "urlOrPayload": "https://docs.tiangong.earth/de",
+      "userDisclosure": false,
+      "forbiddenBehavior": "Do not fall back German documentation links to English or a nonexistent locale segment.",
+      "test": "runtimeLocale getDocumentationUrl"
     },
     {
       "surface": "documentation",
       "requestedLocale": "fr-FR",
-      "resolvedLocale": "en-US",
-      "urlOrPayload": "https://docs.tiangong.earth/en",
-      "userDisclosure": true,
-      "forbiddenBehavior": "Do not invent /fr.",
-      "test": "RightContent and LoginTopActions English fallback"
+      "resolvedLocale": "fr-FR",
+      "urlOrPayload": "https://docs.tiangong.earth/fr",
+      "userDisclosure": false,
+      "forbiddenBehavior": "Do not fall back French documentation links to English or a nonexistent locale segment.",
+      "test": "runtimeLocale getDocumentationUrl"
     },
     {
       "surface": "legal",
