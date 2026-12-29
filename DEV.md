@@ -51,7 +51,7 @@ checkPaths:
   - .github/workflows/build.yml
   - .nvmrc
 lastReviewedAt: 2026-12-29
-lastReviewedCommit: 76ef5611c3f9fc1d62768233acfb90f6efba27a1
+lastReviewedCommit: 90cbd5bc647e7a2cfe0ca595cc586ae00a18c2f6
 lastReviewedNote: 'Reviewed DEV guide against self-hosted release-gate/dependency-gate runner routing and SHA256-verified prebuilt docpact 0.1.9; local development commands remain unchanged.'
 ---
 

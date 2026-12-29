@@ -503,13 +503,14 @@ export function messageContext(messageId) {
   }
   if (messageId.startsWith('component.tidasPackage.import.apiGuide.')) {
     return {
-      concept: 'TIDAS API import documentation link with an intentional English destination.',
+      concept: 'TIDAS API import documentation link pointing to the localized documentation site.',
       uiRole: messageId.endsWith('.docs') ? 'link label' : 'explanatory help',
       consequence:
-        'The user must understand both the import-integration purpose and that the opened documentation is English.',
-      rationale: 'This is a reviewed expected-English fallback, not untranslated app-owned copy.',
-      terminology: ['API-Import', 'englischsprachige Dokumentation', 'Anfrageablauf'],
-      lengthRisk: 'Medium: alert description inside the import modal.',
+        'The user must understand the API import integration purpose and open the matching localized documentation guide.',
+      rationale:
+        'All four active locales now have dedicated documentation routes on docs.tiangong.earth.',
+      terminology: ['API-Import', 'Dokumentation', 'Anfrageablauf'],
+      lengthRisk: 'Medium: alert description inside the import panel.',
     };
   }
   if (messageId.startsWith('pages.process.reviewSubmitGate.evidence.')) {

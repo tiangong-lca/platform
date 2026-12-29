@@ -3,7 +3,7 @@
   "source": {
     "baseRef": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
     "baseCommit": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "6be7d37af539d9d83d8e9fa1368f12c77340e42a35c291efc6bc0e03658351d6",
+    "auditedInputDigest": "daae35a8e8f8939b6fd7246fb0b6e0552eb64686a4559815ba42407209a797bb",
     "auditedInputDigestAlgorithm": "sha256(path\\0content\\0)",
     "repository": "tiangong-lca/platform"
   },
@@ -19830,7 +19830,7 @@
       },
       "translations": {
         "en-US": {
-          "value": "Open English API import docs",
+          "value": "Open API import docs",
           "argumentSignature": [],
           "placeholders": [],
           "source": {
@@ -19841,7 +19841,7 @@
           }
         },
         "zh-CN": {
-          "value": "查看英文 API 导入文档",
+          "value": "查看 API 导入文档",
           "argumentSignature": [],
           "placeholders": [],
           "source": {
@@ -19852,7 +19852,7 @@
           }
         },
         "de-DE": {
-          "value": "Englische Dokumentation zum API-Import öffnen",
+          "value": "Dokumentation zum API-Import öffnen",
           "argumentSignature": [],
           "placeholders": [],
           "source": {
@@ -19863,7 +19863,7 @@
           }
         },
         "fr-FR": {
-          "value": "Ouvrir la documentation d'importation de l'API en anglais",
+          "value": "Ouvrir la documentation d'importation de l'API",
           "argumentSignature": [],
           "placeholders": [],
           "source": {
@@ -19881,13 +19881,13 @@
           "line": 269,
           "column": 13,
           "symbol": "TidasImportPanel",
-          "defaultMessage": "Open English API import docs",
+          "defaultMessage": "Open API import docs",
           "defaultMessageExpression": null
         }
       ],
       "defaultMessages": [
         {
-          "value": "Open English API import docs",
+          "value": "Open API import docs",
           "argumentSignature": [],
           "placeholders": [],
           "locations": [
@@ -19913,7 +19913,7 @@
       },
       "translations": {
         "en-US": {
-          "value": "See the English API import documentation for the full request flow and integration details.",
+          "value": "See the API import documentation for the full request flow and integration details.",
           "argumentSignature": [],
           "placeholders": [],
           "source": {
@@ -19924,7 +19924,7 @@
           }
         },
         "zh-CN": {
-          "value": "完整的 API 导入流程和接入说明请查看英文文档。",
+          "value": "完整的 API 导入流程和接入说明请查看 API 导入文档。",
           "argumentSignature": [],
           "placeholders": [],
           "source": {
@@ -19935,7 +19935,7 @@
           }
         },
         "de-DE": {
-          "value": "Den vollständigen Anfrageablauf und alle Integrationsdetails finden Sie in der englischsprachigen Dokumentation zum API-Import.",
+          "value": "Den vollständigen Anfrageablauf und alle Integrationsdetails finden Sie in der Dokumentation zum API-Import.",
           "argumentSignature": [],
           "placeholders": [],
           "source": {
@@ -19946,7 +19946,7 @@
           }
         },
         "fr-FR": {
-          "value": "Consultez la documentation d'importation de l'API en anglais pour connaître le déroulement complet de la requête et les détails d'intégration.",
+          "value": "Consultez la documentation d'importation de l'API pour connaître le déroulement complet de la requête et les détails d'intégration.",
           "argumentSignature": [],
           "placeholders": [],
           "source": {
@@ -19964,13 +19964,13 @@
           "line": 258,
           "column": 13,
           "symbol": "TidasImportPanel",
-          "defaultMessage": "See the English API import documentation for the full request flow and integration details.",
+          "defaultMessage": "See the API import documentation for the full request flow and integration details.",
           "defaultMessageExpression": null
         }
       ],
       "defaultMessages": [
         {
-          "value": "See the English API import documentation for the full request flow and integration details.",
+          "value": "See the API import documentation for the full request flow and integration details.",
           "argumentSignature": [],
           "placeholders": [],
           "locations": [

@@ -51,7 +51,7 @@ checkPaths:
   - scripts/i18n/locale-delivery.mjs
   - .github/workflows/**
 lastReviewedAt: 2026-12-29
-lastReviewedCommit: 76ef5611c3f9fc1d62768233acfb90f6efba27a1
+lastReviewedCommit: 90cbd5bc647e7a2cfe0ca595cc586ae00a18c2f6
 lastReviewedNote: 'Updated CI validation workflows to install SHA256-verified prebuilt docpact 0.1.9 (without Rust compilation or pnpm install in ai-doc-lint) and route trusted release-gate/dependency-gate runs to isolated Linux runners via CI_LOCAL_PLATFORMS with Fail-Closed fallback.'
 related:
   - ../AGENTS.md

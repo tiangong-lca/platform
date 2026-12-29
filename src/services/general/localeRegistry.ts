@@ -99,7 +99,7 @@ export const LOCALE_REGISTRY = [
     },
     fallbacks: {
       documentationLocale: 'zh-CN',
-      documentationUrl: DOCUMENTATION_BASE_URL,
+      documentationUrl: `${DOCUMENTATION_BASE_URL}/zh`,
       legalLocale: 'en-US',
     },
     environment: {
@@ -182,8 +182,8 @@ export const LOCALE_REGISTRY = [
       },
     },
     fallbacks: {
-      documentationLocale: 'en-US',
-      documentationUrl: `${DOCUMENTATION_BASE_URL}/en`,
+      documentationLocale: 'de-DE',
+      documentationUrl: `${DOCUMENTATION_BASE_URL}/de`,
       legalLocale: 'en-US',
     },
     environment: {
@@ -224,8 +224,8 @@ export const LOCALE_REGISTRY = [
       },
     },
     fallbacks: {
-      documentationLocale: 'en-US',
-      documentationUrl: `${DOCUMENTATION_BASE_URL}/en`,
+      documentationLocale: 'fr-FR',
+      documentationUrl: `${DOCUMENTATION_BASE_URL}/fr`,
       legalLocale: 'en-US',
     },
     environment: {
@@ -329,12 +329,13 @@ export function normalizeSupportedAppLocale(value?: string | null): SupportedApp
 export function hasEnglishFallback(locale?: string | null): boolean {
   const normalizedLocale = normalizeSupportedAppLocale(locale);
   const definition = normalizedLocale ? getLocaleDefinition(normalizedLocale) : undefined;
-  return Boolean(
-    definition &&
-    ((definition.fallbacks.documentationLocale === 'en-US' &&
-      definition.fallbacks.documentationLocale !== definition.canonicalLocale) ||
-      (definition.fallbacks.legalLocale === 'en-US' &&
-        definition.fallbacks.legalLocale !== definition.canonicalLocale)),
+  if (!definition) {
+    return false;
+  }
+  return (['documentationLocale', 'legalLocale'] as const).some(
+    (kind) =>
+      definition.fallbacks[kind] === 'en-US' &&
+      definition.fallbacks[kind] !== definition.canonicalLocale,
   );
 }
 

@@ -37,7 +37,7 @@ import {
   submitTidasPackageImportTask,
 } from '@/services/tidasPackage/taskCenter';
 
-const TIDAS_PACKAGE_IMPORT_DOCS_PATH = '/docs/openapi/tidas-package-import';
+const TIDAS_PACKAGE_IMPORT_DOCS_PATH = '/docs/openapi/tidas-package-import/';
 
 export function TidasImportReportButton({
   jobId,
@@ -257,7 +257,7 @@ export function TidasImportPanel({ onImported }: { onImported?: () => void }) {
           <span>
             <FormattedMessage
               id='component.tidasPackage.import.apiGuide.summary'
-              defaultMessage='See the English API import documentation for the full request flow and integration details.'
+              defaultMessage='See the API import documentation for the full request flow and integration details.'
             />
           </span>
           <a
@@ -268,7 +268,7 @@ export function TidasImportPanel({ onImported }: { onImported?: () => void }) {
           >
             <FormattedMessage
               id='component.tidasPackage.import.apiGuide.docs'
-              defaultMessage='Open English API import docs'
+              defaultMessage='Open API import docs'
             />
             <ExternalLink className='size-3.5' />
           </a>

@@ -3,7 +3,7 @@
   "locale": "en-US",
   "validationClosure": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "auditedInputDigest": "6be7d37af539d9d83d8e9fa1368f12c77340e42a35c291efc6bc0e03658351d6",
+    "auditedInputDigest": "daae35a8e8f8939b6fd7246fb0b6e0552eb64686a4559815ba42407209a797bb",
     "validatedMessageCount": 3886,
     "validatedModules": [
       "$entry",
@@ -41,10 +41,10 @@
     ],
     "highRiskMessageCount": 1839,
     "highRiskMessageDigest": "24a187305b4a66a9a3c235776a6871fbc711ad1c112b2d7127ce0cd505499034",
-    "catalogDigest": "10bb638f3d76980ac010b0a2e99ee7b317ec45178f4ea9367a0527b04fa178ad",
-    "dossierDigest": "c5f71a3bbf2a0daf42d1c8b156d1bf7d0a6dec8006ddf0a27c3eb91726b37e4c",
+    "catalogDigest": "2d5d2c81ba6e778603481f7bfdc9a7b87a8e7b6ceca94653baba07d92e07c9f7",
+    "dossierDigest": "9c478b602f00e8e35f39a34579bd0fb4e78795ea72bb64c33e558c9031489f17",
     "typedContentDossierDigest": "93ff72bef2323e7a766f111c3945669da9e0f3fc6c961dfebe977787d5d8b158",
-    "routeEvidenceDigest": "d9c5b2d744cb69ef009f89f8fdaf388a732f1ffb65c4c5d34f17c727782d4cf4",
+    "routeEvidenceDigest": "7f7434502d67a1540911aa2c43bfb80af706019795366ef759156b3c19540430",
     "scope": "deterministic structure only; semantic translation and rendered route review are separate production blockers owned by #635"
   },
   "validationLanes": [
@@ -98,7 +98,7 @@
         "messageDigest": "c639c0f44418950f359f5677f031cae054a27826c607f797b878d5ab6998817b",
         "highRiskMessageCount": 1839,
         "highRiskMessageDigest": "24a187305b4a66a9a3c235776a6871fbc711ad1c112b2d7127ce0cd505499034",
-        "dossierDigest": "c5f71a3bbf2a0daf42d1c8b156d1bf7d0a6dec8006ddf0a27c3eb91726b37e4c",
+        "dossierDigest": "9c478b602f00e8e35f39a34579bd0fb4e78795ea72bb64c33e558c9031489f17",
         "checks": {
           "nonEmptyTargets": true,
           "icuArgumentSignatureParity": true,
@@ -113,5 +113,5 @@
     }
   ],
   "blockedItems": [],
-  "validationDigest": "d58320f81a840ca1f0fe70393900d17d2606584504dba2bfebdaba64d454eb79"
+  "validationDigest": "43acc3dce62016010bc113aea48d9374ae23295130de1390134c9f2872fa3813"
 }
