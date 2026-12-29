@@ -222,6 +222,20 @@ const sampleReleaseProjection = {
   ],
 };
 
+const sampleFinalPublication = {
+  publicationId: '22222222-2222-4222-8222-222222222222',
+  releaseVersion: '2026.12.1',
+  format: 'final-result-pair.v2',
+};
+const sampleFinalPage = {
+  publication: sampleFinalPublication,
+  results: [
+    { uuid: '11111111-1111-4111-8111-111111111111', version: '01.00.000' },
+    { uuid: '11111111-1111-4111-8111-111111111111', version: '02.00.000' },
+  ],
+  nextResultKey: null,
+};
+
 describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel & DataTransferPage', () => {
   const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
@@ -265,7 +279,11 @@ describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel
     mocks.getSystemUserRoleApi.mockResolvedValue({ user_id: 'u-1', role: 'admin' });
     mocks.currentFinalPublication.mockResolvedValue({
       status: 'ready',
-      publication: { publicationId: 'pub-1', releaseVersion: '2026.05' },
+      publication: {
+        publicationId: 'pub-1',
+        releaseVersion: '2026.05',
+        format: 'final-result-pair.v2',
+      },
     });
     mocks.finalPublicationHistory.mockResolvedValue({
       status: 'ready',
@@ -588,6 +606,14 @@ describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel
 
   it('covers LcaReleaseReadPanel global, process, releaseRunId, compact, error/empty, and artifact downloads', async () => {
     const user = userEvent.setup();
+    mocks.currentFinalPublication.mockResolvedValue({ status: 'ready', publication: null });
+    mocks.sourceFinalResults.mockResolvedValue({
+      status: 'ready',
+      page: {
+        publication: { publicationId: 'pub-legacy', format: 'legacy-four-zip.v1' },
+        results: [],
+      },
+    });
 
     // Global release
     const globalView = render(
@@ -682,6 +708,503 @@ describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel
     await user.click(screen.getByRole('button', { name: /Retry/i }));
     expect(await screen.findByText('Model / Result Release')).toBeInTheDocument();
     runView.unmount();
+  });
+
+  it.each([false, true])(
+    'renders the current final release (compact=%s) and refreshes it',
+    async (compact) => {
+      const user = userEvent.setup();
+      mocks.currentFinalPublication.mockResolvedValue({
+        status: 'ready',
+        publication: sampleFinalPublication,
+      });
+      render(
+        <AppIntlProvider>
+          <LcaReleaseReadPanel compact={compact} />
+        </AppIntlProvider>,
+      );
+
+      expect(await screen.findByText(sampleFinalPublication.releaseVersion)).toHaveClass(
+        'tabular-nums',
+        'wrap-anywhere',
+      );
+      expect(screen.getByText('Current')).toBeInTheDocument();
+      expect(screen.getByText('Release format')).toBeInTheDocument();
+      expect(screen.getByText('final-result-pair.v2')).toHaveClass('wrap-anywhere');
+      expect(screen.queryByText('Publication ID') !== null).toBe(!compact);
+      expect(document.querySelector('dd.tabular-nums.break-all')?.textContent ?? null).toBe(
+        compact ? null : sampleFinalPublication.publicationId,
+      );
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+      expect(mocks.getCurrentLcaRelease).not.toHaveBeenCalled();
+      expect(mocks.sourceFinalResults).not.toHaveBeenCalled();
+
+      const request = deferred<unknown>();
+      mocks.currentFinalPublication.mockReturnValueOnce(request.promise);
+      const signal = mocks.currentFinalPublication.mock.calls[0][0] as AbortSignal;
+      await user.click(screen.getByRole('button', { name: 'Refresh' }));
+      expect(signal.aborted).toBe(true);
+      const card = screen.getByText('Model / Result Release').closest('[data-slot="card"]');
+      expect(card).toHaveAttribute('aria-busy', 'true');
+      expect(card).toHaveClass('opacity-60');
+      expect(screen.getByText(sampleFinalPublication.releaseVersion)).toBeInTheDocument();
+      await act(async () =>
+        request.resolve({
+          status: 'ready',
+          publication: { ...sampleFinalPublication, releaseVersion: '2026.12.2' },
+        }),
+      );
+      expect(screen.getByText('2026.12.2')).toBeInTheDocument();
+      expect(card).not.toHaveAttribute('aria-busy');
+      expect(card).not.toHaveClass('opacity-60');
+    },
+  );
+
+  it('downloads both final archives and recovers from non-ready replies and rejected downloads', async () => {
+    const user = userEvent.setup();
+    mocks.currentFinalPublication.mockResolvedValue({
+      status: 'ready',
+      publication: sampleFinalPublication,
+    });
+    render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel />
+      </AppIntlProvider>,
+    );
+    await screen.findByText(sampleFinalPublication.releaseVersion);
+
+    for (const format of ['tidas', 'ilcd']) {
+      const url = `https://example.com/result.${format}.7z`;
+      const filename = `result.${format}.7z`;
+      mocks.finalResultDownload.mockResolvedValueOnce({
+        status: 'ready',
+        download: { url, file: { name: filename } },
+      });
+      await user.click(screen.getByRole('button', { name: `${format.toUpperCase()} 7z` }));
+      expect(mocks.finalResultDownload).toHaveBeenLastCalledWith(
+        sampleFinalPublication.publicationId,
+        format,
+        expect.any(AbortSignal),
+      );
+      const link = clickSpy.mock.contexts.at(-1) as HTMLAnchorElement;
+      expect(link.href).toBe(url);
+      expect(link.download).toBe(filename);
+      expect(link.rel).toBe('noopener noreferrer');
+      expect(link.isConnected).toBe(false);
+    }
+
+    for (const failure of ['error', 'unavailable', 'changed', 'reject']) {
+      if (failure === 'reject')
+        mocks.finalResultDownload.mockRejectedValueOnce(new Error('backend English'));
+      else mocks.finalResultDownload.mockResolvedValueOnce({ status: failure });
+      clickSpy.mockClear();
+      await user.click(screen.getByRole('button', { name: 'TIDAS 7z' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'The secure download link could not be refreshed. Please retry.',
+      );
+      expect(screen.queryByText('backend English')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'TIDAS 7z' })).toBeEnabled();
+      expect(clickSpy).not.toHaveBeenCalled();
+    }
+    await user.click(screen.getByRole('button', { name: 'TIDAS 7z' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(clickSpy).toHaveBeenCalledOnce();
+  });
+
+  it('renders exact final result links for a Process without reading legacy endpoints', async () => {
+    mocks.sourceFinalResults.mockResolvedValue({ status: 'ready', page: sampleFinalPage });
+    render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel processId='p-1' processVersion='01.00.000' />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('Published results')).toBeInTheDocument();
+    expect(screen.getByText('Process release')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    for (const result of sampleFinalPage.results) {
+      const link = screen.getByRole('link', { name: `${result.uuid} · ${result.version}` });
+      expect(link).toHaveAttribute(
+        'href',
+        `#/published-results?resultId=${result.uuid}&resultVersion=${result.version}&publicationId=${sampleFinalPublication.publicationId}`,
+      );
+      expect(link).toHaveClass('tabular-nums');
+      expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+      expect(link.closest('button')).toBeNull();
+    }
+    expect(mocks.sourceFinalResults).toHaveBeenCalledWith(
+      { id: 'p-1', version: '01.00.000' },
+      expect.any(AbortSignal),
+    );
+    expect(mocks.getCurrentLcaReleaseForProcess).not.toHaveBeenCalled();
+    expect(mocks.currentFinalPublication).not.toHaveBeenCalled();
+  });
+
+  it.each([sampleFinalPublication, null])(
+    'shows an empty Process release for no results (publication=%s)',
+    async (publication) => {
+      mocks.sourceFinalResults.mockResolvedValueOnce({
+        status: 'ready',
+        page: { publication, results: [] },
+      });
+      render(
+        <AppIntlProvider>
+          <LcaReleaseReadPanel processId='p-1' processVersion='01.00.000' />
+        </AppIntlProvider>,
+      );
+      expect(
+        await screen.findByText(/No canonical Model \/ Result Release is available/),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+      expect(mocks.getCurrentLcaReleaseForProcess).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['global', 'process'])(
+    'falls back to the legacy %s endpoint only when V2 is unavailable',
+    async (mode) => {
+      const query = mode === 'global' ? mocks.currentFinalPublication : mocks.sourceFinalResults;
+      query.mockResolvedValueOnce({ status: 'unavailable' });
+      render(
+        <AppIntlProvider>
+          <LcaReleaseReadPanel
+            {...(mode === 'process' ? { processId: 'p-1', processVersion: '01.00.000' } : {})}
+          />
+        </AppIntlProvider>,
+      );
+      expect(await screen.findByText('2026.05')).toBeInTheDocument();
+      const legacyQuery =
+        mode === 'process' ? mocks.getCurrentLcaReleaseForProcess : mocks.getCurrentLcaRelease;
+      expect(legacyQuery).toHaveBeenCalledWith(...(mode === 'process' ? ['p-1', '01.00.000'] : []));
+    },
+  );
+
+  it.each([
+    ['global', 'error'],
+    ['global', 'changed'],
+    ['global', 'reject'],
+    ['process', 'error'],
+    ['process', 'changed'],
+    ['process', 'reject'],
+  ])('retries a %s final query after %s without using a legacy endpoint', async (mode, failure) => {
+    const user = userEvent.setup();
+    mocks.currentFinalPublication.mockResolvedValue({
+      status: 'ready',
+      publication: sampleFinalPublication,
+    });
+    mocks.sourceFinalResults.mockResolvedValue({ status: 'ready', page: sampleFinalPage });
+    const query = mode === 'global' ? mocks.currentFinalPublication : mocks.sourceFinalResults;
+    if (failure === 'reject') query.mockRejectedValueOnce(new Error('backend English'));
+    else query.mockResolvedValueOnce({ status: failure });
+    render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel
+          {...(mode === 'process' ? { processId: 'p-1', processVersion: '01.00.000' } : {})}
+        />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Release metadata is unavailable.');
+    expect(screen.queryByText('backend English')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText(sampleFinalPublication.releaseVersion)).toBeInTheDocument();
+    expect(mocks.getCurrentLcaRelease).not.toHaveBeenCalled();
+    expect(mocks.getCurrentLcaReleaseForProcess).not.toHaveBeenCalled();
+  });
+
+  it.each(['run', 'global', 'process'])(
+    'localizes the explicit V2 API error returned by the legacy %s endpoint',
+    async (mode) => {
+      mocks.currentFinalPublication.mockResolvedValue({ status: 'ready', publication: null });
+      mocks.sourceFinalResults.mockResolvedValue({ status: 'unavailable' });
+      const query =
+        mode === 'run'
+          ? mocks.getLcaRelease
+          : mode === 'global'
+            ? mocks.getCurrentLcaRelease
+            : mocks.getCurrentLcaReleaseForProcess;
+      query.mockResolvedValueOnce({
+        data: null,
+        error: {
+          code: 'final_result_versioned_api_required',
+          message: 'Use the explicit final Result release API',
+        },
+      });
+      render(
+        <AppIntlProvider>
+          <LcaReleaseReadPanel
+            {...(mode === 'run'
+              ? { releaseRunId: 'run-v2' }
+              : mode === 'process'
+                ? { processId: 'p-1', processVersion: '01.00.000' }
+                : {})}
+          />
+        </AppIntlProvider>,
+      );
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'This publication uses the final Result format. Open the current release to view it.',
+      );
+      expect(
+        screen.queryByText('Use the explicit final Result release API'),
+      ).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled();
+      expect(mocks.getLcaRelease).toHaveBeenCalledTimes(mode === 'run' ? 1 : 0);
+      expect(mocks.currentFinalPublication).toHaveBeenCalledTimes(mode === 'global' ? 1 : 0);
+      expect(mocks.sourceFinalResults).toHaveBeenCalledTimes(mode === 'process' ? 1 : 0);
+    },
+  );
+
+  it('recovers from legacy query and download rejections and preserves optional backend error messages', async () => {
+    const user = userEvent.setup();
+    mocks.getLcaRelease.mockRejectedValueOnce(new Error('backend English'));
+    render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel releaseRunId='run-x' />
+      </AppIntlProvider>,
+    );
+    expect(await screen.findByText('Release metadata is unavailable.')).toBeInTheDocument();
+    mocks.getLcaRelease.mockResolvedValueOnce({
+      data: null,
+      error: { code: 'release_unavailable', message: 'Please try later' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Please try later')).toBeInTheDocument();
+    mocks.getLcaRelease.mockResolvedValueOnce({
+      data: null,
+      error: { code: 'release_unavailable' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Release metadata is unavailable.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByText('Model / Result Release');
+    mocks.createLcaReleaseArtifactDownload.mockRejectedValueOnce(new Error('backend English'));
+    await user.click(screen.getAllByRole('button', { name: 'Download ZIP' })[0]);
+    expect(
+      await screen.findByText('The secure download link could not be refreshed. Please retry.'),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Download ZIP' })[0]).toBeEnabled();
+  });
+
+  it.each(['global', 'process', 'run'])(
+    'ignores stale %s loads after a target switch and unmount',
+    async (mode) => {
+      const pending = deferred<unknown>();
+      const query =
+        mode === 'global'
+          ? mocks.currentFinalPublication
+          : mode === 'process'
+            ? mocks.sourceFinalResults
+            : mocks.getLcaRelease;
+      query.mockReturnValueOnce(pending.promise);
+      mocks.sourceFinalResults.mockResolvedValue({ status: 'ready', page: sampleFinalPage });
+      const view = render(
+        <AppIntlProvider>
+          <LcaReleaseReadPanel
+            {...(mode === 'run'
+              ? { releaseRunId: 'old-run' }
+              : mode === 'process'
+                ? { processId: 'old-process', processVersion: '01.00.000' }
+                : {})}
+          />
+        </AppIntlProvider>,
+      );
+      const oldSignal =
+        mode === 'run'
+          ? undefined
+          : (query.mock.calls[0][mode === 'global' ? 0 : 1] as AbortSignal);
+      view.rerender(
+        <AppIntlProvider>
+          <LcaReleaseReadPanel processId='new-process' processVersion='02.00.000' />
+        </AppIntlProvider>,
+      );
+      expect(await screen.findByText(sampleFinalPublication.releaseVersion)).toBeInTheDocument();
+      expect(oldSignal?.aborted ?? true).toBe(true);
+      await act(async () =>
+        pending.resolve(
+          mode === 'run'
+            ? { data: sampleReleaseProjection, error: null }
+            : mode === 'global'
+              ? { status: 'unavailable' }
+              : { status: 'ready', page: { publication: null, results: [] } },
+        ),
+      );
+      expect(screen.getByText(sampleFinalPublication.releaseVersion)).toBeInTheDocument();
+      expect(mocks.getCurrentLcaRelease).not.toHaveBeenCalled();
+      expect(mocks.getCurrentLcaReleaseForProcess).not.toHaveBeenCalled();
+
+      const unmounted = deferred<unknown>();
+      mocks.sourceFinalResults.mockReturnValueOnce(unmounted.promise);
+      view.rerender(
+        <AppIntlProvider>
+          <LcaReleaseReadPanel processId='unmounted' processVersion='01.00.000' />
+        </AppIntlProvider>,
+      );
+      const signal = mocks.sourceFinalResults.mock.calls.at(-1)![1] as AbortSignal;
+      view.unmount();
+      expect(signal.aborted).toBe(true);
+      await act(async () => unmounted.reject(new Error('aborted request')));
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    },
+  );
+
+  it('resets a prior issue on target switch and uses global mode for an incomplete Process identity', async () => {
+    mocks.getLcaRelease.mockResolvedValueOnce({
+      data: null,
+      error: { code: 'failed', message: 'Old issue' },
+    });
+    const view = render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel releaseRunId='failed-run' />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Old issue');
+    const pending = deferred<unknown>();
+    mocks.currentFinalPublication.mockReturnValueOnce(pending.promise);
+    view.rerender(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel processId='incomplete-process' />
+      </AppIntlProvider>,
+    );
+    expect(screen.queryByText('Old issue')).not.toBeInTheDocument();
+    expect(mocks.sourceFinalResults).not.toHaveBeenCalled();
+    await act(async () =>
+      pending.resolve({ status: 'ready', publication: sampleFinalPublication }),
+    );
+    expect(screen.getByText(sampleFinalPublication.releaseVersion)).toBeInTheDocument();
+  });
+
+  it('aborts replaced final downloads and ignores their completion without clearing a newer download', async () => {
+    mocks.currentFinalPublication.mockResolvedValue({
+      status: 'ready',
+      publication: sampleFinalPublication,
+    });
+    const view = render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel />
+      </AppIntlProvider>,
+    );
+    await screen.findByText(sampleFinalPublication.releaseVersion);
+    const first = deferred<unknown>();
+    const second = deferred<unknown>();
+    mocks.finalResultDownload
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise);
+    fireEvent.click(screen.getByRole('button', { name: 'TIDAS 7z' }));
+    expect(screen.getByRole('button', { name: 'TIDAS 7z' })).toBeDisabled();
+    const firstSignal = mocks.finalResultDownload.mock.calls[0][2] as AbortSignal;
+    fireEvent.click(screen.getByRole('button', { name: 'ILCD 7z' }));
+    expect(firstSignal.aborted).toBe(true);
+    await act(async () =>
+      first.resolve({
+        status: 'ready',
+        download: { url: 'https://example.com/stale.7z', file: { name: 'stale.7z' } },
+      }),
+    );
+    expect(clickSpy).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'ILCD 7z' })).toBeDisabled();
+    await act(async () =>
+      second.resolve({
+        status: 'ready',
+        download: { url: 'https://example.com/current.7z', file: { name: 'result.ilcd.7z' } },
+      }),
+    );
+    expect(clickSpy).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'ILCD 7z' })).toBeEnabled();
+
+    for (const action of ['refresh', 'target', 'unmount']) {
+      const pending = deferred<unknown>();
+      mocks.finalResultDownload.mockReturnValueOnce(pending.promise);
+      fireEvent.click(screen.getByRole('button', { name: 'TIDAS 7z' }));
+      const signal = mocks.finalResultDownload.mock.calls.at(-1)![2] as AbortSignal;
+      if (action === 'refresh') {
+        fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+      } else if (action === 'target') {
+        // Incomplete Process identity still resolves the global publication, but resets the target.
+        view.rerender(
+          <AppIntlProvider>
+            <LcaReleaseReadPanel processVersion='02.00.000' />
+          </AppIntlProvider>,
+        );
+        await screen.findByText(sampleFinalPublication.releaseVersion);
+      } else view.unmount();
+      await waitFor(() =>
+        expect(
+          Boolean(
+            (screen.queryByRole('button', { name: 'TIDAS 7z' }) as HTMLButtonElement | null)
+              ?.disabled,
+          ),
+        ).toBe(false),
+      );
+      expect(signal.aborted).toBe(true);
+      await act(async () => pending.reject(new Error('aborted download')));
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(clickSpy).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('ignores a legacy archive resolved after a release target switch', async () => {
+    const view = render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel releaseRunId='old-run' />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Model / Result Release');
+    const pending = deferred<unknown>();
+    mocks.createLcaReleaseArtifactDownload.mockReturnValueOnce(pending.promise);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Download ZIP' })[0]);
+    view.rerender(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel releaseRunId='new-run' />
+      </AppIntlProvider>,
+    );
+    await screen.findByText('Model / Result Release');
+    await act(async () =>
+      pending.resolve({
+        data: { signedDownloadUrl: 'https://example.com/stale.zip' },
+        error: null,
+      }),
+    );
+    expect(clickSpy).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('button', { name: 'Download ZIP' })[0]).toBeEnabled();
+  });
+
+  it('reveals final cards after slow initial loads and refreshes without replaying fast-load animations', async () => {
+    vi.useFakeTimers();
+    const first = deferred<unknown>();
+    mocks.currentFinalPublication.mockReturnValueOnce(first.promise);
+    render(
+      <AppIntlProvider>
+        <LcaReleaseReadPanel />
+      </AppIntlProvider>,
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(document.querySelector('[data-slot="skeleton"]')).toBeInTheDocument();
+    await act(async () => first.resolve({ status: 'ready', publication: sampleFinalPublication }));
+    expect(screen.getByText('Model / Result Release').closest('[data-slot="card"]')).toHaveClass(
+      'surface-reveal',
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(160);
+    });
+    expect(
+      screen.getByText('Model / Result Release').closest('[data-slot="card"]'),
+    ).not.toHaveClass('surface-reveal');
+    const refresh = deferred<unknown>();
+    mocks.currentFinalPublication.mockReturnValueOnce(refresh.promise);
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(
+      screen.getByText('Model / Result Release').closest('[data-slot="card"]'),
+    ).toHaveAttribute('aria-busy', 'true');
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(screen.queryByText(sampleFinalPublication.releaseVersion)).not.toBeInTheDocument();
+    await act(async () =>
+      refresh.resolve({ status: 'ready', publication: sampleFinalPublication }),
+    );
+    expect(screen.getByText('Model / Result Release').closest('[data-slot="card"]')).toHaveClass(
+      'surface-reveal',
+    );
   });
 
   it('covers DataTransferPage, TidasImportPanel, PublicationHistoryPanel, and TidasImportReportButton', async () => {

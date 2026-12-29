@@ -27,8 +27,8 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-28
-lastReviewedCommit: 09657f1e2cbc878b61e7431903373e41503949c5
+lastReviewedAt: 2026-12-29
+lastReviewedCommit: 2c560e05ae798e48377e4cc66181e5b1e2fc2d95
 lastReviewedNote: 'Updated the shared Process evidence boundary and retired the replay matrix description for #1728.'
 related:
   - ../AGENTS.md
