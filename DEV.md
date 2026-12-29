@@ -50,9 +50,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-28
-lastReviewedCommit: 09657f1e2cbc878b61e7431903373e41503949c5
-lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
+lastReviewedAt: 2026-12-29
+lastReviewedCommit: 76ef5611c3f9fc1d62768233acfb90f6efba27a1
+lastReviewedNote: 'Reviewed DEV guide against self-hosted release-gate/dependency-gate runner routing and SHA256-verified prebuilt docpact 0.1.9; local development commands remain unchanged.'
 ---
 
 # Development Bootstrap

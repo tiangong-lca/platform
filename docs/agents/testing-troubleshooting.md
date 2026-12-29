@@ -41,9 +41,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-28
-lastReviewedCommit: 09657f1e2cbc878b61e7431903373e41503949c5
-lastReviewedNote: 'Removed retired Electron desktop release jobs from .github/workflows/build.yml so main Build/release publishes tag, study-report-renderer, and TianGong/Atlas EdgeOne Pages cleanly.'
+lastReviewedAt: 2026-12-29
+lastReviewedCommit: 76ef5611c3f9fc1d62768233acfb90f6efba27a1
+lastReviewedNote: 'Reviewed testing troubleshooting runbook against self-hosted release-gate/dependency-gate routing and prebuilt docpact 0.1.9; recovery commands remain unchanged.'
 ---
 
 # Testing Troubleshooting
