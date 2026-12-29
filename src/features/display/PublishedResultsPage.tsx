@@ -51,6 +51,8 @@ import {
 } from '@/services/lcaReleases';
 import { exportFinalResultJson } from '@/services/lcaReleases/exportFinalResult';
 import {
+  currentFinalPublication,
+  finalResultDownload,
   finalResultLink,
   parseFinalResultLink,
   queryFinalResult,
@@ -91,7 +93,7 @@ function triggerDownload(url: string, filename: string): void {
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
-  link.rel = 'noopener';
+  link.rel = 'noopener noreferrer';
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -898,6 +900,18 @@ async function fetchReleaseProjection(
   return getCurrentLcaRelease();
 }
 
+type LoadedRelease =
+  | { kind: 'legacy'; release: LcaReleaseProjection }
+  | {
+      kind: 'final';
+      publication: {
+        publicationId: string;
+        releaseVersion: string;
+        format: 'final-result-pair.v2';
+      };
+      results?: SourceFinalResults['results'];
+    };
+
 export function LcaReleaseReadPanel({
   processId,
   processVersion,
@@ -914,77 +928,147 @@ export function LcaReleaseReadPanel({
 
   const targetKey = `${releaseRunId ?? ''}:${processId ?? ''}:${processVersion ?? ''}`;
   const [appliedTargetKey, setAppliedTargetKey] = useState(targetKey);
-  const [release, setRelease] = useState<LcaReleaseProjection | null>(null);
+  const [loaded, setLoaded] = useState<LoadedRelease | null>(null);
   const [issue, setIssue] = useState<{ code: string; message: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [downloadId, setDownloadId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const downloadController = useRef<AbortController | null>(null);
 
   if (appliedTargetKey !== targetKey) {
     setAppliedTargetKey(targetKey);
-    setRelease(null);
+    setLoaded(null);
     setIssue(null);
   }
 
   const { showSkeleton, reveal } = useLoadingSurface(loading);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     const load = async () => {
       setLoading(true);
       setIssue(null);
-      const result = await fetchReleaseProjection(releaseRunId, processId, processVersion);
-      if (active) {
+      setDownloadId(null);
+      setDownloadError(null);
+      try {
+        if (!releaseRunId) {
+          if (processId && processVersion) {
+            const outcome = await sourceFinalResults(
+              { id: processId, version: processVersion },
+              controller.signal,
+            );
+            controller.signal.throwIfAborted();
+            if (outcome.status === 'ready') {
+              const { publication, results } = outcome.page;
+              if (!publication) {
+                setLoaded(null);
+                setIssue({ code: 'publication_not_found', message: '' });
+                return;
+              }
+              if (publication.format === 'final-result-pair.v2') {
+                if (results.length === 0) {
+                  setLoaded(null);
+                  setIssue({ code: 'release_process_not_found', message: '' });
+                } else {
+                  setLoaded({
+                    kind: 'final',
+                    publication: { ...publication, format: publication.format },
+                    results,
+                  });
+                }
+                return;
+              }
+            } else if (outcome.status !== 'unavailable') {
+              throw new Error('release_unavailable');
+            }
+          } else {
+            const outcome = await currentFinalPublication(controller.signal);
+            controller.signal.throwIfAborted();
+            if (outcome.status === 'ready') {
+              if (outcome.publication) {
+                setLoaded({ kind: 'final', publication: outcome.publication });
+                return;
+              }
+            } else if (outcome.status !== 'unavailable') {
+              throw new Error('release_unavailable');
+            }
+          }
+        }
+        const result = await fetchReleaseProjection(releaseRunId, processId, processVersion);
+        controller.signal.throwIfAborted();
         if (result.error || !result.data) {
-          setRelease(null);
+          setLoaded(null);
           setIssue({
             code: result.error?.code ?? 'release_unavailable',
-            message: result.error?.message ?? 'Release metadata is unavailable.',
+            message:
+              result.error?.code === 'final_result_versioned_api_required'
+                ? ''
+                : (result.error?.message ?? ''),
           });
         } else {
-          setRelease(result.data);
+          setLoaded({ kind: 'legacy', release: result.data });
         }
-        setLoading(false);
+      } catch {
+        if (!controller.signal.aborted) {
+          setLoaded(null);
+          setIssue({ code: 'release_unavailable', message: '' });
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
     void load();
     return () => {
-      active = false;
+      controller.abort();
+      downloadController.current?.abort();
     };
   }, [processId, processVersion, releaseRunId, reloadToken]);
 
+  const validation = loaded?.kind === 'legacy' ? loaded.release.validation : undefined;
   const validations = useMemo(
     () =>
-      Object.entries(release?.validation ?? {}).map(([key, status]) => ({
+      Object.entries(validation ?? {}).map(([key, status]) => ({
         key,
         status: status ?? 'unknown',
       })),
-    [release?.validation],
+    [validation],
   );
 
-  const downloadArtifact = async (artifact: LcaReleaseArtifact, releaseVersion: string) => {
-    setDownloadId(artifact.artifactId);
+  const downloadArchive = async (
+    id: string,
+    resolve: (
+      signal: AbortSignal,
+    ) => Promise<{ url: string; filename: string } | { error: string }>,
+  ) => {
+    downloadController.current?.abort();
+    const controller = new AbortController();
+    downloadController.current = controller;
+    setDownloadId(id);
     setDownloadError(null);
-    const result = await createLcaReleaseArtifactDownload(artifact.artifactId);
-    if (result.error || !result.data?.signedDownloadUrl) {
-      setDownloadError(
-        result.error?.message ??
+    try {
+      const download = await resolve(controller.signal);
+      controller.signal.throwIfAborted();
+      if ('error' in download) {
+        setDownloadError(download.error);
+      } else {
+        triggerDownload(download.url, download.filename);
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        setDownloadError(
           tr(
             'pages.dataProcessing.release.downloadExpired',
             'The secure download link could not be refreshed. Please retry.',
           ),
-      );
-    } else {
-      triggerDownload(
-        result.data.signedDownloadUrl,
-        releaseArtifactFilename(releaseVersion, artifact),
-      );
+        );
+      }
+    } finally {
+      if (!controller.signal.aborted) setDownloadId(null);
     }
-    setDownloadId(null);
   };
 
-  if (loading && (showSkeleton || !release)) {
+  if (loading && (showSkeleton || !loaded)) {
     return (
       <Card aria-busy='true' className='min-h-48'>
         {showSkeleton && (
@@ -1028,10 +1112,18 @@ export function LcaReleaseReadPanel({
     }
     return (
       <Alert variant='destructive'>
-        <AlertTitle>{issue.message}</AlertTitle>
+        <AlertTitle>
+          {issue.code === 'final_result_versioned_api_required'
+            ? tr(
+                'pages.dataProcessing.release.v2Required',
+                'This publication uses the final Result format. Open the current release to view it.',
+              )
+            : issue.message ||
+              tr('pages.dataProcessing.release.unavailable', 'Release metadata is unavailable.')}
+        </AlertTitle>
         <AlertDescription className='mt-2'>
           <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
-            <RefreshCw className='size-3.5' />
+            <RefreshCw aria-hidden='true' className='size-3.5' />
             {tr('pages.dataProcessing.release.retry', 'Retry')}
           </Button>
         </AlertDescription>
@@ -1039,12 +1131,124 @@ export function LcaReleaseReadPanel({
     );
   }
 
-  if (!release) return null;
+  if (!loaded) return null;
 
   const title = processId
     ? tr('pages.dataProcessing.release.processTitle', 'Process release')
     : tr('pages.dataProcessing.release.title', 'Model / Result Release');
 
+  if (loaded.kind === 'final') {
+    return (
+      <Card
+        aria-busy={loading || undefined}
+        className={cn(
+          loading && 'pointer-events-none opacity-60 transition-opacity duration-150',
+          reveal && 'surface-reveal',
+        )}
+      >
+        <CardHeader className='flex flex-row items-center justify-between gap-2'>
+          <CardTitle className='text-base'>{title}</CardTitle>
+          <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
+            <RefreshCw
+              aria-hidden='true'
+              className={cn('size-3.5', loading && 'motion-safe:animate-spin')}
+            />
+            {tr('pages.dataProcessing.release.refresh', 'Refresh')}
+          </Button>
+        </CardHeader>
+        <CardContent className='flex flex-col gap-4'>
+          <div className='grid gap-3 rounded-lg border p-3 sm:grid-cols-3'>
+            <div>
+              <div className='field-label'>
+                {tr('pages.dataProcessing.release.version', 'Release version')}
+              </div>
+              <div className='mt-1.5 text-sm tabular-nums wrap-anywhere'>
+                {loaded.publication.releaseVersion}
+              </div>
+            </div>
+            <div>
+              <div className='field-label'>
+                {tr('pages.dataProcessing.release.status', 'Status')}
+              </div>
+              <div className='mt-1.5'>
+                <Badge>{tr('component.dataTransfer.currentVersion', 'Current')}</Badge>
+              </div>
+            </div>
+            <div>
+              <div className='field-label'>
+                {tr('pages.dataProcessing.release.format', 'Release format')}
+              </div>
+              <div className='mt-1.5 text-sm wrap-anywhere'>{loaded.publication.format}</div>
+            </div>
+          </div>
+          {!compact && (
+            <dl className='grid gap-4 rounded-lg border p-3 text-sm'>
+              <div className='flex flex-wrap gap-2'>
+                <dt className='w-40 shrink-0'>
+                  {tr('pages.dataProcessing.release.publicationId', 'Publication ID')}
+                </dt>
+                <dd className='tabular-nums break-all'>{loaded.publication.publicationId}</dd>
+              </div>
+            </dl>
+          )}
+          {loaded.results && loaded.results.length > 0 && (
+            <section className='flex flex-col gap-2'>
+              <h3 className='text-sm font-medium'>
+                {tr('pages.dataProcessing.release.publishedResults', 'Published results')}
+              </h3>
+              <ul className='grid gap-2'>
+                {loaded.results.map((item) => (
+                  <li key={`${item.uuid}@${item.version}`}>
+                    <a
+                      href={finalResultLink(item, loaded.publication.publicationId)}
+                      className='text-primary inline-flex items-center gap-1 text-sm tabular-nums wrap-anywhere underline underline-offset-4'
+                    >
+                      {`${item.uuid} · ${item.version}`}
+                      <ExternalLink aria-hidden='true' className='size-3.5 shrink-0' />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {downloadError && (
+            <Alert variant='destructive'>
+              <AlertTitle>{downloadError}</AlertTitle>
+            </Alert>
+          )}
+          <div className='flex flex-wrap gap-2'>
+            {(['tidas', 'ilcd'] as const).map((format) => (
+              <Button
+                key={format}
+                size='sm'
+                variant='outline'
+                disabled={downloadId === format}
+                onClick={() =>
+                  void downloadArchive(format, async (signal) => {
+                    const reply = await finalResultDownload(
+                      loaded.publication.publicationId,
+                      format,
+                      signal,
+                    );
+                    if (reply.status !== 'ready') throw new Error('download_unavailable');
+                    return { url: reply.download.url, filename: reply.download.file.name };
+                  })
+                }
+              >
+                <Download aria-hidden='true' className='size-3.5' />
+                {intl.formatMessage(
+                  { id: 'component.dataTransfer.archiveLabel', defaultMessage: '{format} 7z' },
+                  { format: format.toUpperCase() },
+                )}
+              </Button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const release = loaded.release;
   const unitProcess = datasetForRole(release.datasets, 'unit_process');
   const lifecycleModel = datasetForRole(release.datasets, 'lifecycle_model');
   const resultProcess = datasetForRole(release.datasets, 'result_process');
@@ -1060,7 +1264,10 @@ export function LcaReleaseReadPanel({
       <CardHeader className='flex flex-row items-center justify-between gap-2'>
         <CardTitle className='text-base'>{title}</CardTitle>
         <Button size='sm' variant='outline' onClick={() => setReloadToken((v) => v + 1)}>
-          <RefreshCw className={cn('size-3.5', loading && 'motion-safe:animate-spin')} />
+          <RefreshCw
+            aria-hidden='true'
+            className={cn('size-3.5', loading && 'motion-safe:animate-spin')}
+          />
           {tr('pages.dataProcessing.release.refresh', 'Refresh')}
         </Button>
       </CardHeader>
@@ -1070,7 +1277,9 @@ export function LcaReleaseReadPanel({
             <div className='field-label'>
               {tr('pages.dataProcessing.release.version', 'Release version')}
             </div>
-            <div className='mt-1.5 text-sm wrap-anywhere'>{release.releaseVersion}</div>
+            <div className='mt-1.5 text-sm tabular-nums wrap-anywhere'>
+              {release.releaseVersion}
+            </div>
           </div>
           <div>
             <div className='field-label'>{tr('pages.dataProcessing.release.status', 'Status')}</div>
@@ -1157,9 +1366,9 @@ export function LcaReleaseReadPanel({
               className='gap-1'
             >
               {validation.status === 'passed' ? (
-                <CheckCircle2 className='size-3' />
+                <CheckCircle2 aria-hidden='true' className='size-3' />
               ) : (
-                <AlertTriangle className='size-3' />
+                <AlertTriangle aria-hidden='true' className='size-3' />
               )}
               {`${validation.key}: ${validation.status}`}
             </Badge>
@@ -1192,9 +1401,27 @@ export function LcaReleaseReadPanel({
                   size='sm'
                   variant='outline'
                   disabled={downloadId === artifact.artifactId}
-                  onClick={() => void downloadArtifact(artifact, release.releaseVersion)}
+                  onClick={() =>
+                    void downloadArchive(artifact.artifactId, async () => {
+                      const result = await createLcaReleaseArtifactDownload(artifact.artifactId);
+                      if (result.error || !result.data?.signedDownloadUrl) {
+                        return {
+                          error:
+                            result.error?.message ??
+                            tr(
+                              'pages.dataProcessing.release.downloadExpired',
+                              'The secure download link could not be refreshed. Please retry.',
+                            ),
+                        };
+                      }
+                      return {
+                        url: result.data.signedDownloadUrl,
+                        filename: releaseArtifactFilename(release.releaseVersion, artifact),
+                      };
+                    })
+                  }
                 >
-                  <Download className='size-3.5' />
+                  <Download aria-hidden='true' className='size-3.5' />
                   {tr('pages.dataProcessing.release.download', 'Download ZIP')}
                 </Button>
               </div>

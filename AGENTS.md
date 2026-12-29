@@ -54,7 +54,7 @@ checkPaths:
   - .husky/pre-push
   - .github/workflows/**
 lastReviewedAt: 2026-12-29
-lastReviewedCommit: 17a6a12d7a1810e17e7e4f975396829793f2789e
+lastReviewedCommit: 2c560e05ae798e48377e4cc66181e5b1e2fc2d95
 lastReviewedNote: 'Switched ai-doc-lint, release-gate, and release-readiness to SHA256-verified prebuilt docpact 0.1.9 and routed trusted release-gate and dependency-gate jobs via CI_LOCAL_PLATFORMS with Fail-Closed GitHub fallback.'
 related:
   - .docpact/config.yaml
