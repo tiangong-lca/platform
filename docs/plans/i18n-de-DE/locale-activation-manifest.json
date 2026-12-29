@@ -3,7 +3,7 @@
   "locale": "de-DE",
   "source": {
     "baselineSha": "c26f306e82ac66f50a56aafe8f89ea96c0b0c67d",
-    "sourceManifestDigest": "413ae877e59e06ad97b4b9ef2266851237686cfec0a1d3b81cc010f3189cd5e4"
+    "sourceManifestDigest": "ed2073da0da6f0fe6a1fd4c79c39a983d5fbda13d3e130ab6c2fa6358f1ddbb7"
   },
   "registry": {
     "canonicalLocale": "de-DE",
@@ -11,15 +11,15 @@
     "direction": "ltr",
     "adapters": { "antDesign": "de_DE", "dayjs": "de", "intl": "de-DE", "report": "de_DE" },
     "fallbacks": {
-      "documentationLocale": "en-US",
-      "documentationUrl": "https://docs.tiangong.earth/en",
+      "documentationLocale": "de-DE",
+      "documentationUrl": "https://docs.tiangong.earth/de",
       "legalLocale": "en-US"
     },
     "environment": {
       "titleKey": "APP_TITLE_DE_DE",
       "loginSubtitleKey": "APP_LOGIN_SUBTITLE_DE_DE"
     },
-    "registryDigest": "8e6aed3f617d3cb021e73676296a5d2eb7846e35c8515d34766aaa86fabf77fb"
+    "registryDigest": "1e03d46e7929a1ce1ffa3d6c896ea9c3ccda406a83e9895015cbd4e8235b2372"
   },
   "languagePlatform": {
     "capability": {
@@ -78,11 +78,11 @@
     "hardcodingAllowlistDigest": "2452b6d6812264a16b6685e23d902a6de3bd100a0f2aa38fce7e59360174fde2"
   },
   "evidence": {
-    "contextDigest": "b3ed0aa840d590d4f209dfc1cb35f3957340b37a80c514813c1a8b245c2155f1",
-    "qualityDigest": "dca09982d10a7f51316c72bb71f4cbddf9a17f0742b4a55fe7e0c64cdbe638a8",
-    "correctionLedgerDigest": "850c6cbb6077c6322e5e279b38e1aab2464ffbb10b3d5ce9d7eb66bfcb4620f9",
+    "contextDigest": "0f38d952537a79d107acdfeccc596c96679feebeb9bae5906a95c0e6b5a809eb",
+    "qualityDigest": "424c10bc916d1c52ee48812e5e59f052ebe4f7e2ce05e9ab79e7f3d3779d0ce7",
+    "correctionLedgerDigest": "7045d52443c33da4143dca19d1208a6188170f46839fed4384835a61a7eff1b4",
     "routeViewCoverageDigest": "f86b724211eb14669491863ad6696474f2eb556c8f3dcf63e9d367a7383a2964",
-    "fallbackContractDigest": "94c88648a2bc4fa2b3e3dd2b1db476db5a182e8a5dd9dce2140f6faf2cceabe5",
+    "fallbackContractDigest": "f55595405c1dd9400adfb8d763916dae4c3e1ccd6362bcfa02f059c81ba50f36",
     "localeFallbackRowCount": 10
   },
   "ciSafeCommands": {
@@ -125,5 +125,5 @@
       "ownerIssue": "#867"
     }
   ],
-  "activationDigest": "f7b3eda41eb6a354ac0ddd29a0b4f026033a4c26b1741e0c1677c1ab161d1d59"
+  "activationDigest": "2d7f62cf8360a5ea73cfb86f9bde6ff083fa33fe333c62e327e0491a119f5353"
 }

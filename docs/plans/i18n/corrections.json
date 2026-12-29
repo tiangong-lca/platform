@@ -2000,7 +2000,99 @@
         "tests/unit/features/datasets/unitgroupsAndFlowproperties.test.tsx"
       ],
       "correctionDigest": "55e3ee87b055d6dfa1417df2dee95abd8ff41d01d85c506869b8851a03af31af"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "component.tidasPackage.import.apiGuide.summary",
+      "before": "完整的 API 导入流程和接入说明请查看英文文档。",
+      "after": "完整的 API 导入流程和接入说明请查看 API 导入文档。",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1749",
+        "docs.tiangong.earth now serves localized TIDAS API import documentation under /{zh,en,de,fr}/docs/openapi/tidas-package-import/ and denies the unprefixed /docs/openapi/tidas-package-import route."
+      ],
+      "affectedClosure": [
+        "component.tidasPackage.import.apiGuide.summary",
+        "component.tidasPackage.import.apiGuide.docs",
+        "src/features/display/DataTransferPage.tsx",
+        "src/services/general/localeRegistry.ts"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/unit/services/general/localeRegistry.test.ts",
+        "tests/unit/services/general/runtimeLocale.test.ts",
+        "tests/unit/features/display/publishedAndDataTransfer.test.tsx"
+      ],
+      "correctionDigest": "9a6a8ab94a80c761b47e67d17a397cc1598ac7eae8da71f6c8ebcd4a923067da"
+    },
+    {
+      "locale": "zh-CN",
+      "messageId": "component.tidasPackage.import.apiGuide.docs",
+      "before": "查看英文 API 导入文档",
+      "after": "查看 API 导入文档",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1749",
+        "docs.tiangong.earth now serves localized TIDAS API import documentation under /{zh,en,de,fr}/docs/openapi/tidas-package-import/ and denies the unprefixed /docs/openapi/tidas-package-import route."
+      ],
+      "affectedClosure": [
+        "component.tidasPackage.import.apiGuide.summary",
+        "component.tidasPackage.import.apiGuide.docs",
+        "src/features/display/DataTransferPage.tsx",
+        "src/services/general/localeRegistry.ts"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/unit/services/general/localeRegistry.test.ts",
+        "tests/unit/services/general/runtimeLocale.test.ts",
+        "tests/unit/features/display/publishedAndDataTransfer.test.tsx"
+      ],
+      "correctionDigest": "859c0945444a61dfafca7b9750d11e0f44d4d8f49ed5b809f3ab43914cf8198d"
+    },
+    {
+      "locale": "de-DE",
+      "messageId": "component.tidasPackage.import.apiGuide.summary",
+      "before": "Den vollständigen Anfrageablauf und alle Integrationsdetails finden Sie in der englischsprachigen Dokumentation zum API-Import.",
+      "after": "Den vollständigen Anfrageablauf und alle Integrationsdetails finden Sie in der Dokumentation zum API-Import.",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1749",
+        "docs.tiangong.earth now serves localized TIDAS API import documentation under /{zh,en,de,fr}/docs/openapi/tidas-package-import/, removing the English-only fallback for German users."
+      ],
+      "affectedClosure": [
+        "component.tidasPackage.import.apiGuide.summary",
+        "component.tidasPackage.import.apiGuide.docs",
+        "src/features/display/DataTransferPage.tsx",
+        "src/services/general/localeRegistry.ts"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/unit/services/general/localeRegistry.test.ts",
+        "tests/unit/services/general/runtimeLocale.test.ts",
+        "tests/unit/features/display/publishedAndDataTransfer.test.tsx"
+      ],
+      "correctionDigest": "ba0be8ff3f03db64b1b6405a23c82f46383b7c25297cd9fd0411ef262871462c"
+    },
+    {
+      "locale": "de-DE",
+      "messageId": "component.tidasPackage.import.apiGuide.docs",
+      "before": "Englische Dokumentation zum API-Import öffnen",
+      "after": "Dokumentation zum API-Import öffnen",
+      "evidence": [
+        "https://github.com/tiangong-lca/platform/issues/1749",
+        "docs.tiangong.earth now serves localized TIDAS API import documentation under /{zh,en,de,fr}/docs/openapi/tidas-package-import/, removing the English-only fallback for German users."
+      ],
+      "affectedClosure": [
+        "component.tidasPackage.import.apiGuide.summary",
+        "component.tidasPackage.import.apiGuide.docs",
+        "src/features/display/DataTransferPage.tsx",
+        "src/services/general/localeRegistry.ts"
+      ],
+      "tests": [
+        "pnpm i18n:corrections:check",
+        "tests/unit/services/general/localeRegistry.test.ts",
+        "tests/unit/services/general/runtimeLocale.test.ts",
+        "tests/unit/features/display/publishedAndDataTransfer.test.tsx"
+      ],
+      "correctionDigest": "652a6b1654775453dd99d629f8e87e5be28a924400e632261df5484b973b29ea"
     }
   ],
-  "correctionLedgerDigest": "850c6cbb6077c6322e5e279b38e1aab2464ffbb10b3d5ce9d7eb66bfcb4620f9"
+  "correctionLedgerDigest": "7045d52443c33da4143dca19d1208a6188170f46839fed4384835a61a7eff1b4"
 }

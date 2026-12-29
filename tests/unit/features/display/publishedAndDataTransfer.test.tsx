@@ -81,7 +81,8 @@ vi.mock('sonner', () => ({
   },
 }));
 
-import { AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import { APP_LOCALE_MESSAGES, AppIntlProvider } from '@/app/providers/AppIntlProvider';
+import { LOCALE_REGISTRY } from '@/services/general/localeRegistry';
 import {
   DataTransferPage,
   TidasImportPanel,
@@ -1594,4 +1595,29 @@ describe('Phase 6B PublishedResultsPage, FinalSourceResults, LcaReleaseReadPanel
     expect(screen.getByText('Carbon dioxide')).toBeInTheDocument();
     view.unmount();
   });
+
+  it.each(LOCALE_REGISTRY)(
+    'links the TIDAS API import guide to the localized docs route for $canonicalLocale',
+    (definition) => {
+      const messages = APP_LOCALE_MESSAGES[definition.canonicalLocale];
+      const view = render(
+        <AppIntlProvider initialLocale={definition.canonicalLocale}>
+          <TidasImportPanel />
+        </AppIntlProvider>,
+      );
+
+      expect(
+        screen.getByText(messages['component.tidasPackage.import.apiGuide.summary']),
+      ).toBeInTheDocument();
+      const link = screen.getByRole('link', {
+        name: messages['component.tidasPackage.import.apiGuide.docs'],
+      });
+      expect(link).toHaveAttribute(
+        'href',
+        `${definition.fallbacks.documentationUrl}/docs/openapi/tidas-package-import/`,
+      );
+      expect(link).toHaveAttribute('target', '_blank');
+      view.unmount();
+    },
+  );
 });

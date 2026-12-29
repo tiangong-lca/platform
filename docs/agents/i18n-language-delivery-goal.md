@@ -58,8 +58,8 @@ checkPaths:
   - .github/workflows/i18n-semantic-e2e.yml
   - .github/workflows/build.yml
   - package.json
-lastReviewedAt: 2026-12-27
-lastReviewedCommit: 2e275d445a9d2a3cff7b5d2b83dcd979eedb77b2
+lastReviewedAt: 2026-12-29
+lastReviewedCommit: 90cbd5bc647e7a2cfe0ca595cc586ae00a18c2f6
 lastReviewedNote: 'Platform: align responsive-surfaces expectCatalogToolbar icon count and Tab target with PR #1694 fullscreen toolbar button; existing E2E and UI contracts are unchanged.'
 baselineObservedAt: 2026-07-18
 related:
