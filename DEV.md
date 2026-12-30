@@ -50,9 +50,9 @@ checkPaths:
   - .github/workflows/release-readiness.yml
   - .github/workflows/build.yml
   - .nvmrc
-lastReviewedAt: 2026-12-29
-lastReviewedCommit: 945061288f7f1a0e643bb5bdc1a302285d8c0fef
-lastReviewedNote: 'Reviewed DEV guide against self-hosted release-gate/dependency-gate runner routing and SHA256-verified prebuilt docpact 0.1.9; local development commands remain unchanged.'
+lastReviewedAt: 2026-12-30
+lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
+lastReviewedNote: 'Updated DEV guide for strictly Web-only platform after removing retired Electron packaging sources and scripts (#1754); desktop LCA workbench ownership belongs to tiangong-lca/studio.'
 ---
 
 # Development Bootstrap
@@ -86,7 +86,7 @@ pnpm build:tiangong   # replaces dist/ with the TianGong bundle
 
 Run brand-switching builds serially in one checkout because `pnpm generate:brand-css` writes `src/styles/brand.generated.css` and `vite build` writes `dist/`. Use `PORT=<free-port> pnpm start:atlas` to choose another local port. Stop an earlier process before switching brands. A local preview does not need a Git tag, deployment, or a production configuration change.
 
-Edit `config/brands/atlas.json` or `tiangong.json` for localized titles, slogans, footer/legal links, light/dark theme, favicon, static manifest and desktop identity. ATLAS uses warm gold (`#765A12` light / `#E8BC47` dark), warm paper (`#F7F5EF`), deep navy (`#061629`), and `2px` sharp radius via `src/styles/atlas.css` and `scripts/branding/generate-brand-css.mjs`, while TianGong uses its violet palette (`#5C246A` / `#9e3ffd`). Existing `APP_LIGHT_PRIMARY`, `APP_DARK_PRIMARY`, `APP_LIGHT_LOGO`, `APP_DARK_LOGO`, `APP_FAVICON`, `APP_TITLE_<LOCALE>` and `APP_LOGIN_SUBTITLE_<LOCALE>` overrides take precedence over the selected profile. Restart/rebuild after changing build-time settings.
+Edit `config/brands/atlas.json` or `tiangong.json` for localized titles, slogans, footer/legal links, light/dark theme, favicon and static manifest. ATLAS uses warm gold (`#765A12` light / `#E8BC47` dark), warm paper (`#F7F5EF`), deep navy (`#061629`), and `2px` sharp radius via `src/styles/atlas.css` and `scripts/branding/generate-brand-css.mjs`, while TianGong uses its violet palette (`#5C246A` / `#9e3ffd`). Existing `APP_LIGHT_PRIMARY`, `APP_DARK_PRIMARY`, `APP_LIGHT_LOGO`, `APP_DARK_LOGO`, `APP_FAVICON`, `APP_TITLE_<LOCALE>` and `APP_LOGIN_SUBTITLE_<LOCALE>` overrides take precedence over the selected profile. Restart/rebuild after changing build-time settings.
 
 Both brands share the Tailwind v4 + Radix `AppShell` layout (`src/app/layout/AppShell.tsx`): data scopes appear across the desktop header and the active scope's objects occupy the collapsible left sidebar with a Supporting Data group (Flow Properties, Unit Groups, Sources, Contacts). Scope links retain the current available object type, and a nonempty `tid` keeps the existing tgdata/codata-only navigation context. Welcome and Account have no active-scope sidebar; mobile navigation opens a Radix Sheet drawer.
 
@@ -94,7 +94,7 @@ Both brands share the Tailwind v4 + Radix `AppShell` layout (`src/app/layout/App
 
 Brand settings are build inputs. Build once for each brand before uploading static assets; changing a hosting environment variable after a manual upload does not rewrite the uploaded bundle. For local visual proof, run `E2E_BRAND=<brand> APP_BRAND=<brand> E2E_QUALIFICATION=true pnpm exec playwright test --config=playwright.branding.config.ts`. This suite uses only the existing semantic backend simulator and is not hosted/release qualification. Ordinary `pnpm start:atlas` retains the configured dev backend for user preview.
 
-Electron desktop packaging is deferred in the initial Vite SPA rewrite while `electron/` source remains preserved on disk. Formal `Build/release` web publication builds both TianGong and Atlas separately from the same qualified `release_head`. Atlas web publication targets only `atlas-lca-platform` / `makers-dtpthotshhpt`. Exact Atlas destination checks, production publication receipts and recovery policy are owned by `docs/agents/prepush-gate-policy.md`.
+This repository is strictly Web-only; Electron desktop packaging and `electron/` sources are retired (desktop LCA workbench ownership belongs to `tiangong-lca/studio`). Formal `Build/release` web publication builds both TianGong and Atlas separately from the same qualified `release_head`. Atlas web publication targets only `atlas-lca-platform` / `makers-dtpthotshhpt`. Exact Atlas destination checks, production publication receipts and recovery policy are owned by `docs/agents/prepush-gate-policy.md`.
 
 ### Atlas release recovery
 
@@ -106,7 +106,7 @@ gh workflow run build.yml --repo tiangong-lca/platform --ref main \
   -f expected_release_sha=<exact-40-character-tag-commit>
 ```
 
-This recovery runs a fresh full Release Gate on the existing tag, verifies the tag without moving it, and publishes only the Atlas web bundle. It does not republish TianGong or change desktop Draft assets. Missing/mismatched SHA, wrong ref, missing tag, nonancestor source and older-version Atlas backfill fail before publication. New workflow code executes inline while application checkout remains the exact old tag, so recovery never depends on a helper absent from that source. Verify the uploaded Atlas receipts and production `release-manifest.json` against the tag, project, brand and entry-file hash before declaring completion. A failed wait with a recorded deployment ID requires querying that deployment; do not blindly create a replacement.
+This recovery runs a fresh full Release Gate on the existing tag, verifies the tag without moving it, and publishes only the Atlas web bundle. It does not republish TianGong web or standalone renderer artifacts. Missing/mismatched SHA, wrong ref, missing tag, nonancestor source and older-version Atlas backfill fail before publication. New workflow code executes inline while application checkout remains the exact old tag, so recovery never depends on a helper absent from that source. Verify the uploaded Atlas receipts and production `release-manifest.json` against the tag, project, brand and entry-file hash before declaring completion. A failed wait with a recorded deployment ID requires querying that deployment; do not blindly create a replacement.
 
 ## Prerequisites
 
@@ -252,7 +252,7 @@ The authenticated production-data closure remains an explicit local operator dia
 
 ## Preferred Release PR Flow
 
-Use these commands for every normal versioned release. They replace manual package-version editing, release branch/commit/push assembly, and direct PR creation. Note that `.github/workflows/build.yml` explicitly sets `publish_desktop=false` only for `v0.0.183`; for other `publication_scope=full` tags it still sets `publish_desktop=true` and invokes `pnpm tsc:electron` / `electron-builder` (currently absent from `package.json`), which remains an unresolved desktop-packaging blocker until desktop builds are requalified or explicitly gated off in `build.yml`.
+Use these commands for every normal versioned release. They replace manual package-version editing, release branch/commit/push assembly, and direct PR creation. `.github/workflows/build.yml` publishes strictly Web-only artifacts (release tag, standalone Study renderer, TianGong and Atlas web bundles; desktop LCA workbench ownership belongs to `tiangong-lca/studio`).
 
 1. Preview the version-to-`dev` plan without changing Git or GitHub:
 

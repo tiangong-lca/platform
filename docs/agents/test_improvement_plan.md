@@ -44,9 +44,9 @@ checkPaths:
   - pnpm-lock.yaml
   - pnpm-workspace.yaml
   - Dockerfile.app
-lastReviewedAt: 2026-12-29
-lastReviewedCommit: 945061288f7f1a0e643bb5bdc1a302285d8c0fef
-lastReviewedNote: 'Reviewed testing strategy against self-hosted release-gate/dependency-gate runner routing and prebuilt docpact 0.1.9; testing strategy remains unchanged.'
+lastReviewedAt: 2026-12-30
+lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
+lastReviewedNote: 'Reviewed testing strategy after removing retired Electron sources, configs, scripts, and gate-input references (#1754); testing strategy remains unchanged.'
 ---
 
 # Testing Strategy

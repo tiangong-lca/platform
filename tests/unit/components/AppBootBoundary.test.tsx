@@ -75,7 +75,7 @@ describe('AppBootBoundary', () => {
     );
   });
 
-  it('builds a file URL for the Electron static fallback', () => {
+  it('builds a file URL for a file-protocol static fallback', () => {
     expect(
       getStaticFallbackUrl('boot-timeout', {
         href: 'file:///Applications/TianGong/resources/app/index.html',

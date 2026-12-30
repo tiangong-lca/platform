@@ -44,9 +44,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-29
-lastReviewedCommit: 945061288f7f1a0e643bb5bdc1a302285d8c0fef
-lastReviewedNote: 'Reviewed testing patterns reference against workflow contract test updates for release-gate, dependency-pr, and prebuilt docpact 0.1.9.'
+lastReviewedAt: 2026-12-30
+lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
+lastReviewedNote: 'Updated testing patterns reference for strictly Web-only platform after retiring Electron sources, packaging scripts, and desktop release references (#1754).'
 ---
 
 # Testing Patterns Reference
@@ -182,7 +182,7 @@ Browser semantic E2E pattern:
 - normal release orchestration keeps browser qualification earlier and separate: run the manual hermetic workflow on the open business PR when change risk warrants it, then `release:to-dev --apply` uses a restricted structural/static push and the exact generated Release PR into `dev` runs one non-browser Release Gate before merge
 - local proof uses `pnpm e2e:qualification:key`, `pnpm e2e:qualify --proof <ignored-path>`, and `pnpm release:proof:verify --proof <path>`; qualification builds with its fixed `.invalid` backend profile, root version-only and deployment `.env` changes preserve the key, while source, qualification config, shared helpers, Git mode/type, or browser-environment changes invalidate it
 - release-workflow unit fixtures must prove release-to-dev and promotion invoke only their exact restricted push profiles, never invoke browser qualification or write tracked proof, and still cover composed-candidate preflight failure, unexpected untracked files, immutable promotion identity, main-baseline binding, direct ancestry, tree-identical promotion, changed-tree rejection, and the rule that no failed preflight path reaches push or PR creation
-- publication-workflow contract tests must prove normal main pushes fail closed on an invalid dev proof without selecting a full-gate fallback, while explicit tag/dispatch recovery selects one full aggregate; every tag, draft, web, Electron, and verification job still names each direct prerequisite and requires its result to be `success`
+- publication-workflow contract tests must prove normal main pushes fail closed on an invalid dev proof without selecting a full-gate fallback, while explicit tag/dispatch recovery selects one full aggregate; every tag, standalone renderer, and web deployment job still names each direct prerequisite and requires its result to be `success`
 - Atlas workflow tests execute the actual inline Node/Python blocks against isolated SDK doubles and ZIP fixtures; assert exact-ID binding, source/brand/hash failure before creation, hidden routes and receipt persistence before failed waits. Keep the real package's SDK ZIP compatibility probe separate and credential-free, and never treat successful mocks as proof of live account permission.
 - finish environment, identity, browser-launch, bundle/login, backend, optional role-neutral auth, recovery-ledger, and test-discovery preflight before fixture intent; preserve the sanitized original cause in structured diagnostics
 - serialize commands that mutate release-E2E runtime state; allow argument-free resume only for the exact HMAC-bound one-hour receipt issued before fixture intent, revalidate all candidate/environment/source/image/argument bindings, and rerun preflight; never reuse a browser pass, failed assertion, fixture phase, or cleanup result

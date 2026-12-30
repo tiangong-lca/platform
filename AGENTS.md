@@ -53,9 +53,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-29
-lastReviewedCommit: 945061288f7f1a0e643bb5bdc1a302285d8c0fef
-lastReviewedNote: 'Switched ai-doc-lint, release-gate, and release-readiness to SHA256-verified prebuilt docpact 0.1.9 and routed trusted release-gate and dependency-gate jobs via CI_LOCAL_PLATFORMS with Fail-Closed GitHub fallback.'
+lastReviewedAt: 2026-12-30
+lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
+lastReviewedNote: 'Removed retired Electron desktop packaging sources, configs, scripts, root desktop icons, and Dependabot group so platform is strictly Web-only (#1754); desktop LCA workbench ownership belongs to tiangong-lca/studio.'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
@@ -65,7 +65,7 @@ related:
 
 ## Repo Contract
 
-`tiangong-lca-next` owns shipped frontend behavior for TianGong LCA: routes, pages, UI components, app-side services, static resource consumption, and local product packaging surfaces.
+`tiangong-lca-next` owns shipped frontend behavior for TianGong LCA: routes, pages, UI components, app-side services, static resource consumption, and web brand/deployment surfaces.
 
 Start here when the task may change what users see, how the frontend talks to the backend, how the repo is validated, or how repo documentation is organized.
 
@@ -135,7 +135,7 @@ Do not start from additional governed source docs, proposal docs, or README-leve
 - path-level ownership, routing intents, governed-doc inventory, and lint rules live in `.docpact/config.yaml`
 - app-shell support, branding/package surfaces, and local-stack path mapping live in `docs/agents/repo-architecture.md`
 - the compiler/tooling track is TypeScript `7.0.2` only: `pnpm tsc` checks the web project; there is no TypeScript 6 compatibility alias or `tsc6` command
-- the UI runtime is one exact React `19.3.1`, React DOM `19.3.1`, Vite `8.3.7`, Tailwind CSS `4.3.5`, Radix UI (`radix-ui` `1.6.7` / shadcn/ui), React Router `8.5.3`, `@xyflow/react` `13.0.3`, and `recharts` `3.11.3` pure SPA stack. Umi, Ant Design, ProComponents, `@antv/x6`, and Jest are retired from runtime and tests; `NationalCarbonDashboard` and Electron desktop packaging remain deferred while `electron/` source is preserved on disk
+- the UI runtime is one exact React `19.3.1`, React DOM `19.3.1`, Vite `8.3.7`, Tailwind CSS `4.3.5`, Radix UI (`radix-ui` `1.6.7` / shadcn/ui), React Router `8.5.3`, `@xyflow/react` `13.0.3`, and `recharts` `3.11.3` pure SPA stack. Umi, Ant Design, ProComponents, `@antv/x6`, and Jest are retired from runtime and tests; `NationalCarbonDashboard` remains deferred, and Electron desktop packaging/sources are retired from this strictly Web-only repository (desktop LCA workbench ownership belongs to `tiangong-lca/studio`)
 - `scripts/typescript-native-parser.mjs` plus its `scripts/typescript-native-parser.d.mts` declaration are the sole allowed `typescript/unstable/*` import boundary; repository source-analysis consumers import that adapter, and a TypeScript upgrade must preserve its focused AST/traversal/diagnostic contract tests
 - Oxlint owns JavaScript/TypeScript correctness, including unused and deprecated API diagnostics. The repo-local `tiangong/no-invalid-this` Oxlint plugin preserves the one legacy rule that Oxlint does not yet implement natively. Prettier remains the formatter but no longer organizes imports; do not reintroduce ESLint, a standalone deprecated-API scanner, or a Compiler-API formatting plugin
 - Vitest `4.1.12` with `@vitest/coverage-v8` runs the full unit/component/service/contract test inventory (`pnpm test`, `pnpm test:coverage`, and `pnpm test:coverage:assert-full` enforcing 100% statements/branches/functions/lines across the `vitest.config.mts` included `src/` inventory, with zero UI exclusions and explicit narrow exclusions for `src/main.tsx`, `src/service-worker.js`, `src/services/**/data.ts`, `src/locales/**`, and `src/standalone/studyReport/{index.ts,methodProtocol.mjs}`). The pre-push receipt suite builds one reusable seed and copies an isolated repository and bare remote for every test case
@@ -232,10 +232,10 @@ Route those tasks to:
 - marker-bound version PRs targeting `dev` run the non-browser Release Gate against their exact base/head and retain proof only after the complete gate succeeds; their restricted local push runs Docpact and static preflight, while browser E2E remains a separate manual business-PR-stage decision
 - promotion PRs targeting `main` verify the exact dev proof and tree-identical promotion; the deterministic promotion push also runs only Docpact and static preflight. A marked direct main hotfix instead proves exact base/head, unchanged version, static readiness, and the full non-browser gate
 - canonical version-changing `main` pushes reuse that dev proof only when the exact dev and main two-parent merges, main/dev bases, candidate tree/version, successful job, run attempt, and unexpired artifact payload all match; any direct, squash, rebase, ambiguous, expired, unavailable, or mismatched case fails before publication and requires a new dev candidate
-- canonical `main` branch pushes create or verify the matching `v*` tag only after proof verification, then deploy TianGong and Atlas web bundles from the same exact qualified release commit. `.github/workflows/build.yml` explicitly skips Electron packaging for `v0.0.183` (`publish_desktop=false`) and currently still enables `publish_desktop=true` for other `publication_scope=full` releases, which remains blocked on the workflow's unmigrated `pnpm tsc:electron` / `electron-builder` calls until desktop packaging is either requalified or explicitly gated off in `build.yml`
+- canonical `main` branch pushes create or verify the matching `v*` tag only after proof verification, then publish the standalone Study renderer artifact and deploy TianGong and Atlas web bundles from the same exact qualified release commit. `.github/workflows/build.yml` is strictly Web-only; Electron desktop packaging is retired from this repository (desktop LCA workbench ownership belongs to `tiangong-lca/studio`)
 - canonical `main` branch pushes whose `package.json` is unchanged and whose matching `v*` tag already points to an older `main` commit skip release instead of requiring a version bump
 - manual `v*` tag pushes and `workflow_dispatch` runs for an existing `v*` tag whose target commit is already on `main` remain supported for recovery/backfill releases and always run the full reusable Release Gate
-- recovery dispatch uses the reviewed workflow on `main`; `publication_scope=atlas-web` additionally requires the current Main version's existing tag and exact expected SHA, preserves that tag, and skips TianGong/desktop publication. Atlas binds `APP_BRAND=atlas` to exact project `makers-dtpthotshhpt` / `atlas-lca-platform`; the release workflow owns the SDK, archive and receipt boundary
+- recovery dispatch uses the reviewed workflow on `main`; `publication_scope=atlas-web` additionally requires the current Main version's existing tag and exact expected SHA, preserves that tag, and skips TianGong web and standalone renderer publication. Atlas binds `APP_BRAND=atlas` to exact project `makers-dtpthotshhpt` / `atlas-lca-platform`; the release workflow owns the SDK, archive and receipt boundary
 
 Do not infer daily workflow from GitHub default-branch UI alone.
 

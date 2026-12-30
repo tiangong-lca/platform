@@ -9,11 +9,15 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { renderShell, createBrandAssets, createBrandMiddleware } = require('./assets.cjs');
-const { readProfile, createDesktopConfig } = require('./desktop.cjs');
-const { localPackagePlan } = require('./package-local.cjs');
 import { build as viteBuild } from 'vite';
 import { brandAssetsVitePlugin } from './vite-plugin.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+function readProfile(brand = process.env.APP_BRAND) {
+  const id = brand?.trim().toLowerCase() || 'tiangong';
+  if (!['tiangong', 'atlas'].includes(id)) throw new Error(`Unknown APP_BRAND: ${id}`);
+  return JSON.parse(fs.readFileSync(path.join(root, 'config/brands', `${id}.json`), 'utf8'));
+}
 
 for (const id of ['tiangong', 'atlas']) {
   test(`${id} preview keeps manifest metadata without forwarding the entry URL`, () => {
@@ -179,39 +183,3 @@ test('Dev overlay preserves 404 status, OAuth no-store and passes unrelated requ
   });
   assert.equal(passed, true);
 });
-
-test('Desktop brands have separate app identity, icons and artifact paths; default shape is compatible', () => {
-  const base = JSON.parse(fs.readFileSync(path.join(root, 'electron-builder.json'), 'utf8'));
-  assert.deepEqual(createDesktopConfig(readProfile('tiangong')), { ...base, publish: null });
-  const atlas = createDesktopConfig(readProfile('atlas'));
-  assert.equal(atlas.appId, 'earth.tiangong.atlas');
-  assert.equal(atlas.productName, 'ATLAS');
-  assert.equal(atlas.nsis.shortcutName, 'ATLAS');
-  assert.equal(atlas.directories.output, 'dist-package/atlas');
-  assert.equal(atlas.artifactName, 'atlas-lca-${version}-${os}-${arch}.${ext}');
-  assert.equal(atlas.publish, null);
-  assert.ok(fs.existsSync(path.join(root, atlas.mac.icon)));
-  assert.ok(fs.existsSync(path.join(root, atlas.win.icon)));
-});
-
-test('Local package plan always rebuilds selected brand and prevents publishing/config overrides', () => {
-  const plan = localPackagePlan(['--dir', '--arm64'], { APP_BRAND: 'atlas' }, 'darwin');
-  assert.equal(plan.brand, 'atlas');
-  assert.deepEqual(plan.commands.slice(0, 2), [['build'], ['tsc:electron']]);
-  assert.ok(plan.commands[2].includes('never'));
-  for (const args of [
-    ['--publish', 'always'],
-    ['-p', 'always'],
-    ['--publish=always'],
-    ['--config.publish=github'],
-    ['--config', 'other.json'],
-  ]) {
-    assert.throws(() => localPackagePlan(args, {}, 'linux'), /accepts only/);
-  }
-  assert.throws(() => localPackagePlan(['--mac', '--x64'], {}, 'linux'), /Intel/);
-  assert.throws(() => readProfile('invalid'), /Unknown APP_BRAND/);
-  assert.equal(readProfile(' ATLAS ').id, 'atlas');
-  assert.equal(readProfile('').id, 'tiangong');
-});
-
-// shortcut: electron-builder validation deferred to M2 when desktop packaging returns.

@@ -283,14 +283,23 @@ describe('pnpm package-manager contract', () => {
     ).toThrow('summary does not match its path vectors');
   });
 
-  it('keeps legacy Electron sources clean and excludes retired Electron jobs from Build/release', () => {
-    const electronSources = ['electron/main.ts'].map(read).join('\n');
+  it('keeps the repository Web-only without retired Electron sources, configs, scripts, or CI jobs', () => {
     const buildWorkflow = read('.github/workflows/build.yml');
+    const dependabotConfig = read('.github/dependabot.yml');
 
-    expect(electronSources).not.toMatch(
-      /\b(?:clipboard|isUnityRunning|select-client-certificate|openAsHidden|wasOpenedAsHidden|restoreState)\b/u,
-    );
+    for (const retiredPath of [
+      'electron',
+      'electron-builder.json',
+      'tsconfig.electron.json',
+      'icons',
+      'scripts/branding/electron-builder.cjs',
+      'scripts/branding/desktop.cjs',
+      'scripts/branding/package-local.cjs',
+    ]) {
+      expect(fs.existsSync(path.join(repositoryRoot, retiredPath))).toBe(false);
+    }
     expect(buildWorkflow).not.toMatch(/\b(?:ia32|armv7l|electron-builder|tsc:electron)\b/u);
+    expect(dependabotConfig).not.toMatch(/\b(?:desktop-tools|electron|electron-builder)\b/u);
   });
 
   it('contains no Ant Design 5 patch or split ProComponents import path', () => {

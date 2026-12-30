@@ -475,7 +475,6 @@ function collectCheckpoint(
     'pnpm-workspace.yaml',
     'scripts',
     'tsconfig.json',
-    'tsconfig.electron.json',
     'vite.config.mts',
     'vitest.config.mts',
     'vitest.data-workflows.config.mts',

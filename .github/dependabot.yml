@@ -29,9 +29,6 @@ updates:
         dependency-type: development
         patterns: [typescript, tsx, '@types/node', oxlint, oxlint-tsgolint, prettier]
         update-types: [minor, patch]
-      desktop-tools:
-        patterns: [electron, electron-builder]
-        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     target-branch: dev

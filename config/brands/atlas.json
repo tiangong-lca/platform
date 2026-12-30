@@ -71,7 +71,6 @@
     "privacy": "/privacy_notice.html"
   },
   "assets": {
-    "iconDirectory": "icons/atlas",
     "manifestThemeColor": "#061629",
     "manifestBackgroundColor": "#061629"
   },

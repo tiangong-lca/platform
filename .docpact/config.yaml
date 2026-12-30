@@ -1,8 +1,8 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-29"
-lastReviewedCommit: "945061288f7f1a0e643bb5bdc1a302285d8c0fef"
-lastReviewedNote: 'Switched ai-doc-lint, release-gate, and release-readiness to SHA256-verified prebuilt docpact 0.1.9 (removing pnpm install and Rust compilation from ai-doc-lint) and routed trusted release-gate and dependency-gate jobs to isolated Linux runners via CI_LOCAL_PLATFORMS with Fail-Closed GitHub fallback.'
+lastReviewedAt: "2026-12-30"
+lastReviewedCommit: "6c2703f981307953549702083fa8ecf77de0f201"
+lastReviewedNote: 'Removed retired Electron sources, electron-builder/tsconfig.electron configs, desktop-only branding packaging scripts, root desktop icons, and the desktop-tools Dependabot group so platform is strictly Web-only (#1754); desktop LCA workbench ownership belongs to tiangong-lca/studio.'
 
 # Keep path-level ownership, routing intents, and governed-doc rules here.
 # AGENTS.md keeps the entry-level repo contract and minimal execution summary.
@@ -31,9 +31,6 @@ ownership:
           - vendor/study-renderer/**
           - public/**
           - docker/**
-          - electron/**
-          - electron-builder.json
-          - icons/**
           - scripts/branding/**
           - scripts/edgeone/**
           - edgeone.json
@@ -67,7 +64,6 @@ ownership:
           - .ncurc.json
           - jsconfig.json
           - tsconfig.json
-          - tsconfig.electron.json
           - vitest.config.mts
           - vitest.data-workflows.config.mts
           - playwright.config.ts
@@ -143,8 +139,6 @@ coverage:
     - public/**
     - public/maintenance.html
     - docker/**
-    - electron/**
-    - icons/**
     - tests/**
     - tests/e2e/**
     - .dockerignore
@@ -155,7 +149,6 @@ coverage:
     - .ncurc.json
     - jsconfig.json
     - tsconfig.json
-    - tsconfig.electron.json
     - playwright.config.ts
     - playwright.branding.config.ts
     - playwright.closure-download.config.ts
@@ -275,7 +268,6 @@ routing:
         - .ncurc.json
         - jsconfig.json
         - tsconfig.json
-        - tsconfig.electron.json
         - vitest.config.mts
         - vitest.data-workflows.config.mts
         - playwright.config.ts
@@ -357,7 +349,6 @@ routing:
         - .ncurc.json
         - jsconfig.json
         - tsconfig.json
-        - tsconfig.electron.json
         - vitest.config.mts
         - vitest.data-workflows.config.mts
         - playwright.config.ts
@@ -395,7 +386,6 @@ routing:
         - src/**
         - public/**
         - docker/**
-        - electron/**
         - docs/agents/repo-architecture.md
     lifecycle-model-ui:
       paths:
@@ -864,16 +854,10 @@ rules:
         kind: packaging
       - path: scripts/edgeone/**
         kind: packaging
-      - path: electron-builder.json
-        kind: packaging
       - path: src/manifest.json
         kind: app-branding
       - path: public/brands/**
         kind: app-branding
-      - path: electron/**
-        kind: packaging
-      - path: icons/**
-        kind: packaging
       - path: public/CNAME
         kind: app-branding
       - path: public/favicon.ico
