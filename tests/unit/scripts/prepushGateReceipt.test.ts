@@ -185,12 +185,7 @@ const createFixtureSeed = (): FixtureSeed => {
   );
   fs.writeFileSync(path.join(root, '.prettierignore'), 'node_modules/\n');
   fs.writeFileSync(path.join(root, '.prettierrc.js'), 'module.exports = {};\n');
-  for (const configPath of [
-    '.oxlintrc.json',
-    'jsconfig.json',
-    'tsconfig.json',
-    'tsconfig.electron.json',
-  ]) {
+  for (const configPath of ['.oxlintrc.json', 'jsconfig.json', 'tsconfig.json']) {
     writeJson(path.join(root, configPath), {});
   }
   fs.writeFileSync(path.join(root, 'vite.config.mts'), 'export default {};\n');
@@ -461,7 +456,6 @@ describe('bounded checked-push transport receipt', () => {
           'pnpm-workspace.yaml',
           'scripts/test-coverage-report.js',
           'tsconfig.json',
-          'tsconfig.electron.json',
           'vite.config.mts',
           'vitest.config.mts',
           'vitest.data-workflows.config.mts',

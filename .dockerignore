@@ -33,7 +33,7 @@ coverage
 # Debug files
 pnpm-debug.log*
 
-# Electron build
+# Build output
 dist
 build
 

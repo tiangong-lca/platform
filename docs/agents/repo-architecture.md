@@ -27,9 +27,9 @@ checkPaths:
   - config/docs-capture/**
   - tests/e2e/i18n/**
   - tests/e2e/dataset-lists/**
-lastReviewedAt: 2026-12-29
-lastReviewedCommit: 945061288f7f1a0e643bb5bdc1a302285d8c0fef
-lastReviewedNote: 'Updated the shared Process evidence boundary and retired the replay matrix description for #1728.'
+lastReviewedAt: 2026-12-30
+lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
+lastReviewedNote: 'Removed retired Electron desktop packaging sources, configs, scripts, and root desktop icons (#1754); platform is strictly Web-only and desktop LCA workbench ownership belongs to tiangong-lca/studio.'
 related:
   - ../AGENTS.md
   - ../.docpact/config.yaml
@@ -38,7 +38,7 @@ related:
 
 ## Repo Shape
 
-This repo is a pure Vite `8.3.7` + React `19.3.1` + TypeScript `7.0.2` + Tailwind CSS `4.3.5` + shadcn/ui (`radix-ui` `1.6.7`) SPA using React Router `8.5.3` (`createHashRouter`), `@xyflow/react` `13.0.3` for Lifecycle Model graphs, `recharts` `3.11.3` for Process/LCA analytics, `@tanstack/react-table` + `@tanstack/react-query` + `react-hook-form` + `zod` + `sonner`, service-first Supabase data access, cache-backed static resources, and Vitest `4.1.12` full-coverage gates. `NationalCarbonDashboard` and Electron desktop packaging are explicitly deferred in Phase 1 while `electron/` source remains preserved on disk.
+This repo is a pure Vite `8.3.7` + React `19.3.1` + TypeScript `7.0.2` + Tailwind CSS `4.3.5` + shadcn/ui (`radix-ui` `1.6.7`) SPA using React Router `8.5.3` (`createHashRouter`), `@xyflow/react` `13.0.3` for Lifecycle Model graphs, `recharts` `3.11.3` for Process/LCA analytics, `@tanstack/react-table` + `@tanstack/react-query` + `react-hook-form` + `zod` + `sonner`, service-first Supabase data access, cache-backed static resources, and Vitest `4.1.12` full-coverage gates. `NationalCarbonDashboard` remains deferred, and this repository is strictly Web-only with Electron desktop packaging and sources retired (desktop LCA workbench ownership belongs to `tiangong-lca/studio`).
 
 ## Stable Path Map
 
@@ -67,7 +67,6 @@ This repo is a pure Vite `8.3.7` + React `19.3.1` + TypeScript `7.0.2` + Tailwin
 | `vitest.config.mts`, `vitest.data-workflows.config.mts`, `scripts/test-coverage-report.js` | Vitest 4 unit/component/service/contract test runners and strict 100% source-mapped branch coverage enforcer |
 | `playwright*.config.ts`, `tests/e2e/**`, `tests/browser/**` | semantic localization E2E, branding E2E, dataset-list E2E, data-processing E2E, and scope-closure browser qualification suites |
 | `config/docs-capture/profile.v1.json` | source-bound product adapter facts consumed and validated by workspace-owned documentation capture tooling |
-| `icons/**`, `electron/**` | retained desktop icons and preserved Electron packaging sources (deferred from initial Vite SPA phase) |
 | other `docker/**` paths | self-hosted sync helpers and exact-revision, delete-aware mirrors; Edge function mirror provenance lives in `docker/volumes/functions/.source-revision.json` |
 
 ## Browser support and compilation
@@ -80,7 +79,7 @@ The [browser support contract](browser-support-contract.md) owns the rolling eng
 
 `src/app/navigation.ts` and `src/app/layout/AppShell.tsx` own the scope header, object sidebar, help menu and account tools. On desktop the brand area reserves at least the expanded sidebar width. The desktop toggle stays above the scrollable object links. The compact sidebar separates the primary and supporting icons and retains localized tooltips. Its width preference persists in browser storage when available. The navigation label follows the active scope. Changing scopes resets the supporting group. Expanding the sidebar reveals the active supporting link. Closing the group manually marks its parent as current. On mobile, the menu contains permitted scopes and objects and closes on leaf navigation. Account tools derive management and review links from the signed-in user's system-team roles.
 
-`scripts/branding/vite-plugin.mjs` and `scripts/branding/assets.cjs` supply the branded manifest and HTML shells. Formal publication binds each brand's exact entry to the qualified commit in `build.yml`. The existing web routing, OAuth bridge, noindex and release proof requirements remain in force. Electron packaging and the national carbon dashboard are outside the initial SPA delivery.
+`scripts/branding/vite-plugin.mjs` and `scripts/branding/assets.cjs` supply the branded manifest and HTML shells. Formal publication binds each brand's exact entry to the qualified commit in `build.yml`. The existing web routing, OAuth bridge, noindex and release proof requirements remain in force. The national carbon dashboard remains outside current SPA delivery, and Electron desktop packaging is retired from this Web-only repository (`tiangong-lca/studio` owns the desktop LCA workbench).
 
 The ordinary SPA links to the same-origin `/manifest.json` with `crossorigin="use-credentials"`. A Vite build targeting the development backend embeds the same brand manifest in the HTML for cookie-protected previews. This prevents a separate automatic request from clients that omit cookies. The startup URL and icon paths resolve against the current origin at runtime, excluding preview query parameters and fragments. The standalone JSON remains available under the original access rules. The local Vite server, qualification and release builds keep the external link.
 
@@ -327,6 +326,7 @@ Next owns read orchestration, release dataset identity display, directional LCI/
 - `database-engine` owns schema truth and Supabase branch governance
 - `edge-functions` owns Edge runtime behavior, including the Review Admin `admin_review_quality_diagnostic` boundary and compatibility-only legacy review-submit routes
 - `next-docs` owns public docs-site content
+- `studio` (`tiangong-lca/studio`) owns the desktop LCA workbench
 - `worker` owns the joint pending-review completeness and numerical-stability diagnostic internals and report production; its outcome does not control review workflow state
 - `lca-workspace` owns root delivery completion after merge
 

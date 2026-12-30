@@ -42,9 +42,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-29
-lastReviewedCommit: 945061288f7f1a0e643bb5bdc1a302285d8c0fef
-lastReviewedNote: 'Reviewed testing execution state against self-hosted release-gate/dependency-gate runner routing and prebuilt docpact 0.1.9; test coverage baseline remains unchanged.'
+lastReviewedAt: 2026-12-30
+lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
+lastReviewedNote: 'Reviewed testing execution state after removing retired Electron sources, configs, scripts, and gate-input references (#1754); 100% coverage closure remains unchanged.'
 ---
 
 # Testing Execution State

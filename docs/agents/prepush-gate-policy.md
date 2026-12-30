@@ -44,9 +44,9 @@ checkPaths:
   - scripts/typescript-native-parser.*
   - scripts/reference-data/**
   - .github/workflows/**
-lastReviewedAt: 2026-12-29
-lastReviewedCommit: 945061288f7f1a0e643bb5bdc1a302285d8c0fef
-lastReviewedNote: 'Reviewed pre-push gate policy against self-hosted release-gate/dependency-gate routing and prebuilt docpact 0.1.9; local prepush:gate contract remains unchanged.'
+lastReviewedAt: 2026-12-30
+lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
+lastReviewedNote: 'Updated pre-push gate policy for strictly Web-only platform after removing retired Electron sources, configs, scripts, and desktop packaging references (#1754).'
 ---
 
 # Pre-Push Gate Policy
@@ -121,15 +121,15 @@ It does not own:
 | unchanged-version `main` workflow hotfix pushes | skip release when the matching `v*` tag already points to an older `main` commit |
 | manual release tags or `workflow_dispatch` recovery on `main` commits | remain supported for recovery/backfill releases and always run the full reusable Release Gate before deploy/release |
 
-The independent `ci.yml` manual TianGong web deployment checks out the exact Main event SHA with full history because locale correction checks resolve a frozen historical baseline. It retains the LCIA, all-locale and reference-resource gates, fixes `APP_BRAND=tiangong`, and uses the same pinned isolated EdgeOne CLI, Vitest and Vite Node toolset for route generation and deployment. It does not create a tag or run Atlas and desktop publication.
+The independent `ci.yml` manual TianGong web deployment checks out the exact Main event SHA with full history because locale correction checks resolve a frozen historical baseline. It retains the LCIA, all-locale and reference-resource gates, fixes `APP_BRAND=tiangong`, and uses the same pinned isolated EdgeOne CLI, Vitest and Vite Node toolset for route generation and deployment. It does not create a tag or run Atlas web publication.
 
 ## Dual-brand web publication
 
-Normal formal publication has separate TianGong and Atlas jobs, both downstream of successful release context, qualification and tag verification and both checking out exactly `release_head`. TianGong explicitly selects `APP_BRAND=tiangong`; Atlas selects `APP_BRAND=atlas` and binds only `atlas-lca-platform` / `makers-dtpthotshhpt`. A failed brand job fails the workflow; one successful site is not a complete dual-brand release. Desktop publication remains TianGong-only.
+Normal formal publication has separate TianGong and Atlas jobs, both downstream of successful release context, qualification and tag verification and both checking out exactly `release_head`. TianGong explicitly selects `APP_BRAND=tiangong`; Atlas selects `APP_BRAND=atlas` and binds only `atlas-lca-platform` / `makers-dtpthotshhpt`. A failed brand job fails the workflow; one successful site is not a complete dual-brand release. Electron desktop packaging is retired from this Web-only repository (desktop LCA workbench ownership belongs to `tiangong-lca/studio`).
 
 Atlas uses isolated runner tooling `@edgeone/makers-sdk@0.1.0`, pinned independently of the application manifest/lock, with exact-ID project/name verification before build and immediately before production deployment. The existing pinned CLI only generates the reviewed routing table. Archive construction preserves `.edgeone/assets`, `.edgeone/routes.json` and adjacent `edgeone.json`, verifies every ZIP entry against the source, and rejects symlinks; ordinary SDK directory mode must not be used because it excludes a root `.edgeone` directory. SDK archive mode uploads the verified ZIP unchanged. Record the created deployment ID before waiting, require the same project/environment/ID and terminal `Success`, and preserve sanitized receipts even on failure. Waiting errors do not authorize an automatic second creation. A public `release-manifest.json` binds brand, exact source/tag, destination, entry hash and workflow run for production verification.
 
-The dispatch default `publication_scope=full` preserves full release recovery: `.github/workflows/build.yml` explicitly sets `publish_desktop=false` for `v0.0.183`, while newer `publication_scope=full` tags currently still set `publish_desktop=true` and hit the unresolved `pnpm tsc:electron` / `electron-builder` packaging blocker until desktop builds are requalified or explicitly gated off in `build.yml`. Explicit `atlas-web` is restricted to Main dispatch, an exact expected tag SHA and Main's current package version. It requires a real existing stable version tag contained in Main, runs the same fresh full recovery gate, verifies the existing tag, and excludes TianGong web and all Electron mutation jobs. Recovery uses current reviewed inline workflow logic with the old tag's application checkout; it must not silently require new helper files unavailable at that old source. It does not move tags or accept an older-version Atlas rollback. Execution commands live in `DEV.md`.
+The dispatch default `publication_scope=full` preserves full Web release recovery (tag verification, standalone Study renderer, TianGong web, and Atlas web). Explicit `atlas-web` is restricted to Main dispatch, an exact expected tag SHA and Main's current package version. It requires a real existing stable version tag contained in Main, runs the same fresh full recovery gate, verifies the existing tag, and excludes TianGong web and standalone renderer jobs. Recovery uses current reviewed inline workflow logic with the old tag's application checkout; it must not silently require new helper files unavailable at that old source. It does not move tags or accept an older-version Atlas rollback. Execution commands live in `DEV.md`.
 
 ## Adoption Conditions
 
@@ -173,7 +173,6 @@ The dispatch default `publication_scope=full` preserves full release recovery: `
 - keep routine locale/pre-push validation structural and deterministic; revalidate current semantic evidence file hashes only in the explicit production-readiness gate
 - keep publication automation in the same `main` push workflow, but create the tag only after exact dev-candidate proof verification; reserve a fresh aggregate run for explicit tag or `workflow_dispatch` recovery, not a normal main-push fallback
 - use `workflow_dispatch` with an existing `v*` tag when a release needs to be recovered with newer workflow code
-- make draft creation single-writer before parallel Electron publication, fail closed when more than one release uses the tag, and verify the exact cross-platform asset set after every matrix run
 - keep focused coverage runs separate from the pre-push output directory. Let the ordinary push hook own the full inventory.
 - keep `100%` coverage on every tracked file, and treat any direct-collection exclusions as a reviewed exception rather than a default pattern
 

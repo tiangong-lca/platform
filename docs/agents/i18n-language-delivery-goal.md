@@ -58,9 +58,9 @@ checkPaths:
   - .github/workflows/i18n-semantic-e2e.yml
   - .github/workflows/build.yml
   - package.json
-lastReviewedAt: 2026-12-29
-lastReviewedCommit: 90cbd5bc647e7a2cfe0ca595cc586ae00a18c2f6
-lastReviewedNote: 'Platform: align responsive-surfaces expectCatalogToolbar icon count and Tab target with PR #1694 fullscreen toolbar button; existing E2E and UI contracts are unchanged.'
+lastReviewedAt: 2026-12-30
+lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
+lastReviewedNote: 'Removed retired Electron release-asset reference from Stage K for strictly Web-only platform (#1754).'
 baselineObservedAt: 2026-07-18
 related:
   - ../../AGENTS.md
@@ -910,7 +910,7 @@ pnpm push:retry
 3. 同一 SHA 的瞬时 cache/network/job 失败只重跑失败 job；不重跑已成功 Gate/资产 job。
 4. 若需要 tracked 修复或新 patch，回到受影响检查点并为新的线上候选再次执行阶段 J。
 5. tag 一旦创建不可移动或复用。
-6. 验证 Web 生产部署、当前 release matrix、Electron/其他资产以及 Draft/Published 实际状态。
+6. 验证 Web 生产部署、当前 release matrix 以及发布资产的实际状态。
 7. 在生产对全部 active locale 执行语言选择、内容语言读写/显示、分类/地点显示、持久化、formatting、fallback 和共享语言选择器 smoke；匿名态验证登录流程及受保护入口跳转 canonical login，已登录态按冻结的 route-view matrix 逐项验证 route/static view，至少包含 `/` redirect、`/welcome` overview、`/welcome?view=carbon-footprint` guide 及其关键正常/加载/失败/fallback 状态。
 8. 生产关键回归时暂停根集成；有批准 runbook 就按预先定义流程执行并验证，没有 runbook 则交给 rollback owner，不自行猜测平台操作。
 9. 生产通过后，检查现有 root integration batch，复用已包含 exact Next main SHA 的 PR。

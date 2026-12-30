@@ -28,9 +28,9 @@ checkPaths:
   - src/services/processes/api.ts
   - .github/workflows/ci.yml
   - .github/workflows/build.yml
-lastReviewedAt: 2026-12-29
-lastReviewedCommit: 2c560e05ae798e48377e4cc66181e5b1e2fc2d95
-lastReviewedNote: 'Documented the on-demand matrix calculation report for #1733.'
+lastReviewedAt: 2026-12-30
+lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
+lastReviewedNote: 'Updated publication gate wording to Web-only after retiring Electron desktop packaging (#1754).'
 ---
 
 # LCIA Method Bundle and Calculation Evidence Contract
@@ -39,7 +39,7 @@ lastReviewedNote: 'Documented the on-demand matrix calculation report for #1733.
 
 The frontend and Worker share one immutable LCIA bundle. Its relative manifest path is `lciamethods/cache_manifest.json`; the client cannot choose another path or base URL. The current manifest uses `lcia.static_cache_bundle.v1`, bundle version `1.2.5`, and contains exactly 25 method identities.
 
-Run `pnpm lcia-cache:generate` only when intentionally regenerating the reviewed manifest. Run `pnpm lcia-cache:verify` for normal validation. Both commands execute `scripts/validate-lcia-cache.cjs` with a 512 MiB V8 heap cap. Validation recomputes the exact list, factor, method, identity, source-snapshot, and raw-manifest hashes and checks the frontend's pinned raw-manifest hash. CI, the local pre-push gate, and the release gate run verification before any web or Electron publication.
+Run `pnpm lcia-cache:generate` only when intentionally regenerating the reviewed manifest. Run `pnpm lcia-cache:verify` for normal validation. Both commands execute `scripts/validate-lcia-cache.cjs` with a 512 MiB V8 heap cap. Validation recomputes the exact list, factor, method, identity, source-snapshot, and raw-manifest hashes and checks the frontend's pinned raw-manifest hash. CI, the local pre-push gate, and the release gate run verification before any web publication.
 
 The bundle has one verified identity alias:
 

@@ -20,9 +20,9 @@ checkPaths:
   - scripts/e2e/resource-command.cjs
   - scripts/e2e/release-e2e.cjs
   - scripts/qualification/supabase-browser-resources.cjs
-lastReviewedAt: 2026-12-29
-lastReviewedCommit: 17a6a12d7a1810e17e7e4f975396829793f2789e
-lastReviewedNote: 'Routed trusted internal dependency-gate runs in dependency-pr.yml to isolated Linux runners via CI_LOCAL_PLATFORMS with Fail-Closed ubuntu-latest fallback for Dependabot and external PRs; disabled cloud pnpm cache on self-hosted runners.'
+lastReviewedAt: 2026-12-30
+lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
+lastReviewedNote: 'Removed the retired desktop-tools (electron, electron-builder) Dependabot group from .github/dependabot.yml as platform is strictly Web-only (#1754).'
 related:
   - ../../AGENTS.md
   - repo-validation.md
@@ -31,7 +31,7 @@ related:
 
 # Dependency maintenance
 
-Dependabot monitors the single root pnpm graph on Wednesdays at 05:00 and GitHub Actions at 05:20, in Asia/Shanghai. Both version-update entries target `dev`, use a seven-day cooldown, and initially permit two npm proposals and one Actions proposal. `.github/dependabot.yml` groups related React/UI, Supabase client, test runtime, compiler/lint, and desktop tool patch/minor updates (retired Umi/AntD/Jest patterns remaining in its group glob list are inert until that workflow config is refreshed). Package majors and other packages remain individually visible. Pre-1.0 and prerelease adoption still require an explicit compatibility decision.
+Dependabot monitors the single root pnpm graph on Wednesdays at 05:00 and GitHub Actions at 05:20, in Asia/Shanghai. Both version-update entries target `dev`, use a seven-day cooldown, and initially permit two npm proposals and one Actions proposal. `.github/dependabot.yml` groups related React/UI, Supabase client, test runtime, and compiler/lint patch/minor updates (retired Umi/AntD/Jest patterns remaining in its group glob list are inert until that workflow config is refreshed). Package majors and other packages remain individually visible. Pre-1.0 and prerelease adoption still require an explicit compatibility decision.
 
 Keep the reviewed React, Radix UI and Vite generation, internal SDK, TypeScript adapter boundary, pnpm `overrides`, isolated linker, `minimumReleaseAgeExclude`, and `allowBuilds` lifecycle-script decisions in `pnpm-workspace.yaml` intact. A proposal that outgrows an exact override or prerelease pin needs reviewed compatibility work; do not broaden policy merely to make installation pass. Embedded executable versions and toolchain/image identities remain separately governed. Preserve full-SHA Actions references when updating them.
 
@@ -47,7 +47,7 @@ The selected Action baseline is `pnpm/setup` `v3.2.0`, `actions/setup-node` `v7.
 
 This workflow has read-only repository access, no production/deployment credentials and no publication command. It does not call `release:static-preflight`, manufacture a Release PR marker. The separate credential-free `semantic-qualification` job runs the complete canonical browser qualification with the same protected-phase exclusion, except the separately opted-in exact Main hotfix described below. The existing `ci.yml` remains Manual Web Deploy and has no PR trigger. The new check does not replace any required release or main-candidate check. Unrelated feature paths gain no automatic dependency workflow.
 
-Preserve the canonical gate's complete inventory and 100% source coverage. Follow [the validation guide](repo-validation.md) for affected package, parser, UI, desktop and browser proof. Use focused proof while iterating; the final checked push owns the one local aggregate gate. The aggregate dependency job proves source compatibility. The separate browser job supplies only the exact synthetic qualification it actually executes; neither grants production locale, reference-resource or deployment readiness.
+Preserve the canonical gate's complete inventory and 100% source coverage. Follow [the validation guide](repo-validation.md) for affected package, parser, UI and browser proof. Use focused proof while iterating; the final checked push owns the one local aggregate gate. The aggregate dependency job proves source compatibility. The separate browser job supplies only the exact synthetic qualification it actually executes; neither grants production locale, reference-resource or deployment readiness.
 
 ## Default branch and release boundary
 

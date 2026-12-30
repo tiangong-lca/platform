@@ -52,7 +52,6 @@ export interface BrandProfile {
   favicon: string;
   links: { homepage: string; source: string; terms: string; privacy: string };
   assets: {
-    iconDirectory: string;
     manifestThemeColor: string;
     manifestBackgroundColor: string;
   };

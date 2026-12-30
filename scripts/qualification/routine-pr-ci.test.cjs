@@ -15,7 +15,7 @@ test('routine source, tests, config, static and unknown inputs require the compl
     'tests/unit/services/model.test.ts',
     'config/config.ts',
     'public/robots.txt',
-    'electron/main.ts',
+    'vite.config.mts',
     'scripts/qualification/routine-pr-ci.cjs',
     'docs/plans/i18n/context.json',
     'src/README.md',

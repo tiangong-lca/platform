@@ -36,7 +36,6 @@
   "exclude": [
     "docker",
     "supabase/functions",
-    "electron",
     "dist",
     "dist-edgeone",
     "dist-study-report",
