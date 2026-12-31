@@ -53,9 +53,9 @@ checkPaths:
   - .nvmrc
   - .husky/pre-push
   - .github/workflows/**
-lastReviewedAt: 2026-12-30
-lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
-lastReviewedNote: 'Removed retired Electron desktop packaging sources, configs, scripts, root desktop icons, and Dependabot group so platform is strictly Web-only (#1754); desktop LCA workbench ownership belongs to tiangong-lca/studio.'
+lastReviewedAt: 2026-12-31
+lastReviewedCommit: 099748e3d44fdfa530602afa175b92e7ebcf229f
+lastReviewedNote: 'Reviewed for fail-closed CI_LOCAL_PLATFORMS linux-kvm routing and conditional pnpm/setup cache on dependency-pr.yml semantic-qualification (ubuntu-latest fallback preserved; qualification, coverage, and resource-closure contracts unchanged).'
 related:
   - .docpact/config.yaml
   - docs/agents/repo-validation.md
