@@ -20,9 +20,9 @@ checkPaths:
   - scripts/e2e/resource-command.cjs
   - scripts/e2e/release-e2e.cjs
   - scripts/qualification/supabase-browser-resources.cjs
-lastReviewedAt: 2026-12-30
-lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
-lastReviewedNote: 'Removed the retired desktop-tools (electron, electron-builder) Dependabot group from .github/dependabot.yml as platform is strictly Web-only (#1754).'
+lastReviewedAt: 2026-12-31
+lastReviewedCommit: 099748e3d44fdfa530602afa175b92e7ebcf229f
+lastReviewedNote: 'Reviewed for fail-closed CI_LOCAL_PLATFORMS linux-kvm routing and conditional pnpm/setup cache on dependency-pr.yml semantic-qualification (ubuntu-latest fallback preserved; qualification, coverage, and resource-closure contracts unchanged).'
 related:
   - ../../AGENTS.md
   - repo-validation.md
