@@ -183,7 +183,25 @@ jobs:
           needs.action-compatibility.result == 'skipped'
         )
       )
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{
+        (
+          github.repository == 'tiangong-lca/platform' &&
+          github.repository_id == '805297890' &&
+          github.repository_owner_id == '327771381' &&
+          github.actor != 'dependabot[bot]' &&
+          (
+            github.event_name == 'workflow_dispatch' ||
+            (
+              github.event_name == 'pull_request' &&
+              github.event.pull_request.head.repo.full_name == github.repository &&
+              github.event.pull_request.user.login != 'dependabot[bot]'
+            )
+          ) &&
+          contains(format(',{0},', vars.CI_LOCAL_PLATFORMS), ',linux-kvm,')
+        ) && fromJSON(format('["self-hosted","tg-platform-linux-kvm","tg-run-{0}-{1}"]', github.run_id, github.run_attempt))
+        || 'ubuntu-latest'
+      }}
     timeout-minutes: 90
     env:
       EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -199,7 +217,7 @@ jobs:
         with:
           version: 11.24.0
           runtime: node@24.19.0
-          cache: true
+          cache: ${{ runner.environment == 'github-hosted' }}
           install: false
       - name: Admit exact ordinary or opted-in Main hotfix candidate
         env:

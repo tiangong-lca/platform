@@ -44,9 +44,9 @@ checkPaths:
   - .github/workflows/build.yml
   - .github/workflows/release-gate.yml
   - .github/workflows/release-readiness.yml
-lastReviewedAt: 2026-12-30
-lastReviewedCommit: 6c2703f981307953549702083fa8ecf77de0f201
-lastReviewedNote: 'Updated testing patterns reference for strictly Web-only platform after retiring Electron sources, packaging scripts, and desktop release references (#1754).'
+lastReviewedAt: 2026-12-31
+lastReviewedCommit: 099748e3d44fdfa530602afa175b92e7ebcf229f
+lastReviewedNote: 'Reviewed for fail-closed CI_LOCAL_PLATFORMS linux-kvm routing and conditional pnpm/setup cache on dependency-pr.yml semantic-qualification (ubuntu-latest fallback preserved; qualification, coverage, and resource-closure contracts unchanged).'
 ---
 
 # Testing Patterns Reference
